@@ -1,0 +1,46 @@
+#!/bin/sh
+#
+# Gate local previo al push — corre las mismas validaciones que el CI
+# (.github/workflows/check.yml) para no descubrir en GitHub algo que se
+# podía detectar acá.
+#
+# Se activa solo: `bun install` en la raíz setea core.hooksPath a .githooks
+# (script "prepare" del package.json raíz).
+#
+# Bypass puntual: git push --no-verify
+# Bypass por env:  SKIP_VERIFY=1 git push
+
+if [ "$SKIP_VERIFY" = "1" ]; then
+  echo "pre-push: SKIP_VERIFY=1 — validaciones locales omitidas."
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# Clientes de git o terminales abiertas antes de instalar rustup pueden no
+# tener cargo en el PATH.
+if ! command -v cargo >/dev/null 2>&1 && [ -d "$HOME/.cargo/bin" ]; then
+  PATH="$HOME/.cargo/bin:$PATH"
+  export PATH
+fi
+
+echo "pre-push: corriendo validaciones locales (saltear con 'git push --no-verify')"
+
+echo ""
+echo "▶ Frontend: typecheck, lint y formato"
+if ! bun run verify:ui; then
+  echo ""
+  echo "✖ pre-push: falló el frontend. Corré 'bun run format' si es solo formato. Push cancelado."
+  exit 1
+fi
+
+echo ""
+echo "▶ Rust: fmt, clippy y tests"
+if ! bun run verify:rust; then
+  echo ""
+  echo "✖ pre-push: falló Rust. Corré 'cargo fmt --all' si es solo formato. Push cancelado."
+  exit 1
+fi
+
+echo ""
+echo "✔ pre-push: todo OK."
