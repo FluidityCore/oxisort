@@ -2,10 +2,11 @@
 
 mod about;
 mod paths;
+mod rules;
 mod scanner;
 mod vdf;
 
-use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, ScanReport};
+use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, ScanReport, SortRules};
 
 pub use about::{About, AboutError, parse_about};
 pub use paths::{STEAM_APP_ID, game_version, paths_for_game};
@@ -33,6 +34,10 @@ impl GameAdapter for RimWorld {
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport {
         let version = game_version(&paths.game_dir);
         scanner::scan(paths, version.as_deref())
+    }
+
+    fn sort_rules(&self) -> SortRules {
+        rules::sort_rules()
     }
 }
 
