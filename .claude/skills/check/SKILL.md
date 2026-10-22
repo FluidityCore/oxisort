@@ -17,6 +17,10 @@ project doesn't exist yet (e.g. no `ui/` folder), and say so.
 | 5 | TS lint | `bun run lint` (in `ui/`) | Yes (`--fix`) |
 | 6 | TS format | `bunx prettier --check .` (in `ui/`) | Yes (`--write`) |
 
+`bun run verify` (repo root) runs the same checks without auto-fixing. The
+CI (`.github/workflows/check.yml`) and the pre-push hook (`.githooks/pre-push`)
+both run it, so keep the three in sync when a check changes.
+
 ## Rules
 
 - Failing tests are **reported**, never "fixed" by changing what the test
