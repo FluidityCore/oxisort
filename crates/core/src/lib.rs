@@ -3,9 +3,15 @@
 //! Nothing game-specific belongs here: no packageIds, XML or Steam paths.
 
 mod adapter;
+mod graph;
 mod ids;
 mod model;
+mod sort;
+
+#[cfg(test)]
+mod test_support;
 
 pub use adapter::{AdapterError, GameAdapter, GamePaths, ModRoot, ScanIssue, ScanReport};
 pub use ids::{GameId, ModId};
 pub use model::Mod;
+pub use sort::{Pull, SortError, SortRules, Tier, sort};
