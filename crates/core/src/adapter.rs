@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{GameId, Mod};
+use crate::{GameId, Mod, SortRules};
 
 /// A folder that contains one mod per subfolder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,4 +46,5 @@ pub trait GameAdapter: Send + Sync {
     fn id(&self) -> GameId;
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
+    fn sort_rules(&self) -> SortRules;
 }
