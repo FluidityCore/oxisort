@@ -66,7 +66,15 @@ Always back up the file before writing it.
 | Workshop mods | `<steam library>/steamapps/workshop/content/294100/<workshop id>` | same | same |
 
 - RimWorld's Steam app id is **294100**.
-- Steam libraries are listed in `<steam>/steamapps/libraryfolders.vdf`.
+- Steam libraries are listed in `<steam>/steamapps/libraryfolders.vdf`. Use only
+  its `"path"` entries: its `"apps"` list can omit installed games (seen with
+  RimWorld installed). Detect the game by `<library>/steamapps/common/RimWorld`.
+- On Windows, Steam's root is in the registry: `HKCU\Software\Valve\Steam`
+  `SteamPath` (stored with forward slashes, e.g. `d:/apps/steam`), falling back
+  to `HKLM\SOFTWARE\WOW6432Node\Valve\Steam` `InstallPath`.
+- Official content lives in `<game>/Data/<Core|Royalty|Ideology|Biotech|Anomaly|Odyssey>`,
+  each with `About/About.xml`. Core's About.xml has no `<name>`.
+- Game version is in `<game>/Version.txt`, e.g. `1.7.4985 rev1269`.
 - Workshop install state is in `<library>/steamapps/workshop/appworkshop_294100.acf`.
 - Source: RimSort `app/services/path_autodetect_service.py`.
 
@@ -85,6 +93,10 @@ Harmony (`brrainz.harmony`) is conventionally placed before Core.
 
 ## Pending verification
 
-- RimWorld 1.7 (Waylith engine, unstable beta since 2026-10-12): changes to
-  paths or formats are unconfirmed. Ludeon states 1.6 saves and most mods
-  work unchanged. Record confirmed differences here.
+- RimWorld 1.7 (Waylith engine, unstable beta since 2026-10-12). Confirmed on
+  1.7.4985: same game folder layout, `Data/` official content, Workshop path
+  and About.xml format as 1.6. **Unconfirmed:** where 1.7 stores
+  `ModsConfig.xml` — on a machine running 1.7 the usual `Config` folder didn't
+  exist and no `ModsConfig.xml` was found anywhere under the user profile
+  (only `Saves/` and `Scenarios/` in `LocalLow/.../RimWorld by Ludeon Studios`).
+  Verify before implementing the active-list read/write.
