@@ -1,6 +1,14 @@
 //! RimWorld adapter for Oxisort.
 
-use oxisort_core::GameId;
+mod about;
+mod paths;
+mod scanner;
+mod vdf;
+
+use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, ScanReport};
+
+pub use about::{About, AboutError, parse_about};
+pub use paths::{STEAM_APP_ID, game_version, paths_for_game};
 
 /// Stable id for RimWorld across caches, profiles and commands.
 pub const GAME_ID: &str = "rimworld";
@@ -9,12 +17,66 @@ pub fn game_id() -> GameId {
     GameId::new(GAME_ID)
 }
 
+/// The RimWorld [`GameAdapter`].
+#[derive(Debug, Default, Clone, Copy)]
+pub struct RimWorld;
+
+impl GameAdapter for RimWorld {
+    fn id(&self) -> GameId {
+        game_id()
+    }
+
+    fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
+        paths::detect()
+    }
+
+    fn scan_mods(&self, paths: &GamePaths) -> ScanReport {
+        let version = game_version(&paths.game_dir);
+        scanner::scan(paths, version.as_deref())
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    /// A temporary folder removed on drop, unique per test name and process.
+    pub struct TempDir(PathBuf);
+
+    impl TempDir {
+        pub fn new(name: &str) -> Self {
+            let path = std::env::temp_dir().join(format!("oxisort-{name}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&path);
+            fs::create_dir_all(&path).expect("create temp dir");
+            Self(path)
+        }
+
+        pub fn path(&self) -> &Path {
+            &self.0
+        }
+
+        /// Writes `content` at `relative`, creating parent folders.
+        pub fn write(&self, relative: &str, content: &str) {
+            let path = self.0.join(relative);
+            fs::create_dir_all(path.parent().expect("file has a parent")).expect("create parents");
+            fs::write(path, content).expect("write file");
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn game_id_is_rimworld() {
-        assert_eq!(game_id().as_str(), "rimworld");
+        assert_eq!(RimWorld.id().as_str(), "rimworld");
     }
 }
