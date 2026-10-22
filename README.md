@@ -17,6 +17,18 @@ A fast, multi-platform mod manager for RimWorld, built with Rust and Tauri.
 - **Frontend:** React + TypeScript, Tailwind CSS, shadcn/ui
 - **Package manager:** Bun
 
+## Development
+
+Requirements: [Rust](https://rustup.rs) (version pinned in `rust-toolchain.toml`),
+[Bun](https://bun.sh) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/)
+for your OS.
+
+```sh
+bun install       # install frontend dependencies
+bun run dev       # run the app with hot reload
+bun run build     # build a release bundle
+```
+
 ## Credits
 
 Oxisort is a reimplementation of [RimSort](https://github.com/RimSort/RimSort)
