@@ -7,6 +7,7 @@ mod graph;
 mod ids;
 mod model;
 mod sort;
+mod validate;
 
 #[cfg(test)]
 mod test_support;
@@ -15,3 +16,4 @@ pub use adapter::{AdapterError, GameAdapter, GamePaths, ModRoot, ScanIssue, Scan
 pub use ids::{GameId, ModId};
 pub use model::Mod;
 pub use sort::{Pull, SortError, SortRules, Tier, sort};
+pub use validate::{Issue, IssueKind, Severity, validate};
