@@ -1,0 +1,68 @@
+//! In-memory fake mods for `core` tests. No files, no game formats.
+
+use std::path::PathBuf;
+
+use crate::{GameId, Mod, ModId};
+
+pub fn test_mod(id: &str) -> Mod {
+    Mod {
+        id: ModId::new(GameId::new("testgame"), id),
+        name: format!("Test Mod {id}"),
+        version: None,
+        authors: Vec::new(),
+        path: PathBuf::from("test").join(id),
+        source: "test".into(),
+        supported_versions: Vec::new(),
+        requires: Vec::new(),
+        load_after: Vec::new(),
+        load_before: Vec::new(),
+        incompatible_with: Vec::new(),
+        extra: serde_json::Value::Null,
+    }
+}
+
+pub fn ids(order: &[ModId]) -> Vec<&str> {
+    order.iter().map(|id| id.id.as_str()).collect()
+}
+
+/// Builder-style helpers to describe relations in one line.
+pub trait ModBuilder {
+    fn requires(self, id: &str) -> Self;
+    fn load_after(self, id: &str) -> Self;
+    fn load_before(self, id: &str) -> Self;
+    fn incompatible_with(self, id: &str) -> Self;
+    fn supports(self, version: &str) -> Self;
+    fn at(self, path: &str) -> Self;
+}
+
+impl ModBuilder for Mod {
+    fn requires(mut self, id: &str) -> Self {
+        self.requires.push(id.into());
+        self
+    }
+
+    fn load_after(mut self, id: &str) -> Self {
+        self.load_after.push(id.into());
+        self
+    }
+
+    fn load_before(mut self, id: &str) -> Self {
+        self.load_before.push(id.into());
+        self
+    }
+
+    fn incompatible_with(mut self, id: &str) -> Self {
+        self.incompatible_with.push(id.into());
+        self
+    }
+
+    fn supports(mut self, version: &str) -> Self {
+        self.supported_versions.push(version.into());
+        self
+    }
+
+    fn at(mut self, path: &str) -> Self {
+        self.path = PathBuf::from(path);
+        self
+    }
+}
