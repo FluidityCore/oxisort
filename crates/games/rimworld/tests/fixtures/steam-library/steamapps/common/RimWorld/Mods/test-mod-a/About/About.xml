@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Test Mod A</name>
+  <packageId>Test.Mod.A</packageId>
+  <author>Test Author</author>
+  <supportedVersions><li>1.6</li><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>test.mod.workshop</packageId><displayName>Test Workshop Mod</displayName></li>
+  </modDependencies>
+  <loadAfter><li>Ludeon.RimWorld</li></loadAfter>
+  <loadAfterByVersion><v1.7><li>test.mod.workshop</li></v1.7></loadAfterByVersion>
+</ModMetaData>
