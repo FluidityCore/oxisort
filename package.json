@@ -9,7 +9,11 @@
     "build": "tauri build",
     "typecheck": "bun run --cwd ui typecheck",
     "lint": "bun run --cwd ui lint",
-    "format": "bun run --cwd ui format"
+    "format": "bun run --cwd ui format",
+    "verify:ui": "bun run --cwd ui typecheck && bun run --cwd ui lint && bun run --cwd ui format:check",
+    "verify:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "verify": "bun run verify:ui && bun run verify:rust",
+    "prepare": "git config core.hooksPath .githooks || echo 'sin repo git — se omite el setup de hooks'"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"
