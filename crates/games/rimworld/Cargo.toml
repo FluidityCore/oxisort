@@ -1,0 +1,10 @@
+[package]
+name = "oxisort-rimworld"
+description = "RimWorld adapter for Oxisort"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+oxisort-core.workspace = true
