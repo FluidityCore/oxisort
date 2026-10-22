@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Test Workshop Mod</name>
+  <packageId>test.mod.workshop</packageId>
+  <authors><li>Alice</li><li>Bob</li></authors>
+  <supportedVersions><li>1.7</li></supportedVersions>
+</ModMetaData>
