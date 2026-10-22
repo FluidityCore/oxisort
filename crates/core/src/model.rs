@@ -1,0 +1,27 @@
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+use crate::ModId;
+
+/// A mod as seen by Oxisort, independent of the game it belongs to.
+///
+/// Relations (`requires`, `load_after`…) hold ids of other mods of the same
+/// game. Anything game-specific goes in `extra`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Mod {
+    pub id: ModId,
+    pub name: String,
+    pub version: Option<String>,
+    pub authors: Vec<String>,
+    /// Folder the mod was found in.
+    pub path: PathBuf,
+    /// Label of the mod root it came from (see [`crate::ModRoot`]).
+    pub source: String,
+    pub supported_versions: Vec<String>,
+    pub requires: Vec<String>,
+    pub load_after: Vec<String>,
+    pub load_before: Vec<String>,
+    pub incompatible_with: Vec<String>,
+    pub extra: serde_json::Value,
+}
