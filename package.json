@@ -1,0 +1,17 @@
+{
+  "name": "oxisort",
+  "private": true,
+  "packageManager": "bun@1.4.0",
+  "workspaces": ["ui"],
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "typecheck": "bun run --cwd ui typecheck",
+    "lint": "bun run --cwd ui lint",
+    "format": "bun run --cwd ui format"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
