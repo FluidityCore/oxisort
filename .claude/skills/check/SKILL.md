@@ -1,0 +1,32 @@
+---
+name: check
+description: Run every quality check for Oxisort — cargo fmt, clippy, cargo test, TypeScript type check, ESLint and Prettier — auto-fix only formatting and lint, and report the rest. Use when asked to "check", "verify", "is everything OK?", and always before committing.
+---
+
+# Check
+
+Run from the repo root, in this order. Skip a step only if its part of the
+project doesn't exist yet (e.g. no `ui/` folder), and say so.
+
+| # | Step | Command | Auto-fix? |
+|---|---|---|---|
+| 1 | Rust format | `cargo fmt --all` | Yes |
+| 2 | Rust lint | `cargo clippy --workspace --all-targets -- -D warnings` | Only trivial, mechanical fixes |
+| 3 | Rust tests | `cargo test --workspace` | No |
+| 4 | TS types | `bun run typecheck` (in `ui/`) | No |
+| 5 | TS lint | `bun run lint` (in `ui/`) | Yes (`--fix`) |
+| 6 | TS format | `bunx prettier --check .` (in `ui/`) | Yes (`--write`) |
+
+## Rules
+
+- Failing tests are **reported**, never "fixed" by changing what the test
+  expects.
+- Never silence warnings: no `#[allow(...)]`, `// eslint-disable`,
+  `@ts-ignore` or `--no-verify`.
+- Don't fix real logic errors here — report them so they go through a proper
+  change.
+
+## Output
+
+A table with each step (✅ / ❌ / skipped), then the remaining errors with
+file and line.
