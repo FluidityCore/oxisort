@@ -27,7 +27,11 @@ for your OS.
 bun install       # install frontend dependencies
 bun run dev       # run the app with hot reload
 bun run build     # build a release bundle
+bun run verify    # run all checks (same as CI)
 ```
+
+`bun install` also enables a pre-push hook (`.githooks/pre-push`) that runs
+`bun run verify`. Skip it once with `git push --no-verify`.
 
 ## Credits
 
