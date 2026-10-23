@@ -36,6 +36,7 @@ fn scans_official_local_and_workshop_mods() {
             "ludeon.rimworld",
             "ludeon.rimworld.biotech",
             "test.mod.a",
+            "test.mod.a",
             "test.mod.oddcase",
             "test.mod.workshop"
         ]
@@ -59,6 +60,18 @@ fn broken_mods_become_issues_without_stopping_the_scan() {
         .collect();
     broken.sort();
     assert_eq!(broken, ["broken-xml", "no-about", "no-package-id"]);
+}
+
+#[test]
+fn duplicate_ids_are_kept_with_the_local_copy_first() {
+    let report = scan_fixture();
+    let copies: Vec<&Mod> = report
+        .mods
+        .iter()
+        .filter(|m| m.id.id == "test.mod.a")
+        .collect();
+    let sources: Vec<&str> = copies.iter().map(|m| m.source.as_str()).collect();
+    assert_eq!(sources, ["local", "workshop"]);
 }
 
 #[test]
