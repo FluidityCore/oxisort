@@ -2,8 +2,9 @@ import { useCallback, useEffect, useReducer } from "react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
-import { describeError } from "@/lib/messages";
-import { initialModListState, modListReducer } from "@/state/modListReducer";
+import { NO_ACTIVE_LIST, describeError } from "@/lib/messages";
+import type { ScanResult } from "@/lib/types";
+import { initialModListState, missingActive, modListReducer } from "@/state/modListReducer";
 
 /** Scans a game's mods and keeps the active/inactive lists. */
 export function useModList(gameId: string) {
@@ -14,6 +15,7 @@ export function useModList(gameId: string) {
     const result = await commands.scanMods(gameId);
     if (result.status === "ok") {
       dispatch({ type: "loaded", scan: result.data });
+      notifyLoaded(result.data);
     } else {
       dispatch({ type: "failed", message: describeError(result.error) });
     }
@@ -35,5 +37,23 @@ export function useModList(gameId: string) {
     }
   }, [gameId, active]);
 
-  return { state, dispatch, scan, sort };
+  const save = useCallback(async () => {
+    if (!active) return;
+    const result = await commands.saveActive(gameId, active);
+    if (result.status === "ok") toast.success(`Saved ${active.length} active mods`);
+    else toast.error(describeError(result.error));
+  }, [gameId, active]);
+
+  return { state, dispatch, scan, sort, save };
+}
+
+function notifyLoaded(scan: ScanResult) {
+  if (!scan.active) {
+    toast.info(NO_ACTIVE_LIST);
+    return;
+  }
+  const missing = missingActive(scan);
+  if (missing.length > 0) {
+    toast.warning(`${missing.length} active mods aren't installed: ${missing.join(", ")}`);
+  }
 }

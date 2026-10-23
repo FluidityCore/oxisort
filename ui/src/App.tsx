@@ -20,7 +20,7 @@ export function App() {
 }
 
 function ModManager({ gameId }: { gameId: string }) {
-  const { state, dispatch, scan, sort } = useModList(gameId);
+  const { state, dispatch, scan, sort, save } = useModList(gameId);
   return (
     <div className="flex h-screen flex-col">
       <Toolbar
@@ -28,6 +28,7 @@ function ModManager({ gameId }: { gameId: string }) {
         busy={state.status === "loading"}
         onRescan={scan}
         onSort={sort}
+        onSave={save}
       />
       {state.status === "loading" && (
         <Centered>
