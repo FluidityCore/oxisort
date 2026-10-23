@@ -26,6 +26,22 @@ pub fn detect() -> Result<GamePaths, AdapterError> {
     Ok(paths_for_game(game_dir, config_dir()))
 }
 
+/// Paths for a user-chosen folder (e.g. a GOG or manual install). It must
+/// contain the official `Data/Core` content to count as RimWorld.
+pub fn from_game_dir(game_dir: &Path) -> Result<GamePaths, AdapterError> {
+    if !is_rimworld(game_dir) {
+        return Err(AdapterError::GameNotFound(format!(
+            "{} is not a RimWorld folder (no Data/Core/About/About.xml)",
+            game_dir.display()
+        )));
+    }
+    Ok(paths_for_game(game_dir.to_path_buf(), config_dir()))
+}
+
+fn is_rimworld(game_dir: &Path) -> bool {
+    game_dir.join("Data/Core/About/About.xml").is_file()
+}
+
 /// Builds the mod roots for a known game folder: official content, local
 /// mods and, for Steam installs, the Workshop folder.
 pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePaths {
@@ -206,6 +222,22 @@ mod tests {
     fn non_steam_install_has_no_workshop_root() {
         let paths = paths_for_game(PathBuf::from("Games").join("RimWorld"), None);
         assert_eq!(paths.mod_roots.len(), 2);
+    }
+
+    #[test]
+    fn manual_folder_must_contain_core() {
+        let tmp = TempDir::new("paths-manual");
+        assert!(matches!(
+            from_game_dir(tmp.path()),
+            Err(AdapterError::GameNotFound(_))
+        ));
+
+        tmp.write(
+            "Data/Core/About/About.xml",
+            "<ModMetaData><packageId>ludeon.rimworld</packageId></ModMetaData>",
+        );
+        let paths = from_game_dir(tmp.path()).expect("valid RimWorld folder");
+        assert_eq!(paths.game_dir, tmp.path());
     }
 
     #[test]
