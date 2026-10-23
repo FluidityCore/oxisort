@@ -52,9 +52,14 @@ pub fn replace_active(xml: &str, ids: &[String]) -> Result<String, String> {
     Ok(format!(
         "{}{}{}",
         &xml[..start],
-        active_block(ids, &indent),
+        active_block(ids, &indent, line_ending(xml)),
         &xml[end..]
     ))
+}
+
+/// The file's own line ending: the game writes CRLF on Windows.
+fn line_ending(xml: &str) -> &'static str {
+    if xml.contains("\r\n") { "\r\n" } else { "\n" }
 }
 
 fn active_node<'a, 'i>(doc: &'a Document<'i>) -> Option<Node<'a, 'i>> {
@@ -72,12 +77,12 @@ fn line_indent(xml: &str, position: usize) -> String {
         .collect()
 }
 
-fn active_block(ids: &[String], indent: &str) -> String {
+fn active_block(ids: &[String], indent: &str, newline: &str) -> String {
     let items: String = ids
         .iter()
-        .map(|id| format!("\n{indent}  <li>{}</li>", escape(id)))
+        .map(|id| format!("{newline}{indent}  <li>{}</li>", escape(id)))
         .collect();
-    format!("<activeMods>{items}\n{indent}</activeMods>")
+    format!("<activeMods>{items}{newline}{indent}</activeMods>")
 }
 
 fn escape(text: &str) -> String {
@@ -197,6 +202,16 @@ mod tests {
         );
         assert!(updated.starts_with("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ModsConfigData>\n  <version>1.7.4985 rev1269</version>\n  <activeMods>\n    <li>ludeon.rimworld</li>"));
         assert!(updated.ends_with("  </activeMods>\n  <knownExpansions>\n    <li>ludeon.rimworld.royalty</li>\n  </knownExpansions>\n</ModsConfigData>\n"));
+    }
+
+    /// Same shape as the file RimWorld 1.7 writes on Windows: BOM + CRLF.
+    #[test]
+    fn rewriting_the_same_list_keeps_a_crlf_file_byte_identical() {
+        // The game writes ids lowercased, which is also what we write back.
+        let lowercase = SAMPLE.replace("Ludeon.RimWorld", "ludeon.rimworld");
+        let windows = format!("\u{feff}{}", lowercase.replace('\n', "\r\n"));
+        let active = parse_active(&windows).expect("valid");
+        assert_eq!(replace_active(&windows, &active).expect("valid"), windows);
     }
 
     #[test]
