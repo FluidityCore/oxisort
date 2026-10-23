@@ -14,6 +14,15 @@ pub const STEAM_APP_ID: &str = "294100";
 
 const GAME_FOLDER: &str = "RimWorld";
 
+/// Executable names, in the order they're tried.
+/// Adapted from RimSort app/services/game_layout_service.py (GPL-3.0).
+#[cfg(windows)]
+const EXECUTABLES: [&str; 3] = ["RimWorldWin64.exe", "RimWorldWin.exe", "RimWorld.exe"];
+#[cfg(target_os = "macos")]
+const EXECUTABLES: [&str; 2] = ["RimWorldMac.app", "RimWorld.app"];
+#[cfg(not(any(windows, target_os = "macos")))]
+const EXECUTABLES: [&str; 3] = ["RimWorldLinux", "RimWorldLinux64", "RimWorld"];
+
 /// Detects a Steam install of RimWorld on this machine.
 pub fn detect() -> Result<GamePaths, AdapterError> {
     let game_dir = steam_roots()
@@ -57,6 +66,14 @@ pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePat
         mod_roots,
         config_dir,
     }
+}
+
+/// The first of this platform's executables found in `game_dir`.
+pub fn executable(game_dir: &Path) -> Option<PathBuf> {
+    EXECUTABLES
+        .iter()
+        .map(|name| game_dir.join(name))
+        .find(|path| path.exists())
 }
 
 /// Reads `Version.txt` (e.g. `1.7.4985 rev1269`) and returns `major.minor`.
@@ -209,6 +226,22 @@ fn config_dir() -> Option<PathBuf> {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn executable_is_found_only_when_installed() {
+        let tmp = TempDir::new("paths-executable");
+        assert_eq!(executable(tmp.path()), None);
+        tmp.write(EXECUTABLES[1], "");
+        assert_eq!(
+            executable(tmp.path()),
+            Some(tmp.path().join(EXECUTABLES[1]))
+        );
+        tmp.write(EXECUTABLES[0], "");
+        assert_eq!(
+            executable(tmp.path()),
+            Some(tmp.path().join(EXECUTABLES[0]))
+        );
+    }
 
     #[test]
     fn major_minor_handles_full_version_strings() {
