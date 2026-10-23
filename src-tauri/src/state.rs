@@ -16,8 +16,13 @@ pub struct LoadedGame {
 
 impl LoadedGame {
     /// The scanned mods matching `ids`, in that order. Unknown ids are skipped.
+    /// For an id installed more than once, the first copy scanned is used, as
+    /// in the UI and the load-order graph.
     pub fn select(&self, ids: &[String]) -> Vec<Mod> {
-        let by_id: HashMap<&str, &Mod> = self.mods.iter().map(|m| (m.id.id.as_str(), m)).collect();
+        let mut by_id: HashMap<&str, &Mod> = HashMap::with_capacity(self.mods.len());
+        for found in &self.mods {
+            by_id.entry(found.id.id.as_str()).or_insert(found);
+        }
         ids.iter()
             .filter_map(|id| by_id.get(id.as_str()).map(|m| (*m).clone()))
             .collect()
