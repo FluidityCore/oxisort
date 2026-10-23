@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { describeIssue } from "@/lib/messages";
-import type { Issue, Mod, ModsById } from "@/lib/types";
+import type { CommunityRulesForMod, Issue, Mod, ModsById } from "@/lib/types";
 
 type ModDetailsProps = {
   mod: Mod | null;
@@ -12,11 +12,20 @@ type ModDetailsProps = {
   /** Every installed copy when the mod is installed more than once. */
   copies: Mod[] | undefined;
   issues: Issue[] | undefined;
+  /** What the community rules say about this mod, if anything. */
+  community: CommunityRulesForMod | null;
   /** Opens the folder of the mod with this id in the file manager. */
   onOpenFolder: (id: string) => void;
 };
 
-export function ModDetails({ mod, mods, copies, issues, onOpenFolder }: ModDetailsProps) {
+export function ModDetails({
+  mod,
+  mods,
+  copies,
+  issues,
+  community,
+  onOpenFolder,
+}: ModDetailsProps) {
   if (!mod) {
     return (
       <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
@@ -41,6 +50,7 @@ export function ModDetails({ mod, mods, copies, issues, onOpenFolder }: ModDetai
       <Relation label="Loads after" ids={mod.load_after} mods={mods} />
       <Relation label="Loads before" ids={mod.load_before} mods={mods} />
       <Relation label="Incompatible with" ids={mod.incompatible_with} mods={mods} />
+      {community && <CommunityRules rules={community} mods={mods} />}
       {issues?.map((issue, i) => (
         <p key={i} className={issue.severity === "Error" ? "text-destructive" : "text-warning"}>
           {describeIssue(issue, mods)}
@@ -104,5 +114,26 @@ function Relation({ label, ids, mods }: { label: string; ids: string[]; mods: Mo
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Extra relations from the community rules database, applied when sorting. */
+function CommunityRules({ rules, mods }: { rules: CommunityRulesForMod; mods: ModsById }) {
+  return (
+    <section aria-label="Community rules" className="flex flex-col gap-2 rounded-md border p-2">
+      <h3 className="text-xs font-medium">Community rules</h3>
+      {rules.tiers.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {rules.tiers.map((tier) => (
+            <Badge key={tier} variant="outline">
+              {tier}
+            </Badge>
+          ))}
+        </div>
+      )}
+      <Relation label="Loads after" ids={rules.load_after} mods={mods} />
+      <Relation label="Loads before" ids={rules.load_before} mods={mods} />
+      <Relation label="Incompatible with" ids={rules.incompatible_with} mods={mods} />
+    </section>
   );
 }

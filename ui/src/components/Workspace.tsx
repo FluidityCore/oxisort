@@ -7,6 +7,7 @@ import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { useIssues } from "@/hooks/useIssues";
+import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
 import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
@@ -54,6 +55,9 @@ export function Workspace({ gameId, state, dispatch }: WorkspaceProps) {
           mods={state.mods}
           copies={state.selected ? state.copies[state.selected] : undefined}
           issues={state.selected ? issuesById[state.selected] : undefined}
+          community={
+            state.selected ? rulesForMod(state.scan.community_rules, state.selected) : null
+          }
           onOpenFolder={(id) => void openFolder(id)}
         />
       </main>
