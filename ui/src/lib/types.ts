@@ -1,0 +1,20 @@
+import type {
+  CommandError,
+  GamePaths_Serialize,
+  Issue,
+  Mod_Serialize,
+  ScanIssue,
+  ScanResult_Serialize,
+} from "@/bindings";
+
+// Values coming from the backend use the generated `*_Serialize` shapes.
+export type Mod = Mod_Serialize;
+export type GamePaths = GamePaths_Serialize;
+export type ScanResult = ScanResult_Serialize;
+export type { CommandError, Issue, ScanIssue };
+
+/** Mods by id, as scanned. */
+export type ModsById = Record<string, Mod>;
+
+/** Validator issues grouped by the mod they belong to. */
+export type IssuesById = Record<string, Issue[]>;
