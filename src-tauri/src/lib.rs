@@ -18,6 +18,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::scan_mods,
             mods::sort_mods,
             mods::validate_mods,
+            mods::save_active,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.

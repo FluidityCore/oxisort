@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use oxisort_core::{GameAdapter, Mod};
+use oxisort_core::{GameAdapter, GamePaths, Mod};
 use oxisort_rimworld::RimWorld;
 
 use crate::error::CommandError;
 
 /// The last scan of a game, kept so sort and validate only need mod ids.
 pub struct LoadedGame {
+    pub paths: GamePaths,
     pub mods: Vec<Mod>,
     pub version: Option<String>,
 }
