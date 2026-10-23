@@ -60,6 +60,7 @@ function ModManager({ gameId }: { gameId: string }) {
         onUpdateRules={() => void rules.update()}
         onImport={() => discard.guard(() => void files.importList())}
         onExport={() => void files.exportList()}
+        launching={launch.launching}
         onLaunch={launch.request}
       />
       <Body
