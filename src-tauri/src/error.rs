@@ -11,6 +11,8 @@ pub enum CommandError {
     GameNotFound(String),
     /// Sorting or validating before the game was scanned.
     NotScanned(String),
+    /// No scanned mod has this id.
+    UnknownMod(String),
     /// Mods (by id) forming each dependency cycle.
     Cycle(Vec<Vec<String>>),
     /// The game's active list doesn't exist yet, so it can't be saved.
