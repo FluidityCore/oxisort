@@ -1,5 +1,6 @@
 import { ArrowDownUp, FolderCog, RefreshCw, Save } from "lucide-react";
 
+import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
 import { RulesButton } from "@/components/toolbar/RulesButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,6 +17,8 @@ type ToolbarProps = {
   onGameFolder: () => void;
   updatingRules: boolean;
   onUpdateRules: () => void;
+  onImport: () => void;
+  onExport: () => void;
 };
 
 export function Toolbar({
@@ -28,6 +31,8 @@ export function Toolbar({
   onGameFolder,
   updatingRules,
   onUpdateRules,
+  onImport,
+  onExport,
 }: ToolbarProps) {
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
@@ -48,6 +53,7 @@ export function Toolbar({
           disabled={busy}
           onUpdate={onUpdateRules}
         />
+        <ListFileButtons disabled={busy || !scan} onImport={onImport} onExport={onExport} />
         <Button variant="outline" size="sm" onClick={onRescan} disabled={busy}>
           <RefreshCw /> Rescan
         </Button>
