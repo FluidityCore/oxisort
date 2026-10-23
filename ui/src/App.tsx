@@ -11,6 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_GAME_ID } from "@/config";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useModList } from "@/hooks/useModList";
+import { useModListFiles } from "@/hooks/useModListFiles";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
@@ -31,6 +32,7 @@ function ModManager({ gameId }: { gameId: string }) {
   const { asking, guard, confirm, cancel } = useUnsavedGuard(unsaved);
   const [folderOpen, setFolderOpen] = useState(false);
   const rules = useCommunityRules(gameId, () => guard(() => void scan()));
+  const files = useModListFiles(gameId, state.status === "ready" ? state.active : null, dispatch);
 
   return (
     <div className="flex h-screen flex-col">
@@ -44,6 +46,8 @@ function ModManager({ gameId }: { gameId: string }) {
         onGameFolder={() => setFolderOpen(true)}
         updatingRules={rules.updating}
         onUpdateRules={() => void rules.update()}
+        onImport={() => guard(() => void files.importList())}
+        onExport={() => void files.exportList()}
       />
       <Body
         gameId={gameId}
