@@ -5,7 +5,10 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	detectPaths: (gameId: string) => typedError<GamePaths_Serialize, CommandError>(__TAURI_INVOKE("detect_paths", { gameId })),
-	/**  Detects the game, scans its mods and reads its active list off the main thread. */
+	/**
+	 *  Finds the game (manual folder or auto-detect), scans its mods and reads
+	 *  its active list off the main thread.
+	 */
 	scanMods: (gameId: string) => typedError<ScanResult_Serialize, CommandError>(__TAURI_INVOKE("scan_mods", { gameId })),
 	/**  Returns `active_ids` in a valid load order. */
 	sortMods: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("sort_mods", { gameId, activeIds })),
@@ -15,6 +18,9 @@ export const commands = {
 	 *  has created that list itself.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
+	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
+	/**  Sets (after checking it's really the game) or clears the manual game folder. */
+	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
 };
 
 /* Types */
@@ -59,6 +65,18 @@ export type GamePaths_Serialize = {
 	 *  not exist yet if the game was never launched.
 	 */
 	config_dir: string | null,
+};
+
+export type GameSettings = GameSettings_Serialize | GameSettings_Deserialize;
+
+export type GameSettings_Deserialize = {
+	/**  Game folder chosen by the user; `None` means auto-detect. */
+	game_dir?: string | null,
+};
+
+export type GameSettings_Serialize = {
+	/**  Game folder chosen by the user; `None` means auto-detect. */
+	game_dir: string | null,
 };
 
 export type Issue = {

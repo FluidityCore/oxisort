@@ -1,10 +1,12 @@
 mod commands;
 mod error;
+pub mod settings;
 mod state;
 
+use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
-use crate::commands::mods;
+use crate::commands::{mods, settings as settings_commands};
 use crate::state::AppState;
 
 /// Where the generated TypeScript bindings live, relative to `src-tauri`.
@@ -19,6 +21,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::sort_mods,
             mods::validate_mods,
             mods::save_active,
+            settings_commands::get_settings,
+            settings_commands::set_game_dir,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.
@@ -34,8 +38,12 @@ pub fn run() {
     }
 
     let result = tauri::Builder::default()
-        .manage(AppState::new())
         .invoke_handler(builder.invoke_handler())
+        .setup(|app| {
+            let config_dir = app.path().app_config_dir()?;
+            app.manage(AppState::new(config_dir));
+            Ok(())
+        })
         .run(tauri::generate_context!());
     if let Err(error) = result {
         eprintln!("error while running oxisort: {error}");
