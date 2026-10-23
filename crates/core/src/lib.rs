@@ -6,6 +6,7 @@ mod adapter;
 mod graph;
 mod ids;
 mod model;
+mod rules;
 mod sort;
 mod validate;
 
@@ -15,5 +16,6 @@ mod test_support;
 pub use adapter::{AdapterError, GameAdapter, GamePaths, ModRoot, ScanIssue, ScanReport};
 pub use ids::{GameId, ModId};
 pub use model::Mod;
+pub use rules::{ExtraRelations, RuleSet};
 pub use sort::{Pull, SortError, SortRules, Tier, sort};
 pub use validate::{Issue, IssueKind, Severity, validate};
