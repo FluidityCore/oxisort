@@ -2,8 +2,10 @@ import { useMemo, useState } from "react";
 import { Virtuoso } from "react-virtuoso";
 
 import { DraggableModList } from "@/components/mods/DraggableModList";
+import { FilterBar } from "@/components/mods/FilterBar";
 import { ModRow, type ToggleDirection } from "@/components/mods/ModRow";
 import { Input } from "@/components/ui/input";
+import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
 import type { IssuesById, ModsById } from "@/lib/types";
 import type { ListName } from "@/state/modListReducer";
 
@@ -21,26 +23,31 @@ export type ModListPanelProps = {
 };
 
 export function ModListPanel(props: ModListPanelProps) {
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState(NO_FILTER);
+  const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
+  const filtering = isFiltering(filter);
   const visible = useMemo(
-    () => filterMods(props.ids, props.mods, query),
-    [props.ids, props.mods, query],
+    () => filterMods(props.ids, props.mods, props.issues, filter),
+    [props.ids, props.mods, props.issues, filter],
   );
 
   return (
     <section className="flex min-h-0 flex-1 flex-col border-r" data-testid={`${props.list}-list`}>
       <header className="flex items-center gap-2 border-b p-2">
         <h2 className="text-sm font-medium">{props.title}</h2>
-        <span className="text-xs text-muted-foreground">({props.ids.length})</span>
+        <span className="text-xs text-muted-foreground" data-testid="list-count">
+          ({filtering ? `${visible.length} / ${props.ids.length}` : props.ids.length})
+        </span>
         <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={filter.query}
+          onChange={(e) => setFilter({ ...filter, query: e.target.value })}
           placeholder="Search…"
           className="ml-auto h-7 w-40"
         />
       </header>
-      {/* Dragging within a filtered view would be ambiguous, so search disables it. */}
-      {query ? (
+      <FilterBar sources={sources} filter={filter} onChange={setFilter} />
+      {/* Dragging within a filtered view would be ambiguous, so filters disable it. */}
+      {filtering ? (
         <Virtuoso className="flex-1" data={visible} itemContent={(_, id) => row(props, id)} />
       ) : (
         <DraggableModList {...props} />
@@ -61,10 +68,4 @@ function row(props: ModListPanelProps, id: string) {
       onToggle={() => props.onToggle(id)}
     />
   );
-}
-
-function filterMods(ids: string[], mods: ModsById, query: string): string[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return ids;
-  return ids.filter((id) => mods[id].name.toLowerCase().includes(needle) || id.includes(needle));
 }
