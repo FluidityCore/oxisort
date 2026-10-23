@@ -1,0 +1,38 @@
+use std::path::PathBuf;
+
+use tauri::State;
+
+use crate::error::CommandError;
+use crate::settings::{self, GameSettings};
+use crate::state::AppState;
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_settings(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<GameSettings, CommandError> {
+    state.adapter(&game_id)?;
+    Ok(settings::load(&state.config_dir, &game_id))
+}
+
+/// Sets (after checking it's really the game) or clears the manual game folder.
+#[tauri::command]
+#[specta::specta]
+pub fn set_game_dir(
+    state: State<'_, AppState>,
+    game_id: String,
+    game_dir: Option<String>,
+) -> Result<GameSettings, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let game_dir = game_dir
+        .map(|dir| PathBuf::from(dir.trim()))
+        .filter(|dir| !dir.as_os_str().is_empty());
+    if let Some(dir) = &game_dir {
+        adapter.paths_from_game_dir(dir)?;
+    }
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.game_dir = game_dir;
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
