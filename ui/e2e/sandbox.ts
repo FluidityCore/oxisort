@@ -1,0 +1,92 @@
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { FIXTURE_LIBRARY } from "./paths";
+
+/** Active list written to the sandbox's ModsConfig.xml, deliberately unsorted. */
+export const INITIAL_ACTIVE = [
+  "ludeon.rimworld",
+  "test.mod.a",
+  "test.mod.workshop",
+  "ludeon.rimworld.biotech",
+];
+
+export type Sandbox = {
+  root: string;
+  gameDir: string;
+  /** Oxisort's own settings folder (`OXISORT_CONFIG_DIR`). */
+  configDir: string;
+  /** Fake user home (`OXISORT_HOME`), holding the game's Config folder. */
+  homeDir: string;
+  modsConfigPath: string;
+};
+
+const BOM = String.fromCharCode(0xfeff);
+
+/** The file RimWorld writes on Windows: UTF-8 BOM and CRLF line endings. */
+export function modsConfigXml(active: string[]): string {
+  const lines = [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    "<ModsConfigData>",
+    "  <version>1.7.9999 rev1</version>",
+    "  <activeMods>",
+    ...active.map((id) => `    <li>${id}</li>`),
+    "  </activeMods>",
+    "  <knownExpansions>",
+    "    <li>ludeon.rimworld.biotech</li>",
+    "  </knownExpansions>",
+    "</ModsConfigData>",
+  ];
+  return `${BOM}${lines.join("\r\n")}\r\n`;
+}
+
+/** A throwaway copy of the fixture install, its settings and a ModsConfig.xml. */
+export async function createSandbox(): Promise<Sandbox> {
+  const root = await mkdtemp(join(tmpdir(), "oxisort-e2e-"));
+  await cp(FIXTURE_LIBRARY, join(root, "steam-library"), { recursive: true });
+  const gameDir = join(root, "steam-library", "steamapps", "common", "RimWorld");
+
+  const configDir = join(root, "oxisort");
+  await writeJson(join(configDir, "rimworld", "settings.json"), { game_dir: gameDir });
+
+  const homeDir = join(root, "home");
+  const modsConfigPath = join(
+    homeDir,
+    "AppData",
+    "LocalLow",
+    "Ludeon Studios",
+    "RimWorld by Ludeon Studios",
+    "Config",
+    "ModsConfig.xml",
+  );
+  await mkdir(dirname(modsConfigPath), { recursive: true });
+  await writeFile(modsConfigPath, modsConfigXml(INITIAL_ACTIVE), "utf8");
+  return { root, gameDir, configDir, homeDir, modsConfigPath };
+}
+
+export async function removeSandbox(sandbox: Sandbox): Promise<void> {
+  // WebView2 helper processes can hold files for a moment after exit.
+  await rm(sandbox.root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+}
+
+async function writeJson(path: string, value: unknown): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, JSON.stringify(value), "utf8");
+}
+
+export async function readSettings(sandbox: Sandbox): Promise<{ game_dir: string | null }> {
+  const text = await readFile(join(sandbox.configDir, "rimworld", "settings.json"), "utf8");
+  return JSON.parse(text) as { game_dir: string | null };
+}
+
+/** Ids inside `<activeMods>`, in order. */
+export function activeIds(xml: string): string[] {
+  const block = /<activeMods>([\s\S]*?)<\/activeMods>/.exec(xml)?.[1] ?? "";
+  return [...block.matchAll(/<li>(.*?)<\/li>/g)].map((match) => match[1]);
+}
+
+export async function backups(sandbox: Sandbox): Promise<string[]> {
+  const files = await readdir(dirname(sandbox.modsConfigPath));
+  return files.filter((name) => name.startsWith("ModsConfig.xml.") && name.endsWith(".bak"));
+}
