@@ -19,6 +19,8 @@ export function describeError(error: CommandError): string {
       return NO_ACTIVE_LIST;
     case "File":
       return error.detail;
+    case "Network":
+      return `Download failed: ${error.detail}`;
     case "Internal":
       return `Unexpected error: ${error.detail}`;
   }

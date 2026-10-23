@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_GAME_ID } from "@/config";
+import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useModList } from "@/hooks/useModList";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
@@ -29,6 +30,7 @@ function ModManager({ gameId }: { gameId: string }) {
   const unsaved = hasUnsavedChanges(state);
   const { asking, guard, confirm, cancel } = useUnsavedGuard(unsaved);
   const [folderOpen, setFolderOpen] = useState(false);
+  const rules = useCommunityRules(gameId, () => guard(() => void scan()));
 
   return (
     <div className="flex h-screen flex-col">
@@ -40,6 +42,8 @@ function ModManager({ gameId }: { gameId: string }) {
         onSort={sort}
         onSave={save}
         onGameFolder={() => setFolderOpen(true)}
+        updatingRules={rules.updating}
+        onUpdateRules={() => void rules.update()}
       />
       <Body
         gameId={gameId}
