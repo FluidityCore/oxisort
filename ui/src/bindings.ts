@@ -21,6 +21,8 @@ export const commands = {
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
+	/**  Opens a scanned mod's folder in the system file manager. */
+	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 };
 
 /* Types */
@@ -32,6 +34,8 @@ export type CommandError =
 { kind: "GameNotFound"; detail: string } | 
 /**  Sorting or validating before the game was scanned. */
 { kind: "NotScanned"; detail: string } | 
+/**  No scanned mod has this id. */
+{ kind: "UnknownMod"; detail: string } | 
 /**  Mods (by id) forming each dependency cycle. */
 { kind: "Cycle"; detail: string[][] } | 
 /**  The game's active list doesn't exist yet, so it can't be saved. */
