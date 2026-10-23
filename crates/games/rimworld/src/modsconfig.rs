@@ -13,18 +13,22 @@ use roxmltree::{Document, Node};
 const FILE_NAME: &str = "ModsConfig.xml";
 /// Timestamped backups kept next to the file; older ones are deleted.
 const BACKUPS_KEPT: usize = 10;
+/// Package ids of the official expansions (Royalty, Ideology…), not the base game.
+const EXPANSION_PREFIX: &str = "ludeon.rimworld.";
 
 /// Active package ids, lowercased, in load order.
 pub fn parse_active(xml: &str) -> Result<Vec<String>, String> {
     let doc = Document::parse(xml.trim_start_matches('\u{feff}')).map_err(|e| e.to_string())?;
-    let ids = active_node(&doc)
-        .into_iter()
-        .flat_map(|node| node.children())
+    Ok(active_node(&doc).map(list_ids).unwrap_or_default())
+}
+
+/// Lowercased text of each `<li>` child of `list`.
+pub(crate) fn list_ids(list: Node) -> Vec<String> {
+    list.children()
         .filter(|li| li.is_element() && li.tag_name().name().eq_ignore_ascii_case("li"))
         .filter_map(|li| li.text().map(str::trim).filter(|t| !t.is_empty()))
         .map(str::to_lowercase)
-        .collect();
-    Ok(ids)
+        .collect()
 }
 
 /// `xml` with its `<activeMods>` block replaced by `ids`.
@@ -57,6 +61,44 @@ pub fn replace_active(xml: &str, ids: &[String]) -> Result<String, String> {
     ))
 }
 
+/// A standalone mod list in ModsConfig.xml format, as RimSort exports it.
+/// Active official expansions are listed as known so the game keeps them.
+pub fn export(ids: &[String], game_version: Option<&str>) -> String {
+    let version = game_version
+        .map(|v| {
+            format!(
+                "
+  <version>{}</version>",
+                escape(v)
+            )
+        })
+        .unwrap_or_default();
+    let expansions: Vec<String> = ids
+        .iter()
+        .filter(|id| id.starts_with(EXPANSION_PREFIX))
+        .cloned()
+        .collect();
+    format!(
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>
+<ModsConfigData>{version}
+  {}
+  {}
+</ModsConfigData>
+",
+        active_block(
+            ids, "  ", "
+"
+        ),
+        list_block(
+            "knownExpansions",
+            &expansions,
+            "  ",
+            "
+"
+        ),
+    )
+}
+
 /// The file's own line ending: the game writes CRLF on Windows.
 fn line_ending(xml: &str) -> &'static str {
     if xml.contains("\r\n") { "\r\n" } else { "\n" }
@@ -78,11 +120,15 @@ fn line_indent(xml: &str, position: usize) -> String {
 }
 
 fn active_block(ids: &[String], indent: &str, newline: &str) -> String {
+    list_block("activeMods", ids, indent, newline)
+}
+
+fn list_block(tag: &str, ids: &[String], indent: &str, newline: &str) -> String {
     let items: String = ids
         .iter()
         .map(|id| format!("{newline}{indent}  <li>{}</li>", escape(id)))
         .collect();
-    format!("<activeMods>{items}{newline}{indent}</activeMods>")
+    format!("<{tag}>{items}{newline}{indent}</{tag}>")
 }
 
 fn escape(text: &str) -> String {
@@ -220,6 +266,19 @@ mod tests {
         let updated = replace_active(xml, &ids(&["a&b"])).expect("valid");
         assert!(updated.contains("<li>a&amp;b</li>"));
         assert_eq!(parse_active(&updated).expect("valid"), ["a&b"]);
+    }
+
+    #[test]
+    fn export_round_trips_and_lists_active_expansions() {
+        let active = ids(&["ludeon.rimworld", "ludeon.rimworld.biotech", "test.mod.a"]);
+        let xml = export(&active, Some("1.7"));
+        assert_eq!(parse_active(&xml).expect("valid"), active);
+        assert!(xml.contains("<version>1.7</version>"));
+        assert!(xml.contains(
+            "<knownExpansions>
+    <li>ludeon.rimworld.biotech</li>
+  </knownExpansions>"
+        ));
     }
 
     #[test]

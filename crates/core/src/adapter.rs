@@ -35,6 +35,14 @@ pub struct ScanReport {
     pub issues: Vec<ScanIssue>,
 }
 
+/// How a game's mod list files appear in open and save dialogs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileFilter {
+    pub name: &'static str,
+    /// Without the leading dot, e.g. `xml`.
+    pub extensions: &'static [&'static str],
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum AdapterError {
     #[error("game installation not found: {0}")]
@@ -65,4 +73,10 @@ pub trait GameAdapter: Send + Sync {
     fn community_rules_url(&self) -> Option<&'static str>;
     /// Parses a downloaded community rules file.
     fn parse_community_rules(&self, text: &str) -> Result<RuleSet, AdapterError>;
+    /// File type for importing and exporting mod lists.
+    fn mod_list_filter(&self) -> FileFilter;
+    /// Mod ids in load order from a shared mod list file.
+    fn parse_mod_list(&self, text: &str) -> Result<Vec<String>, AdapterError>;
+    /// A mod list file with `ids` in load order, readable by [`Self::parse_mod_list`].
+    fn export_mod_list(&self, ids: &[String], game_version: Option<&str>) -> String;
 }
