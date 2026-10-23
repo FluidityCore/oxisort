@@ -26,6 +26,8 @@ export type ModListAction =
   /** Drag and drop: into the active list at `index` (end if omitted), or out of it. */
   | { type: "move"; id: string; to: ListName; index?: number }
   | { type: "reorder"; active: string[] }
+  /** A mod list read from a file: these installed mods become the active list. */
+  | { type: "import"; active: string[] }
   | { type: "saved"; active: string[] }
   | { type: "select"; id: string };
 
@@ -56,14 +58,25 @@ function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod
   return { mods, copies };
 }
 
+/** `active` in its order; every other installed mod goes inactive. */
+function replaceActive(state: ReadyState, ids: string[]): ReadyState {
+  const active = ids.filter((id) => id in state.mods);
+  return { ...state, active, inactive: inactiveFor(state.mods, active) };
+}
+
+/** Installed mods not in `active`, sorted by name. */
+function inactiveFor(mods: ModsById, active: string[]): string[] {
+  const activeSet = new Set(active);
+  return Object.keys(mods)
+    .filter((id) => !activeSet.has(id))
+    .sort(byName(mods));
+}
+
 function loaded(scan: ScanResult): ReadyState {
   const { mods, copies } = indexMods(scan.report.mods);
   // Without the game's own list, every scanned mod starts active.
   const active = scan.active ? scan.active.filter((id) => id in mods) : Object.keys(mods);
-  const activeSet = new Set(active);
-  const inactive = Object.keys(mods)
-    .filter((id) => !activeSet.has(id))
-    .sort(byName(mods));
+  const inactive = inactiveFor(mods, active);
   const saved = scan.active ? active : null;
   return {
     status: "ready",
@@ -105,6 +118,8 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return move(state, action.id, action.to, action.index);
     case "reorder":
       return { ...state, active: action.active };
+    case "import":
+      return replaceActive(state, action.active);
     case "saved":
       return { ...state, saved: action.active };
     case "select":
