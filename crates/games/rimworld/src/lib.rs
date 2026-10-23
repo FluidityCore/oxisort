@@ -75,6 +75,10 @@ impl GameAdapter for RimWorld {
         })
     }
 
+    fn executable(&self, paths: &GamePaths) -> Option<PathBuf> {
+        paths::executable(&paths.game_dir)
+    }
+
     fn mod_list_filter(&self) -> FileFilter {
         FileFilter {
             name: "RimWorld mod list",

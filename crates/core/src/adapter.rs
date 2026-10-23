@@ -73,6 +73,9 @@ pub trait GameAdapter: Send + Sync {
     fn community_rules_url(&self) -> Option<&'static str>;
     /// Parses a downloaded community rules file.
     fn parse_community_rules(&self, text: &str) -> Result<RuleSet, AdapterError>;
+    /// The program that starts the game, if one is installed in `paths.game_dir`.
+    /// On macOS it may be an `.app` bundle.
+    fn executable(&self, paths: &GamePaths) -> Option<PathBuf>;
     /// File type for importing and exporting mod lists.
     fn mod_list_filter(&self) -> FileFilter;
     /// Mod ids in load order from a shared mod list file.
