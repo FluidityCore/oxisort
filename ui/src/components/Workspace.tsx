@@ -5,9 +5,8 @@ import { ModDetails } from "@/components/mods/ModDetails";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { useIssues } from "@/hooks/useIssues";
 import { groupIssues } from "@/lib/messages";
-import type { ModListAction, ModListState } from "@/state/modListReducer";
+import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
-type ReadyState = Extract<ModListState, { status: "ready" }>;
 type WorkspaceProps = { gameId: string; state: ReadyState; dispatch: Dispatch<ModListAction> };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
@@ -43,10 +42,16 @@ export function Workspace({ gameId, state, dispatch }: WorkspaceProps) {
         <ModDetails
           mod={state.selected ? state.mods[state.selected] : null}
           mods={state.mods}
+          copies={state.selected ? state.copies[state.selected] : undefined}
           issues={state.selected ? issuesById[state.selected] : undefined}
         />
       </main>
-      <IssuesPanel issues={issues} mods={state.mods} onSelect={select} />
+      <IssuesPanel
+        issues={issues}
+        scanIssues={state.scan.report.issues}
+        mods={state.mods}
+        onSelect={select}
+      />
     </>
   );
 }

@@ -40,8 +40,12 @@ export function useModList(gameId: string) {
   const save = useCallback(async () => {
     if (!active) return;
     const result = await commands.saveActive(gameId, active);
-    if (result.status === "ok") toast.success(`Saved ${active.length} active mods`);
-    else toast.error(describeError(result.error));
+    if (result.status === "ok") {
+      dispatch({ type: "saved", active });
+      toast.success(`Saved ${active.length} active mods`);
+    } else {
+      toast.error(describeError(result.error));
+    }
   }, [gameId, active]);
 
   return { state, dispatch, scan, sort, save };
