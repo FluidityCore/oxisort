@@ -11,6 +11,8 @@ export function describeError(error: CommandError): string {
       return `Unsupported game: ${error.detail}`;
     case "NotScanned":
       return "Mods haven't been scanned yet.";
+    case "UnknownMod":
+      return `Mod not found: ${error.detail}`;
     case "Cycle":
       return `Dependency cycles: ${error.detail.map((cycle) => cycle.join(" → ")).join("; ")}`;
     case "NoActiveList":
