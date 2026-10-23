@@ -54,14 +54,40 @@ Root `<ModsConfigData>`:
 - `<activeMods><li>packageId</li>…</activeMods>` — **order = load order**
 - `<knownExpansions>` — DLCs the game has seen
 
+On Windows the game writes it as **UTF-8 with BOM and CRLF line endings**,
+ids lowercased, two-space indentation. Real 1.7.4985 file on first launch:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<ModsConfigData>
+  <version>1.7.4985 rev1269</version>
+  <activeMods>
+    <li>ludeon.rimworld</li>
+    <li>ludeon.rimworld.royalty</li>
+    …
+  </activeMods>
+  <knownExpansions>
+    <li>ludeon.rimworld.royalty</li>
+    …
+  </knownExpansions>
+</ModsConfigData>
+```
+
+The `Config` folder (with `ModsConfig.xml`, `Prefs.xml`, `KeyPrefs.xml`,
+`Knowledge.xml`, `LastPlayedVersion.txt`) only exists after the game has been
+launched on that machine. Steam Cloud syncs `Saves/` and `Scenarios/` but not
+`Config/`, so a PC can have saves and no config.
+
 Always back up the file before writing it.
 
 Implemented in `crates/games/rimworld/src/modsconfig.rs`:
 - Read: `<li>` entries of `activeMods`, lowercased. A missing file means
   "the game never wrote it" (`None`), not an error.
 - Write: replaces only the `<activeMods>` byte range (from roxmltree), keeping
-  `version`, `knownExpansions` and formatting untouched; writes via a `.tmp`
-  file and rename; keeps the 10 newest `ModsConfig.xml.<millis>.bak` backups.
+  `version`, `knownExpansions`, the BOM and formatting untouched, and reusing
+  the file's own line ending (CRLF on Windows); writes via a `.tmp` file and
+  rename; keeps the 10 newest `ModsConfig.xml.<millis>.bak` backups. Saving an
+  unchanged list leaves a real 1.7 file byte-identical.
 - Oxisort never creates the file itself: saving requires that it exists.
 
 ## Paths
@@ -99,12 +125,9 @@ Always loaded first, in this order (as `SortRules` data, not sorter code):
 
 Harmony (`brrainz.harmony`) is conventionally placed before Core.
 
-## Pending verification
+## RimWorld 1.7
 
-- RimWorld 1.7 (Waylith engine, unstable beta since 2026-10-12). Confirmed on
-  1.7.4985: same game folder layout, `Data/` official content, Workshop path
-  and About.xml format as 1.6. **Unconfirmed:** where 1.7 stores
-  `ModsConfig.xml` — on a machine running 1.7 the usual `Config` folder didn't
-  exist and no `ModsConfig.xml` was found anywhere under the user profile
-  (only `Saves/` and `Scenarios/` in `LocalLow/.../RimWorld by Ludeon Studios`).
-  Verify before implementing the active-list read/write.
+RimWorld 1.7 (Waylith engine, unstable beta since 2026-10-12). Confirmed on
+1.7.4985 (Windows, Steam): same game folder layout, `Data/` official content,
+Workshop path, About.xml format, and `ModsConfig.xml` path and format as 1.6.
+Record any 1.7 difference found later here.
