@@ -1,13 +1,14 @@
 mod commands;
 pub mod community_rules;
 mod error;
+pub mod mod_lists;
 pub mod settings;
 pub mod state;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
-use crate::commands::{community, files, mods, settings as settings_commands};
+use crate::commands::{community, files, lists, mods, settings as settings_commands};
 use crate::state::AppState;
 
 /// Where the generated TypeScript bindings live, relative to `src-tauri`.
@@ -26,6 +27,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_game_dir,
             files::open_mod_folder,
             community::update_community_rules,
+            lists::import_mod_list,
+            lists::export_mod_list,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.
@@ -42,6 +45,7 @@ pub fn run() {
 
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(builder.invoke_handler())
         .setup(|app| {
             // End-to-end tests point this at a temp folder; unset in normal use.
