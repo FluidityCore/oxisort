@@ -8,7 +8,7 @@ use crate::ModId;
 ///
 /// Relations (`requires`, `load_after`…) hold ids of other mods of the same
 /// game. Anything game-specific goes in `extra`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, specta::Type)]
 pub struct Mod {
     pub id: ModId,
     pub name: String,

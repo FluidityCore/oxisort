@@ -32,12 +32,16 @@ impl GameAdapter for RimWorld {
     }
 
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport {
-        let version = game_version(&paths.game_dir);
+        let version = self.game_version(paths);
         scanner::scan(paths, version.as_deref())
     }
 
     fn sort_rules(&self) -> SortRules {
         rules::sort_rules()
+    }
+
+    fn game_version(&self, paths: &GamePaths) -> Option<String> {
+        game_version(&paths.game_dir)
     }
 }
 

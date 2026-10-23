@@ -13,7 +13,7 @@ use crate::graph::LoadGraph;
 use crate::{Mod, ModId};
 
 /// Which related mods a tier pulls in along with its members.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub enum Pull {
     None,
     /// Everything the members need to load after (for "load first" tiers).
@@ -23,7 +23,7 @@ pub enum Pull {
 }
 
 /// A group of mods sorted together. Tiers load in the order they are listed.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct Tier {
     pub name: String,
     /// Member ids, in preferred order when no rule decides between them.
@@ -32,14 +32,14 @@ pub struct Tier {
 }
 
 /// Game-provided sorting data (e.g. "Harmony and Core first").
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct SortRules {
     pub tiers: Vec<Tier>,
     /// Tier for mods not claimed by any other tier.
     pub default_tier: usize,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize, specta::Type)]
 pub enum SortError {
     #[error("dependency cycles found: {0:?}")]
     Cycle(Vec<Vec<ModId>>),
