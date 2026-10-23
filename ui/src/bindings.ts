@@ -28,6 +28,13 @@ export const commands = {
 	 *  mods they cover; rescan to apply them.
 	 */
 	updateCommunityRules: (gameId: string) => typedError<number, CommandError>(__TAURI_INVOKE("update_community_rules", { gameId })),
+	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
+	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
+	/**
+	 *  Asks where to save and writes `ids` as a mod list file. Returns the file's
+	 *  path, or `None` if the user cancelled.
+	 */
+	exportModList: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_list", { gameId, ids })),
 };
 
 /* Types */
@@ -106,6 +113,14 @@ export type GameSettings_Deserialize = {
 export type GameSettings_Serialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir: string | null,
+};
+
+/**  A mod list read from a file. Nothing is applied until the user saves. */
+export type ImportedList = {
+	/**  Installed mods from the file, in its load order. */
+	active: string[],
+	/**  Mods the file lists that aren't installed. */
+	missing: string[],
 };
 
 export type Issue = {

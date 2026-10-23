@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -45,6 +45,11 @@ impl LoadedGame {
             Some(rules) => rules.apply_to_sort_rules(&base),
             None => base,
         }
+    }
+
+    /// Ids of every scanned mod.
+    pub fn installed_ids(&self) -> HashSet<String> {
+        self.mods.iter().map(|found| found.id.id.clone()).collect()
     }
 
     /// Folder of the scanned mod `id` (its first copy). Only scanned mods can

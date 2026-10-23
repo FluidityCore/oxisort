@@ -1,0 +1,77 @@
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use oxisort_core::{FileFilter, GameAdapter};
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
+
+use crate::error::CommandError;
+use crate::mod_lists::{self, ImportedList};
+use crate::state::AppState;
+
+/// End-to-end tests set this to skip the native dialog; unset in normal use.
+const DIALOG_PATH_ENV: &str = "OXISORT_DIALOG_PATH";
+
+/// Asks for a mod list file and reads it. `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn import_mod_list(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<ImportedList>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let installed = state.with_game(&game_id, |game| game.installed_ids())?;
+    let Some(path) = ask_path(app, adapter.mod_list_filter(), Dialog::Open).await? else {
+        return Ok(None);
+    };
+    mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
+}
+
+/// Asks where to save and writes `ids` as a mod list file. Returns the file's
+/// path, or `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn export_mod_list(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    ids: Vec<String>,
+) -> Result<Option<String>, CommandError> {
+    let adapter: Arc<dyn GameAdapter> = state.adapter(&game_id)?;
+    let version = state.with_game(&game_id, |game| game.version.clone())?;
+    let Some(path) = ask_path(app, adapter.mod_list_filter(), Dialog::Save).await? else {
+        return Ok(None);
+    };
+    mod_lists::export(&path, adapter.as_ref(), &ids, version.as_deref())?;
+    Ok(Some(path.display().to_string()))
+}
+
+enum Dialog {
+    Open,
+    Save,
+}
+
+/// Shows the native file dialog off the main thread.
+async fn ask_path(
+    app: AppHandle,
+    filter: FileFilter,
+    kind: Dialog,
+) -> Result<Option<PathBuf>, CommandError> {
+    if let Some(path) = std::env::var_os(DIALOG_PATH_ENV).filter(|p| !p.is_empty()) {
+        return Ok(Some(path.into()));
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let dialog = app
+            .dialog()
+            .file()
+            .add_filter(filter.name, filter.extensions);
+        let picked = match kind {
+            Dialog::Open => dialog.blocking_pick_file(),
+            Dialog::Save => dialog.set_file_name("modlist.xml").blocking_save_file(),
+        };
+        picked.and_then(|path| path.into_path().ok())
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))
+}
