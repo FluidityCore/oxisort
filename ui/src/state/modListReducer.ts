@@ -23,11 +23,26 @@ export type ModListAction =
   | { type: "failed"; message: string }
   | { type: "activate"; id: string }
   | { type: "deactivate"; id: string }
+  /** Drag and drop: into the active list at `index` (end if omitted), or out of it. */
+  | { type: "move"; id: string; to: ListName; index?: number }
   | { type: "reorder"; active: string[] }
   | { type: "saved"; active: string[] }
   | { type: "select"; id: string };
 
+export type ListName = "active" | "inactive";
+
 export const initialModListState: ModListState = { status: "loading" };
+
+/** Moves `id` to `to`, keeping the inactive list sorted by name. */
+function move(state: ReadyState, id: string, to: ListName, index?: number): ReadyState {
+  const active = state.active.filter((other) => other !== id);
+  const inactive = state.inactive.filter((other) => other !== id);
+  if (to === "inactive") {
+    return { ...state, active, inactive: [...inactive, id].sort(byName(state.mods)) };
+  }
+  const at = Math.min(Math.max(index ?? active.length, 0), active.length);
+  return { ...state, active: [...active.slice(0, at), id, ...active.slice(at)], inactive };
+}
 
 function byName(mods: ModsById) {
   return (a: string, b: string) => mods[a].name.localeCompare(mods[b].name);
@@ -83,17 +98,11 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
 
   switch (action.type) {
     case "activate":
-      return {
-        ...state,
-        active: [...state.active, action.id],
-        inactive: state.inactive.filter((id) => id !== action.id),
-      };
+      return move(state, action.id, "active");
     case "deactivate":
-      return {
-        ...state,
-        active: state.active.filter((id) => id !== action.id),
-        inactive: [...state.inactive, action.id].sort(byName(state.mods)),
-      };
+      return move(state, action.id, "inactive");
+    case "move":
+      return move(state, action.id, action.to, action.index);
     case "reorder":
       return { ...state, active: action.active };
     case "saved":
