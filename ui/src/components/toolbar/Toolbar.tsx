@@ -1,4 +1,4 @@
-import { ArrowDownUp, RefreshCw, Save } from "lucide-react";
+import { ArrowDownUp, FolderCog, RefreshCw, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -8,12 +8,22 @@ import type { ScanResult } from "@/lib/types";
 type ToolbarProps = {
   scan: ScanResult | null;
   busy: boolean;
+  unsaved: boolean;
   onRescan: () => void;
   onSort: () => void;
   onSave: () => void;
+  onGameFolder: () => void;
 };
 
-export function Toolbar({ scan, busy, onRescan, onSort, onSave }: ToolbarProps) {
+export function Toolbar({
+  scan,
+  busy,
+  unsaved,
+  onRescan,
+  onSort,
+  onSave,
+  onGameFolder,
+}: ToolbarProps) {
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
       <h1 className="font-semibold">Oxisort</h1>
@@ -24,24 +34,32 @@ export function Toolbar({ scan, busy, onRescan, onSort, onSave }: ToolbarProps) 
         </p>
       )}
       <div className="ml-auto flex gap-2">
+        <Button variant="ghost" size="sm" onClick={onGameFolder} aria-label="Game folder">
+          <FolderCog />
+        </Button>
         <Button variant="outline" size="sm" onClick={onRescan} disabled={busy}>
           <RefreshCw /> Rescan
         </Button>
         <Button size="sm" onClick={onSort} disabled={busy || !scan}>
           <ArrowDownUp /> Sort
         </Button>
-        <SaveButton canSave={!busy && Boolean(scan?.active)} onSave={onSave} />
+        <SaveButton canSave={!busy && Boolean(scan?.active)} unsaved={unsaved} onSave={onSave} />
       </div>
     </header>
   );
 }
 
+type SaveButtonProps = { canSave: boolean; unsaved: boolean; onSave: () => void };
+
 /** Saving is only allowed once the game has written its own active list. */
-function SaveButton({ canSave, onSave }: { canSave: boolean; onSave: () => void }) {
+function SaveButton({ canSave, unsaved, onSave }: SaveButtonProps) {
   if (canSave) {
     return (
-      <Button variant="outline" size="sm" onClick={onSave}>
+      <Button variant={unsaved ? "default" : "outline"} size="sm" onClick={onSave}>
         <Save /> Save
+        {unsaved && (
+          <span className="size-1.5 rounded-full bg-warning" aria-label="Unsaved changes" />
+        )}
       </Button>
     );
   }

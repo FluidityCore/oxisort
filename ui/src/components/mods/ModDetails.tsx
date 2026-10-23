@@ -3,9 +3,15 @@ import { Separator } from "@/components/ui/separator";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, Mod, ModsById } from "@/lib/types";
 
-type ModDetailsProps = { mod: Mod | null; mods: ModsById; issues: Issue[] | undefined };
+type ModDetailsProps = {
+  mod: Mod | null;
+  mods: ModsById;
+  /** Every installed copy when the mod is installed more than once. */
+  copies: Mod[] | undefined;
+  issues: Issue[] | undefined;
+};
 
-export function ModDetails({ mod, mods, issues }: ModDetailsProps) {
+export function ModDetails({ mod, mods, copies, issues }: ModDetailsProps) {
   if (!mod) {
     return (
       <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
@@ -15,6 +21,25 @@ export function ModDetails({ mod, mods, issues }: ModDetailsProps) {
   }
   return (
     <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
+      <Summary mod={mod} />
+      {copies && <Copies copies={copies} />}
+      <Separator />
+      <Relation label="Requires" ids={mod.requires} mods={mods} />
+      <Relation label="Loads after" ids={mod.load_after} mods={mods} />
+      <Relation label="Loads before" ids={mod.load_before} mods={mods} />
+      <Relation label="Incompatible with" ids={mod.incompatible_with} mods={mods} />
+      {issues?.map((issue, i) => (
+        <p key={i} className={issue.severity === "Error" ? "text-destructive" : "text-warning"}>
+          {describeIssue(issue, mods)}
+        </p>
+      ))}
+    </aside>
+  );
+}
+
+function Summary({ mod }: { mod: Mod }) {
+  return (
+    <>
       <header>
         <h2 className="text-base font-semibold">{mod.name}</h2>
         <p className="font-mono text-xs break-all text-muted-foreground">{mod.id.id}</p>
@@ -30,17 +55,26 @@ export function ModDetails({ mod, mods, issues }: ModDetailsProps) {
       </div>
       {mod.authors.length > 0 && <p>By {mod.authors.join(", ")}</p>}
       <p className="text-xs break-all text-muted-foreground">{mod.path}</p>
-      <Separator />
-      <Relation label="Requires" ids={mod.requires} mods={mods} />
-      <Relation label="Loads after" ids={mod.load_after} mods={mods} />
-      <Relation label="Loads before" ids={mod.load_before} mods={mods} />
-      <Relation label="Incompatible with" ids={mod.incompatible_with} mods={mods} />
-      {issues?.map((issue, i) => (
-        <p key={i} className={issue.severity === "Error" ? "text-destructive" : "text-warning"}>
-          {describeIssue(issue, mods)}
-        </p>
-      ))}
-    </aside>
+    </>
+  );
+}
+
+/** The first copy is the one Oxisort uses; the rest are listed so they can be removed. */
+function Copies({ copies }: { copies: Mod[] }) {
+  return (
+    <div className="rounded-md border border-warning/50 p-2">
+      <h3 className="text-xs font-medium text-warning">Installed {copies.length} times</h3>
+      <ul className="mt-1 flex flex-col gap-1">
+        {copies.map((copy, i) => (
+          <li key={copy.path} className="text-xs break-all">
+            <Badge variant={i === 0 ? "secondary" : "outline"}>
+              {i === 0 ? "used" : copy.source}
+            </Badge>{" "}
+            {copy.path}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
