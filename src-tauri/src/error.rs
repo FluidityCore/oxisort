@@ -19,6 +19,8 @@ pub enum CommandError {
     NoActiveList,
     /// Reading or writing a game file failed.
     File(String),
+    /// The copy of this game (by id) that Oxisort started is still running.
+    AlreadyRunning(String),
     /// A download failed (no connection, timeout, HTTP error…).
     Network(String),
     Internal(String),
