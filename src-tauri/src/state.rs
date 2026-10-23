@@ -27,6 +27,15 @@ impl LoadedGame {
             .filter_map(|id| by_id.get(id.as_str()).map(|m| (*m).clone()))
             .collect()
     }
+
+    /// Folder of the scanned mod `id` (its first copy). Only scanned mods can
+    /// be opened, so the UI can't ask to open an arbitrary path.
+    pub fn mod_folder(&self, id: &str) -> Option<PathBuf> {
+        self.mods
+            .iter()
+            .find(|found| found.id.id == id)
+            .map(|found| found.path.clone())
+    }
 }
 
 pub struct AppState {

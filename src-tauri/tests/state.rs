@@ -22,9 +22,9 @@ fn copy(id: &str, source: &str, requires: &[&str]) -> Mod {
     }
 }
 
-#[test]
-fn select_uses_the_first_copy_of_a_duplicated_id() {
-    let game = LoadedGame {
+/// `test.mod.a` is installed twice: locally first, then from the Workshop.
+fn game_with_duplicate() -> LoadedGame {
+    LoadedGame {
         paths: GamePaths {
             game_dir: PathBuf::from("game"),
             mod_roots: Vec::new(),
@@ -36,10 +36,23 @@ fn select_uses_the_first_copy_of_a_duplicated_id() {
             copy("test.mod.a", "workshop", &[]),
         ],
         version: None,
-    };
+    }
+}
 
-    let selected = game.select(&["test.mod.a".into(), "test.mod.b".into()]);
+#[test]
+fn select_uses_the_first_copy_of_a_duplicated_id() {
+    let selected = game_with_duplicate().select(&["test.mod.a".into(), "test.mod.b".into()]);
     assert_eq!(selected.len(), 2);
     assert_eq!(selected[0].source, "local");
     assert_eq!(selected[0].requires, ["test.mod.b"]);
+}
+
+#[test]
+fn mod_folder_is_the_first_copy_and_only_for_scanned_mods() {
+    let game = game_with_duplicate();
+    assert_eq!(
+        game.mod_folder("test.mod.a"),
+        Some(PathBuf::from("local").join("test.mod.a"))
+    );
+    assert_eq!(game.mod_folder("not.scanned"), None);
 }
