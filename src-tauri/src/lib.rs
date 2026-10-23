@@ -8,7 +8,7 @@ pub mod state;
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
-use crate::commands::{community, files, lists, mods, settings as settings_commands};
+use crate::commands::{community, files, launch, lists, mods, settings as settings_commands};
 use crate::state::AppState;
 
 /// Where the generated TypeScript bindings live, relative to `src-tauri`.
@@ -29,6 +29,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             community::update_community_rules,
             lists::import_mod_list,
             lists::export_mod_list,
+            launch::launch_game,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.

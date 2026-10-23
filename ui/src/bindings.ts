@@ -35,6 +35,8 @@ export const commands = {
 	 *  path, or `None` if the user cancelled.
 	 */
 	exportModList: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_list", { gameId, ids })),
+	/**  Starts the game from its folder. Doesn't wait for it to exit. */
+	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
 };
 
 /* Types */
