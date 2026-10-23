@@ -36,6 +36,7 @@ fn game_with_duplicate() -> LoadedGame {
             copy("test.mod.a", "workshop", &[]),
         ],
         version: None,
+        rules: None,
     }
 }
 

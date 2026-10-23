@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use oxisort_core::{GameAdapter, GamePaths, Mod};
+use oxisort_core::{GameAdapter, GamePaths, Mod, RuleSet, SortRules};
 use oxisort_rimworld::RimWorld;
 
 use crate::error::CommandError;
@@ -12,6 +12,8 @@ pub struct LoadedGame {
     pub paths: GamePaths,
     pub mods: Vec<Mod>,
     pub version: Option<String>,
+    /// Downloaded community rules, applied when sorting and validating.
+    pub rules: Option<RuleSet>,
 }
 
 impl LoadedGame {
@@ -26,6 +28,23 @@ impl LoadedGame {
         ids.iter()
             .filter_map(|id| by_id.get(id.as_str()).map(|m| (*m).clone()))
             .collect()
+    }
+
+    /// [`Self::select`] with the community rules' extra relations applied.
+    pub fn select_with_rules(&self, ids: &[String]) -> Vec<Mod> {
+        let selected = self.select(ids);
+        match &self.rules {
+            Some(rules) => rules.apply_to_mods(&selected),
+            None => selected,
+        }
+    }
+
+    /// The game's tiers plus the community rules' extra tier members.
+    pub fn sort_rules(&self, base: SortRules) -> SortRules {
+        match &self.rules {
+            Some(rules) => rules.apply_to_sort_rules(&base),
+            None => base,
+        }
     }
 
     /// Folder of the scanned mod `id` (its first copy). Only scanned mods can
