@@ -41,14 +41,20 @@ export function modsConfigXml(active: string[]): string {
   return `${BOM}${lines.join("\r\n")}\r\n`;
 }
 
-/** A throwaway copy of the fixture install, its settings and a ModsConfig.xml. */
-export async function createSandbox(): Promise<Sandbox> {
+/**
+ * A throwaway copy of the fixture install, its settings and a ModsConfig.xml.
+ * `communityRules` is written as the cached community rules database.
+ */
+export async function createSandbox(communityRules: unknown = null): Promise<Sandbox> {
   const root = await mkdtemp(join(tmpdir(), "oxisort-e2e-"));
   await cp(FIXTURE_LIBRARY, join(root, "steam-library"), { recursive: true });
   const gameDir = join(root, "steam-library", "steamapps", "common", "RimWorld");
 
   const configDir = join(root, "oxisort");
   await writeJson(join(configDir, "rimworld", "settings.json"), { game_dir: gameDir });
+  if (communityRules !== null) {
+    await writeJson(join(configDir, "rimworld", "community-rules.json"), communityRules);
+  }
 
   const homeDir = join(root, "home");
   const modsConfigPath = join(
