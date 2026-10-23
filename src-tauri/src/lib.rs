@@ -1,4 +1,5 @@
 mod commands;
+pub mod community_rules;
 mod error;
 pub mod settings;
 pub mod state;
@@ -6,7 +7,7 @@ pub mod state;
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
-use crate::commands::{files, mods, settings as settings_commands};
+use crate::commands::{community, files, mods, settings as settings_commands};
 use crate::state::AppState;
 
 /// Where the generated TypeScript bindings live, relative to `src-tauri`.
@@ -24,6 +25,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::get_settings,
             settings_commands::set_game_dir,
             files::open_mod_folder,
+            community::update_community_rules,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.
