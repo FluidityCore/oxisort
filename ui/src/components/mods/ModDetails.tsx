@@ -1,0 +1,61 @@
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { describeIssue } from "@/lib/messages";
+import type { Issue, Mod, ModsById } from "@/lib/types";
+
+type ModDetailsProps = { mod: Mod | null; mods: ModsById; issues: Issue[] | undefined };
+
+export function ModDetails({ mod, mods, issues }: ModDetailsProps) {
+  if (!mod) {
+    return (
+      <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
+        Select a mod to see its details.
+      </aside>
+    );
+  }
+  return (
+    <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
+      <header>
+        <h2 className="text-base font-semibold">{mod.name}</h2>
+        <p className="font-mono text-xs break-all text-muted-foreground">{mod.id.id}</p>
+      </header>
+      <div className="flex flex-wrap gap-1">
+        <Badge variant="secondary">{mod.source}</Badge>
+        {mod.version && <Badge variant="outline">v{mod.version}</Badge>}
+        {mod.supported_versions.map((v) => (
+          <Badge key={v} variant="outline">
+            {v}
+          </Badge>
+        ))}
+      </div>
+      {mod.authors.length > 0 && <p>By {mod.authors.join(", ")}</p>}
+      <p className="text-xs break-all text-muted-foreground">{mod.path}</p>
+      <Separator />
+      <Relation label="Requires" ids={mod.requires} mods={mods} />
+      <Relation label="Loads after" ids={mod.load_after} mods={mods} />
+      <Relation label="Loads before" ids={mod.load_before} mods={mods} />
+      <Relation label="Incompatible with" ids={mod.incompatible_with} mods={mods} />
+      {issues?.map((issue, i) => (
+        <p key={i} className={issue.severity === "Error" ? "text-destructive" : "text-warning"}>
+          {describeIssue(issue, mods)}
+        </p>
+      ))}
+    </aside>
+  );
+}
+
+function Relation({ label, ids, mods }: { label: string; ids: string[]; mods: ModsById }) {
+  if (ids.length === 0) return null;
+  return (
+    <div>
+      <h3 className="text-xs font-medium text-muted-foreground">{label}</h3>
+      <ul>
+        {ids.map((id) => (
+          <li key={id} className={mods[id] ? "" : "text-muted-foreground italic"}>
+            {mods[id]?.name ?? id}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
