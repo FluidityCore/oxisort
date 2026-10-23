@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use oxisort_core::{GameAdapter, GamePaths, Mod};
@@ -26,15 +27,18 @@ impl LoadedGame {
 pub struct AppState {
     adapters: HashMap<String, Arc<dyn GameAdapter>>,
     games: Mutex<HashMap<String, LoadedGame>>,
+    /// Oxisort's own config folder, holding per-game settings.
+    pub config_dir: PathBuf,
 }
 
 impl AppState {
-    pub fn new() -> Self {
+    pub fn new(config_dir: PathBuf) -> Self {
         let rimworld: Arc<dyn GameAdapter> = Arc::new(RimWorld);
         let adapters = HashMap::from([(rimworld.id().as_str().to_string(), rimworld)]);
         Self {
             adapters,
             games: Mutex::new(HashMap::new()),
+            config_dir,
         }
     }
 

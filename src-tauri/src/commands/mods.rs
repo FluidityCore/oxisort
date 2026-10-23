@@ -1,8 +1,11 @@
+use std::path::PathBuf;
+
 use oxisort_core::{GameAdapter, GamePaths, Issue, ScanIssue, ScanReport, sort, validate};
 use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
+use crate::settings;
 use crate::state::{AppState, LoadedGame};
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -24,7 +27,8 @@ pub fn detect_paths(
     Ok(state.adapter(&game_id)?.detect_paths()?)
 }
 
-/// Detects the game, scans its mods and reads its active list off the main thread.
+/// Finds the game (manual folder or auto-detect), scans its mods and reads
+/// its active list off the main thread.
 #[tauri::command]
 #[specta::specta]
 pub async fn scan_mods(
@@ -32,7 +36,8 @@ pub async fn scan_mods(
     game_id: String,
 ) -> Result<ScanResult, CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let result = tauri::async_runtime::spawn_blocking(move || load(adapter.as_ref()))
+    let game_dir = settings::load(&state.config_dir, &game_id).game_dir;
+    let result = tauri::async_runtime::spawn_blocking(move || load(adapter.as_ref(), game_dir))
         .await
         .map_err(|error| CommandError::Internal(error.to_string()))??;
     let game = LoadedGame {
@@ -91,8 +96,12 @@ pub fn save_active(
     Ok(adapter.write_active(&paths, &active_ids)?)
 }
 
-fn load(adapter: &dyn GameAdapter) -> Result<ScanResult, CommandError> {
-    let paths = adapter.detect_paths()?;
+/// Uses the user's game folder when set, otherwise auto-detects.
+fn load(adapter: &dyn GameAdapter, game_dir: Option<PathBuf>) -> Result<ScanResult, CommandError> {
+    let paths = match game_dir {
+        Some(dir) => adapter.paths_from_game_dir(&dir)?,
+        None => adapter.detect_paths()?,
+    };
     let mut report = adapter.scan_mods(&paths);
     let game_version = adapter.game_version(&paths);
     // A broken active list shouldn't hide the mods: report it and go on.
