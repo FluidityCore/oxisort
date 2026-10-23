@@ -10,6 +10,10 @@ repository = "https://github.com/FluidityCore/oxisort"
 
 [workspace.dependencies]
 oxisort-core = { path = "crates/core" }
+oxisort-rimworld = { path = "crates/games/rimworld" }
+# specta 2 is still a release candidate: keep it pinned together with
+# tauri-specta and specta-typescript (src-tauri/Cargo.toml).
+specta = { version = "=2.0.0-rc.26", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

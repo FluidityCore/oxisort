@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::{GameId, Mod, SortRules};
 
 /// A folder that contains one mod per subfolder.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct ModRoot {
     /// Short label shown to the user and copied to [`Mod::source`].
     pub label: String,
@@ -13,7 +13,7 @@ pub struct ModRoot {
 }
 
 /// Where a game and its mods live on disk.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct GamePaths {
     pub game_dir: PathBuf,
     pub mod_roots: Vec<ModRoot>,
@@ -23,13 +23,13 @@ pub struct GamePaths {
 }
 
 /// A mod folder that couldn't be read. Scanning continues past it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct ScanIssue {
     pub path: PathBuf,
     pub message: String,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, specta::Type)]
 pub struct ScanReport {
     pub mods: Vec<Mod>,
     pub issues: Vec<ScanIssue>,
@@ -47,4 +47,6 @@ pub trait GameAdapter: Send + Sync {
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
     fn sort_rules(&self) -> SortRules;
+    /// Installed game version, used to check mods' supported versions.
+    fn game_version(&self, paths: &GamePaths) -> Option<String>;
 }
