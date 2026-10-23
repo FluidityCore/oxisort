@@ -49,3 +49,7 @@ Thumbs.db
 # Claude Code (local-only; project skills in .claude/skills stay versioned)
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Playwright
+ui/test-results/
+ui/playwright-report/

@@ -1,0 +1,41 @@
+import { cp } from "node:fs/promises";
+import { join } from "node:path";
+
+import { expect, test } from "./app";
+import { readSettings } from "./sandbox";
+import { button } from "./ui";
+
+test("a folder that isn't RimWorld is rejected and not saved", async ({ app }) => {
+  await button(app.page, "Game folder").click();
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Game folder" }).fill(app.sandbox.root);
+  await dialog.getByRole("button", { name: "Save folder" }).click();
+
+  await expect(dialog).toContainText("is not a RimWorld folder");
+  await expect(dialog.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+  expect((await readSettings(app.sandbox)).game_dir).toBe(app.sandbox.gameDir);
+});
+
+test("a valid folder is saved and rescanned", async ({ app }) => {
+  const other = join(app.sandbox.root, "other-install", "RimWorld");
+  await cp(app.sandbox.gameDir, other, { recursive: true });
+
+  await button(app.page, "Game folder").click();
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Game folder" }).fill(other);
+  await dialog.getByRole("button", { name: "Save folder" }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(app.page.getByRole("banner")).toContainText(other);
+  expect((await readSettings(app.sandbox)).game_dir).toBe(other);
+});
+
+test("Use auto-detection clears the saved folder", async ({ app }) => {
+  await button(app.page, "Game folder").click();
+  const dialog = app.page.getByRole("dialog");
+  await expect(dialog.getByRole("textbox")).toHaveValue(app.sandbox.gameDir);
+  await dialog.getByRole("button", { name: "Use auto-detection" }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect.poll(async () => (await readSettings(app.sandbox)).game_dir).toBeNull();
+});
