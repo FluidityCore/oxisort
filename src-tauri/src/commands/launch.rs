@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use tauri::State;
 
@@ -18,8 +18,13 @@ pub fn launch_game(state: State<'_, AppState>, game_id: String) -> Result<(), Co
             paths.game_dir.display()
         ))
     })?;
+    // The game logs to its own files; its console output would otherwise
+    // stream into Oxisort's and keep its handles open.
     command_for(&program)
         .current_dir(&paths.game_dir)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
         .spawn()
         .map(|_| ())
         .map_err(|error| CommandError::File(format!("{}: {error}", program.display())))
