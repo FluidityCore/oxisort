@@ -8,12 +8,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import type { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 
-type DiscardChangesDialogProps = { open: boolean; onConfirm: () => void; onCancel: () => void };
+type DiscardChangesDialogProps = {
+  discard: Pick<ReturnType<typeof useUnsavedGuard>, "asking" | "confirm" | "cancel">;
+};
 
-export function DiscardChangesDialog({ open, onConfirm, onCancel }: DiscardChangesDialogProps) {
+export function DiscardChangesDialog({ discard }: DiscardChangesDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
+    <AlertDialog open={discard.asking} onOpenChange={(next) => !next && discard.cancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
@@ -22,8 +25,8 @@ export function DiscardChangesDialog({ open, onConfirm, onCancel }: DiscardChang
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>Keep editing</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogCancel onClick={discard.cancel}>Keep editing</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={discard.confirm}>
             Discard changes
           </AlertDialogAction>
         </AlertDialogFooter>
