@@ -8,15 +8,22 @@ description: Expose backend logic to the frontend end to end — thin Tauri comm
 ## Steps
 
 1. **Command** in `src-tauri/src/commands/<area>.rs`, under ~15 lines:
-   - Takes `game_id: GameId` plus its parameters.
-   - Resolves the game adapter from `game_id`.
-   - Calls `core` / the adapter, maps the error, returns the result.
+   - `#[tauri::command]` + `#[specta::specta]`.
+   - Takes `game_id: String` plus its parameters.
+   - Resolves the adapter with `state.adapter(&game_id)` (`AppState` in
+     `src-tauri/src/state.rs`); scanned mods live in `state.with_game(..)`.
+   - Calls `core` / the adapter and returns `Result<T, CommandError>`
+     (`src-tauri/src/error.rs`), adding a variant there if needed.
    - No business logic here. If you need logic, it belongs in `core` or a
      game crate (use the `core-module` skill).
-2. **Register** it in the `invoke_handler` in `src-tauri/src/lib.rs`.
-3. **Types:** derive `specta::Type` on every type crossing the boundary and
-   regenerate the bindings into `ui/src/bindings.ts`. Never hand-write types
-   that mirror Rust structs.
+2. **Register** it in `collect_commands![..]` in `specta_builder()`
+   (`src-tauri/src/lib.rs`).
+3. **Types:** derive `specta::Type` on every type crossing the boundary, then
+   regenerate `ui/src/bindings.ts` with `cargo test -p oxisort --test bindings`
+   (debug app starts also regenerate it). Never edit the bindings or
+   hand-write types that mirror Rust structs. specta 2 is a release
+   candidate: keep `specta`, `tauri-specta` and `specta-typescript` pinned to
+   matching versions.
 4. **Hook** in `ui/src/hooks/use<Action>.ts`:
    - Exposes `data`, `isLoading` and `error`.
    - Takes `gameId` as a parameter. Never assume RimWorld.
