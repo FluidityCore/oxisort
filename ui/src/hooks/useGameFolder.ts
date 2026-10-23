@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -8,16 +8,20 @@ import { describeError } from "@/lib/messages";
 export function useGameFolder(gameId: string, open: boolean, onSaved: () => void) {
   const [folder, setFolder] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Typing before the setting loads wins over the loaded value.
+  const edited = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+    edited.current = false;
     void commands.getSettings(gameId).then((result) => {
-      if (result.status === "ok") setFolder(result.data.game_dir ?? "");
+      if (result.status === "ok" && !edited.current) setFolder(result.data.game_dir ?? "");
     });
   }, [gameId, open]);
 
   /** Editing the folder clears the previous validation error. */
   const edit = (value: string) => {
+    edited.current = true;
     setFolder(value);
     setError(null);
   };
