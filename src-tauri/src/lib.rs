@@ -1,7 +1,7 @@
 mod commands;
 mod error;
 pub mod settings;
-mod state;
+pub mod state;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
@@ -40,7 +40,11 @@ pub fn run() {
     let result = tauri::Builder::default()
         .invoke_handler(builder.invoke_handler())
         .setup(|app| {
-            let config_dir = app.path().app_config_dir()?;
+            // End-to-end tests point this at a temp folder; unset in normal use.
+            let config_dir = match std::env::var_os("OXISORT_CONFIG_DIR") {
+                Some(dir) if !dir.is_empty() => dir.into(),
+                _ => app.path().app_config_dir()?,
+            };
             app.manage(AppState::new(config_dir));
             Ok(())
         })
