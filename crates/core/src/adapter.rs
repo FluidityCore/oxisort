@@ -39,6 +39,11 @@ pub struct ScanReport {
 pub enum AdapterError {
     #[error("game installation not found: {0}")]
     GameNotFound(String),
+    #[error("{path}: {message}")]
+    Io { path: PathBuf, message: String },
+    /// A game file exists but can't be understood.
+    #[error("{path} is malformed: {message}")]
+    Malformed { path: PathBuf, message: String },
 }
 
 /// Implemented once per supported game.
@@ -49,4 +54,9 @@ pub trait GameAdapter: Send + Sync {
     fn sort_rules(&self) -> SortRules;
     /// Installed game version, used to check mods' supported versions.
     fn game_version(&self, paths: &GamePaths) -> Option<String>;
+    /// The game's active mod ids in load order, or `None` if the game hasn't
+    /// written its active list yet.
+    fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError>;
+    /// Replaces the game's active list, backing up the previous one first.
+    fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError>;
 }
