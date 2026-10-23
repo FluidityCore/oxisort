@@ -1,4 +1,7 @@
+import { FolderOpen } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, Mod, ModsById } from "@/lib/types";
@@ -9,9 +12,11 @@ type ModDetailsProps = {
   /** Every installed copy when the mod is installed more than once. */
   copies: Mod[] | undefined;
   issues: Issue[] | undefined;
+  /** Opens the folder of the mod with this id in the file manager. */
+  onOpenFolder: (id: string) => void;
 };
 
-export function ModDetails({ mod, mods, copies, issues }: ModDetailsProps) {
+export function ModDetails({ mod, mods, copies, issues, onOpenFolder }: ModDetailsProps) {
   if (!mod) {
     return (
       <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
@@ -22,6 +27,14 @@ export function ModDetails({ mod, mods, copies, issues }: ModDetailsProps) {
   return (
     <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
       <Summary mod={mod} />
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        onClick={() => onOpenFolder(mod.id.id)}
+      >
+        <FolderOpen /> Open folder
+      </Button>
       {copies && <Copies copies={copies} />}
       <Separator />
       <Relation label="Requires" ids={mod.requires} mods={mods} />
