@@ -60,9 +60,15 @@ async function connect(
   }
 }
 
-export const test = base.extend<{ app: App }>({
-  app: async ({ playwright }, use) => {
-    const sandbox = await createSandbox();
+type Options = {
+  /** Cached community rules database, set with `test.use`. */
+  communityRules: unknown;
+};
+
+export const test = base.extend<{ app: App } & Options>({
+  communityRules: [null, { option: true }],
+  app: async ({ playwright, communityRules }, use) => {
+    const sandbox = await createSandbox(communityRules);
     const child = launch(sandbox, nextPort);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
