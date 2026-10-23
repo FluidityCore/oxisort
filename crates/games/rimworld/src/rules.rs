@@ -35,16 +35,20 @@ const FRAMEWORKS: [&str; 13] = [
     "vanillaexpanded.backgrounds",
 ];
 
+/// Tier names, also used by community rules to place mods.
+pub const FRAMEWORKS_TIER: &str = "frameworks";
+pub const LOAD_LAST_TIER: &str = "load last";
+
 const DEFAULT_TIER: usize = 2;
 
 pub fn sort_rules() -> SortRules {
     SortRules {
         tiers: vec![
             tier("load first", &LOAD_FIRST, Pull::Dependencies),
-            tier("frameworks", &FRAMEWORKS, Pull::Dependencies),
+            tier(FRAMEWORKS_TIER, &FRAMEWORKS, Pull::Dependencies),
             tier("default", &[], Pull::None),
             // Filled from community rules later.
-            tier("load last", &[], Pull::Dependents),
+            tier(LOAD_LAST_TIER, &[], Pull::Dependents),
         ],
         default_tier: DEFAULT_TIER,
     }

@@ -1,17 +1,19 @@
 //! RimWorld adapter for Oxisort.
 
 mod about;
+mod community;
 mod modsconfig;
 mod paths;
 mod rules;
 mod scanner;
 mod vdf;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, ScanReport, SortRules};
+use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules};
 
 pub use about::{About, AboutError, parse_about};
+pub use community::{COMMUNITY_RULES_URL, parse_community_rules};
 pub use paths::{STEAM_APP_ID, game_version, paths_for_game};
 
 /// Stable id for RimWorld across caches, profiles and commands.
@@ -57,6 +59,17 @@ impl GameAdapter for RimWorld {
 
     fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
         modsconfig::write(paths, ids)
+    }
+
+    fn community_rules_url(&self) -> Option<&'static str> {
+        Some(COMMUNITY_RULES_URL)
+    }
+
+    fn parse_community_rules(&self, text: &str) -> Result<RuleSet, AdapterError> {
+        parse_community_rules(text).map_err(|message| AdapterError::Malformed {
+            path: PathBuf::from("community rules"),
+            message,
+        })
     }
 }
 

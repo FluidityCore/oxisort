@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{GameId, Mod, SortRules};
+use crate::{GameId, Mod, RuleSet, SortRules};
 
 /// A folder that contains one mod per subfolder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -61,4 +61,8 @@ pub trait GameAdapter: Send + Sync {
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError>;
     /// Replaces the game's active list, backing up the previous one first.
     fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError>;
+    /// Where to download community load-order rules, if the game has any.
+    fn community_rules_url(&self) -> Option<&'static str>;
+    /// Parses a downloaded community rules file.
+    fn parse_community_rules(&self, text: &str) -> Result<RuleSet, AdapterError>;
 }
