@@ -23,11 +23,25 @@ export type ModListAction =
 
 export const initialModListState: ModListState = { status: "loading" };
 
+function byName(mods: ModsById) {
+  return (a: string, b: string) => mods[a].name.localeCompare(mods[b].name);
+}
+
 function loaded(scan: ScanResult): ModListState {
-  const mods = Object.fromEntries(scan.report.mods.map((m) => [m.id.id, m]));
-  // Until the game's active list can be read, every scanned mod starts active.
-  const active = Object.keys(mods);
-  return { status: "ready", scan, mods, active, inactive: [], selected: active[0] ?? null };
+  const mods: ModsById = Object.fromEntries(scan.report.mods.map((m) => [m.id.id, m]));
+  // Without the game's own list, every scanned mod starts active.
+  const active = scan.active ? scan.active.filter((id) => id in mods) : Object.keys(mods);
+  const activeSet = new Set(active);
+  const inactive = Object.keys(mods)
+    .filter((id) => !activeSet.has(id))
+    .sort(byName(mods));
+  return { status: "ready", scan, mods, active, inactive, selected: active[0] ?? null };
+}
+
+/** Ids in the game's active list that aren't installed. */
+export function missingActive(scan: ScanResult): string[] {
+  const installed = new Set(scan.report.mods.map((m) => m.id.id));
+  return (scan.active ?? []).filter((id) => !installed.has(id));
 }
 
 export function modListReducer(state: ModListState, action: ModListAction): ModListState {
@@ -47,9 +61,7 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return {
         ...state,
         active: state.active.filter((id) => id !== action.id),
-        inactive: [...state.inactive, action.id].sort((a, b) =>
-          state.mods[a].name.localeCompare(state.mods[b].name),
-        ),
+        inactive: [...state.inactive, action.id].sort(byName(state.mods)),
       };
     case "reorder":
       return { ...state, active: action.active };

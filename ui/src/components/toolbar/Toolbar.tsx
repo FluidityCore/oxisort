@@ -2,6 +2,7 @@ import { ArrowDownUp, RefreshCw, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { NO_ACTIVE_LIST } from "@/lib/messages";
 import type { ScanResult } from "@/lib/types";
 
 type ToolbarProps = {
@@ -9,9 +10,10 @@ type ToolbarProps = {
   busy: boolean;
   onRescan: () => void;
   onSort: () => void;
+  onSave: () => void;
 };
 
-export function Toolbar({ scan, busy, onRescan, onSort }: ToolbarProps) {
+export function Toolbar({ scan, busy, onRescan, onSort, onSave }: ToolbarProps) {
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
       <h1 className="font-semibold">Oxisort</h1>
@@ -28,20 +30,32 @@ export function Toolbar({ scan, busy, onRescan, onSort }: ToolbarProps) {
         <Button size="sm" onClick={onSort} disabled={busy || !scan}>
           <ArrowDownUp /> Sort
         </Button>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            {/* Disabled buttons don't fire pointer events, so the span hosts the tooltip. */}
-            <span tabIndex={0}>
-              <Button variant="outline" size="sm" disabled>
-                <Save /> Save
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            Saving needs the game's active mod list, which isn't supported yet.
-          </TooltipContent>
-        </Tooltip>
+        <SaveButton canSave={!busy && Boolean(scan?.active)} onSave={onSave} />
       </div>
     </header>
+  );
+}
+
+/** Saving is only allowed once the game has written its own active list. */
+function SaveButton({ canSave, onSave }: { canSave: boolean; onSave: () => void }) {
+  if (canSave) {
+    return (
+      <Button variant="outline" size="sm" onClick={onSave}>
+        <Save /> Save
+      </Button>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {/* Disabled buttons don't fire pointer events, so the span hosts the tooltip. */}
+        <span tabIndex={0}>
+          <Button variant="outline" size="sm" disabled>
+            <Save /> Save
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{NO_ACTIVE_LIST}</TooltipContent>
+    </Tooltip>
   );
 }
