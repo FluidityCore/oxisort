@@ -6,6 +6,7 @@ use oxisort_core::{GameAdapter, GamePaths, Mod, RuleSet, SortRules};
 use oxisort_rimworld::RimWorld;
 
 use crate::error::CommandError;
+use crate::running::RunningGames;
 
 /// The last scan of a game, kept so sort and validate only need mod ids.
 pub struct LoadedGame {
@@ -67,6 +68,7 @@ pub struct AppState {
     games: Mutex<HashMap<String, LoadedGame>>,
     /// Oxisort's own config folder, holding per-game settings.
     pub config_dir: PathBuf,
+    pub running: RunningGames,
 }
 
 impl AppState {
@@ -77,6 +79,7 @@ impl AppState {
             adapters,
             games: Mutex::new(HashMap::new()),
             config_dir,
+            running: RunningGames::default(),
         }
     }
 

@@ -1,7 +1,8 @@
 mod commands;
 pub mod community_rules;
-mod error;
+pub mod error;
 pub mod mod_lists;
+pub mod running;
 pub mod settings;
 pub mod state;
 
