@@ -10,14 +10,18 @@ import { describeError } from "@/lib/messages";
  */
 export function useLaunch(gameId: string, unsaved: boolean, save: () => Promise<boolean>) {
   const [asking, setAsking] = useState(false);
+  const [launching, setLaunching] = useState(false);
 
   const launch = async () => {
+    setLaunching(true);
     const result = await commands.launchGame(gameId);
+    setLaunching(false);
     if (result.status === "error") toast.error(describeError(result.error));
     else toast.success("Game launched");
   };
 
   const request = () => {
+    if (launching) return;
     if (unsaved) setAsking(true);
     else void launch();
   };
@@ -34,6 +38,7 @@ export function useLaunch(gameId: string, unsaved: boolean, save: () => Promise<
 
   return {
     asking,
+    launching,
     request,
     saveAndLaunch: () => void saveAndLaunch(),
     launchWithoutSaving,
