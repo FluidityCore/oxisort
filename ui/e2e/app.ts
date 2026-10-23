@@ -17,7 +17,7 @@ export type App = {
 // A fresh port per launch avoids reconnecting to a WebView2 that is still exiting.
 let nextPort = 9400 + Math.floor(Math.random() * 400);
 
-function launch(sandbox: Sandbox, port: number): ChildProcess {
+function launch(sandbox: Sandbox, port: number, dialogFile: string | null): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
     cwd: join(REPO_ROOT, "src-tauri"),
@@ -25,6 +25,7 @@ function launch(sandbox: Sandbox, port: number): ChildProcess {
       ...process.env,
       OXISORT_CONFIG_DIR: sandbox.configDir,
       OXISORT_HOME: sandbox.homeDir,
+      OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -63,13 +64,16 @@ async function connect(
 type Options = {
   /** Cached community rules database, set with `test.use`. */
   communityRules: unknown;
+  /** File in the sandbox that open and save dialogs answer with, skipping them. */
+  dialogFile: string | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
   communityRules: [null, { option: true }],
-  app: async ({ playwright, communityRules }, use) => {
+  dialogFile: [null, { option: true }],
+  app: async ({ playwright, communityRules, dialogFile }, use) => {
     const sandbox = await createSandbox(communityRules);
-    const child = launch(sandbox, nextPort);
+    const child = launch(sandbox, nextPort, dialogFile);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
 
