@@ -13,7 +13,9 @@ mod validate;
 #[cfg(test)]
 mod test_support;
 
-pub use adapter::{AdapterError, GameAdapter, GamePaths, ModRoot, ScanIssue, ScanReport};
+pub use adapter::{
+    AdapterError, FileFilter, GameAdapter, GamePaths, ModRoot, ScanIssue, ScanReport,
+};
 pub use ids::{GameId, ModId};
 pub use model::Mod;
 pub use rules::{ExtraRelations, RuleSet};

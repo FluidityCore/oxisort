@@ -2,6 +2,7 @@
 
 mod about;
 mod community;
+mod modlist;
 mod modsconfig;
 mod paths;
 mod rules;
@@ -10,7 +11,9 @@ mod vdf;
 
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules};
+use oxisort_core::{
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules,
+};
 
 pub use about::{About, AboutError, parse_about};
 pub use community::{COMMUNITY_RULES_URL, parse_community_rules};
@@ -70,6 +73,24 @@ impl GameAdapter for RimWorld {
             path: PathBuf::from("community rules"),
             message,
         })
+    }
+
+    fn mod_list_filter(&self) -> FileFilter {
+        FileFilter {
+            name: "RimWorld mod list",
+            extensions: &["xml", "rml", "rws"],
+        }
+    }
+
+    fn parse_mod_list(&self, text: &str) -> Result<Vec<String>, AdapterError> {
+        modlist::parse(text).map_err(|message| AdapterError::Malformed {
+            path: PathBuf::from("mod list"),
+            message,
+        })
+    }
+
+    fn export_mod_list(&self, ids: &[String], game_version: Option<&str>) -> String {
+        modsconfig::export(ids, game_version)
     }
 }
 
