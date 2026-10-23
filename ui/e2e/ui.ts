@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 type List = "active" | "inactive";
 
@@ -33,15 +33,32 @@ export async function dragTo(
   target: Locator,
   at: "center" | "bottom" = "center",
 ): Promise<void> {
-  const from = await source.boundingBox();
-  const to = await target.boundingBox();
-  if (!from || !to) throw new Error("drag source or target is not visible");
+  const from = await box(source);
   const startX = from.x + from.width / 2;
   const startY = from.y + from.height / 2;
-  const endY = at === "center" ? to.y + to.height / 2 : to.y + to.height - 10;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   await page.mouse.move(startX + 10, startY + 10, { steps: 3 });
-  await page.mouse.move(to.x + to.width / 2, endY, { steps: 15 });
+  // The dragged row fades once dnd-kit has activated the drag.
+  await expect(source).toHaveCSS("opacity", "0.6");
+  // closestCenter compares the dragged row's center, not the pointer, so aim
+  // that center at the target (measured now: the drag can shift rows).
+  const dragged = await box(source);
+  const to = await box(target);
+  const toY = at === "center" ? to.y + to.height / 2 : to.y + to.height - 10;
+  const endX = startX + 10 + (to.x + to.width / 2) - (dragged.x + dragged.width / 2);
+  const endY = startY + 10 + toY - (dragged.y + dragged.height / 2);
+  await page.mouse.move(endX, endY, { steps: 15 });
+  // dnd-kit commits the drop target a render later; hover until it has.
+  await page.mouse.move(endX, endY + 1);
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
   await page.mouse.up();
+}
+
+async function box(
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const rect = await locator.boundingBox();
+  if (!rect) throw new Error("drag source or target is not visible");
+  return rect;
 }

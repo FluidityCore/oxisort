@@ -39,7 +39,11 @@ test("closing the window asks before discarding changes", async ({ app }) => {
 
   const exited = once(app.process, "exit");
   app.requestClose();
-  await discardDialog(app).getByRole("button", { name: "Discard changes" }).click();
+  // The window can close before Playwright hears back from the click; the exit is the check.
+  await discardDialog(app)
+    .getByRole("button", { name: "Discard changes" })
+    .click()
+    .catch(() => undefined);
   await exited;
 });
 
