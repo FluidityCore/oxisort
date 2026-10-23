@@ -114,8 +114,19 @@ fn workshop_dir(game_dir: &Path) -> Option<PathBuf> {
     })
 }
 
+/// Test-only override of the user's home, so end-to-end tests never touch the
+/// real game config. Unset in normal use.
+const HOME_OVERRIDE: &str = "OXISORT_HOME";
+
 fn home() -> Option<PathBuf> {
-    std::env::home_dir()
+    home_from(std::env::var_os(HOME_OVERRIDE))
+}
+
+fn home_from(override_dir: Option<std::ffi::OsString>) -> Option<PathBuf> {
+    override_dir
+        .filter(|dir| !dir.is_empty())
+        .map(PathBuf::from)
+        .or_else(std::env::home_dir)
 }
 
 fn existing_dirs(candidates: Vec<PathBuf>) -> Vec<PathBuf> {
@@ -222,6 +233,20 @@ mod tests {
     fn non_steam_install_has_no_workshop_root() {
         let paths = paths_for_game(PathBuf::from("Games").join("RimWorld"), None);
         assert_eq!(paths.mod_roots.len(), 2);
+    }
+
+    #[test]
+    fn home_override_wins_and_empty_falls_back() {
+        let custom = std::ffi::OsString::from("E:/sandbox/home");
+        assert_eq!(
+            home_from(Some(custom)),
+            Some(PathBuf::from("E:/sandbox/home"))
+        );
+        assert_eq!(
+            home_from(Some(std::ffi::OsString::new())),
+            std::env::home_dir()
+        );
+        assert_eq!(home_from(None), std::env::home_dir());
     }
 
     #[test]
