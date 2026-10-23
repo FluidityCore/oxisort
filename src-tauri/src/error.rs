@@ -13,6 +13,10 @@ pub enum CommandError {
     NotScanned(String),
     /// Mods (by id) forming each dependency cycle.
     Cycle(Vec<Vec<String>>),
+    /// The game's active list doesn't exist yet, so it can't be saved.
+    NoActiveList,
+    /// Reading or writing a game file failed.
+    File(String),
     Internal(String),
 }
 
@@ -20,6 +24,9 @@ impl From<AdapterError> for CommandError {
     fn from(error: AdapterError) -> Self {
         match error {
             AdapterError::GameNotFound(detail) => Self::GameNotFound(detail),
+            error @ (AdapterError::Io { .. } | AdapterError::Malformed { .. }) => {
+                Self::File(error.to_string())
+            }
         }
     }
 }

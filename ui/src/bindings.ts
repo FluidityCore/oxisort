@@ -5,11 +5,16 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	detectPaths: (gameId: string) => typedError<GamePaths_Serialize, CommandError>(__TAURI_INVOKE("detect_paths", { gameId })),
-	/**  Detects the game and scans its mods off the main thread. */
+	/**  Detects the game, scans its mods and reads its active list off the main thread. */
 	scanMods: (gameId: string) => typedError<ScanResult_Serialize, CommandError>(__TAURI_INVOKE("scan_mods", { gameId })),
 	/**  Returns `active_ids` in a valid load order. */
 	sortMods: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("sort_mods", { gameId, activeIds })),
 	validateMods: (gameId: string, activeIds: string[]) => typedError<Issue[], CommandError>(__TAURI_INVOKE("validate_mods", { gameId, activeIds })),
+	/**
+	 *  Writes `active_ids` as the game's active list. Only allowed once the game
+	 *  has created that list itself.
+	 */
+	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
 };
 
 /* Types */
@@ -22,7 +27,11 @@ export type CommandError =
 /**  Sorting or validating before the game was scanned. */
 { kind: "NotScanned"; detail: string } | 
 /**  Mods (by id) forming each dependency cycle. */
-{ kind: "Cycle"; detail: string[][] } | { kind: "Internal"; detail: string };
+{ kind: "Cycle"; detail: string[][] } | 
+/**  The game's active list doesn't exist yet, so it can't be saved. */
+{ kind: "NoActiveList" } | 
+/**  Reading or writing a game file failed. */
+{ kind: "File"; detail: string } | { kind: "Internal"; detail: string };
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;
@@ -160,12 +169,22 @@ export type ScanResult_Deserialize = {
 	paths: GamePaths_Deserialize,
 	game_version?: string | null,
 	report: ScanReport_Deserialize,
+	/**
+	 *  The game's own active list in load order, or `None` if it doesn't
+	 *  exist yet (then it can't be saved either).
+	 */
+	active?: string[] | null,
 };
 
 export type ScanResult_Serialize = {
 	paths: GamePaths_Serialize,
 	game_version: string | null,
 	report: ScanReport_Serialize,
+	/**
+	 *  The game's own active list in load order, or `None` if it doesn't
+	 *  exist yet (then it can't be saved either).
+	 */
+	active: string[] | null,
 };
 
 export type Severity = "Error" | "Warning";
