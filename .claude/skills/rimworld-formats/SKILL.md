@@ -56,6 +56,14 @@ Root `<ModsConfigData>`:
 
 Always back up the file before writing it.
 
+Implemented in `crates/games/rimworld/src/modsconfig.rs`:
+- Read: `<li>` entries of `activeMods`, lowercased. A missing file means
+  "the game never wrote it" (`None`), not an error.
+- Write: replaces only the `<activeMods>` byte range (from roxmltree), keeping
+  `version`, `knownExpansions` and formatting untouched; writes via a `.tmp`
+  file and rename; keeps the 10 newest `ModsConfig.xml.<millis>.bak` backups.
+- Oxisort never creates the file itself: saving requires that it exists.
+
 ## Paths
 
 | What | Windows | Linux | macOS |
