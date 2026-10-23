@@ -1,5 +1,8 @@
 import type { CommandError, Issue, ModsById } from "@/lib/types";
 
+export const NO_ACTIVE_LIST =
+  "The game hasn't created its active mod list yet. Launch the game once to enable saving.";
+
 export function describeError(error: CommandError): string {
   switch (error.kind) {
     case "GameNotFound":
@@ -10,6 +13,10 @@ export function describeError(error: CommandError): string {
       return "Mods haven't been scanned yet.";
     case "Cycle":
       return `Dependency cycles: ${error.detail.map((cycle) => cycle.join(" → ")).join("; ")}`;
+    case "NoActiveList":
+      return NO_ACTIVE_LIST;
+    case "File":
+      return error.detail;
     case "Internal":
       return `Unexpected error: ${error.detail}`;
   }
