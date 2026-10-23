@@ -7,13 +7,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Mod, ModId};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub enum Severity {
     Error,
     Warning,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub enum IssueKind {
     /// `installed` tells whether the dependency is installed but inactive.
     MissingDependency {
@@ -27,7 +27,7 @@ pub enum IssueKind {
     OrderViolation,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct Issue {
     pub kind: IssueKind,
     pub severity: Severity,
