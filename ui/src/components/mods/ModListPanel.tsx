@@ -29,7 +29,10 @@ export function ModListPanel(props: ModListPanelProps) {
   const sortable = props.onReorder && !query;
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col border-r">
+    <section
+      className="flex min-h-0 flex-1 flex-col border-r"
+      data-testid={`${props.title.toLowerCase()}-list`}
+    >
       <header className="flex items-center gap-2 border-b p-2">
         <h2 className="text-sm font-medium">{props.title}</h2>
         <span className="text-xs text-muted-foreground">({props.ids.length})</span>

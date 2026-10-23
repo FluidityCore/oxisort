@@ -38,6 +38,8 @@ export function ModRow({
       onClick={onSelect}
       onDoubleClick={onToggle}
       data-selected={selected}
+      data-testid="mod-row"
+      data-mod-id={mod.id.id}
       className="group flex h-9 cursor-default items-center gap-2 border-b px-2 text-sm select-none hover:bg-muted data-[selected=true]:bg-accent"
     >
       {position !== undefined && (
