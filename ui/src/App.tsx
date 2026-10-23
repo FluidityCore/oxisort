@@ -4,12 +4,14 @@ import { FolderCog, LoaderCircle } from "lucide-react";
 import { Workspace } from "@/components/Workspace";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { GameFolderDialog } from "@/components/settings/GameFolderDialog";
+import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_GAME_ID } from "@/config";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
+import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
@@ -26,13 +28,23 @@ export function App() {
   );
 }
 
+/** Every hook the mod manager screen needs, wired together. */
+function useModManager(gameId: string) {
+  const list = useModList(gameId);
+  const unsaved = hasUnsavedChanges(list.state);
+  const unsavedGuard = useUnsavedGuard(unsaved);
+  const rescan = () => unsavedGuard.guard(() => void list.scan());
+  const rules = useCommunityRules(gameId, rescan);
+  const launch = useLaunch(gameId, unsaved, list.save);
+  const active = list.state.status === "ready" ? list.state.active : null;
+  const files = useModListFiles(gameId, active, list.dispatch);
+  return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files };
+}
+
 function ModManager({ gameId }: { gameId: string }) {
-  const { state, dispatch, scan, sort, save } = useModList(gameId);
-  const unsaved = hasUnsavedChanges(state);
-  const { asking, guard, confirm, cancel } = useUnsavedGuard(unsaved);
+  const { state, dispatch, scan, sort, save, unsaved, rescan, rules, launch, files, ...discard } =
+    useModManager(gameId);
   const [folderOpen, setFolderOpen] = useState(false);
-  const rules = useCommunityRules(gameId, () => guard(() => void scan()));
-  const files = useModListFiles(gameId, state.status === "ready" ? state.active : null, dispatch);
 
   return (
     <div className="flex h-screen flex-col">
@@ -40,14 +52,15 @@ function ModManager({ gameId }: { gameId: string }) {
         scan={state.status === "ready" ? state.scan : null}
         busy={state.status === "loading"}
         unsaved={unsaved}
-        onRescan={() => guard(() => void scan())}
+        onRescan={rescan}
         onSort={sort}
-        onSave={save}
+        onSave={() => void save()}
         onGameFolder={() => setFolderOpen(true)}
         updatingRules={rules.updating}
         onUpdateRules={() => void rules.update()}
-        onImport={() => guard(() => void files.importList())}
+        onImport={() => discard.guard(() => void files.importList())}
         onExport={() => void files.exportList()}
+        onLaunch={launch.request}
       />
       <Body
         gameId={gameId}
@@ -60,9 +73,10 @@ function ModManager({ gameId }: { gameId: string }) {
         gameId={gameId}
         open={folderOpen}
         onOpenChange={setFolderOpen}
-        onChanged={() => guard(() => void scan())}
+        onChanged={rescan}
       />
-      <DiscardChangesDialog open={asking} onConfirm={confirm} onCancel={cancel} />
+      <DiscardChangesDialog discard={discard} />
+      <LaunchDialog launch={launch} />
     </div>
   );
 }

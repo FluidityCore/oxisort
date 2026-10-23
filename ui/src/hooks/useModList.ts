@@ -37,15 +37,17 @@ export function useModList(gameId: string) {
     }
   }, [gameId, active]);
 
+  /** Writes the active list to the game. Resolves to whether it was saved. */
   const save = useCallback(async () => {
-    if (!active) return;
+    if (!active) return false;
     const result = await commands.saveActive(gameId, active);
-    if (result.status === "ok") {
-      dispatch({ type: "saved", active });
-      toast.success(`Saved ${active.length} active mods`);
-    } else {
+    if (result.status === "error") {
       toast.error(describeError(result.error));
+      return false;
     }
+    dispatch({ type: "saved", active });
+    toast.success(`Saved ${active.length} active mods`);
+    return true;
   }, [gameId, active]);
 
   return { state, dispatch, scan, sort, save };
