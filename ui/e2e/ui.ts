@@ -41,13 +41,10 @@ export async function dragTo(
   await page.mouse.move(startX + 10, startY + 10, { steps: 3 });
   // The dragged row fades once dnd-kit has activated the drag.
   await expect(source).toHaveCSS("opacity", "0.6");
-  // closestCenter compares the dragged row's center, not the pointer, so aim
-  // that center at the target (measured now: the drag can shift rows).
-  const dragged = await box(source);
+  // Measured only now: starting the drag can shift the other rows.
   const to = await box(target);
-  const toY = at === "center" ? to.y + to.height / 2 : to.y + to.height - 10;
-  const endX = startX + 10 + (to.x + to.width / 2) - (dragged.x + dragged.width / 2);
-  const endY = startY + 10 + toY - (dragged.y + dragged.height / 2);
+  const endX = to.x + to.width / 2;
+  const endY = at === "center" ? to.y + to.height / 2 : to.y + to.height - 10;
   await page.mouse.move(endX, endY, { steps: 15 });
   // dnd-kit commits the drop target a render later; hover until it has.
   await page.mouse.move(endX, endY + 1);
