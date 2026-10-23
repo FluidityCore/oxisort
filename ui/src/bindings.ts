@@ -35,7 +35,10 @@ export const commands = {
 	 *  path, or `None` if the user cancelled.
 	 */
 	exportModList: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_list", { gameId, ids })),
-	/**  Starts the game from its folder. Doesn't wait for it to exit. */
+	/**
+	 *  Starts the game from its folder unless the copy Oxisort started is still
+	 *  running. Doesn't wait for it to exit.
+	 */
 	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
 };
 
@@ -56,6 +59,8 @@ export type CommandError =
 { kind: "NoActiveList" } | 
 /**  Reading or writing a game file failed. */
 { kind: "File"; detail: string } | 
+/**  The copy of this game (by id) that Oxisort started is still running. */
+{ kind: "AlreadyRunning"; detail: string } | 
 /**  A download failed (no connection, timeout, HTTP error…). */
 { kind: "Network"; detail: string } | { kind: "Internal"; detail: string };
 
