@@ -28,7 +28,14 @@ bun install       # install frontend dependencies
 bun run dev       # run the app with hot reload
 bun run build     # build a release bundle
 bun run verify    # run all checks (same as CI)
+bun run e2e       # end-to-end UI tests (Windows only)
 ```
+
+The end-to-end tests build a debug app, then launch it once per test against
+a throwaway copy of the fixture install (`OXISORT_CONFIG_DIR` and
+`OXISORT_HOME` point to a temp folder), and drive its WebView2 with Playwright
+over CDP. They never touch your real game or settings. Set `E2E_SKIP_BUILD=1`
+to reuse the last build.
 
 `bun install` also enables a pre-push hook (`.githooks/pre-push`) that runs
 `bun run verify`. Skip it once with `git push --no-verify`.
