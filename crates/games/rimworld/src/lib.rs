@@ -1,6 +1,7 @@
 //! RimWorld adapter for Oxisort.
 
 mod about;
+mod modsconfig;
 mod paths;
 mod rules;
 mod scanner;
@@ -42,6 +43,14 @@ impl GameAdapter for RimWorld {
 
     fn game_version(&self, paths: &GamePaths) -> Option<String> {
         game_version(&paths.game_dir)
+    }
+
+    fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
+        modsconfig::read(paths)
+    }
+
+    fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
+        modsconfig::write(paths, ids)
     }
 }
 
