@@ -25,8 +25,8 @@ both run it, so keep the three in sync when a check changes.
 commands, also run `bun run e2e` (≈1 min with the build; `E2E_SKIP_BUILD=1`
 reuses it). Specs live in `ui/e2e/`; each test gets an isolated sandbox, so it
 is safe to run on a machine with the real game installed. It isn't part of
-`verify` or the pre-push hook because it's slow and Windows-only; CI runs it
-in a separate, non-blocking job.
+`verify`, the pre-push hook or CI: it's slow, Windows-only and costly on
+hosted runners, so it is run locally before opening the PR.
 
 ## Rules
 
