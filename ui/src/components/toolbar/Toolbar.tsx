@@ -1,5 +1,6 @@
 import { ArrowDownUp, FolderCog, RefreshCw, Save } from "lucide-react";
 
+import { RulesButton } from "@/components/toolbar/RulesButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NO_ACTIVE_LIST } from "@/lib/messages";
@@ -13,6 +14,8 @@ type ToolbarProps = {
   onSort: () => void;
   onSave: () => void;
   onGameFolder: () => void;
+  updatingRules: boolean;
+  onUpdateRules: () => void;
 };
 
 export function Toolbar({
@@ -23,6 +26,8 @@ export function Toolbar({
   onSort,
   onSave,
   onGameFolder,
+  updatingRules,
+  onUpdateRules,
 }: ToolbarProps) {
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
@@ -37,6 +42,12 @@ export function Toolbar({
         <Button variant="ghost" size="sm" onClick={onGameFolder} aria-label="Game folder">
           <FolderCog />
         </Button>
+        <RulesButton
+          community={scan?.community_rules ?? null}
+          updating={updatingRules}
+          disabled={busy}
+          onUpdate={onUpdateRules}
+        />
         <Button variant="outline" size="sm" onClick={onRescan} disabled={busy}>
           <RefreshCw /> Rescan
         </Button>
