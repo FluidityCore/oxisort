@@ -7,6 +7,8 @@ mod rules;
 mod scanner;
 mod vdf;
 
+use std::path::Path;
+
 use oxisort_core::{AdapterError, GameAdapter, GameId, GamePaths, ScanReport, SortRules};
 
 pub use about::{About, AboutError, parse_about};
@@ -30,6 +32,10 @@ impl GameAdapter for RimWorld {
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
+    }
+
+    fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError> {
+        paths::from_game_dir(game_dir)
     }
 
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport {

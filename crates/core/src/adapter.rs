@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -50,6 +50,8 @@ pub enum AdapterError {
 pub trait GameAdapter: Send + Sync {
     fn id(&self) -> GameId;
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
+    /// Paths for a game folder chosen by the user, if it really is this game.
+    fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
     fn sort_rules(&self) -> SortRules;
     /// Installed game version, used to check mods' supported versions.
