@@ -1,9 +1,10 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use oxisort_core::{GameAdapter, GamePaths, Issue, ScanIssue, ScanReport, sort, validate};
+use oxisort_core::{GameAdapter, GamePaths, Issue, RuleSet, ScanIssue, ScanReport, sort, validate};
 use serde::Serialize;
 use tauri::State;
 
+use crate::community_rules::{self, CommunityRules};
 use crate::error::CommandError;
 use crate::settings;
 use crate::state::{AppState, LoadedGame};
@@ -16,6 +17,8 @@ pub struct ScanResult {
     /// The game's own active list in load order, or `None` if it doesn't
     /// exist yet (then it can't be saved either).
     pub active: Option<Vec<String>>,
+    /// Downloaded community rules, limited to the installed mods.
+    pub community_rules: Option<CommunityRules>,
 }
 
 #[tauri::command]
@@ -28,7 +31,7 @@ pub fn detect_paths(
 }
 
 /// Finds the game (manual folder or auto-detect), scans its mods and reads
-/// its active list off the main thread.
+/// its active list and cached community rules off the main thread.
 #[tauri::command]
 #[specta::specta]
 pub async fn scan_mods(
@@ -37,19 +40,23 @@ pub async fn scan_mods(
 ) -> Result<ScanResult, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let game_dir = settings::load(&state.config_dir, &game_id).game_dir;
-    let result = tauri::async_runtime::spawn_blocking(move || load(adapter.as_ref(), game_dir))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
+    let base = state.config_dir.clone();
+    let id = game_id.clone();
+    let (result, rules) =
+        tauri::async_runtime::spawn_blocking(move || load(adapter.as_ref(), game_dir, &base, &id))
+            .await
+            .map_err(|error| CommandError::Internal(error.to_string()))??;
     let game = LoadedGame {
         paths: result.paths.clone(),
         mods: result.report.mods.clone(),
         version: result.game_version.clone(),
+        rules,
     };
     state.store(&game_id, game)?;
     Ok(result)
 }
 
-/// Returns `active_ids` in a valid load order.
+/// Returns `active_ids` in a valid load order, community rules included.
 #[tauri::command]
 #[specta::specta]
 pub fn sort_mods(
@@ -57,8 +64,10 @@ pub fn sort_mods(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<Vec<String>, CommandError> {
-    let rules = state.adapter(&game_id)?.sort_rules();
-    let active = state.with_game(&game_id, |game| game.select(&active_ids))?;
+    let base = state.adapter(&game_id)?.sort_rules();
+    let (active, rules) = state.with_game(&game_id, |game| {
+        (game.select_with_rules(&active_ids), game.sort_rules(base))
+    })?;
     let order = sort(&active, &rules)?;
     Ok(order.into_iter().map(|id| id.id).collect())
 }
@@ -72,7 +81,7 @@ pub fn validate_mods(
 ) -> Result<Vec<Issue>, CommandError> {
     state.with_game(&game_id, |game| {
         validate(
-            &game.select(&active_ids),
+            &game.select_with_rules(&active_ids),
             &game.mods,
             game.version.as_deref(),
         )
@@ -97,25 +106,51 @@ pub fn save_active(
 }
 
 /// Uses the user's game folder when set, otherwise auto-detects.
-fn load(adapter: &dyn GameAdapter, game_dir: Option<PathBuf>) -> Result<ScanResult, CommandError> {
+fn load(
+    adapter: &dyn GameAdapter,
+    game_dir: Option<PathBuf>,
+    base: &Path,
+    game_id: &str,
+) -> Result<(ScanResult, Option<RuleSet>), CommandError> {
     let paths = match game_dir {
         Some(dir) => adapter.paths_from_game_dir(&dir)?,
         None => adapter.detect_paths()?,
     };
     let mut report = adapter.scan_mods(&paths);
     let game_version = adapter.game_version(&paths);
-    // A broken active list shouldn't hide the mods: report it and go on.
+    // Broken optional files shouldn't hide the mods: report them and go on.
     let active = adapter.read_active(&paths).unwrap_or_else(|error| {
-        report.issues.push(ScanIssue {
-            path: paths.config_dir.clone().unwrap_or_default(),
-            message: error.to_string(),
-        });
+        report.issues.push(issue(
+            paths.config_dir.clone().unwrap_or_default(),
+            error.to_string(),
+        ));
         None
     });
-    Ok(ScanResult {
+    let rules = community_rules::load(base, game_id, adapter).unwrap_or_else(|error| {
+        report
+            .issues
+            .push(issue(base.join(game_id), describe(&error)));
+        None
+    });
+    let community_rules = rules.as_ref().map(|(rules, downloaded_at)| CommunityRules {
+        downloaded_at: *downloaded_at,
+        total_mods: community_rules::mod_count(rules),
+        rules: rules.restricted_to(report.mods.iter().map(|m| m.id.id.as_str())),
+    });
+    let result = ScanResult {
         paths,
         game_version,
         report,
         active,
-    })
+        community_rules,
+    };
+    Ok((result, rules.map(|(rules, _)| rules)))
+}
+
+fn issue(path: PathBuf, message: String) -> ScanIssue {
+    ScanIssue { path, message }
+}
+
+fn describe(error: &CommandError) -> String {
+    format!("community rules: {error:?}")
 }

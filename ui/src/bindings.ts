@@ -7,10 +7,10 @@ export const commands = {
 	detectPaths: (gameId: string) => typedError<GamePaths_Serialize, CommandError>(__TAURI_INVOKE("detect_paths", { gameId })),
 	/**
 	 *  Finds the game (manual folder or auto-detect), scans its mods and reads
-	 *  its active list off the main thread.
+	 *  its active list and cached community rules off the main thread.
 	 */
 	scanMods: (gameId: string) => typedError<ScanResult_Serialize, CommandError>(__TAURI_INVOKE("scan_mods", { gameId })),
-	/**  Returns `active_ids` in a valid load order. */
+	/**  Returns `active_ids` in a valid load order, community rules included. */
 	sortMods: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("sort_mods", { gameId, activeIds })),
 	validateMods: (gameId: string, activeIds: string[]) => typedError<Issue[], CommandError>(__TAURI_INVOKE("validate_mods", { gameId, activeIds })),
 	/**
@@ -23,6 +23,11 @@ export const commands = {
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
 	/**  Opens a scanned mod's folder in the system file manager. */
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
+	/**
+	 *  Downloads the game's community rules and caches them. Returns how many
+	 *  mods they cover; rescan to apply them.
+	 */
+	updateCommunityRules: (gameId: string) => typedError<number, CommandError>(__TAURI_INVOKE("update_community_rules", { gameId })),
 };
 
 /* Types */
@@ -41,7 +46,27 @@ export type CommandError =
 /**  The game's active list doesn't exist yet, so it can't be saved. */
 { kind: "NoActiveList" } | 
 /**  Reading or writing a game file failed. */
-{ kind: "File"; detail: string } | { kind: "Internal"; detail: string };
+{ kind: "File"; detail: string } | 
+/**  A download failed (no connection, timeout, HTTP error…). */
+{ kind: "Network"; detail: string } | { kind: "Internal"; detail: string };
+
+/**
+ *  What the UI needs: when the rules were downloaded, how many mods they
+ *  cover in total, and the rules for the installed mods.
+ */
+export type CommunityRules = {
+	/**  Seconds since the Unix epoch. */
+	downloaded_at: number,
+	total_mods: number,
+	rules: RuleSet,
+};
+
+/**  Relations a rule source adds to one mod. */
+export type ExtraRelations = {
+	load_after: string[],
+	load_before: string[],
+	incompatible_with: string[],
+};
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;
@@ -167,6 +192,13 @@ export type Mod_Serialize = {
 	extra: Value,
 };
 
+export type RuleSet = {
+	/**  Extra relations by mod id. */
+	relations: { [key in string]: ExtraRelations },
+	/**  Extra tier members by tier name (see [`crate::Tier::name`]). */
+	tier_members: { [key in string]: string[] },
+};
+
 /**  A mod folder that couldn't be read. Scanning continues past it. */
 export type ScanIssue = {
 	path: string,
@@ -196,6 +228,8 @@ export type ScanResult_Deserialize = {
 	 *  exist yet (then it can't be saved either).
 	 */
 	active?: string[] | null,
+	/**  Downloaded community rules, limited to the installed mods. */
+	community_rules?: CommunityRules | null,
 };
 
 export type ScanResult_Serialize = {
@@ -207,6 +241,8 @@ export type ScanResult_Serialize = {
 	 *  exist yet (then it can't be saved either).
 	 */
 	active: string[] | null,
+	/**  Downloaded community rules, limited to the installed mods. */
+	community_rules: CommunityRules | null,
 };
 
 export type Severity = "Error" | "Warning";
