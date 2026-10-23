@@ -1,0 +1,70 @@
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use oxisort_core::{GameAdapter, Mod};
+use oxisort_rimworld::RimWorld;
+
+use crate::error::CommandError;
+
+/// The last scan of a game, kept so sort and validate only need mod ids.
+pub struct LoadedGame {
+    pub mods: Vec<Mod>,
+    pub version: Option<String>,
+}
+
+impl LoadedGame {
+    /// The scanned mods matching `ids`, in that order. Unknown ids are skipped.
+    pub fn select(&self, ids: &[String]) -> Vec<Mod> {
+        let by_id: HashMap<&str, &Mod> = self.mods.iter().map(|m| (m.id.id.as_str(), m)).collect();
+        ids.iter()
+            .filter_map(|id| by_id.get(id.as_str()).map(|m| (*m).clone()))
+            .collect()
+    }
+}
+
+pub struct AppState {
+    adapters: HashMap<String, Arc<dyn GameAdapter>>,
+    games: Mutex<HashMap<String, LoadedGame>>,
+}
+
+impl AppState {
+    pub fn new() -> Self {
+        let rimworld: Arc<dyn GameAdapter> = Arc::new(RimWorld);
+        let adapters = HashMap::from([(rimworld.id().as_str().to_string(), rimworld)]);
+        Self {
+            adapters,
+            games: Mutex::new(HashMap::new()),
+        }
+    }
+
+    pub fn adapter(&self, game_id: &str) -> Result<Arc<dyn GameAdapter>, CommandError> {
+        self.adapters
+            .get(game_id)
+            .cloned()
+            .ok_or_else(|| CommandError::UnknownGame(game_id.to_string()))
+    }
+
+    pub fn store(&self, game_id: &str, game: LoadedGame) -> Result<(), CommandError> {
+        self.lock()?.insert(game_id.to_string(), game);
+        Ok(())
+    }
+
+    /// Runs `action` on the scanned game, or fails if it wasn't scanned yet.
+    pub fn with_game<T>(
+        &self,
+        game_id: &str,
+        action: impl FnOnce(&LoadedGame) -> T,
+    ) -> Result<T, CommandError> {
+        let games = self.lock()?;
+        let game = games
+            .get(game_id)
+            .ok_or_else(|| CommandError::NotScanned(game_id.to_string()))?;
+        Ok(action(game))
+    }
+
+    fn lock(&self) -> Result<std::sync::MutexGuard<'_, HashMap<String, LoadedGame>>, CommandError> {
+        self.games
+            .lock()
+            .map_err(|_| CommandError::Internal("game state lock poisoned".into()))
+    }
+}
