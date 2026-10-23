@@ -19,55 +19,57 @@ type ToolbarProps = {
   onUpdateRules: () => void;
   onImport: () => void;
   onExport: () => void;
+  launching: boolean;
   onLaunch: () => void;
 };
 
-export function Toolbar({
-  scan,
-  busy,
-  unsaved,
-  onRescan,
-  onSort,
-  onSave,
-  onGameFolder,
-  updatingRules,
-  onUpdateRules,
-  onImport,
-  onExport,
-  onLaunch,
-}: ToolbarProps) {
+export function Toolbar(props: ToolbarProps) {
+  const { scan, busy } = props;
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
       <h1 className="font-semibold">Oxisort</h1>
-      {scan && (
-        <p className="min-w-0 truncate text-xs text-muted-foreground">
-          {scan.game_version ? `v${scan.game_version} · ` : ""}
-          {scan.paths.game_dir}
-        </p>
-      )}
+      {scan && <GameSummary scan={scan} />}
       <div className="ml-auto flex gap-2">
-        <Button variant="ghost" size="sm" onClick={onGameFolder} aria-label="Game folder">
+        <Button variant="ghost" size="sm" onClick={props.onGameFolder} aria-label="Game folder">
           <FolderCog />
         </Button>
         <RulesButton
           community={scan?.community_rules ?? null}
-          updating={updatingRules}
+          updating={props.updatingRules}
           disabled={busy}
-          onUpdate={onUpdateRules}
+          onUpdate={props.onUpdateRules}
         />
-        <ListFileButtons disabled={busy || !scan} onImport={onImport} onExport={onExport} />
-        <Button variant="outline" size="sm" onClick={onRescan} disabled={busy}>
+        <ListFileButtons
+          disabled={busy || !scan}
+          onImport={props.onImport}
+          onExport={props.onExport}
+        />
+        <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
           <RefreshCw /> Rescan
         </Button>
-        <Button size="sm" onClick={onSort} disabled={busy || !scan}>
+        <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
           <ArrowDownUp /> Sort
         </Button>
-        <SaveButton canSave={!busy && Boolean(scan?.active)} unsaved={unsaved} onSave={onSave} />
-        <Button size="sm" onClick={onLaunch} disabled={busy || !scan}>
+        <SaveButton
+          canSave={!busy && Boolean(scan?.active)}
+          unsaved={props.unsaved}
+          onSave={props.onSave}
+        />
+        <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
           <Play /> Play
         </Button>
       </div>
     </header>
+  );
+}
+
+/** Game version and folder of the scanned install. */
+function GameSummary({ scan }: { scan: ScanResult }) {
+  return (
+    <p className="min-w-0 truncate text-xs text-muted-foreground">
+      {scan.game_version ? `v${scan.game_version} · ` : ""}
+      {scan.paths.game_dir}
+    </p>
   );
 }
 
