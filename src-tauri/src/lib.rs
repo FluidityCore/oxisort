@@ -27,6 +27,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::get_settings,
             settings_commands::set_game_dir,
             files::open_mod_folder,
+            files::open_mod_search,
             community::update_community_rules,
             lists::import_mod_list,
             lists::export_mod_list,

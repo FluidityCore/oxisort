@@ -4,6 +4,24 @@ use tauri_plugin_opener::OpenerExt;
 use crate::error::CommandError;
 use crate::state::AppState;
 
+/// Opens the game's mod search page, including for mods that aren't installed.
+#[tauri::command]
+#[specta::specta]
+pub fn open_mod_search(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    mod_id: String,
+) -> Result<(), CommandError> {
+    let url = state
+        .adapter(&game_id)?
+        .mod_search_url(&mod_id)
+        .ok_or_else(|| CommandError::Internal(format!("{game_id} has no mod search page")))?;
+    app.opener()
+        .open_url(&url, None::<&str>)
+        .map_err(|error| CommandError::Internal(format!("{url}: {error}")))
+}
+
 /// Opens a scanned mod's folder in the system file manager.
 #[tauri::command]
 #[specta::specta]
