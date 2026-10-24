@@ -23,6 +23,8 @@ export const commands = {
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
 	/**  Opens a scanned mod's folder in the system file manager. */
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
+	/**  Opens the game's mod search page, including for mods that aren't installed. */
+	openModSearch: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_search", { gameId, modId })),
 	/**
 	 *  Downloads the game's community rules and caches them. Returns how many
 	 *  mods they cover; rescan to apply them.
