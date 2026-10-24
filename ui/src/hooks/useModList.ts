@@ -4,7 +4,12 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { NO_ACTIVE_LIST, describeError } from "@/lib/messages";
 import type { ScanResult } from "@/lib/types";
-import { initialModListState, missingActive, modListReducer } from "@/state/modListReducer";
+import {
+  initialModListState,
+  listToSave,
+  missingActive,
+  modListReducer,
+} from "@/state/modListReducer";
 
 /** Scans a game's mods and keeps the active/inactive lists. */
 export function useModList(gameId: string) {
@@ -39,16 +44,17 @@ export function useModList(gameId: string) {
 
   /** Writes the active list to the game. Resolves to whether it was saved. */
   const save = useCallback(async () => {
-    if (!active) return false;
-    const result = await commands.saveActive(gameId, active);
+    if (state.status !== "ready") return false;
+    const ids = listToSave(state);
+    const result = await commands.saveActive(gameId, ids);
     if (result.status === "error") {
       toast.error(describeError(result.error));
       return false;
     }
-    dispatch({ type: "saved", active });
-    toast.success(`Saved ${active.length} active mods`);
+    dispatch({ type: "saved", ids });
+    toast.success(`Saved ${state.active.length} active mods`);
     return true;
-  }, [gameId, active]);
+  }, [gameId, state]);
 
   return { state, dispatch, scan, sort, save };
 }

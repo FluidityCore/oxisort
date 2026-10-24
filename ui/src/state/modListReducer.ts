@@ -9,7 +9,9 @@ export type ReadyState = {
   copies: Record<string, Mod[]>;
   active: string[];
   inactive: string[];
-  /** The game's active list as last read or saved; `null` if it can't be saved. */
+  /** Ids in the active list that aren't installed. Kept, and saved, until removed. */
+  missing: string[];
+  /** What the game's file holds, as last read or saved; `null` if it can't be saved. */
   saved: string[] | null;
   selected: string | null;
 };
@@ -26,9 +28,10 @@ export type ModListAction =
   /** Drag and drop: into the active list at `index` (end if omitted), or out of it. */
   | { type: "move"; id: string; to: ListName; index?: number }
   | { type: "reorder"; active: string[] }
-  /** A mod list read from a file: these installed mods become the active list. */
-  | { type: "import"; active: string[] }
-  | { type: "saved"; active: string[] }
+  | { type: "removeMissing"; id: string }
+  /** A mod list read from a file: its installed mods become the active list. */
+  | { type: "import"; active: string[]; missing: string[] }
+  | { type: "saved"; ids: string[] }
   | { type: "select"; id: string };
 
 export type ListName = "active" | "inactive";
@@ -59,9 +62,13 @@ function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod
 }
 
 /** `active` in its order; every other installed mod goes inactive. */
-function replaceActive(state: ReadyState, ids: string[]): ReadyState {
+function replaceActive(state: ReadyState, ids: string[], missing: string[]): ReadyState {
   const active = ids.filter((id) => id in state.mods);
-  return { ...state, active, inactive: inactiveFor(state.mods, active) };
+  return { ...state, active, inactive: inactiveFor(state.mods, active), missing: unique(missing) };
+}
+
+function unique(ids: string[]): string[] {
+  return [...new Set(ids)];
 }
 
 /** Installed mods not in `active`, sorted by name. */
@@ -77,7 +84,7 @@ function loaded(scan: ScanResult): ReadyState {
   // Without the game's own list, every scanned mod starts active.
   const active = scan.active ? scan.active.filter((id) => id in mods) : Object.keys(mods);
   const inactive = inactiveFor(mods, active);
-  const saved = scan.active ? active : null;
+  const missing = missingActive(scan);
   return {
     status: "ready",
     scan,
@@ -85,22 +92,29 @@ function loaded(scan: ScanResult): ReadyState {
     copies,
     active,
     inactive,
-    saved,
+    missing,
+    saved: scan.active ? [...active, ...missing] : null,
     selected: active[0] ?? null,
   };
 }
 
-/** Ids in the game's active list that aren't installed. */
+/** Ids in the game's active list that aren't installed, once each, in order. */
 export function missingActive(scan: ScanResult): string[] {
   const installed = new Set(scan.report.mods.map((m) => m.id.id));
-  return (scan.active ?? []).filter((id) => !installed.has(id));
+  return unique((scan.active ?? []).filter((id) => !installed.has(id)));
 }
 
-/** Whether the active list differs from what the game has saved. */
+/** What saving writes: the active mods, then the missing ones (the game ignores those). */
+export function listToSave(state: ReadyState): string[] {
+  return [...state.active, ...state.missing];
+}
+
+/** Whether the list to save differs from what the game has saved. */
 export function hasUnsavedChanges(state: ModListState): boolean {
   if (state.status !== "ready" || !state.saved) return false;
-  const { saved, active } = state;
-  return saved.length !== active.length || saved.some((id, i) => id !== active[i]);
+  const { saved } = state;
+  const current = listToSave(state);
+  return saved.length !== current.length || saved.some((id, i) => id !== current[i]);
 }
 
 export function modListReducer(state: ModListState, action: ModListAction): ModListState {
@@ -118,10 +132,12 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return move(state, action.id, action.to, action.index);
     case "reorder":
       return { ...state, active: action.active };
+    case "removeMissing":
+      return { ...state, missing: state.missing.filter((id) => id !== action.id) };
     case "import":
-      return replaceActive(state, action.active);
+      return replaceActive(state, action.active, action.missing);
     case "saved":
-      return { ...state, saved: action.active };
+      return { ...state, saved: action.ids };
     case "select":
       return { ...state, selected: action.id };
   }
