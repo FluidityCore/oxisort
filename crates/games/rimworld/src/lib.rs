@@ -79,6 +79,14 @@ impl GameAdapter for RimWorld {
         paths::executable(&paths.game_dir)
     }
 
+    // Adapted from RimSort app/windows/missing_mods_panel.py (GPL-3.0).
+    fn mod_search_url(&self, mod_id: &str) -> Option<String> {
+        let search = encode_search_text(mod_id);
+        Some(format!(
+            "https://steamcommunity.com/workshop/browse/?appid={STEAM_APP_ID}&searchtext={search}&browsesort=textsearch"
+        ))
+    }
+
     fn mod_list_filter(&self) -> FileFilter {
         FileFilter {
             name: "RimWorld mod list",
@@ -96,6 +104,21 @@ impl GameAdapter for RimWorld {
     fn export_mod_list(&self, ids: &[String], game_version: Option<&str>) -> String {
         modsconfig::export(ids, game_version)
     }
+}
+
+fn encode_search_text(text: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push('%');
+            encoded.push(char::from(HEX[usize::from(byte >> 4)]));
+            encoded.push(char::from(HEX[usize::from(byte & 0x0f)]));
+        }
+    }
+    encoded
 }
 
 #[cfg(test)]
@@ -140,5 +163,21 @@ mod tests {
     #[test]
     fn game_id_is_rimworld() {
         assert_eq!(RimWorld.id().as_str(), "rimworld");
+    }
+
+    #[test]
+    fn mod_search_url_encodes_package_id() {
+        for (id, encoded) in [
+            ("a b&c", "a%20b%26c"),
+            ("author.mod-id_1~", "author.mod-id_1~"),
+            ("é+#%", "%C3%A9%2B%23%25"),
+        ] {
+            assert_eq!(
+                RimWorld.mod_search_url(id),
+                Some(format!(
+                    "https://steamcommunity.com/workshop/browse/?appid=294100&searchtext={encoded}&browsesort=textsearch"
+                ))
+            );
+        }
     }
 }
