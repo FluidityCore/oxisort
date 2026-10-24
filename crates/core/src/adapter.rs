@@ -71,6 +71,10 @@ pub trait GameAdapter: Send + Sync {
     fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError>;
     /// Where to download community load-order rules, if the game has any.
     fn community_rules_url(&self) -> Option<&'static str>;
+    /// Web page where the user can look for a mod that isn't installed, if the game has one.
+    fn mod_search_url(&self, _mod_id: &str) -> Option<String> {
+        None
+    }
     /// Parses a downloaded community rules file.
     fn parse_community_rules(&self, text: &str) -> Result<RuleSet, AdapterError>;
     /// The program that starts the game, if one is installed in `paths.game_dir`.
