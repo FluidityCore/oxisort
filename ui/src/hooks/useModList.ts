@@ -12,7 +12,7 @@ import {
 } from "@/state/modListReducer";
 
 /** Scans a game's mods and keeps the active/inactive lists. */
-export function useModList(gameId: string) {
+export function useModList(gameId: string, onShowMissing: () => void) {
   const [state, dispatch] = useReducer(modListReducer, initialModListState);
 
   const scan = useCallback(async () => {
@@ -20,11 +20,11 @@ export function useModList(gameId: string) {
     const result = await commands.scanMods(gameId);
     if (result.status === "ok") {
       dispatch({ type: "loaded", scan: result.data });
-      notifyLoaded(result.data);
+      notifyLoaded(result.data, onShowMissing);
     } else {
       dispatch({ type: "failed", message: describeError(result.error) });
     }
-  }, [gameId]);
+  }, [gameId, onShowMissing]);
 
   useEffect(() => {
     void scan();
@@ -59,13 +59,15 @@ export function useModList(gameId: string) {
   return { state, dispatch, scan, sort, save };
 }
 
-function notifyLoaded(scan: ScanResult) {
+function notifyLoaded(scan: ScanResult, onShowMissing: () => void) {
   if (!scan.active) {
     toast.info(NO_ACTIVE_LIST);
     return;
   }
   const missing = missingActive(scan);
   if (missing.length > 0) {
-    toast.warning(`${missing.length} active mods aren't installed: ${missing.join(", ")}`);
+    toast.warning(`${missing.length} active mods aren't installed: ${missing.join(", ")}`, {
+      action: { label: "View", onClick: onShowMissing },
+    });
   }
 }
