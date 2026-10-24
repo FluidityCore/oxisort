@@ -96,3 +96,25 @@ export async function backups(sandbox: Sandbox): Promise<string[]> {
   const files = await readdir(dirname(sandbox.modsConfigPath));
   return files.filter((name) => name.startsWith("ModsConfig.xml.") && name.endsWith(".bak"));
 }
+
+/** Adds a mod folder to the sandbox's game install, requiring `dependency` if given. */
+export async function addMod(
+  sandbox: Sandbox,
+  folder: string,
+  mod: { name: string; packageId: string; dependency?: string },
+): Promise<void> {
+  const dependencies = mod.dependency
+    ? `<modDependencies><li><packageId>${mod.dependency}</packageId></li></modDependencies>`
+    : "";
+  const about = `<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>${mod.name}</name>
+  <packageId>${mod.packageId}</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  ${dependencies}
+</ModMetaData>
+`;
+  const aboutPath = join(sandbox.gameDir, "Mods", folder, "About", "About.xml");
+  await mkdir(dirname(aboutPath), { recursive: true });
+  await writeFile(aboutPath, about, "utf8");
+}
