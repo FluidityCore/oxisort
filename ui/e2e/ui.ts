@@ -46,9 +46,12 @@ export async function dragTo(
   const endX = to.x + to.width / 2;
   const endY = at === "center" ? to.y + to.height / 2 : to.y + to.height - 10;
   await page.mouse.move(endX, endY, { steps: 15 });
-  // dnd-kit commits the drop target a render later; hover until it has.
+  // dnd-kit commits the drop target a render later; release only once a
+  // droppable inside the target reports it.
   await page.mouse.move(endX, endY + 1);
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+  // A list with rows can also resolve the drop to its last row, so accept any.
+  if (at === "center") await expect(target).toHaveAttribute("data-over", "true");
+  else await expect(target.locator('[data-over="true"]').first()).toBeAttached();
   await page.mouse.up();
 }
 
