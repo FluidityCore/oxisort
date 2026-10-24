@@ -3,20 +3,30 @@ import { toast } from "sonner";
 
 import { commands } from "@/bindings";
 import { IssuesPanel } from "@/components/issues/IssuesPanel";
+import { MissingModsDialog } from "@/components/issues/MissingModsDialog";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { useIssues } from "@/hooks/useIssues";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
+import { missingDependencies } from "@/lib/missing";
 import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
-type WorkspaceProps = { gameId: string; state: ReadyState; dispatch: Dispatch<ModListAction> };
+type WorkspaceProps = {
+  gameId: string;
+  state: ReadyState;
+  dispatch: Dispatch<ModListAction>;
+  missingOpen: boolean;
+  onMissingOpenChange: (open: boolean) => void;
+};
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
-export function Workspace({ gameId, state, dispatch }: WorkspaceProps) {
+export function Workspace(props: WorkspaceProps) {
+  const { gameId, state, dispatch, missingOpen, onMissingOpenChange } = props;
   const issues = useIssues(gameId, state.active);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
+  const dependencies = useMemo(() => missingDependencies(issues, state.mods), [issues, state.mods]);
   const select = (id: string) => dispatch({ type: "select", id });
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
@@ -65,7 +75,17 @@ export function Workspace({ gameId, state, dispatch }: WorkspaceProps) {
         issues={issues}
         scanIssues={state.scan.report.issues}
         mods={state.mods}
+        missingCount={state.missing.length + dependencies.length}
         onSelect={select}
+        onShowMissing={() => onMissingOpenChange(true)}
+      />
+      <MissingModsDialog
+        gameId={gameId}
+        open={missingOpen}
+        onOpenChange={onMissingOpenChange}
+        missing={state.missing}
+        dependencies={dependencies}
+        dispatch={dispatch}
       />
     </>
   );

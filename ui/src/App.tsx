@@ -1,4 +1,4 @@
-import { useState, type Dispatch } from "react";
+import { useCallback, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
 
 import { Workspace } from "@/components/Workspace";
@@ -29,22 +29,24 @@ export function App() {
 }
 
 /** Every hook the mod manager screen needs, wired together. */
-function useModManager(gameId: string) {
-  const list = useModList(gameId);
+function useModManager(gameId: string, onShowMissing: () => void) {
+  const list = useModList(gameId, onShowMissing);
   const unsaved = hasUnsavedChanges(list.state);
   const unsavedGuard = useUnsavedGuard(unsaved);
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
   const launch = useLaunch(gameId, unsaved, list.save);
   const active = list.state.status === "ready" ? list.state.active : null;
-  const files = useModListFiles(gameId, active, list.dispatch);
+  const files = useModListFiles(gameId, active, list.dispatch, onShowMissing);
   return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files };
 }
 
 function ModManager({ gameId }: { gameId: string }) {
-  const { state, dispatch, scan, sort, save, unsaved, rescan, rules, launch, files, ...discard } =
-    useModManager(gameId);
   const [folderOpen, setFolderOpen] = useState(false);
+  const [missingOpen, setMissingOpen] = useState(false);
+  const showMissing = useCallback(() => setMissingOpen(true), []);
+  const { state, dispatch, scan, sort, save, unsaved, rescan, rules, launch, files, ...discard } =
+    useModManager(gameId, showMissing);
 
   return (
     <div className="flex h-screen flex-col">
@@ -69,6 +71,8 @@ function ModManager({ gameId }: { gameId: string }) {
         dispatch={dispatch}
         onRescan={scan}
         onGameFolder={() => setFolderOpen(true)}
+        missingOpen={missingOpen}
+        onMissingOpenChange={setMissingOpen}
       />
       <GameFolderDialog
         gameId={gameId}
@@ -88,9 +92,11 @@ type BodyProps = {
   dispatch: Dispatch<ModListAction>;
   onRescan: () => void;
   onGameFolder: () => void;
+  missingOpen: boolean;
+  onMissingOpenChange: (open: boolean) => void;
 };
 
-function Body({ gameId, state, dispatch, onRescan, onGameFolder }: BodyProps) {
+function Body({ gameId, state, dispatch, onRescan, onGameFolder, ...missing }: BodyProps) {
   if (state.status === "loading") {
     return (
       <Centered>
@@ -111,7 +117,7 @@ function Body({ gameId, state, dispatch, onRescan, onGameFolder }: BodyProps) {
       </Centered>
     );
   }
-  return <Workspace gameId={gameId} state={state} dispatch={dispatch} />;
+  return <Workspace gameId={gameId} state={state} dispatch={dispatch} {...missing} />;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,6 @@
 import { ChevronUp, FolderX } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { describeIssue } from "@/lib/messages";
@@ -10,22 +11,33 @@ type IssuesPanelProps = {
   /** Folders the scan couldn't read (no About.xml, broken XML…). */
   scanIssues: ScanIssue[];
   mods: ModsById;
+  /** Missing mods plus missing dependencies. */
+  missingCount: number;
   onSelect: (id: string) => void;
+  onShowMissing: () => void;
 };
 
-export function IssuesPanel({ issues, scanIssues, mods, onSelect }: IssuesPanelProps) {
+export function IssuesPanel(props: IssuesPanelProps) {
+  const { issues, scanIssues, mods, missingCount, onSelect, onShowMissing } = props;
   const errors = issues.filter((issue) => issue.severity === "Error").length;
   const warnings = issues.length - errors;
   return (
     <Collapsible className="border-t">
-      <CollapsibleTrigger className="group flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
-        <IssueIcon issues={issues} />
-        <span>
-          {errors} errors · {warnings} warnings
-          {scanIssues.length > 0 && ` · ${scanIssues.length} unreadable`}
-        </span>
-        <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
-      </CollapsibleTrigger>
+      <div className="flex items-center">
+        <CollapsibleTrigger className="group flex flex-1 items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
+          <IssueIcon issues={issues} />
+          <span>
+            {errors} errors · {warnings} warnings
+            {scanIssues.length > 0 && ` · ${scanIssues.length} unreadable`}
+          </span>
+          <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        {missingCount > 0 && (
+          <Button variant="ghost" size="sm" className="mx-2" onClick={onShowMissing}>
+            {missingCount} missing
+          </Button>
+        )}
+      </div>
       <CollapsibleContent className="max-h-56 overflow-y-auto border-t">
         {issues.map((issue, i) => (
           <button
