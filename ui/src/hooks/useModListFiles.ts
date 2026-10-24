@@ -10,6 +10,7 @@ export function useModListFiles(
   gameId: string,
   active: string[] | null,
   dispatch: Dispatch<ModListAction>,
+  onShowMissing: () => void,
 ) {
   const importList = async () => {
     const result = await commands.importModList(gameId);
@@ -22,7 +23,9 @@ export function useModListFiles(
     dispatch({ type: "import", active: imported, missing });
     toast.success(`Imported ${imported.length} mods. Save to apply them to the game.`);
     if (missing.length > 0) {
-      toast.warning(`${missing.length} mods in the list aren't installed: ${missing.join(", ")}`);
+      toast.warning(`${missing.length} mods in the list aren't installed: ${missing.join(", ")}`, {
+        action: { label: "View", onClick: onShowMissing },
+      });
     }
   };
 
