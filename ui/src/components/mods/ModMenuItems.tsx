@@ -2,7 +2,7 @@ import type { Dispatch } from "react";
 
 import { ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { copyText } from "@/lib/clipboard";
-import { isDeletable, modsOf, urlsText } from "@/lib/modActions";
+import { isDeletable, isWorkshop, modsOf, urlsText } from "@/lib/modActions";
 import { selectedIn, type ModListAction, type ReadyState } from "@/state/modListReducer";
 
 export type ModMenuActions = {
@@ -10,6 +10,8 @@ export type ModMenuActions = {
   onOpenUrl: (id: string) => void;
   /** Asks to delete these mods (the ones that can be). */
   onDelete: (ids: string[]) => void;
+  /** Asks to unsubscribe from these Workshop mods. */
+  onUnsubscribe: (ids: string[]) => void;
 };
 
 type ModMenuItemsProps = ModMenuActions & {
@@ -30,6 +32,7 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
   const inactive = selectedIn(state, "inactive");
   const active = selectedIn(state, "active");
   const deletable = mods.filter(isDeletable).map((mod) => mod.id.id);
+  const subscribed = mods.filter(isWorkshop).map((mod) => mod.id.id);
 
   return (
     <>
@@ -60,16 +63,22 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
           Deactivate
         </ContextMenuItem>
       )}
+      {(deletable.length > 0 || subscribed.length > 0) && <ContextMenuSeparator />}
+      {subscribed.length > 0 && (
+        <ContextMenuItem
+          className="text-destructive focus:text-destructive"
+          onSelect={() => actions.onUnsubscribe(subscribed)}
+        >
+          Unsubscribe…
+        </ContextMenuItem>
+      )}
       {deletable.length > 0 && (
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem
-            className="text-destructive focus:text-destructive"
-            onSelect={() => actions.onDelete(deletable)}
-          >
-            Delete…
-          </ContextMenuItem>
-        </>
+        <ContextMenuItem
+          className="text-destructive focus:text-destructive"
+          onSelect={() => actions.onDelete(deletable)}
+        >
+          Delete…
+        </ContextMenuItem>
       )}
     </>
   );
