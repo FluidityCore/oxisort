@@ -1,3 +1,4 @@
+import { sortMods, type InactiveSort, type StatsById } from "@/lib/modSort";
 import type { Mod, ModsById, ScanResult } from "@/lib/types";
 
 export type ReadyState = {
@@ -8,7 +9,11 @@ export type ReadyState = {
   /** Every installed copy, only for ids installed more than once. */
   copies: Record<string, Mod[]>;
   active: string[];
+  /** Kept ordered by `inactiveSort`, also as mods move in and out. */
   inactive: string[];
+  inactiveSort: InactiveSort;
+  /** Folder size and time per mod id; `null` until measured. */
+  stats: StatsById | null;
   /** Ids in the active list that aren't installed. Kept, and saved, until removed. */
   missing: string[];
   /** What the game's file holds, as last read or saved; `null` if it can't be saved. */
@@ -21,7 +26,7 @@ export type ModListState =
 
 export type ModListAction =
   | { type: "loading" }
-  | { type: "loaded"; scan: ScanResult }
+  | { type: "loaded"; scan: ScanResult; sort: InactiveSort }
   | { type: "failed"; message: string }
   | { type: "activate"; id: string }
   | { type: "deactivate"; id: string }
@@ -36,18 +41,21 @@ export type ModListAction =
   /** A mod list read from a file: its new installed mods go to the end of the active list. */
   | { type: "append"; active: string[]; missing: string[] }
   | { type: "saved"; ids: string[] }
+  | { type: "sortInactive"; sort: InactiveSort }
+  /** Folder stats measured for `scan`; ignored if the game was scanned again since. */
+  | { type: "stats"; scan: ScanResult; stats: StatsById }
   | { type: "select"; id: string };
 
 export type ListName = "active" | "inactive";
 
 export const initialModListState: ModListState = { status: "loading" };
 
-/** Moves `id` to `to`, keeping the inactive list sorted by name. */
+/** Moves `id` to `to`, keeping the inactive list in its sort order. */
 function move(state: ReadyState, id: string, to: ListName, index?: number): ReadyState {
   const active = state.active.filter((other) => other !== id);
   const inactive = state.inactive.filter((other) => other !== id);
   if (to === "inactive") {
-    return { ...state, active, inactive: [...inactive, id].sort(byName(state.mods)) };
+    return { ...state, active, inactive: sortInactive(state, [...inactive, id]) };
   }
   const at = Math.min(Math.max(index ?? active.length, 0), active.length);
   return { ...state, active: [...active.slice(0, at), id, ...active.slice(at)], inactive };
@@ -79,8 +87,8 @@ function appendActive(state: ReadyState, ids: string[], missing: string[]): Read
   return { ...next, missing: [...state.missing, ...newMissing] };
 }
 
-function byName(mods: ModsById) {
-  return (a: string, b: string) => mods[a].name.localeCompare(mods[b].name);
+function sortInactive(state: ReadyState, ids: string[], sort = state.inactiveSort): string[] {
+  return sortMods(ids, state.mods, state.stats, sort);
 }
 
 function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod[]> } {
@@ -94,26 +102,28 @@ function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod
 /** `active` in its order; every other installed mod goes inactive. */
 function replaceActive(state: ReadyState, ids: string[], missing: string[]): ReadyState {
   const active = ids.filter((id) => id in state.mods);
-  return { ...state, active, inactive: inactiveFor(state.mods, active), missing: unique(missing) };
+  return { ...state, active, inactive: inactiveFor(state, active), missing: unique(missing) };
 }
 
 function unique(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
-/** Installed mods not in `active`, sorted by name. */
-function inactiveFor(mods: ModsById, active: string[]): string[] {
+/** Installed mods not in `active`, in the inactive sort order. */
+function inactiveFor(state: SortContext, active: string[]): string[] {
   const activeSet = new Set(active);
-  return Object.keys(mods)
-    .filter((id) => !activeSet.has(id))
-    .sort(byName(mods));
+  const ids = Object.keys(state.mods).filter((id) => !activeSet.has(id));
+  return sortMods(ids, state.mods, state.stats, state.inactiveSort);
 }
 
-function loaded(scan: ScanResult): ReadyState {
+type SortContext = Pick<ReadyState, "mods" | "stats" | "inactiveSort">;
+
+function loaded(scan: ScanResult, sort: InactiveSort): ReadyState {
   const { mods, copies } = indexMods(scan.report.mods);
   // Without the game's own list, every scanned mod starts active.
   const active = scan.active ? scan.active.filter((id) => id in mods) : Object.keys(mods);
-  const inactive = inactiveFor(mods, active);
+  const context = { mods, stats: null, inactiveSort: sort };
+  const inactive = inactiveFor(context, active);
   const missing = missingActive(scan);
   return {
     status: "ready",
@@ -122,6 +132,8 @@ function loaded(scan: ScanResult): ReadyState {
     copies,
     active,
     inactive,
+    inactiveSort: sort,
+    stats: null,
     missing,
     saved: scan.active ? [...active, ...missing] : null,
     selected: active[0] ?? null,
@@ -147,9 +159,14 @@ export function hasUnsavedChanges(state: ModListState): boolean {
   return saved.length !== current.length || saved.some((id, i) => id !== current[i]);
 }
 
+function withStats(state: ReadyState, stats: StatsById): ReadyState {
+  const next = { ...state, stats };
+  return { ...next, inactive: sortInactive(next, state.inactive) };
+}
+
 export function modListReducer(state: ModListState, action: ModListAction): ModListState {
   if (action.type === "loading") return { status: "loading" };
-  if (action.type === "loaded") return loaded(action.scan);
+  if (action.type === "loaded") return loaded(action.scan, action.sort);
   if (action.type === "failed") return { status: "error", message: action.message };
   if (state.status !== "ready") return state;
 
@@ -172,6 +189,14 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return appendActive(state, action.active, action.missing);
     case "saved":
       return { ...state, saved: action.ids };
+    case "sortInactive":
+      return {
+        ...state,
+        inactiveSort: action.sort,
+        inactive: sortInactive(state, state.inactive, action.sort),
+      };
+    case "stats":
+      return action.scan === state.scan ? withStats(state, action.stats) : state;
     case "select":
       return { ...state, selected: action.id };
   }

@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { commands } from "@/bindings";
 import { NO_ACTIVE_LIST, describeError } from "@/lib/messages";
+import { loadSort } from "@/lib/sortPreference";
 import type { ScanResult } from "@/lib/types";
 import {
   initialModListState,
@@ -19,7 +20,8 @@ export function useModList(gameId: string, onShowMissing: () => void) {
     dispatch({ type: "loading" });
     const result = await commands.scanMods(gameId);
     if (result.status === "ok") {
-      dispatch({ type: "loaded", scan: result.data });
+      // Read now rather than kept in state: a rescan keeps whatever order was chosen last.
+      dispatch({ type: "loaded", scan: result.data, sort: loadSort() });
       notifyLoaded(result.data, onShowMissing);
     } else {
       dispatch({ type: "failed", message: describeError(result.error) });
