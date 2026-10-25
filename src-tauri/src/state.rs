@@ -63,9 +63,15 @@ impl LoadedGame {
     }
 }
 
+/// Mod id to Steam page, per game id.
+type UpdatePages = HashMap<String, HashMap<String, String>>;
+
 pub struct AppState {
     adapters: HashMap<String, Arc<dyn GameAdapter>>,
     games: Mutex<HashMap<String, LoadedGame>>,
+    /// Steam page of each mod with an update, by game and mod id, from the last
+    /// update check. The UI opens pages by mod id, never by URL.
+    update_pages: Mutex<UpdatePages>,
     /// Oxisort's own config folder, holding per-game settings.
     pub config_dir: PathBuf,
     pub running: RunningGames,
@@ -78,6 +84,7 @@ impl AppState {
         Self {
             adapters,
             games: Mutex::new(HashMap::new()),
+            update_pages: Mutex::new(HashMap::new()),
             config_dir,
             running: RunningGames::default(),
         }
@@ -106,6 +113,30 @@ impl AppState {
             .get(game_id)
             .ok_or_else(|| CommandError::NotScanned(game_id.to_string()))?;
         Ok(action(game))
+    }
+
+    /// Replaces the pages the last update check found for `game_id`.
+    pub fn store_update_pages(
+        &self,
+        game_id: &str,
+        pages: HashMap<String, String>,
+    ) -> Result<(), CommandError> {
+        self.lock_pages()?.insert(game_id.to_string(), pages);
+        Ok(())
+    }
+
+    /// The page of mod `mod_id` found by the last update check of `game_id`.
+    pub fn update_page(&self, game_id: &str, mod_id: &str) -> Result<Option<String>, CommandError> {
+        Ok(self
+            .lock_pages()?
+            .get(game_id)
+            .and_then(|pages| pages.get(mod_id).cloned()))
+    }
+
+    fn lock_pages(&self) -> Result<std::sync::MutexGuard<'_, UpdatePages>, CommandError> {
+        self.update_pages
+            .lock()
+            .map_err(|_| CommandError::Internal("update pages lock poisoned".into()))
     }
 
     fn lock(&self) -> Result<std::sync::MutexGuard<'_, HashMap<String, LoadedGame>>, CommandError> {

@@ -52,6 +52,13 @@ export const commands = {
 	 *  running. Doesn't wait for it to exit.
 	 */
 	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
+	/**
+	 *  Asks the remote catalog about every installed mod that comes from it and
+	 *  returns the ones with a newer version. Needs a scanned game.
+	 */
+	checkModUpdates: (gameId: string) => typedError<ModUpdate[], CommandError>(__TAURI_INVOKE("check_mod_updates", { gameId })),
+	/**  Opens the page of a mod listed by the last [`check_mod_updates`]. */
+	openUpdatePage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_update_page", { gameId, modId })),
 };
 
 /* Types */
@@ -185,6 +192,17 @@ export type ModRoot = {
 	/**  Short label shown to the user and copied to [`Mod::source`]. */
 	label: string,
 	path: string,
+};
+
+/**  An installed mod whose remote copy is newer than the installed one. */
+export type ModUpdate = {
+	mod_id: string,
+	title: string,
+	/**  Seconds since the Unix epoch. */
+	local_updated: number,
+	/**  Seconds since the Unix epoch. */
+	remote_updated: number,
+	url: string,
 };
 
 /**
