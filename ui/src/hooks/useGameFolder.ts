@@ -1,31 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
 
-/** Loads the manual game folder setting and the game's name, and saves changes to the folder. */
-export function useGameFolder(gameId: string, open: boolean, onSaved: () => void) {
-  const [folder, setFolder] = useState("");
-  const [gameName, setGameName] = useState<string | null>(null);
+/** Edits the manual game folder, starting from its saved value, and saves changes to it. */
+export function useGameFolder(gameId: string, saved: string, onSaved: () => void) {
+  const [folder, setFolder] = useState(saved);
   const [error, setError] = useState<string | null>(null);
-  // Typing before the setting loads wins over the loaded value.
-  const edited = useRef(false);
-
-  useEffect(() => {
-    if (!open) return;
-    edited.current = false;
-    void commands.getSettings(gameId).then((result) => {
-      if (result.status === "ok" && !edited.current) setFolder(result.data.game_dir ?? "");
-    });
-    void commands.gameInfo(gameId).then((result) => {
-      if (result.status === "ok") setGameName(result.data.name);
-    });
-  }, [gameId, open]);
 
   /** Editing the folder clears the previous validation error. */
   const edit = (value: string) => {
-    edited.current = true;
     setFolder(value);
     setError(null);
   };
@@ -42,5 +27,5 @@ export function useGameFolder(gameId: string, open: boolean, onSaved: () => void
     onSaved();
   };
 
-  return { folder, gameName, edit, error, apply };
+  return { folder, edit, error, apply };
 }
