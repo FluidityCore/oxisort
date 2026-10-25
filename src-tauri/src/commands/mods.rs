@@ -88,6 +88,21 @@ pub fn validate_mods(
     })
 }
 
+/// Ids of installed mods outside `active_ids` that the list requires,
+/// directly or through each other. Community rules add no requirements, so
+/// they don't matter here.
+#[tauri::command]
+#[specta::specta]
+pub fn inactive_dependencies(
+    state: State<'_, AppState>,
+    game_id: String,
+    active_ids: Vec<String>,
+) -> Result<Vec<String>, CommandError> {
+    state.with_game(&game_id, |game| {
+        oxisort_core::inactive_dependencies(&game.select(&active_ids), &game.mods)
+    })
+}
+
 /// Writes `active_ids` as the game's active list. Only allowed once the game
 /// has created that list itself.
 #[tauri::command]
