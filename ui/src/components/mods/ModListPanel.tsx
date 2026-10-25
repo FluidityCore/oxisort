@@ -4,8 +4,10 @@ import { Virtuoso } from "react-virtuoso";
 import { DraggableModList } from "@/components/mods/DraggableModList";
 import { FilterBar } from "@/components/mods/FilterBar";
 import { ModRow, type ToggleDirection } from "@/components/mods/ModRow";
+import { SortControl } from "@/components/mods/SortControl";
 import { Input } from "@/components/ui/input";
 import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
+import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { IssuesById, ModsById } from "@/lib/types";
 import type { ListName } from "@/state/modListReducer";
 
@@ -16,6 +18,10 @@ export type ModListPanelProps = {
   ids: string[];
   mods: ModsById;
   issues: IssuesById;
+  stats: StatsById | null;
+  /** The order of a list that can be sorted (the inactive one); shows the sort control. */
+  sort?: InactiveSort;
+  onSortChange?: (sort: InactiveSort) => void;
   selected: string | null;
   toggle: ToggleDirection;
   onSelect: (id: string) => void;
@@ -27,8 +33,8 @@ export function ModListPanel(props: ModListPanelProps) {
   const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
   const filtering = isFiltering(filter);
   const visible = useMemo(
-    () => filterMods(props.ids, props.mods, props.issues, filter),
-    [props.ids, props.mods, props.issues, filter],
+    () => filterMods(props.ids, props.mods, props.issues, props.stats, filter),
+    [props.ids, props.mods, props.issues, props.stats, filter],
   );
 
   return (
@@ -38,6 +44,9 @@ export function ModListPanel(props: ModListPanelProps) {
         <span className="text-xs text-muted-foreground" data-testid="list-count">
           ({filtering ? `${visible.length} / ${props.ids.length}` : props.ids.length})
         </span>
+        {props.sort && props.onSortChange && (
+          <SortControl sort={props.sort} onChange={props.onSortChange} />
+        )}
         <Input
           value={filter.query}
           onChange={(e) => setFilter({ ...filter, query: e.target.value })}

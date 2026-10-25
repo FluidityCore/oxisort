@@ -6,6 +6,7 @@ use oxisort_core::{GameAdapter, GamePaths, Mod, RuleSet, SortRules};
 use oxisort_rimworld::RimWorld;
 
 use crate::error::CommandError;
+use crate::folder_stats::FolderStats;
 use crate::running::RunningGames;
 
 /// The last scan of a game, kept so sort and validate only need mod ids.
@@ -85,20 +86,23 @@ impl LoadedGame {
     }
 }
 
-/// Folder sizes of a game's mods, valid for one scan.
+/// Folder stats of a game's mods, valid for one scan.
 #[derive(Default)]
-struct SizeCache {
+struct StatsCache {
     /// Bumped by every scan, so a computation started before it isn't kept.
     scan: u64,
-    sizes: Option<Arc<HashMap<String, u64>>>,
+    stats: Option<Arc<StatsById>>,
 }
+
+/// Folder stats by mod id.
+pub type StatsById = HashMap<String, FolderStats>;
 
 /// Mod id to Steam page, per game id.
 type UpdatePages = HashMap<String, HashMap<String, String>>;
 
-/// Result of [`AppState::cached_sizes`].
-pub enum SizesLookup {
-    Cached(Arc<HashMap<String, u64>>),
+/// Result of [`AppState::cached_stats`].
+pub enum StatsLookup {
+    Cached(Arc<StatsById>),
     Missing { scan: u64 },
 }
 
@@ -108,8 +112,8 @@ pub struct AppState {
     /// Steam page of each mod with an update, by game and mod id, from the last
     /// update check. The UI opens pages by mod id, never by URL.
     update_pages: Mutex<UpdatePages>,
-    /// Folder sizes per game id, dropped whenever the game is scanned again.
-    sizes: Mutex<HashMap<String, SizeCache>>,
+    /// Folder stats per game id, dropped whenever the game is scanned again.
+    stats: Mutex<HashMap<String, StatsCache>>,
     /// Oxisort's own config folder, holding per-game settings.
     pub config_dir: PathBuf,
     pub running: RunningGames,
@@ -123,7 +127,7 @@ impl AppState {
             adapters,
             games: Mutex::new(HashMap::new()),
             update_pages: Mutex::new(HashMap::new()),
-            sizes: Mutex::new(HashMap::new()),
+            stats: Mutex::new(HashMap::new()),
             config_dir,
             running: RunningGames::default(),
         }
@@ -136,38 +140,38 @@ impl AppState {
             .ok_or_else(|| CommandError::UnknownGame(game_id.to_string()))
     }
 
-    /// Keeps the new scan of `game_id` and forgets its folder sizes.
+    /// Keeps the new scan of `game_id` and forgets its folder stats.
     pub fn store(&self, game_id: &str, game: LoadedGame) -> Result<(), CommandError> {
         self.lock()?.insert(game_id.to_string(), game);
-        let mut sizes = self.lock_sizes()?;
-        let cache = sizes.entry(game_id.to_string()).or_default();
+        let mut stats = self.lock_stats()?;
+        let cache = stats.entry(game_id.to_string()).or_default();
         cache.scan += 1;
-        cache.sizes = None;
+        cache.stats = None;
         Ok(())
     }
 
-    /// The cached folder sizes of `game_id`, or `None` plus the scan to hand to
-    /// [`Self::store_sizes`] once they are computed.
-    pub fn cached_sizes(&self, game_id: &str) -> Result<SizesLookup, CommandError> {
-        let mut sizes = self.lock_sizes()?;
-        let cache = sizes.entry(game_id.to_string()).or_default();
-        Ok(match &cache.sizes {
-            Some(found) => SizesLookup::Cached(Arc::clone(found)),
-            None => SizesLookup::Missing { scan: cache.scan },
+    /// The cached folder stats of `game_id`, or `None` plus the scan to hand to
+    /// [`Self::store_stats`] once they are computed.
+    pub fn cached_stats(&self, game_id: &str) -> Result<StatsLookup, CommandError> {
+        let mut stats = self.lock_stats()?;
+        let cache = stats.entry(game_id.to_string()).or_default();
+        Ok(match &cache.stats {
+            Some(found) => StatsLookup::Cached(Arc::clone(found)),
+            None => StatsLookup::Missing { scan: cache.scan },
         })
     }
 
-    /// Caches `sizes` unless the game was scanned again since `scan`.
-    pub fn store_sizes(
+    /// Caches `stats` unless the game was scanned again since `scan`.
+    pub fn store_stats(
         &self,
         game_id: &str,
         scan: u64,
-        sizes: Arc<HashMap<String, u64>>,
+        stats: Arc<StatsById>,
     ) -> Result<(), CommandError> {
-        let mut all = self.lock_sizes()?;
+        let mut all = self.lock_stats()?;
         let cache = all.entry(game_id.to_string()).or_default();
         if cache.scan == scan {
-            cache.sizes = Some(sizes);
+            cache.stats = Some(stats);
         }
         Ok(())
     }
@@ -203,12 +207,12 @@ impl AppState {
             .and_then(|pages| pages.get(mod_id).cloned()))
     }
 
-    fn lock_sizes(
+    fn lock_stats(
         &self,
-    ) -> Result<std::sync::MutexGuard<'_, HashMap<String, SizeCache>>, CommandError> {
-        self.sizes
+    ) -> Result<std::sync::MutexGuard<'_, HashMap<String, StatsCache>>, CommandError> {
+        self.stats
             .lock()
-            .map_err(|_| CommandError::Internal("folder sizes lock poisoned".into()))
+            .map_err(|_| CommandError::Internal("folder stats lock poisoned".into()))
     }
 
     fn lock_pages(&self) -> Result<std::sync::MutexGuard<'_, UpdatePages>, CommandError> {

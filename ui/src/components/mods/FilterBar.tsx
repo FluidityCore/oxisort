@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import type { IssueFilter, ModFilter } from "@/lib/modFilter";
+import { RECENT_DAYS, type IssueFilter, type ModFilter } from "@/lib/modFilter";
 
 type FilterBarProps = {
   sources: string[];
@@ -7,7 +7,7 @@ type FilterBarProps = {
   onChange: (filter: ModFilter) => void;
 };
 
-/** Toggle buttons that narrow a mod list by source and by issues. */
+/** Toggle buttons that narrow a mod list by source, issues and recent updates. */
 export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
   const toggleSource = (source: string) =>
     onChange({
@@ -36,15 +36,33 @@ export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
       <Toggle on={filter.issues === "warnings"} onClick={() => toggleIssues("warnings")}>
         Warnings
       </Toggle>
+      <Toggle
+        on={filter.recent}
+        title={`Changed in the last ${RECENT_DAYS} days`}
+        onClick={() => onChange({ ...filter, recent: !filter.recent })}
+      >
+        Recently updated
+      </Toggle>
     </div>
   );
 }
 
-type ToggleProps = { on: boolean; onClick: () => void; children: React.ReactNode };
+type ToggleProps = {
+  on: boolean;
+  onClick: () => void;
+  title?: string;
+  children: React.ReactNode;
+};
 
-function Toggle({ on, onClick, children }: ToggleProps) {
+function Toggle({ on, onClick, title, children }: ToggleProps) {
   return (
-    <Button variant={on ? "secondary" : "ghost"} size="xs" aria-pressed={on} onClick={onClick}>
+    <Button
+      variant={on ? "secondary" : "ghost"}
+      size="xs"
+      title={title}
+      aria-pressed={on}
+      onClick={onClick}
+    >
       {children}
     </Button>
   );

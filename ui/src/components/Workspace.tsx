@@ -8,10 +8,12 @@ import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
-import { useFolderSizes } from "@/hooks/useFolderSizes";
+import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
+import type { InactiveSort } from "@/lib/modSort";
+import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
 import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
@@ -34,8 +36,12 @@ export function Workspace(props: WorkspaceProps) {
     [issues, state.mods, state.missing],
   );
   const activateDependencies = useActivateDependencies(gameId, state.active, dispatch, onSort);
+  const changeInactiveSort = (sort: InactiveSort) => {
+    saveSort(sort);
+    dispatch({ type: "sortInactive", sort });
+  };
   const select = (id: string) => dispatch({ type: "select", id });
-  const sizes = useFolderSizes(gameId, state.scan);
+  useFolderStats(gameId, state.scan, dispatch);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
     if (result.status === "error") toast.error(describeError(result.error));
@@ -47,6 +53,7 @@ export function Workspace(props: WorkspaceProps) {
   const shared = {
     mods: state.mods,
     issues: issuesById,
+    stats: state.stats,
     selected: state.selected,
     onSelect: select,
   };
@@ -61,6 +68,8 @@ export function Workspace(props: WorkspaceProps) {
             list="inactive"
             ids={state.inactive}
             toggle="activate"
+            sort={state.inactiveSort}
+            onSortChange={changeInactiveSort}
             onToggle={(id) => dispatch({ type: "activate", id })}
           />
           <ModListPanel
@@ -81,7 +90,7 @@ export function Workspace(props: WorkspaceProps) {
           community={
             state.selected ? rulesForMod(state.scan.community_rules, state.selected) : null
           }
-          size={state.selected ? sizes?.[state.selected] : undefined}
+          size={state.selected ? state.stats?.[state.selected]?.size : undefined}
           onOpenFolder={(id) => void openFolder(id)}
           onOpenUrl={(id) => void openUrl(id)}
         />
