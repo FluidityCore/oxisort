@@ -20,10 +20,12 @@ export const commands = {
 	 */
 	inactiveDependencies: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("inactive_dependencies", { gameId, activeIds })),
 	/**
-	 *  Writes `active_ids` as the game's active list. Only allowed once the game
-	 *  has created that list itself.
+	 *  Writes `active_ids` as the game's active list, then adds it to the history.
+	 *  Only allowed once the game has created that list itself.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
+	/**  The lists saved so far, newest first. */
+	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
@@ -276,6 +278,27 @@ export type ScanResult_Serialize = {
 };
 
 export type Severity = "Error" | "Warning";
+
+/**  A mod list as it was when it was saved. */
+export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;
+
+/**  A mod list as it was when it was saved. */
+export type Snapshot_Deserialize = {
+	/**  Seconds since the Unix epoch. */
+	saved_at: number,
+	game_version?: string | null,
+	/**  What was saved, in order: the active mods, then the missing ones. */
+	active: string[],
+};
+
+/**  A mod list as it was when it was saved. */
+export type Snapshot_Serialize = {
+	/**  Seconds since the Unix epoch. */
+	saved_at: number,
+	game_version: string | null,
+	/**  What was saved, in order: the active mods, then the missing ones. */
+	active: string[],
+};
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
 
