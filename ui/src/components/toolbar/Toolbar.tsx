@@ -1,4 +1,4 @@
-import { ArrowDownUp, FolderCog, Play, RefreshCw, Save } from "lucide-react";
+import { ArrowDownUp, Play, RefreshCw, Save, Settings } from "lucide-react";
 
 import type { GameEntry } from "@/bindings";
 import { GameSelect } from "@/components/toolbar/GameSelect";
@@ -21,7 +21,7 @@ type ToolbarProps = {
   onRescan: () => void;
   onSort: () => void;
   onSave: () => void;
-  onGameFolder: () => void;
+  onSettings: () => void;
   updatingRules: boolean;
   onUpdateRules: () => void;
   onImport: () => void;
@@ -67,8 +67,8 @@ function ToolbarMenus(props: ToolbarProps) {
   return (
     <>
       <FoldersButton gameId={props.gameId} />
-      <Button variant="ghost" size="sm" onClick={props.onGameFolder} aria-label="Game folder">
-        <FolderCog />
+      <Button variant="ghost" size="sm" onClick={props.onSettings} aria-label="Settings">
+        <Settings />
       </Button>
       <RulesButton
         community={props.scan?.community_rules ?? null}
