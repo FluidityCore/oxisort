@@ -20,6 +20,8 @@ export type Sandbox = {
   /** Fake user home (`OXISORT_HOME`), holding the game's Config folder. */
   homeDir: string;
   modsConfigPath: string;
+  /** File that receives the URLs the app would open (`OXISORT_OPEN_URL_LOG`). */
+  openUrlLog: string;
 };
 
 /** When Steam last updated each fixture Workshop mod, as in the sandbox's .acf. */
@@ -107,7 +109,14 @@ export async function createSandbox(
   );
   await mkdir(dirname(modsConfigPath), { recursive: true });
   await writeFile(modsConfigPath, modsConfigXml(INITIAL_ACTIVE), "utf8");
-  return { root, gameDir, configDir, homeDir, modsConfigPath };
+  return {
+    root,
+    gameDir,
+    configDir,
+    homeDir,
+    modsConfigPath,
+    openUrlLog: join(root, "opened-urls.log"),
+  };
 }
 
 /** Sets the modification time of every file under `dir`. */
@@ -129,9 +138,21 @@ async function writeJson(path: string, value: unknown): Promise<void> {
   await writeFile(path, JSON.stringify(value), "utf8");
 }
 
-export async function readSettings(sandbox: Sandbox): Promise<{ game_dir: string | null }> {
+export type GameSettings = {
+  game_dir: string | null;
+  launch_via_steam: boolean;
+  launch_args: string;
+};
+
+export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
   const text = await readFile(join(sandbox.configDir, "rimworld", "settings.json"), "utf8");
-  return JSON.parse(text) as { game_dir: string | null };
+  return JSON.parse(text) as GameSettings;
+}
+
+/** URLs the app would have opened, in order; none if it never tried. */
+export async function openedUrls(sandbox: Sandbox): Promise<string[]> {
+  const text = await readFile(sandbox.openUrlLog, "utf8").catch(() => "");
+  return text.split("\n").filter((line) => line !== "");
 }
 
 /** Ids inside `<activeMods>`, in order. */
