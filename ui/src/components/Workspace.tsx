@@ -8,6 +8,7 @@ import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
+import { useFolderSizes } from "@/hooks/useFolderSizes";
 import { useIssues } from "@/hooks/useIssues";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
@@ -34,8 +35,13 @@ export function Workspace(props: WorkspaceProps) {
   );
   const activateDependencies = useActivateDependencies(gameId, state.active, dispatch, onSort);
   const select = (id: string) => dispatch({ type: "select", id });
+  const sizes = useFolderSizes(gameId, state.scan);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
+    if (result.status === "error") toast.error(describeError(result.error));
+  };
+  const openUrl = async (id: string) => {
+    const result = await commands.openModUrl(gameId, id);
     if (result.status === "error") toast.error(describeError(result.error));
   };
   const shared = {
@@ -67,6 +73,7 @@ export function Workspace(props: WorkspaceProps) {
           />
         </ModDnd>
         <ModDetails
+          gameId={gameId}
           mod={state.selected ? state.mods[state.selected] : null}
           mods={state.mods}
           copies={state.selected ? state.copies[state.selected] : undefined}
@@ -74,7 +81,9 @@ export function Workspace(props: WorkspaceProps) {
           community={
             state.selected ? rulesForMod(state.scan.community_rules, state.selected) : null
           }
+          size={state.selected ? sizes?.[state.selected] : undefined}
           onOpenFolder={(id) => void openFolder(id)}
+          onOpenUrl={(id) => void openUrl(id)}
         />
       </main>
       <IssuesPanel
