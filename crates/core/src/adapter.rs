@@ -66,6 +66,10 @@ pub enum AdapterError {
 /// Implemented once per supported game.
 pub trait GameAdapter: Send + Sync {
     fn id(&self) -> GameId;
+    /// The game's Steam App ID, if it is sold on Steam.
+    fn steam_app_id(&self) -> Option<u32> {
+        None
+    }
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
