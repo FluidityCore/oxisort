@@ -15,7 +15,7 @@ mod validate;
 mod test_support;
 
 pub use adapter::{
-    AdapterError, FileFilter, GameAdapter, GamePaths, ModRoot, ScanIssue, ScanReport,
+    AdapterError, FileFilter, GameAdapter, GamePaths, ModRoot, RemoteVersion, ScanIssue, ScanReport,
 };
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};
