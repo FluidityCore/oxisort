@@ -66,6 +66,7 @@ function ModManager({ gameId }: { gameId: string }) {
   return (
     <div className="flex h-screen flex-col">
       <Toolbar
+        gameId={gameId}
         scan={state.status === "ready" ? state.scan : null}
         busy={state.status === "loading"}
         unsaved={unsaved}
