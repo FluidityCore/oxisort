@@ -6,6 +6,7 @@ import { test as base, expect, type Browser, type BrowserType, type Page } from 
 import { APP_EXE, REPO_ROOT } from "./paths";
 import { createSandbox, removeSandbox, type Sandbox } from "./sandbox";
 import { UNREACHABLE_STEAM_URL, startSteamApi, type SteamApi, type SteamItem } from "./steam-api";
+import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
 
 export type App = {
   page: Page;
@@ -25,6 +26,7 @@ function launch(
   port: number,
   dialogFile: string | null,
   steamApiUrl: string,
+  steamHelper: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -34,6 +36,7 @@ function launch(
       OXISORT_CONFIG_DIR: sandbox.configDir,
       OXISORT_HOME: sandbox.homeDir,
       OXISORT_STEAM_API_URL: steamApiUrl,
+      OXISORT_STEAM_HELPER: steamHelper,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
@@ -81,16 +84,21 @@ type Options = {
    * Wrapped in an object because Playwright reads a bare array as a fixture tuple.
    */
   steam: { items: SteamItem[] } | null;
+  /** What the stand-in for the Steamworks helper prints (see `steam-helper.ts`). */
+  steamHelperReport: unknown;
 };
 
 export const test = base.extend<{ app: App } & Options>({
   communityRules: [null, { option: true }],
   dialogFile: [null, { option: true }],
   steam: [null, { option: true }],
-  app: async ({ playwright, communityRules, dialogFile, steam }, use) => {
+  steamHelperReport: [NO_STEAM_REPORT, { option: true }],
+  app: async ({ playwright, communityRules, dialogFile, steam, steamHelperReport }, use) => {
     const sandbox = await createSandbox(communityRules);
     const steamApi = steam ? await startSteamApi(steam.items) : null;
-    const child = launch(sandbox, nextPort, dialogFile, steamApi?.url ?? UNREACHABLE_STEAM_URL);
+    const steamHelper = await writeSteamHelper(sandbox, steamHelperReport);
+    const steamApiUrl = steamApi?.url ?? UNREACHABLE_STEAM_URL;
+    const child = launch(sandbox, nextPort, dialogFile, steamApiUrl, steamHelper);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
 
