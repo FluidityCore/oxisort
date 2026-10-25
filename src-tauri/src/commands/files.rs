@@ -62,3 +62,41 @@ pub fn open_mod_folder(
         .open_path(folder.to_string_lossy(), None::<&str>)
         .map_err(|error| CommandError::File(format!("{}: {error}", folder.display())))
 }
+
+/// Opens the web page a scanned mod declares. Only web pages: a mod's own
+/// metadata must not be able to launch other kinds of links.
+#[tauri::command]
+#[specta::specta]
+pub fn open_mod_url(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    mod_id: String,
+) -> Result<(), CommandError> {
+    let url = state
+        .with_game(&game_id, |game| game.mod_url(&mod_id))?
+        .filter(|url| is_web_url(url))
+        .ok_or_else(|| CommandError::Unavailable(format!("{mod_id} has no web page")))?;
+    app.opener()
+        .open_url(&url, None::<&str>)
+        .map_err(|error| CommandError::File(format!("{url}: {error}")))
+}
+
+fn is_web_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    lower.starts_with("https://") || lower.starts_with("http://")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_http_and_https_are_web_urls() {
+        assert!(is_web_url("https://example.test/a"));
+        assert!(is_web_url("HTTP://example.test"));
+        assert!(!is_web_url("file:///C:/Windows/notepad.exe"));
+        assert!(!is_web_url("steam://run/1"));
+        assert!(!is_web_url("example.test"));
+    }
+}
