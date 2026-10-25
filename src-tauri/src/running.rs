@@ -12,6 +12,16 @@ use crate::error::CommandError;
 pub struct RunningGames(Mutex<HashMap<String, Child>>);
 
 impl RunningGames {
+    /// Whether the last copy started for this game is still alive.
+    pub fn is_running(&self, game_id: &str) -> bool {
+        let Ok(mut running) = self.0.lock() else {
+            return false;
+        };
+        running
+            .get_mut(game_id)
+            .is_some_and(|child| matches!(child.try_wait(), Ok(None)))
+    }
+
     /// Runs `spawn` unless the copy started last for `game_id` is still running.
     pub fn start(
         &self,
