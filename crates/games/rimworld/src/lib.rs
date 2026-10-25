@@ -36,6 +36,10 @@ impl GameAdapter for RimWorld {
         game_id()
     }
 
+    fn display_name(&self) -> &'static str {
+        "RimWorld"
+    }
+
     fn steam_app_id(&self) -> Option<u32> {
         Some(STEAM_APP_ID)
     }
@@ -109,6 +113,7 @@ impl GameAdapter for RimWorld {
         FileFilter {
             name: "RimWorld mod list",
             extensions: &["xml", "rml", "rws"],
+            default_file_name: "modlist.xml",
         }
     }
 
@@ -181,6 +186,12 @@ mod tests {
     #[test]
     fn game_id_is_rimworld() {
         assert_eq!(RimWorld.id().as_str(), "rimworld");
+    }
+
+    #[test]
+    fn names_the_game_and_its_list_file() {
+        assert_eq!(RimWorld.display_name(), "RimWorld");
+        assert_eq!(RimWorld.mod_list_filter().default_file_name, "modlist.xml");
     }
 
     #[test]
