@@ -27,6 +27,7 @@ function launch(
   dialogFile: string | null,
   steamApiUrl: string,
   steamHelper: string,
+  runningGames: string | null,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -38,6 +39,7 @@ function launch(
       OXISORT_STEAM_API_URL: steamApiUrl,
       OXISORT_STEAM_HELPER: steamHelper,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
+      OXISORT_RUNNING_GAMES: runningGames ?? "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -88,6 +90,8 @@ type Options = {
   steam: { items: SteamItem[] } | null;
   /** What the stand-in for the Steamworks helper prints (see `steam-helper.ts`). */
   steamHelperReport: unknown;
+  /** Simulated process image names for the already-running warning. */
+  runningGames: string | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -96,15 +100,16 @@ export const test = base.extend<{ app: App } & Options>({
   dialogFile: [null, { option: true }],
   steam: [null, { option: true }],
   steamHelperReport: [NO_STEAM_REPORT, { option: true }],
+  runningGames: [null, { option: true }],
   app: async (
-    { playwright, appSettings, communityRules, dialogFile, steam, steamHelperReport },
+    { playwright, appSettings, communityRules, dialogFile, steam, steamHelperReport, runningGames },
     use,
   ) => {
     const sandbox = await createSandbox(communityRules, appSettings);
     const steamApi = steam ? await startSteamApi(steam.items) : null;
     const steamHelper = await writeSteamHelper(sandbox, steamHelperReport);
     const steamApiUrl = steamApi?.url ?? UNREACHABLE_STEAM_URL;
-    const child = launch(sandbox, nextPort, dialogFile, steamApiUrl, steamHelper);
+    const child = launch(sandbox, nextPort, dialogFile, steamApiUrl, steamHelper, runningGames);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
 
