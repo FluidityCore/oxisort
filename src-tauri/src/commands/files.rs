@@ -19,7 +19,7 @@ pub fn open_mod_search(
         .ok_or_else(|| CommandError::Internal(format!("{game_id} has no mod search page")))?;
     app.opener()
         .open_url(&url, None::<&str>)
-        .map_err(|error| CommandError::Internal(format!("{url}: {error}")))
+        .map_err(|error| CommandError::File(format!("{url}: {error}")))
 }
 
 /// Opens a scanned mod's folder in the system file manager.
