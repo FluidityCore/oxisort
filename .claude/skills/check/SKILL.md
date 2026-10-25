@@ -29,6 +29,8 @@ build in a fresh worktree is a full build (several minutes). Specs live in `ui/e
 is safe to run on a machine with the real game installed. It isn't part of
 `verify`, the pre-push hook or CI: it's slow, Windows-only and costly on
 hosted runners, so it is run locally before opening the PR.
+The run refuses to start while any `oxisort` process is running (a dev app or
+another e2e run moves the real mouse and breaks the drag specs): close it first.
 
 ## Rules
 
