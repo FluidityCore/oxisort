@@ -1,6 +1,7 @@
 mod commands;
 pub mod community_rules;
 pub mod error;
+pub mod folder_sizes;
 mod folders;
 pub mod history;
 pub mod mod_lists;
@@ -13,7 +14,7 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
-    community, files, history as history_commands, launch, lists, mods,
+    community, details, files, history as history_commands, launch, lists, mods,
     settings as settings_commands, updates,
 };
 use crate::state::AppState;
@@ -36,6 +37,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_game_dir,
             files::open_mod_folder,
             files::open_mod_search,
+            files::open_mod_url,
+            details::mod_folder_sizes,
+            details::mod_preview,
             files::list_folders,
             files::open_folder,
             community::update_community_rules,

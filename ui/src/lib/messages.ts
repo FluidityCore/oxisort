@@ -13,6 +13,8 @@ export function describeError(error: CommandError): string {
       return "Mods haven't been scanned yet.";
     case "UnknownMod":
       return `Mod not found: ${error.detail}`;
+    case "Unavailable":
+      return `Not available: ${error.detail}`;
     case "Cycle":
       return `Dependency cycles: ${error.detail.map((cycle) => cycle.join(" → ")).join("; ")}`;
     case "NoActiveList":

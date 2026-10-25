@@ -33,6 +33,21 @@ export const commands = {
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 	/**  Opens the game's mod search page, including for mods that aren't installed. */
 	openModSearch: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_search", { gameId, modId })),
+	/**
+	 *  Opens the web page a scanned mod declares. Only web pages: a mod's own
+	 *  metadata must not be able to launch other kinds of links.
+	 */
+	openModUrl: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_url", { gameId, modId })),
+	/**
+	 *  Bytes on disk of every scanned mod, by mod id. Computed off the main thread
+	 *  and kept until the game is scanned again.
+	 */
+	modFolderSizes: (gameId: string) => typedError<{ [key in string]: number }, CommandError>(__TAURI_INVOKE("mod_folder_sizes", { gameId })),
+	/**
+	 *  The bytes of a scanned mod's preview image. Only the path the scan found is
+	 *  read, so the UI can't ask for an arbitrary file.
+	 */
+	modPreview: (gameId: string, modId: string) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("mod_preview", { gameId, modId })),
 	listFolders: (gameId: string) => typedError<Folder[], CommandError>(__TAURI_INVOKE("list_folders", { gameId })),
 	openFolder: (gameId: string, folder: FolderId) => typedError<null, CommandError>(__TAURI_INVOKE("open_folder", { gameId, folder })),
 	/**
@@ -72,6 +87,8 @@ export type CommandError =
 { kind: "NotScanned"; detail: string } | 
 /**  No scanned mod has this id. */
 { kind: "UnknownMod"; detail: string } | 
+/**  The mod has no such thing (preview image, web page) or it can't be used. */
+{ kind: "Unavailable"; detail: string } | 
 /**  Mods (by id) forming each dependency cycle. */
 { kind: "Cycle"; detail: string[][] } | 
 /**  The game's active list doesn't exist yet, so it can't be saved. */
@@ -215,6 +232,12 @@ export type Mod_Deserialize = {
 	id: ModId,
 	name: string,
 	version?: string | null,
+	/**  Free-text description written by the mod author. */
+	description?: string | null,
+	/**  The mod's web page, if it declares one. */
+	url?: string | null,
+	/**  Preview image shipped with the mod. */
+	preview?: string | null,
 	authors: string[],
 	/**  Folder the mod was found in. */
 	path: string,
@@ -238,6 +261,12 @@ export type Mod_Serialize = {
 	id: ModId,
 	name: string,
 	version: string | null,
+	/**  Free-text description written by the mod author. */
+	description: string | null,
+	/**  The mod's web page, if it declares one. */
+	url: string | null,
+	/**  Preview image shipped with the mod. */
+	preview: string | null,
 	authors: string[],
 	/**  Folder the mod was found in. */
 	path: string,

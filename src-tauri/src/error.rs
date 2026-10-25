@@ -13,6 +13,8 @@ pub enum CommandError {
     NotScanned(String),
     /// No scanned mod has this id.
     UnknownMod(String),
+    /// The mod has no such thing (preview image, web page) or it can't be used.
+    Unavailable(String),
     /// Mods (by id) forming each dependency cycle.
     Cycle(Vec<Vec<String>>),
     /// The game's active list doesn't exist yet, so it can't be saved.
