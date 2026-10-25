@@ -7,10 +7,11 @@ import { MissingModsDialog } from "@/components/issues/MissingModsDialog";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
+import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useIssues } from "@/hooks/useIssues";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
-import { missingDependencies } from "@/lib/missing";
+import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
 import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
 type WorkspaceProps = {
@@ -19,17 +20,19 @@ type WorkspaceProps = {
   dispatch: Dispatch<ModListAction>;
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
+  onSort: () => void;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
-  const { gameId, state, dispatch, missingOpen, onMissingOpenChange } = props;
+  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort } = props;
   const issues = useIssues(gameId, state.active);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
     () => missingDependencies(issues, state.mods, state.missing),
     [issues, state.mods, state.missing],
   );
+  const activateDependencies = useActivateDependencies(gameId, state.active, dispatch, onSort);
   const select = (id: string) => dispatch({ type: "select", id });
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
@@ -80,7 +83,9 @@ export function Workspace(props: WorkspaceProps) {
         mods={state.mods}
         missingCount={state.missing.length + dependencies.length}
         onSelect={select}
+        canActivateDependencies={hasInactiveDependencies(issues)}
         onShowMissing={() => onMissingOpenChange(true)}
+        onActivateDependencies={() => void activateDependencies()}
       />
       <MissingModsDialog
         gameId={gameId}

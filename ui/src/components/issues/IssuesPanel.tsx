@@ -13,12 +13,16 @@ type IssuesPanelProps = {
   mods: ModsById;
   /** Missing mods plus missing dependencies. */
   missingCount: number;
+  /** Some required mod is installed but inactive. */
+  canActivateDependencies: boolean;
   onSelect: (id: string) => void;
   onShowMissing: () => void;
+  onActivateDependencies: () => void;
 };
 
 export function IssuesPanel(props: IssuesPanelProps) {
   const { issues, scanIssues, mods, missingCount, onSelect, onShowMissing } = props;
+  const { canActivateDependencies, onActivateDependencies } = props;
   const errors = issues.filter((issue) => issue.severity === "Error").length;
   const warnings = issues.length - errors;
   return (
@@ -32,6 +36,11 @@ export function IssuesPanel(props: IssuesPanelProps) {
           </span>
           <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
+        {canActivateDependencies && (
+          <Button variant="ghost" size="sm" onClick={onActivateDependencies}>
+            Activate dependencies
+          </Button>
+        )}
         {missingCount > 0 && (
           <Button variant="ghost" size="sm" className="mx-2" onClick={onShowMissing}>
             {missingCount} missing
