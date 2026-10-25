@@ -66,9 +66,9 @@ fn to_mod(about: About, dir: &Path, source: &str) -> Mod {
         id: ModId::new(game_id(), about.package_id.to_lowercase()),
         name: about.name.unwrap_or_else(|| folder_name(dir)),
         version: about.version,
-        description: None,
-        url: None,
-        preview: None,
+        description: about.description,
+        url: about.url,
+        preview: find_preview(dir),
         authors: about.authors,
         path: dir.to_path_buf(),
         source: source.into(),
@@ -84,12 +84,21 @@ fn to_mod(about: About, dir: &Path, source: &str) -> Mod {
 /// `About/About.xml`, falling back to a case-insensitive match for mods
 /// shipped with odd casing (matters on Linux).
 fn find_about(dir: &Path) -> Option<PathBuf> {
-    let exact = dir.join("About").join("About.xml");
+    find_in_about(dir, "About.xml")
+}
+
+/// `About/Preview.png`, matched like [`find_about`].
+fn find_preview(dir: &Path) -> Option<PathBuf> {
+    find_in_about(dir, "Preview.png")
+}
+
+fn find_in_about(dir: &Path, file: &str) -> Option<PathBuf> {
+    let exact = dir.join("About").join(file);
     if exact.is_file() {
         return Some(exact);
     }
     let about_dir = entry_ignoring_case(dir, "about")?;
-    entry_ignoring_case(&about_dir, "about.xml").filter(|path| path.is_file())
+    entry_ignoring_case(&about_dir, file).filter(|path| path.is_file())
 }
 
 fn entry_ignoring_case(dir: &Path, name: &str) -> Option<PathBuf> {
