@@ -3,6 +3,7 @@
 //! Nothing game-specific belongs here: no packageIds, XML or Steam paths.
 
 mod adapter;
+mod dependencies;
 mod graph;
 mod ids;
 mod model;
@@ -16,6 +17,7 @@ mod test_support;
 pub use adapter::{
     AdapterError, FileFilter, GameAdapter, GamePaths, ModRoot, ScanIssue, ScanReport,
 };
+pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};
 pub use model::Mod;
 pub use rules::{ExtraRelations, RuleSet};
