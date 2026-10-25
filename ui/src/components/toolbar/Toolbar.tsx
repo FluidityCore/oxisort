@@ -1,4 +1,4 @@
-import { ArrowDownUp, Play, RefreshCw, Save, Settings } from "lucide-react";
+import { ArrowDownUp, Play, RefreshCw, Save, ScrollText, Settings, Wrench } from "lucide-react";
 
 import type { GameEntry } from "@/bindings";
 import { GameSelect } from "@/components/toolbar/GameSelect";
@@ -33,6 +33,9 @@ type ToolbarProps = {
   onCheckUpdates: () => void;
   launching: boolean;
   onLaunch: () => void;
+  logOpen: boolean;
+  onToggleLog: () => void;
+  onTroubleshooting: () => void;
 };
 
 export function Toolbar(props: ToolbarProps) {
@@ -81,6 +84,23 @@ function ToolbarMenus(props: ToolbarProps) {
         disabled={props.busy || !props.scan}
         onCheck={props.onCheckUpdates}
       />
+      <Button
+        variant={props.logOpen ? "default" : "outline"}
+        size="sm"
+        aria-pressed={props.logOpen}
+        onClick={props.onToggleLog}
+        disabled={props.busy || !props.scan}
+      >
+        <ScrollText /> Log
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={props.onTroubleshooting}
+        disabled={props.busy || !props.scan}
+      >
+        <Wrench /> Troubleshooting
+      </Button>
       <ListFileButtons
         disabled={props.busy || !props.scan}
         onImport={props.onImport}

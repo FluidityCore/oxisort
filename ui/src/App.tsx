@@ -4,12 +4,14 @@ import { FolderCog, LoaderCircle } from "lucide-react";
 import type { GameEntry } from "@/bindings";
 
 import { Workspace } from "@/components/Workspace";
+import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
+import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -22,6 +24,7 @@ import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
+import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
@@ -76,7 +79,19 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
   const updates = useModUpdates(gameId);
-  return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files, history, updates };
+  const troubleshooting = useTroubleshooting(gameId, rescan);
+  return {
+    ...list,
+    ...unsavedGuard,
+    unsaved,
+    rescan,
+    rules,
+    launch,
+    files,
+    history,
+    updates,
+    troubleshooting,
+  };
 }
 
 type ModManagerProps = {
@@ -88,6 +103,7 @@ type ModManagerProps = {
 function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const {
     state,
@@ -102,6 +118,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     files,
     history,
     updates,
+    troubleshooting,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -129,18 +146,25 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onCheckUpdates={() => void updates.check()}
         launching={launch.launching}
         onLaunch={launch.request}
+        logOpen={logOpen}
+        onToggleLog={() => setLogOpen((open) => !open)}
+        onTroubleshooting={() => troubleshooting.setOpen(true)}
       />
-      <Body
-        gameId={gameId}
-        state={state}
-        dispatch={dispatch}
-        onRescan={scan}
-        onSettings={() => setSettingsOpen(true)}
-        missingOpen={missingOpen}
-        onMissingOpenChange={setMissingOpen}
-        onSort={() => void sort()}
-        onModsRemoved={rescan}
-      />
+      {logOpen ? (
+        <LogView gameId={gameId} />
+      ) : (
+        <Body
+          gameId={gameId}
+          state={state}
+          dispatch={dispatch}
+          onRescan={scan}
+          onSettings={() => setSettingsOpen(true)}
+          missingOpen={missingOpen}
+          onMissingOpenChange={setMissingOpen}
+          onSort={() => void sort()}
+          onModsRemoved={rescan}
+        />
+      )}
       <SettingsDialog
         gameId={gameId}
         open={settingsOpen}
@@ -160,6 +184,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         updates={updates.updates}
         onOpenPage={(modId) => void updates.openPage(modId)}
       />
+      <TroubleshootingDialog troubleshooting={troubleshooting} />
       <DiscardChangesDialog discard={discard} />
       <LaunchDialog launch={launch} />
       <RunningGameDialog launch={launch} />
