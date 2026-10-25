@@ -14,7 +14,7 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
-    community, details, files, history as history_commands, launch, lists, mods,
+    community, deletion, details, files, history as history_commands, launch, lists, mods,
     settings as settings_commands, updates,
 };
 use crate::state::AppState;
@@ -38,6 +38,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,
+            deletion::delete_mods,
             details::mod_folder_stats,
             details::mod_preview,
             files::list_folders,

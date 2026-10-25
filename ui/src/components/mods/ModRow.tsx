@@ -1,9 +1,10 @@
-import type { HTMLAttributes, Ref } from "react";
+import type { HTMLAttributes, MouseEvent, Ref } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { Button } from "@/components/ui/button";
 import type { Issue, Mod } from "@/lib/types";
+import type { SelectMode } from "@/state/modListReducer";
 
 export type ToggleDirection = "activate" | "deactivate";
 
@@ -13,11 +14,17 @@ export type ModRowProps = {
   issues: Issue[] | undefined;
   selected: boolean;
   toggle: ToggleDirection;
-  onSelect: () => void;
+  onSelect: (mode: SelectMode) => void;
   onToggle: () => void;
   rowRef?: Ref<HTMLDivElement>;
   rowProps?: HTMLAttributes<HTMLDivElement>;
 };
+
+/** Ctrl (or Cmd) toggles a mod, Shift extends to a range, a plain click selects one. */
+function selectMode(event: MouseEvent): SelectMode {
+  if (event.ctrlKey || event.metaKey) return "toggle";
+  return event.shiftKey ? "range" : "replace";
+}
 
 export function ModRow({
   mod,
@@ -35,7 +42,7 @@ export function ModRow({
     <div
       ref={rowRef}
       {...rowProps}
-      onClick={onSelect}
+      onClick={(event) => onSelect(selectMode(event))}
       onDoubleClick={onToggle}
       data-selected={selected}
       data-testid="mod-row"

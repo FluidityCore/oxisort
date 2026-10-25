@@ -39,6 +39,11 @@ export const commands = {
 	 */
 	openModUrl: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_url", { gameId, modId })),
 	/**
+	 *  Moves the folders of scanned local mods to the recycle bin. Nothing is
+	 *  deleted if any id isn't scanned or comes from a protected source.
+	 */
+	deleteMods: (gameId: string, modIds: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mods", { gameId, modIds })),
+	/**
 	 *  Size and newest file time of every scanned mod's folder, by mod id. Computed
 	 *  off the main thread in one walk and kept until the game is scanned again.
 	 */
@@ -109,6 +114,18 @@ export type CommunityRules = {
 	downloaded_at: number,
 	total_mods: number,
 	rules: RuleSet,
+};
+
+/**  A mod whose folder couldn't be moved to the recycle bin. */
+export type DeleteFailure = {
+	mod_id: string,
+	reason: string,
+};
+
+export type DeleteResult = {
+	/**  Ids of the mods whose folder is now in the recycle bin. */
+	deleted: string[],
+	failed: DeleteFailure[],
 };
 
 /**  Relations a rule source adds to one mod. */
