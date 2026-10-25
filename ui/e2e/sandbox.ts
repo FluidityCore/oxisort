@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -27,6 +27,15 @@ export const WORKSHOP_UPDATED = {
   "1000000001": 1_600_000_000,
   "1000000002": 1_700_000_000,
 };
+
+/** Folders of the fixture mod `test.mod.a` (local copy and Workshop copy), aged by `createSandbox`. */
+const OLD_MOD_FOLDERS = [
+  ["common", "RimWorld", "Mods", "test-mod-a"],
+  ["workshop", "content", "294100", "1000000002"],
+];
+
+/** How long ago `test.mod.a`'s files were last modified; the other mods' were just copied. */
+export const OLD_MOD_AGE_DAYS = 30;
 
 const BOM = String.fromCharCode(0xfeff);
 
@@ -69,6 +78,11 @@ export async function createSandbox(communityRules: unknown = null): Promise<San
     "utf8",
   );
 
+  const old = new Date(Date.now() - OLD_MOD_AGE_DAYS * 24 * 60 * 60 * 1000);
+  for (const folder of OLD_MOD_FOLDERS) {
+    await setFilesTime(join(root, "steam-library", "steamapps", ...folder), old);
+  }
+
   const configDir = join(root, "oxisort");
   await writeJson(join(configDir, "rimworld", "settings.json"), { game_dir: gameDir });
   if (communityRules !== null) {
@@ -88,6 +102,15 @@ export async function createSandbox(communityRules: unknown = null): Promise<San
   await mkdir(dirname(modsConfigPath), { recursive: true });
   await writeFile(modsConfigPath, modsConfigXml(INITIAL_ACTIVE), "utf8");
   return { root, gameDir, configDir, homeDir, modsConfigPath };
+}
+
+/** Sets the modification time of every file under `dir`. */
+async function setFilesTime(dir: string, time: Date): Promise<void> {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) await setFilesTime(path, time);
+    else await utimes(path, time, time);
+  }
 }
 
 export async function removeSandbox(sandbox: Sandbox): Promise<void> {
