@@ -89,6 +89,7 @@ pub fn path(state: &AppState, game_id: &str, id: &FolderId) -> Result<PathBuf, C
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::{EXAMPLE_ID, example_state};
     use oxisort_core::ModRoot;
 
     #[test]
@@ -146,17 +147,17 @@ mod tests {
 
     #[test]
     fn missing_folders_are_filtered_and_cannot_be_opened() {
-        let state = AppState::new(PathBuf::new());
-        assert!(list(&state, "rimworld").unwrap().is_empty());
+        let state = example_state(PathBuf::new());
+        assert!(list(&state, EXAMPLE_ID).unwrap().is_empty());
         assert!(matches!(
-            path(&state, "rimworld", &FolderId::App),
+            path(&state, EXAMPLE_ID, &FolderId::App),
             Err(CommandError::File(_))
         ));
         let arbitrary = FolderId::ModRoot {
             label: "../arbitrary".into(),
         };
         assert!(matches!(
-            path(&state, "rimworld", &arbitrary),
+            path(&state, EXAMPLE_ID, &arbitrary),
             Err(CommandError::File(_))
         ));
     }
@@ -164,7 +165,7 @@ mod tests {
     #[test]
     fn opening_re_resolves_the_current_backend_paths() {
         let existing = std::env::temp_dir();
-        let state = AppState::new(existing.clone());
+        let state = example_state(existing.clone());
         let loaded = |game_dir| crate::state::LoadedGame {
             paths: GamePaths {
                 game_dir,
@@ -175,23 +176,23 @@ mod tests {
             version: None,
             rules: None,
         };
-        state.store("rimworld", loaded(existing.clone())).unwrap();
-        assert_eq!(path(&state, "rimworld", &FolderId::Game).unwrap(), existing);
-        state.store("rimworld", loaded(PathBuf::new())).unwrap();
+        state.store(EXAMPLE_ID, loaded(existing.clone())).unwrap();
+        assert_eq!(path(&state, EXAMPLE_ID, &FolderId::Game).unwrap(), existing);
+        state.store(EXAMPLE_ID, loaded(PathBuf::new())).unwrap();
         assert!(matches!(
-            path(&state, "rimworld", &FolderId::Game),
+            path(&state, EXAMPLE_ID, &FolderId::Game),
             Err(CommandError::File(_))
         ));
-        assert_eq!(list(&state, "rimworld").unwrap().len(), 1);
+        assert_eq!(list(&state, EXAMPLE_ID).unwrap().len(), 1);
     }
 
     #[test]
     fn regular_files_are_not_folder_targets() {
         let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
-        let state = AppState::new(file);
-        assert!(list(&state, "rimworld").unwrap().is_empty());
+        let state = example_state(file);
+        assert!(list(&state, EXAMPLE_ID).unwrap().is_empty());
         assert!(matches!(
-            path(&state, "rimworld", &FolderId::App),
+            path(&state, EXAMPLE_ID, &FolderId::App),
             Err(CommandError::File(_))
         ));
     }

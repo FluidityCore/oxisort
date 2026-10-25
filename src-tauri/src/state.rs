@@ -129,7 +129,16 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(config_dir: PathBuf) -> Self {
-        let registered = registry();
+        Self::build(config_dir, registry())
+    }
+
+    /// A state with the given adapters instead of the registry's.
+    #[cfg(test)]
+    pub fn with_adapters(config_dir: PathBuf, adapters: Vec<Arc<dyn GameAdapter>>) -> Self {
+        Self::build(config_dir, adapters)
+    }
+
+    fn build(config_dir: PathBuf, registered: Vec<Arc<dyn GameAdapter>>) -> Self {
         let game_ids = registered
             .iter()
             .map(|adapter| adapter.id().as_str().to_string())
