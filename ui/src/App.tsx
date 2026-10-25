@@ -10,12 +10,14 @@ import { Toolbar } from "@/components/toolbar/Toolbar";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { DEFAULT_GAME_ID } from "@/config";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
+import { useModUpdates } from "@/hooks/useModUpdates";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
@@ -41,7 +43,8 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const active = list.state.status === "ready" ? list.state.active : null;
   const files = useModListFiles(gameId, active, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
-  return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files, history };
+  const updates = useModUpdates(gameId);
+  return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files, history, updates };
 }
 
 function ModManager({ gameId }: { gameId: string }) {
@@ -60,6 +63,7 @@ function ModManager({ gameId }: { gameId: string }) {
     launch,
     files,
     history,
+    updates,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -79,6 +83,8 @@ function ModManager({ gameId }: { gameId: string }) {
         onImport={() => discard.guard(() => void files.importList())}
         onExport={() => void files.exportList()}
         onHistory={() => history.setOpen(true)}
+        checkingUpdates={updates.checking}
+        onCheckUpdates={() => void updates.check()}
         launching={launch.launching}
         onLaunch={launch.request}
       />
@@ -104,6 +110,12 @@ function ModManager({ gameId }: { gameId: string }) {
         onOpenChange={history.setOpen}
         current={history.current}
         onRestore={history.restore}
+      />
+      <UpdatesDialog
+        open={updates.open}
+        onOpenChange={updates.setOpen}
+        updates={updates.updates}
+        onOpenPage={(modId) => void updates.openPage(modId)}
       />
       <DiscardChangesDialog discard={discard} />
       <LaunchDialog launch={launch} />
