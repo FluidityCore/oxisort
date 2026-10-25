@@ -58,6 +58,10 @@ pub enum AdapterError {
 pub trait GameAdapter: Send + Sync {
     fn id(&self) -> GameId;
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
+    /// Folder holding the game's log files, if known.
+    fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
+        None
+    }
     /// Paths for a game folder chosen by the user, if it really is this game.
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
