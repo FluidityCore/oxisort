@@ -22,6 +22,19 @@ pub struct GamePaths {
     pub config_dir: Option<PathBuf>,
 }
 
+/// A group of game config files the user can reset (move to the trash) when troubleshooting.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+pub struct ConfigReset {
+    /// Stable identifier the UI uses to request this group.
+    pub id: String,
+    /// Label shown to the user.
+    pub label: String,
+    /// Description shown to the user.
+    pub description: String,
+    /// Existing files in this group.
+    pub files: Vec<PathBuf>,
+}
+
 /// A mod folder that couldn't be read. Scanning continues past it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct ScanIssue {
@@ -78,6 +91,10 @@ pub trait GameAdapter: Send + Sync {
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
+    }
+    /// Config files the user can reset, grouped. Empty if the game has none.
+    fn config_resets(&self, _paths: &GamePaths) -> Vec<ConfigReset> {
+        Vec::new()
     }
     /// Paths for a game folder chosen by the user, if it really is this game.
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
