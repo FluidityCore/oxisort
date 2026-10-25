@@ -104,6 +104,7 @@ mod tests {
         let dir = temp_config_dir("undetected");
         let missing = GameSettings {
             game_dir: Some(dir.join("no-such-folder")),
+            ..GameSettings::default()
         };
         settings::save(&dir, EXAMPLE_ID, &missing).expect("save settings");
         let state = example_state(dir.clone());
