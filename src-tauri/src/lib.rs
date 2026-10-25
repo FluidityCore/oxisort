@@ -7,13 +7,14 @@ pub mod mod_lists;
 pub mod running;
 pub mod settings;
 pub mod state;
+pub mod steam_workshop;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
     community, files, history as history_commands, launch, lists, mods,
-    settings as settings_commands,
+    settings as settings_commands, updates,
 };
 use crate::state::AppState;
 
@@ -41,6 +42,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             lists::import_mod_list,
             lists::export_mod_list,
             launch::launch_game,
+            updates::check_mod_updates,
+            updates::open_update_page,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.
