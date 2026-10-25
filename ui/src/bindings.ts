@@ -96,6 +96,19 @@ export const commands = {
 	checkModUpdates: (gameId: string) => typedError<ModUpdate[], CommandError>(__TAURI_INVOKE("check_mod_updates", { gameId })),
 	/**  Opens the page of a mod listed by the last [`check_mod_updates`]. */
 	openUpdatePage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_update_page", { gameId, modId })),
+	/**  The game's log files, newest first. */
+	listLogs: (gameId: string) => typedError<LogFile[], CommandError>(__TAURI_INVOKE("list_logs", { gameId })),
+	/**  One of the files [`list_logs`] returns. Only its end if it is very large. */
+	readLog: (gameId: string, name: string) => typedError<LogContent, CommandError>(__TAURI_INVOKE("read_log", { gameId, name })),
+	/**  The config file groups that can be reset, omitting groups with no files. */
+	listConfigResets: (gameId: string) => typedError<ConfigResetInfo[], CommandError>(__TAURI_INVOKE("list_config_resets", { gameId })),
+	/**
+	 *  Moves the files of one reset group to the trash. The files are found again
+	 *  here, so the UI only names the group.
+	 */
+	resetConfig: (gameId: string, resetId: string) => typedError<ConfigResetResult, CommandError>(__TAURI_INVOKE("reset_config", { gameId, resetId })),
+	/**  Asks Steam to verify the game's files. */
+	verifyGameFiles: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("verify_game_files", { gameId })),
 };
 
 /* Types */
@@ -131,6 +144,21 @@ export type CommunityRules = {
 	downloaded_at: number,
 	total_mods: number,
 	rules: RuleSet,
+};
+
+/**  A group of config files that can be reset, as the UI shows it. */
+export type ConfigResetInfo = {
+	id: string,
+	label: string,
+	description: string,
+	/**  Names of the files that would go to the trash. */
+	files: string[],
+};
+
+export type ConfigResetResult = {
+	/**  Names of the files now in the trash. */
+	moved: string[],
+	failed: ResetFailure[],
 };
 
 /**  A mod whose folder couldn't be moved to the recycle bin. */
@@ -277,6 +305,22 @@ export type IssueKind =
 /**  The mod is placed before a mod it must load after (or vice versa). */
 "OrderViolation";
 
+export type LogContent = {
+	text: string,
+	/**  Size of the whole file in bytes. */
+	size: number,
+	/**  The text is only the end of the file. */
+	truncated: boolean,
+};
+
+export type LogFile = {
+	name: string,
+	/**  Bytes. */
+	size: number,
+	/**  Seconds since the Unix epoch. */
+	modified: number,
+};
+
 /**
  *  A mod as seen by Oxisort, independent of the game it belongs to.
  * 
@@ -365,6 +409,12 @@ export type Mod_Serialize = {
 	load_before: string[],
 	incompatible_with: string[],
 	extra: Value,
+};
+
+/**  A file that couldn't be moved to the trash. */
+export type ResetFailure = {
+	file: string,
+	reason: string,
 };
 
 export type RuleSet = {
