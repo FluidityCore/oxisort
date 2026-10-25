@@ -3,10 +3,14 @@ import { FolderOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ModDescription } from "@/components/mods/ModDescription";
+import { useModPreview } from "@/hooks/useModPreview";
 import { describeIssue } from "@/lib/messages";
+import { extraFields, formatBytes } from "@/lib/modDetails";
 import type { CommunityRulesForMod, Issue, Mod, ModsById } from "@/lib/types";
 
 type ModDetailsProps = {
+  gameId: string;
   mod: Mod | null;
   mods: ModsById;
   /** Every installed copy when the mod is installed more than once. */
@@ -14,18 +18,26 @@ type ModDetailsProps = {
   issues: Issue[] | undefined;
   /** What the community rules say about this mod, if anything. */
   community: CommunityRulesForMod | null;
+  /** Bytes on disk of the mod, once known. */
+  size: number | undefined;
   /** Opens the folder of the mod with this id in the file manager. */
   onOpenFolder: (id: string) => void;
+  /** Opens the web page of the mod with this id in the browser. */
+  onOpenUrl: (id: string) => void;
 };
 
 export function ModDetails({
+  gameId,
   mod,
   mods,
   copies,
   issues,
   community,
+  size,
   onOpenFolder,
+  onOpenUrl,
 }: ModDetailsProps) {
+  const preview = useModPreview(gameId, mod);
   if (!mod) {
     return (
       <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
@@ -35,7 +47,17 @@ export function ModDetails({
   }
   return (
     <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
-      <Summary mod={mod} />
+      {preview && (
+        <img
+          src={preview}
+          alt={`${mod.name} preview`}
+          data-testid="mod-preview"
+          className="max-h-48 w-full rounded-md border object-contain"
+        />
+      )}
+      <Summary mod={mod} size={size} />
+      {mod.description && <ModDescription key={mod.id.id} text={mod.description} />}
+      {mod.url && <WebPage url={mod.url} onOpen={() => onOpenUrl(mod.id.id)} />}
       <Button
         variant="outline"
         size="sm"
@@ -60,7 +82,7 @@ export function ModDetails({
   );
 }
 
-function Summary({ mod }: { mod: Mod }) {
+function Summary({ mod, size }: { mod: Mod; size: number | undefined }) {
   return (
     <>
       <header>
@@ -78,7 +100,35 @@ function Summary({ mod }: { mod: Mod }) {
       </div>
       {mod.authors.length > 0 && <p>By {mod.authors.join(", ")}</p>}
       <p className="text-xs break-all text-muted-foreground">{mod.path}</p>
+      <dl className="flex flex-col gap-0.5 text-xs">
+        {size !== undefined && <Field label="Size" value={formatBytes(size)} />}
+        {extraFields(mod.extra).map((field) => (
+          <Field key={field.label} {...field} />
+        ))}
+      </dl>
     </>
+  );
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex gap-1">
+      <dt className="text-muted-foreground">{label}:</dt>
+      <dd className="break-all">{value}</dd>
+    </div>
+  );
+}
+
+/** The backend opens the page by mod id; the URL is only shown here. */
+function WebPage({ url, onOpen }: { url: string; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="self-start text-left text-xs break-all text-primary underline-offset-4 hover:underline focus-visible:underline"
+    >
+      {url}
+    </button>
   );
 }
 
