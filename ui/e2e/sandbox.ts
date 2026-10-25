@@ -120,7 +120,7 @@ export async function backups(sandbox: Sandbox): Promise<string[]> {
 export async function addMod(
   sandbox: Sandbox,
   folder: string,
-  mod: { name: string; packageId: string; dependency?: string; description?: string },
+  mod: { name: string; packageId: string; dependency?: string; description?: string; url?: string },
 ): Promise<void> {
   const dependencies = mod.dependency
     ? `<modDependencies><li><packageId>${mod.dependency}</packageId></li></modDependencies>`
@@ -132,6 +132,7 @@ export async function addMod(
   <supportedVersions><li>1.7</li></supportedVersions>
   ${dependencies}
   ${mod.description ? `<description>${mod.description}</description>` : ""}
+  ${mod.url ? `<url>${mod.url}</url>` : ""}
 </ModMetaData>
 `;
   const aboutPath = join(sandbox.gameDir, "Mods", folder, "About", "About.xml");
