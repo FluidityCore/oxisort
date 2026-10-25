@@ -22,7 +22,21 @@ export type Sandbox = {
   modsConfigPath: string;
 };
 
+/** When Steam last updated each fixture Workshop mod, as in the sandbox's .acf. */
+export const WORKSHOP_UPDATED = {
+  "1000000001": 1_600_000_000,
+  "1000000002": 1_700_000_000,
+};
+
 const BOM = String.fromCharCode(0xfeff);
+
+/** Steam's record of the installed Workshop items, next to the Workshop content folder. */
+export function workshopAcf(updated: Record<string, number>): string {
+  const item = (id: string, time: number) =>
+    `\t\t"${id}"\n\t\t{\n\t\t\t"size"\t\t"1024"\n\t\t\t"timeupdated"\t\t"${time}"\n\t\t}`;
+  const items = Object.entries(updated).map(([id, time]) => item(id, time));
+  return `"AppWorkshop"\n{\n\t"appid"\t\t"294100"\n\t"WorkshopItemsInstalled"\n\t{\n${items.join("\n")}\n\t}\n}\n`;
+}
 
 /** The file RimWorld writes on Windows: UTF-8 BOM and CRLF line endings. */
 export function modsConfigXml(active: string[]): string {
@@ -49,6 +63,11 @@ export async function createSandbox(communityRules: unknown = null): Promise<San
   const root = await mkdtemp(join(tmpdir(), "oxisort-e2e-"));
   await cp(FIXTURE_LIBRARY, join(root, "steam-library"), { recursive: true });
   const gameDir = join(root, "steam-library", "steamapps", "common", "RimWorld");
+  await writeFile(
+    join(root, "steam-library", "steamapps", "workshop", "appworkshop_294100.acf"),
+    workshopAcf(WORKSHOP_UPDATED),
+    "utf8",
+  );
 
   const configDir = join(root, "oxisort");
   await writeJson(join(configDir, "rimworld", "settings.json"), { game_dir: gameDir });
