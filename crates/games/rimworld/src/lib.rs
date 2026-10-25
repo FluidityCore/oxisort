@@ -39,6 +39,11 @@ impl GameAdapter for RimWorld {
         paths::detect()
     }
 
+    // Adapted from RimSort app/views/main_content_panel.py (GPL-3.0).
+    fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
+        paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
+    }
+
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError> {
         paths::from_game_dir(game_dir)
     }
@@ -163,6 +168,14 @@ mod tests {
     #[test]
     fn game_id_is_rimworld() {
         assert_eq!(RimWorld.id().as_str(), "rimworld");
+    }
+
+    #[test]
+    fn logs_are_next_to_the_config_folder_when_known() {
+        let mut paths = paths_for_game("game".into(), Some("user/Config".into()));
+        assert_eq!(RimWorld.log_dir(&paths), Some("user".into()));
+        paths.config_dir = None;
+        assert_eq!(RimWorld.log_dir(&paths), None);
     }
 
     #[test]
