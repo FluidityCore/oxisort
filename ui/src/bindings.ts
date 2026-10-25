@@ -85,7 +85,7 @@ export const commands = {
 	 */
 	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
 	/**  Whether the game's executable or Oxisort's own launched child is alive. */
-	isGameRunning: (gameId: string) => __TAURI_INVOKE<boolean>("is_game_running", { gameId }),
+	isGameRunning: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("is_game_running", { gameId })),
 	/**
 	 *  Asks the remote catalog about every installed mod that comes from it and
 	 *  returns the ones with a newer version. Needs a scanned game.
