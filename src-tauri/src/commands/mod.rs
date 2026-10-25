@@ -2,6 +2,7 @@ pub mod community;
 pub mod deletion;
 pub mod details;
 pub mod files;
+pub mod games;
 pub mod history;
 pub mod launch;
 pub mod lists;

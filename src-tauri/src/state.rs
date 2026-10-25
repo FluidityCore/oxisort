@@ -106,8 +106,16 @@ pub enum StatsLookup {
     Missing { scan: u64 },
 }
 
+/// Every compiled game adapter, in the order the UI lists them. Adding a game
+/// is one line here.
+fn registry() -> Vec<Arc<dyn GameAdapter>> {
+    vec![Arc::new(RimWorld)]
+}
+
 pub struct AppState {
     adapters: HashMap<String, Arc<dyn GameAdapter>>,
+    /// Ids of `adapters` in registry order.
+    game_ids: Vec<String>,
     games: Mutex<HashMap<String, LoadedGame>>,
     /// Steam page of each mod with an update, by game and mod id, from the last
     /// update check. The UI opens pages by mod id, never by URL.
@@ -121,16 +129,32 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(config_dir: PathBuf) -> Self {
-        let rimworld: Arc<dyn GameAdapter> = Arc::new(RimWorld);
-        let adapters = HashMap::from([(rimworld.id().as_str().to_string(), rimworld)]);
+        let registered = registry();
+        let game_ids = registered
+            .iter()
+            .map(|adapter| adapter.id().as_str().to_string())
+            .collect();
+        let adapters = registered
+            .into_iter()
+            .map(|adapter| (adapter.id().as_str().to_string(), adapter))
+            .collect();
         Self {
             adapters,
+            game_ids,
             games: Mutex::new(HashMap::new()),
             update_pages: Mutex::new(HashMap::new()),
             stats: Mutex::new(HashMap::new()),
             config_dir,
             running: RunningGames::default(),
         }
+    }
+
+    /// Every registered adapter, in registry order.
+    pub fn adapters(&self) -> Vec<Arc<dyn GameAdapter>> {
+        self.game_ids
+            .iter()
+            .filter_map(|id| self.adapters.get(id).cloned())
+            .collect()
     }
 
     pub fn adapter(&self, game_id: &str) -> Result<Arc<dyn GameAdapter>, CommandError> {

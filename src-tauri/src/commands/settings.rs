@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use oxisort_core::GameAdapter;
 use serde::Serialize;
 use tauri::State;
 
@@ -14,14 +15,19 @@ pub struct GameInfo {
     pub name: String,
 }
 
+impl GameInfo {
+    pub fn of(adapter: &dyn GameAdapter) -> Self {
+        Self {
+            id: adapter.id().as_str().to_string(),
+            name: adapter.display_name().to_string(),
+        }
+    }
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn game_info(state: State<'_, AppState>, game_id: String) -> Result<GameInfo, CommandError> {
-    let adapter = state.adapter(&game_id)?;
-    Ok(GameInfo {
-        id: game_id,
-        name: adapter.display_name().to_string(),
-    })
+    Ok(GameInfo::of(state.adapter(&game_id)?.as_ref()))
 }
 
 #[tauri::command]
