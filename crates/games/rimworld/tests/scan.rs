@@ -102,3 +102,36 @@ fn workshop_mod_gets_its_workshop_id() {
     assert_eq!(workshop.authors, ["Alice", "Bob"]);
     assert_eq!(workshop.extra["workshop_id"], "1000000001");
 }
+
+#[test]
+fn reads_description_url_and_preview() {
+    let report = scan_fixture();
+    let a = find(&report, "test.mod.a");
+    assert_eq!(
+        a.description.as_deref(),
+        Some(
+            "Test Mod A adds fake things.
+Second line."
+        )
+    );
+    assert_eq!(a.url.as_deref(), Some("https://example.test/test-mod-a"));
+    let preview = a.preview.as_deref().expect("preview found");
+    assert!(preview.is_file());
+    assert!(preview.ends_with("About/Preview.png"));
+}
+
+#[test]
+fn mods_without_description_or_preview_leave_them_empty() {
+    let report = scan_fixture();
+    let workshop = find(&report, "test.mod.workshop");
+    assert_eq!(workshop.description, None);
+    assert_eq!(workshop.url, None);
+    assert_eq!(workshop.preview, None);
+}
+
+#[test]
+fn preview_is_found_ignoring_case() {
+    let report = scan_fixture();
+    let odd = find(&report, "test.mod.oddcase");
+    assert!(odd.preview.as_deref().is_some_and(|path| path.is_file()));
+}
