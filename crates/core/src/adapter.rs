@@ -35,6 +35,15 @@ pub struct ScanReport {
     pub issues: Vec<ScanIssue>,
 }
 
+/// An installed mod that comes from a remote catalog, with when the local copy was last updated.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+pub struct RemoteVersion {
+    pub mod_id: String,
+    pub remote_id: String,
+    /// Seconds since the Unix epoch.
+    pub local_updated: u64,
+}
+
 /// How a game's mod list files appear in open and save dialogs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileFilter {
@@ -65,6 +74,13 @@ pub trait GameAdapter: Send + Sync {
     /// Paths for a game folder chosen by the user, if it really is this game.
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
+    /// Installed mods that come from a remote catalog, with their local update time. Empty if the game has none.
+    fn installed_remote_versions(
+        &self,
+        _paths: &GamePaths,
+    ) -> Result<Vec<RemoteVersion>, AdapterError> {
+        Ok(Vec::new())
+    }
     fn sort_rules(&self) -> SortRules;
     /// Installed game version, used to check mods' supported versions.
     fn game_version(&self, paths: &GamePaths) -> Option<String>;
