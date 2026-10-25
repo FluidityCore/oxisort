@@ -38,6 +38,7 @@ function launch(
       OXISORT_HOME: sandbox.homeDir,
       OXISORT_STEAM_API_URL: steamApiUrl,
       OXISORT_STEAM_HELPER: steamHelper,
+      OXISORT_OPEN_URL_LOG: sandbox.openUrlLog,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       OXISORT_RUNNING_GAMES: runningGames ?? "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),

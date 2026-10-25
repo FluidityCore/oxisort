@@ -2,7 +2,7 @@ import { copyFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { INITIAL_ACTIVE, activeIds } from "./sandbox";
+import { INITIAL_ACTIVE, activeIds, openedUrls } from "./sandbox";
 import { button, modRow } from "./ui";
 
 /** A harmless Windows program standing in for the game: it prints and exits. */
@@ -67,4 +67,60 @@ test("Play with unsaved changes can launch without saving", async ({ app }) => {
   const saved = await readFile(app.sandbox.modsConfigPath, "utf8");
   expect(activeIds(saved)).toEqual(INITIAL_ACTIVE);
   await expect(app.page.getByLabel("Unsaved changes")).toBeVisible();
+});
+
+/** Opens Settings, sets the launch options and saves them. */
+async function saveLaunchOptions(app: App, viaSteam: boolean, args: string): Promise<void> {
+  await button(app.page, "Settings").click();
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("checkbox", { name: "Launch through Steam" }).setChecked(viaSteam);
+  await dialog.getByRole("textbox", { name: "Custom arguments" }).fill(args);
+  await dialog.getByRole("button", { name: "Save launch options" }).click();
+  await expect(dialog).toBeHidden();
+}
+
+test("Play through Steam opens the Steam URL for the game", async ({ app }) => {
+  await saveLaunchOptions(app, true, "");
+  await button(app.page, "Play").click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  expect(await openedUrls(app.sandbox)).toEqual(["steam://rungameid/294100"]);
+});
+
+test("Play through Steam passes the custom arguments in the URL", async ({ app }) => {
+  await saveLaunchOptions(app, true, '-popupwindow -savedatafolder="C:\\My Saves"');
+  await button(app.page, "Play").click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  expect(await openedUrls(app.sandbox)).toEqual([
+    "steam://run/294100//-popupwindow%20%22-savedatafolder%3DC%3A%5CMy%20Saves%22/",
+  ]);
+});
+
+test("Play without Steam never opens a URL", async ({ app }) => {
+  await installFakeGame(app);
+  await button(app.page, "Play").click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  expect(await openedUrls(app.sandbox)).toEqual([]);
+});
+
+/**
+ * Node standing in for the game: with `-e <code>` it runs the user's code, so
+ * the custom arguments can make it record what it was started with.
+ */
+async function installArgsRecorder(app: App): Promise<void> {
+  await copyFile(process.execPath, join(app.sandbox.gameDir, "RimWorldWin64.exe"));
+}
+
+test("Play passes the custom arguments to the game", async ({ app }) => {
+  await installArgsRecorder(app);
+  const record = "require('fs').writeFileSync('args.txt', JSON.stringify(process.argv.slice(1)))";
+  await saveLaunchOptions(app, false, `-e "${record}" first "second word"`);
+  await button(app.page, "Play").click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  const recorded = join(app.sandbox.gameDir, "args.txt");
+  await expect.poll(() => readFile(recorded, "utf8").catch(() => "")).not.toBe("");
+  expect(JSON.parse(await readFile(recorded, "utf8"))).toEqual(["first", "second word"]);
 });
