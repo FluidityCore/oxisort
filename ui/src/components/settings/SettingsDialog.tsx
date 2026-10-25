@@ -1,0 +1,67 @@
+import { GameFolderSection } from "@/components/settings/GameFolderSection";
+import { LaunchSection } from "@/components/settings/LaunchSection";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useGameSettings } from "@/hooks/useGameSettings";
+
+type SettingsDialogProps = {
+  gameId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Called after the game folder changed, so the caller can rescan. */
+  onFolderChanged: () => void;
+};
+
+/** The current game's settings. Each section saves with its own button and closes the dialog. */
+export function SettingsDialog({
+  gameId,
+  open,
+  onOpenChange,
+  onFolderChanged,
+}: SettingsDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Settings</DialogTitle>
+          <DialogDescription>Saved separately for each game.</DialogDescription>
+        </DialogHeader>
+        <SettingsSections
+          gameId={gameId}
+          onClose={() => onOpenChange(false)}
+          onFolderChanged={onFolderChanged}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type SectionsProps = { gameId: string; onClose: () => void; onFolderChanged: () => void };
+
+/** Mounted only while the dialog is open, so the sections always start from the saved values. */
+function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
+  const loaded = useGameSettings(gameId);
+  if (loaded.status === "error")
+    return <p className="text-sm text-destructive">{loaded.message}</p>;
+  if (loaded.status === "loading") return null;
+  const { settings, game } = loaded;
+  return (
+    <div className="flex flex-col gap-6">
+      <GameFolderSection
+        gameId={gameId}
+        gameName={game.name}
+        saved={settings.game_dir ?? ""}
+        onSaved={() => {
+          onClose();
+          onFolderChanged();
+        }}
+      />
+      <LaunchSection game={game} saved={settings} onSaved={onClose} />
+    </div>
+  );
+}

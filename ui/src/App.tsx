@@ -6,9 +6,9 @@ import type { GameEntry } from "@/bindings";
 import { Workspace } from "@/components/Workspace";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
-import { GameFolderDialog } from "@/components/settings/GameFolderDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -86,7 +86,7 @@ type ModManagerProps = {
 };
 
 function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
-  const [folderOpen, setFolderOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const {
@@ -117,7 +117,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onRescan={rescan}
         onSort={sort}
         onSave={() => void save()}
-        onGameFolder={() => setFolderOpen(true)}
+        onSettings={() => setSettingsOpen(true)}
         updatingRules={rules.updating}
         onUpdateRules={() => void rules.update()}
         onImport={() => discard.guard(() => void files.importList())}
@@ -135,17 +135,17 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         state={state}
         dispatch={dispatch}
         onRescan={scan}
-        onGameFolder={() => setFolderOpen(true)}
+        onSettings={() => setSettingsOpen(true)}
         missingOpen={missingOpen}
         onMissingOpenChange={setMissingOpen}
         onSort={() => void sort()}
         onModsRemoved={rescan}
       />
-      <GameFolderDialog
+      <SettingsDialog
         gameId={gameId}
-        open={folderOpen}
-        onOpenChange={setFolderOpen}
-        onChanged={rescan}
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        onFolderChanged={rescan}
       />
       <HistoryDialog
         gameId={gameId}
@@ -172,14 +172,14 @@ type BodyProps = {
   state: ModListState;
   dispatch: Dispatch<ModListAction>;
   onRescan: () => void;
-  onGameFolder: () => void;
+  onSettings: () => void;
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
   onSort: () => void;
   onModsRemoved: () => void;
 };
 
-function Body({ gameId, state, dispatch, onRescan, onGameFolder, ...missing }: BodyProps) {
+function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {
   if (state.status === "loading") {
     return (
       <Centered>
@@ -192,7 +192,7 @@ function Body({ gameId, state, dispatch, onRescan, onGameFolder, ...missing }: B
       <Centered>
         <p>{state.message}</p>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onGameFolder}>
+          <Button variant="outline" onClick={onSettings}>
             <FolderCog /> Set game folder
           </Button>
           <Button onClick={onRescan}>Try again</Button>
