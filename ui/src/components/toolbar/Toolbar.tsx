@@ -1,6 +1,7 @@
 import { ArrowDownUp, FolderCog, Play, RefreshCw, Save } from "lucide-react";
 
 import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
+import { FoldersButton } from "@/components/toolbar/FoldersButton";
 import { RulesButton } from "@/components/toolbar/RulesButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -8,6 +9,7 @@ import { NO_ACTIVE_LIST } from "@/lib/messages";
 import type { ScanResult } from "@/lib/types";
 
 type ToolbarProps = {
+  gameId: string;
   scan: ScanResult | null;
   busy: boolean;
   unsaved: boolean;
@@ -31,21 +33,7 @@ export function Toolbar(props: ToolbarProps) {
       <h1 className="font-semibold">Oxisort</h1>
       {scan && <GameSummary scan={scan} />}
       <div className="ml-auto flex gap-2">
-        <Button variant="ghost" size="sm" onClick={props.onGameFolder} aria-label="Game folder">
-          <FolderCog />
-        </Button>
-        <RulesButton
-          community={scan?.community_rules ?? null}
-          updating={props.updatingRules}
-          disabled={busy}
-          onUpdate={props.onUpdateRules}
-        />
-        <ListFileButtons
-          disabled={busy || !scan}
-          onImport={props.onImport}
-          onExport={props.onExport}
-          onHistory={props.onHistory}
-        />
+        <ToolbarMenus {...props} />
         <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
           <RefreshCw /> Rescan
         </Button>
@@ -62,6 +50,29 @@ export function Toolbar(props: ToolbarProps) {
         </Button>
       </div>
     </header>
+  );
+}
+
+function ToolbarMenus(props: ToolbarProps) {
+  return (
+    <>
+      <FoldersButton gameId={props.gameId} />
+      <Button variant="ghost" size="sm" onClick={props.onGameFolder} aria-label="Game folder">
+        <FolderCog />
+      </Button>
+      <RulesButton
+        community={props.scan?.community_rules ?? null}
+        updating={props.updatingRules}
+        disabled={props.busy}
+        onUpdate={props.onUpdateRules}
+      />
+      <ListFileButtons
+        disabled={props.busy || !props.scan}
+        onImport={props.onImport}
+        onExport={props.onExport}
+        onHistory={props.onHistory}
+      />
+    </>
   );
 }
 
