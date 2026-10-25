@@ -3,6 +3,7 @@ pub mod community_rules;
 pub mod error;
 pub mod folder_stats;
 mod folders;
+pub mod game_process;
 pub mod history;
 pub mod mod_lists;
 pub mod running;
@@ -17,8 +18,9 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
-    community, deletion, details, files, games, history as history_commands, launch, lists, mods,
-    settings as settings_commands, unsubscribe, updates,
+    community, deletion, details, files, game_process as game_process_commands, games,
+    history as history_commands, launch, lists, mods, settings as settings_commands, unsubscribe,
+    updates,
 };
 use crate::state::AppState;
 
@@ -55,6 +57,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             lists::import_mod_list,
             lists::export_mod_list,
             launch::launch_game,
+            game_process_commands::is_game_running,
             updates::check_mod_updates,
             updates::open_update_page,
         ])
