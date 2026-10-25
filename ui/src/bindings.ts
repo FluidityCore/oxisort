@@ -33,6 +33,8 @@ export const commands = {
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 	/**  Opens the game's mod search page, including for mods that aren't installed. */
 	openModSearch: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_search", { gameId, modId })),
+	listFolders: (gameId: string) => typedError<Folder[], CommandError>(__TAURI_INVOKE("list_folders", { gameId })),
+	openFolder: (gameId: string, folder: FolderId) => typedError<null, CommandError>(__TAURI_INVOKE("open_folder", { gameId, folder })),
 	/**
 	 *  Downloads the game's community rules and caches them. Returns how many
 	 *  mods they cover; rescan to apply them.
@@ -91,6 +93,13 @@ export type ExtraRelations = {
 	load_before: string[],
 	incompatible_with: string[],
 };
+
+export type Folder = {
+	id: FolderId,
+	label: string,
+};
+
+export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;

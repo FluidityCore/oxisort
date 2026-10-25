@@ -1,6 +1,7 @@
 mod commands;
 pub mod community_rules;
 pub mod error;
+mod folders;
 pub mod history;
 pub mod mod_lists;
 pub mod running;
@@ -34,6 +35,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_game_dir,
             files::open_mod_folder,
             files::open_mod_search,
+            files::list_folders,
+            files::open_folder,
             community::update_community_rules,
             lists::import_mod_list,
             lists::export_mod_list,
