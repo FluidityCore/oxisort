@@ -13,6 +13,15 @@ pub struct Mod {
     pub id: ModId,
     pub name: String,
     pub version: Option<String>,
+    /// Free-text description written by the mod author.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// The mod's web page, if it declares one.
+    #[serde(default)]
+    pub url: Option<String>,
+    /// Preview image shipped with the mod.
+    #[serde(default)]
+    pub preview: Option<PathBuf>,
     pub authors: Vec<String>,
     /// Folder the mod was found in.
     pub path: PathBuf,
