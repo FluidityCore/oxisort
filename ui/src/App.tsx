@@ -8,6 +8,7 @@ import { HistoryDialog } from "@/components/history/HistoryDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { GameFolderDialog } from "@/components/settings/GameFolderDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
+import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -161,6 +162,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
       />
       <DiscardChangesDialog discard={discard} />
       <LaunchDialog launch={launch} />
+      <RunningGameDialog launch={launch} />
     </div>
   );
 }
