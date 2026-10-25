@@ -10,7 +10,7 @@ use oxisort_core::{AdapterError, GamePaths, ModRoot};
 use crate::vdf;
 
 /// RimWorld's Steam app id, also the Workshop content folder name.
-pub const STEAM_APP_ID: &str = "294100";
+pub const STEAM_APP_ID: u32 = 294100;
 
 const GAME_FOLDER: &str = "RimWorld";
 
@@ -127,7 +127,7 @@ fn workshop_dir(game_dir: &Path) -> Option<PathBuf> {
         steamapps
             .join("workshop")
             .join("content")
-            .join(STEAM_APP_ID)
+            .join(STEAM_APP_ID.to_string())
     })
 }
 
