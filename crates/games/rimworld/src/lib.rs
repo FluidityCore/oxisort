@@ -38,6 +38,10 @@ impl GameAdapter for RimWorld {
         game_id()
     }
 
+    fn steam_app_id(&self) -> Option<u32> {
+        Some(STEAM_APP_ID)
+    }
+
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
     }
@@ -179,6 +183,11 @@ mod tests {
     #[test]
     fn game_id_is_rimworld() {
         assert_eq!(RimWorld.id().as_str(), "rimworld");
+    }
+
+    #[test]
+    fn rimworld_is_sold_on_steam() {
+        assert_eq!(RimWorld.steam_app_id(), Some(294100));
     }
 
     #[test]
