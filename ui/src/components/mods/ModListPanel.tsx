@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { IssuesById, ModsById } from "@/lib/types";
-import type { ListName } from "@/state/modListReducer";
+import type { ListName, SelectMode } from "@/state/modListReducer";
 
 export type ModListPanelProps = {
   title: string;
@@ -22,9 +22,11 @@ export type ModListPanelProps = {
   /** The order of a list that can be sorted (the inactive one); shows the sort control. */
   sort?: InactiveSort;
   onSortChange?: (sort: InactiveSort) => void;
-  selected: string | null;
+  /** Every selected mod, in either list. */
+  selection: ReadonlySet<string>;
   toggle: ToggleDirection;
-  onSelect: (id: string) => void;
+  /** `order` is the ids as shown, which a Shift+click range follows. */
+  onSelect: (id: string, mode: SelectMode, order: string[]) => void;
   onToggle: (id: string) => void;
 };
 
@@ -57,7 +59,11 @@ export function ModListPanel(props: ModListPanelProps) {
       <FilterBar sources={sources} filter={filter} onChange={setFilter} />
       {/* Dragging within a filtered view would be ambiguous, so filters disable it. */}
       {filtering ? (
-        <Virtuoso className="flex-1" data={visible} itemContent={(_, id) => row(props, id)} />
+        <Virtuoso
+          className="flex-1"
+          data={visible}
+          itemContent={(_, id) => row(props, id, visible)}
+        />
       ) : (
         <DraggableModList {...props} />
       )}
@@ -65,15 +71,15 @@ export function ModListPanel(props: ModListPanelProps) {
   );
 }
 
-function row(props: ModListPanelProps, id: string) {
+function row(props: ModListPanelProps, id: string, order: string[]) {
   return (
     <ModRow
       mod={props.mods[id]}
       position={props.list === "active" ? props.ids.indexOf(id) + 1 : undefined}
       issues={props.issues[id]}
-      selected={props.selected === id}
+      selected={props.selection.has(id)}
       toggle={props.toggle}
-      onSelect={() => props.onSelect(id)}
+      onSelect={(mode) => props.onSelect(id, mode, order)}
       onToggle={() => props.onToggle(id)}
     />
   );

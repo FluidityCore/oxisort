@@ -30,9 +30,9 @@ export function DraggableModList(props: ModListPanelProps) {
               mod={props.mods[id]}
               position={numbered ? index + 1 : undefined}
               issues={props.issues[id]}
-              selected={props.selected === id}
+              selected={props.selection.has(id)}
               toggle={props.toggle}
-              onSelect={() => props.onSelect(id)}
+              onSelect={(mode) => props.onSelect(id, mode, props.ids)}
               onToggle={() => props.onToggle(id)}
             />
           )}

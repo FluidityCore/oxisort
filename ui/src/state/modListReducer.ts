@@ -18,8 +18,14 @@ export type ReadyState = {
   missing: string[];
   /** What the game's file holds, as last read or saved; `null` if it can't be saved. */
   saved: string[] | null;
+  /** The mod last clicked: the one the details panel shows. */
   selected: string | null;
+  /** Every selected mod, `selected` included. */
+  selection: string[];
 };
+
+/** How a click changes the selection: replace it, toggle one mod, or extend to a range. */
+export type SelectMode = "replace" | "toggle" | "range";
 
 export type ModListState =
   { status: "loading" } | { status: "error"; message: string } | ReadyState;
@@ -44,7 +50,10 @@ export type ModListAction =
   | { type: "sortInactive"; sort: InactiveSort }
   /** Folder stats measured for `scan`; ignored if the game was scanned again since. */
   | { type: "stats"; scan: ScanResult; stats: StatsById }
-  | { type: "select"; id: string };
+  /** Moves selected mods out of the active list. */
+  | { type: "deactivateMany"; ids: string[] }
+  /** `order` is the ids as shown, so a range follows what the user sees. */
+  | { type: "select"; id: string; mode?: SelectMode; order?: string[] };
 
 export type ListName = "active" | "inactive";
 
@@ -85,6 +94,39 @@ function appendActive(state: ReadyState, ids: string[], missing: string[]): Read
   const known = new Set([...state.active, ...state.missing]);
   const newMissing = unique(missing).filter((id) => !known.has(id) && !(id in state.mods));
   return { ...next, missing: [...state.missing, ...newMissing] };
+}
+
+function deactivateMany(state: ReadyState, ids: string[]): ReadyState {
+  const moved = new Set(ids);
+  const active = state.active.filter((id) => !moved.has(id));
+  const added = state.active.filter((id) => moved.has(id));
+  return { ...state, active, inactive: sortInactive(state, [...state.inactive, ...added]) };
+}
+
+/** Ids between `from` and `to` in `order`, both included; `null` if either isn't there. */
+function rangeBetween(order: string[], from: string | null, to: string): string[] | null {
+  const start = from === null ? -1 : order.indexOf(from);
+  const end = order.indexOf(to);
+  if (start < 0 || end < 0) return null;
+  return order.slice(Math.min(start, end), Math.max(start, end) + 1);
+}
+
+function select(state: ReadyState, id: string, mode: SelectMode, order: string[]): ReadyState {
+  if (mode === "toggle") {
+    const on = state.selection.includes(id);
+    const selection = on
+      ? state.selection.filter((other) => other !== id)
+      : [...state.selection, id];
+    return { ...state, selected: id, selection };
+  }
+  const range = mode === "range" ? rangeBetween(order, state.selected, id) : null;
+  return { ...state, selected: id, selection: range ?? [id] };
+}
+
+/** The selected mods of `list`, in that list's order. */
+export function selectedIn(state: ReadyState, list: ListName): string[] {
+  const chosen = new Set(state.selection);
+  return state[list].filter((id) => chosen.has(id));
 }
 
 function sortInactive(state: ReadyState, ids: string[], sort = state.inactiveSort): string[] {
@@ -137,6 +179,7 @@ function loaded(scan: ScanResult, sort: InactiveSort): ReadyState {
     missing,
     saved: scan.active ? [...active, ...missing] : null,
     selected: active[0] ?? null,
+    selection: active.slice(0, 1),
   };
 }
 
@@ -197,7 +240,9 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       };
     case "stats":
       return action.scan === state.scan ? withStats(state, action.stats) : state;
+    case "deactivateMany":
+      return deactivateMany(state, action.ids);
     case "select":
-      return { ...state, selected: action.id };
+      return select(state, action.id, action.mode ?? "replace", action.order ?? []);
   }
 }

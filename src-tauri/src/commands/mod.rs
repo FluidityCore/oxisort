@@ -1,4 +1,5 @@
 pub mod community;
+pub mod deletion;
 pub mod details;
 pub mod files;
 pub mod history;
