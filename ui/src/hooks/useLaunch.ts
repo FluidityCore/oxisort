@@ -4,13 +4,9 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
 
-/**
- * Starts the game. With unsaved changes it asks first whether to save them,
- * since the game only sees the saved list.
- */
-export function useLaunch(gameId: string, unsaved: boolean, save: () => Promise<boolean>) {
-  const [asking, setAsking] = useState(false);
+function useLaunchAction(gameId: string) {
   const [launching, setLaunching] = useState(false);
+  const [runningGame, setRunningGame] = useState<string | null>(null);
 
   const launch = async () => {
     setLaunching(true);
@@ -20,25 +16,56 @@ export function useLaunch(gameId: string, unsaved: boolean, save: () => Promise<
     else toast.success("Game launched");
   };
 
-  const request = () => {
-    if (launching) return;
-    if (unsaved) setAsking(true);
-    else void launch();
+  const checkAndLaunch = async () => {
+    setLaunching(true);
+    const running = await commands.isGameRunning(gameId);
+    if (running) {
+      const info = await commands.gameInfo(gameId);
+      setRunningGame(info.status === "ok" ? info.data.name : gameId);
+      setLaunching(false);
+      return;
+    }
+    await launch();
   };
 
-  const saveAndLaunch = async () => {
-    setAsking(false);
-    if (await save()) await launch();
-  };
-
-  const launchWithoutSaving = () => {
-    setAsking(false);
+  const launchAnyway = () => {
+    setRunningGame(null);
     void launch();
   };
 
   return {
-    asking,
     launching,
+    runningGame,
+    checkAndLaunch,
+    launchAnyway,
+    cancelRunning: () => setRunningGame(null),
+  };
+}
+
+/** Asks about unsaved changes before checking whether the game is running. */
+export function useLaunch(gameId: string, unsaved: boolean, save: () => Promise<boolean>) {
+  const [asking, setAsking] = useState(false);
+  const action = useLaunchAction(gameId);
+
+  const request = () => {
+    if (action.launching) return;
+    if (unsaved) setAsking(true);
+    else void action.checkAndLaunch();
+  };
+
+  const saveAndLaunch = async () => {
+    setAsking(false);
+    if (await save()) await action.checkAndLaunch();
+  };
+
+  const launchWithoutSaving = () => {
+    setAsking(false);
+    void action.checkAndLaunch();
+  };
+
+  return {
+    asking,
+    ...action,
     request,
     saveAndLaunch: () => void saveAndLaunch(),
     launchWithoutSaving,
