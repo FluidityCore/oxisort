@@ -68,7 +68,9 @@ async fn ask_path(
             .add_filter(filter.name, filter.extensions);
         let picked = match kind {
             Dialog::Open => dialog.blocking_pick_file(),
-            Dialog::Save => dialog.set_file_name("modlist.xml").blocking_save_file(),
+            Dialog::Save => dialog
+                .set_file_name(filter.default_file_name)
+                .blocking_save_file(),
         };
         picked.and_then(|path| path.into_path().ok())
     })

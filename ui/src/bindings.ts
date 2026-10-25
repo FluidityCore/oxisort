@@ -26,6 +26,7 @@ export const commands = {
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
 	/**  The lists saved so far, newest first. */
 	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
+	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
@@ -174,6 +175,12 @@ export type FolderStats_Serialize = {
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;
+
+/**  What the UI shows to identify a game. */
+export type GameInfo = {
+	id: string,
+	name: string,
+};
 
 /**  Where a game and its mods live on disk. */
 export type GamePaths = GamePaths_Serialize | GamePaths_Deserialize;
