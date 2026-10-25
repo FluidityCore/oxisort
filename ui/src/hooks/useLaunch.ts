@@ -19,7 +19,7 @@ function useLaunchAction(gameId: string) {
   const checkAndLaunch = async () => {
     setLaunching(true);
     const running = await commands.isGameRunning(gameId);
-    if (running) {
+    if (running.status === "ok" && running.data) {
       const info = await commands.gameInfo(gameId);
       setRunningGame(info.status === "ok" ? info.data.name : gameId);
       setLaunching(false);
