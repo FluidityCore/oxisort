@@ -177,7 +177,7 @@ mod tests {
     fn refuses_missing_or_invalid_ids() {
         assert!(parse_args(&[]).is_err());
         assert!(parse_args(&strings(&["294100"])).is_err());
-        assert!(parse_args(&strings(&["rimworld", "11"])).is_err());
+        assert!(parse_args(&strings(&["game", "11"])).is_err());
         assert!(parse_args(&strings(&["294100", "11", "../x"])).is_err());
     }
 
