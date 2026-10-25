@@ -39,3 +39,9 @@ test("Use auto-detection clears the saved folder", async ({ app }) => {
   await expect(dialog).toBeHidden();
   await expect.poll(async () => (await readSettings(app.sandbox)).game_dir).toBeNull();
 });
+
+test("the folder placeholder names the game", async ({ app }) => {
+  await button(app.page, "Game folder").click();
+  const input = app.page.getByRole("dialog").getByRole("textbox", { name: "Game folder" });
+  await expect(input).toHaveAttribute("placeholder", "Folder where RimWorld is installed");
+});
