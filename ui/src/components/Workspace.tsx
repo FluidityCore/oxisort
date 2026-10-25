@@ -26,7 +26,10 @@ export function Workspace(props: WorkspaceProps) {
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange } = props;
   const issues = useIssues(gameId, state.active);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
-  const dependencies = useMemo(() => missingDependencies(issues, state.mods), [issues, state.mods]);
+  const dependencies = useMemo(
+    () => missingDependencies(issues, state.mods, state.missing),
+    [issues, state.mods, state.missing],
+  );
   const select = (id: string) => dispatch({ type: "select", id });
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
