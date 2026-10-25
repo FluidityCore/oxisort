@@ -5,6 +5,7 @@ import type {
   GamePaths_Serialize,
   Issue,
   Mod_Serialize,
+  ModUpdate,
   ScanIssue,
   ScanResult_Serialize,
   Snapshot_Serialize,
@@ -15,7 +16,7 @@ export type Mod = Mod_Serialize;
 export type GamePaths = GamePaths_Serialize;
 export type ScanResult = ScanResult_Serialize;
 export type Snapshot = Snapshot_Serialize;
-export type { CommandError, CommunityRules, ExtraRelations, Issue, ScanIssue };
+export type { CommandError, CommunityRules, ExtraRelations, Issue, ModUpdate, ScanIssue };
 
 /** Mods by id, as scanned. */
 export type ModsById = Record<string, Mod>;
