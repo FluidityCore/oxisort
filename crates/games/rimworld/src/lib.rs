@@ -2,6 +2,7 @@
 
 mod about;
 mod community;
+mod config_resets;
 mod modlist;
 mod modsconfig;
 mod paths;
@@ -12,8 +13,8 @@ mod workshop;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RemoteVersion, RuleSet, ScanReport,
-    SortRules,
+    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, RemoteVersion, RuleSet,
+    ScanReport, SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
@@ -51,6 +52,15 @@ impl GameAdapter for RimWorld {
     // Adapted from RimSort app/views/main_content_panel.py (GPL-3.0).
     fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
         paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
+    }
+
+    // Adapted from RimSort app/views/troubleshooting_dialog.py (GPL-3.0).
+    fn config_resets(&self, paths: &GamePaths) -> Vec<ConfigReset> {
+        paths
+            .config_dir
+            .as_deref()
+            .map(config_resets::config_resets)
+            .unwrap_or_default()
     }
 
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError> {
