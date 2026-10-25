@@ -122,7 +122,7 @@ pub fn list(base: &Path, game_id: &str) -> Vec<Snapshot> {
 mod tests {
     use super::*;
 
-    const GAME: &str = "rimworld";
+    const GAME: &str = "game";
 
     fn ids(list: &[&str]) -> Vec<String> {
         list.iter().map(ToString::to_string).collect()
