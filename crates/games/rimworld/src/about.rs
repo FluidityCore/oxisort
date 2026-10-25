@@ -1,7 +1,9 @@
 //! Parses RimWorld's `About/About.xml`.
 //!
 //! `*ByVersion` handling adapted from RimSort
-//! app/models/metadata/metadata_factory.py (GPL-3.0)
+//! app/models/metadata/metadata_factory.py (GPL-3.0). Rich text tags in the
+//! description are handled after RimSort app/views/description_widget.py
+//! (GPL-3.0), which converts them to HTML where Oxisort drops them.
 
 use roxmltree::{Document, Node};
 
@@ -16,6 +18,9 @@ pub struct About {
     pub name: Option<String>,
     pub authors: Vec<String>,
     pub version: Option<String>,
+    /// Plain text: Unity rich text tags are removed, line breaks kept.
+    pub description: Option<String>,
+    pub url: Option<String>,
     pub supported_versions: Vec<String>,
     pub requires: Vec<String>,
     pub load_after: Vec<String>,
@@ -49,6 +54,8 @@ pub fn parse_about(xml: &str, game_version: Option<&str>) -> Result<About, About
         name: text(root, "name"),
         authors: authors(root),
         version: text(root, "modVersion"),
+        description: child(root, "description").and_then(description_text),
+        url: text(root, "url"),
         supported_versions: li_texts(child(root, "supportedVersions")),
         requires: dependency_ids(versioned(root, "modDependencies", game_version)),
         load_after: [relation("loadAfter"), relation("forceLoadAfter")].concat(),
@@ -120,6 +127,54 @@ fn trimmed_text(node: Node) -> Option<String> {
     (!text.is_empty()).then(|| text.to_string())
 }
 
+/// All the text under `<description>`, tags included when they are written
+/// as child elements instead of escaped text, with the rich text tags removed.
+fn description_text(node: Node) -> Option<String> {
+    let raw: String = node
+        .descendants()
+        .filter(Node::is_text)
+        .filter_map(|n| n.text())
+        .collect();
+    let plain = strip_rich_text(&raw);
+    let plain = plain.trim();
+    (!plain.is_empty()).then(|| plain.to_string())
+}
+
+/// Tags Unity's rich text supports and mod authors use in descriptions.
+const RICH_TEXT_TAGS: [&str; 6] = ["b", "i", "color", "size", "material", "quad"];
+
+/// Removes `<b>`, `<i>`, `<color=…>`, `<size=…>` and their closing tags, keeping
+/// the text between them. Any other `<` is kept as written.
+fn strip_rich_text(text: &str) -> String {
+    let mut plain = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find('<') {
+        plain.push_str(&rest[..start]);
+        let after = &rest[start..];
+        match after
+            .find('>')
+            .filter(|&end| is_rich_text_tag(&after[1..end]))
+        {
+            Some(end) => rest = &after[end + 1..],
+            None => {
+                plain.push('<');
+                rest = &after[1..];
+            }
+        }
+    }
+    plain.push_str(rest);
+    plain
+}
+
+/// `inner` is what sits between `<` and `>`: `b`, `/b`, `color=#fff`…
+fn is_rich_text_tag(inner: &str) -> bool {
+    let name = inner.trim_start_matches('/');
+    let name = name.split('=').next().unwrap_or_default().trim();
+    RICH_TEXT_TAGS
+        .iter()
+        .any(|tag| name.eq_ignore_ascii_case(tag))
+}
+
 fn lowercase(ids: Vec<String>) -> Vec<String> {
     ids.into_iter().map(|id| id.to_lowercase()).collect()
 }
@@ -186,6 +241,41 @@ mod tests {
         </ModMetaData>"#;
         let about = parse_about(xml, Some("1.7")).expect("valid");
         assert!(about.requires.is_empty());
+    }
+
+    #[test]
+    fn reads_description_and_url_without_rich_text_tags() {
+        let xml = concat!(
+            "<ModMetaData><packageId>a.b</packageId>",
+            "<url> https://example.test/a </url>",
+            "<description>&lt;b&gt;Bold&lt;/b&gt; and &lt;color=#ff0000&gt;red&lt;/color&gt;\n",
+            "&lt;size=20&gt;big&lt;/size&gt; &lt;i&gt;it&lt;/i&gt; 1 &lt; 2</description>",
+            "</ModMetaData>"
+        );
+        let about = parse_about(xml, None).expect("valid");
+        assert_eq!(about.url.as_deref(), Some("https://example.test/a"));
+        assert_eq!(
+            about.description.as_deref(),
+            Some("Bold and red\nbig it 1 < 2")
+        );
+    }
+
+    #[test]
+    fn description_keeps_text_of_child_elements_and_cdata() {
+        let xml = concat!(
+            "<ModMetaData><packageId>a.b</packageId>",
+            "<description>Hello <b>world</b><![CDATA[<i>!</i>]]></description></ModMetaData>"
+        );
+        let about = parse_about(xml, None).expect("valid");
+        assert_eq!(about.description.as_deref(), Some("Hello world!"));
+    }
+
+    #[test]
+    fn missing_or_blank_description_and_url_are_none() {
+        let xml = "<ModMetaData><packageId>a.b</packageId><description> <b></b> </description></ModMetaData>";
+        let about = parse_about(xml, None).expect("valid");
+        assert_eq!(about.description, None);
+        assert_eq!(about.url, None);
     }
 
     #[test]
