@@ -19,6 +19,7 @@ type ToolbarProps = {
   onUpdateRules: () => void;
   onImport: () => void;
   onExport: () => void;
+  onHistory: () => void;
   launching: boolean;
   onLaunch: () => void;
 };
@@ -43,6 +44,7 @@ export function Toolbar(props: ToolbarProps) {
           disabled={busy || !scan}
           onImport={props.onImport}
           onExport={props.onExport}
+          onHistory={props.onHistory}
         />
         <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
           <RefreshCw /> Rescan

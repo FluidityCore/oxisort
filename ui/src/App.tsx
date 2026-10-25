@@ -2,6 +2,7 @@ import { useCallback, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
 
 import { Workspace } from "@/components/Workspace";
+import { HistoryDialog } from "@/components/history/HistoryDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { GameFolderDialog } from "@/components/settings/GameFolderDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
@@ -11,6 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_GAME_ID } from "@/config";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
+import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
@@ -38,15 +40,28 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const launch = useLaunch(gameId, unsaved, list.save);
   const active = list.state.status === "ready" ? list.state.active : null;
   const files = useModListFiles(gameId, active, list.dispatch, onShowMissing);
-  return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files };
+  const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
+  return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files, history };
 }
 
 function ModManager({ gameId }: { gameId: string }) {
   const [folderOpen, setFolderOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const showMissing = useCallback(() => setMissingOpen(true), []);
-  const { state, dispatch, scan, sort, save, unsaved, rescan, rules, launch, files, ...discard } =
-    useModManager(gameId, showMissing);
+  const {
+    state,
+    dispatch,
+    scan,
+    sort,
+    save,
+    unsaved,
+    rescan,
+    rules,
+    launch,
+    files,
+    history,
+    ...discard
+  } = useModManager(gameId, showMissing);
 
   return (
     <div className="flex h-screen flex-col">
@@ -62,6 +77,7 @@ function ModManager({ gameId }: { gameId: string }) {
         onUpdateRules={() => void rules.update()}
         onImport={() => discard.guard(() => void files.importList())}
         onExport={() => void files.exportList()}
+        onHistory={() => history.setOpen(true)}
         launching={launch.launching}
         onLaunch={launch.request}
       />
@@ -80,6 +96,13 @@ function ModManager({ gameId }: { gameId: string }) {
         open={folderOpen}
         onOpenChange={setFolderOpen}
         onChanged={rescan}
+      />
+      <HistoryDialog
+        gameId={gameId}
+        open={history.open}
+        onOpenChange={history.setOpen}
+        current={history.current}
+        onRestore={history.restore}
       />
       <DiscardChangesDialog discard={discard} />
       <LaunchDialog launch={launch} />
