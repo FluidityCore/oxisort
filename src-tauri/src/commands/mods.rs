@@ -6,6 +6,7 @@ use tauri::State;
 
 use crate::community_rules::{self, CommunityRules};
 use crate::error::CommandError;
+use crate::history;
 use crate::settings;
 use crate::state::{AppState, LoadedGame};
 
@@ -103,8 +104,8 @@ pub fn inactive_dependencies(
     })
 }
 
-/// Writes `active_ids` as the game's active list. Only allowed once the game
-/// has created that list itself.
+/// Writes `active_ids` as the game's active list, then adds it to the history.
+/// Only allowed once the game has created that list itself.
 #[tauri::command]
 #[specta::specta]
 pub fn save_active(
@@ -113,11 +114,19 @@ pub fn save_active(
     active_ids: Vec<String>,
 ) -> Result<(), CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
+    let (paths, version) =
+        state.with_game(&game_id, |game| (game.paths.clone(), game.version.clone()))?;
     if adapter.read_active(&paths)?.is_none() {
         return Err(CommandError::NoActiveList);
     }
-    Ok(adapter.write_active(&paths, &active_ids)?)
+    adapter.write_active(&paths, &active_ids)?;
+    // The game's file is already written: a history failure must not fail the save.
+    if let Err(error) =
+        history::record(&state.config_dir, &game_id, version.as_deref(), &active_ids)
+    {
+        eprintln!("failed to record the mod list history: {error:?}");
+    }
+    Ok(())
 }
 
 /// Uses the user's game folder when set, otherwise auto-detects.
