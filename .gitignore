@@ -31,6 +31,8 @@ dist/
 
 # Tauri
 src-tauri/gen/schemas/
+# Valve's Steam API library, copied from steamworks-sys by build.rs
+src-tauri/gen/steam/
 
 # Environment
 .env

@@ -44,6 +44,11 @@ export const commands = {
 	 */
 	deleteMods: (gameId: string, modIds: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mods", { gameId, modIds })),
 	/**
+	 *  Unsubscribes from scanned Workshop mods through Steam, in a helper process.
+	 *  Nothing is sent to Steam if any id isn't scanned or isn't a Workshop mod.
+	 */
+	unsubscribeMods: (gameId: string, modIds: string[]) => typedError<UnsubscribeResult, CommandError>(__TAURI_INVOKE("unsubscribe_mods", { gameId, modIds })),
+	/**
 	 *  Size and newest file time of every scanned mod's folder, by mod id. Computed
 	 *  off the main thread in one walk and kept until the game is scanned again.
 	 */
@@ -396,6 +401,18 @@ export type Snapshot_Serialize = {
 	game_version: string | null,
 	/**  What was saved, in order: the active mods, then the missing ones. */
 	active: string[],
+};
+
+/**  A Workshop mod that Steam couldn't unsubscribe from. */
+export type UnsubscribeFailure = {
+	mod_id: string,
+	reason: string,
+};
+
+export type UnsubscribeResult = {
+	/**  Ids of the mods Steam unsubscribed from; it removes their files itself. */
+	unsubscribed: string[],
+	failed: UnsubscribeFailure[],
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };

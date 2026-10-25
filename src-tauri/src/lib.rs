@@ -8,6 +8,7 @@ pub mod mod_lists;
 pub mod running;
 pub mod settings;
 pub mod state;
+pub mod steam_helper;
 pub mod steam_workshop;
 
 use tauri::Manager;
@@ -15,7 +16,7 @@ use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
     community, deletion, details, files, history as history_commands, launch, lists, mods,
-    settings as settings_commands, updates,
+    settings as settings_commands, unsubscribe, updates,
 };
 use crate::state::AppState;
 
@@ -39,6 +40,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_search,
             files::open_mod_url,
             deletion::delete_mods,
+            unsubscribe::unsubscribe_mods,
             details::mod_folder_stats,
             details::mod_preview,
             files::list_folders,
