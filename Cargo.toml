@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/games/rimworld", "src-tauri"]
+members = ["crates/core", "crates/games/rimworld", "crates/platforms/steam", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,6 +11,7 @@ repository = "https://github.com/FluidityCore/oxisort"
 [workspace.dependencies]
 oxisort-core = { path = "crates/core" }
 oxisort-rimworld = { path = "crates/games/rimworld" }
+oxisort-steam = { path = "crates/platforms/steam" }
 # specta 2 is still a release candidate: keep it pinned together with
 # tauri-specta and specta-typescript (src-tauri/Cargo.toml).
 specta = { version = "=2.0.0-rc.26", features = ["derive"] }

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{AdapterError, GamePaths, ModRoot};
 
-use crate::vdf;
+use oxisort_steam::{find_game, home, libraries, steam_roots, workshop_dir};
 
 /// RimWorld's Steam app id, also the Workshop content folder name.
 pub const STEAM_APP_ID: u32 = 294100;
@@ -25,13 +25,11 @@ const EXECUTABLES: [&str; 3] = ["RimWorldLinux", "RimWorldLinux64", "RimWorld"];
 
 /// Detects a Steam install of RimWorld on this machine.
 pub fn detect() -> Result<GamePaths, AdapterError> {
-    let game_dir = steam_roots()
-        .iter()
-        .flat_map(|root| libraries(root))
-        .find_map(|library| game_in_library(&library))
-        .ok_or_else(|| {
-            AdapterError::GameNotFound("RimWorld was not found in any Steam library".into())
-        })?;
+    let roots = steam_roots();
+    let libraries = roots.iter().flat_map(|root| libraries(root));
+    let game_dir = find_game(libraries, GAME_FOLDER).ok_or_else(|| {
+        AdapterError::GameNotFound("RimWorld was not found in any Steam library".into())
+    })?;
     Ok(paths_for_game(game_dir, config_dir()))
 }
 
@@ -58,7 +56,7 @@ pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePat
         mod_root("official", game_dir.join("Data")),
         mod_root("local", game_dir.join("Mods")),
     ];
-    if let Some(workshop) = workshop_dir(&game_dir) {
+    if let Some(workshop) = workshop_dir(&game_dir, STEAM_APP_ID) {
         mod_roots.push(mod_root("workshop", workshop));
     }
     GamePaths {
@@ -95,117 +93,6 @@ fn mod_root(label: &str, path: PathBuf) -> ModRoot {
         label: label.into(),
         path,
     }
-}
-
-/// The Steam root plus every extra library listed in `libraryfolders.vdf`.
-fn libraries(steam_root: &Path) -> Vec<PathBuf> {
-    let mut libraries = vec![steam_root.to_path_buf()];
-    let vdf_path = steam_root.join("steamapps").join("libraryfolders.vdf");
-    if let Ok(text) = fs::read_to_string(vdf_path) {
-        for path in vdf::library_paths(&text) {
-            if !libraries.contains(&path) {
-                libraries.push(path);
-            }
-        }
-    }
-    libraries
-}
-
-fn game_in_library(library: &Path) -> Option<PathBuf> {
-    let game_dir = library.join("steamapps").join("common").join(GAME_FOLDER);
-    game_dir.is_dir().then_some(game_dir)
-}
-
-/// `<library>/steamapps/common/RimWorld` → `<library>/steamapps/workshop/content/294100`.
-fn workshop_dir(game_dir: &Path) -> Option<PathBuf> {
-    let common = game_dir.parent()?;
-    let is_common = common
-        .file_name()
-        .is_some_and(|name| name.eq_ignore_ascii_case("common"));
-    let steamapps = common.parent()?;
-    is_common.then(|| {
-        steamapps
-            .join("workshop")
-            .join("content")
-            .join(STEAM_APP_ID.to_string())
-    })
-}
-
-/// Test-only override of the user's home, so end-to-end tests never touch the
-/// real game config. Unset in normal use.
-const HOME_OVERRIDE: &str = "OXISORT_HOME";
-
-fn home() -> Option<PathBuf> {
-    home_from(std::env::var_os(HOME_OVERRIDE))
-}
-
-fn home_from(override_dir: Option<std::ffi::OsString>) -> Option<PathBuf> {
-    override_dir
-        .filter(|dir| !dir.is_empty())
-        .map(PathBuf::from)
-        .or_else(std::env::home_dir)
-}
-
-fn existing_dirs(candidates: Vec<PathBuf>) -> Vec<PathBuf> {
-    candidates
-        .into_iter()
-        .filter(|path| path.is_dir())
-        .collect()
-}
-
-#[cfg(windows)]
-fn steam_roots() -> Vec<PathBuf> {
-    let mut candidates = registry_steam_paths();
-    candidates.push(PathBuf::from(r"C:\Program Files (x86)\Steam"));
-    existing_dirs(candidates)
-}
-
-#[cfg(windows)]
-fn registry_steam_paths() -> Vec<PathBuf> {
-    use winreg::RegKey;
-    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
-
-    let lookups = [
-        (HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
-        (
-            HKEY_LOCAL_MACHINE,
-            r"SOFTWARE\WOW6432Node\Valve\Steam",
-            "InstallPath",
-        ),
-    ];
-    lookups
-        .iter()
-        .filter_map(|(hive, key, value)| {
-            let subkey = RegKey::predef(*hive).open_subkey(key).ok()?;
-            subkey.get_value::<String, _>(value).ok()
-        })
-        // `SteamPath` is stored with forward slashes (e.g. `d:/apps/steam`).
-        .map(|path| PathBuf::from(path.replace('/', "\\")))
-        .collect()
-}
-
-#[cfg(target_os = "linux")]
-fn steam_roots() -> Vec<PathBuf> {
-    let Some(home) = home() else {
-        return Vec::new();
-    };
-    existing_dirs(vec![
-        home.join(".steam/steam"),
-        home.join(".local/share/Steam"),
-        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
-    ])
-}
-
-#[cfg(target_os = "macos")]
-fn steam_roots() -> Vec<PathBuf> {
-    home()
-        .map(|home| existing_dirs(vec![home.join("Library/Application Support/Steam")]))
-        .unwrap_or_default()
-}
-
-#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
-fn steam_roots() -> Vec<PathBuf> {
-    Vec::new()
 }
 
 /// Expected config folder. It may not exist if the game was never launched.
@@ -269,20 +156,6 @@ mod tests {
     }
 
     #[test]
-    fn home_override_wins_and_empty_falls_back() {
-        let custom = std::ffi::OsString::from("E:/sandbox/home");
-        assert_eq!(
-            home_from(Some(custom)),
-            Some(PathBuf::from("E:/sandbox/home"))
-        );
-        assert_eq!(
-            home_from(Some(std::ffi::OsString::new())),
-            std::env::home_dir()
-        );
-        assert_eq!(home_from(None), std::env::home_dir());
-    }
-
-    #[test]
     fn manual_folder_must_contain_core() {
         let tmp = TempDir::new("paths-manual");
         assert!(matches!(
@@ -299,28 +172,9 @@ mod tests {
     }
 
     #[test]
-    fn finds_game_in_library_and_reads_version() {
-        let tmp = TempDir::new("paths-library");
-        let game = tmp.path().join("steamapps/common/RimWorld");
-        tmp.write(
-            "steamapps/common/RimWorld/Version.txt",
-            "1.6.4633 rev1261\n",
-        );
-
-        assert_eq!(game_in_library(tmp.path()), Some(game.clone()));
-        assert_eq!(game_version(&game).as_deref(), Some("1.6"));
-    }
-
-    #[test]
-    fn libraries_include_root_and_vdf_entries() {
-        let tmp = TempDir::new("paths-vdf");
-        tmp.write(
-            "steamapps/libraryfolders.vdf",
-            "\"libraryfolders\"\n{\n\"0\"\n{\n\"path\" \"E:\\\\SteamLibrary\"\n}\n}\n",
-        );
-        assert_eq!(
-            libraries(tmp.path()),
-            vec![tmp.path().to_path_buf(), PathBuf::from(r"E:\SteamLibrary")]
-        );
+    fn reads_game_version() {
+        let tmp = TempDir::new("paths-version");
+        tmp.write("Version.txt", "1.6.4633 rev1261\n");
+        assert_eq!(game_version(tmp.path()).as_deref(), Some("1.6"));
     }
 }

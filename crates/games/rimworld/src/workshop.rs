@@ -7,8 +7,8 @@ use std::path::PathBuf;
 
 use oxisort_core::{AdapterError, GamePaths, Mod, RemoteVersion};
 
-use crate::acf;
 use crate::paths::STEAM_APP_ID;
+use oxisort_steam::{acf, appworkshop_acf_path};
 
 const WORKSHOP_LABEL: &str = "workshop";
 
@@ -20,8 +20,7 @@ fn acf_path(paths: &GamePaths) -> Option<PathBuf> {
         .iter()
         .find(|root| root.label == WORKSHOP_LABEL)?
         .path;
-    let workshop = content.parent()?.parent()?;
-    Some(workshop.join(format!("appworkshop_{STEAM_APP_ID}.acf")))
+    appworkshop_acf_path(content, STEAM_APP_ID)
 }
 
 /// The scanned Workshop `mods` that Steam knows an update time for. Empty when

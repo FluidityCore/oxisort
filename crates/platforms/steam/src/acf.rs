@@ -1,4 +1,4 @@
-//! Reads Steam's `appworkshop_294100.acf`: for every installed Workshop item,
+//! Reads Steam's `appworkshop_<app_id>.acf`: for every installed Workshop item,
 //! when Steam last updated it (`timeupdated`).
 //!
 //! Adapted from RimSort app/utils/acf_utils.py (GPL-3.0).
@@ -145,7 +145,7 @@ mod tests {
 
     const SAMPLE: &str = "\"AppWorkshop\"
 {
-\t\"appid\"\t\t\"294100\"
+\t\"appid\"\t\t\"12345\"
 \t\"SizeOnDisk\"\t\t\"1203412\"
 \t\"NeedsUpdate\"\t\t\"0\"
 \t\"WorkshopItemsInstalled\"
