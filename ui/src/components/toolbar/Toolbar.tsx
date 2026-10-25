@@ -1,5 +1,7 @@
 import { ArrowDownUp, FolderCog, Play, RefreshCw, Save } from "lucide-react";
 
+import type { GameEntry } from "@/bindings";
+import { GameSelect } from "@/components/toolbar/GameSelect";
 import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
 import { FoldersButton } from "@/components/toolbar/FoldersButton";
 import { RulesButton } from "@/components/toolbar/RulesButton";
@@ -11,6 +13,8 @@ import type { ScanResult } from "@/lib/types";
 
 type ToolbarProps = {
   gameId: string;
+  games: GameEntry[];
+  onSelectGame: (gameId: string) => void;
   scan: ScanResult | null;
   busy: boolean;
   unsaved: boolean;
@@ -36,6 +40,7 @@ export function Toolbar(props: ToolbarProps) {
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
       <h1 className="font-semibold">Oxisort</h1>
+      <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
       {scan && <GameSummary scan={scan} />}
       <div className="ml-auto flex gap-2">
         <ToolbarMenus {...props} />

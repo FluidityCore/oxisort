@@ -1,6 +1,8 @@
 import { useCallback, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
 
+import type { GameEntry } from "@/bindings";
+
 import { Workspace } from "@/components/Workspace";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
@@ -11,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
-import { DEFAULT_GAME_ID } from "@/config";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
+import { useGames } from "@/hooks/useGames";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
@@ -26,9 +28,38 @@ export function App() {
   useSystemTheme();
   return (
     <TooltipProvider>
-      <ModManager gameId={DEFAULT_GAME_ID} />
+      <GameScreen />
       <Toaster />
     </TooltipProvider>
+  );
+}
+
+/** Picks the game, then shows its mod manager, remounted per game so no state leaks between them. */
+function GameScreen() {
+  const { state, select } = useGames();
+  if (state.status === "loading") {
+    return (
+      <div className="h-screen">
+        <Centered>
+          <LoaderCircle className="animate-spin" /> Loading…
+        </Centered>
+      </div>
+    );
+  }
+  if (state.status === "error") {
+    return (
+      <div className="h-screen">
+        <Centered>{state.message}</Centered>
+      </div>
+    );
+  }
+  return (
+    <ModManager
+      key={state.gameId}
+      gameId={state.gameId}
+      games={state.games}
+      onSelectGame={select}
+    />
   );
 }
 
@@ -47,7 +78,13 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files, history, updates };
 }
 
-function ModManager({ gameId }: { gameId: string }) {
+type ModManagerProps = {
+  gameId: string;
+  games: GameEntry[];
+  onSelectGame: (gameId: string) => void;
+};
+
+function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
   const [folderOpen, setFolderOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const showMissing = useCallback(() => setMissingOpen(true), []);
@@ -71,6 +108,8 @@ function ModManager({ gameId }: { gameId: string }) {
     <div className="flex h-screen flex-col">
       <Toolbar
         gameId={gameId}
+        games={games}
+        onSelectGame={(next) => discard.guard(() => onSelectGame(next))}
         scan={state.status === "ready" ? state.scan : null}
         busy={state.status === "loading"}
         unsaved={unsaved}

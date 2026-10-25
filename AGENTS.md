@@ -38,8 +38,8 @@ ui                     # React frontend
 - Tauri commands receive `game_id`, translate and delegate to `core` — no
   business logic. The UI never assumes the game is RimWorld.
 
-Not yet: game selector in the UI, dynamic plugins, declarative JSON/TOML
-adapters, game auto-detection registry.
+Not yet: dynamic plugins, declarative JSON/TOML adapters, game auto-detection
+registry.
 
 ## Conventions
 
