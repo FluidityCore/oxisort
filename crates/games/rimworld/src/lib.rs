@@ -1,6 +1,7 @@
 //! RimWorld adapter for Oxisort.
 
 mod about;
+mod acf;
 mod community;
 mod modlist;
 mod modsconfig;
@@ -8,11 +9,13 @@ mod paths;
 mod rules;
 mod scanner;
 mod vdf;
+mod workshop;
 
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RemoteVersion, RuleSet, ScanReport,
+    SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
@@ -51,6 +54,14 @@ impl GameAdapter for RimWorld {
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport {
         let version = self.game_version(paths);
         scanner::scan(paths, version.as_deref())
+    }
+
+    // Adapted from RimSort app/utils/acf_utils.py (GPL-3.0).
+    fn installed_remote_versions(
+        &self,
+        paths: &GamePaths,
+    ) -> Result<Vec<RemoteVersion>, AdapterError> {
+        workshop::remote_versions(paths, &self.scan_mods(paths).mods)
     }
 
     fn sort_rules(&self) -> SortRules {
