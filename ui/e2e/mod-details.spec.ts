@@ -1,0 +1,83 @@
+import { expect, test, type App } from "./app";
+import { addMod } from "./sandbox";
+import { button, modRow } from "./ui";
+
+const SIZE = /^Size:\s*\d+(\.\d)? (B|KB|MB)$/;
+
+async function select(app: App, list: "active" | "inactive", id: string) {
+  await modRow(app.page, list, id).click();
+}
+
+function details(app: App) {
+  return app.page.locator("aside");
+}
+
+test("a mod with preview, description and web page shows them", async ({ app }) => {
+  await select(app, "active", "test.mod.a");
+  const panel = details(app);
+
+  const preview = panel.getByTestId("mod-preview");
+  await expect(preview).toBeVisible();
+  await expect
+    .poll(() => preview.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+
+  // Rich text tags are gone, line breaks stay.
+  const description = panel.getByTestId("mod-description");
+  await expect(description).toHaveText("Test Mod A adds fake things.\nSecond line.");
+  await expect(description).toHaveCSS("white-space", "pre-wrap");
+  await expect(panel.getByRole("button", { name: /Show more/ })).toHaveCount(0);
+
+  await expect(
+    panel.getByRole("button", { name: "https://example.test/test-mod-a" }),
+  ).toBeVisible();
+  await expect(panel.getByText(SIZE)).toBeVisible();
+});
+
+test("game-specific fields from the mod are listed with humanized labels", async ({ app }) => {
+  await select(app, "active", "test.mod.workshop");
+  const panel = details(app);
+  await expect(panel.getByText("Package id:")).toBeVisible();
+  await expect(panel.getByText("test.mod.workshop").last()).toBeVisible();
+  await expect(panel.getByText("Workshop id:")).toBeVisible();
+  await expect(panel.getByText("1000000001", { exact: true })).toBeVisible();
+});
+
+test("a mod without preview, description or web page still renders cleanly", async ({ app }) => {
+  await select(app, "active", "test.mod.workshop");
+  const panel = details(app);
+  await expect(panel.getByRole("heading", { name: "Test Workshop Mod" })).toBeVisible();
+  await expect(panel.getByText(SIZE)).toBeVisible();
+  await expect(panel.getByTestId("mod-preview")).toHaveCount(0);
+  await expect(panel.getByTestId("mod-description")).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: /^https?:/ })).toHaveCount(0);
+});
+
+test("switching mods drops the previous preview", async ({ app }) => {
+  await select(app, "active", "test.mod.a");
+  await expect(details(app).getByTestId("mod-preview")).toBeVisible();
+  await select(app, "active", "test.mod.workshop");
+  await expect(details(app).getByTestId("mod-preview")).toHaveCount(0);
+  await select(app, "inactive", "test.mod.oddcase");
+  await expect(details(app).getByTestId("mod-preview")).toBeVisible();
+});
+
+test("a long description is collapsed until Show more", async ({ app }) => {
+  const lines = Array.from({ length: 12 }, (_, i) => `Line number ${i + 1}`).join("\n");
+  await addMod(app.sandbox, "wordy", {
+    name: "Wordy Mod",
+    packageId: "test.mod.wordy",
+    description: lines,
+  });
+  await button(app.page, "Rescan").click();
+  await select(app, "inactive", "test.mod.wordy");
+
+  const description = details(app).getByTestId("mod-description");
+  const collapsedHeight = await description.evaluate((el) => el.getBoundingClientRect().height);
+  await button(app.page, "Show more").click();
+  await expect(button(app.page, "Show less")).toBeVisible();
+  const expandedHeight = await description.evaluate((el) => el.getBoundingClientRect().height);
+  expect(expandedHeight).toBeGreaterThan(collapsedHeight);
+  await button(app.page, "Show less").click();
+  await expect(button(app.page, "Show more")).toBeVisible();
+});
