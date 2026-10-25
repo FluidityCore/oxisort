@@ -8,7 +8,7 @@ import type { Issue, ModsById, ScanIssue } from "@/lib/types";
 
 type IssuesPanelProps = {
   issues: Issue[];
-  /** Folders the scan couldn't read (no About.xml, broken XML…). */
+  /** Folders the scan couldn't read (missing or broken mod metadata…). */
   scanIssues: ScanIssue[];
   mods: ModsById;
   /** Missing mods plus missing dependencies. */

@@ -4,9 +4,10 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
 
-/** Loads the manual game folder setting and saves changes to it. */
+/** Loads the manual game folder setting and the game's name, and saves changes to the folder. */
 export function useGameFolder(gameId: string, open: boolean, onSaved: () => void) {
   const [folder, setFolder] = useState("");
+  const [gameName, setGameName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Typing before the setting loads wins over the loaded value.
   const edited = useRef(false);
@@ -16,6 +17,9 @@ export function useGameFolder(gameId: string, open: boolean, onSaved: () => void
     edited.current = false;
     void commands.getSettings(gameId).then((result) => {
       if (result.status === "ok" && !edited.current) setFolder(result.data.game_dir ?? "");
+    });
+    void commands.gameInfo(gameId).then((result) => {
+      if (result.status === "ok") setGameName(result.data.name);
     });
   }, [gameId, open]);
 
@@ -38,5 +42,5 @@ export function useGameFolder(gameId: string, open: boolean, onSaved: () => void
     onSaved();
   };
 
-  return { folder, edit, error, apply };
+  return { folder, gameName, edit, error, apply };
 }

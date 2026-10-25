@@ -20,7 +20,7 @@ type GameFolderDialogProps = {
 
 /** Lets the user point at a game folder Oxisort can't detect (e.g. GOG installs). */
 export function GameFolderDialog({ gameId, open, onOpenChange, onChanged }: GameFolderDialogProps) {
-  const { folder, edit, error, apply } = useGameFolder(gameId, open, () => {
+  const { folder, gameName, edit, error, apply } = useGameFolder(gameId, open, () => {
     onOpenChange(false);
     onChanged();
   });
@@ -38,7 +38,7 @@ export function GameFolderDialog({ gameId, open, onOpenChange, onChanged }: Game
         <Input
           value={folder}
           onChange={(e) => edit(e.target.value)}
-          placeholder="D:\Games\RimWorld"
+          placeholder={`Folder where ${gameName ?? "the game"} is installed`}
           aria-label="Game folder"
           aria-invalid={error !== null}
         />
