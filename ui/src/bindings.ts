@@ -36,6 +36,8 @@ export const commands = {
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
+	/**  Saves how the game is started. Through Steam is refused for a game that isn't on Steam. */
+	setLaunchOptions: (gameId: string, launchViaSteam: boolean, launchArgs: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_launch_options", { gameId, launchViaSteam, launchArgs })),
 	/**  Opens a scanned mod's folder in the system file manager. */
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 	/**  Opens the game's mod search page, including for mods that aren't installed. */
@@ -80,8 +82,9 @@ export const commands = {
 	 */
 	exportModList: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_list", { gameId, ids })),
 	/**
-	 *  Starts the game from its folder unless the copy Oxisort started is still
-	 *  running. Doesn't wait for it to exit.
+	 *  Starts the game as the game's settings say: through Steam, or from its
+	 *  folder unless the copy Oxisort started is still running. The user's
+	 *  arguments go after the adapter's. Doesn't wait for the game to exit.
 	 */
 	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
 	/**  Whether the game's executable or Oxisort's own launched child is alive. */
@@ -194,6 +197,8 @@ export type GameId = string;
 export type GameInfo = {
 	id: string,
 	name: string,
+	/**  Whether the game is on Steam, so it can be launched through it. */
+	steam: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -226,11 +231,25 @@ export type GameSettings = GameSettings_Serialize | GameSettings_Deserialize;
 export type GameSettings_Deserialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir?: string | null,
+	/**  Start the game through Steam instead of running its executable. */
+	launch_via_steam?: boolean,
+	/**
+	 *  Extra launch arguments as the user typed them, split like a shell would
+	 *  (see `launch_options::split_args`) and added after the game's own.
+	 */
+	launch_args?: string,
 };
 
 export type GameSettings_Serialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir: string | null,
+	/**  Start the game through Steam instead of running its executable. */
+	launch_via_steam: boolean,
+	/**
+	 *  Extra launch arguments as the user typed them, split like a shell would
+	 *  (see `launch_options::split_args`) and added after the game's own.
+	 */
+	launch_args: string,
 };
 
 /**  A mod list read from a file. Nothing is applied until the user saves. */
