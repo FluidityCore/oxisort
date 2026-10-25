@@ -11,9 +11,15 @@ use serde::{Deserialize, Serialize};
 use crate::error::CommandError;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(default)]
 pub struct GameSettings {
     /// Game folder chosen by the user; `None` means auto-detect.
     pub game_dir: Option<PathBuf>,
+    /// Start the game through Steam instead of running its executable.
+    pub launch_via_steam: bool,
+    /// Extra launch arguments as the user typed them, split like a shell would
+    /// (see `launch_options::split_args`) and added after the game's own.
+    pub launch_args: String,
 }
 
 /// Settings that belong to the app, not to one game.

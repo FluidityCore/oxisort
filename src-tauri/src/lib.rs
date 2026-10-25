@@ -5,6 +5,7 @@ pub mod folder_stats;
 mod folders;
 pub mod game_process;
 pub mod history;
+pub mod launch_options;
 pub mod mod_lists;
 pub mod running;
 pub mod settings;
@@ -44,6 +45,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::game_info,
             settings_commands::get_settings,
             settings_commands::set_game_dir,
+            settings_commands::set_launch_options,
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,

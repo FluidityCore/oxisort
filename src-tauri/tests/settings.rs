@@ -21,6 +21,8 @@ fn saved_game_dir_is_loaded_back_per_game() {
     let dir = temp_config_dir("roundtrip");
     let chosen = GameSettings {
         game_dir: Some(PathBuf::from(r"D:\Games\RimWorld")),
+        launch_via_steam: true,
+        launch_args: r#"-savedatafolder="C:\My Saves""#.to_string(),
     };
     settings::save(&dir, "rimworld", &chosen).expect("save settings");
 
@@ -35,5 +37,20 @@ fn unreadable_settings_fall_back_to_defaults() {
     std::fs::create_dir_all(dir.join("rimworld")).expect("create dir");
     std::fs::write(dir.join("rimworld").join("settings.json"), "{ not json").expect("write");
     assert_eq!(settings::load(&dir, "rimworld"), GameSettings::default());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn settings_saved_before_launch_options_still_load() {
+    let dir = temp_config_dir("old-file");
+    std::fs::create_dir_all(dir.join("rimworld")).expect("create dir");
+    let old = r#"{ "game_dir": "D:\\Games\\RimWorld" }"#;
+    std::fs::write(dir.join("rimworld").join("settings.json"), old).expect("write");
+
+    let loaded = settings::load(&dir, "rimworld");
+
+    assert_eq!(loaded.game_dir, Some(PathBuf::from(r"D:\Games\RimWorld")));
+    assert!(!loaded.launch_via_steam);
+    assert!(loaded.launch_args.is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
