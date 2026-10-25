@@ -99,6 +99,7 @@ function ModManager({ gameId }: { gameId: string }) {
         missingOpen={missingOpen}
         onMissingOpenChange={setMissingOpen}
         onSort={() => void sort()}
+        onDeleted={rescan}
       />
       <GameFolderDialog
         gameId={gameId}
@@ -134,6 +135,7 @@ type BodyProps = {
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
   onSort: () => void;
+  onDeleted: () => void;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onGameFolder, ...missing }: BodyProps) {

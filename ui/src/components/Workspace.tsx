@@ -4,10 +4,13 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { IssuesPanel } from "@/components/issues/IssuesPanel";
 import { MissingModsDialog } from "@/components/issues/MissingModsDialog";
+import { DeleteModsDialog } from "@/components/mods/DeleteModsDialog";
+import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
+import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
 import { rulesForMod } from "@/lib/communityRules";
@@ -15,7 +18,7 @@ import { describeError, groupIssues } from "@/lib/messages";
 import type { InactiveSort } from "@/lib/modSort";
 import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
-import type { ModListAction, ReadyState } from "@/state/modListReducer";
+import type { ModListAction, ReadyState, SelectMode } from "@/state/modListReducer";
 
 type WorkspaceProps = {
   gameId: string;
@@ -24,11 +27,13 @@ type WorkspaceProps = {
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
   onSort: () => void;
+  /** Scans the game again (asking before discarding unsaved changes). */
+  onDeleted: () => void;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
-  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort } = props;
+  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onDeleted } = props;
   const issues = useIssues(gameId, state.active);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -41,6 +46,10 @@ export function Workspace(props: WorkspaceProps) {
     dispatch({ type: "sortInactive", sort });
   };
   const select = (id: string) => dispatch({ type: "select", id });
+  const selectRow = (id: string, mode: SelectMode, order: string[]) =>
+    dispatch({ type: "select", id, mode, order });
+  const selection = useMemo(() => new Set(state.selection), [state.selection]);
+  const deletion = useDeleteMods(gameId, onDeleted);
   useFolderStats(gameId, state.scan, dispatch);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
@@ -54,33 +63,41 @@ export function Workspace(props: WorkspaceProps) {
     mods: state.mods,
     issues: issuesById,
     stats: state.stats,
-    selected: state.selected,
-    onSelect: select,
+    selection,
+    onSelect: selectRow,
   };
 
   return (
     <>
       <main className="flex min-h-0 flex-1">
-        <ModDnd active={state.active} inactive={state.inactive} dispatch={dispatch}>
-          <ModListPanel
-            {...shared}
-            title="Inactive"
-            list="inactive"
-            ids={state.inactive}
-            toggle="activate"
-            sort={state.inactiveSort}
-            onSortChange={changeInactiveSort}
-            onToggle={(id) => dispatch({ type: "activate", id })}
-          />
-          <ModListPanel
-            {...shared}
-            title="Active"
-            list="active"
-            ids={state.active}
-            toggle="deactivate"
-            onToggle={(id) => dispatch({ type: "deactivate", id })}
-          />
-        </ModDnd>
+        <ModContextMenu
+          state={state}
+          dispatch={dispatch}
+          onOpenFolder={(id) => void openFolder(id)}
+          onOpenUrl={(id) => void openUrl(id)}
+          onDelete={deletion.request}
+        >
+          <ModDnd active={state.active} inactive={state.inactive} dispatch={dispatch}>
+            <ModListPanel
+              {...shared}
+              title="Inactive"
+              list="inactive"
+              ids={state.inactive}
+              toggle="activate"
+              sort={state.inactiveSort}
+              onSortChange={changeInactiveSort}
+              onToggle={(id) => dispatch({ type: "activate", id })}
+            />
+            <ModListPanel
+              {...shared}
+              title="Active"
+              list="active"
+              ids={state.active}
+              toggle="deactivate"
+              onToggle={(id) => dispatch({ type: "deactivate", id })}
+            />
+          </ModDnd>
+        </ModContextMenu>
         <ModDetails
           gameId={gameId}
           mod={state.selected ? state.mods[state.selected] : null}
@@ -113,6 +130,7 @@ export function Workspace(props: WorkspaceProps) {
         dependencies={dependencies}
         dispatch={dispatch}
       />
+      <DeleteModsDialog deletion={deletion} mods={state.mods} />
     </>
   );
 }
