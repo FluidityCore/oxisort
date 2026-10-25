@@ -1,4 +1,10 @@
+import type { StatsById } from "@/lib/modSort";
 import type { IssuesById, ModsById } from "@/lib/types";
+
+/** How far back "recently updated" reaches. */
+export const RECENT_DAYS = 7;
+
+const SECONDS_PER_DAY = 24 * 60 * 60;
 
 /** Which issues a list shows: all mods, or only those with errors or warnings. */
 export type IssueFilter = "all" | "errors" | "warnings";
@@ -8,27 +14,41 @@ export type ModFilter = {
   /** Mod sources to show (e.g. "workshop"); empty shows every source. */
   sources: string[];
   issues: IssueFilter;
+  /** Only mods whose folder changed in the last `RECENT_DAYS` days. */
+  recent: boolean;
 };
 
-export const NO_FILTER: ModFilter = { query: "", sources: [], issues: "all" };
+export const NO_FILTER: ModFilter = { query: "", sources: [], issues: "all", recent: false };
 
 export function isFiltering(filter: ModFilter): boolean {
-  return filter.query.trim() !== "" || filter.sources.length > 0 || filter.issues !== "all";
+  return (
+    filter.query.trim() !== "" ||
+    filter.sources.length > 0 ||
+    filter.issues !== "all" ||
+    filter.recent
+  );
 }
 
-/** The ids matching `filter`, in their original order. */
+/**
+ * The ids matching `filter`, in their original order. `now` is in seconds; mods
+ * whose folder time isn't known (yet) never count as recently updated.
+ */
 export function filterMods(
   ids: string[],
   mods: ModsById,
   issues: IssuesById,
+  stats: StatsById | null,
   filter: ModFilter,
+  now = Date.now() / 1000,
 ): string[] {
   const needle = filter.query.trim().toLowerCase();
+  const since = now - RECENT_DAYS * SECONDS_PER_DAY;
   return ids.filter(
     (id) =>
       (!needle || mods[id].name.toLowerCase().includes(needle) || id.includes(needle)) &&
       (filter.sources.length === 0 || filter.sources.includes(mods[id].source)) &&
-      hasIssues(issues[id], filter.issues),
+      hasIssues(issues[id], filter.issues) &&
+      (!filter.recent || (stats?.[id]?.modified ?? 0) >= since),
   );
 }
 

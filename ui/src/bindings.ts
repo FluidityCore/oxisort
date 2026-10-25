@@ -39,10 +39,10 @@ export const commands = {
 	 */
 	openModUrl: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_url", { gameId, modId })),
 	/**
-	 *  Bytes on disk of every scanned mod, by mod id. Computed off the main thread
-	 *  and kept until the game is scanned again.
+	 *  Size and newest file time of every scanned mod's folder, by mod id. Computed
+	 *  off the main thread in one walk and kept until the game is scanned again.
 	 */
-	modFolderSizes: (gameId: string) => typedError<{ [key in string]: number }, CommandError>(__TAURI_INVOKE("mod_folder_sizes", { gameId })),
+	modFolderStats: (gameId: string) => typedError<{ [key in string]: FolderStats_Serialize }, CommandError>(__TAURI_INVOKE("mod_folder_stats", { gameId })),
 	/**
 	 *  The bytes of a scanned mod's preview image. Only the path the scan found is
 	 *  read, so the UI can't ask for an arbitrary file.
@@ -124,6 +124,31 @@ export type Folder = {
 };
 
 export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
+
+/**  What one walk over a mod's folder finds. */
+export type FolderStats = FolderStats_Serialize | FolderStats_Deserialize;
+
+/**  What one walk over a mod's folder finds. */
+export type FolderStats_Deserialize = {
+	/**  Total bytes of the files under the folder. */
+	size: number,
+	/**
+	 *  Newest modification time among those files, in seconds since the Unix
+	 *  epoch. `None` when the folder holds no file with a readable time.
+	 */
+	modified?: number | null,
+};
+
+/**  What one walk over a mod's folder finds. */
+export type FolderStats_Serialize = {
+	/**  Total bytes of the files under the folder. */
+	size: number,
+	/**
+	 *  Newest modification time among those files, in seconds since the Unix
+	 *  epoch. `None` when the folder holds no file with a readable time.
+	 */
+	modified: number | null,
+};
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;

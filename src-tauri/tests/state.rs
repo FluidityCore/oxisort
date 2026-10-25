@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use oxisort_core::{GameId, GamePaths, Mod, ModId};
-use oxisort_lib::state::{AppState, LoadedGame, SizesLookup};
+use oxisort_lib::folder_stats::FolderStats;
+use oxisort_lib::state::{AppState, LoadedGame, StatsLookup};
 
 fn copy(id: &str, source: &str, requires: &[&str]) -> Mod {
     Mod {
@@ -88,30 +89,34 @@ fn preview_url_and_folders_come_from_the_first_copy() {
     );
 }
 
-fn sizes(bytes: u64) -> Arc<HashMap<String, u64>> {
-    Arc::new(HashMap::from([("test.mod.a".to_string(), bytes)]))
+fn stats(bytes: u64) -> Arc<HashMap<String, FolderStats>> {
+    let found = FolderStats {
+        size: bytes,
+        modified: Some(1_700_000_000),
+    };
+    Arc::new(HashMap::from([("test.mod.a".to_string(), found)]))
 }
 
 fn cached(state: &AppState) -> Option<u64> {
-    match state.cached_sizes("testgame").unwrap() {
-        SizesLookup::Cached(found) => found.get("test.mod.a").copied(),
-        SizesLookup::Missing { .. } => None,
+    match state.cached_stats("testgame").unwrap() {
+        StatsLookup::Cached(found) => found.get("test.mod.a").map(|found| found.size),
+        StatsLookup::Missing { .. } => None,
     }
 }
 
 fn missing_scan(state: &AppState) -> u64 {
-    match state.cached_sizes("testgame").unwrap() {
-        SizesLookup::Missing { scan } => scan,
-        SizesLookup::Cached(_) => panic!("sizes should not be cached"),
+    match state.cached_stats("testgame").unwrap() {
+        StatsLookup::Missing { scan } => scan,
+        StatsLookup::Cached(_) => panic!("stats should not be cached"),
     }
 }
 
 #[test]
-fn folder_sizes_are_cached_until_the_next_scan() {
+fn folder_stats_are_cached_until_the_next_scan() {
     let state = AppState::new(PathBuf::from("config"));
     state.store("testgame", game_with_duplicate()).unwrap();
     let scan = missing_scan(&state);
-    state.store_sizes("testgame", scan, sizes(10)).unwrap();
+    state.store_stats("testgame", scan, stats(10)).unwrap();
     assert_eq!(cached(&state), Some(10));
 
     state.store("testgame", game_with_duplicate()).unwrap();
@@ -119,11 +124,11 @@ fn folder_sizes_are_cached_until_the_next_scan() {
 }
 
 #[test]
-fn sizes_computed_before_a_rescan_are_dropped() {
+fn stats_computed_before_a_rescan_are_dropped() {
     let state = AppState::new(PathBuf::from("config"));
     state.store("testgame", game_with_duplicate()).unwrap();
     let stale = missing_scan(&state);
     state.store("testgame", game_with_duplicate()).unwrap();
-    state.store_sizes("testgame", stale, sizes(10)).unwrap();
+    state.store_stats("testgame", stale, stats(10)).unwrap();
     assert_eq!(cached(&state), None);
 }
