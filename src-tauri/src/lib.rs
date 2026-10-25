@@ -1,6 +1,7 @@
 mod commands;
 pub mod community_rules;
 pub mod error;
+pub mod history;
 pub mod mod_lists;
 pub mod running;
 pub mod settings;
@@ -9,7 +10,10 @@ pub mod state;
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
-use crate::commands::{community, files, launch, lists, mods, settings as settings_commands};
+use crate::commands::{
+    community, files, history as history_commands, launch, lists, mods,
+    settings as settings_commands,
+};
 use crate::state::AppState;
 
 /// Where the generated TypeScript bindings live, relative to `src-tauri`.
@@ -25,6 +29,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::validate_mods,
             mods::inactive_dependencies,
             mods::save_active,
+            history_commands::list_history,
             settings_commands::get_settings,
             settings_commands::set_game_dir,
             files::open_mod_folder,
