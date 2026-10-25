@@ -1,4 +1,5 @@
 pub mod community;
+pub mod details;
 pub mod files;
 pub mod history;
 pub mod launch;
