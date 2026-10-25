@@ -3,6 +3,7 @@ import { ArrowDownUp, FolderCog, Play, RefreshCw, Save } from "lucide-react";
 import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
 import { FoldersButton } from "@/components/toolbar/FoldersButton";
 import { RulesButton } from "@/components/toolbar/RulesButton";
+import { UpdatesButton } from "@/components/toolbar/UpdatesButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NO_ACTIVE_LIST } from "@/lib/messages";
@@ -22,6 +23,8 @@ type ToolbarProps = {
   onImport: () => void;
   onExport: () => void;
   onHistory: () => void;
+  checkingUpdates: boolean;
+  onCheckUpdates: () => void;
   launching: boolean;
   onLaunch: () => void;
 };
@@ -65,6 +68,11 @@ function ToolbarMenus(props: ToolbarProps) {
         updating={props.updatingRules}
         disabled={props.busy}
         onUpdate={props.onUpdateRules}
+      />
+      <UpdatesButton
+        checking={props.checkingUpdates}
+        disabled={props.busy || !props.scan}
+        onCheck={props.onCheckUpdates}
       />
       <ListFileButtons
         disabled={props.busy || !props.scan}
