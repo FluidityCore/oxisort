@@ -22,6 +22,26 @@ export type Sandbox = {
   modsConfigPath: string;
   /** File that receives the URLs the app would open (`OXISORT_OPEN_URL_LOG`). */
   openUrlLog: string;
+  /** The game's Config folder, holding `modsConfigPath` and the files Troubleshooting resets. */
+  configFolder: string;
+  /** The game's log folder, next to the Config folder. */
+  logDir: string;
+};
+
+/** Written to the sandbox's Player.log: an exception, a warning and ordinary lines. */
+export const PLAYER_LOG = [
+  "Initialized engine version: 6000.0.0f1",
+  "Loading mod test.mod.a",
+  "NullReferenceException: Object reference not set to an instance of an object",
+  "  at Test.Mod.Patch.Run () [0x00000] in <filename unknown>:0",
+  "Warning: texture is not a power of two",
+  "Done loading",
+].join("\n");
+
+/** Small stand-ins for the files the game and mods keep in the Config folder. */
+export const CONFIG_FILES = {
+  mods: ["Mod_TestMod_Settings.xml", "Mod_Other_Settings.xml"],
+  game: ["Prefs.xml", "KeyPrefs.xml"],
 };
 
 /** When Steam last updated each fixture Workshop mod, as in the sandbox's .acf. */
@@ -98,25 +118,31 @@ export async function createSandbox(
   if (appSettings !== null) await writeJson(join(configDir, "app.json"), appSettings);
 
   const homeDir = join(root, "home");
-  const modsConfigPath = join(
+  const logDir = join(
     homeDir,
     "AppData",
     "LocalLow",
     "Ludeon Studios",
     "RimWorld by Ludeon Studios",
-    "Config",
-    "ModsConfig.xml",
   );
-  await mkdir(dirname(modsConfigPath), { recursive: true });
+  const configFolder = join(logDir, "Config");
+  const modsConfigPath = join(configFolder, "ModsConfig.xml");
+  await mkdir(configFolder, { recursive: true });
   await writeFile(modsConfigPath, modsConfigXml(INITIAL_ACTIVE), "utf8");
-  return {
-    root,
-    gameDir,
-    configDir,
-    homeDir,
-    modsConfigPath,
-    openUrlLog: join(root, "opened-urls.log"),
-  };
+  await writeLogsAndConfigFiles(logDir, configFolder);
+  const openUrlLog = join(root, "opened-urls.log");
+  return { root, gameDir, configDir, homeDir, modsConfigPath, openUrlLog, configFolder, logDir };
+}
+
+async function writeLogsAndConfigFiles(logDir: string, configFolder: string): Promise<void> {
+  await writeFile(join(logDir, "Player.log"), PLAYER_LOG, "utf8");
+  const older = new Date(Date.now() - 60 * 60 * 1000);
+  const previous = join(logDir, "Player-prev.log");
+  await writeFile(previous, "Previous session\nAll quiet\n", "utf8");
+  await utimes(previous, older, older);
+  for (const name of [...CONFIG_FILES.mods, ...CONFIG_FILES.game]) {
+    await writeFile(join(configFolder, name), "<settings />", "utf8");
+  }
 }
 
 /** Sets the modification time of every file under `dir`. */
