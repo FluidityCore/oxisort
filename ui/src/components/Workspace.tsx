@@ -9,10 +9,12 @@ import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
+import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
+import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
 import type { InactiveSort } from "@/lib/modSort";
@@ -27,13 +29,14 @@ type WorkspaceProps = {
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
   onSort: () => void;
-  /** Scans the game again (asking before discarding unsaved changes). */
-  onDeleted: () => void;
+  /** Scans the game again after mods were removed (asking before discarding unsaved changes). */
+  onModsRemoved: () => void;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
-  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onDeleted } = props;
+  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
+    props;
   const issues = useIssues(gameId, state.active);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -49,7 +52,8 @@ export function Workspace(props: WorkspaceProps) {
   const selectRow = (id: string, mode: SelectMode, order: string[]) =>
     dispatch({ type: "select", id, mode, order });
   const selection = useMemo(() => new Set(state.selection), [state.selection]);
-  const deletion = useDeleteMods(gameId, onDeleted);
+  const deletion = useDeleteMods(gameId, onModsRemoved);
+  const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
   useFolderStats(gameId, state.scan, dispatch);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
@@ -76,6 +80,7 @@ export function Workspace(props: WorkspaceProps) {
           onOpenFolder={(id) => void openFolder(id)}
           onOpenUrl={(id) => void openUrl(id)}
           onDelete={deletion.request}
+          onUnsubscribe={unsubscription.request}
         >
           <ModDnd active={state.active} inactive={state.inactive} dispatch={dispatch}>
             <ModListPanel
@@ -131,6 +136,7 @@ export function Workspace(props: WorkspaceProps) {
         dispatch={dispatch}
       />
       <DeleteModsDialog deletion={deletion} mods={state.mods} />
+      <UnsubscribeModsDialog unsubscription={unsubscription} mods={state.mods} />
     </>
   );
 }
