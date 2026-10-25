@@ -71,11 +71,13 @@ fn select(state: &AppState, game_id: String) -> Result<(), CommandError> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
     use std::fs;
     use std::path::PathBuf;
 
     use super::*;
     use crate::settings::GameSettings;
+    use crate::test_support::{EXAMPLE_ID, EXAMPLE_NAME, example_state};
 
     fn temp_config_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("oxisort-games-{name}-{}", std::process::id()));
@@ -91,8 +93,10 @@ mod tests {
             .iter()
             .map(|adapter| adapter.id().as_str().to_string())
             .collect();
-        assert_eq!(ids, ["rimworld"]);
-        assert!(state.adapter("rimworld").is_ok());
+        let unique: HashSet<&String> = ids.iter().collect();
+        assert!(!ids.is_empty());
+        assert_eq!(unique.len(), ids.len());
+        assert!(ids.iter().all(|id| state.adapter(id).is_ok()));
     }
 
     #[test]
@@ -101,14 +105,14 @@ mod tests {
         let missing = GameSettings {
             game_dir: Some(dir.join("no-such-folder")),
         };
-        settings::save(&dir, "rimworld", &missing).expect("save settings");
-        let state = AppState::new(dir.clone());
+        settings::save(&dir, EXAMPLE_ID, &missing).expect("save settings");
+        let state = example_state(dir.clone());
 
         let adapters = state.adapters();
         let listed = entry(adapters[0].as_ref(), &dir);
 
-        assert_eq!(listed.info.id, "rimworld");
-        assert_eq!(listed.info.name, "RimWorld");
+        assert_eq!(listed.info.id, EXAMPLE_ID);
+        assert_eq!(listed.info.name, EXAMPLE_NAME);
         assert!(!listed.detected);
         let _ = fs::remove_dir_all(&dir);
     }
@@ -116,12 +120,12 @@ mod tests {
     #[test]
     fn the_selected_game_round_trips() {
         let dir = temp_config_dir("roundtrip");
-        let state = AppState::new(dir.clone());
+        let state = example_state(dir.clone());
         assert_eq!(selection(&state), None);
 
-        select(&state, "rimworld".into()).expect("select");
+        select(&state, EXAMPLE_ID.into()).expect("select");
 
-        assert_eq!(selection(&state).as_deref(), Some("rimworld"));
+        assert_eq!(selection(&state).as_deref(), Some(EXAMPLE_ID));
         assert!(dir.join("app.json").is_file());
         let _ = fs::remove_dir_all(&dir);
     }
@@ -129,7 +133,7 @@ mod tests {
     #[test]
     fn an_unknown_game_cannot_be_selected() {
         let dir = temp_config_dir("unknown");
-        let state = AppState::new(dir.clone());
+        let state = example_state(dir.clone());
 
         let result = select(&state, "nope".into());
 
@@ -146,7 +150,7 @@ mod tests {
             selected_game: Some("removed".into()),
         };
         settings::save_app(&dir, &stale).expect("save app settings");
-        let state = AppState::new(dir.clone());
+        let state = example_state(dir.clone());
 
         assert_eq!(selection(&state), None);
         let _ = fs::remove_dir_all(&dir);
@@ -157,7 +161,7 @@ mod tests {
         let dir = temp_config_dir("corrupt");
         fs::create_dir_all(&dir).expect("create dir");
         fs::write(dir.join("app.json"), "{ not json").expect("write");
-        let state = AppState::new(dir.clone());
+        let state = example_state(dir.clone());
 
         assert_eq!(selection(&state), None);
         let _ = fs::remove_dir_all(&dir);

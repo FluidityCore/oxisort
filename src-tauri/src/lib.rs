@@ -10,6 +10,8 @@ pub mod settings;
 pub mod state;
 pub mod steam_helper;
 pub mod steam_workshop;
+#[cfg(test)]
+mod test_support;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
