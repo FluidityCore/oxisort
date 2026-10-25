@@ -25,6 +25,8 @@ export type ModListAction =
   | { type: "failed"; message: string }
   | { type: "activate"; id: string }
   | { type: "deactivate"; id: string }
+  /** Appends installed mods to the end of the active list, keeping inactive sorted. */
+  | { type: "activateMany"; ids: string[] }
   /** Drag and drop: into the active list at `index` (end if omitted), or out of it. */
   | { type: "move"; id: string; to: ListName; index?: number }
   | { type: "reorder"; active: string[] }
@@ -47,6 +49,17 @@ function move(state: ReadyState, id: string, to: ListName, index?: number): Read
   }
   const at = Math.min(Math.max(index ?? active.length, 0), active.length);
   return { ...state, active: [...active.slice(0, at), id, ...active.slice(at)], inactive };
+}
+
+function activateMany(state: ReadyState, ids: string[]): ReadyState {
+  const current = new Set(state.active);
+  const added = unique(ids).filter((id) => id in state.mods && !current.has(id));
+  const addedSet = new Set(added);
+  return {
+    ...state,
+    active: [...state.active, ...added],
+    inactive: state.inactive.filter((id) => !addedSet.has(id)),
+  };
 }
 
 function byName(mods: ModsById) {
@@ -128,6 +141,8 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return move(state, action.id, "active");
     case "deactivate":
       return move(state, action.id, "inactive");
+    case "activateMany":
+      return activateMany(state, action.ids);
     case "move":
       return move(state, action.id, action.to, action.index);
     case "reorder":

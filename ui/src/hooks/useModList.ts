@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -31,16 +31,21 @@ export function useModList(gameId: string, onShowMissing: () => void) {
   }, [scan]);
 
   const active = state.status === "ready" ? state.active : null;
+  // A toast's "Sort" action outlives the render that created it.
+  const latestActive = useRef(active);
+  useEffect(() => {
+    latestActive.current = active;
+  }, [active]);
   const sort = useCallback(async () => {
-    if (!active) return;
-    const result = await commands.sortMods(gameId, active);
+    if (!latestActive.current) return;
+    const result = await commands.sortMods(gameId, latestActive.current);
     if (result.status === "ok") {
       dispatch({ type: "reorder", active: result.data });
       toast.success("Mods sorted");
     } else {
       toast.error(describeError(result.error));
     }
-  }, [gameId, active]);
+  }, [gameId]);
 
   /** Writes the active list to the game. Resolves to whether it was saved. */
   const save = useCallback(async () => {
