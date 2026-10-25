@@ -15,6 +15,29 @@ test("Play starts the game", async ({ app }) => {
   await installFakeGame(app);
   await button(app.page, "Play").click();
   await expect(app.page.getByText("Game launched")).toBeVisible();
+  await expect(app.page.getByRole("alertdialog")).not.toBeVisible();
+});
+
+test.describe("when the game is already running", () => {
+  test.use({ runningGames: "RimWorldWin64.exe" });
+
+  test("Play warns and Cancel leaves the game closed", async ({ app }) => {
+    await installFakeGame(app);
+    await button(app.page, "Play").click();
+    const dialog = app.page.getByRole("alertdialog");
+    await expect(dialog).toContainText("RimWorld is already running");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).not.toBeVisible();
+    await app.page.waitForTimeout(300);
+    await expect(app.page.getByText("Game launched")).not.toBeVisible();
+  });
+
+  test("Launch anyway starts the game", async ({ app }) => {
+    await installFakeGame(app);
+    await button(app.page, "Play").click();
+    await app.page.getByRole("alertdialog").getByRole("button", { name: "Launch anyway" }).click();
+    await expect(app.page.getByText("Game launched")).toBeVisible();
+  });
 });
 
 test("Play explains when the game executable is missing", async ({ app }) => {
