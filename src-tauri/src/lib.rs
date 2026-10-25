@@ -1,7 +1,7 @@
 mod commands;
 pub mod community_rules;
 pub mod error;
-pub mod folder_sizes;
+pub mod folder_stats;
 mod folders;
 pub mod history;
 pub mod mod_lists;
@@ -38,7 +38,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,
-            details::mod_folder_sizes,
+            details::mod_folder_stats,
             details::mod_preview,
             files::list_folders,
             files::open_folder,
