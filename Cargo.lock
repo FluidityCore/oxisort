@@ -2604,10 +2604,17 @@ name = "oxisort-rimworld"
 version = "0.1.0"
 dependencies = [
  "oxisort-core",
+ "oxisort-steam",
  "rayon",
  "roxmltree",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "oxisort-steam"
+version = "0.1.0"
+dependencies = [
  "winreg",
 ]
 

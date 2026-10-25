@@ -1,0 +1,10 @@
+[package]
+name = "oxisort-steam"
+description = "Shared Steam installation and Workshop paths for Oxisort"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[target."cfg(windows)".dependencies]
+winreg = "0.56.0"

@@ -1,14 +1,12 @@
 //! RimWorld adapter for Oxisort.
 
 mod about;
-mod acf;
 mod community;
 mod modlist;
 mod modsconfig;
 mod paths;
 mod rules;
 mod scanner;
-mod vdf;
 mod workshop;
 
 use std::path::{Path, PathBuf};
