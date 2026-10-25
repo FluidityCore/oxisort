@@ -21,7 +21,9 @@ type ToolbarProps = {
   updatingRules: boolean;
   onUpdateRules: () => void;
   onImport: () => void;
+  onAppend: () => void;
   onExport: () => void;
+  onCopy: () => void;
   onHistory: () => void;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
@@ -77,7 +79,9 @@ function ToolbarMenus(props: ToolbarProps) {
       <ListFileButtons
         disabled={props.busy || !props.scan}
         onImport={props.onImport}
+        onAppend={props.onAppend}
         onExport={props.onExport}
+        onCopy={props.onCopy}
         onHistory={props.onHistory}
       />
     </>

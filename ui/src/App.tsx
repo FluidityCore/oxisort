@@ -40,8 +40,8 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
   const launch = useLaunch(gameId, unsaved, list.save);
-  const active = list.state.status === "ready" ? list.state.active : null;
-  const files = useModListFiles(gameId, active, list.dispatch, onShowMissing);
+  const ready = list.state.status === "ready" ? list.state : null;
+  const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
   const updates = useModUpdates(gameId);
   return { ...list, ...unsavedGuard, unsaved, rescan, rules, launch, files, history, updates };
@@ -81,7 +81,9 @@ function ModManager({ gameId }: { gameId: string }) {
         updatingRules={rules.updating}
         onUpdateRules={() => void rules.update()}
         onImport={() => discard.guard(() => void files.importList())}
+        onAppend={() => void files.appendList()}
         onExport={() => void files.exportList()}
+        onCopy={() => void files.copyList()}
         onHistory={() => history.setOpen(true)}
         checkingUpdates={updates.checking}
         onCheckUpdates={() => void updates.check()}

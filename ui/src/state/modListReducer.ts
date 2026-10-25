@@ -33,6 +33,8 @@ export type ModListAction =
   | { type: "removeMissing"; id: string }
   /** A mod list read from a file: its installed mods become the active list. */
   | { type: "import"; active: string[]; missing: string[] }
+  /** A mod list read from a file: its new installed mods go to the end of the active list. */
+  | { type: "append"; active: string[]; missing: string[] }
   | { type: "saved"; ids: string[] }
   | { type: "select"; id: string };
 
@@ -60,6 +62,21 @@ function activateMany(state: ReadyState, ids: string[]): ReadyState {
     active: [...state.active, ...added],
     inactive: state.inactive.filter((id) => !addedSet.has(id)),
   };
+}
+
+/** Installed mods in `ids` that aren't active yet, once each, in file order. */
+export function appendable(state: ReadyState, ids: string[]): string[] {
+  const current = new Set(state.active);
+  return unique(ids).filter((id) => id in state.mods && !current.has(id));
+}
+
+/** Adds the file's new installed mods to the end, and its missing ids to `missing`. */
+function appendActive(state: ReadyState, ids: string[], missing: string[]): ReadyState {
+  const added = appendable(state, ids);
+  const next = activateMany(state, added);
+  const known = new Set([...state.active, ...state.missing]);
+  const newMissing = unique(missing).filter((id) => !known.has(id) && !(id in state.mods));
+  return { ...next, missing: [...state.missing, ...newMissing] };
 }
 
 function byName(mods: ModsById) {
@@ -151,6 +168,8 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return { ...state, missing: state.missing.filter((id) => id !== action.id) };
     case "import":
       return replaceActive(state, action.active, action.missing);
+    case "append":
+      return appendActive(state, action.active, action.missing);
     case "saved":
       return { ...state, saved: action.ids };
     case "select":
