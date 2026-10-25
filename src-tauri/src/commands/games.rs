@@ -1,0 +1,165 @@
+use std::path::Path;
+
+use oxisort_core::GameAdapter;
+use serde::Serialize;
+use tauri::State;
+
+use crate::commands::settings::GameInfo;
+use crate::error::CommandError;
+use crate::settings::{self, AppSettings};
+use crate::state::AppState;
+
+/// A registered game, as listed in the game selector.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct GameEntry {
+    #[serde(flatten)]
+    pub info: GameInfo,
+    /// Whether the game's folders resolve, the same way a scan finds them.
+    pub detected: bool,
+}
+
+/// Every registered game, in registry order, with whether it was found.
+#[tauri::command]
+#[specta::specta]
+pub async fn list_games(state: State<'_, AppState>) -> Result<Vec<GameEntry>, CommandError> {
+    let adapters = state.adapters();
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        adapters
+            .iter()
+            .map(|adapter| entry(adapter.as_ref(), &base))
+            .collect()
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))
+}
+
+/// The game the user last picked, unless it is no longer registered.
+#[tauri::command]
+#[specta::specta]
+pub fn selected_game(state: State<'_, AppState>) -> Option<String> {
+    selection(&state)
+}
+
+/// Remembers `game_id` as the selected game across restarts.
+#[tauri::command]
+#[specta::specta]
+pub fn select_game(state: State<'_, AppState>, game_id: String) -> Result<(), CommandError> {
+    select(&state, game_id)
+}
+
+fn entry(adapter: &dyn GameAdapter, base: &Path) -> GameEntry {
+    let info = GameInfo::of(adapter);
+    let game_dir = settings::load(base, &info.id).game_dir;
+    let detected = settings::resolve_paths(adapter, game_dir).is_ok();
+    GameEntry { info, detected }
+}
+
+fn selection(state: &AppState) -> Option<String> {
+    settings::load_app(&state.config_dir)
+        .selected_game
+        .filter(|id| state.adapter(id).is_ok())
+}
+
+fn select(state: &AppState, game_id: String) -> Result<(), CommandError> {
+    state.adapter(&game_id)?;
+    let settings = AppSettings {
+        selected_game: Some(game_id),
+    };
+    settings::save_app(&state.config_dir, &settings)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::path::PathBuf;
+
+    use super::*;
+    use crate::settings::GameSettings;
+
+    fn temp_config_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("oxisort-games-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        dir
+    }
+
+    #[test]
+    fn registry_lists_every_adapter_in_order() {
+        let state = AppState::new(temp_config_dir("registry"));
+        let ids: Vec<String> = state
+            .adapters()
+            .iter()
+            .map(|adapter| adapter.id().as_str().to_string())
+            .collect();
+        assert_eq!(ids, ["rimworld"]);
+        assert!(state.adapter("rimworld").is_ok());
+    }
+
+    #[test]
+    fn a_game_with_an_invalid_folder_is_listed_as_not_detected() {
+        let dir = temp_config_dir("undetected");
+        let missing = GameSettings {
+            game_dir: Some(dir.join("no-such-folder")),
+        };
+        settings::save(&dir, "rimworld", &missing).expect("save settings");
+        let state = AppState::new(dir.clone());
+
+        let adapters = state.adapters();
+        let listed = entry(adapters[0].as_ref(), &dir);
+
+        assert_eq!(listed.info.id, "rimworld");
+        assert_eq!(listed.info.name, "RimWorld");
+        assert!(!listed.detected);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_selected_game_round_trips() {
+        let dir = temp_config_dir("roundtrip");
+        let state = AppState::new(dir.clone());
+        assert_eq!(selection(&state), None);
+
+        select(&state, "rimworld".into()).expect("select");
+
+        assert_eq!(selection(&state).as_deref(), Some("rimworld"));
+        assert!(dir.join("app.json").is_file());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_unknown_game_cannot_be_selected() {
+        let dir = temp_config_dir("unknown");
+        let state = AppState::new(dir.clone());
+
+        let result = select(&state, "nope".into());
+
+        assert!(matches!(result, Err(CommandError::UnknownGame(id)) if id == "nope"));
+        assert_eq!(selection(&state), None);
+        assert!(!dir.join("app.json").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_saved_game_that_is_no_longer_registered_is_ignored() {
+        let dir = temp_config_dir("stale");
+        let stale = AppSettings {
+            selected_game: Some("removed".into()),
+        };
+        settings::save_app(&dir, &stale).expect("save app settings");
+        let state = AppState::new(dir.clone());
+
+        assert_eq!(selection(&state), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn unreadable_app_settings_fall_back_to_no_selection() {
+        let dir = temp_config_dir("corrupt");
+        fs::create_dir_all(&dir).expect("create dir");
+        fs::write(dir.join("app.json"), "{ not json").expect("write");
+        let state = AppState::new(dir.clone());
+
+        assert_eq!(selection(&state), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

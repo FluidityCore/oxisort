@@ -15,7 +15,7 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
-    community, deletion, details, files, history as history_commands, launch, lists, mods,
+    community, deletion, details, files, games, history as history_commands, launch, lists, mods,
     settings as settings_commands, unsubscribe, updates,
 };
 use crate::state::AppState;
@@ -34,6 +34,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::inactive_dependencies,
             mods::save_active,
             history_commands::list_history,
+            games::list_games,
+            games::selected_game,
+            games::select_game,
             settings_commands::game_info,
             settings_commands::get_settings,
             settings_commands::set_game_dir,

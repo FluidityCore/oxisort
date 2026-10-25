@@ -136,10 +136,7 @@ fn load(
     base: &Path,
     game_id: &str,
 ) -> Result<(ScanResult, Option<RuleSet>), CommandError> {
-    let paths = match game_dir {
-        Some(dir) => adapter.paths_from_game_dir(&dir)?,
-        None => adapter.detect_paths()?,
-    };
+    let paths = settings::resolve_paths(adapter, game_dir)?;
     let mut report = adapter.scan_mods(&paths);
     let game_version = adapter.game_version(&paths);
     // Broken optional files shouldn't hide the mods: report them and go on.

@@ -1,8 +1,11 @@
-//! Per-game user settings, stored as `<app config dir>/<game_id>/settings.json`.
+//! User settings: per game in `<app config dir>/<game_id>/settings.json`, and
+//! the app's own in `<app config dir>/app.json`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use oxisort_core::{GameAdapter, GamePaths};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::error::CommandError;
@@ -13,26 +16,64 @@ pub struct GameSettings {
     pub game_dir: Option<PathBuf>,
 }
 
+/// Settings that belong to the app, not to one game.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppSettings {
+    /// Id of the game the user last picked in the game selector.
+    pub selected_game: Option<String>,
+}
+
 fn settings_path(base: &Path, game_id: &str) -> PathBuf {
     base.join(game_id).join("settings.json")
 }
 
+fn app_settings_path(base: &Path) -> PathBuf {
+    base.join("app.json")
+}
+
 /// Missing or unreadable settings fall back to the defaults.
 pub fn load(base: &Path, game_id: &str) -> GameSettings {
-    fs::read_to_string(settings_path(base, game_id))
+    read_json(&settings_path(base, game_id))
+}
+
+pub fn save(base: &Path, game_id: &str, settings: &GameSettings) -> Result<(), CommandError> {
+    write_json(&settings_path(base, game_id), settings)
+}
+
+/// Missing or unreadable settings fall back to the defaults.
+pub fn load_app(base: &Path) -> AppSettings {
+    read_json(&app_settings_path(base))
+}
+
+pub fn save_app(base: &Path, settings: &AppSettings) -> Result<(), CommandError> {
+    write_json(&app_settings_path(base), settings)
+}
+
+/// Finds the game: the user's folder when set, otherwise auto-detect.
+pub fn resolve_paths(
+    adapter: &dyn GameAdapter,
+    game_dir: Option<PathBuf>,
+) -> Result<GamePaths, CommandError> {
+    Ok(match game_dir {
+        Some(dir) => adapter.paths_from_game_dir(&dir)?,
+        None => adapter.detect_paths()?,
+    })
+}
+
+fn read_json<T: DeserializeOwned + Default>(path: &Path) -> T {
+    fs::read_to_string(path)
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
 }
 
-pub fn save(base: &Path, game_id: &str, settings: &GameSettings) -> Result<(), CommandError> {
-    let path = settings_path(base, game_id);
+fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), CommandError> {
     let file_error =
         |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir).map_err(file_error)?;
     }
-    let json = serde_json::to_string_pretty(settings)
+    let json = serde_json::to_string_pretty(value)
         .map_err(|error| CommandError::Internal(error.to_string()))?;
-    fs::write(&path, json).map_err(file_error)
+    fs::write(path, json).map_err(file_error)
 }
