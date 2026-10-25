@@ -14,6 +14,12 @@ export const commands = {
 	sortMods: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("sort_mods", { gameId, activeIds })),
 	validateMods: (gameId: string, activeIds: string[]) => typedError<Issue[], CommandError>(__TAURI_INVOKE("validate_mods", { gameId, activeIds })),
 	/**
+	 *  Ids of installed mods outside `active_ids` that the list requires,
+	 *  directly or through each other. Community rules add no requirements, so
+	 *  they don't matter here.
+	 */
+	inactiveDependencies: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("inactive_dependencies", { gameId, activeIds })),
+	/**
 	 *  Writes `active_ids` as the game's active list. Only allowed once the game
 	 *  has created that list itself.
 	 */
