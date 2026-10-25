@@ -5,10 +5,13 @@ import { test as base, expect, type Browser, type BrowserType, type Page } from 
 
 import { APP_EXE, REPO_ROOT } from "./paths";
 import { createSandbox, removeSandbox, type Sandbox } from "./sandbox";
+import { UNREACHABLE_STEAM_URL, startSteamApi, type SteamApi, type SteamItem } from "./steam-api";
 
 export type App = {
   page: Page;
   sandbox: Sandbox;
+  /** The stand-in Steam API, when the test serves items with `steam`. */
+  steamApi: SteamApi | null;
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
@@ -17,7 +20,12 @@ export type App = {
 // A fresh port per launch avoids reconnecting to a WebView2 that is still exiting.
 let nextPort = 9400 + Math.floor(Math.random() * 400);
 
-function launch(sandbox: Sandbox, port: number, dialogFile: string | null): ChildProcess {
+function launch(
+  sandbox: Sandbox,
+  port: number,
+  dialogFile: string | null,
+  steamApiUrl: string,
+): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
     cwd: join(REPO_ROOT, "src-tauri"),
@@ -25,6 +33,7 @@ function launch(sandbox: Sandbox, port: number, dialogFile: string | null): Chil
       ...process.env,
       OXISORT_CONFIG_DIR: sandbox.configDir,
       OXISORT_HOME: sandbox.homeDir,
+      OXISORT_STEAM_API_URL: steamApiUrl,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
@@ -66,22 +75,31 @@ type Options = {
   communityRules: unknown;
   /** File in the sandbox that open and save dialogs answer with, skipping them. */
   dialogFile: string | null;
+  /**
+   * Workshop items a local stand-in for Steam's API serves. `null` points the app
+   * at an unreachable address instead, so no test ever talks to the real Steam.
+   * Wrapped in an object because Playwright reads a bare array as a fixture tuple.
+   */
+  steam: { items: SteamItem[] } | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
   communityRules: [null, { option: true }],
   dialogFile: [null, { option: true }],
-  app: async ({ playwright, communityRules, dialogFile }, use) => {
+  steam: [null, { option: true }],
+  app: async ({ playwright, communityRules, dialogFile, steam }, use) => {
     const sandbox = await createSandbox(communityRules);
-    const child = launch(sandbox, nextPort, dialogFile);
+    const steamApi = steam ? await startSteamApi(steam.items) : null;
+    const child = launch(sandbox, nextPort, dialogFile, steamApi?.url ?? UNREACHABLE_STEAM_URL);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
 
     const pid = child.pid ?? 0;
-    await use({ page, sandbox, process: child, requestClose: () => postClose(pid) });
+    await use({ page, sandbox, steamApi, process: child, requestClose: () => postClose(pid) });
 
     await browser.close().catch(() => undefined);
     child.kill();
+    await steamApi?.close();
     await removeSandbox(sandbox);
   },
 });
