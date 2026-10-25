@@ -3,6 +3,9 @@
   <name>Test Mod A</name>
   <packageId>Test.Mod.A</packageId>
   <author>Test Author</author>
+  <url>https://example.test/test-mod-a</url>
+  <description>&lt;b&gt;Test Mod A&lt;/b&gt; adds fake things.
+&lt;color=#ff0000&gt;Second&lt;/color&gt; line.</description>
   <supportedVersions><li>1.6</li><li>1.7</li></supportedVersions>
   <modDependencies>
     <li><packageId>test.mod.workshop</packageId><displayName>Test Workshop Mod</displayName></li>
