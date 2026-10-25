@@ -110,6 +110,8 @@ Implemented in `crates/games/rimworld/src/modsconfig.rs`:
   each with `About/About.xml`. Core's About.xml has no `<name>`.
 - Game version is in `<game>/Version.txt`, e.g. `1.7.4985 rev1269`.
 - Workshop install state is in `<library>/steamapps/workshop/appworkshop_294100.acf`.
+  VDF text: `AppWorkshop` > `WorkshopItemsInstalled` > `<workshop id>` > `timeupdated`
+  (Unix seconds of the installed copy). Items Steam never recorded are absent.
 - Source: RimSort `app/services/path_autodetect_service.py`.
 
 ## Official content
