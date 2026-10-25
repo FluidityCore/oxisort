@@ -1,10 +1,28 @@
 use std::path::PathBuf;
 
+use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
 use crate::settings::{self, GameSettings};
 use crate::state::AppState;
+
+/// What the UI shows to identify a game.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct GameInfo {
+    pub id: String,
+    pub name: String,
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn game_info(state: State<'_, AppState>, game_id: String) -> Result<GameInfo, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    Ok(GameInfo {
+        id: game_id,
+        name: adapter.display_name().to_string(),
+    })
+}
 
 #[tauri::command]
 #[specta::specta]
