@@ -13,6 +13,8 @@ use crate::state::AppState;
 pub struct GameInfo {
     pub id: String,
     pub name: String,
+    /// Whether the game is on Steam, so it can be launched through it.
+    pub steam: bool,
 }
 
 impl GameInfo {
@@ -20,6 +22,7 @@ impl GameInfo {
         Self {
             id: adapter.id().as_str().to_string(),
             name: adapter.display_name().to_string(),
+            steam: adapter.steam_app_id().is_some(),
         }
     }
 }
@@ -57,6 +60,29 @@ pub fn set_game_dir(
     }
     let mut current = settings::load(&state.config_dir, &game_id);
     current.game_dir = game_dir;
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
+/// Saves how the game is started. Through Steam is refused for a game that isn't on Steam.
+#[tauri::command]
+#[specta::specta]
+pub fn set_launch_options(
+    state: State<'_, AppState>,
+    game_id: String,
+    launch_via_steam: bool,
+    launch_args: String,
+) -> Result<GameSettings, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    if launch_via_steam && adapter.steam_app_id().is_none() {
+        return Err(CommandError::Unavailable(format!(
+            "{} isn't on Steam",
+            adapter.display_name()
+        )));
+    }
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.launch_via_steam = launch_via_steam;
+    current.launch_args = launch_args.trim().to_string();
     settings::save(&state.config_dir, &game_id, &current)?;
     Ok(current)
 }
