@@ -26,6 +26,12 @@ export const commands = {
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
 	/**  The lists saved so far, newest first. */
 	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
+	/**  Every registered game, in registry order, with whether it was found. */
+	listGames: () => typedError<GameEntry[], CommandError>(__TAURI_INVOKE("list_games")),
+	/**  The game the user last picked, unless it is no longer registered. */
+	selectedGame: () => __TAURI_INVOKE<string | null>("selected_game"),
+	/**  Remembers `game_id` as the selected game across restarts. */
+	selectGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("select_game", { gameId })),
 	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
@@ -172,6 +178,12 @@ export type FolderStats_Serialize = {
 	 */
 	modified: number | null,
 };
+
+/**  A registered game, as listed in the game selector. */
+export type GameEntry = {
+	/**  Whether the game's folders resolve, the same way a scan finds them. */
+	detected: boolean,
+} & GameInfo;
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;
