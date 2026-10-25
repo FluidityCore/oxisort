@@ -74,6 +74,8 @@ async function connect(
 }
 
 type Options = {
+  /** App-wide settings (`app.json`) present at launch, set with `test.use`. */
+  appSettings: unknown;
   /** Cached community rules database, set with `test.use`. */
   communityRules: unknown;
   /** File in the sandbox that open and save dialogs answer with, skipping them. */
@@ -89,12 +91,16 @@ type Options = {
 };
 
 export const test = base.extend<{ app: App } & Options>({
+  appSettings: [null, { option: true }],
   communityRules: [null, { option: true }],
   dialogFile: [null, { option: true }],
   steam: [null, { option: true }],
   steamHelperReport: [NO_STEAM_REPORT, { option: true }],
-  app: async ({ playwright, communityRules, dialogFile, steam, steamHelperReport }, use) => {
-    const sandbox = await createSandbox(communityRules);
+  app: async (
+    { playwright, appSettings, communityRules, dialogFile, steam, steamHelperReport },
+    use,
+  ) => {
+    const sandbox = await createSandbox(communityRules, appSettings);
     const steamApi = steam ? await startSteamApi(steam.items) : null;
     const steamHelper = await writeSteamHelper(sandbox, steamHelperReport);
     const steamApiUrl = steamApi?.url ?? UNREACHABLE_STEAM_URL;
