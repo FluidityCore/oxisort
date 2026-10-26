@@ -54,6 +54,11 @@ export const commands = {
 	 *  deleted if any id isn't scanned or comes from a protected source.
 	 */
 	deleteMods: (gameId: string, modIds: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mods", { gameId, modIds })),
+	installZipFile: (gameId: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("install_zip_file", { gameId })),
+	installZipUrl: (gameId: string, url: string) => typedError<string, CommandError>(__TAURI_INVOKE("install_zip_url", { gameId, url })),
+	installGit: (gameId: string, url: string) => typedError<string, CommandError>(__TAURI_INVOKE("install_git", { gameId, url })),
+	gitBackedMods: (gameId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("git_backed_mods", { gameId })),
+	updateGitMod: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("update_git_mod", { gameId, modId })),
 	/**
 	 *  Unsubscribes from scanned Workshop mods through Steam, with the separate
 	 *  Steam helper program (see [`steam_helper`]).
