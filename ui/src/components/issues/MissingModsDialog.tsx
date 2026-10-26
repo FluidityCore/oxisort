@@ -1,5 +1,5 @@
 import type { Dispatch } from "react";
-import { Copy, Search, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { CatalogEntries } from "@/lib/catalog";
 import { describeError } from "@/lib/messages";
 import type { MissingDependency } from "@/lib/missing";
 import type { ModListAction } from "@/state/modListReducer";
@@ -22,6 +23,10 @@ type MissingModsDialogProps = {
   /** Active ids that aren't installed. */
   missing: string[];
   dependencies: MissingDependency[];
+  /** Names and Workshop ids of the missing mods the catalog knows. */
+  catalog: CatalogEntries;
+  /** Opens the Workshop page of the catalog mod with this id. */
+  onOpenWorkshop: (id: string) => void;
   dispatch: Dispatch<ModListAction>;
 };
 
@@ -32,6 +37,8 @@ export function MissingModsDialog({
   onOpenChange,
   missing,
   dependencies,
+  catalog,
+  onOpenWorkshop,
   dispatch,
 }: MissingModsDialogProps) {
   const search = async (id: string) => {
@@ -49,6 +56,7 @@ export function MissingModsDialog({
   const actions = {
     onCopy: (id: string) => void copy(id),
     onSearch: (id: string) => void search(id),
+    onWorkshop: onOpenWorkshop,
   };
 
   return (
@@ -69,6 +77,7 @@ export function MissingModsDialog({
               <Row
                 key={id}
                 id={id}
+                name={catalog[id]?.name}
                 origin="In the active list"
                 {...actions}
                 onRemove={() => dispatch({ type: "removeMissing", id })}
@@ -77,7 +86,13 @@ export function MissingModsDialog({
           </Section>
           <Section title="Missing dependencies" count={dependencies.length}>
             {dependencies.map(({ id, requiredBy }) => (
-              <Row key={id} id={id} origin={`Required by ${requiredBy.join(", ")}`} {...actions} />
+              <Row
+                key={id}
+                id={id}
+                name={catalog[id]?.name}
+                origin={`Required by ${requiredBy.join(", ")}`}
+                {...actions}
+              />
             ))}
           </Section>
         </div>
@@ -102,19 +117,33 @@ function Section({ title, count, children }: SectionProps) {
 
 type RowProps = {
   id: string;
+  /** The catalog's name for the mod, when it knows it. */
+  name: string | undefined;
   origin: string;
   onCopy: (id: string) => void;
   onSearch: (id: string) => void;
+  onWorkshop: (id: string) => void;
   onRemove?: () => void;
 };
 
-function Row({ id, origin, onCopy, onSearch, onRemove }: RowProps) {
+function Row({ id, name, origin, onCopy, onSearch, onWorkshop, onRemove }: RowProps) {
   return (
     <li className="flex items-center gap-2 px-3 py-2">
       <div className="min-w-0 flex-1">
-        <div className="font-medium break-all">{id}</div>
+        <div className="font-medium break-all">{name ?? id}</div>
+        {name && <div className="font-mono text-xs break-all text-muted-foreground">{id}</div>}
         <div className="text-xs text-muted-foreground">{origin}</div>
       </div>
+      {name && (
+        <Button
+          variant="outline"
+          size="xs"
+          aria-label={`Open ${name} on the Workshop`}
+          onClick={() => onWorkshop(id)}
+        >
+          <ExternalLink /> Workshop
+        </Button>
+      )}
       <Button variant="outline" size="xs" aria-label={`Copy id ${id}`} onClick={() => onCopy(id)}>
         <Copy /> Copy id
       </Button>
