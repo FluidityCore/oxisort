@@ -4,7 +4,7 @@ use crate::community_rules;
 use crate::error::CommandError;
 use crate::state::AppState;
 
-/// Downloads the game's community rules and caches them. Returns how many
+/// Reads the game's community rules source and caches them. Returns how many
 /// mods they cover; rescan to apply them.
 #[tauri::command]
 #[specta::specta]

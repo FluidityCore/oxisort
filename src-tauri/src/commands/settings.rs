@@ -5,7 +5,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
-use crate::settings::{self, GameSettings};
+use crate::settings::{self, CommunityRulesSource, GameSettings};
 use crate::state::AppState;
 
 /// What the UI shows to identify a game.
@@ -83,6 +83,21 @@ pub fn set_launch_options(
     let mut current = settings::load(&state.config_dir, &game_id);
     current.launch_via_steam = launch_via_steam;
     current.launch_args = launch_args.trim().to_string();
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_community_rules_source(
+    state: State<'_, AppState>,
+    game_id: String,
+    source: CommunityRulesSource,
+) -> Result<GameSettings, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    crate::community_rules::validate_source(&source, adapter.as_ref())?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.community_rules_source = source;
     settings::save(&state.config_dir, &game_id, &current)?;
     Ok(current)
 }
