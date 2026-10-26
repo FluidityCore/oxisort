@@ -54,7 +54,7 @@ fn is_rimworld(game_dir: &Path) -> bool {
 pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePaths {
     let mut mod_roots = vec![
         mod_root("official", game_dir.join("Data")),
-        mod_root("local", game_dir.join("Mods")),
+        mod_root("local", local_mods_dir(&game_dir)),
     ];
     if let Some(workshop) = workshop_dir(&game_dir, STEAM_APP_ID) {
         mod_roots.push(mod_root("workshop", workshop));
@@ -64,6 +64,10 @@ pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePat
         mod_roots,
         config_dir,
     }
+}
+
+pub(super) fn local_mods_dir(game_dir: &Path) -> PathBuf {
+    game_dir.join("Mods")
 }
 
 /// The first of this platform's executables found in `game_dir`.

@@ -58,6 +58,10 @@ impl GameAdapter for RimWorld {
         paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
     }
 
+    fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
+        Some(paths::local_mods_dir(&paths.game_dir))
+    }
+
     // Adapted from RimSort app/views/troubleshooting_dialog.py (GPL-3.0).
     fn config_resets(&self, paths: &GamePaths) -> Vec<ConfigReset> {
         paths
@@ -241,6 +245,15 @@ mod tests {
         assert_eq!(RimWorld.log_dir(&paths), Some("user".into()));
         paths.config_dir = None;
         assert_eq!(RimWorld.log_dir(&paths), None);
+    }
+
+    #[test]
+    fn installs_mods_in_the_local_mod_root() {
+        let paths = paths_for_game("game".into(), None);
+        assert_eq!(
+            RimWorld.install_dir(&paths),
+            Some(paths.mod_roots[1].path.clone())
+        );
     }
 
     #[test]
