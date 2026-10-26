@@ -12,6 +12,7 @@ import {
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { GameSelect } from "@/components/toolbar/GameSelect";
+import { AddModButton } from "@/components/toolbar/AddModButton";
 import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
 import { FoldersButton } from "@/components/toolbar/FoldersButton";
 import { ReplacementsButton } from "@/components/toolbar/ReplacementsButton";
@@ -31,6 +32,7 @@ type ToolbarProps = {
   busy: boolean;
   unsaved: boolean;
   onRescan: () => void;
+  onModInstalled: () => void;
   onSort: () => void;
   onSave: () => void;
   onSettings: () => void;
@@ -86,6 +88,11 @@ function ToolbarMenus(props: ToolbarProps) {
   return (
     <>
       <FoldersButton gameId={props.gameId} />
+      <AddModButton
+        gameId={props.gameId}
+        disabled={props.busy || !props.scan}
+        onInstalled={props.onModInstalled}
+      />
       <Button variant="ghost" size="sm" onClick={props.onSettings} aria-label="Settings">
         <Settings />
       </Button>
