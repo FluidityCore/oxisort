@@ -20,6 +20,17 @@ pub struct GameSettings {
     /// Extra launch arguments as the user typed them, split like a shell would
     /// (see `launch_options::split_args`) and added after the game's own.
     pub launch_args: String,
+    /// Where this game's community rules come from.
+    pub community_rules_source: CommunityRulesSource,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(tag = "kind", content = "value", rename_all = "snake_case")]
+pub enum CommunityRulesSource {
+    #[default]
+    Default,
+    Url(String),
+    File(PathBuf),
 }
 
 /// Settings that belong to the app, not to one game.

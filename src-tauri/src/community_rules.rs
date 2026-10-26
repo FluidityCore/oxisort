@@ -1,6 +1,7 @@
 //! Community load-order rules: downloaded on demand, cached per game in
 //! `<config dir>/<game_id>/community-rules.json`, and parsed by the adapter.
 
+use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
@@ -9,6 +10,7 @@ use serde::Serialize;
 
 use crate::error::CommandError;
 use crate::remote_db;
+use crate::settings::{self, CommunityRulesSource};
 
 const FILE_NAME: &str = "community-rules.json";
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30);
@@ -39,19 +41,72 @@ pub fn load(
     Ok(Some((rules, modified_at)))
 }
 
-/// Downloads, checks that the adapter can parse it, then caches it.
+/// Reads the configured source, checks that the adapter can parse it, then caches it.
 pub fn update(
     base: &Path,
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<RuleSet, CommandError> {
-    let url = adapter
-        .community_rules_url()
-        .ok_or_else(|| CommandError::Internal(format!("{game_id} has no community rules")))?;
-    let text = remote_db::download_text(url, DOWNLOAD_TIMEOUT)?;
+    let source = settings::load(base, game_id).community_rules_source;
+    let text = source_text(&source, game_id, adapter)?;
     let rules = adapter.parse_community_rules(&text)?;
     remote_db::write_cache(base, game_id, FILE_NAME, text.as_bytes())?;
     Ok(rules)
+}
+
+pub fn validate_source(
+    source: &CommunityRulesSource,
+    adapter: &dyn GameAdapter,
+) -> Result<(), CommandError> {
+    match source {
+        CommunityRulesSource::Default => Ok(()),
+        CommunityRulesSource::Url(url) => validate_url(url),
+        CommunityRulesSource::File(path) => {
+            let text = read_local(path)?;
+            adapter.parse_community_rules(&text)?;
+            Ok(())
+        }
+    }
+}
+
+fn source_text(
+    source: &CommunityRulesSource,
+    game_id: &str,
+    adapter: &dyn GameAdapter,
+) -> Result<String, CommandError> {
+    match source {
+        CommunityRulesSource::Default => {
+            let url = adapter.community_rules_url().ok_or_else(|| {
+                CommandError::Unavailable(format!("{game_id} has no community rules"))
+            })?;
+            remote_db::download_text(url, DOWNLOAD_TIMEOUT)
+        }
+        CommunityRulesSource::Url(url) => {
+            validate_url(url)?;
+            remote_db::download_text(url, DOWNLOAD_TIMEOUT)
+        }
+        CommunityRulesSource::File(path) => read_local(path),
+    }
+}
+
+fn validate_url(url: &str) -> Result<(), CommandError> {
+    let parsed = reqwest::Url::parse(url).ok();
+    if parsed
+        .as_ref()
+        .is_some_and(|url| matches!(url.scheme(), "http" | "https") && url.host().is_some())
+    {
+        Ok(())
+    } else {
+        Err(CommandError::Unavailable(
+            "Community rules URL must be a valid http:// or https:// URL".into(),
+        ))
+    }
+}
+
+fn read_local(path: &Path) -> Result<String, CommandError> {
+    fs::read_to_string(path).map_err(|error| {
+        CommandError::File(format!("Community rules file {}: {error}", path.display()))
+    })
 }
 
 /// Number of distinct mods a rule set mentions.
