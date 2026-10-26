@@ -14,6 +14,24 @@ export function listIds(page: Page, list: List): Promise<string[]> {
     .evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.modId ?? ""));
 }
 
+/** The divider row with this name in the active list. */
+export function dividerRow(page: Page, name: string): Locator {
+  return page.getByTestId("active-list").getByTestId("divider-row").filter({ hasText: name });
+}
+
+/** The active list's rows, top to bottom: mod ids, and `divider:<name>` for dividers. */
+export function activeRows(page: Page): Promise<string[]> {
+  return page
+    .getByTestId("active-list")
+    .locator('[data-testid="mod-row"], [data-testid="divider-row"]')
+    .evaluateAll((rows) =>
+      rows.map((row) => {
+        const element = row as HTMLElement;
+        return element.dataset.modId ?? `divider:${element.textContent?.trim()}`;
+      }),
+    );
+}
+
 export function button(page: Page, name: string | RegExp): Locator {
   return page.getByRole("button", { name });
 }
