@@ -7,6 +7,7 @@ mod config_resets;
 mod modlist;
 mod modsconfig;
 mod paths;
+mod replacements;
 mod rules;
 mod scanner;
 mod workshop;
@@ -15,13 +16,14 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{
     AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
-    RemoteVersion, RuleSet, ScanReport, SortRules,
+    RemoteVersion, Replacement, RuleSet, ScanReport, SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
 pub use catalog::{STEAM_DB_URL, parse_catalog};
 pub use community::{COMMUNITY_RULES_URL, parse_community_rules};
 pub use paths::{STEAM_APP_ID, game_version, paths_for_game};
+pub use replacements::{REPLACEMENTS_URL, parse_replacements};
 
 /// Stable id for RimWorld across caches, profiles and commands.
 pub const GAME_ID: &str = "rimworld";
@@ -116,6 +118,17 @@ impl GameAdapter for RimWorld {
     fn parse_catalog(&self, bytes: &[u8]) -> Result<Vec<CatalogMod>, AdapterError> {
         parse_catalog(bytes).map_err(|message| AdapterError::Malformed {
             path: PathBuf::from("Steam Workshop Database"),
+            message,
+        })
+    }
+
+    fn replacements_url(&self) -> Option<&'static str> {
+        Some(REPLACEMENTS_URL)
+    }
+
+    fn parse_replacements(&self, bytes: &[u8]) -> Result<Vec<Replacement>, AdapterError> {
+        parse_replacements(bytes).map_err(|message| AdapterError::Malformed {
+            path: PathBuf::from("replacements"),
             message,
         })
     }
