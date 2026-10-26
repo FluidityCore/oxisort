@@ -26,6 +26,7 @@ import {
   type ReplacementsServer,
 } from "./replacements-server";
 import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
+import { startReleasesServer, type ReleasesServer } from "./releases-server";
 import { writeSteamCmd, type SteamCmdItem } from "./steamcmd";
 
 export type App = {
@@ -38,6 +39,7 @@ export type App = {
   /** The stand-in replacements database, when the test serves rules with `replacements`. */
   replacementsServer: ReplacementsServer | null;
   rentryServer: RentryServer | null;
+  releasesServer: ReleasesServer | null;
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
@@ -57,6 +59,7 @@ function launch(
   replacementsUrl: string,
   rentryUrl: string,
   steamCmd: string,
+  releasesUrl: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -75,6 +78,7 @@ function launch(
       OXISORT_REPLACEMENTS_URL: replacementsUrl,
       OXISORT_RENTRY_URL: rentryUrl,
       OXISORT_STEAMCMD: steamCmd,
+      OXISORT_RELEASES_URL: releasesUrl,
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -144,6 +148,7 @@ type Options = {
    * means SteamCMD isn't installed. Wrapped in an object like `steam`.
    */
   steamCmd: { items: SteamCmdItem[] } | null;
+  releaseTag: string | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -158,6 +163,7 @@ export const test = base.extend<{ app: App } & Options>({
   rentry: [null, { option: true }],
   collections: [[], { option: true }],
   steamCmd: [null, { option: true }],
+  releaseTag: [null, { option: true }],
   app: async (
     {
       playwright,
@@ -172,6 +178,7 @@ export const test = base.extend<{ app: App } & Options>({
       rentry,
       collections,
       steamCmd,
+      releaseTag,
     },
     use,
   ) => {
@@ -189,6 +196,7 @@ export const test = base.extend<{ app: App } & Options>({
     const rentryServer = rentry !== null ? await startRentryServer(rentry) : null;
     const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
     const steamCmdProgram = steamCmd ? await writeSteamCmd(sandbox, steamCmd.items) : "";
+    const releasesServer = releaseTag ? await startReleasesServer(releaseTag) : null;
     const child = launch(
       sandbox,
       nextPort,
@@ -200,6 +208,7 @@ export const test = base.extend<{ app: App } & Options>({
       replacementsUrl,
       rentryUrl,
       steamCmdProgram,
+      releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
@@ -212,6 +221,7 @@ export const test = base.extend<{ app: App } & Options>({
       catalogServer,
       replacementsServer,
       rentryServer,
+      releasesServer,
       process: child,
       requestClose: () => postClose(pid),
     });
@@ -222,6 +232,7 @@ export const test = base.extend<{ app: App } & Options>({
     await catalogServer?.close();
     await replacementsServer?.close();
     await rentryServer?.close();
+    await releasesServer?.close();
     await removeSandbox(sandbox);
   },
 });
