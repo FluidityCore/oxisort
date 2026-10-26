@@ -25,13 +25,13 @@ test("only workshop mods can be unsubscribed from, and only local ones deleted",
   app,
 }) => {
   await openMenu(app, LOCAL);
-  await expect(menuItem(app, /Delete/)).toBeVisible();
+  await expect(menuItem(app, /^Delete…$/)).toBeVisible();
   await expect(menuItem(app, /Unsubscribe/)).toHaveCount(0);
   await app.page.keyboard.press("Escape");
 
   await openMenu(app, WORKSHOP);
   await expect(menuItem(app, /Unsubscribe/)).toBeVisible();
-  await expect(menuItem(app, /Delete/)).toHaveCount(0);
+  await expect(menuItem(app, /^Delete…$/)).toHaveCount(0);
 });
 
 test.describe("when Steam unsubscribes", () => {

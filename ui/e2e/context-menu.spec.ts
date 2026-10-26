@@ -92,14 +92,14 @@ test("official and workshop mods can't be deleted", async ({ app }) => {
   for (const id of ["ludeon.rimworld", WORKSHOP]) {
     await openMenu(app, id);
     await expect(menuItem(app, "Copy id")).toBeVisible();
-    await expect(menuItem(app, /Delete/)).toHaveCount(0);
+    await expect(menuItem(app, /^Delete…$/)).toHaveCount(0);
     await app.page.keyboard.press("Escape");
   }
   // A mixed selection offers to delete only what can be.
   await selected(app, "active", LOCAL).click();
   await selected(app, "active", WORKSHOP).click({ modifiers: ["Control"] });
   await openMenu(app, LOCAL);
-  await menuItem(app, /Delete/).click();
+  await menuItem(app, /^Delete…$/).click();
   const list = app.page.getByTestId("delete-list");
   await expect(list.getByRole("listitem")).toHaveCount(1);
   await expect(list).toContainText("Test Mod A");
@@ -113,13 +113,13 @@ test("deleting a local mod asks, rescans and removes its folder", async ({ app }
   const folder = join(app.sandbox.gameDir, "Mods", "doomed");
 
   await row.click({ button: "right" });
-  await menuItem(app, /Delete/).click();
+  await menuItem(app, /^Delete…$/).click();
   await expect(app.page.getByTestId("delete-list")).toContainText("Doomed Mod");
   await app.page.getByRole("button", { name: "Cancel" }).click();
   await access(folder);
 
   await row.click({ button: "right" });
-  await menuItem(app, /Delete/).click();
+  await menuItem(app, /^Delete…$/).click();
   await app.page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(app.page.getByText("to the recycle bin")).toBeVisible();
   await expect(row).toHaveCount(0);
