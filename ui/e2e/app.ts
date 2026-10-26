@@ -82,6 +82,7 @@ function launch(
       OXISORT_STEAMCMD: steamCmd,
       OXISORT_RELEASES_URL: releasesUrl,
       OXISORT_TODDS: todds,
+      OXISORT_NO_WINDOW_STATE: "1",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
