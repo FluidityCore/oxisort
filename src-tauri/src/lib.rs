@@ -8,6 +8,7 @@ pub mod history;
 pub mod launch_options;
 pub mod logs;
 pub mod mod_lists;
+pub mod remote_db;
 pub mod running;
 pub mod settings;
 pub mod state;

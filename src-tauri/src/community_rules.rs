@@ -1,14 +1,14 @@
 //! Community load-order rules: downloaded on demand, cached per game in
 //! `<config dir>/<game_id>/community-rules.json`, and parsed by the adapter.
 
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::time::{Duration, UNIX_EPOCH};
+use std::path::Path;
+use std::time::Duration;
 
 use oxisort_core::{GameAdapter, RuleSet};
 use serde::Serialize;
 
 use crate::error::CommandError;
+use crate::remote_db;
 
 const FILE_NAME: &str = "community-rules.json";
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30);
@@ -23,22 +23,20 @@ pub struct CommunityRules {
     pub rules: RuleSet,
 }
 
-fn cache_path(base: &Path, game_id: &str) -> PathBuf {
-    base.join(game_id).join(FILE_NAME)
-}
-
 /// The cached rules, or `None` if they were never downloaded.
 pub fn load(
     base: &Path,
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Option<(RuleSet, u64)>, CommandError> {
-    let path = cache_path(base, game_id);
-    let Ok(text) = fs::read_to_string(&path) else {
+    let Some((bytes, modified_at)) = remote_db::read_cache(base, game_id, FILE_NAME) else {
+        return Ok(None);
+    };
+    let Ok(text) = String::from_utf8(bytes) else {
         return Ok(None);
     };
     let rules = adapter.parse_community_rules(&text)?;
-    Ok(Some((rules, modified_secs(&path))))
+    Ok(Some((rules, modified_at)))
 }
 
 /// Downloads, checks that the adapter can parse it, then caches it.
@@ -50,29 +48,10 @@ pub fn update(
     let url = adapter
         .community_rules_url()
         .ok_or_else(|| CommandError::Internal(format!("{game_id} has no community rules")))?;
-    let text = download(url)?;
+    let text = remote_db::download_text(url, DOWNLOAD_TIMEOUT)?;
     let rules = adapter.parse_community_rules(&text)?;
-    let path = cache_path(base, game_id);
-    let file_error =
-        |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
-    if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(file_error)?;
-    }
-    fs::write(&path, text).map_err(file_error)?;
+    remote_db::write_cache(base, game_id, FILE_NAME, text.as_bytes())?;
     Ok(rules)
-}
-
-fn download(url: &str) -> Result<String, CommandError> {
-    let network = |error: reqwest::Error| CommandError::Network(format!("{url}: {error}"));
-    reqwest::blocking::Client::builder()
-        .timeout(DOWNLOAD_TIMEOUT)
-        .build()
-        .map_err(network)?
-        .get(url)
-        .send()
-        .and_then(reqwest::blocking::Response::error_for_status)
-        .and_then(reqwest::blocking::Response::text)
-        .map_err(network)
 }
 
 /// Number of distinct mods a rule set mentions.
@@ -81,12 +60,4 @@ pub fn mod_count(rules: &RuleSet) -> u32 {
         rules.relations.keys().map(String::as_str).collect();
     ids.extend(rules.tier_members.values().flatten().map(String::as_str));
     u32::try_from(ids.len()).unwrap_or(u32::MAX)
-}
-
-fn modified_secs(path: &Path) -> u64 {
-    fs::metadata(path)
-        .and_then(|meta| meta.modified())
-        .ok()
-        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-        .map_or(0, |elapsed| elapsed.as_secs())
 }
