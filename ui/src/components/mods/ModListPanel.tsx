@@ -1,16 +1,28 @@
 import { useMemo, useState } from "react";
+import { SquarePlus } from "lucide-react";
 import { Virtuoso } from "react-virtuoso";
 
+import type { DividerActions } from "@/components/mods/DividerRow";
 import { DraggableModList } from "@/components/mods/DraggableModList";
 import { FilterBar } from "@/components/mods/FilterBar";
 import { ModRow, type ToggleDirection } from "@/components/mods/ModRow";
 import { SortControl } from "@/components/mods/SortControl";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { TranslationNames } from "@/lib/translations";
-import type { IssuesById, ModsById } from "@/lib/types";
+import type { Divider, IssuesById, ModsById } from "@/lib/types";
+import { rowsOf, visibleRows, type ActiveRow } from "@/state/dividers";
 import type { ListName, SelectMode } from "@/state/modListReducer";
+
+/** The dividers of the active list and what can be done with them. */
+export type DividerList = DividerActions & {
+  items: Divider[];
+  /** Ids of the dividers whose mods are hidden. */
+  collapsed: ReadonlySet<string>;
+  onAdd: () => void;
+};
 
 export type ModListPanelProps = {
   title: string;
@@ -18,6 +30,8 @@ export type ModListPanelProps = {
   list: ListName;
   ids: string[];
   mods: ModsById;
+  /** Set only for the active list, the one that has dividers. */
+  dividers?: DividerList;
   issues: IssuesById;
   stats: StatsById | null;
   /** Installed translations of each mod; set only while the translation status is shown. */
@@ -41,6 +55,8 @@ export function ModListPanel(props: ModListPanelProps) {
     () => filterMods(props.ids, props.mods, props.issues, props.stats, filter),
     [props.ids, props.mods, props.issues, props.stats, filter],
   );
+  const rows = useMemo(() => shownRows(props.ids, props.dividers), [props.ids, props.dividers]);
+  const shown = useMemo(() => modIds(rows), [rows]);
 
   return (
     <section className="flex min-h-0 flex-1 flex-col border-r" data-testid={`${props.list}-list`}>
@@ -52,11 +68,22 @@ export function ModListPanel(props: ModListPanelProps) {
         {props.sort && props.onSortChange && (
           <SortControl sort={props.sort} onChange={props.onSortChange} />
         )}
+        {props.dividers && (
+          <Button
+            variant="ghost"
+            size="xs"
+            className="ml-auto"
+            aria-label="Add divider"
+            onClick={props.dividers.onAdd}
+          >
+            <SquarePlus /> Divider
+          </Button>
+        )}
         <Input
           value={filter.query}
           onChange={(e) => setFilter({ ...filter, query: e.target.value })}
           placeholder="Search…"
-          className="ml-auto h-7 w-40"
+          className={`${props.dividers ? "" : "ml-auto "}h-7 w-40`}
         />
       </header>
       <FilterBar sources={sources} filter={filter} onChange={setFilter} />
@@ -68,7 +95,7 @@ export function ModListPanel(props: ModListPanelProps) {
           itemContent={(_, id) => row(props, id, visible)}
         />
       ) : (
-        <DraggableModList {...props} />
+        <DraggableModList {...props} rows={rows} shown={shown} />
       )}
     </section>
   );
@@ -87,4 +114,14 @@ function row(props: ModListPanelProps, id: string, order: string[]) {
       onToggle={() => props.onToggle(id)}
     />
   );
+}
+
+/** The rows to show: for the active list, its dividers too, minus the mods a divider hides. */
+function shownRows(ids: string[], dividers: DividerList | undefined): ActiveRow[] {
+  if (!dividers) return ids.map((id) => ({ kind: "mod", id }));
+  return visibleRows(rowsOf(ids, dividers.items), dividers.collapsed);
+}
+
+function modIds(rows: ActiveRow[]): string[] {
+  return rows.flatMap((row) => (row.kind === "mod" ? [row.id] : []));
 }

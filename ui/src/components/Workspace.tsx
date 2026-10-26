@@ -8,7 +8,7 @@ import { DeleteModsDialog } from "@/components/mods/DeleteModsDialog";
 import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
-import { ModListPanel } from "@/components/mods/ModListPanel";
+import { ModListPanel, type DividerList } from "@/components/mods/ModListPanel";
 import { TranslationBar } from "@/components/mods/TranslationBar";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
@@ -27,6 +27,7 @@ import type { InactiveSort } from "@/lib/modSort";
 import { translationNames } from "@/lib/translations";
 import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
+import { newDividerId } from "@/state/dividers";
 import type { ModListAction, ReadyState, SelectMode } from "@/state/modListReducer";
 
 type WorkspaceProps = {
@@ -78,6 +79,7 @@ export function Workspace(props: WorkspaceProps) {
   const selectRow = (id: string, mode: SelectMode, order: string[]) =>
     dispatch({ type: "select", id, mode, order });
   const selection = useMemo(() => new Set(state.selection), [state.selection]);
+  const dividers = useDividerList(state, dispatch);
   const deletion = useDeleteMods(gameId, onModsRemoved);
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
   useFolderStats(gameId, state.scan, dispatch);
@@ -116,7 +118,12 @@ export function Workspace(props: WorkspaceProps) {
           onUnsubscribe={unsubscription.request}
           onEditRules={userRules.show}
         >
-          <ModDnd active={state.active} inactive={state.inactive} dispatch={dispatch}>
+          <ModDnd
+            active={state.active}
+            inactive={state.inactive}
+            dividers={state.dividers}
+            dispatch={dispatch}
+          >
             <ModListPanel
               {...shared}
               title="Inactive"
@@ -132,6 +139,7 @@ export function Workspace(props: WorkspaceProps) {
               title="Active"
               list="active"
               ids={state.active}
+              dividers={dividers}
               toggle="deactivate"
               onToggle={(id) => dispatch({ type: "deactivate", id })}
             />
@@ -183,4 +191,25 @@ export function Workspace(props: WorkspaceProps) {
       <UnsubscribeModsDialog unsubscription={unsubscription} mods={state.mods} />
     </>
   );
+}
+
+/** The active list's dividers with what the list can do with them. */
+function useDividerList(state: ReadyState, dispatch: Dispatch<ModListAction>): DividerList {
+  const { dividers, collapsed, active, selected } = state;
+  return useMemo(() => {
+    // A new divider goes above the selected active mod, else at the end of the list.
+    const above = selected !== null && active.includes(selected) ? selected : null;
+    const add = () => {
+      const placement = above === null ? "end" : { above };
+      dispatch({ type: "addDivider", id: newDividerId(), name: "New divider", placement });
+    };
+    return {
+      items: dividers,
+      collapsed: new Set(collapsed),
+      onAdd: add,
+      onRename: (id, name) => dispatch({ type: "renameDivider", id, name }),
+      onRemove: (id) => dispatch({ type: "removeDivider", id }),
+      onToggle: (id) => dispatch({ type: "toggleDivider", id }),
+    };
+  }, [dividers, collapsed, active, selected, dispatch]);
 }

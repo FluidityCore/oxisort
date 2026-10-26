@@ -18,10 +18,14 @@ export function useModList(gameId: string, onShowMissing: () => void) {
 
   const scan = useCallback(async () => {
     dispatch({ type: "loading" });
-    const result = await commands.scanMods(gameId);
+    const [result, notes] = await Promise.all([
+      commands.scanMods(gameId),
+      commands.getListNotes(gameId),
+    ]);
     if (result.status === "ok") {
       // Read now rather than kept in state: a rescan keeps whatever order was chosen last.
-      dispatch({ type: "loaded", scan: result.data, sort: loadSort() });
+      const kept = notes.status === "ok" ? notes.data : { dividers: [], mods: {} };
+      dispatch({ type: "loaded", scan: result.data, sort: loadSort(), notes: kept });
       notifyLoaded(result.data, onShowMissing);
     } else {
       dispatch({ type: "failed", message: describeError(result.error) });
@@ -49,7 +53,10 @@ export function useModList(gameId: string, onShowMissing: () => void) {
     }
   }, [gameId]);
 
-  /** Writes the active list to the game. Resolves to whether it was saved. */
+  /**
+   * Writes the active list to the game (mod ids only) and the dividers to Oxisort's
+   * config. Resolves to whether it was saved.
+   */
   const save = useCallback(async () => {
     if (state.status !== "ready") return false;
     const ids = listToSave(state);
@@ -58,7 +65,10 @@ export function useModList(gameId: string, onShowMissing: () => void) {
       toast.error(describeError(result.error));
       return false;
     }
-    dispatch({ type: "saved", ids });
+    const kept = await commands.saveDividers(gameId, state.dividers);
+    if (kept.status === "error") toast.error(describeError(kept.error));
+    const dividers = kept.status === "ok" ? state.dividers : state.savedDividers;
+    dispatch({ type: "saved", ids, dividers });
     toast.success(`Saved ${state.active.length} active mods`);
     return true;
   }, [gameId, state]);
