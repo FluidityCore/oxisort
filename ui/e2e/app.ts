@@ -118,6 +118,7 @@ type Options = {
    * unreachable address, so no test ever downloads the real one.
    */
   catalog: Catalog | null;
+  /**
    * Rules a local stand-in for the Use This Instead database serves. `null` points the
    * app at an unreachable address instead. Wrapped in an object like `steam`.
    */
