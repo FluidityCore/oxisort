@@ -12,6 +12,12 @@ import {
 import { APP_EXE, REPO_ROOT } from "./paths";
 import { createSandbox, removeSandbox, type Sandbox } from "./sandbox";
 import { UNREACHABLE_STEAM_URL, startSteamApi, type SteamApi, type SteamItem } from "./steam-api";
+import {
+  UNREACHABLE_REPLACEMENTS_URL,
+  startReplacementsServer,
+  type ReplacementRule,
+  type ReplacementsServer,
+} from "./replacements-server";
 import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
 
 export type App = {
@@ -21,6 +27,8 @@ export type App = {
   steamApi: SteamApi | null;
   /** The stand-in Workshop database download, when the test serves a `catalog`. */
   catalogServer: CatalogServer | null;
+  /** The stand-in replacements database, when the test serves rules with `replacements`. */
+  replacementsServer: ReplacementsServer | null;
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
@@ -37,6 +45,7 @@ function launch(
   steamHelper: string,
   runningGames: string | null,
   catalogUrl: string,
+  replacementsUrl: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -51,6 +60,7 @@ function launch(
       OXISORT_CATALOG_URL: catalogUrl,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       OXISORT_RUNNING_GAMES: runningGames ?? "",
+      OXISORT_REPLACEMENTS_URL: replacementsUrl,
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -108,6 +118,10 @@ type Options = {
    * unreachable address, so no test ever downloads the real one.
    */
   catalog: Catalog | null;
+   * Rules a local stand-in for the Use This Instead database serves. `null` points the
+   * app at an unreachable address instead. Wrapped in an object like `steam`.
+   */
+  replacements: { rules: ReplacementRule[] } | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -118,6 +132,7 @@ export const test = base.extend<{ app: App } & Options>({
   steamHelperReport: [NO_STEAM_REPORT, { option: true }],
   runningGames: [null, { option: true }],
   catalog: [null, { option: true }],
+  replacements: [null, { option: true }],
   app: async (
     {
       playwright,
@@ -128,6 +143,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamHelperReport,
       runningGames,
       catalog,
+      replacements,
     },
     use,
   ) => {
@@ -137,6 +153,10 @@ export const test = base.extend<{ app: App } & Options>({
     const steamApiUrl = steamApi?.url ?? UNREACHABLE_STEAM_URL;
     const catalogServer = catalog ? await startCatalogServer(catalog) : null;
     const catalogUrl = catalogServer?.url ?? UNREACHABLE_CATALOG_URL;
+    const replacementsServer = replacements
+      ? await startReplacementsServer(replacements.rules)
+      : null;
+    const replacementsUrl = replacementsServer?.url ?? UNREACHABLE_REPLACEMENTS_URL;
     const child = launch(
       sandbox,
       nextPort,
@@ -145,6 +165,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamHelper,
       runningGames,
       catalogUrl,
+      replacementsUrl,
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
@@ -155,6 +176,7 @@ export const test = base.extend<{ app: App } & Options>({
       sandbox,
       steamApi,
       catalogServer,
+      replacementsServer,
       process: child,
       requestClose: () => postClose(pid),
     });
@@ -163,6 +185,7 @@ export const test = base.extend<{ app: App } & Options>({
     child.kill();
     await steamApi?.close();
     await catalogServer?.close();
+    await replacementsServer?.close();
     await removeSandbox(sandbox);
   },
 });
