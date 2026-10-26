@@ -71,7 +71,7 @@ export const commands = {
 	listFolders: (gameId: string) => typedError<Folder[], CommandError>(__TAURI_INVOKE("list_folders", { gameId })),
 	openFolder: (gameId: string, folder: FolderId) => typedError<null, CommandError>(__TAURI_INVOKE("open_folder", { gameId, folder })),
 	/**
-	 *  Downloads the game's community rules and caches them. Returns how many
+	 *  Reads the game's community rules source and caches them. Returns how many
 	 *  mods they cover; rescan to apply them.
 	 */
 	updateCommunityRules: (gameId: string) => typedError<number, CommandError>(__TAURI_INVOKE("update_community_rules", { gameId })),

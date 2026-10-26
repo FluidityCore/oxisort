@@ -53,7 +53,7 @@ v3.0. Thanks to the RimSort contributors for their work.
 Oxisort does not bundle community data: it downloads it when you ask, and
 keeps a copy per game in its config folder.
 
-- **Community rules** (Update rules): RimSort's
+- **Community rules** (Update rules): by default RimSort's
   [Community Rules Database](https://github.com/RimSort/Community-Rules-Database),
   CC0-1.0.
 - **Workshop database** (Settings > Databases): RimSort's
