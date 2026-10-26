@@ -7,6 +7,7 @@ pub mod game_process;
 pub mod games;
 pub mod history;
 pub mod ignored;
+pub mod install;
 pub mod launch;
 pub mod lists;
 pub mod logs;
