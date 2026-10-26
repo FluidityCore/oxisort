@@ -21,7 +21,8 @@ export const commands = {
 	inactiveDependencies: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("inactive_dependencies", { gameId, activeIds })),
 	/**
 	 *  Writes `active_ids` as the game's active list, then adds it to the history.
-	 *  Only allowed once the game has created that list itself.
+	 *  Only allowed once the game has created that list itself. It takes mod ids
+	 *  and nothing else: dividers and notes live in Oxisort's own config.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
 	/**  The lists saved so far, newest first. */
@@ -105,6 +106,15 @@ export const commands = {
 	listReplacements: (gameId: string) => typedError<ModReplacement[], CommandError>(__TAURI_INVOKE("list_replacements", { gameId })),
 	/**  Opens the Workshop page of the replacement suggested for a scanned mod. */
 	openReplacementPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_replacement_page", { gameId, modId })),
+	/**  The dividers and mod notes saved for `game_id`. */
+	getListNotes: (gameId: string) => typedError<ListNotes_Serialize, CommandError>(__TAURI_INVOKE("get_list_notes", { gameId })),
+	/**  Replaces the dividers of the active list. The game's own list is untouched. */
+	saveDividers: (gameId: string, dividers: Divider_Deserialize[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_dividers", { gameId, dividers })),
+	/**
+	 *  Sets the color, tags and comment of a mod (an empty note removes them) and
+	 *  returns what was kept.
+	 */
+	saveModNote: (gameId: string, modId: string, note: ModNote_Deserialize) => typedError<ModNote_Serialize, CommandError>(__TAURI_INVOKE("save_mod_note", { gameId, modId, note })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
 	/**  Downloads a Rentry list and uses the same installed/missing split as file imports. */
@@ -235,6 +245,25 @@ export type DeleteResult = {
 	/**  Ids of the mods whose folder is now in the recycle bin. */
 	deleted: string[],
 	failed: DeleteFailure[],
+};
+
+/**  A named separator in the active list. */
+export type Divider = Divider_Serialize | Divider_Deserialize;
+
+/**  A named separator in the active list. */
+export type Divider_Deserialize = {
+	id: string,
+	name: string,
+	/**  The mod right before the divider; `None` puts it at the top. */
+	after_mod_id?: string | null,
+};
+
+/**  A named separator in the active list. */
+export type Divider_Serialize = {
+	id: string,
+	name: string,
+	/**  The mod right before the divider; `None` puts it at the top. */
+	after_mod_id: string | null,
 };
 
 /**  Relations a rule source adds to one mod. */
@@ -387,6 +416,22 @@ export type IssueKind =
 /**  The mod is placed before a mod it must load after (or vice versa). */
 "OrderViolation";
 
+export type ListNotes = ListNotes_Serialize | ListNotes_Deserialize;
+
+export type ListNotes_Deserialize = {
+	/**  In list order. */
+	dividers?: Divider_Deserialize[],
+	/**  Notes by mod id; mods without any note are left out. */
+	mods?: { [key in string]: ModNote_Deserialize },
+};
+
+export type ListNotes_Serialize = {
+	/**  In list order. */
+	dividers: Divider_Serialize[],
+	/**  Notes by mod id; mods without any note are left out. */
+	mods: { [key in string]: ModNote_Serialize },
+};
+
 export type LogContent = {
 	text: string,
 	/**  Size of the whole file in bytes. */
@@ -415,6 +460,25 @@ export type Mod = Mod_Serialize | Mod_Deserialize;
 export type ModId = {
 	game: GameId,
 	id: string,
+};
+
+/**  What the user noted about one mod. */
+export type ModNote = ModNote_Serialize | ModNote_Deserialize;
+
+/**  What the user noted about one mod. */
+export type ModNote_Deserialize = {
+	/**  One of [`COLORS`]. */
+	color?: string | null,
+	tags?: string[],
+	comment?: string,
+};
+
+/**  What the user noted about one mod. */
+export type ModNote_Serialize = {
+	/**  One of [`COLORS`]. */
+	color: string | null,
+	tags: string[],
+	comment: string,
 };
 
 /**  An installed mod that has a suggested replacement. */

@@ -109,7 +109,8 @@ pub fn inactive_dependencies(
 }
 
 /// Writes `active_ids` as the game's active list, then adds it to the history.
-/// Only allowed once the game has created that list itself.
+/// Only allowed once the game has created that list itself. It takes mod ids
+/// and nothing else: dividers and notes live in Oxisort's own config.
 #[tauri::command]
 #[specta::specta]
 pub fn save_active(
@@ -117,16 +118,23 @@ pub fn save_active(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<(), CommandError> {
-    let adapter = state.adapter(&game_id)?;
+    write_active_list(&state, &game_id, &active_ids)
+}
+
+fn write_active_list(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+) -> Result<(), CommandError> {
+    let adapter = state.adapter(game_id)?;
     let (paths, version) =
-        state.with_game(&game_id, |game| (game.paths.clone(), game.version.clone()))?;
+        state.with_game(game_id, |game| (game.paths.clone(), game.version.clone()))?;
     if adapter.read_active(&paths)?.is_none() {
         return Err(CommandError::NoActiveList);
     }
-    adapter.write_active(&paths, &active_ids)?;
+    adapter.write_active(&paths, active_ids)?;
     // The game's file is already written: a history failure must not fail the save.
-    if let Err(error) =
-        history::record(&state.config_dir, &game_id, version.as_deref(), &active_ids)
+    if let Err(error) = history::record(&state.config_dir, game_id, version.as_deref(), active_ids)
     {
         eprintln!("failed to record the mod list history: {error:?}");
     }
@@ -180,4 +188,54 @@ fn issue(path: PathBuf, message: String) -> ScanIssue {
 
 fn describe(error: &CommandError) -> String {
     format!("community rules: {error:?}")
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+    use crate::list_notes::{self, Divider};
+
+    const GAME: &str = "rimworld";
+    const MODS_CONFIG: &str = "<ModsConfigData>\n  <version>1.5</version>\n  <activeMods>\n    <li>a</li>\n  </activeMods>\n</ModsConfigData>\n";
+
+    #[test]
+    fn saving_the_list_writes_only_mod_ids_never_the_dividers() {
+        let dir = std::env::temp_dir().join(format!("oxisort-save-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let config = dir.join("Config");
+        fs::create_dir_all(&config).unwrap();
+        fs::write(config.join("ModsConfig.xml"), MODS_CONFIG).unwrap();
+        let state = AppState::new(dir.join("oxisort"));
+        let paths = GamePaths {
+            game_dir: dir.clone(),
+            mod_roots: vec![],
+            config_dir: Some(config.clone()),
+        };
+        let game = LoadedGame {
+            paths: paths.clone(),
+            mods: vec![],
+            version: None,
+            rules: None,
+        };
+        state.store(GAME, game).unwrap();
+        let divider = Divider {
+            id: "divider-1".into(),
+            name: "Graphics".into(),
+            after_mod_id: Some("a".into()),
+        };
+        list_notes::save_dividers(&state.config_dir, GAME, vec![divider]).unwrap();
+
+        let ids = vec!["a".to_string(), "b".to_string()];
+        write_active_list(&state, GAME, &ids).unwrap();
+
+        let adapter = state.adapter(GAME).unwrap();
+        assert_eq!(adapter.read_active(&paths).unwrap(), Some(ids));
+        let written = fs::read_to_string(config.join("ModsConfig.xml")).unwrap();
+        assert!(!written.contains("Graphics") && !written.contains("divider-1"));
+        // The divider stays in Oxisort's own config.
+        assert_eq!(list_notes::load(&state.config_dir, GAME).dividers.len(), 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
