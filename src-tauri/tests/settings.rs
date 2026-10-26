@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use oxisort_lib::settings::{self, GameSettings};
+use oxisort_lib::settings::{self, AppSettings, GameSettings};
 
 fn temp_config_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("oxisort-settings-{name}-{}", std::process::id()));
@@ -53,5 +53,37 @@ fn settings_saved_before_launch_options_still_load() {
     assert_eq!(loaded.game_dir, Some(PathBuf::from(r"D:\Games\RimWorld")));
     assert!(!loaded.launch_via_steam);
     assert!(loaded.launch_args.is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_interface_language_is_saved_and_defaults_to_the_system_one() {
+    let dir = temp_config_dir("language");
+    assert_eq!(settings::load_app(&dir).language, None);
+
+    let spanish = AppSettings {
+        language: Some("es".into()),
+        ..AppSettings::default()
+    };
+    settings::save_app(&dir, &spanish).expect("save app settings");
+
+    assert_eq!(settings::load_app(&dir).language.as_deref(), Some("es"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn app_settings_saved_before_the_language_still_load() {
+    let dir = temp_config_dir("app-old-file");
+    std::fs::create_dir_all(&dir).expect("create dir");
+    std::fs::write(
+        dir.join("app.json"),
+        r#"{ "check_updates_on_start": false }"#,
+    )
+    .expect("write");
+
+    let loaded = settings::load_app(&dir);
+
+    assert!(!loaded.check_updates_on_start);
+    assert_eq!(loaded.language, None);
     let _ = std::fs::remove_dir_all(&dir);
 }

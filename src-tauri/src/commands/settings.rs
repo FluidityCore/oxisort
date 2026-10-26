@@ -64,6 +64,21 @@ pub fn set_check_updates_on_start(
     Ok(current)
 }
 
+/// Saves the interface language; `None` (or a blank one) follows the system's.
+#[tauri::command]
+#[specta::specta]
+pub fn set_language(
+    state: State<'_, AppState>,
+    language: Option<String>,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.language = language
+        .map(|language| language.trim().to_string())
+        .filter(|language| !language.is_empty());
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
 /// Sets (after checking it's really the game) or clears the manual game folder.
 #[tauri::command]
 #[specta::specta]

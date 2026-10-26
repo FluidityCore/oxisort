@@ -1,0 +1,6 @@
+{
+  "title": "Idioma",
+  "description": "Se aplica a toda la aplicación, de inmediato.",
+  "system": "Sistema",
+  "saveError": "No se pudo guardar el idioma"
+}

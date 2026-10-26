@@ -37,6 +37,8 @@ export const commands = {
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
 	setCheckUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_updates_on_start", { enabled })),
+	/**  Saves the interface language; `None` (or a blank one) follows the system's. */
+	setLanguage: (language: string | null) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_language", { language })),
 	checkAppUpdate: () => typedError<AppUpdate, CommandError>(__TAURI_INVOKE("check_app_update")),
 	currentAppVersion: () => __TAURI_INVOKE<string>("current_app_version"),
 	openAppRelease: () => typedError<null, CommandError>(__TAURI_INVOKE("open_app_release")),
@@ -245,6 +247,8 @@ export type AppSettings_Deserialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game?: string | null,
 	check_updates_on_start?: boolean,
+	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
+	language?: string | null,
 };
 
 /**  Settings that belong to the app, not to one game. */
@@ -252,6 +256,8 @@ export type AppSettings_Serialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game: string | null,
 	check_updates_on_start: boolean,
+	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
+	language: string | null,
 };
 
 export type AppUpdate = {

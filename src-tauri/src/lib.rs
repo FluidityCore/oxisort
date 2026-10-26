@@ -65,6 +65,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::get_settings,
             settings_commands::get_app_settings,
             settings_commands::set_check_updates_on_start,
+            settings_commands::set_language,
             app_update_commands::check_app_update,
             app_update_commands::current_app_version,
             app_update_commands::open_app_release,
