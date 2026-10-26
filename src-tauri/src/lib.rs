@@ -27,6 +27,7 @@ mod test_support;
 pub mod translations;
 mod url;
 pub mod user_rules;
+pub mod workshop_browser;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
@@ -35,8 +36,8 @@ use crate::commands::{
     catalog as catalog_commands, community, deletion, details, files,
     game_process as game_process_commands, games, history as history_commands, ignored, install,
     launch, lists, logs as log_commands, mods, notes, replacements as replacement_commands,
-    settings as settings_commands, steamcmd as steamcmd_commands, troubleshooting, unsubscribe,
-    updates, user_rules as user_rules_commands,
+    settings as settings_commands, steamcmd as steamcmd_commands, subscribe, troubleshooting,
+    unsubscribe, updates, user_rules as user_rules_commands, workshop,
 };
 use crate::state::AppState;
 
@@ -72,6 +73,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             install::git_backed_mods,
             install::update_git_mod,
             unsubscribe::unsubscribe_mods,
+            subscribe::subscribe_mods,
+            workshop::open_workshop_browser,
+            workshop::workshop_item_ids,
             details::mod_folder_stats,
             details::mod_preview,
             files::list_folders,
