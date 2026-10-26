@@ -34,10 +34,21 @@ pub enum CommunityRulesSource {
 }
 
 /// Settings that belong to the app, not to one game.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(default)]
 pub struct AppSettings {
     /// Id of the game the user last picked in the game selector.
     pub selected_game: Option<String>,
+    pub check_updates_on_start: bool,
+}
+
+impl Default for AppSettings {
+    fn default() -> Self {
+        Self {
+            selected_game: None,
+            check_updates_on_start: true,
+        }
+    }
 }
 
 fn settings_path(base: &Path, game_id: &str) -> PathBuf {

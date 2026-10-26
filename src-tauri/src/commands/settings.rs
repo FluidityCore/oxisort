@@ -5,7 +5,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
-use crate::settings::{self, CommunityRulesSource, GameSettings};
+use crate::settings::{self, AppSettings, CommunityRulesSource, GameSettings};
 use crate::state::AppState;
 
 /// What the UI shows to identify a game.
@@ -41,6 +41,24 @@ pub fn get_settings(
 ) -> Result<GameSettings, CommandError> {
     state.adapter(&game_id)?;
     Ok(settings::load(&state.config_dir, &game_id))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_app_settings(state: State<'_, AppState>) -> AppSettings {
+    settings::load_app(&state.config_dir)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_check_updates_on_start(
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.check_updates_on_start = enabled;
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
 }
 
 /// Sets (after checking it's really the game) or clears the manual game folder.

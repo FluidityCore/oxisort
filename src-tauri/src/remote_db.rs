@@ -16,14 +16,32 @@ pub fn download(url: &str, timeout: Duration) -> Result<Vec<u8>, CommandError> {
 
 /// Downloads text using reqwest's response decoding.
 pub fn download_text(url: &str, timeout: Duration) -> Result<String, CommandError> {
-    request(url, timeout)?
+    download_text_with_agent(url, timeout, "Oxisort")
+}
+
+/// Downloads text from APIs that require an identifying User-Agent.
+pub fn download_text_with_agent(
+    url: &str,
+    timeout: Duration,
+    agent: &str,
+) -> Result<String, CommandError> {
+    request_with_agent(url, timeout, agent)?
         .text()
         .map_err(|error| network_error(url, error))
 }
 
 fn request(url: &str, timeout: Duration) -> Result<reqwest::blocking::Response, CommandError> {
+    request_with_agent(url, timeout, "Oxisort")
+}
+
+fn request_with_agent(
+    url: &str,
+    timeout: Duration,
+    agent: &str,
+) -> Result<reqwest::blocking::Response, CommandError> {
     reqwest::blocking::Client::builder()
         .timeout(timeout)
+        .user_agent(agent)
         .build()
         .map_err(|error| network_error(url, error))?
         .get(url)
