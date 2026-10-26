@@ -41,6 +41,23 @@ opening a PR that touches the UI or the Tauri commands.
 `bun install` also enables a pre-push hook (`.githooks/pre-push`) that runs
 `bun run verify`. Skip it once with `git push --no-verify`.
 
+## Steam integration
+
+Oxisort talks to Steam (for example, to unsubscribe from Workshop mods)
+only through `oxisort-steam-helper` (`crates/tools/steam-helper`), a small,
+separate, MIT-licensed program. It is the only part of Oxisort that uses
+Valve's Steamworks SDK: the GPL app never links it, it just starts the helper
+and reads the JSON report it prints. `steam_api64.dll` is Valve's
+redistributable library, shipped next to the helper under the
+[Steamworks SDK](https://partner.steamgames.com/doc/sdk) terms. Oxisort is
+not distributed through Steam.
+
+`bun run dev`, `bun run build` and the e2e build first build the helper
+(`bun run steam-helper`, Tauri's `beforeDevCommand` / `beforeBuildCommand`)
+into the same `target/<profile>` folder as `oxisort.exe`, with
+`steam_api64.dll` next to it. `bun run build` also bundles both files next to
+the installed exe (`src-tauri/tauri.bundle.conf.json`, Windows).
+
 ## Credits
 
 Oxisort is a reimplementation of [RimSort](https://github.com/RimSort/RimSort)
