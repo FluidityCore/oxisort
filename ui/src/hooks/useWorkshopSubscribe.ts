@@ -1,0 +1,75 @@
+import { useCallback, useEffect, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
+import { toast } from "sonner";
+
+import { commands } from "@/bindings";
+import { describeError } from "@/lib/messages";
+
+/** Sent by the Workshop browser window when the user presses its Subscribe button. */
+type SubscribeRequest = { game_id: string; item_id: string };
+
+/** Event name of [`SubscribeRequest`], kept in sync with `workshop_browser.rs`. */
+const SUBSCRIBE_EVENT = "workshop-subscribe";
+
+/** Items waiting for the user to confirm subscribing to a whole collection. */
+export type PendingSubscription = { gameId: string; ids: string[] };
+
+/**
+ * Subscribes to what the user picks in the Workshop browser window. A single
+ * item is subscribed at once; a collection's items wait in `pending` until
+ * `confirm`. After subscribing, a toast offers `onRescan` for the current game,
+ * since Steam downloads the items in the background.
+ */
+export function useWorkshopSubscribe(gameId: string, onRescan: () => void) {
+  const [pending, setPending] = useState<PendingSubscription | null>(null);
+
+  const subscribe = useCallback(
+    async (target: string, ids: string[]) => {
+      const progress = toast.loading("Subscribing through Steam…");
+      const result = await commands.subscribeMods(target, ids);
+      toast.dismiss(progress);
+      if (result.status === "error") {
+        toast.error(describeError(result.error));
+        return;
+      }
+      const { subscribed, failed } = result.data;
+      if (subscribed.length > 0)
+        toast.success(
+          `Subscribed to ${subscribed.length} mods. Steam is downloading them.`,
+          target === gameId ? { action: { label: "Rescan", onClick: onRescan } } : undefined,
+        );
+      for (const failure of failed)
+        toast.error(`Couldn't subscribe to ${failure.workshop_id}: ${failure.reason}`);
+    },
+    [gameId, onRescan],
+  );
+
+  const request = useCallback(
+    async ({ game_id, item_id }: SubscribeRequest) => {
+      const items = await commands.workshopItemIds(item_id);
+      if (items.status === "error") {
+        toast.error(describeError(items.error));
+        return;
+      }
+      if (items.data.length > 1) setPending({ gameId: game_id, ids: items.data });
+      else await subscribe(game_id, items.data);
+    },
+    [subscribe],
+  );
+
+  useEffect(() => {
+    const listening = listen<SubscribeRequest>(
+      SUBSCRIBE_EVENT,
+      (event) => void request(event.payload),
+    );
+    return () => void listening.then((stop) => stop());
+  }, [request]);
+
+  const confirm = async () => {
+    const waiting = pending;
+    setPending(null);
+    if (waiting) await subscribe(waiting.gameId, waiting.ids);
+  };
+
+  return { pending, confirm, cancel: () => setPending(null) };
+}
