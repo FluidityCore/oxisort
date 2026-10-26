@@ -12,6 +12,8 @@ export type ModMenuActions = {
   onDelete: (ids: string[]) => void;
   /** Asks to unsubscribe from these Workshop mods. */
   onUnsubscribe: (ids: string[]) => void;
+  /** Opens the rule editor for this mod. */
+  onEditRules: (id: string) => void;
 };
 
 type ModMenuItemsProps = ModMenuActions & {
@@ -51,6 +53,9 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
       )}
       {single?.url && (
         <ContextMenuItem onSelect={() => actions.onOpenUrl(ids[0])}>Open web page</ContextMenuItem>
+      )}
+      {single && (
+        <ContextMenuItem onSelect={() => actions.onEditRules(ids[0])}>Edit rules…</ContextMenuItem>
       )}
       <ContextMenuSeparator />
       {inactive.length > 0 && (

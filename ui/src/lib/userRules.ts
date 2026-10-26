@@ -1,0 +1,80 @@
+import type { ExtraRelations, IgnoredIssue, Issue, RuleSet } from "@/lib/types";
+
+/** Which of a mod's relations a rule edits. */
+export type RelationKind = keyof ExtraRelations;
+
+export const RELATION_KINDS: { kind: RelationKind; label: string }[] = [
+  { kind: "load_after", label: "Load after" },
+  { kind: "load_before", label: "Load before" },
+  { kind: "incompatible_with", label: "Incompatible with" },
+];
+
+/** `IgnoredIssue.kind` that hides every issue of a mod. */
+export const ALL_ISSUES = "all";
+
+const KIND_LABELS: Record<string, string> = {
+  [ALL_ISSUES]: "All issues",
+  MissingDependency: "Missing dependency",
+  Incompatible: "Incompatible mod",
+  Duplicate: "Installed more than once",
+  UnsupportedVersion: "Unsupported game version",
+  OrderViolation: "Wrong load order",
+};
+
+export function describeIgnoredKind(kind: string): string {
+  return KIND_LABELS[kind] ?? kind;
+}
+
+/** The name of an issue's kind, without its details (what the backend ignores by). */
+export function issueKindTag(issue: Issue): string {
+  const kind = issue.kind;
+  return typeof kind === "object" ? Object.keys(kind)[0] : kind;
+}
+
+/** What to ignore: just this kind of issue of the mod, or everything about the mod. */
+export function ignoreEntry(issue: Issue, scope: "issue" | "mod"): IgnoredIssue {
+  return { mod_id: issue.mod_id.id, kind: scope === "mod" ? ALL_ISSUES : issueKindTag(issue) };
+}
+
+const NO_RELATIONS: ExtraRelations = { load_after: [], load_before: [], incompatible_with: [] };
+
+/** The user's relations of `id`. */
+export function relationsOf(rules: RuleSet, id: string): ExtraRelations {
+  return rules.relations[id] ?? NO_RELATIONS;
+}
+
+function withRelations(rules: RuleSet, id: string, relations: ExtraRelations): RuleSet {
+  const others = Object.entries(rules.relations).filter(([other]) => other !== id);
+  const empty = RELATION_KINDS.every(({ kind }) => relations[kind].length === 0);
+  const entries = empty ? others : [...others, [id, relations] as const];
+  return { ...rules, relations: Object.fromEntries(entries) };
+}
+
+export function addRelation(rules: RuleSet, id: string, kind: RelationKind, other: string) {
+  const current = relationsOf(rules, id);
+  if (current[kind].includes(other)) return rules;
+  return withRelations(rules, id, { ...current, [kind]: [...current[kind], other] });
+}
+
+export function removeRelation(rules: RuleSet, id: string, kind: RelationKind, other: string) {
+  const current = relationsOf(rules, id);
+  const kept = current[kind].filter((found) => found !== other);
+  return withRelations(rules, id, { ...current, [kind]: kept });
+}
+
+/** The tier the user put `id` in, if any. */
+export function userTierOf(rules: RuleSet, id: string): string | null {
+  const found = Object.entries(rules.tier_members).find(([, members]) => members.includes(id));
+  return found ? found[0] : null;
+}
+
+/** Puts `id` in `tier` (and out of any other one the user chose), or in none. */
+export function setUserTier(rules: RuleSet, id: string, tier: string | null): RuleSet {
+  const next: RuleSet["tier_members"] = {};
+  for (const [name, members] of Object.entries(rules.tier_members)) {
+    const kept = members.filter((member) => member !== id);
+    if (kept.length > 0) next[name] = kept;
+  }
+  if (tier !== null) next[tier] = [...(next[tier] ?? []), id];
+  return { ...rules, tier_members: next };
+}

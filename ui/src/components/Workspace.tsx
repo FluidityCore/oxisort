@@ -18,9 +18,11 @@ import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import type { Replacements } from "@/hooks/useReplacements";
+import type { UserRulesEditor } from "@/hooks/useUserRules";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
+import { ignoreEntry } from "@/lib/userRules";
 import type { InactiveSort } from "@/lib/modSort";
 import { translationNames } from "@/lib/translations";
 import { saveSort } from "@/lib/sortPreference";
@@ -37,14 +39,15 @@ type WorkspaceProps = {
   /** Scans the game again after mods were removed (asking before discarding unsaved changes). */
   onModsRemoved: () => void;
   replacements: Replacements;
+  userRules: UserRulesEditor;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
     props;
-  const { replacements } = props;
-  const issues = useIssues(gameId, state.active);
+  const { replacements, userRules } = props;
+  const issues = useIssues(gameId, state.active, userRules.revision);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
     () => missingDependencies(issues, state.mods, state.missing),
@@ -111,6 +114,7 @@ export function Workspace(props: WorkspaceProps) {
           onOpenUrl={(id) => void openUrl(id)}
           onDelete={deletion.request}
           onUnsubscribe={unsubscription.request}
+          onEditRules={userRules.show}
         >
           <ModDnd active={state.active} inactive={state.inactive} dispatch={dispatch}>
             <ModListPanel
@@ -157,7 +161,10 @@ export function Workspace(props: WorkspaceProps) {
         mods={state.mods}
         catalog={catalog}
         missingCount={state.missing.length + dependencies.length}
+        ignoredCount={userRules.ignored.length}
         onSelect={select}
+        onIgnore={(issue, scope) => void userRules.ignore(ignoreEntry(issue, scope))}
+        onShowIgnored={() => userRules.show()}
         canActivateDependencies={hasInactiveDependencies(issues)}
         onShowMissing={() => onMissingOpenChange(true)}
         onActivateDependencies={() => void activateDependencies()}
