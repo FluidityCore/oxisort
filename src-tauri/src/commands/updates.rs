@@ -18,6 +18,8 @@ pub struct ModUpdate {
     pub local_updated: u64,
     /// Seconds since the Unix epoch.
     pub remote_updated: u64,
+    /// The mod's id in the remote catalog (its Workshop id).
+    pub remote_id: String,
     pub url: String,
 }
 
@@ -80,6 +82,7 @@ fn outdated(installed: &[RemoteVersion], remote: &[RemoteItem]) -> Vec<ModUpdate
                 },
                 local_updated: local.local_updated,
                 remote_updated: item.time_updated,
+                remote_id: item.id.clone(),
                 url: steam_workshop::page_url(&item.id),
             })
         })
@@ -130,6 +133,7 @@ mod tests {
                     title: "Old".into(),
                     local_updated: 100,
                     remote_updated: 150,
+                    remote_id: "1".into(),
                     url: "https://steamcommunity.com/sharedfiles/filedetails/?id=1".into(),
                 },
                 ModUpdate {
@@ -137,6 +141,7 @@ mod tests {
                     title: "e.untitled".into(),
                     local_updated: 500,
                     remote_updated: 600,
+                    remote_id: "5".into(),
                     url: "https://steamcommunity.com/sharedfiles/filedetails/?id=5".into(),
                 },
             ]
