@@ -1,0 +1,6 @@
+{
+  "title": "Language",
+  "description": "Applies to the whole app, right away.",
+  "system": "System",
+  "saveError": "Couldn't save the language"
+}
