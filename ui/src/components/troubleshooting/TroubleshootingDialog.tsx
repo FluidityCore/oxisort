@@ -1,4 +1,5 @@
 import { FolderOpen, ShieldCheck, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import {
   AlertDialog,
@@ -25,17 +26,15 @@ type TroubleshootingDialogProps = { troubleshooting: ReturnType<typeof useTroubl
 
 /** Resets the game's config files, verifies its files through Steam or opens its config folder. */
 export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialogProps) {
+  const { t } = useTranslation();
   const { open, setOpen, resets, canVerifyFiles, request } = troubleshooting;
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Troubleshooting</DialogTitle>
-            <DialogDescription>
-              Fixes for a game that crashes or misbehaves. Reset files go to the trash, so they can
-              be restored.
-            </DialogDescription>
+            <DialogTitle>{t("troubleshooting.dialog.title")}</DialogTitle>
+            <DialogDescription>{t("troubleshooting.dialog.description")}</DialogDescription>
           </DialogHeader>
           <ul className="flex flex-col gap-3">
             {resets?.map((reset) => (
@@ -43,16 +42,16 @@ export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialog
             ))}
           </ul>
           {resets?.length === 0 && (
-            <p className="text-sm text-muted-foreground">No config files to reset.</p>
+            <p className="text-sm text-muted-foreground">{t("troubleshooting.dialog.noResets")}</p>
           )}
           <div className="flex flex-wrap gap-2">
             {canVerifyFiles && (
               <Button variant="outline" onClick={troubleshooting.verifyFiles}>
-                <ShieldCheck /> Verify game files through Steam
+                <ShieldCheck /> {t("troubleshooting.dialog.verifyFiles")}
               </Button>
             )}
             <Button variant="outline" onClick={troubleshooting.openConfigFolder}>
-              <FolderOpen /> Open config folder
+              <FolderOpen /> {t("troubleshooting.dialog.openConfigFolder")}
             </Button>
           </div>
         </DialogContent>
@@ -65,6 +64,7 @@ export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialog
 type ResetOptionProps = { reset: ConfigResetInfo; onRequest: (reset: ConfigResetInfo) => void };
 
 function ResetOption({ reset, onRequest }: ResetOptionProps) {
+  const { t } = useTranslation();
   return (
     <li className="flex items-start gap-3 text-sm">
       <div className="min-w-0 flex-1">
@@ -72,23 +72,24 @@ function ResetOption({ reset, onRequest }: ResetOptionProps) {
         <p className="text-xs text-muted-foreground">{reset.description}</p>
       </div>
       <Button variant="outline" size="sm" onClick={() => onRequest(reset)}>
-        <Trash2 /> Reset {reset.label.toLowerCase()}
+        <Trash2 /> {t("troubleshooting.reset", { label: reset.label.toLowerCase() })}
       </Button>
     </li>
   );
 }
 
 function ConfirmResetDialog({ troubleshooting }: TroubleshootingDialogProps) {
+  const { t } = useTranslation();
   const { pending, confirm, cancel } = troubleshooting;
   return (
     <AlertDialog open={pending !== null} onOpenChange={(next) => !next && cancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Reset {pending?.label.toLowerCase()}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("troubleshooting.confirm.title", { label: pending?.label.toLowerCase() })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {pending?.files.length === 1
-              ? "This file is moved to the trash:"
-              : `These ${pending?.files.length} files are moved to the trash:`}
+            {t("troubleshooting.confirm.files", { count: pending?.files.length ?? 0 })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <ul className="max-h-48 overflow-y-auto text-sm" data-testid="reset-files">
@@ -97,8 +98,10 @@ function ConfirmResetDialog({ troubleshooting }: TroubleshootingDialogProps) {
           ))}
         </ul>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={cancel}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={confirm}>Move to trash</AlertDialogAction>
+          <AlertDialogCancel onClick={cancel}>{t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={confirm}>
+            {t("troubleshooting.confirm.moveToTrash")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

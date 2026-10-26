@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,6 +32,7 @@ type ConfirmModsDialogProps = {
 
 /** Lists the mods of `action.pending` and asks before acting on them. */
 export function ConfirmModsDialog({ action, mods, ...text }: ConfirmModsDialogProps) {
+  const { t } = useTranslation();
   const listed = modsOf(action.pending, mods);
   return (
     <AlertDialog open={listed.length > 0} onOpenChange={(open) => !open && action.cancel()}>
@@ -46,7 +49,7 @@ export function ConfirmModsDialog({ action, mods, ...text }: ConfirmModsDialogPr
           ))}
         </ul>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => void action.confirm()}>
             {text.confirmLabel}
           </AlertDialogAction>

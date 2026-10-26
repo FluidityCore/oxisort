@@ -1,1 +1,22 @@
-{}
+{
+  "noActiveList": "The game hasn't created its active mod list yet. Launch the game once to enable saving.",
+  "gameNotFound": "Game not found: {{detail}}",
+  "unknownGame": "Unsupported game: {{detail}}",
+  "notScanned": "Mods haven't been scanned yet.",
+  "unknownMod": "Mod not found: {{detail}}",
+  "unavailable": "Not available: {{detail}}",
+  "cycle": "Dependency cycles: {{cycles}}",
+  "alreadyRunning": "The game is already running.",
+  "network": "Download failed: {{detail}}",
+  "internal": "Unexpected error: {{detail}}",
+  "issue": {
+    "installedInactive": "installed but inactive",
+    "notInstalled": "not installed",
+    "requires": "Requires {{mods}} ({{where}})",
+    "incompatible": "Incompatible with {{mods}}",
+    "duplicate_one": "Installed {{count}} times",
+    "duplicate_other": "Installed {{count}} times",
+    "unsupportedVersion": "Doesn't declare support for game version {{versions}}",
+    "orderViolation": "Should load after {{mods}}"
+  }
+}

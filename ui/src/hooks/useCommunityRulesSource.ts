@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -22,7 +23,7 @@ export function useCommunityRulesSource(
       setError(describeError(result.error));
       return;
     }
-    toast.success("Community rules source saved");
+    toast.success(t("rules.community.sourceSaved"));
     onSaved();
   };
 

@@ -1,28 +1,30 @@
+import { t } from "i18next";
+
 import type { ExtraRelations, IgnoredIssue, Issue, RuleSet } from "@/lib/types";
 
 /** Which of a mod's relations a rule edits. */
 export type RelationKind = keyof ExtraRelations;
 
-export const RELATION_KINDS: { kind: RelationKind; label: string }[] = [
-  { kind: "load_after", label: "Load after" },
-  { kind: "load_before", label: "Load before" },
-  { kind: "incompatible_with", label: "Incompatible with" },
-];
+export const RELATION_KINDS: RelationKind[] = ["load_after", "load_before", "incompatible_with"];
 
 /** `IgnoredIssue.kind` that hides every issue of a mod. */
 export const ALL_ISSUES = "all";
 
-const KIND_LABELS: Record<string, string> = {
-  [ALL_ISSUES]: "All issues",
-  MissingDependency: "Missing dependency",
-  Incompatible: "Incompatible mod",
-  Duplicate: "Installed more than once",
-  UnsupportedVersion: "Unsupported game version",
-  OrderViolation: "Wrong load order",
-};
+const KIND_LABELS = {
+  [ALL_ISSUES]: "rules.kind.all",
+  MissingDependency: "rules.kind.missingDependency",
+  Incompatible: "rules.kind.incompatible",
+  Duplicate: "rules.kind.duplicate",
+  UnsupportedVersion: "rules.kind.unsupportedVersion",
+  OrderViolation: "rules.kind.orderViolation",
+} as const;
+
+function isKnownKind(kind: string): kind is keyof typeof KIND_LABELS {
+  return Object.hasOwn(KIND_LABELS, kind);
+}
 
 export function describeIgnoredKind(kind: string): string {
-  return KIND_LABELS[kind] ?? kind;
+  return isKnownKind(kind) ? t(KIND_LABELS[kind]) : kind;
 }
 
 /** The name of an issue's kind, without its details (what the backend ignores by). */
@@ -45,7 +47,7 @@ export function relationsOf(rules: RuleSet, id: string): ExtraRelations {
 
 function withRelations(rules: RuleSet, id: string, relations: ExtraRelations): RuleSet {
   const others = Object.entries(rules.relations).filter(([other]) => other !== id);
-  const empty = RELATION_KINDS.every(({ kind }) => relations[kind].length === 0);
+  const empty = RELATION_KINDS.every((kind) => relations[kind].length === 0);
   const entries = empty ? others : [...others, [id, relations] as const];
   return { ...rules, relations: Object.fromEntries(entries) };
 }

@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
@@ -52,7 +53,7 @@ export function useCatalogUpdate(gameId: string) {
       return;
     }
     setStatus(result.data);
-    toast.success(`Workshop database updated: ${result.data.mod_count} mods`);
+    toast.success(t("workshop.catalog.updated", { count: result.data.mod_count }));
     catalogUpdated();
   };
 

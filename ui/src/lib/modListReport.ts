@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import type { ModsById } from "@/lib/types";
 
 /**
@@ -7,9 +8,9 @@ import type { ModsById } from "@/lib/types";
 export function buildListReport(active: string[], missing: string[], mods: ModsById): string {
   const lines = active.map((id) => {
     const mod = mods[id];
-    if (!mod) return `${id} (not installed)`;
+    if (!mod) return t("mods.report.notInstalled", { id });
     return `${mod.name}${mod.url ? ` - ${mod.url}` : ""} {packageid: ${id}}`;
   });
-  lines.push(...missing.map((id) => `${id} (not installed)`));
-  return [`Mod list: ${lines.length} mods`, ...lines].join("\n");
+  lines.push(...missing.map((id) => t("mods.report.notInstalled", { id })));
+  return [t("mods.report.header", { count: lines.length }), ...lines].join("\n");
 }

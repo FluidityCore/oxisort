@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -13,7 +14,7 @@ function useLaunchAction(gameId: string) {
     const result = await commands.launchGame(gameId);
     setLaunching(false);
     if (result.status === "error") toast.error(describeError(result.error));
-    else toast.success("Game launched");
+    else toast.success(t("app.launch.launched"));
   };
 
   const checkAndLaunch = async () => {

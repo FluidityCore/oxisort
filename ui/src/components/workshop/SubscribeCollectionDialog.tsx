@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,6 +22,7 @@ type SubscribeCollectionDialogProps = {
 
 /** Asks before subscribing to every item of a Workshop collection. */
 export function SubscribeCollectionDialog({ subscription }: SubscribeCollectionDialogProps) {
+  const { t } = useTranslation();
   const count = subscription.pending?.ids.length ?? 0;
   return (
     <AlertDialog
@@ -28,15 +31,13 @@ export function SubscribeCollectionDialog({ subscription }: SubscribeCollectionD
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Subscribe to {count} mods?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This page is a collection. Steam will download all of its items.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("workshop.subscribe.title", { count })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("workshop.subscribe.description")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => void subscription.confirm()}>
-            Subscribe
+            {t("workshop.subscribe.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,4 +1,5 @@
 import { useCallback, type Dispatch } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -21,8 +22,8 @@ export function useActivateDependencies(
     const ids = result.data;
     if (ids.length === 0) return;
     dispatch({ type: "activateMany", ids });
-    toast.success(`Activated ${ids.length} ${ids.length === 1 ? "dependency" : "dependencies"}`, {
-      action: { label: "Sort", onClick: onSort },
+    toast.success(t("mods.toast.activatedDependencies", { count: ids.length }), {
+      action: { label: t("mods.toast.sortAction"), onClick: onSort },
     });
   }, [gameId, active, dispatch, onSort]);
 }

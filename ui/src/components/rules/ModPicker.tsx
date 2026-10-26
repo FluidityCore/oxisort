@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ type ModPickerProps = {
 
 /** Search box over the installed mods by name or id; picking one clears it. */
 export function ModPicker({ mods, exclude, label, onPick }: ModPickerProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -38,11 +40,11 @@ export function ModPicker({ mods, exclude, label, onPick }: ModPickerProps) {
       <Input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search installed mods…"
+        placeholder={t("rules.picker.placeholder")}
         aria-label={label}
       />
       {matches.length > 0 && (
-        <ul className="rounded-md border" aria-label={`${label} results`}>
+        <ul className="rounded-md border" aria-label={t("rules.picker.results", { label })}>
           {matches.map((found) => (
             <li key={found.id.id}>
               <Button

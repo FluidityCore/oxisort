@@ -1,9 +1,13 @@
+import { t } from "i18next";
+
 import type { TranslationPair } from "@/bindings";
 
 /** Names of the installed translations of each target mod, by target id. */
 export type TranslationNames = Record<string, string[]>;
 
-export const CATALOG_NEEDED = "Needs the Workshop database: download it in Settings > Databases.";
+export function catalogNeeded(): string {
+  return t("workshop.catalog.needed");
+}
 
 /** The translations of each target, as the names `nameOf` gives them. */
 export function translationNames(

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
@@ -29,12 +31,13 @@ export function SettingsDialog({
   onOpenChange,
   onFolderChanged,
 }: SettingsDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
-          <DialogDescription>Saved separately for each game.</DialogDescription>
+          <DialogTitle>{t("settings.title")}</DialogTitle>
+          <DialogDescription>{t("settings.description")}</DialogDescription>
         </DialogHeader>
         <SettingsSections
           gameId={gameId}

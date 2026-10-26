@@ -1,4 +1,5 @@
 import { useMemo, useState, type Dispatch } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -53,6 +54,7 @@ type WorkspaceProps = {
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
+  const { t } = useTranslation();
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
     props;
   const { replacements, userRules, steamcmd, textures } = props;
@@ -145,7 +147,7 @@ export function Workspace(props: WorkspaceProps) {
           >
             <ModListPanel
               {...shared}
-              title="Inactive"
+              title={t("app.workspace.inactive")}
               list="inactive"
               ids={state.inactive}
               toggle="activate"
@@ -155,7 +157,7 @@ export function Workspace(props: WorkspaceProps) {
             />
             <ModListPanel
               {...shared}
-              title="Active"
+              title={t("app.workspace.active")}
               list="active"
               ids={state.active}
               dividers={dividers}
@@ -224,13 +226,19 @@ export function Workspace(props: WorkspaceProps) {
 
 /** The active list's dividers with what the list can do with them. */
 function useDividerList(state: ReadyState, dispatch: Dispatch<ModListAction>): DividerList {
+  const { t } = useTranslation();
   const { dividers, collapsed, active, selected } = state;
   return useMemo(() => {
     // A new divider goes above the selected active mod, else at the end of the list.
     const above = selected !== null && active.includes(selected) ? selected : null;
     const add = () => {
       const placement = above === null ? "end" : { above };
-      dispatch({ type: "addDivider", id: newDividerId(), name: "New divider", placement });
+      dispatch({
+        type: "addDivider",
+        id: newDividerId(),
+        name: t("app.workspace.newDivider"),
+        placement,
+      });
     };
     return {
       items: dividers,
@@ -240,5 +248,5 @@ function useDividerList(state: ReadyState, dispatch: Dispatch<ModListAction>): D
       onRemove: (id) => dispatch({ type: "removeDivider", id }),
       onToggle: (id) => dispatch({ type: "toggleDivider", id }),
     };
-  }, [dividers, collapsed, active, selected, dispatch]);
+  }, [dividers, collapsed, active, selected, dispatch, t]);
 }

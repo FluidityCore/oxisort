@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands, type GameEntry } from "@/bindings";
@@ -23,7 +24,7 @@ export function useGames() {
       const gameId = pickGame(listed.data, saved);
       setState(
         gameId === null
-          ? { status: "error", message: "No games are available." }
+          ? { status: "error", message: t("app.games.none") }
           : { status: "ready", games: listed.data, gameId },
       );
     });

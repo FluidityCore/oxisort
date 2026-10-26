@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,21 +17,22 @@ type LaunchDialogProps = { launch: ReturnType<typeof useLaunch> };
 
 /** Asked before launching with unsaved changes: the game reads the saved list. */
 export function LaunchDialog({ launch }: LaunchDialogProps) {
+  const { t } = useTranslation();
   return (
     <AlertDialog open={launch.asking} onOpenChange={(next) => !next && launch.cancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Save before launching?</AlertDialogTitle>
-          <AlertDialogDescription>
-            The game loads the saved mod list, not the unsaved changes shown here.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("settings.launchDialog.title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("settings.launchDialog.description")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={launch.cancel}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel onClick={launch.cancel}>{t("common.cancel")}</AlertDialogCancel>
           <Button variant="outline" onClick={launch.launchWithoutSaving}>
-            Launch without saving
+            {t("settings.launchDialog.withoutSaving")}
           </Button>
-          <AlertDialogAction onClick={launch.saveAndLaunch}>Save and launch</AlertDialogAction>
+          <AlertDialogAction onClick={launch.saveAndLaunch}>
+            {t("settings.launchDialog.saveAndLaunch")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

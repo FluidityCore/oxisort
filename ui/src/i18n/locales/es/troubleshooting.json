@@ -1,1 +1,20 @@
-{}
+{
+  "dialog": {
+    "title": "Solución de problemas",
+    "description": "Soluciones para un juego que se cierra o no funciona bien. Los archivos restablecidos van a la papelera, así que se pueden recuperar.",
+    "noResets": "No hay archivos de configuración para restablecer.",
+    "verifyFiles": "Verificar los archivos del juego con Steam",
+    "openConfigFolder": "Abrir carpeta de configuración"
+  },
+  "reset": "Restablecer {{label}}",
+  "confirm": {
+    "title": "¿Restablecer {{label}}?",
+    "files_one": "Este archivo se moverá a la papelera:",
+    "files_other": "Estos {{count}} archivos se moverán a la papelera:",
+    "moveToTrash": "Mover a la papelera"
+  },
+  "moved_one": "Se movió {{count}} archivo a la papelera",
+  "moved_other": "Se movieron {{count}} archivos a la papelera",
+  "moveFailed": "No se pudo mover {{file}}: {{reason}}",
+  "verifying": "Steam está verificando los archivos del juego"
+}

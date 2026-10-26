@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +23,7 @@ import { useInstallMod, type InstallSource } from "@/hooks/useInstallMod";
 type Props = { gameId: string; disabled: boolean; onInstalled: () => void };
 
 export function AddModButton({ gameId, disabled, onInstalled }: Props) {
+  const { t } = useTranslation();
   const [source, setSource] = useState<InstallSource | null>(null);
   const [value, setValue] = useState("");
   const { busy, install } = useInstallMod(gameId, onInstalled);
@@ -40,13 +42,19 @@ export function AddModButton({ gameId, disabled, onInstalled }: Props) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" disabled={disabled || busy}>
-            <Plus /> Add mod…
+            <Plus /> {t("toolbar.addMod.label")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem onSelect={() => choose("file")}>Zip file</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => choose("url")}>Zip URL</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => choose("git")}>Git repository</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => choose("file")}>
+            {t("toolbar.addMod.zipFile")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => choose("url")}>
+            {t("toolbar.addMod.zipUrl")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => choose("git")}>
+            {t("toolbar.addMod.git")}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <AddUrlDialog
@@ -71,6 +79,7 @@ type AddUrlDialogProps = {
 };
 
 function AddUrlDialog({ source, value, busy, onValue, onClose, onSubmit }: AddUrlDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={source !== null}
@@ -80,11 +89,13 @@ function AddUrlDialog({ source, value, busy, onValue, onClose, onSubmit }: AddUr
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{source === "git" ? "Add Git repository" : "Add zip URL"}</DialogTitle>
-          <DialogDescription>Enter an HTTP or HTTPS URL for the mod.</DialogDescription>
+          <DialogTitle>
+            {source === "git" ? t("toolbar.addMod.addGit") : t("toolbar.addMod.addZipUrl")}
+          </DialogTitle>
+          <DialogDescription>{t("toolbar.addMod.urlHelp")}</DialogDescription>
         </DialogHeader>
         <Input
-          aria-label="Mod URL"
+          aria-label={t("toolbar.addMod.urlLabel")}
           value={value}
           onChange={(event) => onValue(event.target.value)}
           onKeyDown={(event) => {
@@ -93,7 +104,7 @@ function AddUrlDialog({ source, value, busy, onValue, onClose, onSubmit }: AddUr
         />
         <DialogFooter>
           <Button disabled={busy || !value.trim()} onClick={onSubmit}>
-            Install
+            {t("toolbar.addMod.install")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,5 +1,6 @@
 import { useState, type HTMLAttributes, type Ref } from "react";
 import { ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ export type DividerRowProps = DividerActions & {
 /** A named separator of the active list; its chevron hides the mods up to the next one. */
 export function DividerRow(props: DividerRowProps) {
   const { divider, collapsed, rowRef, rowProps } = props;
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const Chevron = collapsed ? ChevronRight : ChevronDown;
   const commit = (name: string) => {
@@ -40,7 +42,9 @@ export function DividerRow(props: DividerRowProps) {
       <Button
         variant="ghost"
         size="icon-xs"
-        aria-label={`${collapsed ? "Expand" : "Collapse"} ${divider.name}`}
+        aria-label={t(collapsed ? "mods.divider.expand" : "mods.divider.collapse", {
+          name: divider.name,
+        })}
         aria-expanded={!collapsed}
         onClick={() => props.onToggle(divider.id)}
       >
@@ -50,7 +54,7 @@ export function DividerRow(props: DividerRowProps) {
         <Input
           autoFocus
           defaultValue={divider.name}
-          aria-label="Divider name"
+          aria-label={t("mods.divider.nameLabel")}
           className="h-7 flex-1"
           onPointerDown={(event) => event.stopPropagation()}
           onBlur={(event) => commit(event.target.value)}
@@ -68,7 +72,7 @@ export function DividerRow(props: DividerRowProps) {
         variant="ghost"
         size="icon-xs"
         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-        aria-label={`Rename ${divider.name}`}
+        aria-label={t("mods.divider.rename", { name: divider.name })}
         onClick={() => setEditing(true)}
       >
         <Pencil />
@@ -77,7 +81,7 @@ export function DividerRow(props: DividerRowProps) {
         variant="ghost"
         size="icon-xs"
         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-        aria-label={`Delete ${divider.name}`}
+        aria-label={t("mods.divider.delete", { name: divider.name })}
         onClick={() => props.onRemove(divider.id)}
       >
         <Trash2 />

@@ -1,1 +1,33 @@
-{}
+{
+  "panel": {
+    "summary": "{{errors}} errors · {{warnings}} warnings",
+    "summaryUnreadable": "{{errors}} errors · {{warnings}} warnings · {{unreadable}} unreadable",
+    "ignored": "{{count}} ignored",
+    "activateDependencies": "Activate dependencies",
+    "missing": "{{count}} missing",
+    "ignore": "Ignore",
+    "ignoreIssue": "Ignore this issue",
+    "ignoreMod": "Ignore all issues of this mod",
+    "unreadableMods": "Unreadable mods ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Missing mods",
+    "description": "Mods in your active list, or required by it, that aren't installed.",
+    "nothing": "Nothing is missing.",
+    "notInstalled": "Not installed",
+    "dependencies": "Missing dependencies",
+    "inActiveList": "In the active list",
+    "requiredBy": "Required by {{mods}}",
+    "download": "Download with SteamCMD ({{count}})",
+    "workshopLabel": "Open {{name}} on the Workshop",
+    "workshop": "Workshop",
+    "copyIdLabel": "Copy id {{id}}",
+    "copyId": "Copy id",
+    "searchLabel": "Search for {{id}}",
+    "search": "Search",
+    "removeLabel": "Remove {{id}}",
+    "remove": "Remove",
+    "copied": "Copied {{id}}",
+    "copyFailed": "Couldn't copy to the clipboard"
+  }
+}

@@ -1,3 +1,5 @@
+import i18n from "i18next";
+
 import type { ModsById, Snapshot } from "@/lib/types";
 
 /** What restoring `snapshot` over `current` changes, ignoring order. */
@@ -23,5 +25,5 @@ export function splitSnapshot(
 }
 
 export function formatSavedAt(snapshot: Snapshot): string {
-  return new Date(snapshot.saved_at * 1000).toLocaleString();
+  return new Date(snapshot.saved_at * 1000).toLocaleString(i18n.language);
 }

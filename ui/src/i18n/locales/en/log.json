@@ -1,1 +1,11 @@
-{}
+{
+  "errorsOnly": "Errors only",
+  "refresh": "Refresh",
+  "file": "Log file",
+  "truncated": "Showing the end of a {{megabytes}} MB log (the start is cut to keep this fast)",
+  "size": "{{megabytes}} MB",
+  "loading": "Loading log…",
+  "noFiles": "No log files found. Launch the game once to create them.",
+  "noErrors": "No errors in this log",
+  "empty": "This log is empty"
+}

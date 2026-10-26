@@ -1,5 +1,6 @@
 import { useCallback, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
 
@@ -37,6 +38,8 @@ import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
+  // Subscribes the whole tree to the language, so it re-renders when it changes.
+  useTranslation();
   useSystemTheme();
   useStartupAppUpdate();
   return (
@@ -49,12 +52,13 @@ export function App() {
 
 /** Picks the game, then shows its mod manager, remounted per game so no state leaks between them. */
 function GameScreen() {
+  const { t } = useTranslation();
   const { state, select } = useGames();
   if (state.status === "loading") {
     return (
       <div className="h-screen">
         <Centered>
-          <LoaderCircle className="animate-spin" /> Loading…
+          <LoaderCircle className="animate-spin" /> {t("common.loading")}
         </Centered>
       </div>
     );
@@ -252,10 +256,11 @@ type BodyProps = {
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {
+  const { t } = useTranslation();
   if (state.status === "loading") {
     return (
       <Centered>
-        <LoaderCircle className="animate-spin" /> Scanning mods…
+        <LoaderCircle className="animate-spin" /> {t("app.body.scanning")}
       </Centered>
     );
   }
@@ -265,9 +270,9 @@ function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: Bod
         <p>{state.message}</p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={onSettings}>
-            <FolderCog /> Set game folder
+            <FolderCog /> {t("app.body.setGameFolder")}
           </Button>
-          <Button onClick={onRescan}>Try again</Button>
+          <Button onClick={onRescan}>{t("app.body.tryAgain")}</Button>
         </div>
       </Centered>
     );

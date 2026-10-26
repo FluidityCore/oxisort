@@ -1,4 +1,6 @@
+import i18n from "i18next";
 import { CircleCheck, Download, ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,16 +31,17 @@ export function UpdatesDialog({
   onOpenPage,
   onUpdate,
 }: UpdatesDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Updates</DialogTitle>
-          <DialogDescription>Installed mods that have a newer version available.</DialogDescription>
+          <DialogTitle>{t("updates.dialog.title")}</DialogTitle>
+          <DialogDescription>{t("updates.dialog.description")}</DialogDescription>
         </DialogHeader>
         {updates.length === 0 ? (
           <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-            <CircleCheck className="size-4" /> All mods are up to date
+            <CircleCheck className="size-4" /> {t("updates.dialog.upToDate")}
           </p>
         ) : (
           <ul className="max-h-96 divide-y overflow-y-auto" data-testid="updates-list">
@@ -58,7 +61,7 @@ export function UpdatesDialog({
                 void onUpdate(items).then((started) => started && onOpenChange(false));
               }}
             >
-              <Download /> Update with SteamCMD
+              <Download /> {t("updates.dialog.updateWithSteamcmd")}
             </Button>
           </DialogFooter>
         )}
@@ -68,22 +71,26 @@ export function UpdatesDialog({
 }
 
 function formatDate(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleDateString();
+  return new Date(seconds * 1000).toLocaleDateString(i18n.language);
 }
 
 type UpdateRowProps = { update: ModUpdate; onOpenPage: (modId: string) => void };
 
 function UpdateRow({ update, onOpenPage }: UpdateRowProps) {
+  const { t } = useTranslation();
   return (
     <li className="flex items-center gap-3 py-2 text-sm" data-testid="update-entry">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{update.title}</p>
         <p className="text-xs text-muted-foreground">
-          Installed {formatDate(update.local_updated)} · Latest {formatDate(update.remote_updated)}
+          {t("updates.row.dates", {
+            installed: formatDate(update.local_updated),
+            latest: formatDate(update.remote_updated),
+          })}
         </p>
       </div>
       <Button variant="outline" size="sm" onClick={() => onOpenPage(update.mod_id)}>
-        <ExternalLink /> Open page
+        <ExternalLink /> {t("updates.row.openPage")}
       </Button>
     </li>
   );
