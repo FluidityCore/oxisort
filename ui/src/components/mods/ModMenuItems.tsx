@@ -15,6 +15,8 @@ export type ModMenuActions = {
   onUnsubscribe: (ids: string[]) => void;
   /** Opens the rule editor for this mod. */
   onEditRules: (id: string) => void;
+  /** Opens the color, tags and comment of this mod for editing. */
+  onEditNotes: (id: string) => void;
 };
 
 type ModMenuItemsProps = ModMenuActions & {
@@ -69,6 +71,9 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
       )}
       {single && (
         <ContextMenuItem onSelect={() => actions.onEditRules(ids[0])}>Edit rules…</ContextMenuItem>
+      )}
+      {single && (
+        <ContextMenuItem onSelect={() => actions.onEditNotes(ids[0])}>Notes…</ContextMenuItem>
       )}
       <ContextMenuSeparator />
       {single && active.length === 1 && <DividerItems id={ids[0]} dispatch={dispatch} />}

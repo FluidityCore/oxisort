@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { TranslationNames } from "@/lib/translations";
-import type { Divider, IssuesById, ModsById } from "@/lib/types";
+import type { Divider, IssuesById, ModsById, NotesById } from "@/lib/types";
 import { rowsOf, visibleRows, type ActiveRow } from "@/state/dividers";
 import type { ListName, SelectMode } from "@/state/modListReducer";
 
@@ -30,6 +30,8 @@ export type ModListPanelProps = {
   list: ListName;
   ids: string[];
   mods: ModsById;
+  /** The user's color, tags and comment per mod. */
+  notes: NotesById;
   /** Set only for the active list, the one that has dividers. */
   dividers?: DividerList;
   issues: IssuesById;
@@ -52,8 +54,8 @@ export function ModListPanel(props: ModListPanelProps) {
   const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
   const filtering = isFiltering(filter);
   const visible = useMemo(
-    () => filterMods(props.ids, props.mods, props.issues, props.stats, filter),
-    [props.ids, props.mods, props.issues, props.stats, filter],
+    () => filterMods(props.ids, props.mods, props.issues, props.stats, filter, props.notes),
+    [props.ids, props.mods, props.issues, props.stats, filter, props.notes],
   );
   const rows = useMemo(() => shownRows(props.ids, props.dividers), [props.ids, props.dividers]);
   const shown = useMemo(() => modIds(rows), [rows]);
@@ -107,6 +109,7 @@ function row(props: ModListPanelProps, id: string, order: string[]) {
       mod={props.mods[id]}
       position={props.list === "active" ? props.ids.indexOf(id) + 1 : undefined}
       issues={props.issues[id]}
+      note={props.notes[id]}
       translations={props.translations?.[id]}
       selected={props.selection.has(id)}
       toggle={props.toggle}

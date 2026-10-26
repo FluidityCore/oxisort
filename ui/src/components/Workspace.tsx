@@ -1,4 +1,4 @@
-import { useMemo, type Dispatch } from "react";
+import { useMemo, useState, type Dispatch } from "react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -8,6 +8,7 @@ import { DeleteModsDialog } from "@/components/mods/DeleteModsDialog";
 import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
+import { ModNoteDialog } from "@/components/mods/ModNoteDialog";
 import { ModListPanel, type DividerList } from "@/components/mods/ModListPanel";
 import { TranslationBar } from "@/components/mods/TranslationBar";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
@@ -16,6 +17,7 @@ import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
+import { useModNotes } from "@/hooks/useModNotes";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
@@ -79,6 +81,8 @@ export function Workspace(props: WorkspaceProps) {
   const selectRow = (id: string, mode: SelectMode, order: string[]) =>
     dispatch({ type: "select", id, mode, order });
   const selection = useMemo(() => new Set(state.selection), [state.selection]);
+  const saveNote = useModNotes(gameId, dispatch);
+  const [notesFor, setNotesFor] = useState<string | null>(null);
   const dividers = useDividerList(state, dispatch);
   const deletion = useDeleteMods(gameId, onModsRemoved);
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
@@ -93,6 +97,7 @@ export function Workspace(props: WorkspaceProps) {
   };
   const shared = {
     mods: state.mods,
+    notes: state.notes,
     issues: issuesById,
     stats: state.stats,
     selection,
@@ -117,6 +122,7 @@ export function Workspace(props: WorkspaceProps) {
           onDelete={deletion.request}
           onUnsubscribe={unsubscription.request}
           onEditRules={userRules.show}
+          onEditNotes={setNotesFor}
         >
           <ModDnd
             active={state.active}
@@ -161,6 +167,8 @@ export function Workspace(props: WorkspaceProps) {
           onOpenWorkshop={(id) => void openWorkshop(id)}
           replacement={state.selected ? replacements.byMod[state.selected] : undefined}
           onOpenReplacement={(id) => void replacements.openPage(id)}
+          note={state.selected ? state.notes[state.selected] : undefined}
+          onNoteChange={(id, note) => void saveNote(id, note)}
         />
       </main>
       <IssuesPanel
@@ -186,6 +194,12 @@ export function Workspace(props: WorkspaceProps) {
         catalog={catalog}
         onOpenWorkshop={(id) => void openWorkshop(id)}
         dispatch={dispatch}
+      />
+      <ModNoteDialog
+        mod={notesFor ? (state.mods[notesFor] ?? null) : null}
+        note={notesFor ? state.notes[notesFor] : undefined}
+        onChange={(id, note) => void saveNote(id, note)}
+        onClose={() => setNotesFor(null)}
       />
       <DeleteModsDialog deletion={deletion} mods={state.mods} />
       <UnsubscribeModsDialog unsubscription={unsubscription} mods={state.mods} />

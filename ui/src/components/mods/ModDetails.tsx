@@ -4,11 +4,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ModDescription } from "@/components/mods/ModDescription";
+import { ModNoteEditor } from "@/components/mods/ModNoteEditor";
 import { useModPreview } from "@/hooks/useModPreview";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import { extraFields, formatBytes } from "@/lib/modDetails";
-import type { CommunityRulesForMod, Issue, Mod, ModReplacement, ModsById } from "@/lib/types";
+import type {
+  CommunityRulesForMod,
+  Issue,
+  Mod,
+  ModNote,
+  ModReplacement,
+  ModsById,
+} from "@/lib/types";
 
 type ModDetailsProps = {
   gameId: string;
@@ -33,6 +41,10 @@ type ModDetailsProps = {
   replacement: ModReplacement | undefined;
   /** Opens the page of the replacement suggested for the mod with this id. */
   onOpenReplacement: (id: string) => void;
+  /** The user's color, tags and comment for this mod, if any. */
+  note: ModNote | undefined;
+  /** Saves the mod's new note. */
+  onNoteChange: (id: string, note: ModNote) => void;
 };
 
 export function ModDetails({
@@ -49,6 +61,8 @@ export function ModDetails({
   onOpenWorkshop,
   replacement,
   onOpenReplacement,
+  note,
+  onNoteChange,
 }: ModDetailsProps) {
   const preview = useModPreview(gameId, mod);
   if (!mod) {
@@ -72,6 +86,11 @@ export function ModDetails({
       {replacement && (
         <ReplacementNote replacement={replacement} onOpen={() => onOpenReplacement(mod.id.id)} />
       )}
+      <ModNoteEditor
+        key={`notes-${mod.id.id}`}
+        note={note}
+        onChange={(next) => onNoteChange(mod.id.id, next)}
+      />
       {mod.description && <ModDescription key={mod.id.id} text={mod.description} />}
       {mod.url && <WebPage url={mod.url} onOpen={() => onOpenUrl(mod.id.id)} />}
       <Button
