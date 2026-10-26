@@ -62,6 +62,10 @@ impl GameAdapter for RimWorld {
         Some(paths::local_mods_dir(&paths.game_dir))
     }
 
+    fn texture_folder(&self) -> Option<&'static str> {
+        Some("Textures")
+    }
+
     // Adapted from RimSort app/views/troubleshooting_dialog.py (GPL-3.0).
     fn config_resets(&self, paths: &GamePaths) -> Vec<ConfigReset> {
         paths
@@ -237,6 +241,11 @@ mod tests {
     #[test]
     fn rimworld_is_sold_on_steam() {
         assert_eq!(RimWorld.steam_app_id(), Some(294100));
+    }
+
+    #[test]
+    fn textures_live_in_the_textures_folder() {
+        assert_eq!(RimWorld.texture_folder(), Some("Textures"));
     }
 
     #[test]
