@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 oxisort-core.workspace = true
+flate2 = "1.1.10"
 oxisort-steam.workspace = true
 rayon = "1.12.0"
 roxmltree = "0.21.1"
