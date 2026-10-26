@@ -18,6 +18,7 @@ import { FoldersButton } from "@/components/toolbar/FoldersButton";
 import { ReplacementsButton } from "@/components/toolbar/ReplacementsButton";
 import { RulesButton } from "@/components/toolbar/RulesButton";
 import { UpdatesButton } from "@/components/toolbar/UpdatesButton";
+import { WorkshopButton } from "@/components/toolbar/WorkshopButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Replacements } from "@/hooks/useReplacements";
@@ -93,6 +94,7 @@ function ToolbarMenus(props: ToolbarProps) {
         disabled={props.busy || !props.scan}
         onInstalled={props.onModInstalled}
       />
+      <WorkshopButton gameId={props.gameId} onRescan={props.onRescan} />
       <Button variant="ghost" size="sm" onClick={props.onSettings} aria-label="Settings">
         <Settings />
       </Button>
