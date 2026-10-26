@@ -16,7 +16,7 @@ export function ToddsSection() {
         {t("settings.todds.title")}
       </h3>
       <p className="text-sm text-muted-foreground">{t("settings.todds.description")}</p>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm" data-testid="todds-status">
           {describe(info)}
         </p>

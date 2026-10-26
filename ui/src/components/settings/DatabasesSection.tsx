@@ -15,7 +15,7 @@ export function DatabasesSection({ gameId }: { gameId: string }) {
         {t("settings.databases.title")}
       </h3>
       <p className="text-sm text-muted-foreground">{t("settings.databases.description")}</p>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm" data-testid="catalog-status">
           {t("settings.databases.status", {
             status: loaded ? describeCatalog(status) : t("settings.databases.checking"),

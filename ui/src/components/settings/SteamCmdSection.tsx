@@ -17,7 +17,7 @@ export function SteamCmdSection() {
         SteamCMD
       </h3>
       <p className="text-sm text-muted-foreground">{t("settings.steamcmd.description")}</p>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm" data-testid="steamcmd-status">
           {info === null
             ? t("settings.steamcmd.checking")
@@ -25,7 +25,7 @@ export function SteamCmdSection() {
               ? t("settings.steamcmd.installed")
               : t("settings.steamcmd.notInstalled")}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {info?.installed && (
             <Button variant="outline" onClick={() => void clearCache()} disabled={busy}>
               {t("settings.steamcmd.clearCache")}
