@@ -19,6 +19,11 @@ function catalogUpdated() {
   listeners.forEach((listener) => listener());
 }
 
+/** Changes whenever the catalog is downloaded again, for what is derived from it. */
+export function useCatalogVersion(): number {
+  return useSyncExternalStore(subscribe, () => version);
+}
+
 /** Age and size of the downloaded Workshop database, and a way to download it again. */
 export function useCatalogUpdate(gameId: string) {
   const [status, setStatus] = useState<CatalogStatus | null>(null);

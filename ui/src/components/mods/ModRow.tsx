@@ -2,6 +2,7 @@ import type { HTMLAttributes, MouseEvent, Ref } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { IssueIcon } from "@/components/mods/IssueIcon";
+import { TranslationIcon } from "@/components/mods/TranslationIcon";
 import { Button } from "@/components/ui/button";
 import type { Issue, Mod } from "@/lib/types";
 import type { SelectMode } from "@/state/modListReducer";
@@ -12,6 +13,8 @@ export type ModRowProps = {
   mod: Mod;
   position?: number;
   issues: Issue[] | undefined;
+  /** Names of this mod's installed translations, when the status is shown. */
+  translations?: string[];
   selected: boolean;
   toggle: ToggleDirection;
   onSelect: (mode: SelectMode) => void;
@@ -30,6 +33,7 @@ export function ModRow({
   mod,
   position,
   issues,
+  translations,
   selected,
   toggle,
   onSelect,
@@ -53,6 +57,7 @@ export function ModRow({
         <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">{position}</span>
       )}
       <span className="min-w-0 flex-1 truncate">{mod.name}</span>
+      <TranslationIcon names={translations} />
       <IssueIcon issues={issues} />
       <Button
         variant="ghost"
