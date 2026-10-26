@@ -1,10 +1,11 @@
-import { FolderOpen } from "lucide-react";
+import { ExternalLink, FolderOpen } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ModDescription } from "@/components/mods/ModDescription";
 import { useModPreview } from "@/hooks/useModPreview";
+import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import { extraFields, formatBytes } from "@/lib/modDetails";
 import type { CommunityRulesForMod, Issue, Mod, ModsById } from "@/lib/types";
@@ -24,6 +25,10 @@ type ModDetailsProps = {
   onOpenFolder: (id: string) => void;
   /** Opens the web page of the mod with this id in the browser. */
   onOpenUrl: (id: string) => void;
+  /** Names of the missing mods the catalog knows. */
+  catalog: CatalogEntries;
+  /** Opens the Workshop page of the catalog mod with this id. */
+  onOpenWorkshop: (id: string) => void;
 };
 
 export function ModDetails({
@@ -36,6 +41,8 @@ export function ModDetails({
   size,
   onOpenFolder,
   onOpenUrl,
+  catalog,
+  onOpenWorkshop,
 }: ModDetailsProps) {
   const preview = useModPreview(gameId, mod);
   if (!mod) {
@@ -74,12 +81,32 @@ export function ModDetails({
       <Relation label="Incompatible with" ids={mod.incompatible_with} mods={mods} />
       {community && <CommunityRules rules={community} mods={mods} />}
       {issues?.map((issue, i) => (
-        <p key={i} className={issue.severity === "Error" ? "text-destructive" : "text-warning"}>
-          {describeIssue(issue, mods)}
-        </p>
+        <div key={i} className="flex flex-col items-start gap-1">
+          <p className={issue.severity === "Error" ? "text-destructive" : "text-warning"}>
+            {describeIssue(issue, mods, catalog)}
+          </p>
+          <WorkshopLinks issue={issue} catalog={catalog} onOpen={onOpenWorkshop} />
+        </div>
       ))}
     </aside>
   );
+}
+
+/** A Workshop button for each mod a missing-dependency issue names that the catalog knows. */
+function WorkshopLinks(props: {
+  issue: Issue;
+  catalog: CatalogEntries;
+  onOpen: (id: string) => void;
+}) {
+  const { issue, catalog, onOpen } = props;
+  if (typeof issue.kind !== "object" || issue.kind.MissingDependency.installed) return null;
+  return issue.related
+    .filter((id) => catalog[id])
+    .map((id) => (
+      <Button key={id} variant="outline" size="xs" onClick={() => onOpen(id)}>
+        <ExternalLink /> Workshop: {catalog[id].name}
+      </Button>
+    ));
 }
 
 function Summary({ mod, size }: { mod: Mod; size: number | undefined }) {
