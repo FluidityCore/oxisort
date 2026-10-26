@@ -173,6 +173,26 @@ export const commands = {
 	ignoreIssue: (gameId: string, entry: IgnoredIssue) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("ignore_issue", { gameId, entry })),
 	/**  Shows `entry` again. Returns the ignored list. */
 	unignoreIssue: (gameId: string, entry: IgnoredIssue) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("unignore_issue", { gameId, entry })),
+	steamcmdInfo: () => __TAURI_INVOKE<SteamCmdInfo>("steamcmd_info"),
+	/**  Downloads SteamCMD from Valve and unpacks it, replacing the copy already there. */
+	installSteamcmd: () => typedError<SteamCmdInfo, CommandError>(__TAURI_INVOKE("install_steamcmd")),
+	/**
+	 *  Sets (or, with `None`, resets) the SteamCMD folder, and whether downloads are validated.
+	 *  The folder must be an absolute path; it is created when SteamCMD is installed.
+	 */
+	setSteamcmdOptions: (folder: string | null, validate: boolean) => typedError<SteamCmdInfo, CommandError>(__TAURI_INVOKE("set_steamcmd_options", { folder, validate })),
+	/**  Deletes SteamCMD's depot cache. */
+	clearSteamcmdCache: () => typedError<null, CommandError>(__TAURI_INVOKE("clear_steamcmd_cache")),
+	/**
+	 *  Starts downloading Workshop items of the game with SteamCMD, in the
+	 *  background, and links them into the game's mods folder. Follow it with
+	 *  [`steamcmd_download_status`]. Needs a scanned game that is on Steam.
+	 */
+	startSteamcmdDownload: (gameId: string, workshopIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("start_steamcmd_download", { gameId, workshopIds })),
+	/**  The latest download's live log and each item's result. */
+	steamcmdDownloadStatus: () => __TAURI_INVOKE<DownloadStatus_Serialize>("steamcmd_download_status"),
+	/**  Stops the running download. */
+	cancelSteamcmdDownload: () => __TAURI_INVOKE<void>("cancel_steamcmd_download"),
 };
 
 /* Types */
@@ -270,6 +290,29 @@ export type Divider_Serialize = {
 	name: string,
 	/**  The mod right before the divider; `None` puts it at the top. */
 	after_mod_id: string | null,
+};
+
+/**  A snapshot of the latest download. */
+export type DownloadStatus = DownloadStatus_Serialize | DownloadStatus_Deserialize;
+
+/**  A snapshot of the latest download. */
+export type DownloadStatus_Deserialize = {
+	phase: Phase,
+	items: ItemStatus_Deserialize[],
+	/**  SteamCMD's output (progress lines collapsed) and what Oxisort did after it. */
+	log: string[],
+	/**  Set when the download couldn't run at all (SteamCMD wouldn't start…). */
+	error?: string | null,
+};
+
+/**  A snapshot of the latest download. */
+export type DownloadStatus_Serialize = {
+	phase: Phase,
+	items: ItemStatus_Serialize[],
+	/**  SteamCMD's output (progress lines collapsed) and what Oxisort did after it. */
+	log: string[],
+	/**  Set when the download couldn't run at all (SteamCMD wouldn't start…). */
+	error: string | null,
 };
 
 /**  Relations a rule source adds to one mod. */
@@ -422,6 +465,28 @@ export type IssueKind =
 /**  The mod is placed before a mod it must load after (or vice versa). */
 "OrderViolation";
 
+export type ItemState = "Pending" | 
+/**  Downloaded, and linked where the game loads mods from. */
+"Downloaded" | "Failed" | 
+/**  Not tried: the download was cancelled first. */
+"Skipped";
+
+export type ItemStatus = ItemStatus_Serialize | ItemStatus_Deserialize;
+
+export type ItemStatus_Deserialize = {
+	id: string,
+	state: ItemState,
+	/**  Why it failed, or a note about what was done. */
+	detail?: string | null,
+};
+
+export type ItemStatus_Serialize = {
+	id: string,
+	state: ItemState,
+	/**  Why it failed, or a note about what was done. */
+	detail: string | null,
+};
+
 export type ListNotes = ListNotes_Serialize | ListNotes_Deserialize;
 
 export type ListNotes_Deserialize = {
@@ -513,6 +578,8 @@ export type ModUpdate = {
 	local_updated: number,
 	/**  Seconds since the Unix epoch. */
 	remote_updated: number,
+	/**  The mod's id in the remote catalog (its Workshop id). */
+	remote_id: string,
 	url: string,
 };
 
@@ -573,6 +640,10 @@ export type Mod_Serialize = {
 	incompatible_with: string[],
 	extra: Value,
 };
+
+export type Phase = 
+/**  No download was started yet. */
+"Idle" | "Running" | "Finished" | "Cancelled";
 
 /**  When the database was downloaded and how many replacements it holds. */
 export type ReplacementsInfo = {
@@ -666,6 +737,16 @@ export type Snapshot_Serialize = {
 	game_version: string | null,
 	/**  What was saved, in order: the active mods, then the missing ones. */
 	active: string[],
+};
+
+/**  SteamCMD's state and options, for Settings. */
+export type SteamCmdInfo = {
+	installed: boolean,
+	/**  The folder holding SteamCMD and its downloads. */
+	folder: string,
+	/**  Whether the folder was chosen by the user rather than Oxisort's own. */
+	custom_folder: boolean,
+	validate: boolean,
 };
 
 /**  An installed translation and the installed mod it translates. */
