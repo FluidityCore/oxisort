@@ -89,6 +89,11 @@ export const commands = {
 	 *  supplies a URL.
 	 */
 	openCatalogPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_catalog_page", { gameId, modId })),
+	/**
+	 *  The installed translation mods and the installed mods they translate, or
+	 *  `CatalogNeeded` if the game's catalog was never downloaded. Needs a scanned game.
+	 */
+	installedTranslations: (gameId: string) => typedError<InstalledTranslations, CommandError>(__TAURI_INVOKE("installed_translations", { gameId })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
 	/**
@@ -323,6 +328,12 @@ export type ImportedList = {
 	missing: string[],
 };
 
+/**
+ *  What [`find`] can say: without a catalog nothing is known, which is not
+ *  the same as having no translations.
+ */
+export type InstalledTranslations = { state: "CatalogNeeded" } | { state: "Found"; pairs: TranslationPair[] };
+
 export type Issue = {
 	kind: IssueKind,
 	severity: Severity,
@@ -526,6 +537,12 @@ export type Snapshot_Serialize = {
 	game_version: string | null,
 	/**  What was saved, in order: the active mods, then the missing ones. */
 	active: string[],
+};
+
+/**  An installed translation and the installed mod it translates. */
+export type TranslationPair = {
+	translation_mod_id: string,
+	target_mod_id: string,
 };
 
 /**  A Workshop mod that Steam couldn't unsubscribe from. */

@@ -6,6 +6,7 @@ use crate::catalog::{self, Catalog, CatalogEntry, CatalogStatus};
 use crate::error::CommandError;
 use crate::state::AppState;
 use crate::steam_workshop;
+use crate::translations::{self, InstalledTranslations};
 use crate::url::open_url;
 
 /// The game's catalog: the one in memory, else the cached download (parsed off
@@ -92,4 +93,29 @@ pub fn open_catalog_page(
         .filter(|_| adapter.steam_app_id().is_some())
         .ok_or_else(|| CommandError::Unavailable(format!("{mod_id} has no Workshop page")))?;
     open_url(&app, &steam_workshop::page_url(&remote_id))
+}
+
+/// The installed translation mods and the installed mods they translate, or
+/// `CatalogNeeded` if the game's catalog was never downloaded. Needs a scanned game.
+#[tauri::command]
+#[specta::specta]
+pub async fn installed_translations(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<InstalledTranslations, CommandError> {
+    let Some(catalog) = loaded(&state, &game_id).await? else {
+        return Ok(InstalledTranslations::CatalogNeeded);
+    };
+    let adapter = state.adapter(&game_id)?;
+    let (paths, mod_ids) = state.with_game(&game_id, |game| {
+        let ids: Vec<String> = game.mods.iter().map(|found| found.id.id.clone()).collect();
+        (game.paths.clone(), ids)
+    })?;
+    let pairs = tauri::async_runtime::spawn_blocking(move || {
+        let installed = adapter.installed_remote_versions(&paths)?;
+        Ok::<_, CommandError>(translations::find(&mod_ids, &installed, &catalog))
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))??;
+    Ok(InstalledTranslations::Found(pairs))
 }
