@@ -66,6 +66,22 @@ export const commands = {
 	 */
 	unsubscribeMods: (gameId: string, modIds: string[]) => typedError<UnsubscribeResult, CommandError>(__TAURI_INVOKE("unsubscribe_mods", { gameId, modIds })),
 	/**
+	 *  Subscribes to Workshop items through Steam, with the separate Steam helper
+	 *  program (see [`steam_helper`]), and asks Steam to download them right away.
+	 *  Nothing is sent to Steam if any id isn't a published file id.
+	 */
+	subscribeMods: (gameId: string, workshopIds: string[]) => typedError<SubscribeResult, CommandError>(__TAURI_INVOKE("subscribe_mods", { gameId, workshopIds })),
+	/**
+	 *  Opens the game's Workshop in its own window, where the user can browse and
+	 *  subscribe, or brings the open one to the front.
+	 */
+	openWorkshopBrowser: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_browser", { gameId })),
+	/**
+	 *  The items to subscribe to for a Workshop page: the children of a
+	 *  collection, or the item itself.
+	 */
+	workshopItemIds: (itemId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("workshop_item_ids", { itemId })),
+	/**
 	 *  Size and newest file time of every scanned mod's folder, by mod id. Computed
 	 *  off the main thread in one walk and kept until the game is scanned again.
 	 */
@@ -747,6 +763,18 @@ export type SteamCmdInfo = {
 	/**  Whether the folder was chosen by the user rather than Oxisort's own. */
 	custom_folder: boolean,
 	validate: boolean,
+};
+
+/**  A Workshop item that Steam couldn't subscribe to. */
+export type SubscribeFailure = {
+	workshop_id: string,
+	reason: string,
+};
+
+export type SubscribeResult = {
+	/**  Ids of the items Steam subscribed to; it downloads them itself. */
+	subscribed: string[],
+	failed: SubscribeFailure[],
 };
 
 /**  An installed translation and the installed mod it translates. */
