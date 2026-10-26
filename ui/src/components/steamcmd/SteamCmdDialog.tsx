@@ -36,7 +36,7 @@ export function SteamCmdDialog({ download }: { download: SteamCmdDownload }) {
               Cancel
             </Button>
           ) : (
-            <Button onClick={close}>Close</Button>
+            <Button onClick={close}>Done</Button>
           )}
         </DialogFooter>
       </DialogContent>
