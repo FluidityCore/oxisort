@@ -95,11 +95,7 @@ fn run(tool: &str, args: &[&str], cwd: Option<&Path>) -> Result<Output, CommandE
     if let Some(cwd) = cwd {
         command.current_dir(cwd);
     }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x0800_0000);
-    }
+    crate::process::hide_console(&mut command);
     let output = command
         .output()
         .map_err(|error| CommandError::Unavailable(format!("{tool} is unavailable: {error}")))?;
