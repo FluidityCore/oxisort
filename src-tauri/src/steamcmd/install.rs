@@ -2,13 +2,11 @@
 //! system's `tar` (Windows 10+ ships one that also reads `.zip`).
 
 use std::fs;
-use std::path::Path;
-use std::process::Command;
 use std::time::Duration;
 
 use super::Layout;
 use crate::error::CommandError;
-use crate::process::{hide_console, tar_program};
+use crate::process::extract_archive;
 use crate::remote_db;
 
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
@@ -47,7 +45,7 @@ pub fn install(layout: &Layout) -> Result<(), CommandError> {
     let archive = dir.join(installer.file_name);
     let bytes = remote_db::download(&url, DOWNLOAD_TIMEOUT)?;
     fs::write(&archive, bytes).map_err(file_error)?;
-    extract(&archive, &dir)?;
+    extract_archive(&archive, &dir, "SteamCMD")?;
     fs::remove_file(&archive).map_err(file_error)?;
     if layout.program().is_file() {
         return Ok(());
@@ -55,28 +53,6 @@ pub fn install(layout: &Layout) -> Result<(), CommandError> {
     Err(CommandError::Internal(format!(
         "SteamCMD wasn't found in {} after unpacking it",
         dir.display()
-    )))
-}
-
-fn extract(archive: &Path, into: &Path) -> Result<(), CommandError> {
-    let program = tar_program();
-    let mut command = Command::new(&program);
-    command.arg("-xf").arg(archive).arg("-C").arg(into);
-    hide_console(&mut command);
-    let output = command.output().map_err(|error| {
-        CommandError::Unavailable(format!(
-            "SteamCMD can't be unpacked: {} isn't available ({error})",
-            program.display()
-        ))
-    })?;
-    if output.status.success() {
-        return Ok(());
-    }
-    let reason = String::from_utf8_lossy(&output.stderr);
-    Err(CommandError::File(format!(
-        "unpacking {} failed: {}",
-        archive.display(),
-        reason.trim()
     )))
 }
 
@@ -93,6 +69,8 @@ pub fn clear_cache(layout: &Layout) -> Result<(), CommandError> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
     use super::*;
 
     #[test]

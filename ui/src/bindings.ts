@@ -217,6 +217,23 @@ export const commands = {
 	steamcmdDownloadStatus: () => __TAURI_INVOKE<DownloadStatus_Serialize>("steamcmd_download_status"),
 	/**  Stops the running download. */
 	cancelSteamcmdDownload: () => __TAURI_INVOKE<void>("cancel_steamcmd_download"),
+	toddsInfo: () => __TAURI_INVOKE<ToddsInfo_Serialize>("todds_info"),
+	/**
+	 *  Downloads the latest todds from GitHub and unpacks it, replacing the copy
+	 *  already there.
+	 */
+	installTodds: () => typedError<ToddsInfo_Serialize, CommandError>(__TAURI_INVOKE("install_todds")),
+	setToddsOptions: (overwrite: boolean, dryRun: boolean) => typedError<ToddsInfo_Serialize, CommandError>(__TAURI_INVOKE("set_todds_options", { overwrite, dryRun })),
+	/**
+	 *  Starts todds over the folders of the scanned mods `mod_ids`, in the
+	 *  background, with the saved options. Follow it with [`todds_status`]. Needs
+	 *  todds installed and a game whose textures can be optimized.
+	 */
+	startTodds: (gameId: string, preset: Preset, modIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("start_todds", { gameId, preset, modIds })),
+	/**  The latest todds run's live log. */
+	toddsStatus: () => __TAURI_INVOKE<ToddsStatus_Serialize>("todds_status"),
+	/**  Stops the running todds. */
+	cancelTodds: () => __TAURI_INVOKE<void>("cancel_todds"),
 };
 
 /* Types */
@@ -417,6 +434,8 @@ export type GameInfo = {
 	name: string,
 	/**  Whether the game is on Steam, so it can be launched through it. */
 	steam: boolean,
+	/**  Whether the game's textures can be optimized. */
+	textures: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -689,9 +708,16 @@ export type Mod_Serialize = {
 	extra: Value,
 };
 
+/**  Where a background program run (a SteamCMD download, todds…) is at. */
 export type Phase = 
-/**  No download was started yet. */
+/**  Nothing was started yet. */
 "Idle" | "Running" | "Finished" | "Cancelled";
+
+export type Preset = 
+/**  Encode PNG textures as DDS. */
+"Optimize" | 
+/**  Delete the DDS files todds made. */
+"Clean";
 
 /**  When the database was downloaded and how many replacements it holds. */
 export type ReplacementsInfo = {
@@ -807,6 +833,58 @@ export type SubscribeResult = {
 	/**  Ids of the items Steam subscribed to; it downloads them itself. */
 	subscribed: string[],
 	failed: SubscribeFailure[],
+};
+
+/**  todds' state and options, for Settings. */
+export type ToddsInfo = ToddsInfo_Serialize | ToddsInfo_Deserialize;
+
+/**  todds' state and options, for Settings. */
+export type ToddsInfo_Deserialize = {
+	installed: boolean,
+	/**  The release that was installed, if known. */
+	version?: string | null,
+	overwrite: boolean,
+	dry_run: boolean,
+};
+
+/**  todds' state and options, for Settings. */
+export type ToddsInfo_Serialize = {
+	installed: boolean,
+	/**  The release that was installed, if known. */
+	version: string | null,
+	overwrite: boolean,
+	dry_run: boolean,
+};
+
+/**  A snapshot of the latest run. */
+export type ToddsStatus = ToddsStatus_Serialize | ToddsStatus_Deserialize;
+
+/**  A snapshot of the latest run. */
+export type ToddsStatus_Deserialize = {
+	phase: Phase,
+	/**  What the run does; `None` before the first one. */
+	preset?: Preset | null,
+	dry_run: boolean,
+	/**  How many mod folders it goes over. */
+	mods: number,
+	/**  todds' output (progress lines collapsed). */
+	log: string[],
+	/**  Set when todds couldn't run, or failed. */
+	error?: string | null,
+};
+
+/**  A snapshot of the latest run. */
+export type ToddsStatus_Serialize = {
+	phase: Phase,
+	/**  What the run does; `None` before the first one. */
+	preset: Preset | null,
+	dry_run: boolean,
+	/**  How many mod folders it goes over. */
+	mods: number,
+	/**  todds' output (progress lines collapsed). */
+	log: string[],
+	/**  Set when todds couldn't run, or failed. */
+	error: string | null,
 };
 
 /**  An installed translation and the installed mod it translates. */
