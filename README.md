@@ -48,6 +48,20 @@ in Rust and Tauri, with a multi-game architecture. Parts of its logic are
 adapted from RimSort, which is licensed under the GNU General Public License
 v3.0. Thanks to the RimSort contributors for their work.
 
+## Downloaded databases
+
+Oxisort does not bundle community data: it downloads it when you ask, and
+keeps a copy per game in its config folder.
+
+- **Community rules** (Update rules): RimSort's
+  [Community Rules Database](https://github.com/RimSort/Community-Rules-Database),
+  CC0-1.0.
+- **Workshop database** (Settings > Databases): RimSort's
+  [Steam Workshop Database](https://github.com/RimSort/Steam-Workshop-Database),
+  CC0-1.0 (public domain dedication, checked on 2026-10-25). It names mods that
+  are not installed, such as the missing mods, and links to their Workshop
+  page.
+
 ## License
 
 Oxisort is licensed under the [GNU General Public License v3.0](LICENSE).
