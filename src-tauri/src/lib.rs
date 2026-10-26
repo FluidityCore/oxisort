@@ -1,3 +1,4 @@
+pub mod catalog;
 mod commands;
 pub mod community_rules;
 pub mod error;
@@ -22,9 +23,10 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
-    community, deletion, details, files, game_process as game_process_commands, games,
-    history as history_commands, launch, lists, logs as log_commands, mods,
-    settings as settings_commands, troubleshooting, unsubscribe, updates,
+    catalog as catalog_commands, community, deletion, details, files,
+    game_process as game_process_commands, games, history as history_commands, launch, lists,
+    logs as log_commands, mods, settings as settings_commands, troubleshooting, unsubscribe,
+    updates,
 };
 use crate::state::AppState;
 
@@ -60,6 +62,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::list_folders,
             files::open_folder,
             community::update_community_rules,
+            catalog_commands::catalog_status,
+            catalog_commands::update_catalog,
+            catalog_commands::catalog_entries,
+            catalog_commands::open_catalog_page,
             lists::import_mod_list,
             lists::export_mod_list,
             launch::launch_game,

@@ -75,6 +75,20 @@ export const commands = {
 	 *  mods they cover; rescan to apply them.
 	 */
 	updateCommunityRules: (gameId: string) => typedError<number, CommandError>(__TAURI_INVOKE("update_community_rules", { gameId })),
+	/**  Age and size of the game's cached catalog, or `None` if it was never downloaded. */
+	catalogStatus: (gameId: string) => typedError<CatalogStatus | null, CommandError>(__TAURI_INVOKE("catalog_status", { gameId })),
+	/**  Downloads the game's catalog, caches it and uses it from now on. */
+	updateCatalog: (gameId: string) => typedError<CatalogStatus, CommandError>(__TAURI_INVOKE("update_catalog", { gameId })),
+	/**
+	 *  What the catalog knows about each of `mod_ids` (installed or not): their
+	 *  names and remote ids. Empty when there is no usable catalog.
+	 */
+	catalogEntries: (gameId: string, modIds: string[]) => typedError<CatalogEntry[], CommandError>(__TAURI_INVOKE("catalog_entries", { gameId, modIds })),
+	/**
+	 *  Opens the Workshop page of a mod the catalog lists, by mod id: the UI never
+	 *  supplies a URL.
+	 */
+	openCatalogPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_catalog_page", { gameId, modId })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
 	/**
@@ -113,6 +127,20 @@ export const commands = {
 };
 
 /* Types */
+/**  What the catalog knows about a mod the UI asked for. */
+export type CatalogEntry = {
+	mod_id: string,
+	name: string,
+	remote_id: string,
+};
+
+/**  What the UI shows about the catalog: how old it is and how big. */
+export type CatalogStatus = {
+	/**  Seconds since the Unix epoch. */
+	downloaded_at: number,
+	mod_count: number,
+};
+
 /**  Errors sent to the frontend, tagged so the UI can react to each kind. */
 export type CommandError = 
 /**  No adapter is registered for this game id. */
