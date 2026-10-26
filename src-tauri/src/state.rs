@@ -10,6 +10,7 @@ use crate::error::CommandError;
 use crate::folder_stats::FolderStats;
 use crate::running::RunningGames;
 use crate::steamcmd::job::DownloadJob;
+use crate::todds::job::ToddsJob;
 
 /// The last scan of a game, kept so sort and validate only need mod ids.
 pub struct LoadedGame {
@@ -133,6 +134,8 @@ pub struct AppState {
     pub running: RunningGames,
     /// The latest SteamCMD download, running or finished.
     pub steamcmd: Arc<DownloadJob>,
+    /// The latest todds run, running or finished.
+    pub todds: Arc<ToddsJob>,
 }
 
 impl AppState {
@@ -166,6 +169,7 @@ impl AppState {
             config_dir,
             running: RunningGames::default(),
             steamcmd: Arc::new(DownloadJob::default()),
+            todds: Arc::new(ToddsJob::default()),
         }
     }
 

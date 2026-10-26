@@ -25,6 +25,7 @@ pub mod steam_workshop;
 pub mod steamcmd;
 #[cfg(test)]
 mod test_support;
+pub mod todds;
 pub mod translations;
 mod url;
 pub mod user_rules;
@@ -38,8 +39,8 @@ use crate::commands::{
     files, game_process as game_process_commands, games, history as history_commands, ignored,
     install, launch, lists, logs as log_commands, mods, notes,
     replacements as replacement_commands, settings as settings_commands,
-    steamcmd as steamcmd_commands, subscribe, troubleshooting, unsubscribe, updates,
-    user_rules as user_rules_commands, workshop,
+    steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
+    unsubscribe, updates, user_rules as user_rules_commands, workshop,
 };
 use crate::state::AppState;
 
@@ -126,6 +127,12 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             steamcmd_commands::start_steamcmd_download,
             steamcmd_commands::steamcmd_download_status,
             steamcmd_commands::cancel_steamcmd_download,
+            todds_commands::todds_info,
+            todds_commands::install_todds,
+            todds_commands::set_todds_options,
+            todds_commands::start_todds,
+            todds_commands::todds_status,
+            todds_commands::cancel_todds,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.

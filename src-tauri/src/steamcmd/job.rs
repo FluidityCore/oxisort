@@ -3,37 +3,23 @@
 //! cancel. One item failing never stops the others.
 
 use std::fs;
-use std::io::Read;
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Mutex, MutexGuard};
-use std::thread;
-use std::time::Duration;
 
 use serde::Serialize;
 
 use super::Layout;
 use super::link::{self, Action, Planned};
-use super::script::{self, LineSplitter, Outcome};
+use super::script::{self, Outcome};
 use crate::error::CommandError;
-use crate::process::hide_console;
+pub use crate::process::Phase;
+use crate::process::{hide_console, push_log, read_lines, watch};
 
 /// Oldest lines are dropped past this, so a long download can't grow without bound.
 const MAX_LOG_LINES: usize = 2000;
-const POLL_INTERVAL: Duration = Duration::from_millis(100);
 const PROGRESS_MARK: &str = "progress:";
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, specta::Type)]
-pub enum Phase {
-    /// No download was started yet.
-    #[default]
-    Idle,
-    Running,
-    Finished,
-    Cancelled,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
 pub enum ItemState {
@@ -126,17 +112,7 @@ impl DownloadJob {
 
     fn log(&self, line: String) {
         let mut status = self.lock();
-        let log = &mut status.log;
-        // SteamCMD redraws its progress many times a second: keep the latest only.
-        let redraw = line.contains(PROGRESS_MARK)
-            && log.last().is_some_and(|last| last.contains(PROGRESS_MARK));
-        if redraw {
-            log.pop();
-        }
-        log.push(line);
-        if log.len() > MAX_LOG_LINES {
-            log.remove(0);
-        }
+        push_log(&mut status.log, line, PROGRESS_MARK, MAX_LOG_LINES);
     }
 
     fn mark(&self, id: &str, state: ItemState, detail: Option<String>) {
@@ -238,56 +214,13 @@ fn run_batch(job: &DownloadJob, plan: &Plan, batch: &[String]) -> Result<(), Str
         .spawn()
         .map_err(|error| format!("{}: {error}", plan.program.display()))?;
     let lines = read_lines(&mut child);
-    watch(job, &mut child, &lines);
+    watch(
+        &mut child,
+        &lines,
+        || job.cancelled(),
+        |line| handle_line(job, line),
+    );
     Ok(())
-}
-
-/// The lines SteamCMD prints on stdout and stderr, as they come.
-fn read_lines(child: &mut Child) -> Receiver<String> {
-    let (sender, receiver) = mpsc::channel();
-    if let Some(stdout) = child.stdout.take() {
-        pipe_lines(stdout, sender.clone());
-    }
-    if let Some(stderr) = child.stderr.take() {
-        pipe_lines(stderr, sender);
-    }
-    receiver
-}
-
-fn pipe_lines(mut stream: impl Read + Send + 'static, sender: Sender<String>) {
-    thread::spawn(move || {
-        let mut splitter = LineSplitter::default();
-        let mut buffer = [0u8; 4096];
-        while let Ok(count) = stream.read(&mut buffer) {
-            if count == 0 {
-                break;
-            }
-            for line in splitter.push(&buffer[..count]) {
-                if sender.send(line).is_err() {
-                    return;
-                }
-            }
-        }
-        if let Some(line) = splitter.finish() {
-            let _ = sender.send(line);
-        }
-    });
-}
-
-/// Records SteamCMD's output until it exits, or kills it if the user cancels.
-fn watch(job: &DownloadJob, child: &mut Child, lines: &Receiver<String>) {
-    loop {
-        if job.cancelled() {
-            let _ = child.kill();
-            break;
-        }
-        match lines.recv_timeout(POLL_INTERVAL) {
-            Ok(line) => handle_line(job, line),
-            Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => break,
-        }
-    }
-    let _ = child.wait();
 }
 
 fn handle_line(job: &DownloadJob, line: String) {
