@@ -23,6 +23,7 @@ fn saved_game_dir_is_loaded_back_per_game() {
         game_dir: Some(PathBuf::from(r"D:\Games\RimWorld")),
         launch_via_steam: true,
         launch_args: r#"-savedatafolder="C:\My Saves""#.to_string(),
+        ..GameSettings::default()
     };
     settings::save(&dir, "rimworld", &chosen).expect("save settings");
 
