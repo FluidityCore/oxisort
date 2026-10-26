@@ -1,4 +1,5 @@
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
+import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
@@ -72,6 +73,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
       />
       {game.steam && <SteamCmdSection />}
       <DatabasesSection gameId={gameId} />
+      <AppUpdatesSection />
     </div>
   );
 }
