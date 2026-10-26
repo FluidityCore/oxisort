@@ -1,4 +1,5 @@
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
+import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
 import {
   Dialog,
@@ -26,7 +27,7 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
           <DialogDescription>Saved separately for each game.</DialogDescription>
@@ -62,6 +63,11 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
         }}
       />
       <LaunchSection game={game} saved={settings} onSaved={onClose} />
+      <CommunityRulesSection
+        gameId={gameId}
+        saved={settings.community_rules_source}
+        onSaved={onClose}
+      />
     </div>
   );
 }
