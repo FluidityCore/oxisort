@@ -40,6 +40,8 @@ pub struct AppSettings {
     /// Id of the game the user last picked in the game selector.
     pub selected_game: Option<String>,
     pub check_updates_on_start: bool,
+    /// Language of the interface (e.g. `en`, `es`); `None` follows the system's.
+    pub language: Option<String>,
 }
 
 impl Default for AppSettings {
@@ -47,6 +49,7 @@ impl Default for AppSettings {
         Self {
             selected_game: None,
             check_updates_on_start: true,
+            language: None,
         }
     }
 }

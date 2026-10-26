@@ -6,6 +6,7 @@ import toolbar from "./es/toolbar.json";
 import settings from "./es/settings.json";
 import mods from "./es/mods.json";
 import issues from "./es/issues.json";
+import language from "./es/language.json";
 import log from "./es/log.json";
 import history from "./es/history.json";
 import replacements from "./es/replacements.json";
@@ -25,6 +26,7 @@ export const es: typeof en = {
   settings,
   mods,
   issues,
+  language,
   log,
   history,
   replacements,
