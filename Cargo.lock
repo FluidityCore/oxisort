@@ -2603,6 +2603,7 @@ dependencies = [
 name = "oxisort-rimworld"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "oxisort-core",
  "oxisort-steam",
  "rayon",
