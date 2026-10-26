@@ -3,6 +3,12 @@ import { join } from "node:path";
 
 import { test as base, expect, type Browser, type BrowserType, type Page } from "@playwright/test";
 
+import {
+  UNREACHABLE_CATALOG_URL,
+  startCatalogServer,
+  type Catalog,
+  type CatalogServer,
+} from "./catalog-server";
 import { APP_EXE, REPO_ROOT } from "./paths";
 import { createSandbox, removeSandbox, type Sandbox } from "./sandbox";
 import { UNREACHABLE_STEAM_URL, startSteamApi, type SteamApi, type SteamItem } from "./steam-api";
@@ -13,6 +19,8 @@ export type App = {
   sandbox: Sandbox;
   /** The stand-in Steam API, when the test serves items with `steam`. */
   steamApi: SteamApi | null;
+  /** The stand-in Workshop database download, when the test serves a `catalog`. */
+  catalogServer: CatalogServer | null;
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
@@ -28,6 +36,7 @@ function launch(
   steamApiUrl: string,
   steamHelper: string,
   runningGames: string | null,
+  catalogUrl: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -39,6 +48,7 @@ function launch(
       OXISORT_STEAM_API_URL: steamApiUrl,
       OXISORT_STEAM_HELPER: steamHelper,
       OXISORT_OPEN_URL_LOG: sandbox.openUrlLog,
+      OXISORT_CATALOG_URL: catalogUrl,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       OXISORT_RUNNING_GAMES: runningGames ?? "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
@@ -93,6 +103,11 @@ type Options = {
   steamHelperReport: unknown;
   /** Simulated process image names for the already-running warning. */
   runningGames: string | null;
+  /**
+   * The Workshop database a local server serves. `null` points the app at an
+   * unreachable address, so no test ever downloads the real one.
+   */
+  catalog: Catalog | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -102,24 +117,52 @@ export const test = base.extend<{ app: App } & Options>({
   steam: [null, { option: true }],
   steamHelperReport: [NO_STEAM_REPORT, { option: true }],
   runningGames: [null, { option: true }],
+  catalog: [null, { option: true }],
   app: async (
-    { playwright, appSettings, communityRules, dialogFile, steam, steamHelperReport, runningGames },
+    {
+      playwright,
+      appSettings,
+      communityRules,
+      dialogFile,
+      steam,
+      steamHelperReport,
+      runningGames,
+      catalog,
+    },
     use,
   ) => {
     const sandbox = await createSandbox(communityRules, appSettings);
     const steamApi = steam ? await startSteamApi(steam.items) : null;
     const steamHelper = await writeSteamHelper(sandbox, steamHelperReport);
     const steamApiUrl = steamApi?.url ?? UNREACHABLE_STEAM_URL;
-    const child = launch(sandbox, nextPort, dialogFile, steamApiUrl, steamHelper, runningGames);
+    const catalogServer = catalog ? await startCatalogServer(catalog) : null;
+    const catalogUrl = catalogServer?.url ?? UNREACHABLE_CATALOG_URL;
+    const child = launch(
+      sandbox,
+      nextPort,
+      dialogFile,
+      steamApiUrl,
+      steamHelper,
+      runningGames,
+      catalogUrl,
+    );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
 
     const pid = child.pid ?? 0;
-    await use({ page, sandbox, steamApi, process: child, requestClose: () => postClose(pid) });
+    await use({
+      page,
+      sandbox,
+      steamApi,
+      catalogServer,
+      process: child,
+      requestClose: () => postClose(pid),
+    });
 
     await browser.close().catch(() => undefined);
     child.kill();
     await steamApi?.close();
+    await catalogServer?.close();
     await removeSandbox(sandbox);
   },
 });
