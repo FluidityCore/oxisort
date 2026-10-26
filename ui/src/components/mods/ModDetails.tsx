@@ -69,13 +69,13 @@ export function ModDetails({
   const preview = useModPreview(gameId, mod);
   if (!mod) {
     return (
-      <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
+      <aside className="w-full min-w-0 p-4 text-sm text-muted-foreground">
         {t("mods.details.empty")}
       </aside>
     );
   }
   return (
-    <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
+    <aside className="flex w-full min-w-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
       {preview && (
         <img
           src={preview}

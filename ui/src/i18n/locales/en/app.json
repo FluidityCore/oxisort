@@ -11,7 +11,9 @@
   "workspace": {
     "inactive": "Inactive",
     "active": "Active",
-    "newDivider": "New divider"
+    "newDivider": "New divider",
+    "resizeLists": "Resize the inactive and active lists",
+    "resizeDetails": "Resize the active list and the details"
   },
   "clipboard": {
     "copied": "Copied {{what}} to the clipboard",
