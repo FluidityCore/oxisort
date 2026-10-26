@@ -94,6 +94,17 @@ export const commands = {
 	 *  `CatalogNeeded` if the game's catalog was never downloaded. Needs a scanned game.
 	 */
 	installedTranslations: (gameId: string) => typedError<InstalledTranslations, CommandError>(__TAURI_INVOKE("installed_translations", { gameId })),
+	/**  When the replacements database was downloaded, or `None` if it never was. */
+	replacementsInfo: (gameId: string) => typedError<ReplacementsInfo | null, CommandError>(__TAURI_INVOKE("replacements_info", { gameId })),
+	/**  Downloads the game's replacements database and caches it. */
+	updateReplacements: (gameId: string) => typedError<ReplacementsInfo, CommandError>(__TAURI_INVOKE("update_replacements", { gameId })),
+	/**
+	 *  The scanned mods that have a replacement in the cached database. Needs a
+	 *  scanned game; empty if the database was never downloaded.
+	 */
+	listReplacements: (gameId: string) => typedError<ModReplacement[], CommandError>(__TAURI_INVOKE("list_replacements", { gameId })),
+	/**  Opens the Workshop page of the replacement suggested for a scanned mod. */
+	openReplacementPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_replacement_page", { gameId, modId })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
 	/**
@@ -381,6 +392,17 @@ export type ModId = {
 	id: string,
 };
 
+/**  An installed mod that has a suggested replacement. */
+export type ModReplacement = {
+	mod_id: string,
+	mod_name: string,
+	replacement_name: string,
+	/**  Whether the replacement is already installed. */
+	installed: boolean,
+	/**  Whether the replacement has a page to open. */
+	has_page: boolean,
+};
+
 /**  A folder that contains one mod per subfolder. */
 export type ModRoot = {
 	/**  Short label shown to the user and copied to [`Mod::source`]. */
@@ -455,6 +477,13 @@ export type Mod_Serialize = {
 	load_before: string[],
 	incompatible_with: string[],
 	extra: Value,
+};
+
+/**  When the database was downloaded and how many replacements it holds. */
+export type ReplacementsInfo = {
+	/**  Seconds since the Unix epoch. */
+	downloaded_at: number,
+	count: number,
 };
 
 /**  A file that couldn't be moved to the trash. */
