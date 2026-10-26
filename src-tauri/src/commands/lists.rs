@@ -6,6 +6,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::error::CommandError;
+use crate::link_lists::{self, SharedList};
 use crate::mod_lists::{self, ImportedList};
 use crate::state::AppState;
 
@@ -26,6 +27,67 @@ pub async fn import_mod_list(
         return Ok(None);
     };
     mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
+}
+
+/// Downloads a Rentry list and uses the same installed/missing split as file imports.
+#[tauri::command]
+#[specta::specta]
+pub async fn import_rentry_list(
+    state: State<'_, AppState>,
+    game_id: String,
+    link: String,
+) -> Result<ImportedList, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let installed = state.with_game(&game_id, |game| game.installed_ids())?;
+    let text = tauri::async_runtime::spawn_blocking(move || link_lists::read_rentry(&link))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))??;
+    let (active, missing) = adapter
+        .parse_mod_list(&text)?
+        .into_iter()
+        .partition(|id| installed.contains(id));
+    Ok(ImportedList { active, missing })
+}
+
+/// Imports Steam collection children by installed Workshop metadata and catalog ids.
+#[tauri::command]
+#[specta::specta]
+pub async fn import_workshop_collection(
+    state: State<'_, AppState>,
+    game_id: String,
+    link: String,
+) -> Result<ImportedList, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let (paths, installed) =
+        state.with_game(&game_id, |game| (game.paths.clone(), game.installed_ids()))?;
+    let cached = state.catalog(&game_id)?;
+    let base = state.config_dir.clone();
+    let id = game_id.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let children = link_lists::fetch_collection(&link)?;
+        let remote = adapter.installed_remote_versions(&paths)?;
+        let catalog = match cached {
+            Some(found) => Some(found),
+            None => crate::catalog::load(&base, &id, adapter.as_ref())?.map(Arc::new),
+        };
+        Ok(link_lists::map_collection(
+            &children,
+            &remote,
+            catalog.as_deref(),
+            |mod_id| installed.contains(mod_id),
+        ))
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Publishes the report currently shown in the UI.
+#[tauri::command]
+#[specta::specta]
+pub async fn share_rentry_list(text: String) -> Result<SharedList, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || link_lists::share_rentry(&text))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
 }
 
 /// Asks where to save and writes `ids` as a mod list file. Returns the file's

@@ -107,6 +107,12 @@ export const commands = {
 	openReplacementPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_replacement_page", { gameId, modId })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
+	/**  Downloads a Rentry list and uses the same installed/missing split as file imports. */
+	importRentryList: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_rentry_list", { gameId, link })),
+	/**  Imports Steam collection children by installed Workshop metadata and catalog ids. */
+	importWorkshopCollection: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_workshop_collection", { gameId, link })),
+	/**  Publishes the report currently shown in the UI. */
+	shareRentryList: (text: string) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_rentry_list", { text })),
 	/**
 	 *  Asks where to save and writes `ids` as a mod list file. Returns the file's
 	 *  path, or `None` if the user cancelled.
@@ -546,6 +552,11 @@ export type ScanResult_Serialize = {
 };
 
 export type Severity = "Error" | "Warning";
+
+export type SharedList = {
+	url: string,
+	edit_code: string,
+};
 
 /**  A mod list as it was when it was saved. */
 export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;
