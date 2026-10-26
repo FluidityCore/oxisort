@@ -61,6 +61,9 @@ keeps a copy per game in its config folder.
   CC0-1.0 (public domain dedication, checked on 2026-10-25). It names mods that
   are not installed, such as the missing mods, and links to their Workshop
   page.
+- **Use This Instead** (Replacements): replacements for outdated mods from
+  [emipa606/UseThisInstead](https://github.com/emipa606/UseThisInstead)
+  (`replacements.json.gz`), MIT License.
 
 ## License
 
