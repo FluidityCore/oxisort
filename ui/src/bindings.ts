@@ -38,6 +38,7 @@ export const commands = {
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
 	/**  Saves how the game is started. Through Steam is refused for a game that isn't on Steam. */
 	setLaunchOptions: (gameId: string, launchViaSteam: boolean, launchArgs: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_launch_options", { gameId, launchViaSteam, launchArgs })),
+	setCommunityRulesSource: (gameId: string, source: CommunityRulesSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_community_rules_source", { gameId, source })),
 	/**  Opens a scanned mod's folder in the system file manager. */
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 	/**  Opens the game's mod search page, including for mods that aren't installed. */
@@ -145,6 +146,8 @@ export type CommunityRules = {
 	total_mods: number,
 	rules: RuleSet,
 };
+
+export type CommunityRulesSource = { kind: "default" } | { kind: "url"; value: string } | { kind: "file"; value: string };
 
 /**  A group of config files that can be reset, as the UI shows it. */
 export type ConfigResetInfo = {
@@ -266,6 +269,8 @@ export type GameSettings_Deserialize = {
 	 *  (see `launch_options::split_args`) and added after the game's own.
 	 */
 	launch_args?: string,
+	/**  Where this game's community rules come from. */
+	community_rules_source?: CommunityRulesSource,
 };
 
 export type GameSettings_Serialize = {
@@ -278,6 +283,8 @@ export type GameSettings_Serialize = {
 	 *  (see `launch_options::split_args`) and added after the game's own.
 	 */
 	launch_args: string,
+	/**  Where this game's community rules come from. */
+	community_rules_source: CommunityRulesSource,
 };
 
 /**  A mod list read from a file. Nothing is applied until the user saves. */
