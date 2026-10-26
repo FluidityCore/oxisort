@@ -15,6 +15,8 @@ pub struct GameInfo {
     pub name: String,
     /// Whether the game is on Steam, so it can be launched through it.
     pub steam: bool,
+    /// Whether the game's textures can be optimized.
+    pub textures: bool,
 }
 
 impl GameInfo {
@@ -23,6 +25,7 @@ impl GameInfo {
             id: adapter.id().as_str().to_string(),
             name: adapter.display_name().to_string(),
             steam: adapter.steam_app_id().is_some(),
+            textures: adapter.texture_folder().is_some(),
         }
     }
 }

@@ -18,6 +18,7 @@ pub mod replacements;
 pub mod settings;
 pub mod steamcmd;
 pub mod subscribe;
+pub mod todds;
 pub mod troubleshooting;
 pub mod unsubscribe;
 pub mod updates;

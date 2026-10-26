@@ -94,39 +94,6 @@ fn report(rest: &str, outcome: Outcome) -> ItemReport {
     }
 }
 
-/// Cuts a program's raw output into lines. SteamCMD redraws its progress with
-/// a lone carriage return, so both `\r` and `\n` end a line.
-#[derive(Debug, Default)]
-pub struct LineSplitter {
-    pending: Vec<u8>,
-}
-
-impl LineSplitter {
-    /// The lines completed by `bytes`; the rest waits for more.
-    pub fn push(&mut self, bytes: &[u8]) -> Vec<String> {
-        let mut lines = Vec::new();
-        for &byte in bytes {
-            if byte == b'\r' || byte == b'\n' {
-                lines.extend(self.take());
-            } else {
-                self.pending.push(byte);
-            }
-        }
-        lines
-    }
-
-    /// The last line, if the output ended without a line break.
-    pub fn finish(&mut self) -> Option<String> {
-        self.take()
-    }
-
-    fn take(&mut self) -> Option<String> {
-        let line = String::from_utf8_lossy(&self.pending).trim().to_string();
-        self.pending.clear();
-        (!line.is_empty()).then_some(line)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
@@ -203,16 +170,5 @@ mod tests {
         for line in ["", "Loading Steam API...OK", "Logging in user 'anonymous'"] {
             assert_eq!(parse_line(line), None);
         }
-    }
-
-    #[test]
-    fn splits_on_carriage_returns_and_keeps_partial_lines() {
-        let mut splitter = LineSplitter::default();
-        let first = splitter.push(b"progress 1\rprogress 2\r\nSucc");
-        assert_eq!(first, ids(&["progress 1", "progress 2"]));
-        assert_eq!(splitter.push(b"ess.\n"), ids(&["Success."]));
-        assert_eq!(splitter.push(b"no line break"), Vec::<String>::new());
-        assert_eq!(splitter.finish().as_deref(), Some("no line break"));
-        assert_eq!(splitter.finish(), None);
     }
 }
