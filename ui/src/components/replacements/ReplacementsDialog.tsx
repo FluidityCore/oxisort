@@ -1,4 +1,5 @@
 import { CircleCheck, CloudDownload, ExternalLink, LoaderCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,21 +21,22 @@ type ReplacementsDialogProps = {
 
 /** Installed mods the "Use This Instead" database replaces, and the database itself. */
 export function ReplacementsDialog({ open, onOpenChange, replacements }: ReplacementsDialogProps) {
+  const { t } = useTranslation();
   const { info, list, updating, update, openPage } = replacements;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Replacements</DialogTitle>
-          <DialogDescription>
-            Installed mods that the community suggests replacing with another one.
-          </DialogDescription>
+          <DialogTitle>{t("replacements.dialog.title")}</DialogTitle>
+          <DialogDescription>{t("replacements.dialog.description")}</DialogDescription>
         </DialogHeader>
         <DatabaseStatus info={info} updating={updating} onUpdate={() => void update()} />
         {list.length === 0 ? (
           <p className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
             <CircleCheck className="size-4" />
-            {info ? "No installed mod has a replacement" : "Download the database to look"}
+            {info
+              ? t("replacements.dialog.noneInstalled")
+              : t("replacements.dialog.downloadToLook")}
           </p>
         ) : (
           <ul className="max-h-96 divide-y overflow-y-auto" data-testid="replacements-list">
@@ -43,9 +45,7 @@ export function ReplacementsDialog({ open, onOpenChange, replacements }: Replace
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted-foreground">
-          Data from the Use This Instead database (MIT license).
-        </p>
+        <p className="text-xs text-muted-foreground">{t("replacements.dialog.credit")}</p>
       </DialogContent>
     </Dialog>
   );
@@ -58,15 +58,18 @@ type DatabaseStatusProps = {
 };
 
 function DatabaseStatus({ info, updating, onUpdate }: DatabaseStatusProps) {
-  const date = info ? new Date(info.downloaded_at * 1000).toLocaleDateString() : null;
+  const { t, i18n } = useTranslation();
+  const date = info ? new Date(info.downloaded_at * 1000).toLocaleDateString(i18n.language) : null;
   return (
     <div className="flex items-center gap-3 text-sm">
       <p className="flex-1 text-muted-foreground" data-testid="replacements-status">
-        {info ? `${info.count} entries · updated ${date}` : "Database not downloaded yet."}
+        {info
+          ? t("replacements.status.summary", { count: info.count, date })
+          : t("replacements.status.none")}
       </p>
       <Button variant="outline" size="sm" onClick={onUpdate} disabled={updating}>
         {updating ? <LoaderCircle className="animate-spin" /> : <CloudDownload />}
-        {info ? "Update database" : "Download database"}
+        {info ? t("replacements.status.update") : t("replacements.status.download")}
       </Button>
     </div>
   );
@@ -75,18 +78,19 @@ function DatabaseStatus({ info, updating, onUpdate }: DatabaseStatusProps) {
 type ReplacementRowProps = { entry: ModReplacement; onOpenPage: (modId: string) => Promise<void> };
 
 function ReplacementRow({ entry, onOpenPage }: ReplacementRowProps) {
+  const { t } = useTranslation();
   return (
     <li className="flex items-center gap-3 py-2 text-sm" data-testid="replacement-entry">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{entry.mod_name}</p>
         <p className="truncate text-xs text-muted-foreground">
-          Use {entry.replacement_name} instead
+          {t("replacements.row.use", { name: entry.replacement_name })}
         </p>
       </div>
-      {entry.installed && <Badge variant="secondary">Installed</Badge>}
+      {entry.installed && <Badge variant="secondary">{t("replacements.row.installed")}</Badge>}
       {entry.has_page && (
         <Button variant="outline" size="sm" onClick={() => void onOpenPage(entry.mod_id)}>
-          <ExternalLink /> Open page
+          <ExternalLink /> {t("replacements.row.openPage")}
         </Button>
       )}
     </li>

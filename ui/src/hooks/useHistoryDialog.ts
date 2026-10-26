@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useState, type Dispatch } from "react";
 import { toast } from "sonner";
 
@@ -23,7 +24,7 @@ export function useHistoryDialog(
     guard(() => {
       const { active, missing } = splitSnapshot(snapshot, ready.mods);
       dispatch({ type: "import", active, missing });
-      toast.success(`Restored list from ${formatSavedAt(snapshot)}. Save to apply it to the game.`);
+      toast.success(t("history.restored", { date: formatSavedAt(snapshot) }));
     });
   };
 

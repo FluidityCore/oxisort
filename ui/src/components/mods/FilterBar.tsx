@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { RECENT_DAYS, type IssueFilter, type ModFilter } from "@/lib/modFilter";
 
@@ -9,6 +11,7 @@ type FilterBarProps = {
 
 /** Toggle buttons that narrow a mod list by source, issues and recent updates. */
 export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
+  const { t } = useTranslation();
   const toggleSource = (source: string) =>
     onChange({
       ...filter,
@@ -20,7 +23,11 @@ export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
     onChange({ ...filter, issues: filter.issues === issues ? "all" : issues });
 
   return (
-    <div className="flex flex-wrap gap-1 border-b px-2 py-1" role="group" aria-label="Filters">
+    <div
+      className="flex flex-wrap gap-1 border-b px-2 py-1"
+      role="group"
+      aria-label={t("mods.filter.label")}
+    >
       {sources.map((source) => (
         <Toggle
           key={source}
@@ -31,17 +38,17 @@ export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
         </Toggle>
       ))}
       <Toggle on={filter.issues === "errors"} onClick={() => toggleIssues("errors")}>
-        Errors
+        {t("mods.filter.errors")}
       </Toggle>
       <Toggle on={filter.issues === "warnings"} onClick={() => toggleIssues("warnings")}>
-        Warnings
+        {t("mods.filter.warnings")}
       </Toggle>
       <Toggle
         on={filter.recent}
-        title={`Changed in the last ${RECENT_DAYS} days`}
+        title={t("mods.filter.recentTitle", { days: RECENT_DAYS })}
         onClick={() => onChange({ ...filter, recent: !filter.recent })}
       >
-        Recently updated
+        {t("mods.filter.recent")}
       </Toggle>
     </div>
   );

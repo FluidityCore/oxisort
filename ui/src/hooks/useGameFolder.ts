@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -23,7 +24,7 @@ export function useGameFolder(gameId: string, saved: string, onSaved: () => void
       setError(describeError(result.error));
       return;
     }
-    toast.success(gameDir ? "Game folder saved" : "Using auto-detection");
+    toast.success(gameDir ? t("app.gameFolder.saved") : t("app.gameFolder.auto"));
     onSaved();
   };
 

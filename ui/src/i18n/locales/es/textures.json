@@ -1,1 +1,25 @@
-{}
+{
+  "dialog": {
+    "titleClean": "Eliminar texturas optimizadas",
+    "titleOptimize": "Optimizar texturas",
+    "dryRun": " (simulación)",
+    "done": "Listo"
+  },
+  "summary": {
+    "failed": "todds falló: {{error}}",
+    "running": "Trabajando en {{mods}}…",
+    "cancelled": "Cancelado.",
+    "dryRunFinished": "Simulación finalizada para {{mods}}.",
+    "finished": "Finalizado: {{mods}}.",
+    "mods_one": "{{count}} mod",
+    "mods_other": "{{count}} mods"
+  },
+  "clean": {
+    "title_one": "¿Eliminar las texturas optimizadas de este mod?",
+    "title_other": "¿Eliminar las texturas optimizadas de {{count}} mods?",
+    "description": "Se eliminan las texturas .dds que creó todds. Puedes volver a optimizar más tarde.",
+    "confirm": "Eliminar texturas"
+  },
+  "installed": "todds instalado",
+  "optionsSaved": "Opciones de todds guardadas"
+}

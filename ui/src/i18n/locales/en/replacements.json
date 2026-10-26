@@ -1,1 +1,21 @@
-{}
+{
+  "dialog": {
+    "title": "Replacements",
+    "description": "Installed mods that the community suggests replacing with another one.",
+    "noneInstalled": "No installed mod has a replacement",
+    "downloadToLook": "Download the database to look",
+    "credit": "Data from the Use This Instead database (MIT license)."
+  },
+  "status": {
+    "summary": "{{count}} entries · updated {{date}}",
+    "none": "Database not downloaded yet.",
+    "update": "Update database",
+    "download": "Download database"
+  },
+  "row": {
+    "use": "Use {{name}} instead",
+    "installed": "Installed",
+    "openPage": "Open page"
+  },
+  "updated": "Replacements updated: {{count}} entries"
+}

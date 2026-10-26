@@ -1,3 +1,5 @@
+import i18n, { t } from "i18next";
+
 import type { CommunityRules, CommunityRulesForMod } from "@/lib/types";
 
 /** The community rules that mention `id`, or `null` if none do. */
@@ -21,7 +23,7 @@ export function rulesForMod(
 
 /** e.g. "631 mods · updated 23/10/2026". */
 export function describeRules(community: CommunityRules | null): string {
-  if (!community) return "Community rules not downloaded yet.";
-  const date = new Date(community.downloaded_at * 1000).toLocaleDateString();
-  return `Community rules: ${community.total_mods} mods · updated ${date}`;
+  if (!community) return t("rules.community.notDownloaded");
+  const date = new Date(community.downloaded_at * 1000).toLocaleDateString(i18n.language);
+  return t("rules.community.status", { count: community.total_mods, date });
 }

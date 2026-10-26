@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -14,7 +15,7 @@ export function useUnsubscribeMods(gameId: string, onUnsubscribed: () => void) {
   const confirm = async () => {
     const ids = pending;
     setPending([]);
-    const progress = toast.loading("Unsubscribing through Steam…");
+    const progress = toast.loading(t("mods.toast.unsubscribing"));
     const result = await commands.unsubscribeMods(gameId, ids);
     toast.dismiss(progress);
     if (result.status === "error") {
@@ -23,11 +24,11 @@ export function useUnsubscribeMods(gameId: string, onUnsubscribed: () => void) {
     }
     const { unsubscribed, failed } = result.data;
     if (unsubscribed.length > 0)
-      toast.success(
-        `Unsubscribed from ${unsubscribed.length} mods. Steam will remove them shortly.`,
-      );
+      toast.success(t("mods.toast.unsubscribed", { count: unsubscribed.length }));
     for (const failure of failed)
-      toast.error(`Couldn't unsubscribe from ${failure.mod_id}: ${failure.reason}`);
+      toast.error(
+        t("mods.toast.unsubscribeFailed", { id: failure.mod_id, reason: failure.reason }),
+      );
     if (unsubscribed.length > 0) onUnsubscribed();
   };
 

@@ -1,4 +1,5 @@
 import type { Dispatch } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands, type ImportedList, type SharedList } from "@/bindings";
@@ -9,8 +10,8 @@ import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
 function warnMissing(missing: string[], onShowMissing: () => void) {
   if (missing.length === 0) return;
-  toast.warning(`${missing.length} mods in the list aren't installed: ${missing.join(", ")}`, {
-    action: { label: "View", onClick: onShowMissing },
+  toast.warning(t("app.listFiles.missing", { count: missing.length, names: missing.join(", ") }), {
+    action: { label: t("app.listFiles.view"), onClick: onShowMissing },
   });
 }
 
@@ -23,7 +24,7 @@ export function useModListFiles(
 ) {
   const applyImport = (data: ImportedList) => {
     dispatch({ type: "import", active: data.active, missing: data.missing });
-    toast.success(`Imported ${data.active.length} mods. Save to apply them to the game.`);
+    toast.success(t("app.listFiles.imported", { count: data.active.length }));
     warnMissing(data.missing, onShowMissing);
   };
 
@@ -72,7 +73,7 @@ export function useModListFiles(
     const { active: imported, missing } = result.data;
     const added = appendable(ready, imported).length;
     dispatch({ type: "append", active: imported, missing });
-    toast.success(`Appended ${added} mods. Save to apply them to the game.`);
+    toast.success(t("app.listFiles.appended", { count: added }));
     warnMissing(missing, onShowMissing);
   };
 
@@ -83,7 +84,9 @@ export function useModListFiles(
       toast.error(describeError(result.error));
       return;
     }
-    if (result.data) toast.success(`Exported ${ready.active.length} mods to ${result.data}`);
+    if (result.data) {
+      toast.success(t("app.listFiles.exported", { count: ready.active.length, path: result.data }));
+    }
   };
 
   const copyList = async () => {
@@ -91,9 +94,9 @@ export function useModListFiles(
     const report = buildListReport(ready.active, ready.missing, ready.mods);
     try {
       await navigator.clipboard.writeText(report);
-      toast.success(`Copied ${listToSave(ready).length} mods to the clipboard`);
+      toast.success(t("app.listFiles.copied", { count: listToSave(ready).length }));
     } catch {
-      toast.error("Couldn't copy to the clipboard");
+      toast.error(t("app.clipboard.failed"));
     }
   };
 

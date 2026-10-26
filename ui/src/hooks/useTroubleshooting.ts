@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -41,8 +42,9 @@ export function useTroubleshooting(gameId: string, onRescan: () => void) {
       return;
     }
     const { moved, failed } = result.data;
-    if (moved.length > 0) toast.success(`Moved ${moved.length} files to the trash`);
-    for (const failure of failed) toast.error(`Couldn't move ${failure.file}: ${failure.reason}`);
+    if (moved.length > 0) toast.success(t("troubleshooting.moved", { count: moved.length }));
+    for (const failure of failed)
+      toast.error(t("troubleshooting.moveFailed", { file: failure.file, reason: failure.reason }));
     setResets((current) => current && current.filter((reset) => reset.id !== target.id));
     if (moved.length > 0 && RESCAN_AFTER.has(target.id)) {
       setOpen(false);
@@ -58,7 +60,7 @@ export function useTroubleshooting(gameId: string, onRescan: () => void) {
   const verifyFiles = async () => {
     const result = await commands.verifyGameFiles(gameId);
     if (result.status === "error") toast.error(describeError(result.error));
-    else toast.success("Steam is verifying the game files");
+    else toast.success(t("troubleshooting.verifying"));
   };
 
   const openConfigFolder = async () => {

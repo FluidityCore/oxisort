@@ -1,1 +1,87 @@
-{}
+{
+  "title": "Settings",
+  "description": "Saved separately for each game.",
+  "appUpdates": {
+    "title": "About / Updates",
+    "checkOnStart": "Check for updates on start",
+    "checking": "Checking…",
+    "check": "Check for updates"
+  },
+  "communityRules": {
+    "source": "Community rules source",
+    "default": "Default source",
+    "url": "Custom URL",
+    "file": "Local file",
+    "urlLabel": "Community rules URL",
+    "fileLabel": "Community rules file",
+    "urlPlaceholder": "https://example.com/rules.json",
+    "filePlaceholder": "Path to rules file",
+    "title": "Community rules",
+    "save": "Save rules source"
+  },
+  "databases": {
+    "title": "Databases",
+    "description": "The Workshop database names missing mods and links to their Workshop page. It is RimSort's Steam Workshop Database (CC0), downloaded when you ask.",
+    "status": "Workshop database: {{status}}",
+    "checking": "checking…",
+    "update": "Update Workshop database",
+    "download": "Download Workshop database"
+  },
+  "discard": {
+    "title": "Discard unsaved changes?",
+    "description": "Your active mod list has changes that weren't saved to the game.",
+    "keep": "Keep editing",
+    "confirm": "Discard changes"
+  },
+  "gameFolder": {
+    "title": "Game folder",
+    "description": "Leave empty to detect the Steam install automatically. Use this for GOG or other installs.",
+    "placeholder": "Folder where {{game}} is installed",
+    "auto": "Use auto-detection",
+    "save": "Save folder"
+  },
+  "launchDialog": {
+    "title": "Save before launching?",
+    "description": "The game loads the saved mod list, not the unsaved changes shown here.",
+    "withoutSaving": "Launch without saving",
+    "saveAndLaunch": "Save and launch"
+  },
+  "launch": {
+    "title": "Launch",
+    "viaSteam": "Launch through Steam",
+    "argsPlaceholder": "Extra arguments, e.g. -popupwindow",
+    "args": "Custom arguments",
+    "argsHelp": "Added after the game's own arguments. Use quotes around values with spaces.",
+    "save": "Save launch options"
+  },
+  "runningGame": {
+    "title": "{{game}} is already running",
+    "launchAnyway": "Launch anyway"
+  },
+  "steamcmd": {
+    "description": "Valve's command-line tool. It downloads Workshop mods without the Steam client, so installs that aren't from Steam (GOG, DRM-free) can still get and update them.",
+    "checking": "Checking…",
+    "installed": "Installed",
+    "notInstalled": "Not installed",
+    "clearCache": "Clear cache",
+    "reinstall": "Reinstall SteamCMD",
+    "install": "Install SteamCMD",
+    "folder": "SteamCMD folder",
+    "folderHelp": "Where SteamCMD and its downloads are kept. Leave empty to use Oxisort's own folder.",
+    "validate": "Validate downloads",
+    "save": "Save SteamCMD options"
+  },
+  "todds": {
+    "title": "Texture optimization (todds)",
+    "description": "todds converts mod textures to DDS, which load faster and use less video memory. It is downloaded from GitHub (MPL-2.0) and run as a separate program. The game needs a mod that loads DDS textures.",
+    "reinstall": "Reinstall todds",
+    "install": "Install todds",
+    "overwrite": "Overwrite existing .dds textures",
+    "dryRun": "Dry run (only list what would be done)",
+    "save": "Save todds options",
+    "checking": "Checking…",
+    "notInstalled": "Not installed",
+    "installed": "Installed",
+    "installedVersion": "Installed ({{version}})"
+  }
+}

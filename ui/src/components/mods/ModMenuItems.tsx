@@ -1,4 +1,5 @@
 import type { Dispatch } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { copyText } from "@/lib/clipboard";
@@ -32,24 +33,31 @@ type ModMenuItemsProps = ModMenuActions & {
   dispatch: Dispatch<ModListAction>;
 };
 
-function plural(count: number, one: string, many: string): string {
-  return count === 1 ? one : many;
-}
-
 /** Adds a divider right above or below a mod of the active list. */
 function DividerItems({ id, dispatch }: { id: string; dispatch: Dispatch<ModListAction> }) {
+  const { t } = useTranslation();
   const add = (placement: { above: string } | { below: string }) =>
-    dispatch({ type: "addDivider", id: newDividerId(), name: "New divider", placement });
+    dispatch({
+      type: "addDivider",
+      id: newDividerId(),
+      name: t("mods.divider.newName"),
+      placement,
+    });
   return (
     <>
-      <ContextMenuItem onSelect={() => add({ above: id })}>Add divider above</ContextMenuItem>
-      <ContextMenuItem onSelect={() => add({ below: id })}>Add divider below</ContextMenuItem>
+      <ContextMenuItem onSelect={() => add({ above: id })}>
+        {t("mods.menu.addDividerAbove")}
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => add({ below: id })}>
+        {t("mods.menu.addDividerBelow")}
+      </ContextMenuItem>
     </>
   );
 }
 
 /** The actions for the selected mods; each one shows only when it applies. */
 export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps) {
+  const { t } = useTranslation();
   const ids = state.selection.filter((id) => id in state.mods);
   const mods = modsOf(ids, state.mods);
   const urls = urlsText(ids, state.mods);
@@ -62,43 +70,53 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
   return (
     <>
       <ContextMenuItem
-        onSelect={() => void copyText(ids.join("\n"), plural(ids.length, "id", "ids"))}
+        onSelect={() =>
+          void copyText(ids.join("\n"), t("mods.menu.copiedId", { count: ids.length }))
+        }
       >
-        {plural(ids.length, "Copy id", "Copy ids")}
+        {t("mods.menu.copyId", { count: ids.length })}
       </ContextMenuItem>
       {urls && (
-        <ContextMenuItem onSelect={() => void copyText(urls, "URLs")}>
-          {plural(urls.split("\n").length, "Copy URL", "Copy URLs")}
+        <ContextMenuItem onSelect={() => void copyText(urls, t("mods.menu.copiedUrls"))}>
+          {t("mods.menu.copyUrl", { count: urls.split("\n").length })}
         </ContextMenuItem>
       )}
       {single && (
-        <ContextMenuItem onSelect={() => actions.onOpenFolder(ids[0])}>Open folder</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onOpenFolder(ids[0])}>
+          {t("mods.menu.openFolder")}
+        </ContextMenuItem>
       )}
       {single?.url && (
-        <ContextMenuItem onSelect={() => actions.onOpenUrl(ids[0])}>Open web page</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onOpenUrl(ids[0])}>
+          {t("mods.menu.openWebPage")}
+        </ContextMenuItem>
       )}
       {single && (
-        <ContextMenuItem onSelect={() => actions.onEditRules(ids[0])}>Edit rules…</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onEditRules(ids[0])}>
+          {t("mods.menu.editRules")}
+        </ContextMenuItem>
       )}
       {single && (
-        <ContextMenuItem onSelect={() => actions.onEditNotes(ids[0])}>Notes…</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onEditNotes(ids[0])}>
+          {t("mods.menu.notes")}
+        </ContextMenuItem>
       )}
       {single && actions.gitIds.includes(ids[0]) && (
         <ContextMenuItem
           disabled={actions.gitUpdating}
           onSelect={() => actions.onUpdateGit(ids[0])}
         >
-          Update from Git
+          {t("mods.menu.updateGit")}
         </ContextMenuItem>
       )}
       <ContextMenuSeparator />
       {actions.texturesSupported && ids.length > 0 && (
         <>
           <ContextMenuItem onSelect={() => actions.onOptimizeTextures(ids)}>
-            Optimize textures
+            {t("mods.menu.optimizeTextures")}
           </ContextMenuItem>
           <ContextMenuItem onSelect={() => actions.onCleanTextures(ids)}>
-            Delete optimized textures…
+            {t("mods.menu.cleanTextures")}
           </ContextMenuItem>
           <ContextMenuSeparator />
         </>
@@ -106,12 +124,12 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
       {single && active.length === 1 && <DividerItems id={ids[0]} dispatch={dispatch} />}
       {inactive.length > 0 && (
         <ContextMenuItem onSelect={() => dispatch({ type: "activateMany", ids: inactive })}>
-          Activate
+          {t("mods.menu.activate")}
         </ContextMenuItem>
       )}
       {active.length > 0 && (
         <ContextMenuItem onSelect={() => dispatch({ type: "deactivateMany", ids: active })}>
-          Deactivate
+          {t("mods.menu.deactivate")}
         </ContextMenuItem>
       )}
       {(deletable.length > 0 || subscribed.length > 0) && <ContextMenuSeparator />}
@@ -120,7 +138,7 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
           className="text-destructive focus:text-destructive"
           onSelect={() => actions.onUnsubscribe(subscribed)}
         >
-          Unsubscribe…
+          {t("mods.menu.unsubscribe")}
         </ContextMenuItem>
       )}
       {deletable.length > 0 && (
@@ -128,7 +146,7 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
           className="text-destructive focus:text-destructive"
           onSelect={() => actions.onDelete(deletable)}
         >
-          Delete…
+          {t("mods.menu.delete")}
         </ContextMenuItem>
       )}
     </>

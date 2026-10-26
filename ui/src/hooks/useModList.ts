@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
-import { NO_ACTIVE_LIST, describeError } from "@/lib/messages";
+import { describeError, noActiveList } from "@/lib/messages";
 import { loadSort } from "@/lib/sortPreference";
 import type { ScanResult } from "@/lib/types";
 import {
@@ -47,7 +48,7 @@ export function useModList(gameId: string, onShowMissing: () => void) {
     const result = await commands.sortMods(gameId, latestActive.current);
     if (result.status === "ok") {
       dispatch({ type: "reorder", active: result.data });
-      toast.success("Mods sorted");
+      toast.success(t("mods.toast.sorted"));
     } else {
       toast.error(describeError(result.error));
     }
@@ -69,7 +70,7 @@ export function useModList(gameId: string, onShowMissing: () => void) {
     if (kept.status === "error") toast.error(describeError(kept.error));
     const dividers = kept.status === "ok" ? state.dividers : state.savedDividers;
     dispatch({ type: "saved", ids, dividers });
-    toast.success(`Saved ${state.active.length} active mods`);
+    toast.success(t("mods.toast.saved", { count: state.active.length }));
     return true;
   }, [gameId, state]);
 
@@ -78,13 +79,14 @@ export function useModList(gameId: string, onShowMissing: () => void) {
 
 function notifyLoaded(scan: ScanResult, onShowMissing: () => void) {
   if (!scan.active) {
-    toast.info(NO_ACTIVE_LIST);
+    toast.info(noActiveList());
     return;
   }
   const missing = missingActive(scan);
   if (missing.length > 0) {
-    toast.warning(`${missing.length} active mods aren't installed: ${missing.join(", ")}`, {
-      action: { label: "View", onClick: onShowMissing },
-    });
+    toast.warning(
+      t("mods.toast.missingActive", { count: missing.length, ids: missing.join(", ") }),
+      { action: { label: t("mods.toast.view"), onClick: onShowMissing } },
+    );
   }
 }

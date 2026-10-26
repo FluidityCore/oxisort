@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -20,9 +21,9 @@ export function useDeleteMods(gameId: string, onDeleted: () => void) {
       return;
     }
     const { deleted, failed } = result.data;
-    if (deleted.length > 0) toast.success(`Moved ${deleted.length} mods to the recycle bin`);
+    if (deleted.length > 0) toast.success(t("mods.toast.movedToBin", { count: deleted.length }));
     for (const failure of failed)
-      toast.error(`Couldn't delete ${failure.mod_id}: ${failure.reason}`);
+      toast.error(t("mods.toast.deleteFailed", { id: failure.mod_id, reason: failure.reason }));
     if (deleted.length > 0) onDeleted();
   };
 

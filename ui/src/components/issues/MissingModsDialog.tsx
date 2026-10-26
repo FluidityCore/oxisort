@@ -1,5 +1,6 @@
 import type { Dispatch } from "react";
 import { Copy, Download, ExternalLink, Search, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -46,6 +47,7 @@ export function MissingModsDialog({
   onDownload,
   dispatch,
 }: MissingModsDialogProps) {
+  const { t } = useTranslation();
   const search = async (id: string) => {
     const result = await commands.openModSearch(gameId, id);
     if (result.status === "error") toast.error(describeError(result.error));
@@ -53,9 +55,9 @@ export function MissingModsDialog({
   const copy = async (id: string) => {
     try {
       await navigator.clipboard.writeText(id);
-      toast.success(`Copied ${id}`);
+      toast.success(t("issues.missingDialog.copied", { id }));
     } catch {
-      toast.error("Couldn't copy to the clipboard");
+      toast.error(t("issues.missingDialog.copyFailed"));
     }
   };
   const actions = {
@@ -68,34 +70,34 @@ export function MissingModsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Missing mods</DialogTitle>
-          <DialogDescription>
-            Mods in your active list, or required by it, that aren't installed.
-          </DialogDescription>
+          <DialogTitle>{t("issues.missingDialog.title")}</DialogTitle>
+          <DialogDescription>{t("issues.missingDialog.description")}</DialogDescription>
         </DialogHeader>
         <div className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto">
           {missing.length === 0 && dependencies.length === 0 && (
-            <p className="py-6 text-center text-muted-foreground">Nothing is missing.</p>
+            <p className="py-6 text-center text-muted-foreground">
+              {t("issues.missingDialog.nothing")}
+            </p>
           )}
-          <Section title="Not installed" count={missing.length}>
+          <Section title={t("issues.missingDialog.notInstalled")} count={missing.length}>
             {missing.map((id) => (
               <Row
                 key={id}
                 id={id}
                 name={catalog[id]?.name}
-                origin="In the active list"
+                origin={t("issues.missingDialog.inActiveList")}
                 {...actions}
                 onRemove={() => dispatch({ type: "removeMissing", id })}
               />
             ))}
           </Section>
-          <Section title="Missing dependencies" count={dependencies.length}>
+          <Section title={t("issues.missingDialog.dependencies")} count={dependencies.length}>
             {dependencies.map(({ id, requiredBy }) => (
               <Row
                 key={id}
                 id={id}
                 name={catalog[id]?.name}
-                origin={`Required by ${requiredBy.join(", ")}`}
+                origin={t("issues.missingDialog.requiredBy", { mods: requiredBy.join(", ") })}
                 {...actions}
               />
             ))}
@@ -127,11 +129,12 @@ type DownloadAllProps = {
 };
 
 function DownloadAll({ downloads, onDownload }: DownloadAllProps) {
+  const { t } = useTranslation();
   if (!onDownload || downloads.length === 0) return null;
   return (
     <DialogFooter>
       <Button onClick={() => onDownload(downloads)}>
-        <Download /> Download with SteamCMD ({downloads.length})
+        <Download /> {t("issues.missingDialog.download", { count: downloads.length })}
       </Button>
     </DialogFooter>
   );
@@ -163,6 +166,7 @@ type RowProps = {
 };
 
 function Row({ id, name, origin, onCopy, onSearch, onWorkshop, onRemove }: RowProps) {
+  const { t } = useTranslation();
   return (
     <li className="flex items-center gap-2 px-3 py-2">
       <div className="min-w-0 flex-1">
@@ -174,26 +178,36 @@ function Row({ id, name, origin, onCopy, onSearch, onWorkshop, onRemove }: RowPr
         <Button
           variant="outline"
           size="xs"
-          aria-label={`Open ${name} on the Workshop`}
+          aria-label={t("issues.missingDialog.workshopLabel", { name })}
           onClick={() => onWorkshop(id)}
         >
-          <ExternalLink /> Workshop
+          <ExternalLink /> {t("issues.missingDialog.workshop")}
         </Button>
       )}
-      <Button variant="outline" size="xs" aria-label={`Copy id ${id}`} onClick={() => onCopy(id)}>
-        <Copy /> Copy id
+      <Button
+        variant="outline"
+        size="xs"
+        aria-label={t("issues.missingDialog.copyIdLabel", { id })}
+        onClick={() => onCopy(id)}
+      >
+        <Copy /> {t("issues.missingDialog.copyId")}
       </Button>
       <Button
         variant="outline"
         size="xs"
-        aria-label={`Search for ${id}`}
+        aria-label={t("issues.missingDialog.searchLabel", { id })}
         onClick={() => onSearch(id)}
       >
-        <Search /> Search
+        <Search /> {t("issues.missingDialog.search")}
       </Button>
       {onRemove && (
-        <Button variant="outline" size="xs" aria-label={`Remove ${id}`} onClick={onRemove}>
-          <Trash2 /> Remove
+        <Button
+          variant="outline"
+          size="xs"
+          aria-label={t("issues.missingDialog.removeLabel", { id })}
+          onClick={onRemove}
+        >
+          <Trash2 /> {t("issues.missingDialog.remove")}
         </Button>
       )}
     </li>

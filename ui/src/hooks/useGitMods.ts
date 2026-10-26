@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -19,7 +20,7 @@ export function useGitMods(gameId: string, scan: ScanResult, onUpdated: () => vo
       const result = await commands.updateGitMod(gameId, id);
       if (result.status === "error") toast.error(describeError(result.error));
       else {
-        toast.success("Updated from Git");
+        toast.success(t("app.git.updated"));
         onUpdated();
       }
     } finally {

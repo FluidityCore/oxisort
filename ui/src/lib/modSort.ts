@@ -12,11 +12,11 @@ export type StatsById = Record<string, FolderStats>;
 
 export const DEFAULT_SORT: InactiveSort = { field: "name", direction: "asc" };
 
-export const SORT_FIELDS: { field: SortField; label: string }[] = [
-  { field: "name", label: "Name" },
-  { field: "author", label: "Author" },
-  { field: "size", label: "Folder size" },
-  { field: "modified", label: "Modified" },
+export const SORT_FIELDS: { field: SortField }[] = [
+  { field: "name" },
+  { field: "author" },
+  { field: "size" },
+  { field: "modified" },
 ];
 
 /** `ids` ordered by `sort`. Mods without a value for the field go last, either way. */

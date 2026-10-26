@@ -1,1 +1,13 @@
-{}
+{
+  "dialog": {
+    "title": "Historial",
+    "description": "Listas guardadas en el juego. +N / -M es la cantidad de mods que se agregan y se quitan de la lista actual al restaurar una.",
+    "empty": "Aún no hay listas guardadas. Cada vez que guardas se agrega una aquí."
+  },
+  "row": {
+    "mods": "{{count}} mods",
+    "difference": "Diferencia",
+    "restore": "Restaurar"
+  },
+  "restored": "Se restauró la lista del {{date}}. Guarda para aplicarla al juego."
+}

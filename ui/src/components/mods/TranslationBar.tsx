@@ -1,7 +1,8 @@
 import { Languages } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { CATALOG_NEEDED } from "@/lib/translations";
+import { catalogNeeded as catalogNeededText } from "@/lib/translations";
 
 type TranslationBarProps = {
   shown: boolean;
@@ -13,6 +14,7 @@ type TranslationBarProps = {
 
 /** Options for mods with installed translations: mark them, or activate the translations. */
 export function TranslationBar({ shown, catalogNeeded, onToggle, onAdd }: TranslationBarProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 border-b px-3 py-1" data-testid="translation-bar">
       <Button
@@ -21,14 +23,14 @@ export function TranslationBar({ shown, catalogNeeded, onToggle, onAdd }: Transl
         aria-pressed={shown}
         onClick={onToggle}
       >
-        <Languages /> Show translation status
+        <Languages /> {t("mods.translations.show")}
       </Button>
       <Button variant="ghost" size="xs" onClick={onAdd}>
-        Add translations
+        {t("mods.translations.add")}
       </Button>
       {shown && catalogNeeded && (
         <p className="text-xs text-muted-foreground" role="status">
-          {CATALOG_NEEDED}
+          {catalogNeededText()}
         </p>
       )}
     </div>

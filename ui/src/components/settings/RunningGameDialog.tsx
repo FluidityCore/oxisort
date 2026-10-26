@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,6 +14,7 @@ import type { useLaunch } from "@/hooks/useLaunch";
 type RunningGameDialogProps = { launch: ReturnType<typeof useLaunch> };
 
 export function RunningGameDialog({ launch }: RunningGameDialogProps) {
+  const { t } = useTranslation();
   return (
     <AlertDialog
       open={launch.runningGame !== null}
@@ -19,11 +22,15 @@ export function RunningGameDialog({ launch }: RunningGameDialogProps) {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{launch.runningGame} is already running</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("settings.runningGame.title", { game: launch.runningGame })}
+          </AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={launch.cancelRunning}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={launch.launchAnyway}>Launch anyway</AlertDialogAction>
+          <AlertDialogCancel onClick={launch.cancelRunning}>{t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={launch.launchAnyway}>
+            {t("settings.runningGame.launchAnyway")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

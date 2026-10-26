@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 
 import type { LogContent, LogFile } from "@/bindings";
@@ -14,6 +15,7 @@ const LINE_STYLES = {
 
 /** A game log file, virtualized, with errors and warnings highlighted. */
 export function LogView({ gameId }: { gameId: string }) {
+  const { t } = useTranslation();
   const { state, select, refresh } = useLogs(gameId);
   const [errorsOnly, setErrorsOnly] = useState(false);
   return (
@@ -28,10 +30,10 @@ export function LogView({ gameId }: { gameId: string }) {
           aria-pressed={errorsOnly}
           onClick={() => setErrorsOnly((on) => !on)}
         >
-          <TriangleAlert /> Errors only
+          <TriangleAlert /> {t("log.errorsOnly")}
         </Button>
         <Button variant="outline" size="sm" onClick={refresh} disabled={state.status === "loading"}>
-          <RefreshCw /> Refresh
+          <RefreshCw /> {t("log.refresh")}
         </Button>
         {state.status === "ready" && state.content && <LogInfo content={state.content} />}
       </div>
@@ -47,16 +49,17 @@ type LogPickerProps = {
 };
 
 function LogPicker({ files, selected, onSelect }: LogPickerProps) {
+  const { t, i18n } = useTranslation();
   return (
     <select
-      aria-label="Log file"
+      aria-label={t("log.file")}
       className="h-8 rounded-md border bg-background px-2 text-sm"
       value={selected ?? ""}
       onChange={(event) => onSelect(event.target.value)}
     >
       {files.map((file) => (
         <option key={file.name} value={file.name}>
-          {file.name} · {new Date(file.modified * 1000).toLocaleString()}
+          {file.name} · {new Date(file.modified * 1000).toLocaleString(i18n.language)}
         </option>
       ))}
     </select>
@@ -64,36 +67,37 @@ function LogPicker({ files, selected, onSelect }: LogPickerProps) {
 }
 
 function LogInfo({ content }: { content: LogContent }) {
+  const { t } = useTranslation();
   const megabytes = (content.size / (1024 * 1024)).toFixed(1);
   return (
     <p className="min-w-0 truncate text-xs text-muted-foreground">
-      {content.truncated
-        ? `Showing the end of a ${megabytes} MB log (the start is cut to keep this fast)`
-        : `${megabytes} MB`}
+      {content.truncated ? t("log.truncated", { megabytes }) : t("log.size", { megabytes })}
     </p>
   );
 }
 
 function LogBody({ state, errorsOnly }: { state: LogsState; errorsOnly: boolean }) {
+  const { t } = useTranslation();
   if (state.status === "loading") {
     return (
       <Notice>
-        <LoaderCircle className="animate-spin" /> Loading log…
+        <LoaderCircle className="animate-spin" /> {t("log.loading")}
       </Notice>
     );
   }
   if (state.status === "error") return <Notice>{state.message}</Notice>;
   if (!state.content) {
-    return <Notice>No log files found. Launch the game once to create them.</Notice>;
+    return <Notice>{t("log.noFiles")}</Notice>;
   }
   return <LogLines text={state.content.text} errorsOnly={errorsOnly} />;
 }
 
 function LogLines({ text, errorsOnly }: { text: string; errorsOnly: boolean }) {
+  const { t } = useTranslation();
   const lines = useMemo(() => splitLog(text), [text]);
   const shown = useMemo(() => visibleLines(lines, errorsOnly), [lines, errorsOnly]);
   if (shown.length === 0) {
-    return <Notice>{errorsOnly ? "No errors in this log" : "This log is empty"}</Notice>;
+    return <Notice>{errorsOnly ? t("log.noErrors") : t("log.empty")}</Notice>;
   }
   return (
     <Virtuoso className="flex-1" data={shown} itemContent={(_, line) => <LogLine line={line} />} />

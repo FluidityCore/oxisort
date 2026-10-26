@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,9 +19,13 @@ type ModNoteEditorProps = {
 
 /** Edits the color, tags and comment of one mod; every change is saved right away. */
 export function ModNoteEditor({ note = NO_NOTE, onChange }: ModNoteEditorProps) {
+  const { t } = useTranslation();
   return (
-    <section aria-label="Notes" className="flex flex-col gap-2 rounded-md border p-2">
-      <h3 className="text-xs font-medium">Notes</h3>
+    <section
+      aria-label={t("mods.notes.title")}
+      className="flex flex-col gap-2 rounded-md border p-2"
+    >
+      <h3 className="text-xs font-medium">{t("mods.notes.title")}</h3>
       <ColorPicker color={note.color} onPick={(color) => onChange({ ...note, color })} />
       <Tags tags={note.tags} onChange={(tags) => onChange({ ...note, tags })} />
       <Comment
@@ -33,13 +38,18 @@ export function ModNoteEditor({ note = NO_NOTE, onChange }: ModNoteEditorProps) 
 }
 
 function ColorPicker(props: { color: string | null; onPick: (color: string | null) => void }) {
+  const { t } = useTranslation();
   return (
-    <div role="group" aria-label="Color" className="flex flex-wrap items-center gap-1">
+    <div
+      role="group"
+      aria-label={t("mods.notes.color")}
+      className="flex flex-wrap items-center gap-1"
+    >
       {MOD_COLORS.map((color) => (
         <button
           key={color}
           type="button"
-          aria-label={`Color ${color}`}
+          aria-label={t("mods.notes.colorOption", { color: t(`mods.colors.${color}`) })}
           aria-pressed={props.color === color}
           onClick={() => props.onPick(props.color === color ? null : color)}
           style={{ backgroundColor: swatch(color) }}
@@ -48,7 +58,7 @@ function ColorPicker(props: { color: string | null; onPick: (color: string | nul
       ))}
       {props.color && (
         <Button variant="ghost" size="xs" onClick={() => props.onPick(null)}>
-          Clear
+          {t("mods.notes.clear")}
         </Button>
       )}
     </div>
@@ -56,6 +66,7 @@ function ColorPicker(props: { color: string | null; onPick: (color: string | nul
 }
 
 function Tags(props: { tags: string[]; onChange: (tags: string[]) => void }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
   const add = () => {
     const tag = draft.trim();
@@ -70,7 +81,7 @@ function Tags(props: { tags: string[]; onChange: (tags: string[]) => void }) {
             {tag}
             <button
               type="button"
-              aria-label={`Remove tag ${tag}`}
+              aria-label={t("mods.notes.removeTag", { tag })}
               onClick={() => props.onChange(props.tags.filter((other) => other !== tag))}
             >
               <X />
@@ -87,8 +98,8 @@ function Tags(props: { tags: string[]; onChange: (tags: string[]) => void }) {
           add();
         }}
         onBlur={add}
-        placeholder="Add a tag…"
-        aria-label="New tag"
+        placeholder={t("mods.notes.addTag")}
+        aria-label={t("mods.notes.newTag")}
         className="h-7"
       />
     </div>
@@ -97,14 +108,15 @@ function Tags(props: { tags: string[]; onChange: (tags: string[]) => void }) {
 
 /** Edited locally and saved when the field loses focus. */
 function Comment(props: { comment: string; onCommit: (comment: string) => void }) {
+  const { t } = useTranslation();
   const [text, setText] = useState(props.comment);
   return (
     <textarea
       value={text}
       onChange={(event) => setText(event.target.value)}
       onBlur={() => text !== props.comment && props.onCommit(text)}
-      placeholder="Comment…"
-      aria-label="Comment"
+      placeholder={t("mods.notes.commentPlaceholder")}
+      aria-label={t("mods.notes.comment")}
       rows={3}
       className="w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-1 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
     />

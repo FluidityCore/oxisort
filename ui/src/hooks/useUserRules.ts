@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -94,8 +95,8 @@ export function useUserRules(gameId: string): UserRulesEditor {
   const ignore = useCallback(
     async (entry: IgnoredIssue) => {
       if (!(await change(commands.ignoreIssue, entry))) return;
-      toast.success("Issue ignored", {
-        action: { label: "Undo", onClick: () => void unignore(entry) },
+      toast.success(t("rules.ignored.added"), {
+        action: { label: t("rules.ignored.undo"), onClick: () => void unignore(entry) },
       });
     },
     [change, unignore],

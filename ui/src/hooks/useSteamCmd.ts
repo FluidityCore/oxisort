@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -43,16 +44,16 @@ export function useSteamCmd() {
     toast.success(done);
   };
 
-  const install = () => apply(() => commands.installSteamcmd(), "SteamCMD installed");
+  const install = () => apply(() => commands.installSteamcmd(), t("steamcmd.installed"));
   const save = (next: string | null) =>
-    apply(() => commands.setSteamcmdOptions(next, validate), "SteamCMD options saved");
+    apply(() => commands.setSteamcmdOptions(next, validate), t("steamcmd.optionsSaved"));
 
   const clearCache = async () => {
     setBusy(true);
     const result = await commands.clearSteamcmdCache();
     setBusy(false);
     if (result.status === "error") toast.error(describeError(result.error));
-    else toast.success("SteamCMD cache cleared");
+    else toast.success(t("steamcmd.cacheCleared"));
   };
 
   return { info, folder, setFolder, validate, setValidate, busy, install, save, clearCache };

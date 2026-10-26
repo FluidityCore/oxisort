@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,7 +17,7 @@ export function useCommunityRules(gameId: string, onUpdated: () => void) {
       toast.error(describeError(result.error));
       return;
     }
-    toast.success(`Community rules updated: ${result.data} mods`);
+    toast.success(t("rules.community.updated", { count: result.data }));
     onUpdated();
   };
 

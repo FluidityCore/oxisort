@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands, type GameSettings_Serialize } from "@/bindings";
@@ -21,7 +22,7 @@ export function useLaunchOptions(
       setError(describeError(result.error));
       return;
     }
-    toast.success("Launch options saved");
+    toast.success(t("app.launch.optionsSaved"));
     onSaved();
   };
 

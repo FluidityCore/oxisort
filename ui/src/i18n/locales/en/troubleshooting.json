@@ -1,1 +1,20 @@
-{}
+{
+  "dialog": {
+    "title": "Troubleshooting",
+    "description": "Fixes for a game that crashes or misbehaves. Reset files go to the trash, so they can be restored.",
+    "noResets": "No config files to reset.",
+    "verifyFiles": "Verify game files through Steam",
+    "openConfigFolder": "Open config folder"
+  },
+  "reset": "Reset {{label}}",
+  "confirm": {
+    "title": "Reset {{label}}?",
+    "files_one": "This file is moved to the trash:",
+    "files_other": "These {{count}} files are moved to the trash:",
+    "moveToTrash": "Move to trash"
+  },
+  "moved_one": "Moved {{count}} file to the trash",
+  "moved_other": "Moved {{count}} files to the trash",
+  "moveFailed": "Couldn't move {{file}}: {{reason}}",
+  "verifying": "Steam is verifying the game files"
+}

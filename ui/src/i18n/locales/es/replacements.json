@@ -1,1 +1,21 @@
-{}
+{
+  "dialog": {
+    "title": "Reemplazos",
+    "description": "Mods instalados que la comunidad sugiere reemplazar por otro.",
+    "noneInstalled": "Ningún mod instalado tiene un reemplazo",
+    "downloadToLook": "Descarga la base de datos para buscar",
+    "credit": "Datos de la base de datos Use This Instead (licencia MIT)."
+  },
+  "status": {
+    "summary": "{{count}} entradas · actualizada el {{date}}",
+    "none": "La base de datos aún no se ha descargado.",
+    "update": "Actualizar base de datos",
+    "download": "Descargar base de datos"
+  },
+  "row": {
+    "use": "Usa {{name}} en su lugar",
+    "installed": "Instalado",
+    "openPage": "Abrir página"
+  },
+  "updated": "Reemplazos actualizados: {{count}} entradas"
+}

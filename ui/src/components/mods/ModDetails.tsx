@@ -1,4 +1,5 @@
 import { ExternalLink, FolderOpen } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,11 +65,12 @@ export function ModDetails({
   note,
   onNoteChange,
 }: ModDetailsProps) {
+  const { t } = useTranslation();
   const preview = useModPreview(gameId, mod);
   if (!mod) {
     return (
       <aside className="w-80 shrink-0 p-4 text-sm text-muted-foreground">
-        Select a mod to see its details.
+        {t("mods.details.empty")}
       </aside>
     );
   }
@@ -77,7 +79,7 @@ export function ModDetails({
       {preview && (
         <img
           src={preview}
-          alt={`${mod.name} preview`}
+          alt={t("mods.details.preview", { name: mod.name })}
           data-testid="mod-preview"
           className="max-h-48 w-full rounded-md border object-contain"
         />
@@ -99,14 +101,18 @@ export function ModDetails({
         className="self-start"
         onClick={() => onOpenFolder(mod.id.id)}
       >
-        <FolderOpen /> Open folder
+        <FolderOpen /> {t("mods.details.openFolder")}
       </Button>
       {copies && <Copies copies={copies} />}
       <Separator />
-      <Relation label="Requires" ids={mod.requires} mods={mods} />
-      <Relation label="Loads after" ids={mod.load_after} mods={mods} />
-      <Relation label="Loads before" ids={mod.load_before} mods={mods} />
-      <Relation label="Incompatible with" ids={mod.incompatible_with} mods={mods} />
+      <Relation label={t("mods.details.requires")} ids={mod.requires} mods={mods} />
+      <Relation label={t("mods.details.loadsAfter")} ids={mod.load_after} mods={mods} />
+      <Relation label={t("mods.details.loadsBefore")} ids={mod.load_before} mods={mods} />
+      <Relation
+        label={t("mods.details.incompatibleWith")}
+        ids={mod.incompatible_with}
+        mods={mods}
+      />
       {community && <CommunityRules rules={community} mods={mods} />}
       {issues?.map((issue, i) => (
         <div key={i} className="flex flex-col items-start gap-1">
@@ -126,18 +132,20 @@ function WorkshopLinks(props: {
   catalog: CatalogEntries;
   onOpen: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   const { issue, catalog, onOpen } = props;
   if (typeof issue.kind !== "object" || issue.kind.MissingDependency.installed) return null;
   return issue.related
     .filter((id) => catalog[id])
     .map((id) => (
       <Button key={id} variant="outline" size="xs" onClick={() => onOpen(id)}>
-        <ExternalLink /> Workshop: {catalog[id].name}
+        <ExternalLink /> {t("mods.details.workshopLink", { name: catalog[id].name })}
       </Button>
     ));
 }
 
 function Summary({ mod, size }: { mod: Mod; size: number | undefined }) {
+  const { t } = useTranslation();
   return (
     <>
       <header>
@@ -153,10 +161,10 @@ function Summary({ mod, size }: { mod: Mod; size: number | undefined }) {
           </Badge>
         ))}
       </div>
-      {mod.authors.length > 0 && <p>By {mod.authors.join(", ")}</p>}
+      {mod.authors.length > 0 && <p>{t("mods.details.by", { authors: mod.authors.join(", ") })}</p>}
       <p className="text-xs break-all text-muted-foreground">{mod.path}</p>
       <dl className="flex flex-col gap-0.5 text-xs">
-        {size !== undefined && <Field label="Size" value={formatBytes(size)} />}
+        {size !== undefined && <Field label={t("mods.details.size")} value={formatBytes(size)} />}
         {extraFields(mod.extra).map((field) => (
           <Field key={field.label} {...field} />
         ))}
@@ -189,14 +197,17 @@ function WebPage({ url, onOpen }: { url: string; onOpen: () => void }) {
 
 /** The first copy is the one Oxisort uses; the rest are listed so they can be removed. */
 function Copies({ copies }: { copies: Mod[] }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-md border border-warning/50 p-2">
-      <h3 className="text-xs font-medium text-warning">Installed {copies.length} times</h3>
+      <h3 className="text-xs font-medium text-warning">
+        {t("mods.details.installedTimes", { count: copies.length })}
+      </h3>
       <ul className="mt-1 flex flex-col gap-1">
         {copies.map((copy, i) => (
           <li key={copy.path} className="text-xs break-all">
             <Badge variant={i === 0 ? "secondary" : "outline"}>
-              {i === 0 ? "used" : copy.source}
+              {i === 0 ? t("mods.details.used") : copy.source}
             </Badge>{" "}
             {copy.path}
           </li>
@@ -224,9 +235,13 @@ function Relation({ label, ids, mods }: { label: string; ids: string[]; mods: Mo
 
 /** Extra relations from the community rules database, applied when sorting. */
 function CommunityRules({ rules, mods }: { rules: CommunityRulesForMod; mods: ModsById }) {
+  const { t } = useTranslation();
   return (
-    <section aria-label="Community rules" className="flex flex-col gap-2 rounded-md border p-2">
-      <h3 className="text-xs font-medium">Community rules</h3>
+    <section
+      aria-label={t("mods.details.communityRules")}
+      className="flex flex-col gap-2 rounded-md border p-2"
+    >
+      <h3 className="text-xs font-medium">{t("mods.details.communityRules")}</h3>
       {rules.tiers.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {rules.tiers.map((tier) => (
@@ -236,9 +251,13 @@ function CommunityRules({ rules, mods }: { rules: CommunityRulesForMod; mods: Mo
           ))}
         </div>
       )}
-      <Relation label="Loads after" ids={rules.load_after} mods={mods} />
-      <Relation label="Loads before" ids={rules.load_before} mods={mods} />
-      <Relation label="Incompatible with" ids={rules.incompatible_with} mods={mods} />
+      <Relation label={t("mods.details.loadsAfter")} ids={rules.load_after} mods={mods} />
+      <Relation label={t("mods.details.loadsBefore")} ids={rules.load_before} mods={mods} />
+      <Relation
+        label={t("mods.details.incompatibleWith")}
+        ids={rules.incompatible_with}
+        mods={mods}
+      />
     </section>
   );
 }
@@ -251,16 +270,21 @@ function ReplacementNote({
   replacement: ModReplacement;
   onOpen: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section
-      aria-label="Replacement"
+      aria-label={t("mods.details.replacement")}
       className="flex flex-col gap-2 rounded-md border border-warning/50 p-2"
     >
-      <p className="text-xs font-medium text-warning">Use {replacement.replacement_name} instead</p>
-      {replacement.installed && <p className="text-xs text-muted-foreground">Already installed</p>}
+      <p className="text-xs font-medium text-warning">
+        {t("mods.details.useInstead", { name: replacement.replacement_name })}
+      </p>
+      {replacement.installed && (
+        <p className="text-xs text-muted-foreground">{t("mods.details.alreadyInstalled")}</p>
+      )}
       {replacement.has_page && (
         <Button variant="outline" size="sm" className="self-start" onClick={onOpen}>
-          <ExternalLink /> Open page
+          <ExternalLink /> {t("mods.details.openPage")}
         </Button>
       )}
     </section>

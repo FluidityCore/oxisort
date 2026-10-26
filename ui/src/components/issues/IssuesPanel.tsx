@@ -1,4 +1,5 @@
 import { ChevronUp, EyeOff, FolderX } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { IssueIcon } from "@/components/mods/IssueIcon";
@@ -36,6 +37,7 @@ type IssuesPanelProps = {
 };
 
 export function IssuesPanel(props: IssuesPanelProps) {
+  const { t } = useTranslation();
   const { issues, scanIssues, mods, catalog, missingCount, onSelect, onShowMissing } = props;
   const { canActivateDependencies, onActivateDependencies } = props;
   const { ignoredCount, onIgnore, onShowIgnored } = props;
@@ -47,24 +49,27 @@ export function IssuesPanel(props: IssuesPanelProps) {
         <CollapsibleTrigger className="group flex flex-1 items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
           <IssueIcon issues={issues} />
           <span>
-            {errors} errors · {warnings} warnings
-            {scanIssues.length > 0 && ` · ${scanIssues.length} unreadable`}
+            {t(scanIssues.length > 0 ? "issues.panel.summaryUnreadable" : "issues.panel.summary", {
+              errors,
+              warnings,
+              unreadable: scanIssues.length,
+            })}
           </span>
           <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
         {ignoredCount > 0 && (
           <Button variant="ghost" size="sm" onClick={onShowIgnored}>
-            <EyeOff /> {ignoredCount} ignored
+            <EyeOff /> {t("issues.panel.ignored", { count: ignoredCount })}
           </Button>
         )}
         {canActivateDependencies && (
           <Button variant="ghost" size="sm" onClick={onActivateDependencies}>
-            Activate dependencies
+            {t("issues.panel.activateDependencies")}
           </Button>
         )}
         {missingCount > 0 && (
           <Button variant="ghost" size="sm" className="mx-2" onClick={onShowMissing}>
-            {missingCount} missing
+            {t("issues.panel.missing", { count: missingCount })}
           </Button>
         )}
       </div>
@@ -90,6 +95,7 @@ type IssueRowProps = Pick<IssuesPanelProps, "mods" | "catalog" | "onSelect" | "o
 };
 
 function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center hover:bg-muted" data-testid="issue-row">
       <button
@@ -104,15 +110,15 @@ function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="xs" className="mr-2">
-            <EyeOff /> Ignore
+            <EyeOff /> {t("issues.panel.ignore")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => onIgnore(issue, "issue")}>
-            Ignore this issue
+            {t("issues.panel.ignoreIssue")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onIgnore(issue, "mod")}>
-            Ignore all issues of this mod
+            {t("issues.panel.ignoreMod")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -121,10 +127,11 @@ function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
 }
 
 function UnreadableMods({ scanIssues }: { scanIssues: ScanIssue[] }) {
+  const { t } = useTranslation();
   return (
     <div className="border-t">
       <h3 className="px-3 pt-2 text-xs font-medium text-muted-foreground">
-        Unreadable mods ({scanIssues.length})
+        {t("issues.panel.unreadableMods", { count: scanIssues.length })}
       </h3>
       {scanIssues.map((issue) => (
         <div key={issue.path} className="flex items-start gap-2 px-3 py-1 text-sm">

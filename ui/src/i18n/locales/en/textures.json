@@ -1,1 +1,25 @@
-{}
+{
+  "dialog": {
+    "titleClean": "Delete optimized textures",
+    "titleOptimize": "Optimize textures",
+    "dryRun": " (dry run)",
+    "done": "Done"
+  },
+  "summary": {
+    "failed": "todds failed: {{error}}",
+    "running": "Working on {{mods}}…",
+    "cancelled": "Cancelled.",
+    "dryRunFinished": "Dry run finished for {{mods}}.",
+    "finished": "Finished {{mods}}.",
+    "mods_one": "{{count}} mod",
+    "mods_other": "{{count}} mods"
+  },
+  "clean": {
+    "title_one": "Delete optimized textures of this mod?",
+    "title_other": "Delete optimized textures of {{count}} mods?",
+    "description": "This deletes the .dds textures todds made. You can optimize again later.",
+    "confirm": "Delete textures"
+  },
+  "installed": "todds installed",
+  "optionsSaved": "todds options saved"
+}

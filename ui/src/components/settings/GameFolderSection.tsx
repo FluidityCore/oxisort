@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGameFolder } from "@/hooks/useGameFolder";
@@ -13,28 +15,29 @@ type GameFolderSectionProps = {
 
 /** Lets the user point at a game folder Oxisort can't detect (e.g. GOG installs). */
 export function GameFolderSection({ gameId, gameName, saved, onSaved }: GameFolderSectionProps) {
+  const { t } = useTranslation();
   const { folder, edit, error, apply } = useGameFolder(gameId, saved, onSaved);
   return (
     <section aria-labelledby="settings-game-folder" className="flex flex-col gap-2">
       <h3 id="settings-game-folder" className="text-sm font-medium">
-        Game folder
+        {t("settings.gameFolder.title")}
       </h3>
-      <p className="text-sm text-muted-foreground">
-        Leave empty to detect the Steam install automatically. Use this for GOG or other installs.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("settings.gameFolder.description")}</p>
       <Input
         value={folder}
         onChange={(e) => edit(e.target.value)}
-        placeholder={`Folder where ${gameName} is installed`}
-        aria-label="Game folder"
+        placeholder={t("settings.gameFolder.placeholder", { game: gameName })}
+        aria-label={t("settings.gameFolder.title")}
         aria-invalid={error !== null}
       />
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={() => void apply(null)}>
-          Use auto-detection
+          {t("settings.gameFolder.auto")}
         </Button>
-        <Button onClick={() => void apply(folder.trim() || null)}>Save folder</Button>
+        <Button onClick={() => void apply(folder.trim() || null)}>
+          {t("settings.gameFolder.save")}
+        </Button>
       </div>
     </section>
   );

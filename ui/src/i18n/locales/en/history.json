@@ -1,1 +1,13 @@
-{}
+{
+  "dialog": {
+    "title": "History",
+    "description": "Lists saved to the game. +N / -M is how many mods restoring one adds to and removes from the current list.",
+    "empty": "No saved lists yet. Each Save adds one here."
+  },
+  "row": {
+    "mods": "{{count}} mods",
+    "difference": "Difference",
+    "restore": "Restore"
+  },
+  "restored": "Restored list from {{date}}. Save to apply it to the game."
+}

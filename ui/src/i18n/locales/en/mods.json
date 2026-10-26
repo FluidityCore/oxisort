@@ -1,1 +1,141 @@
-{}
+{
+  "deleteDialog": {
+    "title_one": "Delete this mod?",
+    "title_other": "Delete {{count}} mods?",
+    "description": "Their folders are moved to the recycle bin and the mod list is scanned again."
+  },
+  "unsubscribeDialog": {
+    "title_one": "Unsubscribe from this mod?",
+    "title_other": "Unsubscribe from {{count}} mods?",
+    "description": "Steam will remove their files.",
+    "confirm": "Unsubscribe"
+  },
+  "divider": {
+    "newName": "New divider",
+    "nameLabel": "Divider name",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}",
+    "rename": "Rename {{name}}",
+    "delete": "Delete {{name}}"
+  },
+  "filter": {
+    "label": "Filters",
+    "errors": "Errors",
+    "warnings": "Warnings",
+    "recent": "Recently updated",
+    "recentTitle": "Changed in the last {{days}} days"
+  },
+  "issueIcon": {
+    "hasErrors": "Has errors",
+    "hasWarnings": "Has warnings"
+  },
+  "description": {
+    "label": "Description",
+    "showMore": "Show more",
+    "showLess": "Show less"
+  },
+  "details": {
+    "empty": "Select a mod to see its details.",
+    "preview": "{{name}} preview",
+    "openFolder": "Open folder",
+    "requires": "Requires",
+    "loadsAfter": "Loads after",
+    "loadsBefore": "Loads before",
+    "incompatibleWith": "Incompatible with",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "By {{authors}}",
+    "size": "Size",
+    "installedTimes": "Installed {{count}} times",
+    "used": "used",
+    "communityRules": "Community rules",
+    "replacement": "Replacement",
+    "useInstead": "Use {{name}} instead",
+    "alreadyInstalled": "Already installed",
+    "openPage": "Open page"
+  },
+  "listPanel": {
+    "addDividerLabel": "Add divider",
+    "addDivider": "Divider",
+    "search": "Search…"
+  },
+  "menu": {
+    "copyId_one": "Copy id",
+    "copyId_other": "Copy ids",
+    "copiedId_one": "id",
+    "copiedId_other": "ids",
+    "copyUrl_one": "Copy URL",
+    "copyUrl_other": "Copy URLs",
+    "copiedUrls": "URLs",
+    "openFolder": "Open folder",
+    "openWebPage": "Open web page",
+    "editRules": "Edit rules…",
+    "notes": "Notes…",
+    "updateGit": "Update from Git",
+    "optimizeTextures": "Optimize textures",
+    "cleanTextures": "Delete optimized textures…",
+    "addDividerAbove": "Add divider above",
+    "addDividerBelow": "Add divider below",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "unsubscribe": "Unsubscribe…",
+    "delete": "Delete…"
+  },
+  "notes": {
+    "title": "Notes",
+    "color": "Color",
+    "colorOption": "Color {{color}}",
+    "clear": "Clear",
+    "removeTag": "Remove tag {{tag}}",
+    "addTag": "Add a tag…",
+    "newTag": "New tag",
+    "comment": "Comment",
+    "commentPlaceholder": "Comment…",
+    "hasComment": "Has a comment"
+  },
+  "colors": {
+    "red": "red",
+    "orange": "orange",
+    "yellow": "yellow",
+    "green": "green",
+    "blue": "blue",
+    "purple": "purple",
+    "pink": "pink",
+    "gray": "gray"
+  },
+  "row": {
+    "activate": "Activate {{name}}",
+    "deactivate": "Deactivate {{name}}"
+  },
+  "sort": {
+    "label": "Sort by",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "name": "Name",
+    "author": "Author",
+    "size": "Folder size",
+    "modified": "Modified"
+  },
+  "translations": {
+    "show": "Show translation status",
+    "add": "Add translations",
+    "installed": "Translations: {{names}}"
+  },
+  "report": {
+    "header": "Mod list: {{count}} mods",
+    "notInstalled": "{{id}} (not installed)"
+  },
+  "toast": {
+    "sorted": "Mods sorted",
+    "saved": "Saved {{count}} active mods",
+    "missingActive": "{{count}} active mods aren't installed: {{ids}}",
+    "view": "View",
+    "sortAction": "Sort",
+    "activatedDependencies_one": "Activated {{count}} dependency",
+    "activatedDependencies_other": "Activated {{count}} dependencies",
+    "movedToBin": "Moved {{count}} mods to the recycle bin",
+    "deleteFailed": "Couldn't delete {{id}}: {{reason}}",
+    "unsubscribing": "Unsubscribing through Steam…",
+    "unsubscribed": "Unsubscribed from {{count}} mods. Steam will remove them shortly.",
+    "unsubscribeFailed": "Couldn't unsubscribe from {{id}}: {{reason}}"
+  }
+}
