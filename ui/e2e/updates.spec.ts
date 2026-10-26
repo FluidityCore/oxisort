@@ -24,9 +24,9 @@ test.describe("with a newer version on Steam", () => {
     const [entry] = await entries.all();
     await expect(entry).toContainText("Test Workshop Mod");
     await expect(entry).toContainText(
-      new Date(WORKSHOP_UPDATED["1000000001"] * 1000).toLocaleDateString(),
+      new Date(WORKSHOP_UPDATED["1000000001"] * 1000).toLocaleDateString("en"),
     );
-    await expect(entry).toContainText(new Date(NEWER * 1000).toLocaleDateString());
+    await expect(entry).toContainText(new Date(NEWER * 1000).toLocaleDateString("en"));
     await expect(entry.getByRole("button", { name: "Open page" })).toBeVisible();
     expect(app.steamApi?.requests).toHaveLength(1);
     expect(app.steamApi?.requests[0]).toContain("itemcount=2");
