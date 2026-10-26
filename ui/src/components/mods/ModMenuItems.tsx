@@ -20,6 +20,11 @@ export type ModMenuActions = {
   onUpdateGit: (id: string) => void;
   gitIds: string[];
   gitUpdating: boolean;
+  /** Whether the game's textures can be optimized, so the menu offers it. */
+  texturesSupported: boolean;
+  onOptimizeTextures: (ids: string[]) => void;
+  /** Asks to delete the optimized textures of these mods. */
+  onCleanTextures: (ids: string[]) => void;
 };
 
 type ModMenuItemsProps = ModMenuActions & {
@@ -87,6 +92,17 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
         </ContextMenuItem>
       )}
       <ContextMenuSeparator />
+      {actions.texturesSupported && ids.length > 0 && (
+        <>
+          <ContextMenuItem onSelect={() => actions.onOptimizeTextures(ids)}>
+            Optimize textures
+          </ContextMenuItem>
+          <ContextMenuItem onSelect={() => actions.onCleanTextures(ids)}>
+            Delete optimized textures…
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+        </>
+      )}
       {single && active.length === 1 && <DividerItems id={ids[0]} dispatch={dispatch} />}
       {inactive.length > 0 && (
         <ContextMenuItem onSelect={() => dispatch({ type: "activateMany", ids: inactive })}>

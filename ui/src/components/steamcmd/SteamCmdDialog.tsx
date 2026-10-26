@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
-import { CircleAlert, CircleCheck, CircleDashed, CircleSlash, LoaderCircle } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed, CircleSlash } from "lucide-react";
 
 import type { ItemState, ItemStatus } from "@/bindings";
+import { ProcessLog } from "@/components/ProcessLog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +29,7 @@ export function SteamCmdDialog({ download }: { download: SteamCmdDownload }) {
             <ItemRow key={item.id} item={item} name={names[item.id]} />
           ))}
         </ul>
-        <Log lines={status?.log ?? []} />
+        <ProcessLog lines={status?.log ?? []} program="SteamCMD" testId="steamcmd-log" />
         <DialogFooter>
           {running ? (
             <Button variant="outline" onClick={cancel}>
@@ -95,28 +95,4 @@ function StateIcon({ state }: { state: ItemState }) {
     case "Pending":
       return <CircleDashed className={className} />;
   }
-}
-
-/** SteamCMD's output, kept scrolled to the latest line. */
-function Log({ lines }: { lines: string[] }) {
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [lines.length]);
-  return (
-    <pre
-      className="max-h-60 min-h-24 overflow-y-auto rounded-md border bg-muted/40 p-2 font-mono text-xs break-all whitespace-pre-wrap"
-      data-testid="steamcmd-log"
-      aria-label="SteamCMD log"
-    >
-      {lines.length === 0 ? (
-        <span className="flex items-center gap-2 text-muted-foreground">
-          <LoaderCircle className="size-3 animate-spin" /> Starting SteamCMD…
-        </span>
-      ) : (
-        lines.join("\n")
-      )}
-      <div ref={end} />
-    </pre>
-  );
 }

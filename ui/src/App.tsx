@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
+import { ToddsDialog } from "@/components/textures/ToddsDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
@@ -28,6 +29,7 @@ import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
+import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
@@ -90,6 +92,8 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const replacements = useReplacements(gameId, ready?.scan ?? null);
   const userRules = useUserRules(gameId);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
+  const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
+  const textures = useToddsRun(gameId, activeMods);
   return {
     ...list,
     ...unsavedGuard,
@@ -104,6 +108,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     replacements,
     userRules,
     steamcmd,
+    textures,
   };
 }
 
@@ -135,6 +140,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     replacements,
     userRules,
     steamcmd,
+    textures,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -170,6 +176,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onToggleLog={() => setLogOpen((open) => !open)}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
         replacements={replacements}
+        textures={textures}
       />
       {logOpen ? (
         <LogView gameId={gameId} />
@@ -187,6 +194,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           replacements={replacements}
           userRules={userRules}
           steamcmd={steamcmd}
+          textures={textures}
         />
       )}
       <SettingsDialog
@@ -210,6 +218,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onUpdate={steamcmd.supported ? steamcmd.start : undefined}
       />
       <SteamCmdDialog download={steamcmd} />
+      <ToddsDialog run={textures} />
       {state.status === "ready" && (
         <RulesDialog
           editor={userRules}
@@ -239,6 +248,7 @@ type BodyProps = {
   replacements: Replacements;
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
+  textures: ToddsRun;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {
