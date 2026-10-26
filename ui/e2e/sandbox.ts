@@ -89,7 +89,8 @@ export function modsConfigXml(active: string[]): string {
 /**
  * A throwaway copy of the fixture install, its settings and a ModsConfig.xml.
  * `communityRules` is written as the cached community rules database and
- * `appSettings` as the app-wide `app.json`.
+ * `appSettings` as the app-wide `app.json`, which keeps the interface in English
+ * (whatever the machine's language) unless `appSettings` says otherwise.
  */
 export async function createSandbox(
   communityRules: unknown = null,
@@ -115,7 +116,7 @@ export async function createSandbox(
     await writeJson(join(configDir, "rimworld", "community-rules.json"), communityRules);
   }
 
-  if (appSettings !== null) await writeJson(join(configDir, "app.json"), appSettings);
+  await writeJson(join(configDir, "app.json"), { language: "en", ...(appSettings ?? {}) });
 
   const homeDir = join(root, "home");
   const logDir = join(
