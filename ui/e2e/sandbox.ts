@@ -168,6 +168,7 @@ export type GameSettings = {
   game_dir: string | null;
   launch_via_steam: boolean;
   launch_args: string;
+  community_rules_source?: { kind: string; value?: string };
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
