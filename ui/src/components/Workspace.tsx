@@ -18,6 +18,7 @@ import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
 import { useModNotes } from "@/hooks/useModNotes";
+import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
@@ -85,6 +86,7 @@ export function Workspace(props: WorkspaceProps) {
   const [notesFor, setNotesFor] = useState<string | null>(null);
   const dividers = useDividerList(state, dispatch);
   const deletion = useDeleteMods(gameId, onModsRemoved);
+  const git = useGitMods(gameId, state.scan, onModsRemoved);
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
   useFolderStats(gameId, state.scan, dispatch);
   const openFolder = async (id: string) => {
@@ -123,6 +125,9 @@ export function Workspace(props: WorkspaceProps) {
           onUnsubscribe={unsubscription.request}
           onEditRules={userRules.show}
           onEditNotes={setNotesFor}
+          onUpdateGit={(id) => void git.update(id)}
+          gitIds={git.ids}
+          gitUpdating={git.updating}
         >
           <ModDnd
             active={state.active}

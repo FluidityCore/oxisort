@@ -17,6 +17,9 @@ export type ModMenuActions = {
   onEditRules: (id: string) => void;
   /** Opens the color, tags and comment of this mod for editing. */
   onEditNotes: (id: string) => void;
+  onUpdateGit: (id: string) => void;
+  gitIds: string[];
+  gitUpdating: boolean;
 };
 
 type ModMenuItemsProps = ModMenuActions & {
@@ -74,6 +77,14 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
       )}
       {single && (
         <ContextMenuItem onSelect={() => actions.onEditNotes(ids[0])}>Notes…</ContextMenuItem>
+      )}
+      {single && actions.gitIds.includes(ids[0]) && (
+        <ContextMenuItem
+          disabled={actions.gitUpdating}
+          onSelect={() => actions.onUpdateGit(ids[0])}
+        >
+          Update from Git
+        </ContextMenuItem>
       )}
       <ContextMenuSeparator />
       {single && active.length === 1 && <DividerItems id={ids[0]} dispatch={dispatch} />}
