@@ -28,6 +28,7 @@ import {
 import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
 import { startReleasesServer, type ReleasesServer } from "./releases-server";
 import { writeSteamCmd, type SteamCmdItem } from "./steamcmd";
+import { writeTodds } from "./todds";
 
 export type App = {
   page: Page;
@@ -60,6 +61,7 @@ function launch(
   rentryUrl: string,
   steamCmd: string,
   releasesUrl: string,
+  todds: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -79,6 +81,7 @@ function launch(
       OXISORT_RENTRY_URL: rentryUrl,
       OXISORT_STEAMCMD: steamCmd,
       OXISORT_RELEASES_URL: releasesUrl,
+      OXISORT_TODDS: todds,
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -149,6 +152,8 @@ type Options = {
    */
   steamCmd: { items: SteamCmdItem[] } | null;
   releaseTag: string | null;
+  /** Whether todds is installed, as a stand-in that records what it is run with (see `todds.ts`). */
+  todds: boolean;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -164,6 +169,7 @@ export const test = base.extend<{ app: App } & Options>({
   collections: [[], { option: true }],
   steamCmd: [null, { option: true }],
   releaseTag: [null, { option: true }],
+  todds: [false, { option: true }],
   app: async (
     {
       playwright,
@@ -179,6 +185,7 @@ export const test = base.extend<{ app: App } & Options>({
       collections,
       steamCmd,
       releaseTag,
+      todds,
     },
     use,
   ) => {
@@ -197,6 +204,7 @@ export const test = base.extend<{ app: App } & Options>({
     const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
     const steamCmdProgram = steamCmd ? await writeSteamCmd(sandbox, steamCmd.items) : "";
     const releasesServer = releaseTag ? await startReleasesServer(releaseTag) : null;
+    const toddsProgram = todds ? await writeTodds(sandbox) : "";
     const child = launch(
       sandbox,
       nextPort,
@@ -209,6 +217,7 @@ export const test = base.extend<{ app: App } & Options>({
       rentryUrl,
       steamCmdProgram,
       releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
+      toddsProgram,
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
