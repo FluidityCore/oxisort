@@ -13,7 +13,7 @@
     "verify:ui": "bun run --cwd ui typecheck && bun run --cwd ui lint && bun run --cwd ui format:check",
     "verify:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
     "verify": "bun run verify:ui && bun run verify:rust",
-    "e2e": "bun run --cwd ui e2e",
+    "e2e": "bun run --cwd ui e2e --",
     "prepare": "git config core.hooksPath .githooks || echo 'sin repo git — se omite el setup de hooks'"
   },
   "devDependencies": {
