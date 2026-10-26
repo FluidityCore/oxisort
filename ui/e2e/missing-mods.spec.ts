@@ -1,36 +1,11 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
-import { INITIAL_ACTIVE, activeIds, addMod, modsConfigXml } from "./sandbox";
+import { missingDialog, openMissingDialog, withMissingMods } from "./missing";
+import { INITIAL_ACTIVE, activeIds } from "./sandbox";
 import { button } from "./ui";
 
 const ACTIVE = [...INITIAL_ACTIVE, "test.mod.needy"];
-
-/** The game's list names an uninstalled mod, and an installed mod needs another one. */
-async function withMissingMods(app: App) {
-  await addMod(app.sandbox, "needy", {
-    name: "Needy Mod",
-    packageId: "test.mod.needy",
-    dependency: "test.mod.absent",
-  });
-  await writeFile(
-    app.sandbox.modsConfigPath,
-    modsConfigXml([...INITIAL_ACTIVE, "test.mod.gone", "test.mod.needy"]),
-    "utf8",
-  );
-  await button(app.page, "Rescan").click();
-  await expect(app.page.getByText("aren't installed: test.mod.gone")).toBeVisible();
-}
-
-function missingDialog(app: App) {
-  return app.page.getByRole("dialog", { name: "Missing mods" });
-}
-
-async function openMissingDialog(app: App) {
-  await withMissingMods(app);
-  await button(app.page, "2 missing").click();
-  await expect(missingDialog(app)).toBeVisible();
-}
 
 async function saved(app: App): Promise<string[]> {
   return activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"));
