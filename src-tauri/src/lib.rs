@@ -29,6 +29,7 @@ pub mod todds;
 pub mod translations;
 mod url;
 pub mod user_rules;
+pub mod window_state;
 pub mod workshop_browser;
 
 use tauri::Manager;
@@ -148,9 +149,13 @@ pub fn run() {
         eprintln!("failed to export TypeScript bindings: {error}");
     }
 
-    let result = tauri::Builder::default()
+    let mut app_builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_dialog::init());
+    if window_state::enabled() {
+        app_builder = app_builder.plugin(window_state::plugin());
+    }
+    let result = app_builder
         .invoke_handler(builder.invoke_handler())
         .setup(|app| {
             // End-to-end tests point this at a temp folder; unset in normal use.
@@ -159,6 +164,9 @@ pub fn run() {
                 _ => app.path().app_config_dir()?,
             };
             app.manage(AppState::new(config_dir));
+            if window_state::enabled() {
+                window_state::maximize_on_first_run(app)?;
+            }
             Ok(())
         })
         .run(tauri::generate_context!());
