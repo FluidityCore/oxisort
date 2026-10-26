@@ -141,6 +141,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         busy={state.status === "loading"}
         unsaved={unsaved}
         onRescan={rescan}
+        onModInstalled={rescan}
         onSort={sort}
         onSave={() => void save()}
         onSettings={() => setSettingsOpen(true)}
