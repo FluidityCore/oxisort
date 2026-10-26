@@ -1,0 +1,17 @@
+[package]
+name = "oxisort-steam-helper"
+description = "Standalone helper that talks to Steam through Steamworks for Oxisort"
+version.workspace = true
+edition.workspace = true
+# MIT, unlike the rest of the workspace: this is the only program that links
+# Valve's Steamworks SDK, so it must not depend on any GPL crate of Oxisort.
+license = "MIT"
+repository.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+steamworks = "0.13.1"
