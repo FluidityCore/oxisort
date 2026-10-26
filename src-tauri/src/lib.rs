@@ -17,6 +17,7 @@ pub mod steam_helper;
 pub mod steam_workshop;
 #[cfg(test)]
 mod test_support;
+pub mod translations;
 mod url;
 
 use tauri::Manager;
@@ -66,6 +67,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             catalog_commands::update_catalog,
             catalog_commands::catalog_entries,
             catalog_commands::open_catalog_page,
+            catalog_commands::installed_translations,
             lists::import_mod_list,
             lists::export_mod_list,
             launch::launch_game,
