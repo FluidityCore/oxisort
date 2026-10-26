@@ -2579,7 +2579,6 @@ dependencies = [
  "serde_json",
  "specta",
  "specta-typescript",
- "steamworks",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
