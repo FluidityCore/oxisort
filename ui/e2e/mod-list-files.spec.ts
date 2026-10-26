@@ -62,6 +62,6 @@ test("Copy to clipboard reports the active list with names, urls and missing mod
   // Windows turns the report's newlines into CRLF on the clipboard.
   const lines = text.split(/\r?\n/);
   expect(lines[0]).toBe(`Mod list: ${INITIAL_ACTIVE.length + 1} mods`);
-  expect(lines).toContain("Linked Mod - https://example.test/linked");
+  expect(lines).toContain("Linked Mod - https://example.test/linked {packageid: test.mod.linked}");
   expect(lines).toHaveLength(INITIAL_ACTIVE.length + 2);
 });

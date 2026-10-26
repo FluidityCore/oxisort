@@ -11,6 +11,7 @@ export type SteamApi = {
   requests: string[];
   close: () => Promise<void>;
 };
+export type SteamCollection = { id: string; children: string[] };
 
 /** Where nothing listens, so a request fails at once and never reaches the real Steam. */
 export const UNREACHABLE_STEAM_URL = "http://127.0.0.1:1";
@@ -36,7 +37,10 @@ function reply(items: SteamItem[], ids: string[]): string {
 }
 
 /** A local stand-in for Steam's Web API, serving `items`. */
-export async function startSteamApi(items: SteamItem[]): Promise<SteamApi> {
+export async function startSteamApi(
+  items: SteamItem[],
+  collections: SteamCollection[] = [],
+): Promise<SteamApi> {
   const requests: string[] = [];
   const server: Server = createServer((request, response) => {
     let body = "";
@@ -44,7 +48,25 @@ export async function startSteamApi(items: SteamItem[]): Promise<SteamApi> {
     request.on("end", () => {
       requests.push(body);
       response.setHeader("Content-Type", "application/json");
-      response.end(reply(items, requestedIds(body)));
+      if (request.url?.includes("GetCollectionDetails")) {
+        const id = requestedIds(body)[0];
+        const collection = collections.find((entry) => entry.id === id);
+        response.end(
+          JSON.stringify({
+            response: {
+              collectiondetails: [
+                {
+                  result: collection ? 1 : 9,
+                  children:
+                    collection?.children.map((publishedfileid) => ({ publishedfileid })) ?? [],
+                },
+              ],
+            },
+          }),
+        );
+      } else {
+        response.end(reply(items, requestedIds(body)));
+      }
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

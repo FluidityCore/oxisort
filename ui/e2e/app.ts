@@ -11,7 +11,14 @@ import {
 } from "./catalog-server";
 import { APP_EXE, REPO_ROOT } from "./paths";
 import { createSandbox, removeSandbox, type Sandbox } from "./sandbox";
-import { UNREACHABLE_STEAM_URL, startSteamApi, type SteamApi, type SteamItem } from "./steam-api";
+import {
+  UNREACHABLE_STEAM_URL,
+  startSteamApi,
+  type SteamApi,
+  type SteamItem,
+  type SteamCollection,
+} from "./steam-api";
+import { UNREACHABLE_RENTRY_URL, startRentryServer, type RentryServer } from "./rentry-server";
 import {
   UNREACHABLE_REPLACEMENTS_URL,
   startReplacementsServer,
@@ -29,6 +36,7 @@ export type App = {
   catalogServer: CatalogServer | null;
   /** The stand-in replacements database, when the test serves rules with `replacements`. */
   replacementsServer: ReplacementsServer | null;
+  rentryServer: RentryServer | null;
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
@@ -46,6 +54,7 @@ function launch(
   runningGames: string | null,
   catalogUrl: string,
   replacementsUrl: string,
+  rentryUrl: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -61,6 +70,7 @@ function launch(
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       OXISORT_RUNNING_GAMES: runningGames ?? "",
       OXISORT_REPLACEMENTS_URL: replacementsUrl,
+      OXISORT_RENTRY_URL: rentryUrl,
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -123,6 +133,8 @@ type Options = {
    * app at an unreachable address instead. Wrapped in an object like `steam`.
    */
   replacements: { rules: ReplacementRule[] } | null;
+  rentry: string | null;
+  collections: SteamCollection[];
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -134,6 +146,8 @@ export const test = base.extend<{ app: App } & Options>({
   runningGames: [null, { option: true }],
   catalog: [null, { option: true }],
   replacements: [null, { option: true }],
+  rentry: [null, { option: true }],
+  collections: [[], { option: true }],
   app: async (
     {
       playwright,
@@ -145,11 +159,14 @@ export const test = base.extend<{ app: App } & Options>({
       runningGames,
       catalog,
       replacements,
+      rentry,
+      collections,
     },
     use,
   ) => {
     const sandbox = await createSandbox(communityRules, appSettings);
-    const steamApi = steam ? await startSteamApi(steam.items) : null;
+    const steamApi =
+      steam || collections.length ? await startSteamApi(steam?.items ?? [], collections) : null;
     const steamHelper = await writeSteamHelper(sandbox, steamHelperReport);
     const steamApiUrl = steamApi?.url ?? UNREACHABLE_STEAM_URL;
     const catalogServer = catalog ? await startCatalogServer(catalog) : null;
@@ -158,6 +175,8 @@ export const test = base.extend<{ app: App } & Options>({
       ? await startReplacementsServer(replacements.rules)
       : null;
     const replacementsUrl = replacementsServer?.url ?? UNREACHABLE_REPLACEMENTS_URL;
+    const rentryServer = rentry !== null ? await startRentryServer(rentry) : null;
+    const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
     const child = launch(
       sandbox,
       nextPort,
@@ -167,6 +186,7 @@ export const test = base.extend<{ app: App } & Options>({
       runningGames,
       catalogUrl,
       replacementsUrl,
+      rentryUrl,
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
@@ -178,6 +198,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamApi,
       catalogServer,
       replacementsServer,
+      rentryServer,
       process: child,
       requestClose: () => postClose(pid),
     });
@@ -187,6 +208,7 @@ export const test = base.extend<{ app: App } & Options>({
     await steamApi?.close();
     await catalogServer?.close();
     await replacementsServer?.close();
+    await rentryServer?.close();
     await removeSandbox(sandbox);
   },
 });
