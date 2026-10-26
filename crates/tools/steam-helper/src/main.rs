@@ -17,10 +17,13 @@
 //!
 //! Kept in sync by hand with the app (`src-tauri/src/steam_helper.rs`):
 //!
-//! - Arguments: `--steam-unsubscribe <app_id> <published_file_id>...`
+//! - Arguments: `--steam-unsubscribe <app_id> <published_file_id>...` or
+//!   `--steam-subscribe <app_id> <published_file_id>...` (which also asks Steam
+//!   to download each item it subscribed to, at high priority).
 //! - Stdout: one line of JSON, a [`Report`] tagged by `status`. Steamworks may
-//!   log other lines before it, so the app reads the last line.
-//! - Exit code: 0 if every item was unsubscribed, 1 if some failed, 2 if Steam
+//!   log other lines before it, so the app reads the last line. The ids that
+//!   worked are listed under `unsubscribed` or `subscribed`, by request.
+//! - Exit code: 0 if every item was handled, 1 if some failed, 2 if Steam
 //!   couldn't be used at all (or the arguments were wrong).
 
 use std::collections::HashMap;
@@ -34,16 +37,26 @@ use steamworks::{Client, PublishedFileId, SteamAPIInitError, SteamError};
 
 /// First argument, followed by the App ID and the published file ids to
 /// unsubscribe from.
-const FLAG: &str = "--steam-unsubscribe";
+const UNSUBSCRIBE_FLAG: &str = "--steam-unsubscribe";
+/// First argument, followed by the App ID and the published file ids to
+/// subscribe to.
+const SUBSCRIBE_FLAG: &str = "--steam-subscribe";
 
-/// How long to wait for Steam to confirm every unsubscription.
+/// How long to wait for Steam to confirm every (un)subscription.
 const CALLBACK_TIMEOUT: Duration = Duration::from_secs(15);
 const PUMP_INTERVAL: Duration = Duration::from_millis(50);
 
 /// Reason given for an item Steam didn't answer about in time.
 const NO_ANSWER: &str = "Steam didn't answer in time";
 
-/// An item Steam couldn't unsubscribe from.
+/// What the helper was asked to do with the items.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Request {
+    Unsubscribe,
+    Subscribe,
+}
+
+/// An item Steam couldn't subscribe to or unsubscribe from.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 struct Failure {
     id: String,
@@ -54,8 +67,14 @@ struct Failure {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 enum Report {
-    Done {
+    #[serde(rename = "done")]
+    Unsubscribed {
         unsubscribed: Vec<String>,
+        failed: Vec<Failure>,
+    },
+    #[serde(rename = "done")]
+    Subscribed {
+        subscribed: Vec<String>,
         failed: Vec<Failure>,
     },
     /// Steamworks couldn't connect to a running Steam client.
@@ -78,7 +97,7 @@ fn run(args: &[OsString]) -> i32 {
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect();
     let report = match parse_args(&args) {
-        Ok((app_id, ids)) => unsubscribe(app_id, &ids),
+        Ok((request, app_id, ids)) => handle(request, app_id, &ids),
         Err(message) => Report::Failed { message },
     };
     match serde_json::to_string(&report) {
@@ -88,12 +107,14 @@ fn run(args: &[OsString]) -> i32 {
     exit_code(&report)
 }
 
-/// The App ID and item ids, from the arguments after the program name.
-fn parse_args(args: &[String]) -> Result<(u32, Vec<u64>), String> {
+/// The request, App ID and item ids, from the arguments after the program name.
+fn parse_args(args: &[String]) -> Result<(Request, u32, Vec<u64>), String> {
     let (flag, args) = args.split_first().ok_or("missing request")?;
-    if flag != FLAG {
-        return Err(format!("unknown request: {flag}"));
-    }
+    let request = match flag.as_str() {
+        UNSUBSCRIBE_FLAG => Request::Unsubscribe,
+        SUBSCRIBE_FLAG => Request::Subscribe,
+        _ => return Err(format!("unknown request: {flag}")),
+    };
     let (app_id, ids) = args.split_first().ok_or("missing App ID")?;
     let app_id = app_id
         .parse()
@@ -105,18 +126,20 @@ fn parse_args(args: &[String]) -> Result<(u32, Vec<u64>), String> {
         .iter()
         .map(|id| id.parse().map_err(|_| format!("invalid item id: {id}")))
         .collect::<Result<_, _>>()?;
-    Ok((app_id, ids))
+    Ok((request, app_id, ids))
 }
 
 fn exit_code(report: &Report) -> i32 {
     match report {
-        Report::Done { failed, .. } if failed.is_empty() => 0,
-        Report::Done { .. } => 1,
+        Report::Unsubscribed { failed, .. } | Report::Subscribed { failed, .. } => {
+            i32::from(!failed.is_empty())
+        }
         Report::SteamNotRunning { .. } | Report::Failed { .. } => 2,
     }
 }
 
-fn unsubscribe(app_id: u32, ids: &[u64]) -> Report {
+/// Connects to Steam as the game and applies `request` to every item.
+fn handle(request: Request, app_id: u32, ids: &[u64]) -> Report {
     let client = match Client::init_app(app_id) {
         Ok(client) => client,
         Err(SteamAPIInitError::NoSteamClient(message)) => {
@@ -128,16 +151,49 @@ fn unsubscribe(app_id: u32, ids: &[u64]) -> Report {
             };
         }
     };
+    let results = ask_steam(&client, request, ids);
+    let (done, failed) = split_results(ids, &results);
+    match request {
+        Request::Unsubscribe => Report::Unsubscribed {
+            unsubscribed: done,
+            failed,
+        },
+        Request::Subscribe => {
+            start_downloads(&client, &done);
+            Report::Subscribed {
+                subscribed: done,
+                failed,
+            }
+        }
+    }
+}
+
+/// Sends `request` for each item and waits for Steam's answers.
+fn ask_steam(client: &Client, request: Request, ids: &[u64]) -> HashMap<u64, Result<(), String>> {
     let (sender, receiver) = mpsc::channel();
     let ugc = client.ugc();
     for &id in ids {
         let sender = sender.clone();
-        ugc.unsubscribe_item(PublishedFileId(id), move |result| {
+        let answer = move |result| {
             // The receiver is gone only once the helper stopped waiting.
             let _ = sender.send((id, result));
-        });
+        };
+        match request {
+            Request::Unsubscribe => ugc.unsubscribe_item(PublishedFileId(id), answer),
+            Request::Subscribe => ugc.subscribe_item(PublishedFileId(id), answer),
+        }
     }
-    report(ids, &wait_for_results(&client, &receiver, ids.len()))
+    wait_for_results(client, &receiver, ids.len())
+}
+
+/// Asks Steam to download the subscribed items now, ahead of its own queue.
+fn start_downloads(client: &Client, ids: &[String]) {
+    let ugc = client.ugc();
+    for id in ids.iter().filter_map(|id| id.parse().ok()) {
+        ugc.download_item(PublishedFileId(id), true);
+    }
+    // Lets Steam take the requests before this process exits.
+    client.run_callbacks();
 }
 
 /// Pumps Steam callbacks until `expected` results arrived or time runs out.
@@ -158,13 +214,16 @@ fn wait_for_results(
     results
 }
 
-/// The report for `ids`, given Steam's answer for each; unanswered ids failed.
-fn report(ids: &[u64], results: &HashMap<u64, Result<(), String>>) -> Report {
-    let mut unsubscribed = Vec::new();
+/// The ids Steam accepted and the failures, given its answer for each; unanswered ids failed.
+fn split_results(
+    ids: &[u64],
+    results: &HashMap<u64, Result<(), String>>,
+) -> (Vec<String>, Vec<Failure>) {
+    let mut done = Vec::new();
     let mut failed = Vec::new();
     for id in ids {
         match results.get(id) {
-            Some(Ok(())) => unsubscribed.push(id.to_string()),
+            Some(Ok(())) => done.push(id.to_string()),
             Some(Err(reason)) => failed.push(Failure {
                 id: id.to_string(),
                 reason: reason.clone(),
@@ -175,10 +234,7 @@ fn report(ids: &[u64], results: &HashMap<u64, Result<(), String>>) -> Report {
             }),
         }
     }
-    Report::Done {
-        unsubscribed,
-        failed,
-    }
+    (done, failed)
 }
 
 #[cfg(test)]
@@ -189,18 +245,32 @@ mod tests {
         values.iter().map(|value| value.to_string()).collect()
     }
 
+    fn failure(id: &str, reason: &str) -> Failure {
+        Failure {
+            id: id.into(),
+            reason: reason.into(),
+        }
+    }
+
     #[test]
-    fn parses_the_app_id_and_item_ids() {
-        let parsed = parse_args(&strings(&[FLAG, "294100", "11", "22"]));
-        assert_eq!(parsed, Ok((294100, vec![11, 22])));
+    fn parses_the_request_app_id_and_item_ids() {
+        let unsubscribe = parse_args(&strings(&[UNSUBSCRIBE_FLAG, "294100", "11", "22"]));
+        assert_eq!(
+            unsubscribe,
+            Ok((Request::Unsubscribe, 294100, vec![11, 22]))
+        );
+        let subscribe = parse_args(&strings(&[SUBSCRIBE_FLAG, "294100", "11"]));
+        assert_eq!(subscribe, Ok((Request::Subscribe, 294100, vec![11])));
     }
 
     #[test]
     fn refuses_missing_or_invalid_ids() {
-        assert!(parse_args(&strings(&[FLAG])).is_err());
-        assert!(parse_args(&strings(&[FLAG, "294100"])).is_err());
-        assert!(parse_args(&strings(&[FLAG, "game", "11"])).is_err());
-        assert!(parse_args(&strings(&[FLAG, "294100", "11", "../x"])).is_err());
+        for flag in [UNSUBSCRIBE_FLAG, SUBSCRIBE_FLAG] {
+            assert!(parse_args(&strings(&[flag])).is_err());
+            assert!(parse_args(&strings(&[flag, "294100"])).is_err());
+            assert!(parse_args(&strings(&[flag, "game", "11"])).is_err());
+            assert!(parse_args(&strings(&[flag, "294100", "11", "../x"])).is_err());
+        }
     }
 
     #[test]
@@ -212,36 +282,30 @@ mod tests {
     }
 
     #[test]
-    fn reports_each_item_and_fails_the_unanswered_ones() {
+    fn splits_results_and_fails_the_unanswered_ones() {
         let results = HashMap::from([(11, Ok(())), (22, Err("Access denied".to_string()))]);
-        let expected = Report::Done {
-            unsubscribed: strings(&["11"]),
-            failed: vec![
-                Failure {
-                    id: "22".into(),
-                    reason: "Access denied".into(),
-                },
-                Failure {
-                    id: "33".into(),
-                    reason: NO_ANSWER.into(),
-                },
-            ],
-        };
-        assert_eq!(report(&[11, 22, 33], &results), expected);
+        let (done, failed) = split_results(&[11, 22, 33], &results);
+        assert_eq!(done, strings(&["11"]));
+        assert_eq!(
+            failed,
+            vec![failure("22", "Access denied"), failure("33", NO_ANSWER)]
+        );
     }
 
     #[test]
     fn exit_code_tells_full_success_from_failures() {
-        let done = |failed: Vec<Failure>| Report::Done {
+        let unsubscribed = |failed: Vec<Failure>| Report::Unsubscribed {
             unsubscribed: Vec::new(),
             failed,
         };
-        let failure = Failure {
-            id: "1".into(),
-            reason: "x".into(),
+        let subscribed = |failed: Vec<Failure>| Report::Subscribed {
+            subscribed: Vec::new(),
+            failed,
         };
-        assert_eq!(exit_code(&done(Vec::new())), 0);
-        assert_eq!(exit_code(&done(vec![failure])), 1);
+        assert_eq!(exit_code(&unsubscribed(Vec::new())), 0);
+        assert_eq!(exit_code(&unsubscribed(vec![failure("1", "x")])), 1);
+        assert_eq!(exit_code(&subscribed(Vec::new())), 0);
+        assert_eq!(exit_code(&subscribed(vec![failure("1", "x")])), 1);
         let message = String::new();
         assert_eq!(exit_code(&Report::SteamNotRunning { message }), 2);
     }
@@ -255,16 +319,21 @@ mod tests {
             json.ok().as_deref(),
             Some(r#"{"status":"steam_not_running","message":"no"}"#)
         );
-        let done = serde_json::to_string(&Report::Done {
+        let unsubscribed = serde_json::to_string(&Report::Unsubscribed {
             unsubscribed: strings(&["11"]),
-            failed: vec![Failure {
-                id: "22".into(),
-                reason: "x".into(),
-            }],
+            failed: vec![failure("22", "x")],
         });
         assert_eq!(
-            done.ok().as_deref(),
+            unsubscribed.ok().as_deref(),
             Some(r#"{"status":"done","unsubscribed":["11"],"failed":[{"id":"22","reason":"x"}]}"#)
+        );
+        let subscribed = serde_json::to_string(&Report::Subscribed {
+            subscribed: strings(&["11"]),
+            failed: vec![failure("22", "x")],
+        });
+        assert_eq!(
+            subscribed.ok().as_deref(),
+            Some(r#"{"status":"done","subscribed":["11"],"failed":[{"id":"22","reason":"x"}]}"#)
         );
     }
 }
