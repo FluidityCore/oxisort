@@ -5,7 +5,10 @@
 //! `capabilities/default.json`, which only lists the `main` window): Tauri
 //! denies it every command and plugin. The toolbar can't call Rust either;
 //! its Subscribe button navigates to a marker URL that [`classify`] catches
-//! before the page loads, and the app forwards it to the main window.
+//! before the page loads, and the app forwards it to the main window only if
+//! it names the page being shown (see [`marker_matches_page`]).
+
+use std::sync::{Arc, Mutex};
 
 use reqwest::Url;
 use serde::Serialize;
@@ -55,6 +58,17 @@ pub fn item_id_from_url(url: &str) -> Option<String> {
     link_lists::collection_id(url).ok()
 }
 
+/// URL of the page the browser window shows, shared by its page-load and
+/// navigation handlers.
+type CurrentPage = Arc<Mutex<Option<String>>>;
+
+/// Whether a Subscribe marker for `item_id` is genuine: it must name the item
+/// or collection of the page being shown. Any link in a page's own content can
+/// point at the marker URL, so this stops a page from subscribing to others.
+pub fn marker_matches_page(current_url: Option<&str>, item_id: &str) -> bool {
+    current_url.and_then(item_id_from_url).as_deref() == Some(item_id)
+}
+
 /// Decides what to do when the browser window is about to load `url`.
 pub fn classify(url: &Url) -> Navigation {
     if url.scheme() != "https" || !url.host_str().is_some_and(is_allowed_host) {
@@ -100,12 +114,17 @@ pub fn open(
         .map_err(|_| CommandError::Internal(format!("invalid Workshop URL: {start_url}")))?;
     let handle = app.clone();
     let game = game_id.to_string();
+    let current = CurrentPage::default();
+    let loading = current.clone();
     WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::External(url))
         .title(title)
         .inner_size(1100.0, 800.0)
         .initialization_script(TOOLBAR_SCRIPT)
-        .on_navigation(move |url| allow_navigation(&handle, &game, url))
-        .on_page_load(|window, payload| {
+        .on_navigation(move |url| allow_navigation(&handle, &game, &current, url))
+        .on_page_load(move |window, payload| {
+            if let Ok(mut page) = loading.lock() {
+                *page = Some(payload.url().to_string());
+            }
             if payload.event() == PageLoadEvent::Finished {
                 show_page(&window, payload.url().as_str());
             }
@@ -117,10 +136,14 @@ pub fn open(
 
 /// Navigation handler: lets Workshop pages load, turns the toolbar's marker
 /// into a request to the main window, and sends other links to the system browser.
-fn allow_navigation(app: &AppHandle, game_id: &str, url: &Url) -> bool {
+fn allow_navigation(app: &AppHandle, game_id: &str, current: &CurrentPage, url: &Url) -> bool {
     match classify(url) {
         Navigation::Allow => true,
         Navigation::Subscribe(item_id) => {
+            let page = current.lock().ok().and_then(|page| page.clone());
+            if !marker_matches_page(page.as_deref(), &item_id) {
+                return false;
+            }
             let request = SubscribeRequest {
                 game_id: game_id.to_string(),
                 item_id,
@@ -215,6 +238,16 @@ mod tests {
         ] {
             assert_eq!(navigation(url), Navigation::External, "{url}");
         }
+    }
+
+    #[test]
+    fn a_marker_only_subscribes_to_the_page_being_shown() {
+        let page = Some("https://steamcommunity.com/sharedfiles/filedetails/?id=11&l=english");
+        assert!(marker_matches_page(page, "11"));
+        assert!(!marker_matches_page(page, "22"));
+        let browse = Some("https://steamcommunity.com/workshop/browse/?appid=294100");
+        assert!(!marker_matches_page(browse, "11"));
+        assert!(!marker_matches_page(None, "11"));
     }
 
     #[test]
