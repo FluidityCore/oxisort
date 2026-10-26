@@ -1,4 +1,13 @@
-import { ArrowDownUp, Play, RefreshCw, Save, ScrollText, Settings, Wrench } from "lucide-react";
+import {
+  ArrowDownUp,
+  ListOrdered,
+  Play,
+  RefreshCw,
+  Save,
+  ScrollText,
+  Settings,
+  Wrench,
+} from "lucide-react";
 
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
@@ -27,6 +36,7 @@ type ToolbarProps = {
   onSettings: () => void;
   updatingRules: boolean;
   onUpdateRules: () => void;
+  onEditRules: () => void;
   onImport: () => void;
   onAppend: () => void;
   onExport: () => void;
@@ -85,6 +95,14 @@ function ToolbarMenus(props: ToolbarProps) {
         disabled={props.busy}
         onUpdate={props.onUpdateRules}
       />
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={props.onEditRules}
+        disabled={props.busy || !props.scan}
+      >
+        <ListOrdered /> My rules
+      </Button>
       <UpdatesButton
         checking={props.checkingUpdates}
         disabled={props.busy || !props.scan}

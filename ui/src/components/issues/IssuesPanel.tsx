@@ -1,8 +1,14 @@
-import { ChevronUp, FolderX } from "lucide-react";
+import { ChevronUp, EyeOff, FolderX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, ModsById, ScanIssue } from "@/lib/types";
@@ -18,7 +24,13 @@ type IssuesPanelProps = {
   missingCount: number;
   /** Some required mod is installed but inactive. */
   canActivateDependencies: boolean;
+  /** How many issues the user chose to hide. */
+  ignoredCount: number;
   onSelect: (id: string) => void;
+  /** Hides this kind of issue of its mod, or every issue of the mod. */
+  onIgnore: (issue: Issue, scope: "issue" | "mod") => void;
+  /** Opens the list of ignored issues. */
+  onShowIgnored: () => void;
   onShowMissing: () => void;
   onActivateDependencies: () => void;
 };
@@ -26,6 +38,7 @@ type IssuesPanelProps = {
 export function IssuesPanel(props: IssuesPanelProps) {
   const { issues, scanIssues, mods, catalog, missingCount, onSelect, onShowMissing } = props;
   const { canActivateDependencies, onActivateDependencies } = props;
+  const { ignoredCount, onIgnore, onShowIgnored } = props;
   const errors = issues.filter((issue) => issue.severity === "Error").length;
   const warnings = issues.length - errors;
   return (
@@ -39,6 +52,11 @@ export function IssuesPanel(props: IssuesPanelProps) {
           </span>
           <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
+        {ignoredCount > 0 && (
+          <Button variant="ghost" size="sm" onClick={onShowIgnored}>
+            <EyeOff /> {ignoredCount} ignored
+          </Button>
+        )}
         {canActivateDependencies && (
           <Button variant="ghost" size="sm" onClick={onActivateDependencies}>
             Activate dependencies
@@ -52,20 +70,53 @@ export function IssuesPanel(props: IssuesPanelProps) {
       </div>
       <CollapsibleContent className="max-h-56 overflow-y-auto border-t">
         {issues.map((issue, i) => (
-          <button
+          <IssueRow
             key={i}
-            type="button"
-            onClick={() => onSelect(issue.mod_id.id)}
-            className="flex w-full items-center gap-2 px-3 py-1 text-left text-sm hover:bg-muted"
-          >
-            <IssueIcon issues={[issue]} />
-            <span className="font-medium">{mods[issue.mod_id.id]?.name ?? issue.mod_id.id}</span>
-            <span className="text-muted-foreground">{describeIssue(issue, mods, catalog)}</span>
-          </button>
+            issue={issue}
+            mods={mods}
+            catalog={catalog}
+            onSelect={onSelect}
+            onIgnore={onIgnore}
+          />
         ))}
         {scanIssues.length > 0 && <UnreadableMods scanIssues={scanIssues} />}
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+type IssueRowProps = Pick<IssuesPanelProps, "mods" | "catalog" | "onSelect" | "onIgnore"> & {
+  issue: Issue;
+};
+
+function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
+  return (
+    <div className="flex items-center hover:bg-muted" data-testid="issue-row">
+      <button
+        type="button"
+        onClick={() => onSelect(issue.mod_id.id)}
+        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 text-left text-sm"
+      >
+        <IssueIcon issues={[issue]} />
+        <span className="font-medium">{mods[issue.mod_id.id]?.name ?? issue.mod_id.id}</span>
+        <span className="text-muted-foreground">{describeIssue(issue, mods, catalog)}</span>
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="xs" className="mr-2">
+            <EyeOff /> Ignore
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => onIgnore(issue, "issue")}>
+            Ignore this issue
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onIgnore(issue, "mod")}>
+            Ignore all issues of this mod
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }
 

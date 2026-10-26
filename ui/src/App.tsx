@@ -11,6 +11,7 @@ import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
+import { RulesDialog } from "@/components/rules/RulesDialog";
 import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -27,6 +28,7 @@ import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
+import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
@@ -82,6 +84,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const updates = useModUpdates(gameId);
   const troubleshooting = useTroubleshooting(gameId, rescan);
   const replacements = useReplacements(gameId, ready?.scan ?? null);
+  const userRules = useUserRules(gameId);
   return {
     ...list,
     ...unsavedGuard,
@@ -94,6 +97,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     updates,
     troubleshooting,
     replacements,
+    userRules,
   };
 }
 
@@ -123,6 +127,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     updates,
     troubleshooting,
     replacements,
+    userRules,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -141,6 +146,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onSettings={() => setSettingsOpen(true)}
         updatingRules={rules.updating}
         onUpdateRules={() => void rules.update()}
+        onEditRules={() => userRules.show()}
         onImport={() => discard.guard(() => void files.importList())}
         onAppend={() => void files.appendList()}
         onExport={() => void files.exportList()}
@@ -171,6 +177,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           onSort={() => void sort()}
           onModsRemoved={rescan}
           replacements={replacements}
+          userRules={userRules}
         />
       )}
       <SettingsDialog
@@ -192,6 +199,14 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         updates={updates.updates}
         onOpenPage={(modId) => void updates.openPage(modId)}
       />
+      {state.status === "ready" && (
+        <RulesDialog
+          editor={userRules}
+          mods={state.mods}
+          community={state.scan.community_rules ?? null}
+          onSort={() => void sort()}
+        />
+      )}
       <TroubleshootingDialog troubleshooting={troubleshooting} />
       <DiscardChangesDialog discard={discard} />
       <LaunchDialog launch={launch} />
@@ -211,6 +226,7 @@ type BodyProps = {
   onSort: () => void;
   onModsRemoved: () => void;
   replacements: Replacements;
+  userRules: UserRulesEditor;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {

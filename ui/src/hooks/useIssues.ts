@@ -3,8 +3,11 @@ import { useEffect, useState } from "react";
 import { commands } from "@/bindings";
 import type { Issue } from "@/lib/types";
 
-/** Re-validates whenever the active list changes. `null` means not scanned. */
-export function useIssues(gameId: string, active: string[] | null): Issue[] {
+/**
+ * Re-validates whenever the active list changes, or `revision` does (the
+ * user's rules or ignored issues changed). `null` means not scanned.
+ */
+export function useIssues(gameId: string, active: string[] | null, revision = 0): Issue[] {
   const [issues, setIssues] = useState<Issue[]>([]);
 
   useEffect(() => {
@@ -16,7 +19,8 @@ export function useIssues(gameId: string, active: string[] | null): Issue[] {
     return () => {
       current = false;
     };
-  }, [gameId, active]);
+    // `revision` is a dependency only to run this again.
+  }, [gameId, active, revision]);
 
   return active ? issues : [];
 }
