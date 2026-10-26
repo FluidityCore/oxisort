@@ -1,6 +1,7 @@
 import { ArrowDownUp, Play, RefreshCw, Save, ScrollText, Settings, Wrench } from "lucide-react";
 
 import type { GameEntry } from "@/bindings";
+import type { SharedList } from "@/bindings";
 import { GameSelect } from "@/components/toolbar/GameSelect";
 import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
 import { FoldersButton } from "@/components/toolbar/FoldersButton";
@@ -31,6 +32,8 @@ type ToolbarProps = {
   onExport: () => void;
   onCopy: () => void;
   onHistory: () => void;
+  onImportLink: (link: string) => Promise<boolean>;
+  onShareRentry: () => Promise<SharedList | null>;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   launching: boolean;
@@ -112,6 +115,8 @@ function ToolbarMenus(props: ToolbarProps) {
         onExport={props.onExport}
         onCopy={props.onCopy}
         onHistory={props.onHistory}
+        onImportLink={props.onImportLink}
+        onShareRentry={props.onShareRentry}
       />
     </>
   );

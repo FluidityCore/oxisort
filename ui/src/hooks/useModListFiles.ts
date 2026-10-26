@@ -1,7 +1,7 @@
 import type { Dispatch } from "react";
 import { toast } from "sonner";
 
-import { commands } from "@/bindings";
+import { commands, type ImportedList, type SharedList } from "@/bindings";
 import { describeError } from "@/lib/messages";
 import { buildListReport } from "@/lib/modListReport";
 import { appendable, listToSave } from "@/state/modListReducer";
@@ -21,6 +21,12 @@ export function useModListFiles(
   dispatch: Dispatch<ModListAction>,
   onShowMissing: () => void,
 ) {
+  const applyImport = (data: ImportedList) => {
+    dispatch({ type: "import", active: data.active, missing: data.missing });
+    toast.success(`Imported ${data.active.length} mods. Save to apply them to the game.`);
+    warnMissing(data.missing, onShowMissing);
+  };
+
   const importList = async () => {
     const result = await commands.importModList(gameId);
     if (result.status === "error") {
@@ -28,10 +34,31 @@ export function useModListFiles(
       return;
     }
     if (!result.data) return;
-    const { active: imported, missing } = result.data;
-    dispatch({ type: "import", active: imported, missing });
-    toast.success(`Imported ${imported.length} mods. Save to apply them to the game.`);
-    warnMissing(missing, onShowMissing);
+    applyImport(result.data);
+  };
+
+  const importLink = async (link: string): Promise<boolean> => {
+    const trimmed = link.trim();
+    const result = /^(\d+|https:\/\/steamcommunity\.com\/)/i.test(trimmed)
+      ? await commands.importWorkshopCollection(gameId, trimmed)
+      : await commands.importRentryList(gameId, trimmed);
+    if (result.status === "error") {
+      toast.error(describeError(result.error));
+      return false;
+    }
+    applyImport(result.data);
+    return true;
+  };
+
+  const shareRentry = async (): Promise<SharedList | null> => {
+    if (!ready) return null;
+    const report = buildListReport(ready.active, ready.missing, ready.mods);
+    const result = await commands.shareRentryList(report);
+    if (result.status === "error") {
+      toast.error(describeError(result.error));
+      return null;
+    }
+    return result.data;
   };
 
   const appendList = async () => {
@@ -70,5 +97,5 @@ export function useModListFiles(
     }
   };
 
-  return { importList, appendList, exportList, copyList };
+  return { importList, importLink, shareRentry, appendList, exportList, copyList };
 }
