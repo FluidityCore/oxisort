@@ -12,6 +12,7 @@ import { ModNoteDialog } from "@/components/mods/ModNoteDialog";
 import { ModListPanel, type DividerList } from "@/components/mods/ModListPanel";
 import { TranslationBar } from "@/components/mods/TranslationBar";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
+import { CleanTexturesDialog } from "@/components/textures/CleanTexturesDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
@@ -22,6 +23,7 @@ import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
+import type { ToddsRun } from "@/hooks/useToddsRun";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
@@ -46,13 +48,14 @@ type WorkspaceProps = {
   replacements: Replacements;
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
+  textures: ToddsRun;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
     props;
-  const { replacements, userRules, steamcmd } = props;
+  const { replacements, userRules, steamcmd, textures } = props;
   const issues = useIssues(gameId, state.active, userRules.revision);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -130,6 +133,9 @@ export function Workspace(props: WorkspaceProps) {
           onUpdateGit={(id) => void git.update(id)}
           gitIds={git.ids}
           gitUpdating={git.updating}
+          texturesSupported={textures.supported}
+          onOptimizeTextures={textures.optimize}
+          onCleanTextures={textures.clean}
         >
           <ModDnd
             active={state.active}
@@ -211,6 +217,7 @@ export function Workspace(props: WorkspaceProps) {
       />
       <DeleteModsDialog deletion={deletion} mods={state.mods} />
       <UnsubscribeModsDialog unsubscription={unsubscription} mods={state.mods} />
+      <CleanTexturesDialog run={textures} mods={state.mods} />
     </>
   );
 }

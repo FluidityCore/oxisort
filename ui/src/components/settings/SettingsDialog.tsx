@@ -4,6 +4,7 @@ import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
 import { SteamCmdSection } from "@/components/settings/SteamCmdSection";
+import { ToddsSection } from "@/components/settings/ToddsSection";
 import {
   Dialog,
   DialogContent,
@@ -72,6 +73,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
         onSaved={onClose}
       />
       {game.steam && <SteamCmdSection />}
+      {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} />
       <AppUpdatesSection />
     </div>
