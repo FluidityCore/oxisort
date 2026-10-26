@@ -20,6 +20,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { ToddsDialog } from "@/components/textures/ToddsDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
+import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
 import { useGames } from "@/hooks/useGames";
@@ -80,6 +81,8 @@ function GameScreen() {
   );
 }
 
+const NO_ACTIVE: string[] = [];
+
 /** Every hook the mod manager screen needs, wired together. */
 function useModManager(gameId: string, onShowMissing: () => void) {
   const list = useModList(gameId, onShowMissing);
@@ -98,6 +101,12 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const steamcmd = useSteamCmdDownload(gameId, rescan);
   const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
   const textures = useToddsRun(gameId, activeMods);
+  const activateDependencies = useActivateDependencies(
+    gameId,
+    ready?.active ?? NO_ACTIVE,
+    list.dispatch,
+    () => void list.sort(),
+  );
   return {
     ...list,
     ...unsavedGuard,
@@ -113,6 +122,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     userRules,
     steamcmd,
     textures,
+    activateDependencies,
   };
 }
 
@@ -145,6 +155,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     userRules,
     steamcmd,
     textures,
+    activateDependencies,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -179,6 +190,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((open) => !open)}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
+        onActivateDependencies={() => void activateDependencies()}
+        steamCmdSupported={steamcmd.supported}
         replacements={replacements}
         textures={textures}
       />
@@ -193,8 +206,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           onSettings={() => setSettingsOpen(true)}
           missingOpen={missingOpen}
           onMissingOpenChange={setMissingOpen}
-          onSort={() => void sort()}
           onModsRemoved={rescan}
+          onActivateDependencies={() => void activateDependencies()}
           replacements={replacements}
           userRules={userRules}
           steamcmd={steamcmd}
@@ -247,8 +260,8 @@ type BodyProps = {
   onSettings: () => void;
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
-  onSort: () => void;
   onModsRemoved: () => void;
+  onActivateDependencies: () => void;
   replacements: Replacements;
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;

@@ -136,6 +136,7 @@
     "deleteFailed": "No se pudo eliminar {{id}}: {{reason}}",
     "unsubscribing": "Cancelando la suscripción a través de Steam…",
     "unsubscribed": "Se canceló la suscripción a {{count}} mods. Steam los eliminará en breve.",
-    "unsubscribeFailed": "No se pudo cancelar la suscripción a {{id}}: {{reason}}"
+    "unsubscribeFailed": "No se pudo cancelar la suscripción a {{id}}: {{reason}}",
+    "noDependencies": "No hay dependencias inactivas por activar"
   }
 }

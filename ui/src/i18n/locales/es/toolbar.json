@@ -1,6 +1,6 @@
 {
   "addMod": {
-    "label": "Agregar mod…",
+    "label": "Agregar mod",
     "zipFile": "Archivo zip",
     "zipUrl": "URL de zip",
     "git": "Repositorio Git",
@@ -21,11 +21,10 @@
   },
   "list": {
     "import": "Importar",
-    "export": "Exportar",
-    "history": "Historial",
-    "more": "Más acciones de la lista",
-    "append": "Agregar desde archivo",
-    "copy": "Copiar al portapapeles",
+    "export": "Exportar lista…",
+    "history": "Historial…",
+    "append": "Agregar desde archivo…",
+    "copy": "Copiar lista al portapapeles",
     "importLink": "Importar desde enlace…",
     "share": "Compartir en Rentry",
     "importLinkTitle": "Importar desde enlace",
@@ -34,23 +33,41 @@
     "sharedTitle": "Compartido en Rentry",
     "sharedHelp": "Guarda el código de edición si necesitas editar esta lista más adelante.",
     "editCode": "Código de edición:",
-    "copyUrl": "Copiar URL"
+    "copyUrl": "Copiar URL",
+    "open": "Abrir lista…"
   },
   "replacements": "Reemplazos",
-  "updateRules": "Actualizar reglas",
+  "updateRules": "Actualizar reglas de la comunidad",
   "textures": {
     "label": "Texturas",
     "optimize": "Optimizar mods activos",
     "clean": "Eliminar texturas optimizadas de los mods activos…"
   },
-  "checkUpdates": "Buscar actualizaciones",
+  "checkUpdates": "Buscar actualizaciones de mods",
   "browseWorkshop": "Explorar Workshop",
   "rescan": "Volver a escanear",
   "sort": "Ordenar",
   "play": "Jugar",
-  "settings": "Configuración",
+  "settings": "Configuración…",
   "myRules": "Mis reglas",
   "log": "Registro",
   "troubleshooting": "Solución de problemas",
-  "unsavedChanges": "Cambios sin guardar"
+  "unsavedChanges": "Cambios sin guardar",
+  "menu": {
+    "file": "Archivo",
+    "mods": "Mods",
+    "rules": "Reglas",
+    "workshop": "Workshop",
+    "tools": "Herramientas",
+    "help": "Ayuda"
+  },
+  "about": {
+    "menu": "Acerca de Oxisort…",
+    "title": "Acerca de Oxisort",
+    "description": "Un gestor de mods de escritorio.",
+    "version": "Versión {{version}}",
+    "license": "Software libre, publicado bajo la licencia GPL-3.0."
+  },
+  "checkAppUpdate": "Buscar actualizaciones de Oxisort",
+  "steamcmd": "SteamCMD"
 }

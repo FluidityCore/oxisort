@@ -15,7 +15,6 @@ import { TranslationBar } from "@/components/mods/TranslationBar";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
 import { CleanTexturesDialog } from "@/components/textures/CleanTexturesDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
-import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
@@ -43,9 +42,9 @@ type WorkspaceProps = {
   dispatch: Dispatch<ModListAction>;
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
-  onSort: () => void;
   /** Scans the game again after mods were removed (asking before discarding unsaved changes). */
   onModsRemoved: () => void;
+  onActivateDependencies: () => void;
   replacements: Replacements;
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
@@ -55,8 +54,7 @@ type WorkspaceProps = {
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
   const { t } = useTranslation();
-  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
-    props;
+  const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onModsRemoved } = props;
   const { replacements, userRules, steamcmd, textures } = props;
   const issues = useIssues(gameId, state.active, userRules.revision);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
@@ -70,7 +68,6 @@ export function Workspace(props: WorkspaceProps) {
   );
   const catalog = useCatalogEntries(gameId, missingIds);
   const openWorkshop = useOpenCatalogPage(gameId);
-  const activateDependencies = useActivateDependencies(gameId, state.active, dispatch, onSort);
   const translationStatus = useTranslationStatus(gameId, state.scan);
   const addTranslations = useAddTranslations(gameId, state, dispatch);
   const { found } = translationStatus;
@@ -198,7 +195,7 @@ export function Workspace(props: WorkspaceProps) {
         onShowIgnored={() => userRules.show()}
         canActivateDependencies={hasInactiveDependencies(issues)}
         onShowMissing={() => onMissingOpenChange(true)}
-        onActivateDependencies={() => void activateDependencies()}
+        onActivateDependencies={props.onActivateDependencies}
       />
       <MissingModsDialog
         gameId={gameId}

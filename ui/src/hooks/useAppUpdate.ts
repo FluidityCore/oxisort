@@ -27,23 +27,9 @@ export function useStartupAppUpdate(): void {
   }, []);
 }
 
-export function useAppUpdateSettings() {
-  const [enabled, setEnabled] = useState(true);
-  const [version, setVersion] = useState("");
+/** Looks for a newer Oxisort release on demand, and says what it found. */
+export function useAppUpdateCheck() {
   const [checking, setChecking] = useState(false);
-
-  useEffect(() => {
-    void commands.getAppSettings().then((result) => {
-      setEnabled(result.check_updates_on_start);
-    });
-    void commands.currentAppVersion().then(setVersion);
-  }, []);
-
-  const setStartupCheck = async (next: boolean) => {
-    const result = await commands.setCheckUpdatesOnStart(next);
-    if (result.status === "ok") setEnabled(result.data.check_updates_on_start);
-    else toast.error(t("app.update.saveFailed"));
-  };
 
   const check = async () => {
     setChecking(true);
@@ -52,6 +38,35 @@ export function useAppUpdateSettings() {
     if (result.status === "error") toast.error(t("app.update.checkFailed"));
     else if (result.data.newer) announce(result.data.latest);
     else toast.success(t("app.update.upToDate"));
+  };
+
+  return { checking, check };
+}
+
+/** The running version of Oxisort, empty until it is known. */
+export function useAppVersion(): string {
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    void commands.currentAppVersion().then(setVersion);
+  }, []);
+  return version;
+}
+
+export function useAppUpdateSettings() {
+  const [enabled, setEnabled] = useState(true);
+  const version = useAppVersion();
+  const { checking, check } = useAppUpdateCheck();
+
+  useEffect(() => {
+    void commands.getAppSettings().then((result) => {
+      setEnabled(result.check_updates_on_start);
+    });
+  }, []);
+
+  const setStartupCheck = async (next: boolean) => {
+    const result = await commands.setCheckUpdatesOnStart(next);
+    if (result.status === "ok") setEnabled(result.data.check_updates_on_start);
+    else toast.error(t("app.update.saveFailed"));
   };
 
   return { enabled, version, checking, setStartupCheck, check };
