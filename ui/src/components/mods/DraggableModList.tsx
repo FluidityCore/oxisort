@@ -58,6 +58,7 @@ export function DraggableModList(props: DraggableModListProps) {
                 mod={props.mods[row.id]}
                 position={positions?.get(row.id)}
                 issues={props.issues[row.id]}
+                note={props.notes[row.id]}
                 translations={props.translations?.[row.id]}
                 selected={props.selection.has(row.id)}
                 toggle={props.toggle}

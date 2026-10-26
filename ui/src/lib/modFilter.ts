@@ -1,5 +1,5 @@
 import type { StatsById } from "@/lib/modSort";
-import type { IssuesById, ModsById } from "@/lib/types";
+import type { IssuesById, ModsById, NotesById } from "@/lib/types";
 
 /** How far back "recently updated" reaches. */
 export const RECENT_DAYS = 7;
@@ -30,8 +30,9 @@ export function isFiltering(filter: ModFilter): boolean {
 }
 
 /**
- * The ids matching `filter`, in their original order. `now` is in seconds; mods
- * whose folder time isn't known (yet) never count as recently updated.
+ * The ids matching `filter`, in their original order. The search also matches the
+ * mods' tags. `now` is in seconds; mods whose folder time isn't known (yet) never
+ * count as recently updated.
  */
 export function filterMods(
   ids: string[],
@@ -39,16 +40,25 @@ export function filterMods(
   issues: IssuesById,
   stats: StatsById | null,
   filter: ModFilter,
+  notes: NotesById = {},
   now = Date.now() / 1000,
 ): string[] {
   const needle = filter.query.trim().toLowerCase();
   const since = now - RECENT_DAYS * SECONDS_PER_DAY;
   return ids.filter(
     (id) =>
-      (!needle || mods[id].name.toLowerCase().includes(needle) || id.includes(needle)) &&
+      (!needle || matchesQuery(id, mods, notes, needle)) &&
       (filter.sources.length === 0 || filter.sources.includes(mods[id].source)) &&
       hasIssues(issues[id], filter.issues) &&
       (!filter.recent || (stats?.[id]?.modified ?? 0) >= since),
+  );
+}
+
+function matchesQuery(id: string, mods: ModsById, notes: NotesById, needle: string): boolean {
+  return (
+    mods[id].name.toLowerCase().includes(needle) ||
+    id.includes(needle) ||
+    (notes[id]?.tags ?? []).some((tag) => tag.toLowerCase().includes(needle))
   );
 }
 
