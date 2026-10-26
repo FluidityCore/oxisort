@@ -5,12 +5,12 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { readSettings } from "./sandbox";
-import { button } from "./ui";
+import { chooseMenuItem } from "./ui";
 
 const RULES = JSON.stringify({ rules: { "test.mod.a": { loadTop: { value: true } } } });
 
 async function saveSource(app: App, kind: "url" | "file", value: string): Promise<void> {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog", { name: "Settings" });
   await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption(kind);
   const field = kind === "url" ? "Community rules URL" : "Community rules file";
@@ -36,7 +36,7 @@ test("a custom URL is used when updating rules", async ({ app }) => {
   try {
     const { port } = server.address() as AddressInfo;
     await saveSource(app, "url", `http://127.0.0.1:${port}/rules.json`);
-    await button(app.page, "Update rules").click();
+    await chooseMenuItem(app.page, "Rules", /^Update community rules/);
     await expect.poll(() => cachedRules(app)).toBe(RULES);
     expect(requests).toBe(1);
     expect((await readSettings(app.sandbox)).community_rules_source).toEqual({
@@ -49,7 +49,7 @@ test("a custom URL is used when updating rules", async ({ app }) => {
 });
 
 test("an invalid URL shows an inline error", async ({ app }) => {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog", { name: "Settings" });
   await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption("url");
   await dialog.getByRole("textbox", { name: "Community rules URL" }).fill("file:///rules.json");
@@ -62,6 +62,6 @@ test("a local rules file is cached when updating", async ({ app }) => {
   const path = join(app.sandbox.root, "custom-rules.json");
   await writeFile(path, RULES, "utf8");
   await saveSource(app, "file", path);
-  await button(app.page, "Update rules").click();
+  await chooseMenuItem(app.page, "Rules", /^Update community rules/);
   await expect.poll(() => cachedRules(app)).toBe(RULES);
 });

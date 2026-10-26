@@ -1,6 +1,6 @@
 import { expect, test, type App } from "./app";
 import { openedUrls } from "./sandbox";
-import { button, modRow } from "./ui";
+import { button, chooseMenuItem, menuItem, modRow } from "./ui";
 
 // test.mod.a is outdated; its replacement isn't installed. test.mod.workshop is
 // outdated too, and its replacement (test.mod.oddcase) is installed.
@@ -30,7 +30,7 @@ test.use({
 });
 
 async function downloadDatabase(app: App) {
-  await button(app.page, /^Replacements/).click();
+  await chooseMenuItem(app.page, "Mods", /^Replacements/);
   const dialog = app.page.getByRole("dialog", { name: "Replacements" });
   await expect(dialog.getByTestId("replacements-status")).toHaveText(/not downloaded/);
   await dialog.getByRole("button", { name: "Download database" }).click();
@@ -81,5 +81,5 @@ test("the downloaded database is still there after a rescan", async ({ app }) =>
   const dialog = await downloadDatabase(app);
   await dialog.getByRole("button", { name: "Close" }).click();
   await button(app.page, "Rescan").click();
-  await expect(button(app.page, "Replacements (2)")).toBeVisible();
+  await expect(await menuItem(app.page, "Mods", "Replacements (2)")).toBeVisible();
 });

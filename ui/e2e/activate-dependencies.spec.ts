@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, addMod, modsConfigXml } from "./sandbox";
-import { button, issuesToggle, listIds } from "./ui";
+import { button, chooseMenuItem, issuesToggle, listIds } from "./ui";
 
 /** An active mod requires an inactive one, which requires another inactive one. */
 async function withDependencyChain(app: App) {
@@ -55,4 +55,20 @@ test("the toast's Sort action sorts the list with the new mods", async ({ app })
   const position = (id: string) => active.indexOf(`test.mod.${id}`);
   expect(position("chain-c")).toBeLessThan(position("chain-b"));
   expect(position("chain-b")).toBeLessThan(position("chain-a"));
+});
+
+test("the Mods menu activates them too", async ({ app }) => {
+  await withDependencyChain(app);
+
+  await chooseMenuItem(app.page, "Mods", "Activate dependencies");
+
+  await expect(app.page.getByText("Activated 2 dependencies")).toBeVisible();
+  await expect(issuesToggle(app.page)).toContainText("0 errors");
+});
+
+test("the Mods menu says when there is nothing to activate", async ({ app }) => {
+  await chooseMenuItem(app.page, "Mods", "Activate dependencies");
+
+  await expect(app.page.getByText("No inactive dependencies to activate")).toBeVisible();
+  await expect(app.page.getByLabel("Unsaved changes")).toHaveCount(0);
 });

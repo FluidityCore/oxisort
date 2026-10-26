@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test } from "./app";
-import { button, listIds } from "./ui";
+import { chooseMenuItem, listIds } from "./ui";
 
 test.use({
   rentry:
@@ -11,8 +11,7 @@ test.use({
 });
 
 async function openImport(app: { page: import("@playwright/test").Page }, link: string) {
-  await button(app.page, "More list actions").click();
-  await app.page.getByRole("menuitem", { name: "Import from link…" }).click();
+  await chooseMenuItem(app.page, "File", "Import from link…");
   await app.page.getByRole("textbox", { name: "List link" }).fill(link);
   await app.page
     .getByRole("dialog", { name: "Import from link" })
@@ -45,8 +44,7 @@ test("imports a Workshop collection using catalog ids", async ({ app }) => {
 });
 
 test("shares the report on Rentry and shows the URL and edit code", async ({ app }) => {
-  await button(app.page, "More list actions").click();
-  await app.page.getByRole("menuitem", { name: "Share on Rentry" }).click();
+  await chooseMenuItem(app.page, "File", "Share on Rentry");
   const dialog = app.page.getByRole("dialog", { name: "Shared on Rentry" });
   await expect(dialog.getByTestId("shared-rentry-url")).toHaveText("https://rentry.co/shared");
   await expect(dialog.getByText("Edit code: edit-123")).toBeVisible();

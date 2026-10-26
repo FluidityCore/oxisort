@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, activeIds } from "./sandbox";
-import { button, listIds, modRow } from "./ui";
+import { button, chooseMenuItem, listIds, modRow } from "./ui";
 
 const ODDCASE = "test.mod.oddcase";
 
@@ -13,7 +13,7 @@ async function save(app: App, mods: number) {
 
 /** Opens the history, checks how many entries it lists, and closes it. */
 async function expectEntries(app: App, count: number) {
-  await button(app.page, "History").click();
+  await chooseMenuItem(app.page, "File", "History…");
   const dialog = app.page.getByRole("dialog", { name: "History" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId("history-entry")).toHaveCount(count);
@@ -22,7 +22,7 @@ async function expectEntries(app: App, count: number) {
 }
 
 test("History starts empty", async ({ app }) => {
-  await button(app.page, "History").click();
+  await chooseMenuItem(app.page, "File", "History…");
   await expect(app.page.getByText("No saved lists yet")).toBeVisible();
 });
 
@@ -46,7 +46,7 @@ test("Restore loads an older list without writing it to the game", async ({ app 
   await save(app, INITIAL_ACTIVE.length);
   await expect(app.page.getByLabel("Unsaved changes")).toHaveCount(0);
 
-  await button(app.page, "History").click();
+  await chooseMenuItem(app.page, "File", "History…");
   const dialog = app.page.getByRole("dialog", { name: "History" });
   const [newest, older] = await dialog.getByTestId("history-entry").all();
   await expect(newest).toContainText("+0 / -0");

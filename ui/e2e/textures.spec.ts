@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { toddsArgs, toddsFolders } from "./todds";
-import { button, modRow } from "./ui";
+import { chooseMenuItem, modRow } from "./ui";
 
 const LOCAL = "test.mod.a";
 
@@ -37,7 +37,7 @@ test.describe("without todds", () => {
   });
 
   test("Settings offers to install it", async ({ app }) => {
-    await button(app.page, "Settings").click();
+    await chooseMenuItem(app.page, "File", "Settings…");
     const dialog = app.page.getByRole("dialog", { name: "Settings" });
     await expect(dialog.getByTestId("todds-status")).toHaveText("Not installed");
     await expect(dialog.getByRole("button", { name: "Install todds" })).toBeEnabled();
@@ -91,8 +91,7 @@ test.describe("with todds installed", () => {
   });
 
   test("the toolbar optimizes every active mod", async ({ app }) => {
-    await button(app.page, "Textures").click();
-    await app.page.getByRole("menuitem", { name: "Optimize active mods" }).click();
+    await chooseMenuItem(app.page, "Tools", "Textures", "Optimize active mods");
 
     const dialog = toddsDialog(app, "Optimize textures");
     await expect(dialog.getByTestId("todds-summary")).toHaveText("Finished 4 mods.");
@@ -100,7 +99,7 @@ test.describe("with todds installed", () => {
   });
 
   test("overwrite and dry run are options saved in Settings", async ({ app }) => {
-    await button(app.page, "Settings").click();
+    await chooseMenuItem(app.page, "File", "Settings…");
     const settings = app.page.getByRole("dialog", { name: "Settings" });
     await expect(settings.getByTestId("todds-status")).toHaveText("Installed");
     await settings.getByRole("checkbox", { name: /Overwrite existing/ }).check();

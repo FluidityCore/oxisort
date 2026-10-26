@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, activeIds } from "./sandbox";
-import { activeRows, button, dividerRow, dragTo, listIds, modRow } from "./ui";
+import { activeRows, button, chooseMenuItem, dividerRow, dragTo, listIds, modRow } from "./ui";
 
 const [CORE, LOCAL, WORKSHOP, BIOTECH] = INITIAL_ACTIVE;
 
@@ -97,15 +97,14 @@ test("dividers never reach the inactive list, the export or the report", async (
   await expect(app.page.getByTestId("inactive-list").getByTestId("divider-row")).toHaveCount(0);
   await expect.poll(() => listIds(app.page, "inactive")).toEqual(["test.mod.oddcase"]);
 
-  await button(app.page, "Export").click();
+  await chooseMenuItem(app.page, "File", "Export list…");
   await expect(app.page.getByText(`Exported ${INITIAL_ACTIVE.length} mods`)).toBeVisible();
   const exported = await readFile(join(app.sandbox.root, "modlist.xml"), "utf8");
   expect(activeIds(exported)).toEqual(INITIAL_ACTIVE);
   expect(exported).not.toContain("Graphics");
 
   await app.page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await button(app.page, "More list actions").click();
-  await app.page.getByRole("menuitem", { name: "Copy to clipboard" }).click();
+  await chooseMenuItem(app.page, "File", "Copy list to clipboard");
   await expect(app.page.getByText("to the clipboard")).toBeVisible();
   const report = await app.page.evaluate(() => navigator.clipboard.readText());
   expect(report).not.toContain("Graphics");

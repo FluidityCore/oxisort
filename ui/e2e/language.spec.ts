@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test } from "./app";
-import { button } from "./ui";
+import { chooseMenuItem, menuBarItem } from "./ui";
 
 async function savedLanguage(configDir: string): Promise<string | null> {
   const text = await readFile(join(configDir, "app.json"), "utf8");
@@ -11,7 +11,7 @@ async function savedLanguage(configDir: string): Promise<string | null> {
 
 test("the app starts in English and switching to Spanish applies at once", async ({ app }) => {
   const { page } = app;
-  await button(page, "Settings").click();
+  await chooseMenuItem(page, "File", "Settings…");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Settings" })).toBeVisible();
 
@@ -21,14 +21,14 @@ test("the app starts in English and switching to Spanish applies at once", async
   await expect(dialog.getByRole("combobox", { name: "Idioma" })).toHaveValue("es");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(button(page, "Configuración")).toBeVisible();
-  await expect(button(page, "Settings")).toHaveCount(0);
+  await expect(menuBarItem(page, "Archivo")).toBeVisible();
+  await expect(menuBarItem(page, "File")).toHaveCount(0);
   expect(await savedLanguage(app.sandbox.configDir)).toBe("es");
 });
 
 test("the chosen language is remembered after a reload", async ({ app }) => {
   const { page } = app;
-  await button(page, "Settings").click();
+  await chooseMenuItem(page, "File", "Settings…");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "Español" });
   await expect(dialog.getByRole("heading", { name: "Configuración" })).toBeVisible();
@@ -38,8 +38,8 @@ test("the chosen language is remembered after a reload", async ({ app }) => {
   await page.reload();
 
   await expect(page.getByTestId("active-list")).toBeVisible();
-  await expect(button(page, "Configuración")).toBeVisible();
-  await expect(button(page, "Settings")).toHaveCount(0);
+  await expect(menuBarItem(page, "Archivo")).toBeVisible();
+  await expect(menuBarItem(page, "File")).toHaveCount(0);
 });
 
 test.describe("with the interface already in Spanish", () => {
@@ -47,7 +47,7 @@ test.describe("with the interface already in Spanish", () => {
 
   test("switching back to English applies at once", async ({ app }) => {
     const { page } = app;
-    await button(page, "Configuración").click();
+    await chooseMenuItem(page, "Archivo", "Configuración…");
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox", { name: "Idioma" }).selectOption({ label: "English" });
 
