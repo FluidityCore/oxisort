@@ -120,6 +120,11 @@ pub trait GameAdapter: Send + Sync {
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
+    /// Folder where mods installed outside the platform's workshop go so the game loads them
+    /// (e.g. downloaded archives, cloned repositories, links to SteamCMD downloads). None if unknown.
+    fn install_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
+        None
+    }
     /// Config files the user can reset, grouped. Empty if the game has none.
     fn config_resets(&self, _paths: &GamePaths) -> Vec<ConfigReset> {
         Vec::new()
