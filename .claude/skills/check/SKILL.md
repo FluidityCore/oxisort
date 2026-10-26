@@ -22,10 +22,10 @@ CI (`.github/workflows/check.yml`) and the pre-push hook (`.githooks/pre-push`)
 both run it, so keep the three in sync when a check changes.
 
 **End-to-end (Windows only):** when a change touches the UI or the Tauri
-commands, run only the related spec with `bun run e2e <spec name>` (well under
-a minute). Run the full `bun run e2e` suite (~5 min) once per batch of issues,
-on `main` after the batch's PRs are merged; fix failures with a small follow-up
-PR. The app is built into its own target dir, `target/e2e`, so `verify` can't
+commands, run only the related spec with `bun run e2e e2e/<file>.spec.ts`
+(well under a minute). Run the full `bun run e2e` suite (~5 min) once per batch
+of issues, on `main` after the batch's PRs are merged; fix failures with a small
+follow-up PR. The app is built into its own target dir, `target/e2e`, so `verify` can't
 clobber it: `E2E_SKIP_BUILD=1` reuses that build and is safe after `verify`.
 The first e2e build in a fresh worktree is a full build (several minutes).
 Specs live in `ui/e2e/`; each test gets an isolated sandbox, so it is safe to
