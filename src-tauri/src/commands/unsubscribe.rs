@@ -1,25 +1,16 @@
 use std::collections::HashSet;
-use std::io::Read;
-use std::process::{Child, Command, Stdio};
-use std::thread;
-use std::time::{Duration, Instant};
 
 use oxisort_core::Mod;
 use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
-use crate::process::hide_console;
 use crate::state::AppState;
-use crate::steam_helper::{self, Failure, Report};
+use crate::steam_helper::{self, Outcome, Request};
 
 /// Source label and `Mod.extra` key that Steam game adapters give Workshop mods.
 const WORKSHOP_SOURCE: &str = "workshop";
 const WORKSHOP_ID_KEY: &str = "workshop_id";
-
-/// Longer than the helper's own wait for Steam, to cover starting Steamworks.
-const HELPER_TIMEOUT: Duration = Duration::from_secs(30);
-const POLL_INTERVAL: Duration = Duration::from_millis(100);
 
 /// A Workshop mod that Steam couldn't unsubscribe from.
 #[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
@@ -57,11 +48,9 @@ pub async fn unsubscribe_mods(
         .steam_app_id()
         .ok_or_else(|| CommandError::Unavailable(format!("{game_id} isn't on Steam")))?;
     let items = state.with_game(&game_id, |game| plan(&game.mods, &mod_ids))??;
-    let args = helper_args(app_id, &items);
-    let output = tauri::async_runtime::spawn_blocking(move || run_helper(&args))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
-    outcome(&items, parse_report(&output)?)
+    let item_ids = items.iter().map(|item| item.item_id.clone()).collect();
+    let outcome = steam_helper::run(Request::Unsubscribe, app_id, item_ids).await?;
+    Ok(per_mod(&items, &outcome))
 }
 
 /// The Workshop item of each mod (once each, the first copy scanned), or why
@@ -93,100 +82,16 @@ fn workshop_item(found: &Mod) -> Option<WorkshopItem> {
     })
 }
 
-/// Arguments that start the helper for `items`.
-fn helper_args(app_id: u32, items: &[WorkshopItem]) -> Vec<String> {
-    let ids = items.iter().map(|item| item.item_id.clone());
-    [steam_helper::FLAG.to_string(), app_id.to_string()]
-        .into_iter()
-        .chain(ids)
-        .collect()
-}
-
-/// Runs the helper and returns what it printed, killing it if it takes too long.
-fn run_helper(args: &[String]) -> Result<String, CommandError> {
-    let program = steam_helper::program()?;
-    let mut command = Command::new(&program);
-    command
-        .args(args)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    hide_console(&mut command);
-    let mut child = command
-        .spawn()
-        .map_err(|error| CommandError::Internal(format!("{}: {error}", program.display())))?;
-    let stdout = child.stdout.take();
-    let reader = thread::spawn(move || {
-        let mut text = String::new();
-        if let Some(mut stdout) = stdout {
-            // A partial read leaves no report, which `parse_report` rejects.
-            let _ = stdout.read_to_string(&mut text);
-        }
-        text
-    });
-    wait_or_kill(&mut child)?;
-    reader
-        .join()
-        .map_err(|_| CommandError::Internal("couldn't read the Steam helper's output".into()))
-}
-
-fn wait_or_kill(child: &mut Child) -> Result<(), CommandError> {
-    let deadline = Instant::now() + HELPER_TIMEOUT;
-    let internal = |error: std::io::Error| CommandError::Internal(error.to_string());
-    while child.try_wait().map_err(internal)?.is_none() {
-        if Instant::now() >= deadline {
-            child.kill().map_err(internal)?;
-            child.wait().map_err(internal)?;
-            return Err(CommandError::Unavailable(
-                "Steam didn't answer in time".into(),
-            ));
-        }
-        thread::sleep(POLL_INTERVAL);
-    }
-    Ok(())
-}
-
-/// The helper's report: its last line, since Steamworks may log to stdout too.
-fn parse_report(output: &str) -> Result<Report, CommandError> {
-    let line = output.lines().rev().find(|line| !line.trim().is_empty());
-    line.and_then(|line| serde_json::from_str(line).ok())
-        .ok_or_else(|| {
-            CommandError::Internal(format!(
-                "unexpected output from the Steam helper: {}",
-                line.unwrap_or("nothing")
-            ))
-        })
-}
-
-/// What happened to each planned mod, or why Steam couldn't be used at all.
-fn outcome(items: &[WorkshopItem], report: Report) -> Result<UnsubscribeResult, CommandError> {
-    match report {
-        Report::Done {
-            unsubscribed,
-            failed,
-        } => Ok(per_mod(items, &unsubscribed, &failed)),
-        Report::SteamNotRunning { .. } => Err(CommandError::Unavailable(
-            "Steam isn't running. Start Steam and try again.".into(),
-        )),
-        Report::Failed { message } => Err(CommandError::Unavailable(format!(
-            "Steam couldn't be used: {message}"
-        ))),
-    }
-}
-
 /// The helper's per-item results, by mod id. Items it left out failed.
-fn per_mod(
-    items: &[WorkshopItem],
-    unsubscribed: &[String],
-    failed: &[Failure],
-) -> UnsubscribeResult {
+fn per_mod(items: &[WorkshopItem], outcome: &Outcome) -> UnsubscribeResult {
+    let Outcome { succeeded, failed } = outcome;
     let mut result = UnsubscribeResult {
         unsubscribed: Vec::new(),
         failed: Vec::new(),
     };
     for item in items {
         let failure = failed.iter().find(|failure| failure.id == item.item_id);
-        if failure.is_none() && unsubscribed.contains(&item.item_id) {
+        if failure.is_none() && succeeded.contains(&item.item_id) {
             result.unsubscribed.push(item.mod_id.clone());
             continue;
         }
@@ -204,6 +109,8 @@ mod tests {
     use std::path::PathBuf;
 
     use oxisort_core::{GameId, ModId};
+
+    use crate::steam_helper::Failure;
 
     use super::*;
 
@@ -271,43 +178,16 @@ mod tests {
     }
 
     #[test]
-    fn helper_args_name_the_app_and_items() {
-        let args = helper_args(294100, &[item("a", "11"), item("b", "22")]);
-        assert_eq!(args, ids(&["--steam-unsubscribe", "294100", "11", "22"]));
-    }
-
-    #[test]
-    fn parses_the_last_line_of_the_output() {
-        let output = "Setting breakpad minidump AppID = 294100\n\
-            {\"status\":\"done\",\"unsubscribed\":[\"11\"],\"failed\":[]}\n\n";
-        let expected = Report::Done {
-            unsubscribed: ids(&["11"]),
-            failed: Vec::new(),
-        };
-        assert_eq!(parse_report(output).ok(), Some(expected));
-    }
-
-    #[test]
-    fn output_without_a_report_is_an_error() {
-        for output in ["", "crashed\n", "{\"status\":\"maybe\"}"] {
-            assert!(matches!(
-                parse_report(output),
-                Err(CommandError::Internal(_))
-            ));
-        }
-    }
-
-    #[test]
     fn maps_items_back_to_their_mods() {
         let items = [item("a", "11"), item("b", "22"), item("c", "33")];
-        let report = Report::Done {
-            unsubscribed: ids(&["11"]),
+        let outcome = Outcome {
+            succeeded: ids(&["11"]),
             failed: vec![Failure {
                 id: "22".into(),
                 reason: "Access denied".into(),
             }],
         };
-        let result = outcome(&items, report).ok();
+        let result = per_mod(&items, &outcome);
         let failure = |mod_id: &str, reason: &str| UnsubscribeFailure {
             mod_id: mod_id.into(),
             reason: reason.into(),
@@ -319,21 +199,6 @@ mod tests {
                 failure("c", "Steam didn't report on it"),
             ],
         };
-        assert_eq!(result, Some(expected));
-    }
-
-    #[test]
-    fn steam_not_running_is_unavailable() {
-        let items = [item("a", "11")];
-        let message = String::from("no client");
-        let refused = outcome(&items, Report::SteamNotRunning { message });
-        assert!(
-            matches!(refused, Err(CommandError::Unavailable(detail)) if detail.contains("isn't running"))
-        );
-        let message = String::from("broken");
-        let refused = outcome(&items, Report::Failed { message });
-        assert!(
-            matches!(refused, Err(CommandError::Unavailable(detail)) if detail.contains("broken"))
-        );
+        assert_eq!(result, expected);
     }
 }
