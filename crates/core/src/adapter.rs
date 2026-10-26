@@ -57,6 +57,34 @@ pub struct RemoteVersion {
     pub local_updated: u64,
 }
 
+/// A mod in a remote catalog, whether or not it is installed locally.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+pub struct CatalogMod {
+    /// Identifier assigned by the remote catalog.
+    pub remote_id: String,
+    /// Game-specific mod identifier, if known.
+    pub mod_id: Option<String>,
+    /// Display name from the remote catalog.
+    pub name: String,
+    /// Remote ids of mods this mod requires.
+    pub requires: Vec<String>,
+    /// Remote ids of the mods this mod translates.
+    pub translation_of: Vec<String>,
+}
+
+/// A suggested replacement for a mod.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+pub struct Replacement {
+    /// Game-specific identifier of the outdated mod.
+    pub mod_id: String,
+    /// Game-specific identifier of its replacement.
+    pub replacement_id: String,
+    /// Display name of the replacement.
+    pub name: String,
+    /// Remote catalog id of the replacement, if known.
+    pub remote_id: Option<String>,
+}
+
 /// How a game's mod list files appear in open and save dialogs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileFilter {
@@ -104,6 +132,22 @@ pub trait GameAdapter: Send + Sync {
         &self,
         _paths: &GamePaths,
     ) -> Result<Vec<RemoteVersion>, AdapterError> {
+        Ok(Vec::new())
+    }
+    /// Where to download the game's catalog of remote mods (metadata for mods that may not be installed), if any.
+    fn catalog_url(&self) -> Option<&'static str> {
+        None
+    }
+    /// Parses a downloaded catalog.
+    fn parse_catalog(&self, _bytes: &[u8]) -> Result<Vec<CatalogMod>, AdapterError> {
+        Ok(Vec::new())
+    }
+    /// Where to download suggested replacements for outdated mods, if any.
+    fn replacements_url(&self) -> Option<&'static str> {
+        None
+    }
+    /// Parses a downloaded replacements file.
+    fn parse_replacements(&self, _bytes: &[u8]) -> Result<Vec<Replacement>, AdapterError> {
         Ok(Vec::new())
     }
     fn sort_rules(&self) -> SortRules;
