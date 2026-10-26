@@ -125,6 +125,11 @@ pub trait GameAdapter: Send + Sync {
     fn install_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
+    /// Name of the folder inside a mod that holds its textures, if the game's
+    /// textures can be converted to a faster format. None if they can't.
+    fn texture_folder(&self) -> Option<&'static str> {
+        None
+    }
     /// Config files the user can reset, grouped. Empty if the game has none.
     fn config_resets(&self, _paths: &GamePaths) -> Vec<ConfigReset> {
         Vec::new()
