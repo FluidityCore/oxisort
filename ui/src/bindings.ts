@@ -10,7 +10,7 @@ export const commands = {
 	 *  its active list and cached community rules off the main thread.
 	 */
 	scanMods: (gameId: string) => typedError<ScanResult_Serialize, CommandError>(__TAURI_INVOKE("scan_mods", { gameId })),
-	/**  Returns `active_ids` in a valid load order, community rules included. */
+	/**  Returns `active_ids` in a valid load order, community and user rules included. */
 	sortMods: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("sort_mods", { gameId, activeIds })),
 	validateMods: (gameId: string, activeIds: string[]) => typedError<Issue[], CommandError>(__TAURI_INVOKE("validate_mods", { gameId, activeIds })),
 	/**
@@ -146,6 +146,17 @@ export const commands = {
 	resetConfig: (gameId: string, resetId: string) => typedError<ConfigResetResult, CommandError>(__TAURI_INVOKE("reset_config", { gameId, resetId })),
 	/**  Asks Steam to verify the game's files. */
 	verifyGameFiles: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("verify_game_files", { gameId })),
+	getUserRules: (gameId: string) => typedError<UserRules, CommandError>(__TAURI_INVOKE("get_user_rules", { gameId })),
+	/**
+	 *  Saves the user's rules and applies them to the scanned game right away, so
+	 *  the next sort and validation use them (no rescan needed).
+	 */
+	saveUserRules: (gameId: string, rules: RuleSet) => typedError<null, CommandError>(__TAURI_INVOKE("save_user_rules", { gameId, rules })),
+	listIgnoredIssues: (gameId: string) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("list_ignored_issues", { gameId })),
+	/**  Hides `entry` from validation results. Returns the ignored list. */
+	ignoreIssue: (gameId: string, entry: IgnoredIssue) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("ignore_issue", { gameId, entry })),
+	/**  Shows `entry` again. Returns the ignored list. */
+	unignoreIssue: (gameId: string, entry: IgnoredIssue) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("unignore_issue", { gameId, entry })),
 };
 
 /* Types */
@@ -335,6 +346,14 @@ export type GameSettings_Serialize = {
 	launch_args: string,
 	/**  Where this game's community rules come from. */
 	community_rules_source: CommunityRulesSource,
+};
+
+/**  One hidden issue kind of one mod, or all of them. */
+export type IgnoredIssue = {
+	/**  Id of the mod the issues are about. */
+	mod_id: string,
+	/**  The name of the validator's [`IssueKind`] variant, or [`ALL`]. */
+	kind: string,
 };
 
 /**  A mod list read from a file. Nothing is applied until the user saves. */
@@ -595,6 +614,13 @@ export type UnsubscribeResult = {
 	/**  Ids of the mods Steam unsubscribed from; it removes their files itself. */
 	unsubscribed: string[],
 	failed: UnsubscribeFailure[],
+};
+
+/**  The user's rules of a game, plus what the rule editor needs to offer. */
+export type UserRules = {
+	rules: RuleSet,
+	/**  Names of the game's tiers, in load order (see `SortRules`). */
+	tiers: string[],
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
