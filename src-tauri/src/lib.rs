@@ -1,3 +1,4 @@
+pub mod app_update;
 pub mod catalog;
 mod commands;
 pub mod community_rules;
@@ -33,11 +34,12 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
-    catalog as catalog_commands, community, deletion, details, files,
-    game_process as game_process_commands, games, history as history_commands, ignored, install,
-    launch, lists, logs as log_commands, mods, notes, replacements as replacement_commands,
-    settings as settings_commands, steamcmd as steamcmd_commands, subscribe, troubleshooting,
-    unsubscribe, updates, user_rules as user_rules_commands, workshop,
+    app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
+    files, game_process as game_process_commands, games, history as history_commands, ignored,
+    install, launch, lists, logs as log_commands, mods, notes,
+    replacements as replacement_commands, settings as settings_commands,
+    steamcmd as steamcmd_commands, subscribe, troubleshooting, unsubscribe, updates,
+    user_rules as user_rules_commands, workshop,
 };
 use crate::state::AppState;
 
@@ -60,6 +62,11 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             games::select_game,
             settings_commands::game_info,
             settings_commands::get_settings,
+            settings_commands::get_app_settings,
+            settings_commands::set_check_updates_on_start,
+            app_update_commands::check_app_update,
+            app_update_commands::current_app_version,
+            app_update_commands::open_app_release,
             settings_commands::set_game_dir,
             settings_commands::set_launch_options,
             settings_commands::set_community_rules_source,

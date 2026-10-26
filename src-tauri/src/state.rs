@@ -123,6 +123,7 @@ pub struct AppState {
     /// Steam page of each mod with an update, by game and mod id, from the last
     /// update check. The UI opens pages by mod id, never by URL.
     update_pages: Mutex<UpdatePages>,
+    app_release_page: Mutex<Option<String>>,
     /// Folder stats per game id, dropped whenever the game is scanned again.
     stats: Mutex<HashMap<String, StatsCache>>,
     /// Parsed remote mod catalog per game id, loaded from the cache on first use.
@@ -159,6 +160,7 @@ impl AppState {
             game_ids,
             games: Mutex::new(HashMap::new()),
             update_pages: Mutex::new(HashMap::new()),
+            app_release_page: Mutex::new(None),
             stats: Mutex::new(HashMap::new()),
             catalogs: Mutex::new(HashMap::new()),
             config_dir,
@@ -256,6 +258,22 @@ impl AppState {
             .lock_pages()?
             .get(game_id)
             .and_then(|pages| pages.get(mod_id).cloned()))
+    }
+
+    pub fn set_app_release_page(&self, url: String) -> Result<(), CommandError> {
+        *self
+            .app_release_page
+            .lock()
+            .map_err(|_| CommandError::Internal("release page lock poisoned".into()))? = Some(url);
+        Ok(())
+    }
+
+    pub fn app_release_page(&self) -> Result<Option<String>, CommandError> {
+        Ok(self
+            .app_release_page
+            .lock()
+            .map_err(|_| CommandError::Internal("release page lock poisoned".into()))?
+            .clone())
     }
 
     /// The catalog of `game_id` if it is already loaded.

@@ -65,6 +65,7 @@ fn select(state: &AppState, game_id: String) -> Result<(), CommandError> {
     state.adapter(&game_id)?;
     let settings = AppSettings {
         selected_game: Some(game_id),
+        ..settings::load_app(&state.config_dir)
     };
     settings::save_app(&state.config_dir, &settings)
 }
@@ -149,6 +150,7 @@ mod tests {
         let dir = temp_config_dir("stale");
         let stale = AppSettings {
             selected_game: Some("removed".into()),
+            ..AppSettings::default()
         };
         settings::save_app(&dir, &stale).expect("save app settings");
         let state = example_state(dir.clone());
