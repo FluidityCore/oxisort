@@ -2621,6 +2621,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxisort-steam-helper"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "steamworks",
+]
+
+[[package]]
 name = "pango"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
