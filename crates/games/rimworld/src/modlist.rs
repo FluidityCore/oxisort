@@ -21,6 +21,13 @@ const ID_LISTS: [&[&str]; 3] = [
 
 /// Mod ids in load order, lowercased and without repeats.
 pub fn parse(xml: &str) -> Result<Vec<String>, String> {
+    if !xml
+        .trim_start_matches('\u{feff}')
+        .trim_start()
+        .starts_with('<')
+    {
+        return parse_report(xml);
+    }
     let doc = Document::parse(xml.trim_start_matches('\u{feff}')).map_err(|e| e.to_string())?;
     let list = ID_LISTS
         .iter()
@@ -30,6 +37,39 @@ pub fn parse(xml: &str) -> Result<Vec<String>, String> {
     let mut seen = HashSet::new();
     ids.retain(|id| seen.insert(id.clone()));
     Ok(ids)
+}
+
+// Adapted from RimSort app/utils/rentry/wrapper.py (GPL-3.0).
+fn parse_report(text: &str) -> Result<Vec<String>, String> {
+    let mut ids = Vec::new();
+    let mut seen = HashSet::new();
+    for line in text.lines() {
+        let id = package_id(line).or_else(|| missing_id(line));
+        if let Some(id) = id.filter(|id| seen.insert(id.clone())) {
+            ids.push(id);
+        }
+    }
+    if ids.is_empty() {
+        Err("no mod ids found in this list".into())
+    } else {
+        Ok(ids)
+    }
+}
+
+fn package_id(line: &str) -> Option<String> {
+    let lower = line.to_ascii_lowercase();
+    let start = lower.find("packageid:")? + "packageid:".len();
+    let id: String = line[start..]
+        .trim_start()
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        .collect();
+    (!id.is_empty()).then(|| id.to_ascii_lowercase())
+}
+
+fn missing_id(line: &str) -> Option<String> {
+    let id = line.trim().strip_suffix(" (not installed)")?.trim();
+    (!id.is_empty() && !id.contains(' ')).then(|| id.to_ascii_lowercase())
 }
 
 fn descend<'a, 'i>(node: Node<'a, 'i>, path: &[&str]) -> Option<Node<'a, 'i>> {
@@ -65,5 +105,19 @@ mod tests {
         assert_eq!(parse(xml).expect("valid"), ["a.b"]);
         assert!(parse("<ModMetaData><name>x</name></ModMetaData>").is_err());
         assert!(parse("not xml").is_err());
+    }
+
+    #[test]
+    fn reads_rimsort_and_oxisort_reports() {
+        let rimsort = "# RimWorld mod list\n1. [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=1 packageid: Brrainz.Harmony)\n!!! warning 2. Local {packageid: Test.Local}";
+        let oxisort = "Mod list: 2 mods\nHarmony - https://example.test {packageid: brrainz.harmony}\ntest.gone (not installed)";
+        assert_eq!(
+            parse(rimsort).expect("RimSort"),
+            ["brrainz.harmony", "test.local"]
+        );
+        assert_eq!(
+            parse(oxisort).expect("Oxisort"),
+            ["brrainz.harmony", "test.gone"]
+        );
     }
 }
