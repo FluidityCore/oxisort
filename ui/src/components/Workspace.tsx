@@ -10,6 +10,7 @@ import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModNoteDialog } from "@/components/mods/ModNoteDialog";
+import { WorkspacePanels } from "@/components/WorkspacePanels";
 import { ModListPanel, type DividerList } from "@/components/mods/ModListPanel";
 import { TranslationBar } from "@/components/mods/TranslationBar";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
@@ -111,6 +112,23 @@ export function Workspace(props: WorkspaceProps) {
     onSelect: selectRow,
   };
 
+  const menu = {
+    state,
+    dispatch,
+    onOpenFolder: (id: string) => void openFolder(id),
+    onOpenUrl: (id: string) => void openUrl(id),
+    onDelete: deletion.request,
+    onUnsubscribe: unsubscription.request,
+    onEditRules: userRules.show,
+    onEditNotes: setNotesFor,
+    onUpdateGit: (id: string) => void git.update(id),
+    gitIds: git.ids,
+    gitUpdating: git.updating,
+    texturesSupported: textures.supported,
+    onOptimizeTextures: textures.optimize,
+    onCleanTextures: textures.clean,
+  };
+
   return (
     <>
       <TranslationBar
@@ -120,68 +138,63 @@ export function Workspace(props: WorkspaceProps) {
         onAdd={() => void addTranslations()}
       />
       <main className="flex min-h-0 flex-1">
-        <ModContextMenu
-          state={state}
+        <ModDnd
+          active={state.active}
+          inactive={state.inactive}
+          dividers={state.dividers}
           dispatch={dispatch}
-          onOpenFolder={(id) => void openFolder(id)}
-          onOpenUrl={(id) => void openUrl(id)}
-          onDelete={deletion.request}
-          onUnsubscribe={unsubscription.request}
-          onEditRules={userRules.show}
-          onEditNotes={setNotesFor}
-          onUpdateGit={(id) => void git.update(id)}
-          gitIds={git.ids}
-          gitUpdating={git.updating}
-          texturesSupported={textures.supported}
-          onOptimizeTextures={textures.optimize}
-          onCleanTextures={textures.clean}
         >
-          <ModDnd
-            active={state.active}
-            inactive={state.inactive}
-            dividers={state.dividers}
-            dispatch={dispatch}
-          >
-            <ModListPanel
-              {...shared}
-              title={t("app.workspace.inactive")}
-              list="inactive"
-              ids={state.inactive}
-              toggle="activate"
-              sort={state.inactiveSort}
-              onSortChange={changeInactiveSort}
-              onToggle={(id) => dispatch({ type: "activate", id })}
-            />
-            <ModListPanel
-              {...shared}
-              title={t("app.workspace.active")}
-              list="active"
-              ids={state.active}
-              dividers={dividers}
-              toggle="deactivate"
-              onToggle={(id) => dispatch({ type: "deactivate", id })}
-            />
-          </ModDnd>
-        </ModContextMenu>
-        <ModDetails
-          gameId={gameId}
-          mod={state.selected ? state.mods[state.selected] : null}
-          mods={state.mods}
-          copies={state.selected ? state.copies[state.selected] : undefined}
-          issues={state.selected ? issuesById[state.selected] : undefined}
-          community={
-            state.selected ? rulesForMod(state.scan.community_rules, state.selected) : null
-          }
-          size={state.selected ? state.stats?.[state.selected]?.size : undefined}
-          onOpenFolder={(id) => void openFolder(id)}
-          onOpenUrl={(id) => void openUrl(id)}
-          catalog={catalog}
-          onOpenWorkshop={(id) => void openWorkshop(id)}
-          replacement={state.selected ? replacements.byMod[state.selected] : undefined}
-          onOpenReplacement={(id) => void replacements.openPage(id)}
-          note={state.selected ? state.notes[state.selected] : undefined}
-          onNoteChange={(id, note) => void saveNote(id, note)}
-        />
+          <WorkspacePanels
+            inactive={
+              <ModContextMenu {...menu}>
+                <ModListPanel
+                  {...shared}
+                  title={t("app.workspace.inactive")}
+                  list="inactive"
+                  ids={state.inactive}
+                  toggle="activate"
+                  sort={state.inactiveSort}
+                  onSortChange={changeInactiveSort}
+                  onToggle={(id) => dispatch({ type: "activate", id })}
+                />
+              </ModContextMenu>
+            }
+            active={
+              <ModContextMenu {...menu}>
+                <ModListPanel
+                  {...shared}
+                  title={t("app.workspace.active")}
+                  list="active"
+                  ids={state.active}
+                  dividers={dividers}
+                  toggle="deactivate"
+                  onToggle={(id) => dispatch({ type: "deactivate", id })}
+                />
+              </ModContextMenu>
+            }
+            details={
+              <ModDetails
+                gameId={gameId}
+                mod={state.selected ? state.mods[state.selected] : null}
+                mods={state.mods}
+                copies={state.selected ? state.copies[state.selected] : undefined}
+                issues={state.selected ? issuesById[state.selected] : undefined}
+                community={
+                  state.selected ? rulesForMod(state.scan.community_rules, state.selected) : null
+                }
+                size={state.selected ? state.stats?.[state.selected]?.size : undefined}
+                onOpenFolder={(id) => void openFolder(id)}
+                onOpenUrl={(id) => void openUrl(id)}
+                catalog={catalog}
+                onOpenWorkshop={(id) => void openWorkshop(id)}
+                replacement={state.selected ? replacements.byMod[state.selected] : undefined}
+                onOpenReplacement={(id) => void replacements.openPage(id)}
+                note={state.selected ? state.notes[state.selected] : undefined}
+                onNoteChange={(id, note) => void saveNote(id, note)}
+              />
+            }
+          />
+        </ModDnd>
       </main>
       <IssuesPanel
         issues={issues}
