@@ -7,6 +7,7 @@ mod folders;
 pub mod game_process;
 pub mod history;
 pub mod launch_options;
+pub mod link_lists;
 pub mod logs;
 pub mod mod_lists;
 pub mod remote_db;
@@ -74,6 +75,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             replacement_commands::list_replacements,
             replacement_commands::open_replacement_page,
             lists::import_mod_list,
+            lists::import_rentry_list,
+            lists::import_workshop_collection,
+            lists::share_rentry_list,
             lists::export_mod_list,
             launch::launch_game,
             game_process_commands::is_game_running,
