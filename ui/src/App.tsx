@@ -19,6 +19,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
+import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
 import { useGames } from "@/hooks/useGames";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
@@ -35,6 +36,7 @@ import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/stat
 
 export function App() {
   useSystemTheme();
+  useStartupAppUpdate();
   return (
     <TooltipProvider>
       <GameScreen />
