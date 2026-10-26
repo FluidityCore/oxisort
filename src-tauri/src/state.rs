@@ -9,6 +9,7 @@ use crate::catalog::Catalog;
 use crate::error::CommandError;
 use crate::folder_stats::FolderStats;
 use crate::running::RunningGames;
+use crate::steamcmd::job::DownloadJob;
 
 /// The last scan of a game, kept so sort and validate only need mod ids.
 pub struct LoadedGame {
@@ -129,6 +130,8 @@ pub struct AppState {
     /// Oxisort's own config folder, holding per-game settings.
     pub config_dir: PathBuf,
     pub running: RunningGames,
+    /// The latest SteamCMD download, running or finished.
+    pub steamcmd: Arc<DownloadJob>,
 }
 
 impl AppState {
@@ -160,6 +163,7 @@ impl AppState {
             catalogs: Mutex::new(HashMap::new()),
             config_dir,
             running: RunningGames::default(),
+            steamcmd: Arc::new(DownloadJob::default()),
         }
     }
 

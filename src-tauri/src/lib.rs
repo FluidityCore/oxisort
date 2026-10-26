@@ -13,6 +13,7 @@ pub mod list_notes;
 pub mod logs;
 pub mod mod_install;
 pub mod mod_lists;
+pub mod process;
 pub mod remote_db;
 pub mod replacements;
 pub mod running;
@@ -20,6 +21,7 @@ pub mod settings;
 pub mod state;
 pub mod steam_helper;
 pub mod steam_workshop;
+pub mod steamcmd;
 #[cfg(test)]
 mod test_support;
 pub mod translations;
@@ -33,8 +35,8 @@ use crate::commands::{
     catalog as catalog_commands, community, deletion, details, files,
     game_process as game_process_commands, games, history as history_commands, ignored, install,
     launch, lists, logs as log_commands, mods, notes, replacements as replacement_commands,
-    settings as settings_commands, troubleshooting, unsubscribe, updates,
-    user_rules as user_rules_commands,
+    settings as settings_commands, steamcmd as steamcmd_commands, troubleshooting, unsubscribe,
+    updates, user_rules as user_rules_commands,
 };
 use crate::state::AppState;
 
@@ -106,6 +108,13 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             ignored::list_ignored_issues,
             ignored::ignore_issue,
             ignored::unignore_issue,
+            steamcmd_commands::steamcmd_info,
+            steamcmd_commands::install_steamcmd,
+            steamcmd_commands::set_steamcmd_options,
+            steamcmd_commands::clear_steamcmd_cache,
+            steamcmd_commands::start_steamcmd_download,
+            steamcmd_commands::steamcmd_download_status,
+            steamcmd_commands::cancel_steamcmd_download,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.

@@ -9,6 +9,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
+use crate::process::hide_console;
 use crate::state::AppState;
 use crate::steam_helper::{self, Failure, Report};
 
@@ -128,17 +129,6 @@ fn run_helper(args: &[String]) -> Result<String, CommandError> {
         .join()
         .map_err(|_| CommandError::Internal("couldn't read the Steam helper's output".into()))
 }
-
-/// The helper is a console program; don't flash a console window.
-#[cfg(windows)]
-fn hide_console(command: &mut Command) {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    command.creation_flags(CREATE_NO_WINDOW);
-}
-
-#[cfg(not(windows))]
-fn hide_console(_command: &mut Command) {}
 
 fn wait_or_kill(child: &mut Child) -> Result<(), CommandError> {
     let deadline = Instant::now() + HELPER_TIMEOUT;
