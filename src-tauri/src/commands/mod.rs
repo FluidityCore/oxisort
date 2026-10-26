@@ -10,6 +10,7 @@ pub mod launch;
 pub mod lists;
 pub mod logs;
 pub mod mods;
+pub mod replacements;
 pub mod settings;
 pub mod troubleshooting;
 pub mod unsubscribe;
