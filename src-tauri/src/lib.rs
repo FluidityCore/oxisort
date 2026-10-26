@@ -11,6 +11,7 @@ pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
 pub mod logs;
+pub mod mod_install;
 pub mod mod_lists;
 pub mod remote_db;
 pub mod replacements;
@@ -30,8 +31,8 @@ use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
     catalog as catalog_commands, community, deletion, details, files,
-    game_process as game_process_commands, games, history as history_commands, ignored, launch,
-    lists, logs as log_commands, mods, notes, replacements as replacement_commands,
+    game_process as game_process_commands, games, history as history_commands, ignored, install,
+    launch, lists, logs as log_commands, mods, notes, replacements as replacement_commands,
     settings as settings_commands, troubleshooting, unsubscribe, updates,
     user_rules as user_rules_commands,
 };
@@ -63,6 +64,11 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_search,
             files::open_mod_url,
             deletion::delete_mods,
+            install::install_zip_file,
+            install::install_zip_url,
+            install::install_git,
+            install::git_backed_mods,
+            install::update_git_mod,
             unsubscribe::unsubscribe_mods,
             details::mod_folder_stats,
             details::mod_preview,
