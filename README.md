@@ -82,6 +82,15 @@ keeps a copy per game in its config folder.
   [emipa606/UseThisInstead](https://github.com/emipa606/UseThisInstead)
   (`replacements.json.gz`), MIT License.
 
+## Downloaded tools
+
+- **todds** (Settings > Texture optimization): converts mod textures to DDS so
+  they load faster. [todds](https://github.com/todds-encoder/todds) is
+  licensed under the Mozilla Public License 2.0 (MPL-2.0). Oxisort does not
+  bundle or link it: it downloads the latest release from GitHub when you ask
+  and runs it as a separate program, so its license does not extend to
+  Oxisort. Source and license text are in todds' repository.
+
 ## License
 
 Oxisort is licensed under the [GNU General Public License v3.0](LICENSE).
