@@ -74,6 +74,9 @@ export const commands = {
 	/**
 	 *  Opens the game's Workshop in its own window, where the user can browse and
 	 *  subscribe, or brings the open one to the front.
+	 * 
+	 *  Async on purpose: on Windows, building a webview window from a synchronous
+	 *  command runs on the main thread and deadlocks the new webview (it stays blank).
 	 */
 	openWorkshopBrowser: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_browser", { gameId })),
 	/**

@@ -7,9 +7,12 @@ use crate::workshop_browser;
 
 /// Opens the game's Workshop in its own window, where the user can browse and
 /// subscribe, or brings the open one to the front.
+///
+/// Async on purpose: on Windows, building a webview window from a synchronous
+/// command runs on the main thread and deadlocks the new webview (it stays blank).
 #[tauri::command]
 #[specta::specta]
-pub fn open_workshop_browser(
+pub async fn open_workshop_browser(
     app: AppHandle,
     state: State<'_, AppState>,
     game_id: String,
