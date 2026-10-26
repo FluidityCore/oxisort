@@ -35,6 +35,11 @@ export const commands = {
 	selectGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("select_game", { gameId })),
 	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
+	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
+	setCheckUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_updates_on_start", { enabled })),
+	checkAppUpdate: () => typedError<AppUpdate, CommandError>(__TAURI_INVOKE("check_app_update")),
+	currentAppVersion: () => __TAURI_INVOKE<string>("current_app_version"),
+	openAppRelease: () => typedError<null, CommandError>(__TAURI_INVOKE("open_app_release")),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
 	/**  Saves how the game is started. Through Steam is refused for a game that isn't on Steam. */
@@ -215,6 +220,30 @@ export const commands = {
 };
 
 /* Types */
+/**  Settings that belong to the app, not to one game. */
+export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
+
+/**  Settings that belong to the app, not to one game. */
+export type AppSettings_Deserialize = {
+	/**  Id of the game the user last picked in the game selector. */
+	selected_game?: string | null,
+	check_updates_on_start?: boolean,
+};
+
+/**  Settings that belong to the app, not to one game. */
+export type AppSettings_Serialize = {
+	/**  Id of the game the user last picked in the game selector. */
+	selected_game: string | null,
+	check_updates_on_start: boolean,
+};
+
+export type AppUpdate = {
+	current: string,
+	latest: string,
+	url: string,
+	newer: boolean,
+};
+
 /**  What the catalog knows about a mod the UI asked for. */
 export type CatalogEntry = {
 	mod_id: string,
