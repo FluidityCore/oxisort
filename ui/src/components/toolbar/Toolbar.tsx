@@ -4,10 +4,12 @@ import type { GameEntry } from "@/bindings";
 import { GameSelect } from "@/components/toolbar/GameSelect";
 import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
 import { FoldersButton } from "@/components/toolbar/FoldersButton";
+import { ReplacementsButton } from "@/components/toolbar/ReplacementsButton";
 import { RulesButton } from "@/components/toolbar/RulesButton";
 import { UpdatesButton } from "@/components/toolbar/UpdatesButton";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { Replacements } from "@/hooks/useReplacements";
 import { NO_ACTIVE_LIST } from "@/lib/messages";
 import type { ScanResult } from "@/lib/types";
 
@@ -36,6 +38,7 @@ type ToolbarProps = {
   logOpen: boolean;
   onToggleLog: () => void;
   onTroubleshooting: () => void;
+  replacements: Replacements;
 };
 
 export function Toolbar(props: ToolbarProps) {
@@ -84,6 +87,7 @@ function ToolbarMenus(props: ToolbarProps) {
         disabled={props.busy || !props.scan}
         onCheck={props.onCheckUpdates}
       />
+      <ReplacementsButton replacements={props.replacements} disabled={props.busy || !props.scan} />
       <Button
         variant={props.logOpen ? "default" : "outline"}
         size="sm"
