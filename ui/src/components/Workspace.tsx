@@ -21,6 +21,7 @@ import { useModNotes } from "@/hooks/useModNotes";
 import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import type { Replacements } from "@/hooks/useReplacements";
+import type { SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
@@ -44,13 +45,14 @@ type WorkspaceProps = {
   onModsRemoved: () => void;
   replacements: Replacements;
   userRules: UserRulesEditor;
+  steamcmd: SteamCmdDownload;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
     props;
-  const { replacements, userRules } = props;
+  const { replacements, userRules, steamcmd } = props;
   const issues = useIssues(gameId, state.active, userRules.revision);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -198,6 +200,7 @@ export function Workspace(props: WorkspaceProps) {
         dependencies={dependencies}
         catalog={catalog}
         onOpenWorkshop={(id) => void openWorkshop(id)}
+        onDownload={steamcmd.supported ? steamcmd.start : undefined}
         dispatch={dispatch}
       />
       <ModNoteDialog
