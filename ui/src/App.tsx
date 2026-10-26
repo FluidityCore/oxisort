@@ -146,6 +146,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onExport={() => void files.exportList()}
         onCopy={() => void files.copyList()}
         onHistory={() => history.setOpen(true)}
+        onImportLink={(link) => files.importLink(link)}
+        onShareRentry={() => files.shareRentry()}
         checkingUpdates={updates.checking}
         onCheckUpdates={() => void updates.check()}
         launching={launch.launching}
