@@ -7,8 +7,10 @@ use tauri::State;
 use crate::community_rules::{self, CommunityRules};
 use crate::error::CommandError;
 use crate::history;
+use crate::ignored_issues;
 use crate::settings;
 use crate::state::{AppState, LoadedGame};
+use crate::user_rules;
 
 #[derive(Debug, Serialize, specta::Type)]
 pub struct ScanResult {
@@ -57,7 +59,7 @@ pub async fn scan_mods(
     Ok(result)
 }
 
-/// Returns `active_ids` in a valid load order, community rules included.
+/// Returns `active_ids` in a valid load order, community and user rules included.
 #[tauri::command]
 #[specta::specta]
 pub fn sort_mods(
@@ -80,13 +82,15 @@ pub fn validate_mods(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<Vec<Issue>, CommandError> {
-    state.with_game(&game_id, |game| {
+    let issues = state.with_game(&game_id, |game| {
         validate(
             &game.select_with_rules(&active_ids),
             &game.mods,
             game.version.as_deref(),
         )
-    })
+    })?;
+    let ignored = ignored_issues::load(&state.config_dir, &game_id);
+    Ok(ignored_issues::without_ignored(issues, &ignored))
 }
 
 /// Ids of installed mods outside `active_ids` that the list requires,
@@ -165,7 +169,9 @@ fn load(
         active,
         community_rules,
     };
-    Ok((result, rules.map(|(rules, _)| rules)))
+    let user = user_rules::load(base, game_id);
+    let effective = user_rules::effective(rules.map(|(rules, _)| rules), &user);
+    Ok((result, effective))
 }
 
 fn issue(path: PathBuf, message: String) -> ScanIssue {

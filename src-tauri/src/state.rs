@@ -15,7 +15,8 @@ pub struct LoadedGame {
     pub paths: GamePaths,
     pub mods: Vec<Mod>,
     pub version: Option<String>,
-    /// Downloaded community rules, applied when sorting and validating.
+    /// Community rules overridden by the user's own (see
+    /// [`crate::user_rules::effective`]), applied when sorting and validating.
     pub rules: Option<RuleSet>,
 }
 
@@ -33,7 +34,7 @@ impl LoadedGame {
             .collect()
     }
 
-    /// [`Self::select`] with the community rules' extra relations applied.
+    /// [`Self::select`] with the rules' extra relations applied.
     pub fn select_with_rules(&self, ids: &[String]) -> Vec<Mod> {
         let selected = self.select(ids);
         match &self.rules {
@@ -42,7 +43,7 @@ impl LoadedGame {
         }
     }
 
-    /// The game's tiers plus the community rules' extra tier members.
+    /// The game's tiers plus the rules' extra tier members.
     pub fn sort_rules(&self, base: SortRules) -> SortRules {
         match &self.rules {
             Some(rules) => rules.apply_to_sort_rules(&base),
@@ -224,6 +225,15 @@ impl AppState {
             .get(game_id)
             .ok_or_else(|| CommandError::NotScanned(game_id.to_string()))?;
         Ok(action(game))
+    }
+
+    /// Replaces the rules applied when sorting and validating `game_id`. Does
+    /// nothing if the game wasn't scanned yet: the scan will load them.
+    pub fn set_rules(&self, game_id: &str, rules: Option<RuleSet>) -> Result<(), CommandError> {
+        if let Some(game) = self.lock()?.get_mut(game_id) {
+            game.rules = rules;
+        }
+        Ok(())
     }
 
     /// Replaces the pages the last update check found for `game_id`.

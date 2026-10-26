@@ -77,14 +77,14 @@ pub fn resolve_paths(
     })
 }
 
-fn read_json<T: DeserializeOwned + Default>(path: &Path) -> T {
+pub(crate) fn read_json<T: DeserializeOwned + Default>(path: &Path) -> T {
     fs::read_to_string(path)
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
 }
 
-fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), CommandError> {
+pub(crate) fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), CommandError> {
     let file_error =
         |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
     if let Some(dir) = path.parent() {

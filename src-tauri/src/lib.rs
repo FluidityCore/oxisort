@@ -6,6 +6,7 @@ pub mod folder_stats;
 mod folders;
 pub mod game_process;
 pub mod history;
+pub mod ignored_issues;
 pub mod launch_options;
 pub mod link_lists;
 pub mod logs;
@@ -21,15 +22,17 @@ pub mod steam_workshop;
 mod test_support;
 pub mod translations;
 mod url;
+pub mod user_rules;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::{
     catalog as catalog_commands, community, deletion, details, files,
-    game_process as game_process_commands, games, history as history_commands, launch, lists,
-    logs as log_commands, mods, replacements as replacement_commands,
+    game_process as game_process_commands, games, history as history_commands, ignored, launch,
+    lists, logs as log_commands, mods, replacements as replacement_commands,
     settings as settings_commands, troubleshooting, unsubscribe, updates,
+    user_rules as user_rules_commands,
 };
 use crate::state::AppState;
 
@@ -88,6 +91,11 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             troubleshooting::list_config_resets,
             troubleshooting::reset_config,
             troubleshooting::verify_game_files,
+            user_rules_commands::get_user_rules,
+            user_rules_commands::save_user_rules,
+            ignored::list_ignored_issues,
+            ignored::ignore_issue,
+            ignored::unignore_issue,
         ])
         // `Mod.extra` is a JSON value; its integers already reach JS as plain
         // numbers over IPC, so typing them as `number` matches the runtime.
