@@ -35,7 +35,7 @@ export function SettingsDialog({
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-x-hidden overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("settings.title")}</DialogTitle>
           <DialogDescription>{t("settings.description")}</DialogDescription>
@@ -60,7 +60,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
   if (loaded.status === "loading") return null;
   const { settings, game } = loaded;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <GameFolderSection
         gameId={gameId}
         gameName={game.name}

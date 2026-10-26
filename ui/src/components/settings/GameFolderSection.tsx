@@ -31,7 +31,7 @@ export function GameFolderSection({ gameId, gameName, saved, onSaved }: GameFold
         aria-invalid={error !== null}
       />
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" onClick={() => void apply(null)}>
           {t("settings.gameFolder.auto")}
         </Button>
