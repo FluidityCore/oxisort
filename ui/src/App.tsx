@@ -23,6 +23,7 @@ import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
+import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
@@ -80,6 +81,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
   const updates = useModUpdates(gameId);
   const troubleshooting = useTroubleshooting(gameId, rescan);
+  const replacements = useReplacements(gameId, ready?.scan ?? null);
   return {
     ...list,
     ...unsavedGuard,
@@ -91,6 +93,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     history,
     updates,
     troubleshooting,
+    replacements,
   };
 }
 
@@ -119,6 +122,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     history,
     updates,
     troubleshooting,
+    replacements,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -149,6 +153,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((open) => !open)}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
+        replacements={replacements}
       />
       {logOpen ? (
         <LogView gameId={gameId} />
@@ -163,6 +168,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           onMissingOpenChange={setMissingOpen}
           onSort={() => void sort()}
           onModsRemoved={rescan}
+          replacements={replacements}
         />
       )}
       <SettingsDialog
@@ -202,6 +208,7 @@ type BodyProps = {
   onMissingOpenChange: (open: boolean) => void;
   onSort: () => void;
   onModsRemoved: () => void;
+  replacements: Replacements;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {

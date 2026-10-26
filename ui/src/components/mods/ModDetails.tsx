@@ -8,7 +8,7 @@ import { useModPreview } from "@/hooks/useModPreview";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import { extraFields, formatBytes } from "@/lib/modDetails";
-import type { CommunityRulesForMod, Issue, Mod, ModsById } from "@/lib/types";
+import type { CommunityRulesForMod, Issue, Mod, ModReplacement, ModsById } from "@/lib/types";
 
 type ModDetailsProps = {
   gameId: string;
@@ -29,6 +29,10 @@ type ModDetailsProps = {
   catalog: CatalogEntries;
   /** Opens the Workshop page of the catalog mod with this id. */
   onOpenWorkshop: (id: string) => void;
+  /** What "Use This Instead" suggests in place of this mod, if anything. */
+  replacement: ModReplacement | undefined;
+  /** Opens the page of the replacement suggested for the mod with this id. */
+  onOpenReplacement: (id: string) => void;
 };
 
 export function ModDetails({
@@ -43,6 +47,8 @@ export function ModDetails({
   onOpenUrl,
   catalog,
   onOpenWorkshop,
+  replacement,
+  onOpenReplacement,
 }: ModDetailsProps) {
   const preview = useModPreview(gameId, mod);
   if (!mod) {
@@ -63,6 +69,9 @@ export function ModDetails({
         />
       )}
       <Summary mod={mod} size={size} />
+      {replacement && (
+        <ReplacementNote replacement={replacement} onOpen={() => onOpenReplacement(mod.id.id)} />
+      )}
       {mod.description && <ModDescription key={mod.id.id} text={mod.description} />}
       {mod.url && <WebPage url={mod.url} onOpen={() => onOpenUrl(mod.id.id)} />}
       <Button
@@ -211,6 +220,30 @@ function CommunityRules({ rules, mods }: { rules: CommunityRulesForMod; mods: Mo
       <Relation label="Loads after" ids={rules.load_after} mods={mods} />
       <Relation label="Loads before" ids={rules.load_before} mods={mods} />
       <Relation label="Incompatible with" ids={rules.incompatible_with} mods={mods} />
+    </section>
+  );
+}
+
+/** The backend opens the replacement's page by mod id. */
+function ReplacementNote({
+  replacement,
+  onOpen,
+}: {
+  replacement: ModReplacement;
+  onOpen: () => void;
+}) {
+  return (
+    <section
+      aria-label="Replacement"
+      className="flex flex-col gap-2 rounded-md border border-warning/50 p-2"
+    >
+      <p className="text-xs font-medium text-warning">Use {replacement.replacement_name} instead</p>
+      {replacement.installed && <p className="text-xs text-muted-foreground">Already installed</p>}
+      {replacement.has_page && (
+        <Button variant="outline" size="sm" className="self-start" onClick={onOpen}>
+          <ExternalLink /> Open page
+        </Button>
+      )}
     </section>
   );
 }
