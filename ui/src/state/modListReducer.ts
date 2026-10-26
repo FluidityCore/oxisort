@@ -1,3 +1,5 @@
+import type { TranslationPair } from "@/bindings";
+import { insertTranslations } from "@/lib/translations";
 import { sortMods, type InactiveSort, type StatsById } from "@/lib/modSort";
 import type { Mod, ModsById, ScanResult } from "@/lib/types";
 
@@ -38,6 +40,8 @@ export type ModListAction =
   | { type: "deactivate"; id: string }
   /** Appends installed mods to the end of the active list, keeping inactive sorted. */
   | { type: "activateMany"; ids: string[] }
+  /** Activates each pair's translation right after its target (see `pairsToAdd`). */
+  | { type: "addTranslations"; pairs: TranslationPair[] }
   /** Drag and drop: into the active list at `index` (end if omitted), or out of it. */
   | { type: "move"; id: string; to: ListName; index?: number }
   | { type: "reorder"; active: string[] }
@@ -78,6 +82,15 @@ function activateMany(state: ReadyState, ids: string[]): ReadyState {
     ...state,
     active: [...state.active, ...added],
     inactive: state.inactive.filter((id) => !addedSet.has(id)),
+  };
+}
+
+function addTranslations(state: ReadyState, pairs: TranslationPair[]): ReadyState {
+  const added = new Set(pairs.map((pair) => pair.translation_mod_id));
+  return {
+    ...state,
+    active: insertTranslations(state.active, pairs),
+    inactive: state.inactive.filter((id) => !added.has(id)),
   };
 }
 
@@ -220,6 +233,8 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return move(state, action.id, "inactive");
     case "activateMany":
       return activateMany(state, action.ids);
+    case "addTranslations":
+      return addTranslations(state, action.pairs);
     case "move":
       return move(state, action.id, action.to, action.index);
     case "reorder":

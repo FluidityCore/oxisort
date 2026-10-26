@@ -8,6 +8,7 @@ import { SortControl } from "@/components/mods/SortControl";
 import { Input } from "@/components/ui/input";
 import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
+import type { TranslationNames } from "@/lib/translations";
 import type { IssuesById, ModsById } from "@/lib/types";
 import type { ListName, SelectMode } from "@/state/modListReducer";
 
@@ -19,6 +20,8 @@ export type ModListPanelProps = {
   mods: ModsById;
   issues: IssuesById;
   stats: StatsById | null;
+  /** Installed translations of each mod; set only while the translation status is shown. */
+  translations?: TranslationNames;
   /** The order of a list that can be sorted (the inactive one); shows the sort control. */
   sort?: InactiveSort;
   onSortChange?: (sort: InactiveSort) => void;
@@ -77,6 +80,7 @@ function row(props: ModListPanelProps, id: string, order: string[]) {
       mod={props.mods[id]}
       position={props.list === "active" ? props.ids.indexOf(id) + 1 : undefined}
       issues={props.issues[id]}
+      translations={props.translations?.[id]}
       selected={props.selection.has(id)}
       toggle={props.toggle}
       onSelect={(mode) => props.onSelect(id, mode, order)}

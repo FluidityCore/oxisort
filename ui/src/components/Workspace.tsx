@@ -9,16 +9,19 @@ import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
+import { TranslationBar } from "@/components/mods/TranslationBar";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
+import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
 import type { InactiveSort } from "@/lib/modSort";
+import { translationNames } from "@/lib/translations";
 import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
 import type { ModListAction, ReadyState, SelectMode } from "@/state/modListReducer";
@@ -51,6 +54,16 @@ export function Workspace(props: WorkspaceProps) {
   const catalog = useCatalogEntries(gameId, missingIds);
   const openWorkshop = useOpenCatalogPage(gameId);
   const activateDependencies = useActivateDependencies(gameId, state.active, dispatch, onSort);
+  const translationStatus = useTranslationStatus(gameId, state.scan);
+  const addTranslations = useAddTranslations(gameId, state, dispatch);
+  const { found } = translationStatus;
+  const translations = useMemo(
+    () =>
+      found?.state === "Found"
+        ? translationNames(found.pairs, (id) => state.mods[id]?.name ?? id)
+        : undefined,
+    [found, state.mods],
+  );
   const changeInactiveSort = (sort: InactiveSort) => {
     saveSort(sort);
     dispatch({ type: "sortInactive", sort });
@@ -75,11 +88,18 @@ export function Workspace(props: WorkspaceProps) {
     issues: issuesById,
     stats: state.stats,
     selection,
+    translations,
     onSelect: selectRow,
   };
 
   return (
     <>
+      <TranslationBar
+        shown={translationStatus.shown}
+        catalogNeeded={found?.state === "CatalogNeeded"}
+        onToggle={translationStatus.toggle}
+        onAdd={() => void addTranslations()}
+      />
       <main className="flex min-h-0 flex-1">
         <ModContextMenu
           state={state}
