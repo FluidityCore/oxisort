@@ -16,6 +16,7 @@ import { TroubleshootingDialog } from "@/components/troubleshooting/Troubleshoot
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useGames } from "@/hooks/useGames";
@@ -24,6 +25,7 @@ import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
+import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
@@ -85,6 +87,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const troubleshooting = useTroubleshooting(gameId, rescan);
   const replacements = useReplacements(gameId, ready?.scan ?? null);
   const userRules = useUserRules(gameId);
+  const steamcmd = useSteamCmdDownload(gameId, rescan);
   return {
     ...list,
     ...unsavedGuard,
@@ -98,6 +101,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     troubleshooting,
     replacements,
     userRules,
+    steamcmd,
   };
 }
 
@@ -128,6 +132,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     troubleshooting,
     replacements,
     userRules,
+    steamcmd,
     ...discard
   } = useModManager(gameId, showMissing);
 
@@ -179,6 +184,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           onModsRemoved={rescan}
           replacements={replacements}
           userRules={userRules}
+          steamcmd={steamcmd}
         />
       )}
       <SettingsDialog
@@ -199,7 +205,9 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onOpenChange={updates.setOpen}
         updates={updates.updates}
         onOpenPage={(modId) => void updates.openPage(modId)}
+        onUpdate={steamcmd.supported ? steamcmd.start : undefined}
       />
+      <SteamCmdDialog download={steamcmd} />
       {state.status === "ready" && (
         <RulesDialog
           editor={userRules}
@@ -228,6 +236,7 @@ type BodyProps = {
   onModsRemoved: () => void;
   replacements: Replacements;
   userRules: UserRulesEditor;
+  steamcmd: SteamCmdDownload;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {

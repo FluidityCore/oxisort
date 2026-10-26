@@ -1,13 +1,15 @@
-import { CircleCheck, ExternalLink } from "lucide-react";
+import { CircleCheck, Download, ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { WorkshopDownload } from "@/hooks/useSteamCmdDownload";
 import type { ModUpdate } from "@/lib/types";
 
 type UpdatesDialogProps = {
@@ -15,10 +17,18 @@ type UpdatesDialogProps = {
   onOpenChange: (open: boolean) => void;
   updates: ModUpdate[];
   onOpenPage: (modId: string) => void;
+  /** Downloads the newer versions with SteamCMD; absent when the game can't use it. */
+  onUpdate?: (items: WorkshopDownload[]) => Promise<boolean>;
 };
 
 /** Installed mods that have a newer version, with their dates and page. */
-export function UpdatesDialog({ open, onOpenChange, updates, onOpenPage }: UpdatesDialogProps) {
+export function UpdatesDialog({
+  open,
+  onOpenChange,
+  updates,
+  onOpenPage,
+  onUpdate,
+}: UpdatesDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
@@ -36,6 +46,21 @@ export function UpdatesDialog({ open, onOpenChange, updates, onOpenPage }: Updat
               <UpdateRow key={update.mod_id} update={update} onOpenPage={onOpenPage} />
             ))}
           </ul>
+        )}
+        {onUpdate && updates.length > 0 && (
+          <DialogFooter>
+            <Button
+              onClick={() => {
+                const items = updates.map(({ remote_id, title }) => ({
+                  id: remote_id,
+                  name: title,
+                }));
+                void onUpdate(items).then((started) => started && onOpenChange(false));
+              }}
+            >
+              <Download /> Update with SteamCMD
+            </Button>
+          </DialogFooter>
         )}
       </DialogContent>
     </Dialog>

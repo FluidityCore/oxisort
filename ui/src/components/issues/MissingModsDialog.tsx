@@ -1,5 +1,5 @@
 import type { Dispatch } from "react";
-import { Copy, ExternalLink, Search, Trash2 } from "lucide-react";
+import { Copy, Download, ExternalLink, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -8,9 +8,11 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { WorkshopDownload } from "@/hooks/useSteamCmdDownload";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeError } from "@/lib/messages";
 import type { MissingDependency } from "@/lib/missing";
@@ -27,6 +29,8 @@ type MissingModsDialogProps = {
   catalog: CatalogEntries;
   /** Opens the Workshop page of the catalog mod with this id. */
   onOpenWorkshop: (id: string) => void;
+  /** Downloads mods with SteamCMD; absent when the game can't use it. */
+  onDownload?: (items: WorkshopDownload[]) => Promise<boolean>;
   dispatch: Dispatch<ModListAction>;
 };
 
@@ -39,6 +43,7 @@ export function MissingModsDialog({
   dependencies,
   catalog,
   onOpenWorkshop,
+  onDownload,
   dispatch,
 }: MissingModsDialogProps) {
   const search = async (id: string) => {
@@ -96,8 +101,39 @@ export function MissingModsDialog({
             ))}
           </Section>
         </div>
+        <DownloadAll
+          downloads={downloadable(catalog, [...missing, ...dependencies.map(({ id }) => id)])}
+          onDownload={
+            onDownload &&
+            ((items) => void onDownload(items).then((started) => started && onOpenChange(false)))
+          }
+        />
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The mods among `ids` the catalog knows a Workshop id for: the ones SteamCMD can download. */
+function downloadable(catalog: CatalogEntries, ids: string[]): WorkshopDownload[] {
+  return ids.flatMap((id) => {
+    const entry = catalog[id];
+    return entry ? [{ id: entry.remote_id, name: entry.name }] : [];
+  });
+}
+
+type DownloadAllProps = {
+  downloads: WorkshopDownload[];
+  onDownload: ((items: WorkshopDownload[]) => void) | undefined;
+};
+
+function DownloadAll({ downloads, onDownload }: DownloadAllProps) {
+  if (!onDownload || downloads.length === 0) return null;
+  return (
+    <DialogFooter>
+      <Button onClick={() => onDownload(downloads)}>
+        <Download /> Download with SteamCMD ({downloads.length})
+      </Button>
+    </DialogFooter>
   );
 }
 
