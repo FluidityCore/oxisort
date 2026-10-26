@@ -2,6 +2,7 @@ import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
+import { SteamCmdSection } from "@/components/settings/SteamCmdSection";
 import {
   Dialog,
   DialogContent,
@@ -69,6 +70,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
         saved={settings.community_rules_source}
         onSaved={onClose}
       />
+      {game.steam && <SteamCmdSection />}
       <DatabasesSection gameId={gameId} />
     </div>
   );
