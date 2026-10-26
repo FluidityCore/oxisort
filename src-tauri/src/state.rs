@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 use oxisort_core::{GameAdapter, GamePaths, Mod, RuleSet, SortRules};
 use oxisort_rimworld::RimWorld;
 
+use crate::catalog::Catalog;
 use crate::error::CommandError;
 use crate::folder_stats::FolderStats;
 use crate::running::RunningGames;
@@ -122,6 +123,8 @@ pub struct AppState {
     update_pages: Mutex<UpdatePages>,
     /// Folder stats per game id, dropped whenever the game is scanned again.
     stats: Mutex<HashMap<String, StatsCache>>,
+    /// Parsed remote mod catalog per game id, loaded from the cache on first use.
+    catalogs: Mutex<HashMap<String, Arc<Catalog>>>,
     /// Oxisort's own config folder, holding per-game settings.
     pub config_dir: PathBuf,
     pub running: RunningGames,
@@ -153,6 +156,7 @@ impl AppState {
             games: Mutex::new(HashMap::new()),
             update_pages: Mutex::new(HashMap::new()),
             stats: Mutex::new(HashMap::new()),
+            catalogs: Mutex::new(HashMap::new()),
             config_dir,
             running: RunningGames::default(),
         }
@@ -238,6 +242,25 @@ impl AppState {
             .lock_pages()?
             .get(game_id)
             .and_then(|pages| pages.get(mod_id).cloned()))
+    }
+
+    /// The catalog of `game_id` if it is already loaded.
+    pub fn catalog(&self, game_id: &str) -> Result<Option<Arc<Catalog>>, CommandError> {
+        Ok(self.lock_catalogs()?.get(game_id).cloned())
+    }
+
+    /// Keeps `catalog` as the catalog of `game_id`.
+    pub fn store_catalog(&self, game_id: &str, catalog: Arc<Catalog>) -> Result<(), CommandError> {
+        self.lock_catalogs()?.insert(game_id.to_string(), catalog);
+        Ok(())
+    }
+
+    fn lock_catalogs(
+        &self,
+    ) -> Result<std::sync::MutexGuard<'_, HashMap<String, Arc<Catalog>>>, CommandError> {
+        self.catalogs
+            .lock()
+            .map_err(|_| CommandError::Internal("catalog lock poisoned".into()))
     }
 
     fn lock_stats(
