@@ -8,6 +8,12 @@ import { modRow } from "./ui";
 
 test.use({ dialogFile: "install.zip" });
 
+// Git Bash's GNU tar can't write zips; Windows ships bsdtar in System32.
+const tarProgram =
+  process.platform === "win32"
+    ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe")
+    : "tar";
+
 const about = (id: string) =>
   `<ModMetaData><name>Installed Test Mod</name><packageId>${id}</packageId></ModMetaData>`;
 
@@ -19,7 +25,7 @@ async function archive(root: string, valid: boolean): Promise<string> {
     valid ? about("test.mod.zipped") : "invalid",
   );
   const zip = join(root, "install.zip");
-  execFileSync("tar", ["-a", "-cf", zip, "-C", join(root, "zip-source"), "Wrapped"]);
+  execFileSync(tarProgram, ["-a", "-cf", zip, "-C", join(root, "zip-source"), "Wrapped"]);
   return zip;
 }
 

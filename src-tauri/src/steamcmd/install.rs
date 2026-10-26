@@ -2,13 +2,13 @@
 //! system's `tar` (Windows 10+ ships one that also reads `.zip`).
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
 use super::Layout;
 use crate::error::CommandError;
-use crate::process::hide_console;
+use crate::process::{hide_console, tar_program};
 use crate::remote_db;
 
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
@@ -78,15 +78,6 @@ fn extract(archive: &Path, into: &Path) -> Result<(), CommandError> {
         archive.display(),
         reason.trim()
     )))
-}
-
-/// On Windows the `tar` in System32 reads zips; one earlier in `PATH` (e.g. a
-/// GNU tar from Git) may not.
-fn tar_program() -> PathBuf {
-    let system_tar = std::env::var_os("SystemRoot")
-        .map(|root| Path::new(&root).join("System32").join("tar.exe"))
-        .filter(|tar| cfg!(windows) && tar.is_file());
-    system_tar.unwrap_or_else(|| PathBuf::from("tar"))
 }
 
 /// Deletes SteamCMD's depot cache, which can grow large and go stale.

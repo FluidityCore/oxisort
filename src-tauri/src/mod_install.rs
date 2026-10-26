@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use oxisort_core::{GameAdapter, GamePaths, ModRoot};
 
 use crate::error::CommandError;
+use crate::process::tar_program;
 use crate::remote_db;
 
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
@@ -89,22 +90,23 @@ fn safe_entry(name: &str) -> bool {
             .all(|part| matches!(part, Component::Normal(_) | Component::CurDir))
 }
 
-fn run(tool: &str, args: &[&str], cwd: Option<&Path>) -> Result<Output, CommandError> {
+fn run(tool: &Path, args: &[&str], cwd: Option<&Path>) -> Result<Output, CommandError> {
     let mut command = Command::new(tool);
     command.args(args);
     if let Some(cwd) = cwd {
         command.current_dir(cwd);
     }
     crate::process::hide_console(&mut command);
-    let output = command
-        .output()
-        .map_err(|error| CommandError::Unavailable(format!("{tool} is unavailable: {error}")))?;
+    let output = command.output().map_err(|error| {
+        CommandError::Unavailable(format!("{} is unavailable: {error}", tool.display()))
+    })?;
     if output.status.success() {
         Ok(output)
     } else {
         let detail = String::from_utf8_lossy(&output.stderr).trim().to_owned();
         Err(CommandError::Unavailable(format!(
-            "{tool} failed: {detail}"
+            "{} failed: {detail}",
+            tool.display()
         )))
     }
 }
@@ -126,7 +128,7 @@ fn archive_layout(extracted: &Path) -> Result<PathBuf, CommandError> {
 
 fn safe_archive(archive: &Path) -> Result<(), CommandError> {
     let archive = archive.to_string_lossy();
-    let listed = run("tar", &["-tf", &archive], None)?;
+    let listed = run(&tar_program(), &["-tf", &archive], None)?;
     if !String::from_utf8_lossy(&listed.stdout)
         .lines()
         .all(safe_entry)
@@ -135,7 +137,7 @@ fn safe_archive(archive: &Path) -> Result<(), CommandError> {
             "Archive contains an unsafe path".into(),
         ));
     }
-    let verbose = run("tar", &["-tvf", &archive], None)?;
+    let verbose = run(&tar_program(), &["-tvf", &archive], None)?;
     if !String::from_utf8_lossy(&verbose.stdout)
         .lines()
         .all(|line| line.starts_with('-') || line.starts_with('d'))
@@ -237,7 +239,7 @@ fn extract_archive(archive: &Path, staging: &Staging) -> Result<PathBuf, Command
     let extracted = staging.0.join("extracted");
     fs::create_dir(&extracted).map_err(file_error)?;
     run(
-        "tar",
+        &tar_program(),
         &[
             "-xf",
             &archive.to_string_lossy(),
@@ -313,7 +315,7 @@ pub fn install_git(
     fs::create_dir(&root).map_err(file_error)?;
     let clone_url = git_source(url);
     run(
-        "git",
+        Path::new("git"),
         &["clone", "--depth", "1", &clone_url, &name],
         Some(&root),
     )?;
@@ -338,7 +340,7 @@ pub fn update_git(folder: &Path) -> Result<(), CommandError> {
             "This mod is not a Git checkout".into(),
         ));
     }
-    run("git", &["pull", "--ff-only"], Some(folder)).map(|_| ())
+    run(Path::new("git"), &["pull", "--ff-only"], Some(folder)).map(|_| ())
 }
 
 #[cfg(test)]
