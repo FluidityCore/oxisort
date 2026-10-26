@@ -3,6 +3,7 @@ import type { Dispatch } from "react";
 import { ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { copyText } from "@/lib/clipboard";
 import { isDeletable, isWorkshop, modsOf, urlsText } from "@/lib/modActions";
+import { newDividerId } from "@/state/dividers";
 import { selectedIn, type ModListAction, type ReadyState } from "@/state/modListReducer";
 
 export type ModMenuActions = {
@@ -23,6 +24,18 @@ type ModMenuItemsProps = ModMenuActions & {
 
 function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
+}
+
+/** Adds a divider right above or below a mod of the active list. */
+function DividerItems({ id, dispatch }: { id: string; dispatch: Dispatch<ModListAction> }) {
+  const add = (placement: { above: string } | { below: string }) =>
+    dispatch({ type: "addDivider", id: newDividerId(), name: "New divider", placement });
+  return (
+    <>
+      <ContextMenuItem onSelect={() => add({ above: id })}>Add divider above</ContextMenuItem>
+      <ContextMenuItem onSelect={() => add({ below: id })}>Add divider below</ContextMenuItem>
+    </>
+  );
 }
 
 /** The actions for the selected mods; each one shows only when it applies. */
@@ -58,6 +71,7 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
         <ContextMenuItem onSelect={() => actions.onEditRules(ids[0])}>Edit rules…</ContextMenuItem>
       )}
       <ContextMenuSeparator />
+      {single && active.length === 1 && <DividerItems id={ids[0]} dispatch={dispatch} />}
       {inactive.length > 0 && (
         <ContextMenuItem onSelect={() => dispatch({ type: "activateMany", ids: inactive })}>
           Activate

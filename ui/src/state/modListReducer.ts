@@ -1,7 +1,23 @@
 import type { TranslationPair } from "@/bindings";
 import { insertTranslations } from "@/lib/translations";
 import { sortMods, type InactiveSort, type StatsById } from "@/lib/modSort";
-import type { Mod, ModsById, ScanResult } from "@/lib/types";
+import type {
+  Divider,
+  ListNotes,
+  Mod,
+  ModNote,
+  ModsById,
+  NotesById,
+  ScanResult,
+} from "@/lib/types";
+import {
+  followAnchors,
+  fromRows,
+  rowsOf,
+  sameDividers,
+  stayAfterRemoval,
+  type ActiveRow,
+} from "@/state/dividers";
 
 export type ReadyState = {
   status: "ready";
@@ -20,6 +36,14 @@ export type ReadyState = {
   missing: string[];
   /** What the game's file holds, as last read or saved; `null` if it can't be saved. */
   saved: string[] | null;
+  /** Dividers of the active list, each after the mod right before it (`null`: the top). */
+  dividers: Divider[];
+  /** The dividers as last read or saved in Oxisort's config. */
+  savedDividers: Divider[];
+  /** Ids of the dividers whose mods are hidden, up to the next divider. */
+  collapsed: string[];
+  /** Color, tags and comment per mod. Saved as they are edited. */
+  notes: NotesById;
   /** The mod last clicked: the one the details panel shows. */
   selected: string | null;
   /** Every selected mod, `selected` included. */
@@ -34,7 +58,7 @@ export type ModListState =
 
 export type ModListAction =
   | { type: "loading" }
-  | { type: "loaded"; scan: ScanResult; sort: InactiveSort }
+  | { type: "loaded"; scan: ScanResult; sort: InactiveSort; notes: ListNotes }
   | { type: "failed"; message: string }
   | { type: "activate"; id: string }
   | { type: "deactivate"; id: string }
@@ -44,13 +68,23 @@ export type ModListAction =
   | { type: "addTranslations"; pairs: TranslationPair[] }
   /** Drag and drop: into the active list at `index` (end if omitted), or out of it. */
   | { type: "move"; id: string; to: ListName; index?: number }
+  /** A new order of the mods (e.g. sorted); dividers stay after their mod. */
   | { type: "reorder"; active: string[] }
+  /** Drag and drop in the active list: its rows (mods and dividers) as they are now. */
+  | { type: "arrange"; rows: ActiveRow[] }
+  | { type: "addDivider"; id: string; name: string; placement: DividerPlacement }
+  | { type: "renameDivider"; id: string; name: string }
+  | { type: "removeDivider"; id: string }
+  /** Collapses or expands a divider. */
+  | { type: "toggleDivider"; id: string }
+  /** The note of a mod as saved; an empty one clears it. */
+  | { type: "setNote"; id: string; note: ModNote }
   | { type: "removeMissing"; id: string }
   /** A mod list read from a file: its installed mods become the active list. */
   | { type: "import"; active: string[]; missing: string[] }
   /** A mod list read from a file: its new installed mods go to the end of the active list. */
   | { type: "append"; active: string[]; missing: string[] }
-  | { type: "saved"; ids: string[] }
+  | { type: "saved"; ids: string[]; dividers: Divider[] }
   | { type: "sortInactive"; sort: InactiveSort }
   /** Folder stats measured for `scan`; ignored if the game was scanned again since. */
   | { type: "stats"; scan: ScanResult; stats: StatsById }
@@ -61,17 +95,74 @@ export type ModListAction =
 
 export type ListName = "active" | "inactive";
 
+/** Where a new divider goes: right above or below a mod, or at the end of the list. */
+export type DividerPlacement = { above: string } | { below: string } | "end";
+
 export const initialModListState: ModListState = { status: "loading" };
 
 /** Moves `id` to `to`, keeping the inactive list in its sort order. */
 function move(state: ReadyState, id: string, to: ListName, index?: number): ReadyState {
   const active = state.active.filter((other) => other !== id);
   const inactive = state.inactive.filter((other) => other !== id);
+  const dividers = leaving(state, [id]);
   if (to === "inactive") {
-    return { ...state, active, inactive: sortInactive(state, [...inactive, id]) };
+    return { ...state, active, dividers, inactive: sortInactive(state, [...inactive, id]) };
   }
   const at = Math.min(Math.max(index ?? active.length, 0), active.length);
-  return { ...state, active: [...active.slice(0, at), id, ...active.slice(at)], inactive };
+  const next = [...active.slice(0, at), id, ...active.slice(at)];
+  return { ...state, active: next, dividers, inactive };
+}
+
+/** The dividers once `ids` leave the active list: each stays where it was. */
+function leaving(state: ReadyState, ids: string[]): Divider[] {
+  return stayAfterRemoval(state.dividers, state.active, new Set(ids));
+}
+
+function arrange(state: ReadyState, rows: ActiveRow[]): ReadyState {
+  const { active, dividers } = fromRows(rows, state.dividers);
+  const placed = new Set(active);
+  return { ...state, active, dividers, inactive: state.inactive.filter((id) => !placed.has(id)) };
+}
+
+function addDivider(
+  state: ReadyState,
+  id: string,
+  name: string,
+  placement: DividerPlacement,
+): ReadyState {
+  const rows = rowsOf(state.active, state.dividers);
+  const modAt = (anchor: string) =>
+    rows.findIndex((row) => row.kind === "mod" && row.id === anchor);
+  let at = rows.length;
+  if (placement !== "end") {
+    at = "above" in placement ? modAt(placement.above) : modAt(placement.below) + 1;
+  }
+  if (at < 0 || at > rows.length) at = rows.length;
+  const added = [...state.dividers, { id, name, after_mod_id: null }];
+  const row: ActiveRow = { kind: "divider", id };
+  const next = fromRows([...rows.slice(0, at), row, ...rows.slice(at)], added);
+  return { ...state, dividers: next.dividers };
+}
+
+function removeDivider(state: ReadyState, id: string): ReadyState {
+  return {
+    ...state,
+    dividers: state.dividers.filter((divider) => divider.id !== id),
+    collapsed: state.collapsed.filter((other) => other !== id),
+  };
+}
+
+function toggleDivider(state: ReadyState, id: string): ReadyState {
+  const collapsed = state.collapsed.includes(id)
+    ? state.collapsed.filter((other) => other !== id)
+    : [...state.collapsed, id];
+  return { ...state, collapsed };
+}
+
+function setNote(state: ReadyState, id: string, note: ModNote): ReadyState {
+  const others = Object.fromEntries(Object.entries(state.notes).filter(([other]) => other !== id));
+  const empty = note.color === null && note.tags.length === 0 && note.comment === "";
+  return { ...state, notes: empty ? others : { ...others, [id]: note } };
 }
 
 function activateMany(state: ReadyState, ids: string[]): ReadyState {
@@ -113,7 +204,8 @@ function deactivateMany(state: ReadyState, ids: string[]): ReadyState {
   const moved = new Set(ids);
   const active = state.active.filter((id) => !moved.has(id));
   const added = state.active.filter((id) => moved.has(id));
-  return { ...state, active, inactive: sortInactive(state, [...state.inactive, ...added]) };
+  const inactive = sortInactive(state, [...state.inactive, ...added]);
+  return { ...state, active, dividers: leaving(state, ids), inactive };
 }
 
 /** Ids between `from` and `to` in `order`, both included; `null` if either isn't there. */
@@ -157,7 +249,9 @@ function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod
 /** `active` in its order; every other installed mod goes inactive. */
 function replaceActive(state: ReadyState, ids: string[], missing: string[]): ReadyState {
   const active = ids.filter((id) => id in state.mods);
-  return { ...state, active, inactive: inactiveFor(state, active), missing: unique(missing) };
+  const dividers = followAnchors(state.dividers, state.active, active);
+  const inactive = inactiveFor(state, active);
+  return { ...state, active, dividers, inactive, missing: unique(missing) };
 }
 
 function unique(ids: string[]): string[] {
@@ -173,13 +267,14 @@ function inactiveFor(state: SortContext, active: string[]): string[] {
 
 type SortContext = Pick<ReadyState, "mods" | "stats" | "inactiveSort">;
 
-function loaded(scan: ScanResult, sort: InactiveSort): ReadyState {
+function loaded(scan: ScanResult, sort: InactiveSort, notes: ListNotes): ReadyState {
   const { mods, copies } = indexMods(scan.report.mods);
   // Without the game's own list, every scanned mod starts active.
   const active = scan.active ? scan.active.filter((id) => id in mods) : Object.keys(mods);
   const context = { mods, stats: null, inactiveSort: sort };
   const inactive = inactiveFor(context, active);
   const missing = missingActive(scan);
+  const dividers = anchoredToActive(notes.dividers, active);
   return {
     status: "ready",
     scan,
@@ -190,10 +285,24 @@ function loaded(scan: ScanResult, sort: InactiveSort): ReadyState {
     inactiveSort: sort,
     stats: null,
     missing,
+    dividers,
+    savedDividers: dividers,
+    collapsed: [],
+    notes: notes.mods,
     saved: scan.active ? [...active, ...missing] : null,
     selected: active[0] ?? null,
     selection: active.slice(0, 1),
   };
+}
+
+/** Dividers read from the config, those whose mod isn't active any more moved to the top. */
+function anchoredToActive(dividers: Divider[], active: string[]): Divider[] {
+  const known = new Set(active);
+  return dividers.map((divider) =>
+    divider.after_mod_id === null || known.has(divider.after_mod_id)
+      ? divider
+      : { ...divider, after_mod_id: null },
+  );
 }
 
 /** Ids in the game's active list that aren't installed, once each, in order. */
@@ -212,7 +321,8 @@ export function hasUnsavedChanges(state: ModListState): boolean {
   if (state.status !== "ready" || !state.saved) return false;
   const { saved } = state;
   const current = listToSave(state);
-  return saved.length !== current.length || saved.some((id, i) => id !== current[i]);
+  const listChanged = saved.length !== current.length || saved.some((id, i) => id !== current[i]);
+  return listChanged || !sameDividers(state.dividers, state.savedDividers);
 }
 
 function withStats(state: ReadyState, stats: StatsById): ReadyState {
@@ -222,7 +332,7 @@ function withStats(state: ReadyState, stats: StatsById): ReadyState {
 
 export function modListReducer(state: ModListState, action: ModListAction): ModListState {
   if (action.type === "loading") return { status: "loading" };
-  if (action.type === "loaded") return loaded(action.scan, action.sort);
+  if (action.type === "loaded") return loaded(action.scan, action.sort, action.notes);
   if (action.type === "failed") return { status: "error", message: action.message };
   if (state.status !== "ready") return state;
 
@@ -238,7 +348,26 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
     case "move":
       return move(state, action.id, action.to, action.index);
     case "reorder":
-      return { ...state, active: action.active };
+      return {
+        ...state,
+        active: action.active,
+        dividers: followAnchors(state.dividers, state.active, action.active),
+      };
+    case "arrange":
+      return arrange(state, action.rows);
+    case "addDivider":
+      return addDivider(state, action.id, action.name, action.placement);
+    case "renameDivider":
+      return {
+        ...state,
+        dividers: state.dividers.map((d) => (d.id === action.id ? { ...d, name: action.name } : d)),
+      };
+    case "removeDivider":
+      return removeDivider(state, action.id);
+    case "toggleDivider":
+      return toggleDivider(state, action.id);
+    case "setNote":
+      return setNote(state, action.id, action.note);
     case "removeMissing":
       return { ...state, missing: state.missing.filter((id) => id !== action.id) };
     case "import":
@@ -246,7 +375,7 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
     case "append":
       return appendActive(state, action.active, action.missing);
     case "saved":
-      return { ...state, saved: action.ids };
+      return { ...state, saved: action.ids, savedDividers: action.dividers };
     case "sortInactive":
       return {
         ...state,
