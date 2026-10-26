@@ -55,7 +55,8 @@ export const commands = {
 	 */
 	deleteMods: (gameId: string, modIds: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mods", { gameId, modIds })),
 	/**
-	 *  Unsubscribes from scanned Workshop mods through Steam, in a helper process.
+	 *  Unsubscribes from scanned Workshop mods through Steam, with the separate
+	 *  Steam helper program (see [`steam_helper`]).
 	 *  Nothing is sent to Steam if any id isn't scanned or isn't a Workshop mod.
 	 */
 	unsubscribeMods: (gameId: string, modIds: string[]) => typedError<UnsubscribeResult, CommandError>(__TAURI_INVOKE("unsubscribe_mods", { gameId, modIds })),

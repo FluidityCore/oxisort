@@ -1,6 +1,5 @@
 use std::collections::HashSet;
 use std::io::Read;
-use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -17,9 +16,6 @@ use crate::steam_helper::{self, Failure, Report};
 const WORKSHOP_SOURCE: &str = "workshop";
 const WORKSHOP_ID_KEY: &str = "workshop_id";
 
-/// End-to-end tests point this at a stand-in that prints a canned report, so
-/// they never talk to the real Steam. Unset in normal use.
-const HELPER_VAR: &str = "OXISORT_STEAM_HELPER";
 /// Longer than the helper's own wait for Steam, to cover starting Steamworks.
 const HELPER_TIMEOUT: Duration = Duration::from_secs(30);
 const POLL_INTERVAL: Duration = Duration::from_millis(100);
@@ -45,7 +41,8 @@ struct WorkshopItem {
     item_id: String,
 }
 
-/// Unsubscribes from scanned Workshop mods through Steam, in a helper process.
+/// Unsubscribes from scanned Workshop mods through Steam, with the separate
+/// Steam helper program (see [`steam_helper`]).
 /// Nothing is sent to Steam if any id isn't scanned or isn't a Workshop mod.
 #[tauri::command]
 #[specta::specta]
@@ -104,17 +101,9 @@ fn helper_args(app_id: u32, items: &[WorkshopItem]) -> Vec<String> {
         .collect()
 }
 
-/// The stand-in from [`HELPER_VAR`] if set, otherwise this same exe.
-fn helper_program() -> Result<PathBuf, CommandError> {
-    match std::env::var_os(HELPER_VAR) {
-        Some(program) if !program.is_empty() => Ok(program.into()),
-        _ => std::env::current_exe().map_err(|error| CommandError::Internal(error.to_string())),
-    }
-}
-
 /// Runs the helper and returns what it printed, killing it if it takes too long.
 fn run_helper(args: &[String]) -> Result<String, CommandError> {
-    let program = helper_program()?;
+    let program = steam_helper::program()?;
     let mut command = Command::new(&program);
     command
         .args(args)
@@ -140,7 +129,7 @@ fn run_helper(args: &[String]) -> Result<String, CommandError> {
         .map_err(|_| CommandError::Internal("couldn't read the Steam helper's output".into()))
 }
 
-/// Debug builds are console programs; don't flash a console window.
+/// The helper is a console program; don't flash a console window.
 #[cfg(windows)]
 fn hide_console(command: &mut Command) {
     use std::os::windows::process::CommandExt;
@@ -222,6 +211,8 @@ fn per_mod(
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use oxisort_core::{GameId, ModId};
 
     use super::*;

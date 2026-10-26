@@ -1,42 +1,45 @@
-//! Short-lived helper process that talks to Steam through Steamworks.
+//! The app's side of `oxisort-steam-helper` (`crates/tools/steam-helper`), the
+//! separate MIT-licensed program that talks to Steam through Steamworks.
 //!
-//! Initializing Steamworks with a game's App ID makes Steam treat the process
-//! as that game running, which would block launching it while Oxisort is open.
-//! So the app never initializes Steamworks itself: it starts its own exe with
-//! [`FLAG`], and that process unsubscribes, prints a [`Report`] as JSON on
-//! stdout and exits.
+//! The app never links Steamworks: it starts the helper, which sits next to
+//! the app's exe, and reads the report it prints.
 //!
-//! Adapted from RimSort app/utils/steam/steamworks/wrapper.py (GPL-3.0).
+//! # Wire protocol
+//!
+//! Kept in sync by hand with the helper (`crates/tools/steam-helper/src/main.rs`):
+//!
+//! - Arguments: `--steam-unsubscribe <app_id> <published_file_id>...`
+//! - Stdout: one line of JSON, a [`Report`] tagged by `status`. Steamworks may
+//!   log other lines before it, so read the last line.
+//! - Exit code: 0 if every item was unsubscribed, 1 if some failed, 2 if Steam
+//!   couldn't be used at all (or the arguments were wrong).
 
-use std::collections::HashMap;
-use std::ffi::OsString;
-use std::sync::mpsc::{self, Receiver};
-use std::thread;
-use std::time::{Duration, Instant};
+use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
-use steamworks::{Client, PublishedFileId, SteamAPIInitError, SteamError};
+use serde::Deserialize;
 
-/// First argument that starts the helper instead of the app, followed by the
-/// App ID and the published file ids to unsubscribe from.
+use crate::error::CommandError;
+
+/// First argument, followed by the App ID and the published file ids to
+/// unsubscribe from.
 pub const FLAG: &str = "--steam-unsubscribe";
 
-/// How long to wait for Steam to confirm every unsubscription.
-const CALLBACK_TIMEOUT: Duration = Duration::from_secs(15);
-const PUMP_INTERVAL: Duration = Duration::from_millis(50);
+/// End-to-end tests point this at a stand-in that prints a canned report, so
+/// they never talk to the real Steam. Unset in normal use.
+const HELPER_VAR: &str = "OXISORT_STEAM_HELPER";
 
-/// Reason given for an item Steam didn't answer about in time.
-const NO_ANSWER: &str = "Steam didn't answer in time";
+/// The helper's file name, without the platform's exe suffix.
+const HELPER_NAME: &str = "oxisort-steam-helper";
 
 /// An item Steam couldn't unsubscribe from.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Failure {
     pub id: String,
     pub reason: String,
 }
 
 /// What the helper prints on stdout, as one line of JSON.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum Report {
     Done {
@@ -49,188 +52,64 @@ pub enum Report {
     Failed { message: String },
 }
 
-/// Runs the helper if the process `args` (program first) ask for it, and
-/// returns the exit code to end the process with.
-pub fn run_if_requested(args: &[OsString]) -> Option<i32> {
-    if args.get(1).is_none_or(|flag| flag != FLAG) {
-        return None;
+/// The stand-in from [`HELPER_VAR`] if set, otherwise the helper next to this exe.
+pub fn program() -> Result<PathBuf, CommandError> {
+    if let Some(program) = std::env::var_os(HELPER_VAR).filter(|program| !program.is_empty()) {
+        return Ok(program.into());
     }
-    let rest: Vec<String> = args[2..]
-        .iter()
-        .map(|arg| arg.to_string_lossy().into_owned())
-        .collect();
-    let report = match parse_args(&rest) {
-        Ok((app_id, ids)) => unsubscribe(app_id, &ids),
-        Err(message) => Report::Failed { message },
-    };
-    match serde_json::to_string(&report) {
-        Ok(json) => println!("{json}"),
-        Err(error) => eprintln!("couldn't write the report: {error}"),
-    }
-    Some(exit_code(&report))
+    let exe = std::env::current_exe().map_err(|error| CommandError::Internal(error.to_string()))?;
+    next_to(&exe)
 }
 
-/// The App ID and item ids, from the arguments after [`FLAG`].
-fn parse_args(args: &[String]) -> Result<(u32, Vec<u64>), String> {
-    let (app_id, ids) = args.split_first().ok_or("missing App ID")?;
-    let app_id = app_id
-        .parse()
-        .map_err(|_| format!("invalid App ID: {app_id}"))?;
-    if ids.is_empty() {
-        return Err("no item ids".into());
+/// The helper in the same folder as `exe`, or why it can't be used.
+fn next_to(exe: &Path) -> Result<PathBuf, CommandError> {
+    let name = format!("{HELPER_NAME}{}", std::env::consts::EXE_SUFFIX);
+    let helper = exe.with_file_name(name);
+    if helper.is_file() {
+        return Ok(helper);
     }
-    let ids = ids
-        .iter()
-        .map(|id| id.parse().map_err(|_| format!("invalid item id: {id}")))
-        .collect::<Result<_, _>>()?;
-    Ok((app_id, ids))
-}
-
-fn exit_code(report: &Report) -> i32 {
-    match report {
-        Report::Done { failed, .. } if failed.is_empty() => 0,
-        Report::Done { .. } => 1,
-        Report::SteamNotRunning { .. } | Report::Failed { .. } => 2,
-    }
-}
-
-fn unsubscribe(app_id: u32, ids: &[u64]) -> Report {
-    let client = match Client::init_app(app_id) {
-        Ok(client) => client,
-        Err(SteamAPIInitError::NoSteamClient(message)) => {
-            return Report::SteamNotRunning { message };
-        }
-        Err(error) => {
-            return Report::Failed {
-                message: error.to_string(),
-            };
-        }
-    };
-    let (sender, receiver) = mpsc::channel();
-    let ugc = client.ugc();
-    for &id in ids {
-        let sender = sender.clone();
-        ugc.unsubscribe_item(PublishedFileId(id), move |result| {
-            // The receiver is gone only once the helper stopped waiting.
-            let _ = sender.send((id, result));
-        });
-    }
-    report(ids, &wait_for_results(&client, &receiver, ids.len()))
-}
-
-/// Pumps Steam callbacks until `expected` results arrived or time runs out.
-fn wait_for_results(
-    client: &Client,
-    receiver: &Receiver<(u64, Result<(), SteamError>)>,
-    expected: usize,
-) -> HashMap<u64, Result<(), String>> {
-    let deadline = Instant::now() + CALLBACK_TIMEOUT;
-    let mut results = HashMap::new();
-    while results.len() < expected && Instant::now() < deadline {
-        client.run_callbacks();
-        for (id, result) in receiver.try_iter() {
-            results.insert(id, result.map_err(|error| error.to_string()));
-        }
-        thread::sleep(PUMP_INTERVAL);
-    }
-    results
-}
-
-/// The report for `ids`, given Steam's answer for each; unanswered ids failed.
-fn report(ids: &[u64], results: &HashMap<u64, Result<(), String>>) -> Report {
-    let mut unsubscribed = Vec::new();
-    let mut failed = Vec::new();
-    for id in ids {
-        match results.get(id) {
-            Some(Ok(())) => unsubscribed.push(id.to_string()),
-            Some(Err(reason)) => failed.push(Failure {
-                id: id.to_string(),
-                reason: reason.clone(),
-            }),
-            None => failed.push(Failure {
-                id: id.to_string(),
-                reason: NO_ANSWER.into(),
-            }),
-        }
-    }
-    Report::Done {
-        unsubscribed,
-        failed,
-    }
+    Err(CommandError::Unavailable(format!(
+        "Oxisort's Steam helper is missing ({}). Reinstall Oxisort to restore it.",
+        helper.display()
+    )))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn strings(values: &[&str]) -> Vec<String> {
-        values.iter().map(|value| value.to_string()).collect()
-    }
-
     #[test]
-    fn parses_the_app_id_and_item_ids() {
-        let parsed = parse_args(&strings(&["294100", "11", "22"]));
-        assert_eq!(parsed, Ok((294100, vec![11, 22])));
-    }
-
-    #[test]
-    fn refuses_missing_or_invalid_ids() {
-        assert!(parse_args(&[]).is_err());
-        assert!(parse_args(&strings(&["294100"])).is_err());
-        assert!(parse_args(&strings(&["game", "11"])).is_err());
-        assert!(parse_args(&strings(&["294100", "11", "../x"])).is_err());
-    }
-
-    #[test]
-    fn other_arguments_start_the_app() {
-        let args: Vec<OsString> = vec!["oxisort.exe".into(), "--other".into()];
-        assert_eq!(run_if_requested(&args), None);
-        assert_eq!(run_if_requested(&args[..1]), None);
-    }
-
-    #[test]
-    fn reports_each_item_and_fails_the_unanswered_ones() {
-        let results = HashMap::from([(11, Ok(())), (22, Err("Access denied".to_string()))]);
-        let expected = Report::Done {
-            unsubscribed: strings(&["11"]),
-            failed: vec![
-                Failure {
-                    id: "22".into(),
-                    reason: "Access denied".into(),
-                },
-                Failure {
-                    id: "33".into(),
-                    reason: NO_ANSWER.into(),
-                },
-            ],
-        };
-        assert_eq!(report(&[11, 22, 33], &results), expected);
-    }
-
-    #[test]
-    fn exit_code_tells_full_success_from_failures() {
-        let done = |failed: Vec<Failure>| Report::Done {
-            unsubscribed: Vec::new(),
-            failed,
-        };
-        let failure = Failure {
-            id: "1".into(),
-            reason: "x".into(),
-        };
-        assert_eq!(exit_code(&done(Vec::new())), 0);
-        assert_eq!(exit_code(&done(vec![failure])), 1);
-        let message = String::new();
-        assert_eq!(exit_code(&Report::SteamNotRunning { message }), 2);
-    }
-
-    #[test]
-    fn report_is_tagged_json() {
-        let json = serde_json::to_string(&Report::SteamNotRunning {
-            message: "no".into(),
-        });
-        assert_eq!(
-            json.ok().as_deref(),
-            Some(r#"{"status":"steam_not_running","message":"no"}"#)
+    fn a_missing_helper_is_unavailable() {
+        let exe = Path::new("no-such-folder").join("oxisort.exe");
+        let missing = next_to(&exe);
+        assert!(
+            matches!(missing, Err(CommandError::Unavailable(detail)) if detail.contains(HELPER_NAME))
         );
+    }
+
+    #[test]
+    fn reads_every_report_shape() {
+        let done = r#"{"status":"done","unsubscribed":["11"],"failed":[{"id":"22","reason":"x"}]}"#;
+        let expected = Report::Done {
+            unsubscribed: vec!["11".into()],
+            failed: vec![Failure {
+                id: "22".into(),
+                reason: "x".into(),
+            }],
+        };
+        assert_eq!(serde_json::from_str::<Report>(done).ok(), Some(expected));
+        let not_running = r#"{"status":"steam_not_running","message":"no"}"#;
+        let expected = Report::SteamNotRunning {
+            message: "no".into(),
+        };
+        assert_eq!(
+            serde_json::from_str::<Report>(not_running).ok(),
+            Some(expected)
+        );
+        let failed = r#"{"status":"failed","message":"bad"}"#;
+        let expected = Report::Failed {
+            message: "bad".into(),
+        };
+        assert_eq!(serde_json::from_str::<Report>(failed).ok(), Some(expected));
     }
 }
