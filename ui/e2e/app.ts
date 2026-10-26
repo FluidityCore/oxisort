@@ -26,6 +26,7 @@ import {
   type ReplacementsServer,
 } from "./replacements-server";
 import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
+import { writeSteamCmd, type SteamCmdItem } from "./steamcmd";
 
 export type App = {
   page: Page;
@@ -55,6 +56,7 @@ function launch(
   catalogUrl: string,
   replacementsUrl: string,
   rentryUrl: string,
+  steamCmd: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -72,6 +74,7 @@ function launch(
       OXISORT_RUNNING_GAMES: runningGames ?? "",
       OXISORT_REPLACEMENTS_URL: replacementsUrl,
       OXISORT_RENTRY_URL: rentryUrl,
+      OXISORT_STEAMCMD: steamCmd,
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -136,6 +139,11 @@ type Options = {
   replacements: { rules: ReplacementRule[] } | null;
   rentry: string | null;
   collections: SteamCollection[];
+  /**
+   * What a stand-in SteamCMD does with each Workshop item (see `steamcmd.ts`). `null`
+   * means SteamCMD isn't installed. Wrapped in an object like `steam`.
+   */
+  steamCmd: { items: SteamCmdItem[] } | null;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -149,6 +157,7 @@ export const test = base.extend<{ app: App } & Options>({
   replacements: [null, { option: true }],
   rentry: [null, { option: true }],
   collections: [[], { option: true }],
+  steamCmd: [null, { option: true }],
   app: async (
     {
       playwright,
@@ -162,6 +171,7 @@ export const test = base.extend<{ app: App } & Options>({
       replacements,
       rentry,
       collections,
+      steamCmd,
     },
     use,
   ) => {
@@ -178,6 +188,7 @@ export const test = base.extend<{ app: App } & Options>({
     const replacementsUrl = replacementsServer?.url ?? UNREACHABLE_REPLACEMENTS_URL;
     const rentryServer = rentry !== null ? await startRentryServer(rentry) : null;
     const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
+    const steamCmdProgram = steamCmd ? await writeSteamCmd(sandbox, steamCmd.items) : "";
     const child = launch(
       sandbox,
       nextPort,
@@ -188,6 +199,7 @@ export const test = base.extend<{ app: App } & Options>({
       catalogUrl,
       replacementsUrl,
       rentryUrl,
+      steamCmdProgram,
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
