@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, normalize } from "node:path";
 
 import { expect, test } from "./app";
-import { modRow } from "./ui";
+import { chooseMenuItem, modRow } from "./ui";
 
 test.use({ dialogFile: "install.zip" });
 
@@ -56,19 +56,16 @@ async function installUrl(
   kind: string,
   url: string,
 ): Promise<void> {
-  await page.getByRole("button", { name: "Add mod…" }).click();
-  await page.getByRole("menuitem", { name: kind }).click();
+  await chooseMenuItem(page, "Mods", "Add mod", kind);
   await page.getByRole("textbox", { name: "Mod URL" }).fill(url);
   await page.getByRole("button", { name: "Install", exact: true }).click();
 }
 
 test("installs a zip selected from a file", async ({ app }) => {
   await archive(app.sandbox.root, true);
-  await app.page.getByRole("button", { name: "Add mod…" }).click();
-  await app.page.getByRole("menuitem", { name: "Zip file" }).click();
+  await chooseMenuItem(app.page, "Mods", "Add mod", "Zip file");
   await expect(modRow(app.page, "inactive", "test.mod.zipped")).toBeVisible();
-  await app.page.getByRole("button", { name: "Add mod…" }).click();
-  await app.page.getByRole("menuitem", { name: "Zip file" }).click();
+  await chooseMenuItem(app.page, "Mods", "Add mod", "Zip file");
   await expect(app.page.getByText("Mod folder already exists")).toBeVisible();
 });
 
@@ -85,8 +82,7 @@ test("installs a zip from an HTTP URL", async ({ app }) => {
 
 test("rejects a zip without a scannable mod", async ({ app }) => {
   await archive(app.sandbox.root, false);
-  await app.page.getByRole("button", { name: "Add mod…" }).click();
-  await app.page.getByRole("menuitem", { name: "Zip file" }).click();
+  await chooseMenuItem(app.page, "Mods", "Add mod", "Zip file");
   await expect(app.page.getByText("does not contain a scannable mod")).toBeVisible();
 });
 

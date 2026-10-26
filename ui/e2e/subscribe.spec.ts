@@ -1,5 +1,6 @@
 import { expect, test, type App } from "./app";
 import { steamHelperArgs } from "./steam-helper";
+import { menuItem } from "./ui";
 
 const ITEM = "1000000005";
 const COLLECTION = "9100";
@@ -27,8 +28,8 @@ async function pressSubscribe(app: App, itemId: string) {
   );
 }
 
-test("has a button to browse the Workshop", async ({ app }) => {
-  await expect(app.page.getByRole("button", { name: "Browse Workshop" })).toBeVisible();
+test("has a menu item to browse the Workshop", async ({ app }) => {
+  await expect(await menuItem(app.page, "Workshop", "Browse Workshop")).toBeVisible();
 });
 
 test.describe("when Steam subscribes", () => {
