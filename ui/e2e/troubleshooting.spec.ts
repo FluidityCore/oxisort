@@ -2,10 +2,10 @@ import { readdir } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
 import { CONFIG_FILES, openedUrls } from "./sandbox";
-import { button, modRow } from "./ui";
+import { button, chooseMenuItem, modRow } from "./ui";
 
 async function openTroubleshooting(app: App) {
-  await button(app.page, "Troubleshooting").click();
+  await chooseMenuItem(app.page, "Tools", "Troubleshooting");
   const dialog = app.page.getByRole("dialog", { name: "Troubleshooting" });
   await expect(dialog).toBeVisible();
   return dialog;

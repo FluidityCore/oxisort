@@ -36,6 +36,54 @@ export function button(page: Page, name: string | RegExp): Locator {
   return page.getByRole("button", { name });
 }
 
+/** A menu of the menu bar, by its exact name. */
+export function menuBarItem(page: Page, menu: string): Locator {
+  return page.getByRole("menubar").getByRole("menuitem", { name: menu, exact: true });
+}
+
+/** The popup of a menu bar menu, or of a submenu (named after the item that opens it). */
+function menuPopup(page: Page, name: string): Locator {
+  return page.getByRole("menu", { name, exact: true });
+}
+
+/** A menu item or checkable menu item, matched by its exact name unless given a pattern. */
+function itemIn(popup: Locator, name: string | RegExp): Locator {
+  const options = typeof name === "string" ? { name, exact: true } : { name };
+  return popup.getByRole("menuitem", options).or(popup.getByRole("menuitemcheckbox", options));
+}
+
+/**
+ * Opens a menu of the menu bar, then each submenu along `path` but the last
+ * item, and returns that item without choosing it: `menuItem(page, "File",
+ * "Folders", "Logs")`. Use it to look at an item; `chooseMenuItem` picks one.
+ */
+export async function menuItem(
+  page: Page,
+  menu: string,
+  ...path: [string | RegExp, ...Array<string | RegExp>]
+): Promise<Locator> {
+  // Opening a menu while another is still open would just switch to it.
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await menuBarItem(page, menu).click();
+  let popup = menuPopup(page, menu);
+  await expect(popup).toBeVisible();
+  for (const name of path.slice(0, -1)) {
+    await itemIn(popup, name).click();
+    popup = menuPopup(page, String(name));
+    await expect(popup).toBeVisible();
+  }
+  return itemIn(popup, path[path.length - 1]);
+}
+
+/** Opens a menu (and its submenus) and chooses the last item of `path`. */
+export async function chooseMenuItem(
+  page: Page,
+  menu: string,
+  ...path: [string | RegExp, ...Array<string | RegExp>]
+): Promise<void> {
+  await (await menuItem(page, menu, ...path)).click();
+}
+
 export function issuesToggle(page: Page): Locator {
   return page.getByRole("button", { name: /errors ·/ });
 }

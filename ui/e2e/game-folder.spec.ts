@@ -3,10 +3,10 @@ import { join } from "node:path";
 
 import { expect, test } from "./app";
 import { readSettings } from "./sandbox";
-import { button } from "./ui";
+import { chooseMenuItem } from "./ui";
 
 test("a folder that isn't RimWorld is rejected and not saved", async ({ app }) => {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Game folder" }).fill(app.sandbox.root);
   await dialog.getByRole("button", { name: "Save folder" }).click();
@@ -23,7 +23,7 @@ test("a valid folder is saved and rescanned", async ({ app }) => {
   const other = join(app.sandbox.root, "other-install", "RimWorld");
   await cp(app.sandbox.gameDir, other, { recursive: true });
 
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Game folder" }).fill(other);
   await dialog.getByRole("button", { name: "Save folder" }).click();
@@ -34,7 +34,7 @@ test("a valid folder is saved and rescanned", async ({ app }) => {
 });
 
 test("Use auto-detection clears the saved folder", async ({ app }) => {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog");
   await expect(dialog.getByRole("textbox", { name: "Game folder" })).toHaveValue(
     app.sandbox.gameDir,
@@ -46,7 +46,7 @@ test("Use auto-detection clears the saved folder", async ({ app }) => {
 });
 
 test("the folder placeholder names the game", async ({ app }) => {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const input = app.page.getByRole("dialog").getByRole("textbox", { name: "Game folder" });
   await expect(input).toHaveAttribute("placeholder", "Folder where RimWorld is installed");
 });

@@ -6,7 +6,7 @@ import type { Catalog } from "./catalog-server";
 import { missingDialog, openMissingDialog } from "./missing";
 import { WORKSHOP_UPDATED } from "./sandbox";
 import { steamCmdScript, type SteamCmdItem } from "./steamcmd";
-import { button, modRow } from "./ui";
+import { button, chooseMenuItem, modRow } from "./ui";
 
 const CATALOG: Catalog = {
   version: 1,
@@ -35,7 +35,7 @@ function item(app: App, id: string) {
 }
 
 async function downloadCatalog(app: App) {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog", { name: "Settings" });
   await dialog.getByRole("button", { name: "Download Workshop database" }).click();
   await expect(app.page.getByText("Workshop database updated: 2 mods")).toBeVisible();
@@ -90,7 +90,7 @@ test.describe("with SteamCMD installed", () => {
   });
 
   test("Settings shows SteamCMD as installed and validate reaches the script", async ({ app }) => {
-    await button(app.page, "Settings").click();
+    await chooseMenuItem(app.page, "File", "Settings…");
     const dialog = app.page.getByRole("dialog", { name: "Settings" });
     await expect(dialog.getByTestId("steamcmd-status")).toHaveText("Installed");
     await dialog.getByRole("checkbox", { name: "Validate downloads" }).click();
@@ -139,7 +139,7 @@ test.describe("without SteamCMD", () => {
   test("Settings offers to install it and downloading explains what is missing", async ({
     app,
   }) => {
-    await button(app.page, "Settings").click();
+    await chooseMenuItem(app.page, "File", "Settings…");
     const dialog = app.page.getByRole("dialog", { name: "Settings" });
     await expect(dialog.getByTestId("steamcmd-status")).toHaveText("Not installed");
     await expect(dialog.getByRole("button", { name: "Install SteamCMD" })).toBeEnabled();
@@ -174,7 +174,7 @@ test.describe("updating a mod", () => {
   });
 
   test("Update with SteamCMD downloads the newer version of each outdated mod", async ({ app }) => {
-    await button(app.page, "Check for updates").click();
+    await chooseMenuItem(app.page, "Mods", "Check for mod updates");
     const updates = app.page.getByRole("dialog", { name: "Updates" });
     await updates.getByRole("button", { name: "Update with SteamCMD" }).click();
 

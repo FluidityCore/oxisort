@@ -1,6 +1,6 @@
 import { expect, test } from "./app";
 import { WORKSHOP_UPDATED } from "./sandbox";
-import { button } from "./ui";
+import { button, chooseMenuItem, menuItem } from "./ui";
 
 // 1000000001 (Test Workshop Mod) changed on Steam after it was installed;
 // 1000000002 (Test Mod A) is as new as Steam's copy.
@@ -17,7 +17,7 @@ test.describe("with a newer version on Steam", () => {
   });
 
   test("Check for updates lists only the outdated mod", async ({ app }) => {
-    await button(app.page, "Check for updates").click();
+    await chooseMenuItem(app.page, "Mods", "Check for mod updates");
     const dialog = app.page.getByRole("dialog", { name: "Updates" });
     const entries = dialog.getByTestId("update-entry");
     await expect(entries).toHaveCount(1);
@@ -48,7 +48,7 @@ test.describe("with every mod up to date", () => {
   });
 
   test("the dialog says so", async ({ app }) => {
-    await button(app.page, "Check for updates").click();
+    await chooseMenuItem(app.page, "Mods", "Check for mod updates");
     const dialog = app.page.getByRole("dialog", { name: "Updates" });
     await expect(dialog.getByText("All mods are up to date")).toBeVisible();
     await expect(dialog.getByTestId("update-entry")).toHaveCount(0);
@@ -56,9 +56,10 @@ test.describe("with every mod up to date", () => {
 });
 
 test("an unreachable server shows an error and the app keeps working", async ({ app }) => {
-  await button(app.page, "Check for updates").click();
+  await chooseMenuItem(app.page, "Mods", "Check for mod updates");
   await expect(app.page.getByText(/Download failed/).first()).toBeVisible();
   await expect(app.page.getByRole("dialog")).toHaveCount(0);
-  await expect(button(app.page, "Check for updates")).toBeEnabled();
+  await expect(await menuItem(app.page, "Mods", "Check for mod updates")).toBeEnabled();
+  await app.page.keyboard.press("Escape");
   await expect(button(app.page, "Sort")).toBeEnabled();
 });

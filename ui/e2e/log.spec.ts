@@ -2,14 +2,14 @@ import { appendFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { button } from "./ui";
+import { button, chooseMenuItem } from "./ui";
 
 function logLines(app: App) {
   return app.page.getByTestId("log-line");
 }
 
 async function openLog(app: App) {
-  await button(app.page, "Log").click();
+  await chooseMenuItem(app.page, "Tools", "Log");
   await expect(app.page.getByTestId("log-view")).toBeVisible();
 }
 

@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, activeIds, openedUrls } from "./sandbox";
-import { button, modRow } from "./ui";
+import { button, chooseMenuItem, modRow } from "./ui";
 
 /** A harmless Windows program standing in for the game: it prints and exits. */
 async function installFakeGame(app: App): Promise<void> {
@@ -71,7 +71,7 @@ test("Play with unsaved changes can launch without saving", async ({ app }) => {
 
 /** Opens Settings, sets the launch options and saves them. */
 async function saveLaunchOptions(app: App, viaSteam: boolean, args: string): Promise<void> {
-  await button(app.page, "Settings").click();
+  await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("checkbox", { name: "Launch through Steam" }).setChecked(viaSteam);
   await dialog.getByRole("textbox", { name: "Custom arguments" }).fill(args);
