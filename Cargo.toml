@@ -1,6 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/games/rimworld", "crates/platforms/steam", "src-tauri"]
+members = [
+    "crates/core",
+    "crates/games/rimworld",
+    "crates/platforms/steam",
+    "crates/tools/steam-helper",
+    "src-tauri",
+]
 
 [workspace.package]
 version = "0.1.0"
