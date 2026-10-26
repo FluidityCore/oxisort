@@ -68,6 +68,7 @@ function launch(
       OXISORT_OPEN_URL_LOG: sandbox.openUrlLog,
       OXISORT_CATALOG_URL: catalogUrl,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
+      OXISORT_GIT_TEST_REPO: join(sandbox.root, "repo.git"),
       OXISORT_RUNNING_GAMES: runningGames ?? "",
       OXISORT_REPLACEMENTS_URL: replacementsUrl,
       OXISORT_RENTRY_URL: rentryUrl,
