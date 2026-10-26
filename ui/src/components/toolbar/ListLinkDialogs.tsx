@@ -1,16 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ClipboardCopy,
-  FileDown,
-  FilePlus,
-  FileUp,
-  History,
-  Link,
-  MoreHorizontal,
-  Share2,
-} from "lucide-react";
-
 import type { SharedList } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,44 +11,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
-type ListFileButtonsProps = {
-  disabled: boolean;
-  onImport: () => void;
-  onAppend: () => void;
-  onExport: () => void;
-  onCopy: () => void;
-  onHistory: () => void;
+type LinkActionsProps = {
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
 };
 
-/** Actions for importing and sharing mod lists. */
-export function ListFileButtons(props: ListFileButtonsProps) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Button variant="outline" size="sm" onClick={props.onImport} disabled={props.disabled}>
-        <FileUp /> {t("toolbar.list.import")}
-      </Button>
-      <Button variant="outline" size="sm" onClick={props.onExport} disabled={props.disabled}>
-        <FileDown /> {t("toolbar.list.export")}
-      </Button>
-      <LinkActions {...props} />
-      <Button variant="outline" size="sm" onClick={props.onHistory} disabled={props.disabled}>
-        <History /> {t("toolbar.list.history")}
-      </Button>
-    </>
-  );
-}
-
-function useLinkActions(props: ListFileButtonsProps) {
+/** The state of importing a list from a link and of sharing it. */
+export function useLinkActions(props: LinkActionsProps) {
   const [importOpen, setImportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [link, setLink] = useState("");
@@ -99,46 +58,19 @@ function useLinkActions(props: ListFileButtonsProps) {
   };
 }
 
-function LinkActions(props: ListFileButtonsProps) {
-  const { t } = useTranslation();
-  const actions = useLinkActions(props);
+/** Both dialogs live outside the File menu, which closes on selection. */
+export function LinkDialogs({ actions }: { actions: LinkActions }) {
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={props.disabled}
-            aria-label={t("toolbar.list.more")}
-          >
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={props.onAppend}>
-            <FilePlus /> {t("toolbar.list.append")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={props.onCopy}>
-            <ClipboardCopy /> {t("toolbar.list.copy")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => actions.setImportOpen(true)}>
-            <Link /> {t("toolbar.list.importLink")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void actions.share()}>
-            <Share2 /> {t("toolbar.list.share")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
       <ImportLinkDialog actions={actions} />
       <SharedLinkDialog actions={actions} />
     </>
   );
 }
 
-type LinkActionsState = ReturnType<typeof useLinkActions>;
+export type LinkActions = ReturnType<typeof useLinkActions>;
 
-function ImportLinkDialog({ actions }: { actions: LinkActionsState }) {
+function ImportLinkDialog({ actions }: { actions: LinkActions }) {
   const { t } = useTranslation();
   return (
     <Dialog open={actions.importOpen} onOpenChange={actions.setImportOpen}>
@@ -170,7 +102,7 @@ function ImportLinkDialog({ actions }: { actions: LinkActionsState }) {
   );
 }
 
-function SharedLinkDialog({ actions }: { actions: LinkActionsState }) {
+function SharedLinkDialog({ actions }: { actions: LinkActions }) {
   const { t } = useTranslation();
   return (
     <Dialog open={actions.shareOpen} onOpenChange={actions.setShareOpen}>

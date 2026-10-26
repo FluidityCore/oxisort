@@ -1,27 +1,17 @@
-import {
-  ArrowDownUp,
-  ListOrdered,
-  Play,
-  RefreshCw,
-  Save,
-  ScrollText,
-  Settings,
-  Wrench,
-} from "lucide-react";
+import { ArrowDownUp, Play, RefreshCw, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
+import { FileMenu } from "@/components/toolbar/FileMenu";
 import { GameSelect } from "@/components/toolbar/GameSelect";
-import { AddModButton } from "@/components/toolbar/AddModButton";
-import { ListFileButtons } from "@/components/toolbar/ListFileButtons";
-import { FoldersButton } from "@/components/toolbar/FoldersButton";
-import { ReplacementsButton } from "@/components/toolbar/ReplacementsButton";
-import { RulesButton } from "@/components/toolbar/RulesButton";
-import { TexturesButton } from "@/components/toolbar/TexturesButton";
-import { UpdatesButton } from "@/components/toolbar/UpdatesButton";
-import { WorkshopButton } from "@/components/toolbar/WorkshopButton";
+import { HelpMenu } from "@/components/toolbar/HelpMenu";
+import { ModsMenu } from "@/components/toolbar/ModsMenu";
+import { RulesMenu } from "@/components/toolbar/RulesMenu";
+import { ToolsMenu } from "@/components/toolbar/ToolsMenu";
+import { WorkshopMenu } from "@/components/toolbar/WorkshopMenu";
 import { Button } from "@/components/ui/button";
+import { Menubar } from "@/components/ui/menubar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
@@ -57,98 +47,34 @@ type ToolbarProps = {
   logOpen: boolean;
   onToggleLog: () => void;
   onTroubleshooting: () => void;
+  onActivateDependencies: () => void;
+  steamCmdSupported: boolean;
   replacements: Replacements;
   textures: ToddsRun;
 };
 
 export function Toolbar(props: ToolbarProps) {
-  const { t } = useTranslation();
-  const { scan, busy } = props;
+  const { scan } = props;
   return (
-    <header className="flex items-center gap-3 border-b px-3 py-2">
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5">
       <h1 className="font-semibold">Oxisort</h1>
       <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
+      <ToolbarMenus {...props} />
       {scan && <GameSummary scan={scan} />}
-      <div className="ml-auto flex gap-2">
-        <ToolbarMenus {...props} />
-        <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
-          <RefreshCw /> {t("toolbar.rescan")}
-        </Button>
-        <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
-          <ArrowDownUp /> {t("toolbar.sort")}
-        </Button>
-        <SaveButton
-          canSave={!busy && Boolean(scan?.active)}
-          unsaved={props.unsaved}
-          onSave={props.onSave}
-        />
-        <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
-          <Play /> {t("toolbar.play")}
-        </Button>
-      </div>
+      <DailyActions {...props} />
     </header>
   );
 }
 
+/** Everything that isn't an everyday action, grouped by what it works on. */
 function ToolbarMenus(props: ToolbarProps) {
-  const { t } = useTranslation();
+  const { scan } = props;
+  const disabled = props.busy || !scan;
   return (
-    <>
-      <FoldersButton gameId={props.gameId} />
-      <AddModButton
+    <Menubar>
+      <FileMenu
         gameId={props.gameId}
-        disabled={props.busy || !props.scan}
-        onInstalled={props.onModInstalled}
-      />
-      <WorkshopButton gameId={props.gameId} onRescan={props.onRescan} />
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={props.onSettings}
-        aria-label={t("toolbar.settings")}
-      >
-        <Settings />
-      </Button>
-      <RulesButton
-        community={props.scan?.community_rules ?? null}
-        updating={props.updatingRules}
-        disabled={props.busy}
-        onUpdate={props.onUpdateRules}
-      />
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={props.onEditRules}
-        disabled={props.busy || !props.scan}
-      >
-        <ListOrdered /> {t("toolbar.myRules")}
-      </Button>
-      <UpdatesButton
-        checking={props.checkingUpdates}
-        disabled={props.busy || !props.scan}
-        onCheck={props.onCheckUpdates}
-      />
-      <ReplacementsButton replacements={props.replacements} disabled={props.busy || !props.scan} />
-      <TexturesButton run={props.textures} disabled={props.busy || !props.scan} />
-      <Button
-        variant={props.logOpen ? "default" : "outline"}
-        size="sm"
-        aria-pressed={props.logOpen}
-        onClick={props.onToggleLog}
-        disabled={props.busy || !props.scan}
-      >
-        <ScrollText /> {t("toolbar.log")}
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={props.onTroubleshooting}
-        disabled={props.busy || !props.scan}
-      >
-        <Wrench /> {t("toolbar.troubleshooting")}
-      </Button>
-      <ListFileButtons
-        disabled={props.busy || !props.scan}
+        disabled={disabled}
         onImport={props.onImport}
         onAppend={props.onAppend}
         onExport={props.onExport}
@@ -156,15 +82,69 @@ function ToolbarMenus(props: ToolbarProps) {
         onHistory={props.onHistory}
         onImportLink={props.onImportLink}
         onShareRentry={props.onShareRentry}
+        onSettings={props.onSettings}
       />
-    </>
+      <ModsMenu
+        gameId={props.gameId}
+        disabled={disabled}
+        onModInstalled={props.onModInstalled}
+        replacements={props.replacements}
+        checkingUpdates={props.checkingUpdates}
+        onCheckUpdates={props.onCheckUpdates}
+        onActivateDependencies={props.onActivateDependencies}
+      />
+      <RulesMenu
+        community={scan?.community_rules ?? null}
+        updating={props.updatingRules}
+        busy={props.busy}
+        disabled={disabled}
+        onEdit={props.onEditRules}
+        onUpdate={props.onUpdateRules}
+      />
+      <WorkshopMenu
+        gameId={props.gameId}
+        steamCmdSupported={props.steamCmdSupported}
+        onRescan={props.onRescan}
+      />
+      <ToolsMenu
+        disabled={disabled}
+        textures={props.textures}
+        logOpen={props.logOpen}
+        onToggleLog={props.onToggleLog}
+        onTroubleshooting={props.onTroubleshooting}
+      />
+      <HelpMenu />
+    </Menubar>
+  );
+}
+
+function DailyActions(props: ToolbarProps) {
+  const { t } = useTranslation();
+  const { scan, busy } = props;
+  return (
+    <div className="ml-auto flex gap-2">
+      <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
+        <RefreshCw /> {t("toolbar.rescan")}
+      </Button>
+      <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
+        <ArrowDownUp /> {t("toolbar.sort")}
+      </Button>
+      <SaveButton
+        canSave={!busy && Boolean(scan?.active)}
+        unsaved={props.unsaved}
+        onSave={props.onSave}
+      />
+      <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
+        <Play /> {t("toolbar.play")}
+      </Button>
+    </div>
   );
 }
 
 /** Game version and folder of the scanned install. */
 function GameSummary({ scan }: { scan: ScanResult }) {
   return (
-    <p className="min-w-0 truncate text-xs text-muted-foreground">
+    <p className="min-w-0 flex-1 basis-40 truncate text-xs text-muted-foreground">
       {scan.game_version ? `v${scan.game_version} · ` : ""}
       {scan.paths.game_dir}
     </p>

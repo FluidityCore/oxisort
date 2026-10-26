@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -12,18 +11,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  MenubarItem,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+} from "@/components/ui/menubar";
 import { Input } from "@/components/ui/input";
 import { useInstallMod, type InstallSource } from "@/hooks/useInstallMod";
 
-type Props = { gameId: string; disabled: boolean; onInstalled: () => void };
-
-export function AddModButton({ gameId, disabled, onInstalled }: Props) {
-  const { t } = useTranslation();
+/** The state of adding a mod: which source asks for an address, and the install itself. */
+export function useAddMod(gameId: string, onInstalled: () => void) {
   const [source, setSource] = useState<InstallSource | null>(null);
   const [value, setValue] = useState("");
   const { busy, install } = useInstallMod(gameId, onInstalled);
@@ -37,35 +34,39 @@ export function AddModButton({ gameId, disabled, onInstalled }: Props) {
   const submit = async () => {
     if (source && (await install(source, value))) setSource(null);
   };
+  return { source, value, busy, choose, submit, setValue, close: () => setSource(null) };
+}
+
+export type AddMod = ReturnType<typeof useAddMod>;
+
+/** The ways to add a mod, as a submenu. */
+export function AddModMenu({ add, disabled }: { add: AddMod; disabled: boolean }) {
+  const { t } = useTranslation();
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" disabled={disabled || busy}>
-            <Plus /> {t("toolbar.addMod.label")}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem onSelect={() => choose("file")}>
-            {t("toolbar.addMod.zipFile")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => choose("url")}>
-            {t("toolbar.addMod.zipUrl")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => choose("git")}>
-            {t("toolbar.addMod.git")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <AddUrlDialog
-        source={source}
-        value={value}
-        busy={busy}
-        onValue={setValue}
-        onClose={() => setSource(null)}
-        onSubmit={submit}
-      />
-    </>
+    <MenubarSub>
+      <MenubarSubTrigger disabled={disabled || add.busy}>
+        {t("toolbar.addMod.label")}
+      </MenubarSubTrigger>
+      <MenubarSubContent>
+        <MenubarItem onSelect={() => add.choose("file")}>{t("toolbar.addMod.zipFile")}</MenubarItem>
+        <MenubarItem onSelect={() => add.choose("url")}>{t("toolbar.addMod.zipUrl")}</MenubarItem>
+        <MenubarItem onSelect={() => add.choose("git")}>{t("toolbar.addMod.git")}</MenubarItem>
+      </MenubarSubContent>
+    </MenubarSub>
+  );
+}
+
+/** Asks for the address of the mod to add. It lives outside the menu, which closes on selection. */
+export function AddModDialog({ add }: { add: AddMod }) {
+  return (
+    <AddUrlDialog
+      source={add.source}
+      value={add.value}
+      busy={add.busy}
+      onValue={add.setValue}
+      onClose={add.close}
+      onSubmit={add.submit}
+    />
   );
 }
 

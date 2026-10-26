@@ -20,7 +20,10 @@ export function useActivateDependencies(
       return;
     }
     const ids = result.data;
-    if (ids.length === 0) return;
+    if (ids.length === 0) {
+      toast(t("mods.toast.noDependencies"));
+      return;
+    }
     dispatch({ type: "activateMany", ids });
     toast.success(t("mods.toast.activatedDependencies", { count: ids.length }), {
       action: { label: t("mods.toast.sortAction"), onClick: onSort },

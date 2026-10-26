@@ -1,0 +1,61 @@
+import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { ReplacementsDialog } from "@/components/replacements/ReplacementsDialog";
+import { AddModDialog, AddModMenu, useAddMod } from "@/components/toolbar/AddModMenu";
+import {
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarSeparator,
+  MenubarTrigger,
+} from "@/components/ui/menubar";
+import type { Replacements } from "@/hooks/useReplacements";
+
+type ModsMenuProps = {
+  gameId: string;
+  disabled: boolean;
+  onModInstalled: () => void;
+  replacements: Replacements;
+  checkingUpdates: boolean;
+  onCheckUpdates: () => void;
+  onActivateDependencies: () => void;
+};
+
+/** Adding mods and keeping the installed ones in order. */
+export function ModsMenu(props: ModsMenuProps) {
+  const { t } = useTranslation();
+  const { disabled, replacements } = props;
+  const [replacementsOpen, setReplacementsOpen] = useState(false);
+  const add = useAddMod(props.gameId, props.onModInstalled);
+  const count = replacements.list.length;
+  return (
+    <>
+      <MenubarMenu>
+        <MenubarTrigger>{t("toolbar.menu.mods")}</MenubarTrigger>
+        <MenubarContent>
+          <AddModMenu add={add} disabled={disabled} />
+          <MenubarSeparator />
+          <MenubarItem disabled={disabled} onSelect={() => setReplacementsOpen(true)}>
+            {t("toolbar.replacements")}
+            {count > 0 ? ` (${count})` : ""}
+          </MenubarItem>
+          <MenubarItem disabled={disabled || props.checkingUpdates} onSelect={props.onCheckUpdates}>
+            {props.checkingUpdates && <LoaderCircle className="animate-spin" />}
+            {t("toolbar.checkUpdates")}
+          </MenubarItem>
+          <MenubarItem disabled={disabled} onSelect={props.onActivateDependencies}>
+            {t("issues.panel.activateDependencies")}
+          </MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+      <AddModDialog add={add} />
+      <ReplacementsDialog
+        open={replacementsOpen}
+        onOpenChange={setReplacementsOpen}
+        replacements={replacements}
+      />
+    </>
+  );
+}

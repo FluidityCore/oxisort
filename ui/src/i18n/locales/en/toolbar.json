@@ -1,6 +1,6 @@
 {
   "addMod": {
-    "label": "Add mod…",
+    "label": "Add mod",
     "zipFile": "Zip file",
     "zipUrl": "Zip URL",
     "git": "Git repository",
@@ -21,11 +21,10 @@
   },
   "list": {
     "import": "Import",
-    "export": "Export",
-    "history": "History",
-    "more": "More list actions",
-    "append": "Append from file",
-    "copy": "Copy to clipboard",
+    "export": "Export list…",
+    "history": "History…",
+    "append": "Append from file…",
+    "copy": "Copy list to clipboard",
     "importLink": "Import from link…",
     "share": "Share on Rentry",
     "importLinkTitle": "Import from link",
@@ -34,23 +33,41 @@
     "sharedTitle": "Shared on Rentry",
     "sharedHelp": "Save the edit code if you need to edit this list later.",
     "editCode": "Edit code:",
-    "copyUrl": "Copy URL"
+    "copyUrl": "Copy URL",
+    "open": "Open list…"
   },
   "replacements": "Replacements",
-  "updateRules": "Update rules",
+  "updateRules": "Update community rules",
   "textures": {
     "label": "Textures",
     "optimize": "Optimize active mods",
     "clean": "Delete optimized textures of active mods…"
   },
-  "checkUpdates": "Check for updates",
+  "checkUpdates": "Check for mod updates",
   "browseWorkshop": "Browse Workshop",
   "rescan": "Rescan",
   "sort": "Sort",
   "play": "Play",
-  "settings": "Settings",
+  "settings": "Settings…",
   "myRules": "My rules",
   "log": "Log",
   "troubleshooting": "Troubleshooting",
-  "unsavedChanges": "Unsaved changes"
+  "unsavedChanges": "Unsaved changes",
+  "menu": {
+    "file": "File",
+    "mods": "Mods",
+    "rules": "Rules",
+    "workshop": "Workshop",
+    "tools": "Tools",
+    "help": "Help"
+  },
+  "about": {
+    "menu": "About Oxisort…",
+    "title": "About Oxisort",
+    "description": "A desktop mod manager.",
+    "version": "Version {{version}}",
+    "license": "Free software, released under the GPL-3.0 license."
+  },
+  "checkAppUpdate": "Check for Oxisort updates",
+  "steamcmd": "SteamCMD"
 }

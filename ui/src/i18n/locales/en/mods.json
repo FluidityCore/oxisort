@@ -136,6 +136,7 @@
     "deleteFailed": "Couldn't delete {{id}}: {{reason}}",
     "unsubscribing": "Unsubscribing through Steam…",
     "unsubscribed": "Unsubscribed from {{count}} mods. Steam will remove them shortly.",
-    "unsubscribeFailed": "Couldn't unsubscribe from {{id}}: {{reason}}"
+    "unsubscribeFailed": "Couldn't unsubscribe from {{id}}: {{reason}}",
+    "noDependencies": "No inactive dependencies to activate"
   }
 }
