@@ -17,6 +17,7 @@ import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
+import type { Replacements } from "@/hooks/useReplacements";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
 import { describeError, groupIssues } from "@/lib/messages";
@@ -35,12 +36,14 @@ type WorkspaceProps = {
   onSort: () => void;
   /** Scans the game again after mods were removed (asking before discarding unsaved changes). */
   onModsRemoved: () => void;
+  replacements: Replacements;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
 export function Workspace(props: WorkspaceProps) {
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onSort, onModsRemoved } =
     props;
+  const { replacements } = props;
   const issues = useIssues(gameId, state.active);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -144,6 +147,8 @@ export function Workspace(props: WorkspaceProps) {
           onOpenUrl={(id) => void openUrl(id)}
           catalog={catalog}
           onOpenWorkshop={(id) => void openWorkshop(id)}
+          replacement={state.selected ? replacements.byMod[state.selected] : undefined}
+          onOpenReplacement={(id) => void replacements.openPage(id)}
         />
       </main>
       <IssuesPanel
