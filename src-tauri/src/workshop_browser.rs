@@ -212,6 +212,12 @@ mod tests {
     }
 
     #[test]
+    fn the_first_workshop_page_loads_in_the_window() {
+        let start = "https://steamcommunity.com/workshop/browse/?appid=294100&searchtext=&browsesort=textsearch";
+        assert_eq!(navigation(start), Navigation::Allow);
+    }
+
+    #[test]
     fn other_links_go_to_the_system_browser() {
         for url in [
             "https://example.com/",
