@@ -1,1 +1,22 @@
-{}
+{
+  "subscribe": {
+    "title": "Subscribe to {{count}} mods?",
+    "description": "This page is a collection. Steam will download all of its items.",
+    "confirm": "Subscribe",
+    "progress": "Subscribing through Steam…",
+    "done": "Subscribed to {{count}} mods. Steam is downloading them.",
+    "rescan": "Rescan",
+    "failed": "Couldn't subscribe to {{id}}: {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "Not downloaded yet.",
+    "status": "{{count}} mods · updated {{date}}",
+    "updated": "Workshop database updated: {{count}} mods",
+    "needed": "Needs the Workshop database: download it in Settings > Databases."
+  },
+  "translations": {
+    "added_one": "Added {{count}} translation",
+    "added_other": "Added {{count}} translations",
+    "none": "No translations to add"
+  }
+}

@@ -1,1 +1,22 @@
-{}
+{
+  "subscribe": {
+    "title": "¿Suscribirse a {{count}} mods?",
+    "description": "Esta página es una colección. Steam descargará todos sus elementos.",
+    "confirm": "Suscribirse",
+    "progress": "Suscribiéndose mediante Steam…",
+    "done": "Te suscribiste a {{count}} mods. Steam los está descargando.",
+    "rescan": "Volver a escanear",
+    "failed": "No se pudo suscribir a {{id}}: {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "Aún no se ha descargado.",
+    "status": "{{count}} mods · actualizada el {{date}}",
+    "updated": "Base de datos de Workshop actualizada: {{count}} mods",
+    "needed": "Requiere la base de datos de Workshop: descárgala en Configuración > Bases de datos."
+  },
+  "translations": {
+    "added_one": "Se agregó {{count}} traducción",
+    "added_other": "Se agregaron {{count}} traducciones",
+    "none": "No hay traducciones para agregar"
+  }
+}

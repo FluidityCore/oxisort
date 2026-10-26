@@ -1,4 +1,5 @@
 import { Store } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -14,6 +15,7 @@ type WorkshopButtonProps = { gameId: string; onRescan: () => void };
  * sends back (the toolbar is always mounted, so it can listen for them).
  */
 export function WorkshopButton({ gameId, onRescan }: WorkshopButtonProps) {
+  const { t } = useTranslation();
   const subscription = useWorkshopSubscribe(gameId, onRescan);
   const open = async () => {
     const result = await commands.openWorkshopBrowser(gameId);
@@ -22,7 +24,7 @@ export function WorkshopButton({ gameId, onRescan }: WorkshopButtonProps) {
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => void open()}>
-        <Store /> Browse Workshop
+        <Store /> {t("toolbar.browseWorkshop")}
       </Button>
       <SubscribeCollectionDialog subscription={subscription} />
     </>

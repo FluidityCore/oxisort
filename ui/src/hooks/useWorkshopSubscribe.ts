@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useCallback, useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
@@ -25,7 +26,7 @@ export function useWorkshopSubscribe(gameId: string, onRescan: () => void) {
 
   const subscribe = useCallback(
     async (target: string, ids: string[]) => {
-      const progress = toast.loading("Subscribing through Steam…");
+      const progress = toast.loading(t("workshop.subscribe.progress"));
       const result = await commands.subscribeMods(target, ids);
       toast.dismiss(progress);
       if (result.status === "error") {
@@ -35,11 +36,15 @@ export function useWorkshopSubscribe(gameId: string, onRescan: () => void) {
       const { subscribed, failed } = result.data;
       if (subscribed.length > 0)
         toast.success(
-          `Subscribed to ${subscribed.length} mods. Steam is downloading them.`,
-          target === gameId ? { action: { label: "Rescan", onClick: onRescan } } : undefined,
+          t("workshop.subscribe.done", { count: subscribed.length }),
+          target === gameId
+            ? { action: { label: t("workshop.subscribe.rescan"), onClick: onRescan } }
+            : undefined,
         );
       for (const failure of failed)
-        toast.error(`Couldn't subscribe to ${failure.workshop_id}: ${failure.reason}`);
+        toast.error(
+          t("workshop.subscribe.failed", { id: failure.workshop_id, reason: failure.reason }),
+        );
     },
     [gameId, onRescan],
   );

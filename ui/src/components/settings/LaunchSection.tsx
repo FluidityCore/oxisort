@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import type { GameInfo, GameSettings_Serialize } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +14,7 @@ type LaunchSectionProps = {
 
 /** How Play starts the game: through Steam (when the game is on Steam) and extra arguments. */
 export function LaunchSection({ game, saved, onSaved }: LaunchSectionProps) {
+  const { t } = useTranslation();
   const { viaSteam, setViaSteam, args, setArgs, error, save } = useLaunchOptions(
     game.id,
     saved,
@@ -20,26 +23,24 @@ export function LaunchSection({ game, saved, onSaved }: LaunchSectionProps) {
   return (
     <section aria-labelledby="settings-launch" className="flex flex-col gap-2">
       <h3 id="settings-launch" className="text-sm font-medium">
-        Launch
+        {t("settings.launch.title")}
       </h3>
       {game.steam && (
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={viaSteam} onCheckedChange={(next) => setViaSteam(next === true)} />
-          Launch through Steam
+          {t("settings.launch.viaSteam")}
         </label>
       )}
       <Input
         value={args}
         onChange={(e) => setArgs(e.target.value)}
-        placeholder="Extra arguments, e.g. -popupwindow"
-        aria-label="Custom arguments"
+        placeholder={t("settings.launch.argsPlaceholder")}
+        aria-label={t("settings.launch.args")}
       />
-      <p className="text-sm text-muted-foreground">
-        Added after the game&apos;s own arguments. Use quotes around values with spaces.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("settings.launch.argsHelp")}</p>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="flex justify-end">
-        <Button onClick={() => void save()}>Save launch options</Button>
+        <Button onClick={() => void save()}>{t("settings.launch.save")}</Button>
       </div>
     </section>
   );

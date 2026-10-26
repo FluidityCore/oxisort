@@ -1,1 +1,87 @@
-{}
+{
+  "title": "Configuración",
+  "description": "Se guarda por separado para cada juego.",
+  "appUpdates": {
+    "title": "Acerca de / Actualizaciones",
+    "checkOnStart": "Buscar actualizaciones al iniciar",
+    "checking": "Buscando…",
+    "check": "Buscar actualizaciones"
+  },
+  "communityRules": {
+    "source": "Origen de las reglas de la comunidad",
+    "default": "Origen predeterminado",
+    "url": "URL personalizada",
+    "file": "Archivo local",
+    "urlLabel": "URL de las reglas de la comunidad",
+    "fileLabel": "Archivo de reglas de la comunidad",
+    "urlPlaceholder": "https://example.com/rules.json",
+    "filePlaceholder": "Ruta del archivo de reglas",
+    "title": "Reglas de la comunidad",
+    "save": "Guardar origen de reglas"
+  },
+  "databases": {
+    "title": "Bases de datos",
+    "description": "La base de datos de Workshop da nombre a los mods que faltan y enlaza a su página de Workshop. Es la Steam Workshop Database de RimSort (CC0) y se descarga cuando lo pides.",
+    "status": "Base de datos de Workshop: {{status}}",
+    "checking": "comprobando…",
+    "update": "Actualizar base de datos de Workshop",
+    "download": "Descargar base de datos de Workshop"
+  },
+  "discard": {
+    "title": "¿Descartar los cambios sin guardar?",
+    "description": "Tu lista de mods activos tiene cambios que no se guardaron en el juego.",
+    "keep": "Seguir editando",
+    "confirm": "Descartar cambios"
+  },
+  "gameFolder": {
+    "title": "Carpeta del juego",
+    "description": "Déjalo vacío para detectar la instalación de Steam automáticamente. Úsalo para GOG u otras instalaciones.",
+    "placeholder": "Carpeta donde está instalado {{game}}",
+    "auto": "Usar detección automática",
+    "save": "Guardar carpeta"
+  },
+  "launchDialog": {
+    "title": "¿Guardar antes de iniciar?",
+    "description": "El juego carga la lista de mods guardada, no los cambios sin guardar que se ven aquí.",
+    "withoutSaving": "Iniciar sin guardar",
+    "saveAndLaunch": "Guardar e iniciar"
+  },
+  "launch": {
+    "title": "Inicio",
+    "viaSteam": "Iniciar a través de Steam",
+    "argsPlaceholder": "Argumentos adicionales, p. ej. -popupwindow",
+    "args": "Argumentos personalizados",
+    "argsHelp": "Se agregan después de los argumentos propios del juego. Usa comillas en los valores con espacios.",
+    "save": "Guardar opciones de inicio"
+  },
+  "runningGame": {
+    "title": "{{game}} ya se está ejecutando",
+    "launchAnyway": "Iniciar de todos modos"
+  },
+  "steamcmd": {
+    "description": "La herramienta de línea de comandos de Valve. Descarga mods del Workshop sin el cliente de Steam, así las instalaciones que no son de Steam (GOG, sin DRM) también pueden obtenerlos y actualizarlos.",
+    "checking": "Comprobando…",
+    "installed": "Instalado",
+    "notInstalled": "No instalado",
+    "clearCache": "Borrar caché",
+    "reinstall": "Reinstalar SteamCMD",
+    "install": "Instalar SteamCMD",
+    "folder": "Carpeta de SteamCMD",
+    "folderHelp": "Donde se guardan SteamCMD y sus descargas. Déjalo vacío para usar la carpeta propia de Oxisort.",
+    "validate": "Validar descargas",
+    "save": "Guardar opciones de SteamCMD"
+  },
+  "todds": {
+    "title": "Optimización de texturas (todds)",
+    "description": "todds convierte las texturas de los mods a DDS, que cargan más rápido y usan menos memoria de video. Se descarga de GitHub (MPL-2.0) y se ejecuta como un programa aparte. El juego necesita un mod que cargue texturas DDS.",
+    "reinstall": "Reinstalar todds",
+    "install": "Instalar todds",
+    "overwrite": "Sobrescribir texturas .dds existentes",
+    "dryRun": "Simulación (solo lista lo que se haría)",
+    "save": "Guardar opciones de todds",
+    "checking": "Comprobando…",
+    "notInstalled": "No instalado",
+    "installed": "Instalado",
+    "installedVersion": "Instalado ({{version}})"
+  }
+}

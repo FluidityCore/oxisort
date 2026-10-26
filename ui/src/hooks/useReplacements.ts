@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -61,7 +62,7 @@ export function useReplacements(gameId: string, scan: ScanResult | null): Replac
       toast.error(describeError(result.error));
       return;
     }
-    toast.success(`Replacements updated: ${result.data.count} entries`);
+    toast.success(t("replacements.updated", { count: result.data.count }));
     apply(await load(gameId));
   };
 

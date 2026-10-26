@@ -1,1 +1,11 @@
-{}
+{
+  "errorsOnly": "Solo errores",
+  "refresh": "Actualizar",
+  "file": "Archivo de registro",
+  "truncated": "Mostrando el final de un registro de {{megabytes}} MB (se recorta el inicio para que sea rápido)",
+  "size": "{{megabytes}} MB",
+  "loading": "Cargando registro…",
+  "noFiles": "No se encontraron archivos de registro. Inicia el juego una vez para crearlos.",
+  "noErrors": "No hay errores en este registro",
+  "empty": "Este registro está vacío"
+}

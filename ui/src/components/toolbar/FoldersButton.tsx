@@ -1,4 +1,5 @@
 import { FolderOpen } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +11,7 @@ import {
 import { useFolders } from "@/hooks/useFolders";
 
 export function FoldersButton({ gameId }: { gameId: string }) {
+  const { t } = useTranslation();
   const { folders, isLoading, refresh, openFolder } = useFolders(gameId);
   return (
     <DropdownMenu
@@ -19,13 +21,13 @@ export function FoldersButton({ gameId }: { gameId: string }) {
     >
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
-          <FolderOpen /> Folders
+          <FolderOpen /> {t("toolbar.folders.label")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {isLoading && <DropdownMenuItem disabled>Loading folders…</DropdownMenuItem>}
+        {isLoading && <DropdownMenuItem disabled>{t("toolbar.folders.loading")}</DropdownMenuItem>}
         {!isLoading && folders.length === 0 && (
-          <DropdownMenuItem disabled>No folders available</DropdownMenuItem>
+          <DropdownMenuItem disabled>{t("toolbar.folders.none")}</DropdownMenuItem>
         )}
         {folders.map((folder) => (
           <DropdownMenuItem

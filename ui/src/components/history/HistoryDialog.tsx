@@ -1,4 +1,5 @@
 import { History } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,16 +30,14 @@ export function HistoryDialog({
   current,
   onRestore,
 }: HistoryDialogProps) {
+  const { t } = useTranslation();
   const snapshots = useHistory(gameId, open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>History</DialogTitle>
-          <DialogDescription>
-            Lists saved to the game. +N / -M is how many mods restoring one adds to and removes from
-            the current list.
-          </DialogDescription>
+          <DialogTitle>{t("history.dialog.title")}</DialogTitle>
+          <DialogDescription>{t("history.dialog.description")}</DialogDescription>
         </DialogHeader>
         <SnapshotList snapshots={snapshots} current={current} onRestore={onRestore} />
       </DialogContent>
@@ -51,11 +50,12 @@ type SnapshotListProps = Pick<HistoryDialogProps, "current" | "onRestore"> & {
 };
 
 function SnapshotList({ snapshots, current, onRestore }: SnapshotListProps) {
+  const { t } = useTranslation();
   if (snapshots === null) return null;
   if (snapshots.length === 0) {
     return (
       <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-        <History className="size-4" /> No saved lists yet. Each Save adds one here.
+        <History className="size-4" /> {t("history.dialog.empty")}
       </p>
     );
   }
@@ -76,6 +76,7 @@ function SnapshotList({ snapshots, current, onRestore }: SnapshotListProps) {
 type SnapshotRowProps = { snapshot: Snapshot; current: string[]; onRestore: (s: Snapshot) => void };
 
 function SnapshotRow({ snapshot, current, onRestore }: SnapshotRowProps) {
+  const { t } = useTranslation();
   const { added, removed } = diffLists(snapshot.active, current);
   return (
     <li className="flex items-center gap-3 py-2 text-sm" data-testid="history-entry">
@@ -83,14 +84,17 @@ function SnapshotRow({ snapshot, current, onRestore }: SnapshotRowProps) {
         <p className="font-medium">{formatSavedAt(snapshot)}</p>
         <p className="text-xs text-muted-foreground">
           {snapshot.game_version ? `v${snapshot.game_version} · ` : ""}
-          {snapshot.active.length} mods
+          {t("history.row.mods", { count: snapshot.active.length })}
         </p>
       </div>
-      <span className="text-xs tabular-nums text-muted-foreground" aria-label="Difference">
+      <span
+        className="text-xs tabular-nums text-muted-foreground"
+        aria-label={t("history.row.difference")}
+      >
         +{added} / -{removed}
       </span>
       <Button variant="outline" size="sm" onClick={() => onRestore(snapshot)}>
-        Restore
+        {t("history.row.restore")}
       </Button>
     </li>
   );

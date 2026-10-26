@@ -1,5 +1,6 @@
 import type { HTMLAttributes, MouseEvent, Ref } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { NoteBadges } from "@/components/mods/NoteBadges";
@@ -52,6 +53,7 @@ export function ModRow({
   rowRef,
   rowProps,
 }: ModRowProps) {
+  const { t } = useTranslation();
   const ToggleIcon = toggle === "activate" ? ArrowRight : ArrowLeft;
   return (
     <div
@@ -77,7 +79,9 @@ export function ModRow({
         variant="ghost"
         size="icon-xs"
         className="opacity-0 group-hover:opacity-100"
-        aria-label={toggle === "activate" ? `Activate ${mod.name}` : `Deactivate ${mod.name}`}
+        aria-label={t(toggle === "activate" ? "mods.row.activate" : "mods.row.deactivate", {
+          name: mod.name,
+        })}
         onClick={(event) => {
           event.stopPropagation();
           onToggle();

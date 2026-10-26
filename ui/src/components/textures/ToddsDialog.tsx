@@ -1,3 +1,6 @@
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
 import { ProcessLog } from "@/components/ProcessLog";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +15,7 @@ import type { ToddsRun } from "@/hooks/useToddsRun";
 
 /** Live log of a todds run, with a way to cancel it. */
 export function ToddsDialog({ run }: { run: ToddsRun }) {
+  const { t } = useTranslation();
   const { open, running, status, cancel, close } = run;
   const clean = status?.preset === "Clean";
   return (
@@ -20,19 +24,19 @@ export function ToddsDialog({ run }: { run: ToddsRun }) {
       <DialogContent className="sm:max-w-2xl" showCloseButton={!running}>
         <DialogHeader>
           <DialogTitle>
-            {clean ? "Delete optimized textures" : "Optimize textures"}
-            {status?.dry_run && " (dry run)"}
+            {clean ? t("textures.dialog.titleClean") : t("textures.dialog.titleOptimize")}
+            {status?.dry_run && t("textures.dialog.dryRun")}
           </DialogTitle>
-          <DialogDescription data-testid="todds-summary">{describe(run)}</DialogDescription>
+          <DialogDescription data-testid="todds-summary">{describe(t, run)}</DialogDescription>
         </DialogHeader>
         <ProcessLog lines={status?.log ?? []} program="todds" testId="todds-log" />
         <DialogFooter>
           {running ? (
             <Button variant="outline" onClick={cancel}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           ) : (
-            <Button onClick={close}>Done</Button>
+            <Button onClick={close}>{t("textures.dialog.done")}</Button>
           )}
         </DialogFooter>
       </DialogContent>
@@ -40,16 +44,18 @@ export function ToddsDialog({ run }: { run: ToddsRun }) {
   );
 }
 
-function describe({ status }: ToddsRun): string {
+function describe(t: TFunction, { status }: ToddsRun): string {
   if (!status) return "";
-  const mods = `${status.mods} ${status.mods === 1 ? "mod" : "mods"}`;
-  if (status.error) return `todds failed: ${status.error}`;
+  const mods = t("textures.summary.mods", { count: status.mods });
+  if (status.error) return t("textures.summary.failed", { error: status.error });
   switch (status.phase) {
     case "Running":
-      return `Working on ${mods}…`;
+      return t("textures.summary.running", { mods });
     case "Cancelled":
-      return "Cancelled.";
+      return t("textures.summary.cancelled");
     default:
-      return status.dry_run ? `Dry run finished for ${mods}.` : `Finished ${mods}.`;
+      return t(status.dry_run ? "textures.summary.dryRunFinished" : "textures.summary.finished", {
+        mods,
+      });
   }
 }

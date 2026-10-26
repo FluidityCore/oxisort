@@ -1,33 +1,39 @@
+import { t } from "i18next";
+
 import type { CatalogEntries } from "@/lib/catalog";
 import type { CommandError, Issue, ModsById } from "@/lib/types";
 
-export const NO_ACTIVE_LIST =
-  "The game hasn't created its active mod list yet. Launch the game once to enable saving.";
+/** Why saving isn't possible yet. */
+export function noActiveList(): string {
+  return t("errors.noActiveList");
+}
 
 export function describeError(error: CommandError): string {
   switch (error.kind) {
     case "GameNotFound":
-      return `Game not found: ${error.detail}`;
+      return t("errors.gameNotFound", { detail: error.detail });
     case "UnknownGame":
-      return `Unsupported game: ${error.detail}`;
+      return t("errors.unknownGame", { detail: error.detail });
     case "NotScanned":
-      return "Mods haven't been scanned yet.";
+      return t("errors.notScanned");
     case "UnknownMod":
-      return `Mod not found: ${error.detail}`;
+      return t("errors.unknownMod", { detail: error.detail });
     case "Unavailable":
-      return `Not available: ${error.detail}`;
+      return t("errors.unavailable", { detail: error.detail });
     case "Cycle":
-      return `Dependency cycles: ${error.detail.map((cycle) => cycle.join(" → ")).join("; ")}`;
+      return t("errors.cycle", {
+        cycles: error.detail.map((cycle) => cycle.join(" → ")).join("; "),
+      });
     case "NoActiveList":
-      return NO_ACTIVE_LIST;
+      return noActiveList();
     case "File":
       return error.detail;
     case "AlreadyRunning":
-      return "The game is already running.";
+      return t("errors.alreadyRunning");
     case "Network":
-      return `Download failed: ${error.detail}`;
+      return t("errors.network", { detail: error.detail });
     case "Internal":
-      return `Unexpected error: ${error.detail}`;
+      return t("errors.internal", { detail: error.detail });
   }
 }
 
@@ -40,18 +46,20 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
   const related = names(issue.related, mods, catalog);
   const kind = issue.kind;
   if (typeof kind === "object") {
-    const where = kind.MissingDependency.installed ? "installed but inactive" : "not installed";
-    return `Requires ${related} (${where})`;
+    const where = kind.MissingDependency.installed
+      ? t("errors.issue.installedInactive")
+      : t("errors.issue.notInstalled");
+    return t("errors.issue.requires", { mods: related, where });
   }
   switch (kind) {
     case "Incompatible":
-      return `Incompatible with ${related}`;
+      return t("errors.issue.incompatible", { mods: related });
     case "Duplicate":
-      return `Installed ${issue.related.length} times`;
+      return t("errors.issue.duplicate", { count: issue.related.length });
     case "UnsupportedVersion":
-      return `Doesn't declare support for game version ${issue.related.join(", ")}`;
+      return t("errors.issue.unsupportedVersion", { versions: issue.related.join(", ") });
     case "OrderViolation":
-      return `Should load after ${related}`;
+      return t("errors.issue.orderViolation", { mods: related });
   }
 }
 

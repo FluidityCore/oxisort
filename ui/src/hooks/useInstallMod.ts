@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -22,7 +23,7 @@ export function useInstallMod(gameId: string, onInstalled: () => void) {
         return false;
       }
       if (result.data) {
-        toast.success(`Installed ${result.data}`);
+        toast.success(t("app.install.installed", { name: result.data }));
         onInstalled();
       }
       return true;

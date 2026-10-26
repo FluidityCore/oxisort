@@ -1,1 +1,141 @@
-{}
+{
+  "deleteDialog": {
+    "title_one": "¿Eliminar este mod?",
+    "title_other": "¿Eliminar {{count}} mods?",
+    "description": "Sus carpetas se mueven a la papelera de reciclaje y la lista de mods se escanea de nuevo."
+  },
+  "unsubscribeDialog": {
+    "title_one": "¿Cancelar la suscripción a este mod?",
+    "title_other": "¿Cancelar la suscripción a {{count}} mods?",
+    "description": "Steam eliminará sus archivos.",
+    "confirm": "Cancelar suscripción"
+  },
+  "divider": {
+    "newName": "Nuevo divisor",
+    "nameLabel": "Nombre del divisor",
+    "expand": "Expandir {{name}}",
+    "collapse": "Contraer {{name}}",
+    "rename": "Renombrar {{name}}",
+    "delete": "Eliminar {{name}}"
+  },
+  "filter": {
+    "label": "Filtros",
+    "errors": "Errores",
+    "warnings": "Advertencias",
+    "recent": "Actualizados recientemente",
+    "recentTitle": "Modificados en los últimos {{days}} días"
+  },
+  "issueIcon": {
+    "hasErrors": "Tiene errores",
+    "hasWarnings": "Tiene advertencias"
+  },
+  "description": {
+    "label": "Descripción",
+    "showMore": "Ver más",
+    "showLess": "Ver menos"
+  },
+  "details": {
+    "empty": "Selecciona un mod para ver sus detalles.",
+    "preview": "Vista previa de {{name}}",
+    "openFolder": "Abrir carpeta",
+    "requires": "Requiere",
+    "loadsAfter": "Se carga después de",
+    "loadsBefore": "Se carga antes de",
+    "incompatibleWith": "Incompatible con",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "Por {{authors}}",
+    "size": "Tamaño",
+    "installedTimes": "Instalado {{count}} veces",
+    "used": "en uso",
+    "communityRules": "Reglas de la comunidad",
+    "replacement": "Reemplazo",
+    "useInstead": "Usa {{name}} en su lugar",
+    "alreadyInstalled": "Ya está instalado",
+    "openPage": "Abrir página"
+  },
+  "listPanel": {
+    "addDividerLabel": "Agregar divisor",
+    "addDivider": "Divisor",
+    "search": "Buscar…"
+  },
+  "menu": {
+    "copyId_one": "Copiar id",
+    "copyId_other": "Copiar ids",
+    "copiedId_one": "id",
+    "copiedId_other": "ids",
+    "copyUrl_one": "Copiar URL",
+    "copyUrl_other": "Copiar URLs",
+    "copiedUrls": "URLs",
+    "openFolder": "Abrir carpeta",
+    "openWebPage": "Abrir página web",
+    "editRules": "Editar reglas…",
+    "notes": "Notas…",
+    "updateGit": "Actualizar desde Git",
+    "optimizeTextures": "Optimizar texturas",
+    "cleanTextures": "Eliminar texturas optimizadas…",
+    "addDividerAbove": "Agregar divisor arriba",
+    "addDividerBelow": "Agregar divisor abajo",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "unsubscribe": "Cancelar suscripción…",
+    "delete": "Eliminar…"
+  },
+  "notes": {
+    "title": "Notas",
+    "color": "Color",
+    "colorOption": "Color {{color}}",
+    "clear": "Quitar",
+    "removeTag": "Quitar etiqueta {{tag}}",
+    "addTag": "Agregar una etiqueta…",
+    "newTag": "Nueva etiqueta",
+    "comment": "Comentario",
+    "commentPlaceholder": "Comentario…",
+    "hasComment": "Tiene un comentario"
+  },
+  "colors": {
+    "red": "rojo",
+    "orange": "naranja",
+    "yellow": "amarillo",
+    "green": "verde",
+    "blue": "azul",
+    "purple": "morado",
+    "pink": "rosa",
+    "gray": "gris"
+  },
+  "row": {
+    "activate": "Activar {{name}}",
+    "deactivate": "Desactivar {{name}}"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "name": "Nombre",
+    "author": "Autor",
+    "size": "Tamaño de la carpeta",
+    "modified": "Modificado"
+  },
+  "translations": {
+    "show": "Mostrar estado de traducción",
+    "add": "Agregar traducciones",
+    "installed": "Traducciones: {{names}}"
+  },
+  "report": {
+    "header": "Lista de mods: {{count}} mods",
+    "notInstalled": "{{id}} (no instalado)"
+  },
+  "toast": {
+    "sorted": "Mods ordenados",
+    "saved": "Se guardaron {{count}} mods activos",
+    "missingActive": "{{count}} mods activos no están instalados: {{ids}}",
+    "view": "Ver",
+    "sortAction": "Ordenar",
+    "activatedDependencies_one": "Se activó {{count}} dependencia",
+    "activatedDependencies_other": "Se activaron {{count}} dependencias",
+    "movedToBin": "Se movieron {{count}} mods a la papelera de reciclaje",
+    "deleteFailed": "No se pudo eliminar {{id}}: {{reason}}",
+    "unsubscribing": "Cancelando la suscripción a través de Steam…",
+    "unsubscribed": "Se canceló la suscripción a {{count}} mods. Steam los eliminará en breve.",
+    "unsubscribeFailed": "No se pudo cancelar la suscripción a {{id}}: {{reason}}"
+  }
+}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ClipboardCopy,
   FileDown,
@@ -41,17 +42,18 @@ type ListFileButtonsProps = {
 
 /** Actions for importing and sharing mod lists. */
 export function ListFileButtons(props: ListFileButtonsProps) {
+  const { t } = useTranslation();
   return (
     <>
       <Button variant="outline" size="sm" onClick={props.onImport} disabled={props.disabled}>
-        <FileUp /> Import
+        <FileUp /> {t("toolbar.list.import")}
       </Button>
       <Button variant="outline" size="sm" onClick={props.onExport} disabled={props.disabled}>
-        <FileDown /> Export
+        <FileDown /> {t("toolbar.list.export")}
       </Button>
       <LinkActions {...props} />
       <Button variant="outline" size="sm" onClick={props.onHistory} disabled={props.disabled}>
-        <History /> History
+        <History /> {t("toolbar.list.history")}
       </Button>
     </>
   );
@@ -98,6 +100,7 @@ function useLinkActions(props: ListFileButtonsProps) {
 }
 
 function LinkActions(props: ListFileButtonsProps) {
+  const { t } = useTranslation();
   const actions = useLinkActions(props);
   return (
     <>
@@ -107,23 +110,23 @@ function LinkActions(props: ListFileButtonsProps) {
             variant="outline"
             size="sm"
             disabled={props.disabled}
-            aria-label="More list actions"
+            aria-label={t("toolbar.list.more")}
           >
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={props.onAppend}>
-            <FilePlus /> Append from file
+            <FilePlus /> {t("toolbar.list.append")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={props.onCopy}>
-            <ClipboardCopy /> Copy to clipboard
+            <ClipboardCopy /> {t("toolbar.list.copy")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => actions.setImportOpen(true)}>
-            <Link /> Import from link…
+            <Link /> {t("toolbar.list.importLink")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void actions.share()}>
-            <Share2 /> Share on Rentry
+            <Share2 /> {t("toolbar.list.share")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -136,14 +139,13 @@ function LinkActions(props: ListFileButtonsProps) {
 type LinkActionsState = ReturnType<typeof useLinkActions>;
 
 function ImportLinkDialog({ actions }: { actions: LinkActionsState }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={actions.importOpen} onOpenChange={actions.setImportOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Import from link</DialogTitle>
-          <DialogDescription>
-            Paste a Rentry list or Steam Workshop collection link or collection ID.
-          </DialogDescription>
+          <DialogTitle>{t("toolbar.list.importLinkTitle")}</DialogTitle>
+          <DialogDescription>{t("toolbar.list.importLinkHelp")}</DialogDescription>
         </DialogHeader>
         <form
           onSubmit={(event) => {
@@ -152,14 +154,14 @@ function ImportLinkDialog({ actions }: { actions: LinkActionsState }) {
           }}
         >
           <Input
-            aria-label="List link"
+            aria-label={t("toolbar.list.linkLabel")}
             value={actions.link}
             onChange={(event) => actions.setLink(event.target.value)}
             autoFocus
           />
           <DialogFooter className="mt-4">
             <Button type="submit" disabled={actions.busy || !actions.link.trim()}>
-              Import
+              {t("toolbar.list.import")}
             </Button>
           </DialogFooter>
         </form>
@@ -169,14 +171,13 @@ function ImportLinkDialog({ actions }: { actions: LinkActionsState }) {
 }
 
 function SharedLinkDialog({ actions }: { actions: LinkActionsState }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={actions.shareOpen} onOpenChange={actions.setShareOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Shared on Rentry</DialogTitle>
-          <DialogDescription>
-            Save the edit code if you need to edit this list later.
-          </DialogDescription>
+          <DialogTitle>{t("toolbar.list.sharedTitle")}</DialogTitle>
+          <DialogDescription>{t("toolbar.list.sharedHelp")}</DialogDescription>
         </DialogHeader>
         {actions.shared && (
           <div className="space-y-3 text-sm">
@@ -184,10 +185,10 @@ function SharedLinkDialog({ actions }: { actions: LinkActionsState }) {
               {actions.shared.url}
             </p>
             <p>
-              Edit code: <code>{actions.shared.edit_code}</code>
+              {t("toolbar.list.editCode")} <code>{actions.shared.edit_code}</code>
             </p>
             <Button onClick={() => void navigator.clipboard.writeText(actions.shared?.url ?? "")}>
-              Copy URL
+              {t("toolbar.list.copyUrl")}
             </Button>
           </div>
         )}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { SquarePlus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 
 import type { DividerActions } from "@/components/mods/DividerRow";
@@ -50,6 +51,7 @@ export type ModListPanelProps = {
 };
 
 export function ModListPanel(props: ModListPanelProps) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState(NO_FILTER);
   const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
   const filtering = isFiltering(filter);
@@ -75,16 +77,16 @@ export function ModListPanel(props: ModListPanelProps) {
             variant="ghost"
             size="xs"
             className="ml-auto"
-            aria-label="Add divider"
+            aria-label={t("mods.listPanel.addDividerLabel")}
             onClick={props.dividers.onAdd}
           >
-            <SquarePlus /> Divider
+            <SquarePlus /> {t("mods.listPanel.addDivider")}
           </Button>
         )}
         <Input
           value={filter.query}
           onChange={(e) => setFilter({ ...filter, query: e.target.value })}
-          placeholder="Search…"
+          placeholder={t("mods.listPanel.search")}
           className={`${props.dividers ? "" : "ml-auto "}h-7 w-40`}
         />
       </header>

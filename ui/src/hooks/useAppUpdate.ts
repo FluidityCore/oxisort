@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -6,9 +7,9 @@ import { commands } from "@/bindings";
 let startupCheckStarted = false;
 
 function announce(latest: string): void {
-  toast(`Oxisort ${latest} is available`, {
+  toast(t("app.update.available", { version: latest }), {
     action: {
-      label: "Open release",
+      label: t("app.update.openRelease"),
       onClick: () => void commands.openAppRelease(),
     },
   });
@@ -41,16 +42,16 @@ export function useAppUpdateSettings() {
   const setStartupCheck = async (next: boolean) => {
     const result = await commands.setCheckUpdatesOnStart(next);
     if (result.status === "ok") setEnabled(result.data.check_updates_on_start);
-    else toast.error("Couldn't save update setting");
+    else toast.error(t("app.update.saveFailed"));
   };
 
   const check = async () => {
     setChecking(true);
     const result = await commands.checkAppUpdate();
     setChecking(false);
-    if (result.status === "error") toast.error("Couldn't check for updates");
+    if (result.status === "error") toast.error(t("app.update.checkFailed"));
     else if (result.data.newer) announce(result.data.latest);
-    else toast.success("Oxisort is up to date");
+    else toast.success(t("app.update.upToDate"));
   };
 
   return { enabled, version, checking, setStartupCheck, check };

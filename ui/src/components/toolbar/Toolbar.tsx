@@ -8,6 +8,7 @@ import {
   Settings,
   Wrench,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
@@ -24,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
-import { NO_ACTIVE_LIST } from "@/lib/messages";
+import { noActiveList } from "@/lib/messages";
 import type { ScanResult } from "@/lib/types";
 
 type ToolbarProps = {
@@ -61,6 +62,7 @@ type ToolbarProps = {
 };
 
 export function Toolbar(props: ToolbarProps) {
+  const { t } = useTranslation();
   const { scan, busy } = props;
   return (
     <header className="flex items-center gap-3 border-b px-3 py-2">
@@ -70,10 +72,10 @@ export function Toolbar(props: ToolbarProps) {
       <div className="ml-auto flex gap-2">
         <ToolbarMenus {...props} />
         <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
-          <RefreshCw /> Rescan
+          <RefreshCw /> {t("toolbar.rescan")}
         </Button>
         <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
-          <ArrowDownUp /> Sort
+          <ArrowDownUp /> {t("toolbar.sort")}
         </Button>
         <SaveButton
           canSave={!busy && Boolean(scan?.active)}
@@ -81,7 +83,7 @@ export function Toolbar(props: ToolbarProps) {
           onSave={props.onSave}
         />
         <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
-          <Play /> Play
+          <Play /> {t("toolbar.play")}
         </Button>
       </div>
     </header>
@@ -89,6 +91,7 @@ export function Toolbar(props: ToolbarProps) {
 }
 
 function ToolbarMenus(props: ToolbarProps) {
+  const { t } = useTranslation();
   return (
     <>
       <FoldersButton gameId={props.gameId} />
@@ -98,7 +101,12 @@ function ToolbarMenus(props: ToolbarProps) {
         onInstalled={props.onModInstalled}
       />
       <WorkshopButton gameId={props.gameId} onRescan={props.onRescan} />
-      <Button variant="ghost" size="sm" onClick={props.onSettings} aria-label="Settings">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={props.onSettings}
+        aria-label={t("toolbar.settings")}
+      >
         <Settings />
       </Button>
       <RulesButton
@@ -113,7 +121,7 @@ function ToolbarMenus(props: ToolbarProps) {
         onClick={props.onEditRules}
         disabled={props.busy || !props.scan}
       >
-        <ListOrdered /> My rules
+        <ListOrdered /> {t("toolbar.myRules")}
       </Button>
       <UpdatesButton
         checking={props.checkingUpdates}
@@ -129,7 +137,7 @@ function ToolbarMenus(props: ToolbarProps) {
         onClick={props.onToggleLog}
         disabled={props.busy || !props.scan}
       >
-        <ScrollText /> Log
+        <ScrollText /> {t("toolbar.log")}
       </Button>
       <Button
         variant="outline"
@@ -137,7 +145,7 @@ function ToolbarMenus(props: ToolbarProps) {
         onClick={props.onTroubleshooting}
         disabled={props.busy || !props.scan}
       >
-        <Wrench /> Troubleshooting
+        <Wrench /> {t("toolbar.troubleshooting")}
       </Button>
       <ListFileButtons
         disabled={props.busy || !props.scan}
@@ -167,12 +175,16 @@ type SaveButtonProps = { canSave: boolean; unsaved: boolean; onSave: () => void 
 
 /** Saving is only allowed once the game has written its own active list. */
 function SaveButton({ canSave, unsaved, onSave }: SaveButtonProps) {
+  const { t } = useTranslation();
   if (canSave) {
     return (
       <Button variant={unsaved ? "default" : "outline"} size="sm" onClick={onSave}>
-        <Save /> Save
+        <Save /> {t("common.save")}
         {unsaved && (
-          <span className="size-1.5 rounded-full bg-warning" aria-label="Unsaved changes" />
+          <span
+            className="size-1.5 rounded-full bg-warning"
+            aria-label={t("toolbar.unsavedChanges")}
+          />
         )}
       </Button>
     );
@@ -183,11 +195,11 @@ function SaveButton({ canSave, unsaved, onSave }: SaveButtonProps) {
         {/* Disabled buttons don't fire pointer events, so the span hosts the tooltip. */}
         <span tabIndex={0}>
           <Button variant="outline" size="sm" disabled>
-            <Save /> Save
+            <Save /> {t("common.save")}
           </Button>
         </span>
       </TooltipTrigger>
-      <TooltipContent>{NO_ACTIVE_LIST}</TooltipContent>
+      <TooltipContent>{noActiveList()}</TooltipContent>
     </Tooltip>
   );
 }

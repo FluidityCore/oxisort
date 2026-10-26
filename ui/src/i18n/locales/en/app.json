@@ -1,1 +1,57 @@
-{}
+{
+  "body": {
+    "scanning": "Scanning mods…",
+    "setGameFolder": "Set game folder",
+    "tryAgain": "Try again"
+  },
+  "processLog": {
+    "label": "{{program}} log",
+    "starting": "Starting {{program}}…"
+  },
+  "workspace": {
+    "inactive": "Inactive",
+    "active": "Active",
+    "newDivider": "New divider"
+  },
+  "clipboard": {
+    "copied": "Copied {{what}} to the clipboard",
+    "failed": "Couldn't copy to the clipboard"
+  },
+  "games": {
+    "none": "No games are available."
+  },
+  "gameFolder": {
+    "saved": "Game folder saved",
+    "auto": "Using auto-detection"
+  },
+  "launch": {
+    "launched": "Game launched",
+    "optionsSaved": "Launch options saved"
+  },
+  "install": {
+    "installed": "Installed {{name}}"
+  },
+  "git": {
+    "updated": "Updated from Git"
+  },
+  "update": {
+    "available": "Oxisort {{version}} is available",
+    "openRelease": "Open release",
+    "saveFailed": "Couldn't save update setting",
+    "checkFailed": "Couldn't check for updates",
+    "upToDate": "Oxisort is up to date"
+  },
+  "listFiles": {
+    "view": "View",
+    "missing_one": "{{count}} mods in the list aren't installed: {{names}}",
+    "missing_other": "{{count}} mods in the list aren't installed: {{names}}",
+    "imported_one": "Imported {{count}} mods. Save to apply them to the game.",
+    "imported_other": "Imported {{count}} mods. Save to apply them to the game.",
+    "appended_one": "Appended {{count}} mods. Save to apply them to the game.",
+    "appended_other": "Appended {{count}} mods. Save to apply them to the game.",
+    "exported_one": "Exported {{count}} mods to {{path}}",
+    "exported_other": "Exported {{count}} mods to {{path}}",
+    "copied_one": "Copied {{count}} mods to the clipboard",
+    "copied_other": "Copied {{count}} mods to the clipboard"
+  }
+}

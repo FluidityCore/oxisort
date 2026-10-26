@@ -1,1 +1,55 @@
-{}
+{
+  "dialog": {
+    "title": "Reglas",
+    "description": "Tus reglas tienen prioridad sobre las de la comunidad cuando no coinciden. Ordena para aplicarlas al orden de carga.",
+    "sortNow": "Ordenar ahora"
+  },
+  "modChoice": {
+    "label": "Mod",
+    "rulesFor": "Reglas de {{name}}",
+    "pick": "Elige el mod que quieres editar",
+    "editAnother": "Editar otro mod",
+    "modToEdit": "Mod a editar"
+  },
+  "ignored": {
+    "label": "Problemas ignorados",
+    "title": "Problemas ignorados ({{count}})",
+    "none": "No hay problemas ignorados.",
+    "stop": "Dejar de ignorar",
+    "stopLabel": "Dejar de ignorar «{{kind}}» de {{name}}",
+    "added": "Problema ignorado",
+    "undo": "Deshacer"
+  },
+  "picker": {
+    "placeholder": "Buscar mods instalados…",
+    "results": "Resultados de {{label}}"
+  },
+  "editor": {
+    "you": "Tú",
+    "community": "Comunidad",
+    "removeFrom": "Quitar {{name}} de {{label}}",
+    "addTo": "Agregar a {{label}}",
+    "tier": "Nivel",
+    "communityTiers": "Comunidad: {{tiers}}",
+    "communityTiersReplaced": "Comunidad: {{tiers}} (reemplazado por tu elección)"
+  },
+  "relation": {
+    "load_after": "Cargar después de",
+    "load_before": "Cargar antes de",
+    "incompatible_with": "Incompatible con"
+  },
+  "kind": {
+    "all": "Todos los problemas",
+    "missingDependency": "Dependencia faltante",
+    "incompatible": "Mod incompatible",
+    "duplicate": "Instalado más de una vez",
+    "unsupportedVersion": "Versión del juego no compatible",
+    "orderViolation": "Orden de carga incorrecto"
+  },
+  "community": {
+    "notDownloaded": "Las reglas de la comunidad aún no se han descargado.",
+    "status": "Reglas de la comunidad: {{count}} mods · actualizadas el {{date}}",
+    "updated": "Reglas de la comunidad actualizadas: {{count}} mods",
+    "sourceSaved": "Origen de las reglas de la comunidad guardado"
+  }
+}

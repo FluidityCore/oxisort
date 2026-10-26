@@ -1,1 +1,33 @@
-{}
+{
+  "panel": {
+    "summary": "{{errors}} errores · {{warnings}} advertencias",
+    "summaryUnreadable": "{{errors}} errores · {{warnings}} advertencias · {{unreadable}} ilegibles",
+    "ignored": "{{count}} ignorados",
+    "activateDependencies": "Activar dependencias",
+    "missing": "{{count}} faltantes",
+    "ignore": "Ignorar",
+    "ignoreIssue": "Ignorar este problema",
+    "ignoreMod": "Ignorar todos los problemas de este mod",
+    "unreadableMods": "Mods ilegibles ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Mods faltantes",
+    "description": "Mods de tu lista activa, o requeridos por ella, que no están instalados.",
+    "nothing": "No falta nada.",
+    "notInstalled": "No instalados",
+    "dependencies": "Dependencias faltantes",
+    "inActiveList": "En la lista activa",
+    "requiredBy": "Requerido por {{mods}}",
+    "download": "Descargar con SteamCMD ({{count}})",
+    "workshopLabel": "Abrir {{name}} en el Workshop",
+    "workshop": "Workshop",
+    "copyIdLabel": "Copiar id {{id}}",
+    "copyId": "Copiar id",
+    "searchLabel": "Buscar {{id}}",
+    "search": "Buscar",
+    "removeLabel": "Quitar {{id}}",
+    "remove": "Quitar",
+    "copied": "Se copió {{id}}",
+    "copyFailed": "No se pudo copiar al portapapeles"
+  }
+}

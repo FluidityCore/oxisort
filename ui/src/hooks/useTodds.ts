@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -43,9 +44,9 @@ export function useTodds() {
     toast.success(done);
   };
 
-  const install = () => apply(() => commands.installTodds(), "todds installed");
+  const install = () => apply(() => commands.installTodds(), t("textures.installed"));
   const save = () =>
-    apply(() => commands.setToddsOptions(overwrite, dryRun), "todds options saved");
+    apply(() => commands.setToddsOptions(overwrite, dryRun), t("textures.optionsSaved"));
 
   return { info, overwrite, setOverwrite, dryRun, setDryRun, busy, install, save };
 }

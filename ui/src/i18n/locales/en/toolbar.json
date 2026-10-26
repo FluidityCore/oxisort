@@ -1,1 +1,56 @@
-{}
+{
+  "addMod": {
+    "label": "Add mod…",
+    "zipFile": "Zip file",
+    "zipUrl": "Zip URL",
+    "git": "Git repository",
+    "addGit": "Add Git repository",
+    "addZipUrl": "Add zip URL",
+    "urlHelp": "Enter an HTTP or HTTPS URL for the mod.",
+    "urlLabel": "Mod URL",
+    "install": "Install"
+  },
+  "folders": {
+    "label": "Folders",
+    "loading": "Loading folders…",
+    "none": "No folders available"
+  },
+  "game": {
+    "label": "Game",
+    "notFound": "not found"
+  },
+  "list": {
+    "import": "Import",
+    "export": "Export",
+    "history": "History",
+    "more": "More list actions",
+    "append": "Append from file",
+    "copy": "Copy to clipboard",
+    "importLink": "Import from link…",
+    "share": "Share on Rentry",
+    "importLinkTitle": "Import from link",
+    "importLinkHelp": "Paste a Rentry list or Steam Workshop collection link or collection ID.",
+    "linkLabel": "List link",
+    "sharedTitle": "Shared on Rentry",
+    "sharedHelp": "Save the edit code if you need to edit this list later.",
+    "editCode": "Edit code:",
+    "copyUrl": "Copy URL"
+  },
+  "replacements": "Replacements",
+  "updateRules": "Update rules",
+  "textures": {
+    "label": "Textures",
+    "optimize": "Optimize active mods",
+    "clean": "Delete optimized textures of active mods…"
+  },
+  "checkUpdates": "Check for updates",
+  "browseWorkshop": "Browse Workshop",
+  "rescan": "Rescan",
+  "sort": "Sort",
+  "play": "Play",
+  "settings": "Settings",
+  "myRules": "My rules",
+  "log": "Log",
+  "troubleshooting": "Troubleshooting",
+  "unsavedChanges": "Unsaved changes"
+}

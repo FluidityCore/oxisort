@@ -1,1 +1,57 @@
-{}
+{
+  "body": {
+    "scanning": "Escaneando mods…",
+    "setGameFolder": "Indicar carpeta del juego",
+    "tryAgain": "Reintentar"
+  },
+  "processLog": {
+    "label": "Registro de {{program}}",
+    "starting": "Iniciando {{program}}…"
+  },
+  "workspace": {
+    "inactive": "Lista inactiva",
+    "active": "Lista activa",
+    "newDivider": "Nuevo divisor"
+  },
+  "clipboard": {
+    "copied": "Copiado al portapapeles: {{what}}",
+    "failed": "No se pudo copiar al portapapeles"
+  },
+  "games": {
+    "none": "No hay juegos disponibles."
+  },
+  "gameFolder": {
+    "saved": "Carpeta del juego guardada",
+    "auto": "Usando detección automática"
+  },
+  "launch": {
+    "launched": "Juego iniciado",
+    "optionsSaved": "Opciones de inicio guardadas"
+  },
+  "install": {
+    "installed": "Se instaló {{name}}"
+  },
+  "git": {
+    "updated": "Actualizado desde Git"
+  },
+  "update": {
+    "available": "Oxisort {{version}} está disponible",
+    "openRelease": "Abrir versión",
+    "saveFailed": "No se pudo guardar la opción de actualizaciones",
+    "checkFailed": "No se pudo buscar actualizaciones",
+    "upToDate": "Oxisort está actualizado"
+  },
+  "listFiles": {
+    "view": "Ver",
+    "missing_one": "{{count}} mod de la lista no está instalado: {{names}}",
+    "missing_other": "{{count}} mods de la lista no están instalados: {{names}}",
+    "imported_one": "Se importó {{count}} mod. Guarda para aplicarlo al juego.",
+    "imported_other": "Se importaron {{count}} mods. Guarda para aplicarlos al juego.",
+    "appended_one": "Se agregó {{count}} mod. Guarda para aplicarlo al juego.",
+    "appended_other": "Se agregaron {{count}} mods. Guarda para aplicarlos al juego.",
+    "exported_one": "Se exportó {{count}} mod a {{path}}",
+    "exported_other": "Se exportaron {{count}} mods a {{path}}",
+    "copied_one": "Se copió {{count}} mod al portapapeles",
+    "copied_other": "Se copiaron {{count}} mods al portapapeles"
+  }
+}

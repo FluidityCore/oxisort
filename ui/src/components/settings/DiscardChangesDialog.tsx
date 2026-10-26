@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,19 +17,20 @@ type DiscardChangesDialogProps = {
 };
 
 export function DiscardChangesDialog({ discard }: DiscardChangesDialogProps) {
+  const { t } = useTranslation();
   return (
     <AlertDialog open={discard.asking} onOpenChange={(next) => !next && discard.cancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Your active mod list has changes that weren't saved to the game.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("settings.discard.title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("settings.discard.description")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={discard.cancel}>Keep editing</AlertDialogCancel>
+          <AlertDialogCancel onClick={discard.cancel}>
+            {t("settings.discard.keep")}
+          </AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={discard.confirm}>
-            Discard changes
+            {t("settings.discard.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
