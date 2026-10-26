@@ -1,0 +1,37 @@
+import type { en } from "./en";
+import common from "./es/common.json";
+import errors from "./es/errors.json";
+import app from "./es/app.json";
+import toolbar from "./es/toolbar.json";
+import settings from "./es/settings.json";
+import mods from "./es/mods.json";
+import issues from "./es/issues.json";
+import log from "./es/log.json";
+import history from "./es/history.json";
+import replacements from "./es/replacements.json";
+import rules from "./es/rules.json";
+import steamcmd from "./es/steamcmd.json";
+import textures from "./es/textures.json";
+import troubleshooting from "./es/troubleshooting.json";
+import updates from "./es/updates.json";
+import workshop from "./es/workshop.json";
+
+/** Spanish (Latin American). Must define exactly the keys of `en`. */
+export const es: typeof en = {
+  common,
+  errors,
+  app,
+  toolbar,
+  settings,
+  mods,
+  issues,
+  log,
+  history,
+  replacements,
+  rules,
+  steamcmd,
+  textures,
+  troubleshooting,
+  updates,
+  workshop,
+};

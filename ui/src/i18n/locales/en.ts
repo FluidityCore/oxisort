@@ -1,0 +1,36 @@
+import common from "./en/common.json";
+import errors from "./en/errors.json";
+import app from "./en/app.json";
+import toolbar from "./en/toolbar.json";
+import settings from "./en/settings.json";
+import mods from "./en/mods.json";
+import issues from "./en/issues.json";
+import log from "./en/log.json";
+import history from "./en/history.json";
+import replacements from "./en/replacements.json";
+import rules from "./en/rules.json";
+import steamcmd from "./en/steamcmd.json";
+import textures from "./en/textures.json";
+import troubleshooting from "./en/troubleshooting.json";
+import updates from "./en/updates.json";
+import workshop from "./en/workshop.json";
+
+/** The source language: every key the interface uses is defined here. */
+export const en = {
+  common,
+  errors,
+  app,
+  toolbar,
+  settings,
+  mods,
+  issues,
+  log,
+  history,
+  replacements,
+  rules,
+  steamcmd,
+  textures,
+  troubleshooting,
+  updates,
+  workshop,
+};
