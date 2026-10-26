@@ -24,6 +24,55 @@ pub struct RuleSet {
 }
 
 impl RuleSet {
+    /// These (community) rules combined with the `user`'s, where the user wins:
+    ///
+    /// - Relations are the union of both, except a community relation that
+    ///   contradicts a user relation about the same two mods is dropped
+    ///   ("A after B" and "B before A" say the same thing, so either wording
+    ///   of the user's rule overrides either wording of the community's).
+    /// - A mod the user places in a tier leaves every other tier the community
+    ///   put it in.
+    /// - Incompatibilities only add up: there is no way to say "these two are
+    ///   not incompatible", so an unwanted warning is hidden with the ignore
+    ///   list instead.
+    pub fn overridden_by(&self, user: &RuleSet) -> RuleSet {
+        let before = user_orderings(user);
+        let mut combined = RuleSet {
+            relations: BTreeMap::new(),
+            tier_members: self.tier_members.clone(),
+        };
+        for (id, extra) in &self.relations {
+            let kept = without_contradictions(id, extra, &before);
+            if kept != ExtraRelations::default() {
+                combined.relations.insert(id.clone(), kept);
+            }
+        }
+        for (id, extra) in &user.relations {
+            let entry = combined.relations.entry(id.clone()).or_default();
+            merge(&mut entry.load_after, &extra.load_after);
+            merge(&mut entry.load_before, &extra.load_before);
+            merge(&mut entry.incompatible_with, &extra.incompatible_with);
+        }
+        combined.merge_user_tiers(user);
+        combined
+    }
+
+    fn merge_user_tiers(&mut self, user: &RuleSet) {
+        let moved: HashSet<&str> = user
+            .tier_members
+            .values()
+            .flatten()
+            .map(String::as_str)
+            .collect();
+        for members in self.tier_members.values_mut() {
+            members.retain(|id| !moved.contains(id.as_str()));
+        }
+        for (tier, members) in &user.tier_members {
+            merge(self.tier_members.entry(tier.clone()).or_default(), members);
+        }
+        self.tier_members.retain(|_, members| !members.is_empty());
+    }
+
     /// `mods` with these relations added, without duplicating existing ones.
     pub fn apply_to_mods(&self, mods: &[Mod]) -> Vec<Mod> {
         mods.iter()
@@ -66,6 +115,50 @@ impl RuleSet {
                 .filter(|(_, ids)| !ids.is_empty())
                 .collect(),
         }
+    }
+}
+
+/// Pairs `(first, second)` the user wants loaded in that order.
+fn user_orderings(user: &RuleSet) -> HashSet<(&str, &str)> {
+    let mut pairs = HashSet::new();
+    for (id, extra) in &user.relations {
+        pairs.extend(
+            extra
+                .load_after
+                .iter()
+                .map(|other| (other.as_str(), id.as_str())),
+        );
+        pairs.extend(
+            extra
+                .load_before
+                .iter()
+                .map(|other| (id.as_str(), other.as_str())),
+        );
+    }
+    pairs
+}
+
+/// `extra` (the community's relations of `id`) minus the orderings the user
+/// reversed.
+fn without_contradictions(
+    id: &str,
+    extra: &ExtraRelations,
+    user_before: &HashSet<(&str, &str)>,
+) -> ExtraRelations {
+    ExtraRelations {
+        load_after: extra
+            .load_after
+            .iter()
+            .filter(|other| !user_before.contains(&(id, other.as_str())))
+            .cloned()
+            .collect(),
+        load_before: extra
+            .load_before
+            .iter()
+            .filter(|other| !user_before.contains(&(other.as_str(), id)))
+            .cloned()
+            .collect(),
+        incompatible_with: extra.incompatible_with.clone(),
     }
 }
 
@@ -146,5 +239,132 @@ mod tests {
             restricted.tier_members,
             BTreeMap::from([("late".to_string(), vec!["bottom".to_string()])])
         );
+    }
+
+    fn relations(after: &[&str], before: &[&str], incompatible: &[&str]) -> ExtraRelations {
+        let owned = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect();
+        ExtraRelations {
+            load_after: owned(after),
+            load_before: owned(before),
+            incompatible_with: owned(incompatible),
+        }
+    }
+
+    fn with_relations_of(entries: &[(&str, ExtraRelations)]) -> RuleSet {
+        RuleSet {
+            relations: entries
+                .iter()
+                .map(|(id, extra)| (id.to_string(), extra.clone()))
+                .collect(),
+            tier_members: BTreeMap::new(),
+        }
+    }
+
+    fn with_tiers(entries: &[(&str, &[&str])]) -> RuleSet {
+        RuleSet {
+            relations: BTreeMap::new(),
+            tier_members: entries
+                .iter()
+                .map(|(tier, ids)| {
+                    (
+                        tier.to_string(),
+                        ids.iter().map(|id| id.to_string()).collect(),
+                    )
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn overriding_with_no_user_rules_changes_nothing() {
+        let community = rules();
+        assert_eq!(community.overridden_by(&RuleSet::default()), community);
+    }
+
+    #[test]
+    fn user_relations_join_the_community_ones() {
+        let community = with_relations_of(&[("a", relations(&["b"], &[], &["d"]))]);
+        let user = with_relations_of(&[
+            ("a", relations(&["c"], &["e"], &[])),
+            ("x", relations(&[], &["y"], &[])),
+        ]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(
+            combined.relations["a"],
+            relations(&["b", "c"], &["e"], &["d"])
+        );
+        assert_eq!(combined.relations["x"], relations(&[], &["y"], &[]));
+    }
+
+    #[test]
+    fn user_load_before_beats_community_load_after_of_the_same_mod() {
+        let community = with_relations_of(&[("a", relations(&["b", "c"], &[], &[]))]);
+        let user = with_relations_of(&[("a", relations(&[], &["b"], &[]))]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(combined.relations["a"], relations(&["c"], &["b"], &[]));
+    }
+
+    #[test]
+    fn user_load_after_beats_community_load_before_of_the_same_mod() {
+        let community = with_relations_of(&[("a", relations(&[], &["b"], &[]))]);
+        let user = with_relations_of(&[("a", relations(&["b"], &[], &[]))]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(combined.relations["a"], relations(&["b"], &[], &[]));
+    }
+
+    #[test]
+    fn user_relation_on_one_mod_beats_the_community_wording_on_the_other() {
+        // User: "b loads after a". Community: "a loads after b" and "b loads before a".
+        let community = with_relations_of(&[
+            ("a", relations(&["b"], &[], &[])),
+            ("b", relations(&[], &["a"], &[])),
+        ]);
+        let user = with_relations_of(&[("b", relations(&["a"], &[], &[]))]);
+        let combined = community.overridden_by(&user);
+        assert!(!combined.relations.contains_key("a"));
+        assert_eq!(combined.relations["b"], relations(&["a"], &[], &[]));
+    }
+
+    #[test]
+    fn community_relations_that_agree_with_the_user_are_kept() {
+        let community = with_relations_of(&[("a", relations(&["b"], &[], &[]))]);
+        let user = with_relations_of(&[("b", relations(&[], &["a"], &[]))]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(combined.relations["a"], relations(&["b"], &[], &[]));
+        assert_eq!(combined.relations["b"], relations(&[], &["a"], &[]));
+    }
+
+    #[test]
+    fn incompatibilities_only_add_up() {
+        let community = with_relations_of(&[("a", relations(&[], &[], &["b"]))]);
+        let user = with_relations_of(&[("a", relations(&[], &[], &["c"]))]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(combined.relations["a"], relations(&[], &[], &["b", "c"]));
+    }
+
+    #[test]
+    fn a_tier_the_user_picks_replaces_the_community_tier() {
+        let community = with_tiers(&[("early", &["a", "b"]), ("late", &["c"])]);
+        let user = with_tiers(&[("late", &["a"])]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(combined.tier_members["early"], ["b"]);
+        assert_eq!(combined.tier_members["late"], ["c", "a"]);
+    }
+
+    #[test]
+    fn emptied_community_tiers_disappear() {
+        let community = with_tiers(&[("early", &["a"])]);
+        let user = with_tiers(&[("default", &["a"])]);
+        let combined = community.overridden_by(&user);
+        assert!(!combined.tier_members.contains_key("early"));
+        assert_eq!(combined.tier_members["default"], ["a"]);
+    }
+
+    #[test]
+    fn the_same_tier_from_both_sources_has_no_duplicates() {
+        let community = with_tiers(&[("early", &["a"])]);
+        let user = with_tiers(&[("early", &["a", "b"])]);
+        let combined = community.overridden_by(&user);
+        assert_eq!(combined.tier_members["early"], ["a", "b"]);
     }
 }
