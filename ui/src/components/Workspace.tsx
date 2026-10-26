@@ -10,6 +10,7 @@ import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModListPanel } from "@/components/mods/ModListPanel";
 import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
+import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
@@ -43,6 +44,12 @@ export function Workspace(props: WorkspaceProps) {
     () => missingDependencies(issues, state.mods, state.missing),
     [issues, state.mods, state.missing],
   );
+  const missingIds = useMemo(
+    () => [...state.missing, ...dependencies.map(({ id }) => id)],
+    [state.missing, dependencies],
+  );
+  const catalog = useCatalogEntries(gameId, missingIds);
+  const openWorkshop = useOpenCatalogPage(gameId);
   const activateDependencies = useActivateDependencies(gameId, state.active, dispatch, onSort);
   const changeInactiveSort = (sort: InactiveSort) => {
     saveSort(sort);
@@ -115,12 +122,15 @@ export function Workspace(props: WorkspaceProps) {
           size={state.selected ? state.stats?.[state.selected]?.size : undefined}
           onOpenFolder={(id) => void openFolder(id)}
           onOpenUrl={(id) => void openUrl(id)}
+          catalog={catalog}
+          onOpenWorkshop={(id) => void openWorkshop(id)}
         />
       </main>
       <IssuesPanel
         issues={issues}
         scanIssues={state.scan.report.issues}
         mods={state.mods}
+        catalog={catalog}
         missingCount={state.missing.length + dependencies.length}
         onSelect={select}
         canActivateDependencies={hasInactiveDependencies(issues)}
@@ -133,6 +143,8 @@ export function Workspace(props: WorkspaceProps) {
         onOpenChange={onMissingOpenChange}
         missing={state.missing}
         dependencies={dependencies}
+        catalog={catalog}
+        onOpenWorkshop={(id) => void openWorkshop(id)}
         dispatch={dispatch}
       />
       <DeleteModsDialog deletion={deletion} mods={state.mods} />

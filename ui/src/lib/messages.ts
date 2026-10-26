@@ -1,3 +1,4 @@
+import type { CatalogEntries } from "@/lib/catalog";
 import type { CommandError, Issue, ModsById } from "@/lib/types";
 
 export const NO_ACTIVE_LIST =
@@ -30,12 +31,13 @@ export function describeError(error: CommandError): string {
   }
 }
 
-function names(ids: string[], mods: ModsById): string {
-  return ids.map((id) => mods[id]?.name ?? id).join(", ");
+function names(ids: string[], mods: ModsById, catalog: CatalogEntries): string {
+  return ids.map((id) => mods[id]?.name ?? catalog[id]?.name ?? id).join(", ");
 }
 
-export function describeIssue(issue: Issue, mods: ModsById): string {
-  const related = names(issue.related, mods);
+/** `catalog` names the related mods that aren't installed. */
+export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntries = {}): string {
+  const related = names(issue.related, mods, catalog);
   const kind = issue.kind;
   if (typeof kind === "object") {
     const where = kind.MissingDependency.installed ? "installed but inactive" : "not installed";

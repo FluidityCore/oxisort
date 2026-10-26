@@ -3,6 +3,7 @@ import { ChevronUp, FolderX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, ModsById, ScanIssue } from "@/lib/types";
 
@@ -11,6 +12,8 @@ type IssuesPanelProps = {
   /** Folders the scan couldn't read (missing or broken mod metadata…). */
   scanIssues: ScanIssue[];
   mods: ModsById;
+  /** Names of the missing mods the catalog knows. */
+  catalog: CatalogEntries;
   /** Missing mods plus missing dependencies. */
   missingCount: number;
   /** Some required mod is installed but inactive. */
@@ -21,7 +24,7 @@ type IssuesPanelProps = {
 };
 
 export function IssuesPanel(props: IssuesPanelProps) {
-  const { issues, scanIssues, mods, missingCount, onSelect, onShowMissing } = props;
+  const { issues, scanIssues, mods, catalog, missingCount, onSelect, onShowMissing } = props;
   const { canActivateDependencies, onActivateDependencies } = props;
   const errors = issues.filter((issue) => issue.severity === "Error").length;
   const warnings = issues.length - errors;
@@ -57,7 +60,7 @@ export function IssuesPanel(props: IssuesPanelProps) {
           >
             <IssueIcon issues={[issue]} />
             <span className="font-medium">{mods[issue.mod_id.id]?.name ?? issue.mod_id.id}</span>
-            <span className="text-muted-foreground">{describeIssue(issue, mods)}</span>
+            <span className="text-muted-foreground">{describeIssue(issue, mods, catalog)}</span>
           </button>
         ))}
         {scanIssues.length > 0 && <UnreadableMods scanIssues={scanIssues} />}

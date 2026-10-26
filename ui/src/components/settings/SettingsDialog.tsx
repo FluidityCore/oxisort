@@ -1,3 +1,4 @@
+import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
@@ -68,6 +69,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
         saved={settings.community_rules_source}
         onSaved={onClose}
       />
+      <DatabasesSection gameId={gameId} />
     </div>
   );
 }
