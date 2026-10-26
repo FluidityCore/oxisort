@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
 
-/** Downloads the community rules, then calls `onUpdated` (e.g. to rescan). */
+/** Updates the community rules, then calls `onUpdated` (e.g. to rescan). */
 export function useCommunityRules(gameId: string, onUpdated: () => void) {
   const [updating, setUpdating] = useState(false);
 
