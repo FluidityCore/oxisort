@@ -63,8 +63,11 @@ export function ModListPanel(props: ModListPanelProps) {
   const shown = useMemo(() => modIds(rows), [rows]);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col border-r" data-testid={`${props.list}-list`}>
-      <header className="flex items-center gap-2 border-b p-2">
+    <section
+      className="flex min-h-0 w-full min-w-0 flex-1 flex-col"
+      data-testid={`${props.list}-list`}
+    >
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b p-2">
         <h2 className="text-sm font-medium">{props.title}</h2>
         <span className="text-xs text-muted-foreground" data-testid="list-count">
           ({filtering ? `${visible.length} / ${props.ids.length}` : props.ids.length})
@@ -87,7 +90,7 @@ export function ModListPanel(props: ModListPanelProps) {
           value={filter.query}
           onChange={(e) => setFilter({ ...filter, query: e.target.value })}
           placeholder={t("mods.listPanel.search")}
-          className={`${props.dividers ? "" : "ml-auto "}h-7 w-40`}
+          className={`${props.dividers ? "" : "ml-auto "}h-7 w-40 max-w-full`}
         />
       </header>
       <FilterBar sources={sources} filter={filter} onChange={setFilter} />

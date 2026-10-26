@@ -11,7 +11,9 @@
   "workspace": {
     "inactive": "Lista inactiva",
     "active": "Lista activa",
-    "newDivider": "Nuevo divisor"
+    "newDivider": "Nuevo divisor",
+    "resizeLists": "Redimensionar las listas inactiva y activa",
+    "resizeDetails": "Redimensionar la lista activa y los detalles"
   },
   "clipboard": {
     "copied": "Copiado al portapapeles: {{what}}",
