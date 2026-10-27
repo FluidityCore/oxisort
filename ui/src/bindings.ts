@@ -412,6 +412,11 @@ export type FolderStats_Deserialize = {
 	 *  epoch. `None` when the folder holds no file with a readable time.
 	 */
 	modified?: number | null,
+	/**
+	 *  When the mod's remote catalog last updated the installed copy, in seconds
+	 *  since the Unix epoch. `None` for mods the game has no remote catalog for.
+	 */
+	remote_updated?: number | null,
 };
 
 /**  What one walk over a mod's folder finds. */
@@ -423,6 +428,11 @@ export type FolderStats_Serialize = {
 	 *  epoch. `None` when the folder holds no file with a readable time.
 	 */
 	modified: number | null,
+	/**
+	 *  When the mod's remote catalog last updated the installed copy, in seconds
+	 *  since the Unix epoch. `None` for mods the game has no remote catalog for.
+	 */
+	remote_updated: number | null,
 };
 
 /**  A registered game, as listed in the game selector. */

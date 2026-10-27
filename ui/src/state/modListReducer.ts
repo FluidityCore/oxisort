@@ -31,7 +31,7 @@ export type ReadyState = {
   /** Kept ordered by `inactiveSort`, also as mods move in and out. */
   inactive: string[];
   inactiveSort: InactiveSort;
-  /** Folder size and time per mod id; `null` until measured. */
+  /** Folder size and times per mod id; `null` until measured. */
   stats: StatsById | null;
   /** Ids in the active list that aren't installed. Kept, and saved, until removed. */
   missing: string[];
@@ -167,7 +167,8 @@ function toggleDivider(state: ReadyState, id: string): ReadyState {
 function setNote(state: ReadyState, id: string, note: ModNote): ReadyState {
   const others = Object.fromEntries(Object.entries(state.notes).filter(([other]) => other !== id));
   const empty = note.color === null && note.tags.length === 0 && note.comment === "";
-  return { ...state, notes: empty ? others : { ...others, [id]: note } };
+  const next = { ...state, notes: empty ? others : { ...others, [id]: note } };
+  return { ...next, inactive: sortInactive(next, state.inactive) };
 }
 
 function activateMany(state: ReadyState, ids: string[]): ReadyState {
@@ -260,7 +261,7 @@ export function selectedIn(state: ReadyState, list: ListName): string[] {
 }
 
 function sortInactive(state: ReadyState, ids: string[], sort = state.inactiveSort): string[] {
-  return sortMods(ids, state.mods, state.stats, sort);
+  return sortMods(ids, state.mods, state, sort);
 }
 
 function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod[]> } {
@@ -287,16 +288,16 @@ function unique(ids: string[]): string[] {
 function inactiveFor(state: SortContext, active: string[]): string[] {
   const activeSet = new Set(active);
   const ids = Object.keys(state.mods).filter((id) => !activeSet.has(id));
-  return sortMods(ids, state.mods, state.stats, state.inactiveSort);
+  return sortMods(ids, state.mods, state, state.inactiveSort);
 }
 
-type SortContext = Pick<ReadyState, "mods" | "stats" | "inactiveSort">;
+type SortContext = Pick<ReadyState, "mods" | "stats" | "notes" | "inactiveSort">;
 
 function loaded(scan: ScanResult, sort: InactiveSort, notes: ListNotes): ReadyState {
   const { mods, copies } = indexMods(scan.report.mods);
   // Without the game's own list, every scanned mod starts active.
   const active = scan.active ? scan.active.filter((id) => id in mods) : Object.keys(mods);
-  const context = { mods, stats: null, inactiveSort: sort };
+  const context = { mods, stats: null, notes: notes.mods, inactiveSort: sort };
   const inactive = inactiveFor(context, active);
   const missing = missingActive(scan);
   const dividers = anchoredToActive(notes.dividers, active);

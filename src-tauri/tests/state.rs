@@ -93,6 +93,7 @@ fn stats(bytes: u64) -> Arc<HashMap<String, FolderStats>> {
     let found = FolderStats {
         size: bytes,
         modified: Some(1_700_000_000),
+        remote_updated: None,
     };
     Arc::new(HashMap::from([("test.mod.a".to_string(), found)]))
 }
