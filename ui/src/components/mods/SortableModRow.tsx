@@ -4,7 +4,7 @@ import { ModRow, type ModRowProps } from "@/components/mods/ModRow";
 
 /** A `ModRow` that can be dragged to reorder its list. */
 export function SortableModRow(props: Omit<ModRowProps, "rowRef" | "rowProps">) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver, active } =
     useSortable({ id: props.mod.id.id });
   const style = {
     transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined,
@@ -16,6 +16,7 @@ export function SortableModRow(props: Omit<ModRowProps, "rowRef" | "rowProps">) 
   return (
     <ModRow
       {...props}
+      tooltipDisabled={active !== null}
       rowRef={setNodeRef}
       rowProps={{ ...attributes, ...listeners, ...over, style }}
     />

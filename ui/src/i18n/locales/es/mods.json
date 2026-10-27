@@ -105,6 +105,12 @@
     "pink": "rosa",
     "gray": "gris"
   },
+  "tooltip": {
+    "version": "Versión",
+    "supported": "Versiones soportadas",
+    "path": "Ruta",
+    "modified": "Modificado"
+  },
   "row": {
     "activate": "Activar {{name}}",
     "deactivate": "Desactivar {{name}}"
