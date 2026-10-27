@@ -32,3 +32,8 @@ export function extraFields(extra: Mod["extra"]): ExtraField[] {
   }
   return fields;
 }
+
+/** A time in seconds since the Unix epoch, as date and time in the interface language. */
+export function formatModified(seconds: number, language: string): string {
+  return new Date(seconds * 1000).toLocaleString(language);
+}

@@ -105,6 +105,12 @@
     "pink": "pink",
     "gray": "gray"
   },
+  "tooltip": {
+    "version": "Version",
+    "supported": "Supported versions",
+    "path": "Path",
+    "modified": "Modified"
+  },
   "row": {
     "activate": "Activate {{name}}",
     "deactivate": "Deactivate {{name}}"
