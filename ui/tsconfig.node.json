@@ -6,6 +6,7 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "strict": true,
+    "paths": { "@/*": ["./src/*"] },
     "types": ["node"]
   },
   "include": ["vite.config.ts", "e2e/**/*.ts"]

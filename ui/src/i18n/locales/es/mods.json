@@ -122,7 +122,12 @@
     "name": "Nombre",
     "author": "Autor",
     "size": "Tamaño de la carpeta",
-    "modified": "Modificado"
+    "modified": "Modificado",
+    "version": "Versión",
+    "packageId": "ID del paquete",
+    "color": "Color",
+    "tags": "Etiquetas",
+    "remoteUpdated": "Actualizado en el Workshop"
   },
   "translations": {
     "show": "Mostrar estado de traducción",

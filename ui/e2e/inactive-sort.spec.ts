@@ -70,6 +70,19 @@ test("sorting by modification date puts the mod with old files first, or last wh
   await expect.poll(async () => (await listIds(app.page, "inactive")).at(-1)).toBe("test.mod.a");
 });
 
+test("sorting by the Workshop update time puts mods Steam never updated last", async ({ app }) => {
+  await deactivateTwo(app);
+  // test.mod.workshop was updated before test.mod.a's Workshop copy; test.mod.oddcase isn't on the Workshop.
+  await sortBy(app, "Updated on the Workshop");
+  await expect
+    .poll(() => listIds(app.page, "inactive"))
+    .toEqual(["test.mod.workshop", "test.mod.a", "test.mod.oddcase"]);
+  await reverse(app);
+  await expect
+    .poll(() => listIds(app.page, "inactive"))
+    .toEqual(["test.mod.a", "test.mod.workshop", "test.mod.oddcase"]);
+});
+
 test("the recently updated filter shows touched mods and hides old ones", async ({ app }) => {
   const toggle = app.page
     .getByTestId("active-list")

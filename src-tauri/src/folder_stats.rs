@@ -3,6 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
+use oxisort_core::RemoteVersion;
 use serde::Serialize;
 
 /// What one walk over a mod's folder finds.
@@ -13,6 +14,9 @@ pub struct FolderStats {
     /// Newest modification time among those files, in seconds since the Unix
     /// epoch. `None` when the folder holds no file with a readable time.
     pub modified: Option<u64>,
+    /// When the mod's remote catalog last updated the installed copy, in seconds
+    /// since the Unix epoch. `None` for mods the game has no remote catalog for.
+    pub remote_updated: Option<u64>,
 }
 
 /// Stats per mod id, walking each mod's folder once. Folders that can't be read
@@ -24,12 +28,22 @@ pub fn stats_by_id(folders: Vec<(String, PathBuf)>) -> HashMap<String, FolderSta
         .collect()
 }
 
+/// Records each mod's remote update time in `stats`; mods without one stay `None`.
+pub fn add_remote_updates(stats: &mut HashMap<String, FolderStats>, versions: &[RemoteVersion]) {
+    for version in versions {
+        if let Some(found) = stats.get_mut(&version.mod_id) {
+            found.remote_updated = Some(version.local_updated);
+        }
+    }
+}
+
 /// Size and newest file time under `root`. Unreadable entries are skipped and
 /// symlinks aren't followed, so a loop can't make it run forever.
 pub fn folder_stats(root: &Path) -> FolderStats {
     let mut stats = FolderStats {
         size: 0,
         modified: None,
+        remote_updated: None,
     };
     let mut pending = vec![root.to_path_buf()];
     while let Some(dir) = pending.pop() {
@@ -114,6 +128,7 @@ mod tests {
         let none = FolderStats {
             size: 0,
             modified: None,
+            remote_updated: None,
         };
         assert_eq!(folder_stats(&dir), none);
         assert_eq!(folder_stats(&dir.join("missing")), none);
@@ -133,10 +148,26 @@ mod tests {
             stats["mod.a"],
             FolderStats {
                 size: 5,
-                modified: Some(4_000)
+                modified: Some(4_000),
+                remote_updated: None,
             }
         );
         assert_eq!(stats["mod.gone"].size, 0);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn remote_update_times_are_added_to_known_mods() {
+        let dir = temp_dir("remote");
+        let mut stats = stats_by_id(vec![("mod.a".into(), dir.join("a"))]);
+        let version = |mod_id: &str, local_updated| RemoteVersion {
+            mod_id: mod_id.into(),
+            remote_id: "1".into(),
+            local_updated,
+        };
+        add_remote_updates(&mut stats, &[version("mod.a", 7), version("mod.other", 9)]);
+        assert_eq!(stats["mod.a"].remote_updated, Some(7));
+        assert_eq!(stats.len(), 1);
         fs::remove_dir_all(&dir).unwrap();
     }
 }
