@@ -26,6 +26,8 @@ export type ModRowProps = {
   /** Keeps the hover tooltip closed, e.g. while a drag is in progress. */
   tooltipDisabled?: boolean;
   selected: boolean;
+  /** Shown faded, for a mod that a filter would hide if hiding were on. */
+  dimmed?: boolean;
   toggle: ToggleDirection;
   onSelect: (mode: SelectMode) => void;
   onToggle: () => void;
@@ -54,6 +56,7 @@ export function ModRow({
   stats,
   tooltipDisabled = false,
   selected,
+  dimmed = false,
   toggle,
   onSelect,
   onToggle,
@@ -69,11 +72,12 @@ export function ModRow({
       onClick={(event) => onSelect(selectMode(event))}
       onDoubleClick={onToggle}
       data-selected={selected}
+      data-dimmed={dimmed || undefined}
       data-testid="mod-row"
       data-mod-id={mod.id.id}
       data-color={note?.color ?? undefined}
       style={{ ...rowProps?.style, borderLeft: accent(note) }}
-      className="group flex h-9 cursor-default items-center gap-2 border-b px-2 text-sm select-none hover:bg-muted data-[selected=true]:bg-accent"
+      className="group flex h-9 cursor-default items-center gap-2 border-b px-2 text-sm select-none hover:bg-muted data-[dimmed=true]:opacity-40 data-[selected=true]:bg-accent"
     >
       {position !== undefined && (
         <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">{position}</span>

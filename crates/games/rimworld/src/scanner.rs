@@ -9,6 +9,7 @@ use rayon::prelude::*;
 use serde_json::json;
 
 use crate::about::{About, parse_about};
+use crate::assemblies::has_code;
 use crate::game_id;
 use crate::modsconfig::EXPANSION_PREFIX;
 use crate::official;
@@ -67,6 +68,8 @@ fn to_mod(about: About, dir: &Path, source: &str) -> Mod {
     let extra = json!({
         "package_id": about.package_id,
         "workshop_id": workshop_id(dir, source),
+        // C# mods ship assemblies; the rest is XML only.
+        "has_code": has_code(dir),
         // Official content that isn't the base game: Royalty, Ideology…
         "expansion": about.package_id.to_lowercase().starts_with(EXPANSION_PREFIX),
     });

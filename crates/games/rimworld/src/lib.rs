@@ -1,6 +1,7 @@
 //! RimWorld adapter for Oxisort.
 
 mod about;
+mod assemblies;
 mod catalog;
 mod community;
 mod config_resets;

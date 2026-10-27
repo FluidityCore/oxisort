@@ -1,16 +1,19 @@
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
+import { FilterPanel } from "@/components/mods/FilterPanel";
+import { FilterToggle as Toggle } from "@/components/mods/FilterToggle";
 import { RECENT_DAYS, type IssueFilter, type ModFilter } from "@/lib/modFilter";
 
 type FilterBarProps = {
   sources: string[];
+  /** Every tag in use, for the filter panel. */
+  tags: string[];
   filter: ModFilter;
   onChange: (filter: ModFilter) => void;
 };
 
-/** Toggle buttons that narrow a mod list by source, issues and recent updates. */
-export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
+/** Toggle buttons that narrow a mod list by source, issues and recent updates, and the advanced filter panel. */
+export function FilterBar({ sources, tags, filter, onChange }: FilterBarProps) {
   const { t } = useTranslation();
   const toggleSource = (source: string) =>
     onChange({
@@ -50,27 +53,7 @@ export function FilterBar({ sources, filter, onChange }: FilterBarProps) {
       >
         {t("mods.filter.recent")}
       </Toggle>
+      <FilterPanel tags={tags} filter={filter} onChange={onChange} />
     </div>
-  );
-}
-
-type ToggleProps = {
-  on: boolean;
-  onClick: () => void;
-  title?: string;
-  children: React.ReactNode;
-};
-
-function Toggle({ on, onClick, title, children }: ToggleProps) {
-  return (
-    <Button
-      variant={on ? "secondary" : "ghost"}
-      size="xs"
-      title={title}
-      aria-pressed={on}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
   );
 }
