@@ -42,10 +42,23 @@ pub struct ScanIssue {
     pub message: String,
 }
 
+/// Content that ships with the game itself (the base game, its expansions).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+pub struct OfficialContent {
+    /// Game-specific mod identifier.
+    pub id: String,
+    /// The game can't run without it, whether or not the active list names it.
+    pub required: bool,
+    /// Found in the game's own content folder.
+    pub installed: bool,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, specta::Type)]
 pub struct ScanReport {
     pub mods: Vec<Mod>,
     pub issues: Vec<ScanIssue>,
+    /// Every official content the game has, installed or not. Empty if it has none.
+    pub official: Vec<OfficialContent>,
 }
 
 /// An installed mod that comes from a remote catalog, with when the local copy was last updated.
@@ -167,6 +180,7 @@ pub trait GameAdapter: Send + Sync {
     /// written its active list yet.
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError>;
     /// Replaces the game's active list, backing up the previous one first.
+    /// Creates the list if the game hasn't written it yet.
     fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError>;
     /// Where to download community load-order rules, if the game has any.
     fn community_rules_url(&self) -> Option<&'static str>;

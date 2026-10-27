@@ -18,7 +18,7 @@ pub struct ScanResult {
     pub game_version: Option<String>,
     pub report: ScanReport,
     /// The game's own active list in load order, or `None` if it doesn't
-    /// exist yet (then it can't be saved either).
+    /// exist yet (saving creates it).
     pub active: Option<Vec<String>>,
     /// Downloaded community rules, limited to the installed mods.
     pub community_rules: Option<CommunityRules>,
@@ -109,8 +109,8 @@ pub fn inactive_dependencies(
 }
 
 /// Writes `active_ids` as the game's active list, then adds it to the history.
-/// Only allowed once the game has created that list itself. It takes mod ids
-/// and nothing else: dividers and notes live in Oxisort's own config.
+/// The game creates that list if it never did. It takes mod ids and nothing
+/// else: dividers and notes live in Oxisort's own config.
 #[tauri::command]
 #[specta::specta]
 pub fn save_active(
@@ -129,9 +129,6 @@ fn write_active_list(
     let adapter = state.adapter(game_id)?;
     let (paths, version) =
         state.with_game(game_id, |game| (game.paths.clone(), game.version.clone()))?;
-    if adapter.read_active(&paths)?.is_none() {
-        return Err(CommandError::NoActiveList);
-    }
     adapter.write_active(&paths, active_ids)?;
     // The game's file is already written: a history failure must not fail the save.
     if let Err(error) = history::record(&state.config_dir, game_id, version.as_deref(), active_ids)
@@ -236,6 +233,33 @@ mod tests {
         assert!(!written.contains("Graphics") && !written.contains("divider-1"));
         // The divider stays in Oxisort's own config.
         assert_eq!(list_notes::load(&state.config_dir, GAME).dividers.len(), 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn saving_without_the_games_own_list_creates_it() {
+        let dir = std::env::temp_dir().join(format!("oxisort-save-new-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let state = AppState::new(dir.join("oxisort"));
+        let paths = GamePaths {
+            game_dir: dir.clone(),
+            mod_roots: vec![],
+            config_dir: Some(dir.join("Config")),
+        };
+        let game = LoadedGame {
+            paths: paths.clone(),
+            mods: vec![],
+            version: None,
+            rules: None,
+        };
+        state.store(GAME, game).unwrap();
+        let adapter = state.adapter(GAME).unwrap();
+        assert_eq!(adapter.read_active(&paths).unwrap(), None);
+
+        let ids = vec!["a".to_string()];
+        write_active_list(&state, GAME, &ids).unwrap();
+
+        assert_eq!(adapter.read_active(&paths).unwrap(), Some(ids));
         let _ = fs::remove_dir_all(&dir);
     }
 }

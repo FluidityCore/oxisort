@@ -6,6 +6,7 @@ mod community;
 mod config_resets;
 mod modlist;
 mod modsconfig;
+mod official;
 mod paths;
 mod replacements;
 mod rules;

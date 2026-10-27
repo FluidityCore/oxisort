@@ -2,6 +2,7 @@
 //!
 //! Writing replaces only the `<activeMods>` block, so `version`,
 //! `knownExpansions` and anything else the game stores stay byte for byte.
+//! If the game never created the file, writing creates it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,11 +11,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use oxisort_core::{AdapterError, GamePaths};
 use roxmltree::{Document, Node};
 
+use crate::{official, paths};
+
 const FILE_NAME: &str = "ModsConfig.xml";
 /// Timestamped backups kept next to the file; older ones are deleted.
 const BACKUPS_KEPT: usize = 10;
 /// Package ids of the official expansions (Royalty, Ideology…), not the base game.
 pub(crate) const EXPANSION_PREFIX: &str = "ludeon.rimworld.";
+/// Package id of the base game.
+pub(crate) const BASE_GAME_ID: &str = "ludeon.rimworld";
 
 /// Active package ids, lowercased, in load order.
 pub fn parse_active(xml: &str) -> Result<Vec<String>, String> {
@@ -64,6 +69,17 @@ pub fn replace_active(xml: &str, ids: &[String]) -> Result<String, String> {
 /// A standalone mod list in ModsConfig.xml format, as RimSort exports it.
 /// Active official expansions are listed as known so the game keeps them.
 pub fn export(ids: &[String], game_version: Option<&str>) -> String {
+    let expansions: Vec<String> = ids
+        .iter()
+        .filter(|id| id.starts_with(EXPANSION_PREFIX))
+        .cloned()
+        .collect();
+    render(ids, game_version, &expansions)
+}
+
+/// A whole ModsConfig.xml with its three parts: version, active mods and known expansions.
+// Adapted from RimSort app/controllers/troubleshooting_controller.py (GPL-3.0)
+fn render(ids: &[String], game_version: Option<&str>, expansions: &[String]) -> String {
     let version = game_version
         .map(|v| {
             format!(
@@ -73,11 +89,6 @@ pub fn export(ids: &[String], game_version: Option<&str>) -> String {
             )
         })
         .unwrap_or_default();
-    let expansions: Vec<String> = ids
-        .iter()
-        .filter(|id| id.starts_with(EXPANSION_PREFIX))
-        .cloned()
-        .collect();
     format!(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>
 <ModsConfigData>{version}
@@ -91,7 +102,7 @@ pub fn export(ids: &[String], game_version: Option<&str>) -> String {
         ),
         list_block(
             "knownExpansions",
-            &expansions,
+            expansions,
             "  ",
             "
 "
@@ -152,19 +163,43 @@ pub fn read(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
 }
 
 /// Backs up the current file, then writes through a temporary file and a
-/// rename so a crash can't leave a half-written list.
+/// rename so a crash can't leave a half-written list. Without a file there is
+/// nothing to back up: the game never created it, so this does.
 pub fn write(paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
     let path = file_path(paths)
         .ok_or_else(|| malformed(Path::new(FILE_NAME), "no config folder".into()))?;
-    let xml = fs::read_to_string(&path).map_err(|e| io_error(&path, e))?;
+    let xml = match fs::read_to_string(&path) {
+        Ok(xml) => xml,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return persist(&path, &new_file(paths, ids));
+        }
+        Err(error) => return Err(io_error(&path, error)),
+    };
     let updated = replace_active(&xml, ids).map_err(|message| malformed(&path, message))?;
 
     backup(&path)?;
-    let temp = path.with_extension("xml.tmp");
-    fs::write(&temp, updated).map_err(|e| io_error(&temp, e))?;
-    fs::rename(&temp, &path).map_err(|e| io_error(&path, e))?;
+    persist(&path, &updated)?;
     prune_backups(&path);
     Ok(())
+}
+
+/// What the game would have written itself: its version and the expansions it has installed.
+fn new_file(paths: &GamePaths, ids: &[String]) -> String {
+    let version = paths::full_game_version(&paths.game_dir);
+    render(
+        ids,
+        version.as_deref(),
+        &official::installed_expansions(paths),
+    )
+}
+
+fn persist(path: &Path, content: &str) -> Result<(), AdapterError> {
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir).map_err(|e| io_error(dir, e))?;
+    }
+    let temp = path.with_extension("xml.tmp");
+    fs::write(&temp, content).map_err(|e| io_error(&temp, e))?;
+    fs::rename(&temp, path).map_err(|e| io_error(path, e))
 }
 
 fn file_path(paths: &GamePaths) -> Option<PathBuf> {
@@ -320,17 +355,81 @@ mod tests {
         );
     }
 
+    fn game_without_config(tmp: &TempDir) -> GamePaths {
+        tmp.write(
+            "Version.txt",
+            "1.7.4985 rev1269
+",
+        );
+        tmp.write(
+            "Data/Core/About/About.xml",
+            "<ModMetaData><name>Core</name><packageId>Ludeon.RimWorld</packageId></ModMetaData>",
+        );
+        tmp.write(
+            "Data/Royalty/About/About.xml",
+            "<ModMetaData><name>Royalty</name><packageId>Ludeon.RimWorld.Royalty</packageId></ModMetaData>",
+        );
+        crate::paths_for_game(tmp.path().into(), Some(tmp.path().join("Config")))
+    }
+
     #[test]
-    fn write_fails_when_the_game_never_created_the_file() {
+    fn write_creates_the_file_the_game_never_wrote() {
         let tmp = TempDir::new("modsconfig-nofile");
-        let paths = GamePaths {
-            game_dir: tmp.path().into(),
-            mod_roots: vec![],
-            config_dir: Some(tmp.path().join("Config")),
-        };
+        let paths = game_without_config(&tmp);
+        let active = ids(&["ludeon.rimworld", "ludeon.rimworld.royalty", "test.mod.a"]);
+
+        write(&paths, &active).expect("creates");
+
+        let xml = fs::read_to_string(tmp.path().join("Config/ModsConfig.xml")).expect("file");
+        assert_eq!(read(&paths).expect("read"), Some(active));
+        assert!(xml.starts_with("<?xml version=\"1.0\" encoding=\"utf-8\"?>"));
+        assert!(xml.contains("<version>1.7.4985 rev1269</version>"));
+        // The installed expansions are known even when the list leaves one out.
+        assert!(xml.contains(
+            "<knownExpansions>
+    <li>ludeon.rimworld.royalty</li>
+  </knownExpansions>"
+        ));
+    }
+
+    #[test]
+    fn a_created_file_is_rewritten_with_a_backup_next_time() {
+        let tmp = TempDir::new("modsconfig-created");
+        let paths = game_without_config(&tmp);
+        write(&paths, &ids(&["ludeon.rimworld"])).expect("creates");
+        assert!(!tmp.path().join("Config/ModsConfig.xml.tmp").exists());
+
+        write(&paths, &ids(&["ludeon.rimworld", "test.mod.a"])).expect("updates");
+
+        assert_eq!(
+            read(&paths).expect("read"),
+            Some(ids(&["ludeon.rimworld", "test.mod.a"]))
+        );
+        let backups = fs::read_dir(tmp.path().join("Config"))
+            .expect("dir")
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().ends_with(".bak"))
+            .count();
+        assert_eq!(backups, 1);
+    }
+
+    #[test]
+    fn creating_without_a_version_file_leaves_the_version_out() {
+        let tmp = TempDir::new("modsconfig-noversion");
+        let paths = crate::paths_for_game(tmp.path().into(), Some(tmp.path().join("Config")));
+        write(&paths, &ids(&["a"])).expect("creates");
+        let xml = fs::read_to_string(tmp.path().join("Config/ModsConfig.xml")).expect("file");
+        assert!(!xml.contains("<version>"));
+        assert_eq!(parse_active(&xml).expect("valid"), ["a"]);
+    }
+
+    #[test]
+    fn write_without_a_config_folder_fails() {
+        let tmp = TempDir::new("modsconfig-noconfig");
+        let paths = crate::paths_for_game(tmp.path().into(), None);
         assert!(matches!(
             write(&paths, &ids(&["a"])),
-            Err(AdapterError::Io { .. })
+            Err(AdapterError::Malformed { .. })
         ));
     }
 }

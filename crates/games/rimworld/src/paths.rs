@@ -14,6 +14,9 @@ pub const STEAM_APP_ID: u32 = 294100;
 
 const GAME_FOLDER: &str = "RimWorld";
 
+/// Label of the mod root holding the base game and its expansions.
+pub(crate) const OFFICIAL_SOURCE: &str = "official";
+
 /// Executable names, in the order they're tried.
 /// Adapted from RimSort app/services/game_layout_service.py (GPL-3.0).
 #[cfg(windows)]
@@ -53,7 +56,7 @@ fn is_rimworld(game_dir: &Path) -> bool {
 /// mods and, for Steam installs, the Workshop folder.
 pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePaths {
     let mut mod_roots = vec![
-        mod_root("official", game_dir.join("Data")),
+        mod_root(OFFICIAL_SOURCE, game_dir.join("Data")),
         mod_root("local", local_mods_dir(&game_dir)),
     ];
     if let Some(workshop) = workshop_dir(&game_dir, STEAM_APP_ID) {
@@ -80,8 +83,13 @@ pub fn executable(game_dir: &Path) -> Option<PathBuf> {
 
 /// Reads `Version.txt` (e.g. `1.7.4985 rev1269`) and returns `major.minor`.
 pub fn game_version(game_dir: &Path) -> Option<String> {
+    major_minor(&full_game_version(game_dir)?)
+}
+
+/// `Version.txt` as is (e.g. `1.7.4985 rev1269`), the way the game records it in its config.
+pub(crate) fn full_game_version(game_dir: &Path) -> Option<String> {
     let text = fs::read_to_string(game_dir.join("Version.txt")).ok()?;
-    major_minor(text.trim())
+    Some(text.trim().to_string()).filter(|version| !version.is_empty())
 }
 
 /// `1.7.4985 rev1269` → `1.7`.
