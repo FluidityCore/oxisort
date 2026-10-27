@@ -19,6 +19,7 @@ import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
+import type { ListKeyActions } from "@/hooks/useListKeys";
 import { useModNotes } from "@/hooks/useModNotes";
 import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
@@ -28,6 +29,7 @@ import type { ToddsRun } from "@/hooks/useToddsRun";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
+import { isDeletable, modsOf } from "@/lib/modActions";
 import { describeError, groupIssues } from "@/lib/messages";
 import { ignoreEntry } from "@/lib/userRules";
 import type { InactiveSort } from "@/lib/modSort";
@@ -35,7 +37,7 @@ import { translationNames } from "@/lib/translations";
 import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
 import { newDividerId } from "@/state/dividers";
-import type { ModListAction, ReadyState, SelectMode } from "@/state/modListReducer";
+import type { ListName, ModListAction, ReadyState, SelectMode } from "@/state/modListReducer";
 
 type WorkspaceProps = {
   gameId: string;
@@ -91,6 +93,7 @@ export function Workspace(props: WorkspaceProps) {
   const [notesFor, setNotesFor] = useState<string | null>(null);
   const dividers = useDividerList(state, dispatch);
   const deletion = useDeleteMods(gameId, onModsRemoved);
+  const keys = useListKeyActions(state, dispatch, deletion.request);
   const git = useGitMods(gameId, state.scan, onModsRemoved);
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
   useFolderStats(gameId, state.scan, dispatch);
@@ -154,6 +157,7 @@ export function Workspace(props: WorkspaceProps) {
                   list="inactive"
                   ids={state.inactive}
                   toggle="activate"
+                  keys={keys.inactive}
                   sort={state.inactiveSort}
                   onSortChange={changeInactiveSort}
                   onToggle={(id) => dispatch({ type: "activate", id })}
@@ -169,6 +173,7 @@ export function Workspace(props: WorkspaceProps) {
                   ids={state.active}
                   dividers={dividers}
                   toggle="deactivate"
+                  keys={keys.active}
                   onToggle={(id) => dispatch({ type: "deactivate", id })}
                 />
               </ModContextMenu>
@@ -260,4 +265,25 @@ function useDividerList(state: ReadyState, dispatch: Dispatch<ModListAction>): D
       onToggle: (id) => dispatch({ type: "toggleDivider", id }),
     };
   }, [dividers, collapsed, active, selected, dispatch, t]);
+}
+
+/** What the list keys do in each list: move the selected mods across, or delete them. */
+function useListKeyActions(
+  state: ReadyState,
+  dispatch: Dispatch<ModListAction>,
+  requestDelete: (ids: string[]) => void,
+): Record<ListName, ListKeyActions> {
+  const { selected, mods } = state;
+  return useMemo(() => {
+    const onDelete = (ids: string[]) =>
+      requestDelete(
+        modsOf(ids, mods)
+          .filter(isDeletable)
+          .map((mod) => mod.id.id),
+      );
+    return {
+      inactive: { selected, onDelete, onMove: (ids) => dispatch({ type: "activateMany", ids }) },
+      active: { selected, onDelete, onMove: (ids) => dispatch({ type: "deactivateMany", ids }) },
+    };
+  }, [selected, mods, dispatch, requestDelete]);
 }

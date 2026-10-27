@@ -16,6 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
 import { noActiveList } from "@/lib/messages";
+import { SHORTCUTS } from "@/lib/shortcuts";
 import type { ScanResult } from "@/lib/types";
 
 type ToolbarProps = {
@@ -165,15 +166,27 @@ function SaveButton({ canSave, unsaved, onSave }: SaveButtonProps) {
   const { t } = useTranslation();
   if (canSave) {
     return (
-      <Button variant={unsaved ? "default" : "outline"} size="sm" onClick={onSave}>
-        <Save /> {t("common.save")}
-        {unsaved && (
-          <span
-            className="size-1.5 rounded-full bg-warning"
-            aria-label={t("toolbar.unsavedChanges")}
-          />
-        )}
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant={unsaved ? "default" : "outline"}
+            size="sm"
+            aria-keyshortcuts="Control+S"
+            onClick={onSave}
+          >
+            <Save /> {t("common.save")}
+            {unsaved && (
+              <span
+                className="size-1.5 rounded-full bg-warning"
+                aria-label={t("toolbar.unsavedChanges")}
+              />
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          {t("common.save")} ({SHORTCUTS.save.label})
+        </TooltipContent>
+      </Tooltip>
     );
   }
   return (
