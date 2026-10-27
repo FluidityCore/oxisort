@@ -1,4 +1,9 @@
 {
+  "officialContent": {
+    "title": "Official content is missing",
+    "description": "The game may not start with this list, because these official packages aren't installed: {{ids}}.",
+    "saveAnyway": "Save anyway"
+  },
   "deleteDialog": {
     "title_one": "Delete this mod?",
     "title_other": "Delete {{count}} mods?",
