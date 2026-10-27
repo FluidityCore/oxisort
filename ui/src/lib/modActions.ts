@@ -3,11 +3,27 @@ import type { Mod, ModsById } from "@/lib/types";
 /** Source of mods that Steam installs for a Workshop subscription. */
 const WORKSHOP_SOURCE = "workshop";
 
+/** Source of the game's own content: the base game and its expansions. */
+const OFFICIAL_SOURCE = "official";
+
 /** Sources whose mods can't be deleted from here; the backend refuses them too. */
-const PROTECTED_SOURCES = ["official", WORKSHOP_SOURCE];
+const PROTECTED_SOURCES = [OFFICIAL_SOURCE, WORKSHOP_SOURCE];
 
 export function isDeletable(mod: Mod): boolean {
   return !PROTECTED_SOURCES.includes(mod.source);
+}
+
+/** The game's own content, which a cleared list keeps. */
+export function isOfficial(mod: Mod): boolean {
+  return mod.source === OFFICIAL_SOURCE;
+}
+
+/** Official content that isn't the base game (DLC), as flagged by the game adapter. */
+export function isExpansion(mod: Mod): boolean {
+  const { extra } = mod;
+  const flagged =
+    typeof extra === "object" && extra !== null && "expansion" in extra && extra.expansion === true;
+  return isOfficial(mod) && flagged;
 }
 
 /** Workshop mods are removed by unsubscribing from them instead. */
