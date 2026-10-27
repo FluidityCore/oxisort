@@ -43,16 +43,21 @@ export function useModList(gameId: string, onShowMissing: () => void) {
   useEffect(() => {
     latestActive.current = active;
   }, [active]);
-  const sort = useCallback(async () => {
-    if (!latestActive.current) return;
-    const result = await commands.sortMods(gameId, latestActive.current);
-    if (result.status === "ok") {
-      dispatch({ type: "reorder", active: result.data });
-      toast.success(t("mods.toast.sorted"));
-    } else {
-      toast.error(describeError(result.error));
-    }
-  }, [gameId]);
+  /** Sorts the active list, or `ids` when given (a list that was just changed). */
+  const sort = useCallback(
+    async (ids?: string[]) => {
+      const list = ids ?? latestActive.current;
+      if (!list) return;
+      const result = await commands.sortMods(gameId, list);
+      if (result.status === "ok") {
+        dispatch({ type: "reorder", active: result.data });
+        toast.success(t("mods.toast.sorted"));
+      } else {
+        toast.error(describeError(result.error));
+      }
+    },
+    [gameId],
+  );
 
   /**
    * Writes the active list to the game (mod ids only) and the dividers to Oxisort's

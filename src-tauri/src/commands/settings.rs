@@ -123,6 +123,21 @@ pub fn set_launch_options(
     Ok(current)
 }
 
+/// Saves whether sorting skips the review of the active mods' unmet dependencies.
+#[tauri::command]
+#[specta::specta]
+pub fn set_skip_dependency_review(
+    state: State<'_, AppState>,
+    game_id: String,
+    skip: bool,
+) -> Result<GameSettings, CommandError> {
+    state.adapter(&game_id)?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.skip_dependency_review = skip;
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn set_community_rules_source(

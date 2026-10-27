@@ -22,6 +22,8 @@ pub struct GameSettings {
     pub launch_args: String,
     /// Where this game's community rules come from.
     pub community_rules_source: CommunityRulesSource,
+    /// Sort without first reviewing the active mods' unmet dependencies.
+    pub skip_dependency_review: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]

@@ -47,6 +47,8 @@ export const commands = {
 	/**  Saves how the game is started. Through Steam is refused for a game that isn't on Steam. */
 	setLaunchOptions: (gameId: string, launchViaSteam: boolean, launchArgs: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_launch_options", { gameId, launchViaSteam, launchArgs })),
 	setCommunityRulesSource: (gameId: string, source: CommunityRulesSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_community_rules_source", { gameId, source })),
+	/**  Saves whether sorting skips the review of the active mods' unmet dependencies. */
+	setSkipDependencyReview: (gameId: string, skip: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_skip_dependency_review", { gameId, skip })),
 	/**  Opens a scanned mod's folder in the system file manager. */
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 	/**  Opens the game's mod search page, including for mods that aren't installed. */
@@ -493,6 +495,8 @@ export type GameSettings_Deserialize = {
 	launch_args?: string,
 	/**  Where this game's community rules come from. */
 	community_rules_source?: CommunityRulesSource,
+	/**  Sort without first reviewing the active mods' unmet dependencies. */
+	skip_dependency_review?: boolean,
 };
 
 export type GameSettings_Serialize = {
@@ -507,6 +511,8 @@ export type GameSettings_Serialize = {
 	launch_args: string,
 	/**  Where this game's community rules come from. */
 	community_rules_source: CommunityRulesSource,
+	/**  Sort without first reviewing the active mods' unmet dependencies. */
+	skip_dependency_review: boolean,
 };
 
 /**  One hidden issue kind of one mod, or all of them. */
