@@ -34,8 +34,10 @@ import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
+import { useShortcuts } from "@/hooks/useShortcuts";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
+import { focusSearch } from "@/lib/listFocus";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
@@ -158,6 +160,21 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     activateDependencies,
     ...discard
   } = useModManager(gameId, showMissing);
+  const listReady = state.status === "ready";
+  const openSettings = () => setSettingsOpen(true);
+  const importList = () => discard.guard(() => void files.importList());
+  const appendList = () => void files.appendList();
+  const exportList = () => void files.exportList();
+  const saveList = () => void save();
+  // The same conditions as the toolbar's buttons and menu items.
+  useShortcuts({
+    open: listReady ? importList : undefined,
+    append: listReady ? appendList : undefined,
+    export: listReady ? exportList : undefined,
+    save: state.status === "ready" && state.scan.active ? saveList : undefined,
+    settings: openSettings,
+    search: focusSearch,
+  });
 
   return (
     <div className="flex h-screen flex-col">
@@ -171,14 +188,14 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onRescan={rescan}
         onModInstalled={rescan}
         onSort={sort}
-        onSave={() => void save()}
-        onSettings={() => setSettingsOpen(true)}
+        onSave={saveList}
+        onSettings={openSettings}
         updatingRules={rules.updating}
         onUpdateRules={() => void rules.update()}
         onEditRules={() => userRules.show()}
-        onImport={() => discard.guard(() => void files.importList())}
-        onAppend={() => void files.appendList()}
-        onExport={() => void files.exportList()}
+        onImport={importList}
+        onAppend={appendList}
+        onExport={exportList}
         onCopy={() => void files.copyList()}
         onHistory={() => history.setOpen(true)}
         onImportLink={(link) => files.importLink(link)}

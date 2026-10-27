@@ -51,6 +51,11 @@ function MenubarCheckboxItem({ className, children, ...props }: React.ComponentP
   )
 }
 
+function MenubarShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  // Hidden from the accessible name: the item says it with aria-keyshortcuts.
+  return <span data-slot="menubar-shortcut" aria-hidden="true" className={cn("ml-auto pl-4 text-xs tracking-widest text-muted-foreground", className)} {...props} />
+}
+
 function MenubarSeparator({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Separator>) {
   return <MenubarPrimitive.Separator data-slot="menubar-separator" className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />
 }
@@ -83,6 +88,7 @@ export {
   MenubarContent,
   MenubarItem,
   MenubarCheckboxItem,
+  MenubarShortcut,
   MenubarSeparator,
   MenubarSub,
   MenubarSubTrigger,
