@@ -21,8 +21,8 @@ export const commands = {
 	inactiveDependencies: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("inactive_dependencies", { gameId, activeIds })),
 	/**
 	 *  Writes `active_ids` as the game's active list, then adds it to the history.
-	 *  Only allowed once the game has created that list itself. It takes mod ids
-	 *  and nothing else: dividers and notes live in Oxisort's own config.
+	 *  The game creates that list if it never did. It takes mod ids and nothing
+	 *  else: dividers and notes live in Oxisort's own config.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
 	/**  The lists saved so far, newest first. */
@@ -297,8 +297,6 @@ export type CommandError =
 { kind: "Unavailable"; detail: string } | 
 /**  Mods (by id) forming each dependency cycle. */
 { kind: "Cycle"; detail: string[][] } | 
-/**  The game's active list doesn't exist yet, so it can't be saved. */
-{ kind: "NoActiveList" } | 
 /**  Reading or writing a game file failed. */
 { kind: "File"; detail: string } | 
 /**  The copy of this game (by id) that Oxisort started is still running. */
@@ -730,6 +728,16 @@ export type Mod_Serialize = {
 	extra: Value,
 };
 
+/**  Content that ships with the game itself (the base game, its expansions). */
+export type OfficialContent = {
+	/**  Game-specific mod identifier. */
+	id: string,
+	/**  The game can't run without it, whether or not the active list names it. */
+	required: boolean,
+	/**  Found in the game's own content folder. */
+	installed: boolean,
+};
+
 /**  Where a background program run (a SteamCMD download, todds…) is at. */
 export type Phase = 
 /**  Nothing was started yet. */
@@ -772,11 +780,15 @@ export type ScanReport = ScanReport_Serialize | ScanReport_Deserialize;
 export type ScanReport_Deserialize = {
 	mods: Mod_Deserialize[],
 	issues: ScanIssue[],
+	/**  Every official content the game has, installed or not. Empty if it has none. */
+	official: OfficialContent[],
 };
 
 export type ScanReport_Serialize = {
 	mods: Mod_Serialize[],
 	issues: ScanIssue[],
+	/**  Every official content the game has, installed or not. Empty if it has none. */
+	official: OfficialContent[],
 };
 
 export type ScanResult = ScanResult_Serialize | ScanResult_Deserialize;
@@ -787,7 +799,7 @@ export type ScanResult_Deserialize = {
 	report: ScanReport_Deserialize,
 	/**
 	 *  The game's own active list in load order, or `None` if it doesn't
-	 *  exist yet (then it can't be saved either).
+	 *  exist yet (saving creates it).
 	 */
 	active?: string[] | null,
 	/**  Downloaded community rules, limited to the installed mods. */
@@ -800,7 +812,7 @@ export type ScanResult_Serialize = {
 	report: ScanReport_Serialize,
 	/**
 	 *  The game's own active list in load order, or `None` if it doesn't
-	 *  exist yet (then it can't be saved either).
+	 *  exist yet (saving creates it).
 	 */
 	active: string[] | null,
 	/**  Downloaded community rules, limited to the installed mods. */

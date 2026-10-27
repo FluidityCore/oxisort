@@ -15,7 +15,6 @@ import { Menubar } from "@/components/ui/menubar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
-import { noActiveList } from "@/lib/messages";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import type { ScanResult } from "@/lib/types";
 
@@ -137,11 +136,7 @@ function DailyActions(props: ToolbarProps) {
       <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
         <ArrowDownUp /> {t("toolbar.sort")}
       </Button>
-      <SaveButton
-        canSave={!busy && Boolean(scan?.active)}
-        unsaved={props.unsaved}
-        onSave={props.onSave}
-      />
+      <SaveButton canSave={!busy && scan !== null} unsaved={props.unsaved} onSave={props.onSave} />
       <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
         <Play /> {t("toolbar.play")}
       </Button>
@@ -161,7 +156,6 @@ function GameSummary({ scan }: { scan: ScanResult }) {
 
 type SaveButtonProps = { canSave: boolean; unsaved: boolean; onSave: () => void };
 
-/** Saving is only allowed once the game has written its own active list. */
 function SaveButton({ canSave, unsaved, onSave }: SaveButtonProps) {
   const { t } = useTranslation();
   if (canSave) {
@@ -190,16 +184,8 @@ function SaveButton({ canSave, unsaved, onSave }: SaveButtonProps) {
     );
   }
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        {/* Disabled buttons don't fire pointer events, so the span hosts the tooltip. */}
-        <span tabIndex={0}>
-          <Button variant="outline" size="sm" disabled>
-            <Save /> {t("common.save")}
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{noActiveList()}</TooltipContent>
-    </Tooltip>
+    <Button variant="outline" size="sm" disabled>
+      <Save /> {t("common.save")}
+    </Button>
   );
 }

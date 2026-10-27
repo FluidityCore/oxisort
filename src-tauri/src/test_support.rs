@@ -40,6 +40,7 @@ impl GameAdapter for ExampleGame {
         ScanReport {
             mods: vec![],
             issues: vec![],
+            official: vec![],
         }
     }
 
