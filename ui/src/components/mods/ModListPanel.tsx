@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { SquarePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Virtuoso } from "react-virtuoso";
+import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import type { DividerActions } from "@/components/mods/DividerRow";
 import { DraggableModList } from "@/components/mods/DraggableModList";
@@ -10,6 +10,8 @@ import { ModRow, type ToggleDirection } from "@/components/mods/ModRow";
 import { SortControl } from "@/components/mods/SortControl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useListKeys, type ListKeyActions } from "@/hooks/useListKeys";
+import { SEARCH_ATTRIBUTE } from "@/lib/listFocus";
 import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { TranslationNames } from "@/lib/translations";
@@ -48,6 +50,8 @@ export type ModListPanelProps = {
   /** `order` is the ids as shown, which a Shift+click range follows. */
   onSelect: (id: string, mode: SelectMode, order: string[]) => void;
   onToggle: (id: string) => void;
+  /** What the keyboard does to the mods of this list. */
+  keys: ListKeyActions;
 };
 
 export function ModListPanel(props: ModListPanelProps) {
@@ -61,10 +65,27 @@ export function ModListPanel(props: ModListPanelProps) {
   );
   const rows = useMemo(() => shownRows(props.ids, props.dividers), [props.ids, props.dividers]);
   const shown = useMemo(() => modIds(rows), [rows]);
+  const order = filtering ? visible : shown;
+  const virtuoso = useRef<VirtuosoHandle | null>(null);
+  const attach = useCallback((handle: VirtuosoHandle | null) => {
+    virtuoso.current = handle;
+  }, []);
+  const listKeys = useListKeys({
+    ...props.keys,
+    list: props.list,
+    order,
+    selection: props.selection,
+    onSelect: props.onSelect,
+    scrollTo: (id) =>
+      virtuoso.current?.scrollIntoView({
+        index: (filtering ? visible : rows.map((row) => row.id)).indexOf(id),
+      }),
+  });
 
   return (
     <section
-      className="flex min-h-0 w-full min-w-0 flex-1 flex-col"
+      {...listKeys}
+      className="flex min-h-0 w-full min-w-0 flex-1 flex-col outline-none"
       data-testid={`${props.list}-list`}
     >
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b p-2">
@@ -90,6 +111,7 @@ export function ModListPanel(props: ModListPanelProps) {
           value={filter.query}
           onChange={(e) => setFilter({ ...filter, query: e.target.value })}
           placeholder={t("mods.listPanel.search")}
+          {...{ [SEARCH_ATTRIBUTE]: "" }}
           className={`${props.dividers ? "" : "ml-auto "}h-7 w-40 max-w-full`}
         />
       </header>
@@ -97,12 +119,13 @@ export function ModListPanel(props: ModListPanelProps) {
       {/* Dragging within a filtered view would be ambiguous, so filters disable it. */}
       {filtering ? (
         <Virtuoso
+          ref={attach}
           className="flex-1"
           data={visible}
           itemContent={(_, id) => row(props, id, visible)}
         />
       ) : (
-        <DraggableModList {...props} rows={rows} shown={shown} />
+        <DraggableModList {...props} rows={rows} shown={shown} onHandle={attach} />
       )}
     </section>
   );

@@ -1,6 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Virtuoso } from "react-virtuoso";
+import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import { SortableDividerRow } from "@/components/mods/SortableDividerRow";
 import type { ModListPanelProps } from "@/components/mods/ModListPanel";
@@ -13,6 +13,8 @@ type DraggableModListProps = ModListPanelProps & {
   rows: ActiveRow[];
   /** The ids of the mods shown, which a Shift+click range follows. */
   shown: string[];
+  /** Receives the handle of the list, to scroll it. */
+  onHandle?: (handle: VirtuosoHandle | null) => void;
 };
 
 /**
@@ -20,7 +22,7 @@ type DraggableModListProps = ModListPanelProps & {
  * list. Needs a `ModDnd` ancestor. The whole list area accepts drops, so an
  * empty list is still a target.
  */
-export function DraggableModList(props: DraggableModListProps) {
+export function DraggableModList({ onHandle, ...props }: DraggableModListProps) {
   const { setNodeRef, isOver } = useDroppable({ id: dropZoneId(props.list) });
   const positions = props.list === "active" ? positionsOf(props.ids) : null;
   const { dividers } = props;
@@ -38,6 +40,7 @@ export function DraggableModList(props: DraggableModListProps) {
         className="flex flex-1 flex-col data-[over=true]:bg-muted/40"
       >
         <Virtuoso
+          ref={onHandle}
           className="flex-1"
           data={props.rows}
           itemContent={(_, row) => {

@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SharedList } from "@/bindings";
@@ -8,8 +9,22 @@ import {
   MenubarItem,
   MenubarMenu,
   MenubarSeparator,
+  MenubarShortcut,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import { SHORTCUTS, ariaShortcut, type ShortcutId } from "@/lib/shortcuts";
+
+type ShortcutItemProps = ComponentProps<typeof MenubarItem> & { shortcut: ShortcutId };
+
+/** A menu item that shows its shortcut at the right edge. */
+function ShortcutItem({ shortcut, children, ...props }: ShortcutItemProps) {
+  return (
+    <MenubarItem aria-keyshortcuts={ariaShortcut(shortcut)} {...props}>
+      {children}
+      <MenubarShortcut>{SHORTCUTS[shortcut].label}</MenubarShortcut>
+    </MenubarItem>
+  );
+}
 
 type FileMenuProps = {
   gameId: string;
@@ -35,15 +50,15 @@ export function FileMenu(props: FileMenuProps) {
       <MenubarMenu>
         <MenubarTrigger>{t("toolbar.menu.file")}</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem disabled={disabled} onSelect={props.onImport}>
+          <ShortcutItem shortcut="open" disabled={disabled} onSelect={props.onImport}>
             {t("toolbar.list.open")}
-          </MenubarItem>
-          <MenubarItem disabled={disabled} onSelect={props.onAppend}>
+          </ShortcutItem>
+          <ShortcutItem shortcut="append" disabled={disabled} onSelect={props.onAppend}>
             {t("toolbar.list.append")}
-          </MenubarItem>
-          <MenubarItem disabled={disabled} onSelect={props.onExport}>
+          </ShortcutItem>
+          <ShortcutItem shortcut="export" disabled={disabled} onSelect={props.onExport}>
             {t("toolbar.list.export")}
-          </MenubarItem>
+          </ShortcutItem>
           <MenubarSeparator />
           <MenubarItem disabled={disabled} onSelect={() => links.setImportOpen(true)}>
             {t("toolbar.list.importLink")}
@@ -60,7 +75,9 @@ export function FileMenu(props: FileMenuProps) {
           </MenubarItem>
           <FoldersMenu gameId={props.gameId} />
           <MenubarSeparator />
-          <MenubarItem onSelect={props.onSettings}>{t("toolbar.settings")}</MenubarItem>
+          <ShortcutItem shortcut="settings" onSelect={props.onSettings}>
+            {t("toolbar.settings")}
+          </ShortcutItem>
         </MenubarContent>
       </MenubarMenu>
       <LinkDialogs actions={links} />
