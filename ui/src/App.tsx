@@ -11,6 +11,7 @@ import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
+import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { RulesDialog } from "@/components/rules/RulesDialog";
 import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
@@ -35,6 +36,7 @@ import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
+import { useSortReview } from "@/hooks/useSortReview";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { focusSearch } from "@/lib/listFocus";
@@ -109,6 +111,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     list.dispatch,
     () => void list.sort(),
   );
+  const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
   return {
     ...list,
     ...unsavedGuard,
@@ -125,6 +128,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     steamcmd,
     textures,
     activateDependencies,
+    sortReview,
   };
 }
 
@@ -158,6 +162,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     steamcmd,
     textures,
     activateDependencies,
+    sortReview,
     ...discard
   } = useModManager(gameId, showMissing);
   const listReady = state.status === "ready";
@@ -187,7 +192,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         unsaved={unsaved}
         onRescan={rescan}
         onModInstalled={rescan}
-        onSort={sort}
+        onSort={() => void sortReview.request()}
         onSave={saveList}
         onSettings={openSettings}
         updatingRules={rules.updating}
@@ -254,6 +259,14 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onUpdate={steamcmd.supported ? steamcmd.start : undefined}
       />
       <SteamCmdDialog download={steamcmd} />
+      {state.status === "ready" && (
+        <SortReviewDialog
+          gameId={gameId}
+          review={sortReview}
+          mods={state.mods}
+          steamcmd={steamcmd}
+        />
+      )}
       <ToddsDialog run={textures} />
       {state.status === "ready" && (
         <RulesDialog

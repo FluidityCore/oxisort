@@ -83,5 +83,10 @@
     "notInstalled": "Not installed",
     "installed": "Installed",
     "installedVersion": "Installed ({{version}})"
+  },
+  "sort": {
+    "title": "Sorting",
+    "reviewDependencies": "Review missing dependencies before sorting",
+    "reviewHelp": "Sorting first lists the dependencies of the active mods that are inactive or not installed."
   }
 }

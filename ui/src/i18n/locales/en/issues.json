@@ -29,5 +29,22 @@
     "remove": "Remove",
     "copied": "Copied {{id}}",
     "copyFailed": "Couldn't copy to the clipboard"
+  },
+  "sortReview": {
+    "title": "Missing dependencies",
+    "description": "Some active mods need mods that aren't active. Choose what to do before sorting.",
+    "showSatisfied": "Show satisfied dependencies",
+    "group": {
+      "inactive": "Installed but inactive",
+      "missing": "Not installed",
+      "satisfied": "Already active"
+    },
+    "activate": "Activate {{name}}",
+    "requiredBy": "Required by {{mods}}",
+    "workshop": "Workshop",
+    "search": "Search",
+    "download": "SteamCMD",
+    "sortWithout": "Sort without adding",
+    "addAndSort": "Add selected and sort"
   }
 }
