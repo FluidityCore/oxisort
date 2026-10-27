@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SquarePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
@@ -7,12 +7,12 @@ import type { DividerActions } from "@/components/mods/DividerRow";
 import { DraggableModList } from "@/components/mods/DraggableModList";
 import { FilterBar } from "@/components/mods/FilterBar";
 import { ModRow, type ToggleDirection } from "@/components/mods/ModRow";
+import { SearchBox } from "@/components/mods/SearchBox";
 import { SortControl } from "@/components/mods/SortControl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useListKeys, type ListKeyActions } from "@/hooks/useListKeys";
-import { SEARCH_ATTRIBUTE } from "@/lib/listFocus";
-import { NO_FILTER, filterMods, isFiltering, sourcesOf } from "@/lib/modFilter";
+import { loadFilter, saveFilter } from "@/lib/filterPreference";
+import { filterMods, isFiltering, sourcesOf, tagsOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { TranslationNames } from "@/lib/translations";
 import type { Divider, IssuesById, ModsById, NotesById } from "@/lib/types";
@@ -28,6 +28,8 @@ export type DividerList = DividerActions & {
 };
 
 export type ModListPanelProps = {
+  /** The game whose mods these are; its filters are remembered apart from other games'. */
+  gameId: string;
   title: string;
   /** Which list this is; the active one shows each mod's load position. */
   list: ListName;
@@ -56,8 +58,10 @@ export type ModListPanelProps = {
 
 export function ModListPanel(props: ModListPanelProps) {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState(NO_FILTER);
+  const [filter, setFilter] = useState(() => loadFilter(props.gameId, props.list));
+  useEffect(() => saveFilter(props.gameId, props.list, filter), [props.gameId, props.list, filter]);
   const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
+  const tags = useMemo(() => tagsOf(props.notes), [props.notes]);
   const filtering = isFiltering(filter);
   const visible = useMemo(
     () => filterMods(props.ids, props.mods, props.issues, props.stats, filter, props.notes),
@@ -65,7 +69,10 @@ export function ModListPanel(props: ModListPanelProps) {
   );
   const rows = useMemo(() => shownRows(props.ids, props.dividers), [props.ids, props.dividers]);
   const shown = useMemo(() => modIds(rows), [rows]);
-  const order = filtering ? visible : shown;
+  const matching = useMemo(() => new Set(visible), [visible]);
+  // Dimming keeps every mod in the list; only matching mods stay at full strength.
+  const listed = filter.hide ? visible : props.ids;
+  const order = filtering ? listed : shown;
   const virtuoso = useRef<VirtuosoHandle | null>(null);
   const attach = useCallback((handle: VirtuosoHandle | null) => {
     virtuoso.current = handle;
@@ -78,7 +85,7 @@ export function ModListPanel(props: ModListPanelProps) {
     onSelect: props.onSelect,
     scrollTo: (id) =>
       virtuoso.current?.scrollIntoView({
-        index: (filtering ? visible : rows.map((row) => row.id)).indexOf(id),
+        index: (filtering ? listed : rows.map((row) => row.id)).indexOf(id),
       }),
   });
 
@@ -107,22 +114,20 @@ export function ModListPanel(props: ModListPanelProps) {
             <SquarePlus /> {t("mods.listPanel.addDivider")}
           </Button>
         )}
-        <Input
-          value={filter.query}
-          onChange={(e) => setFilter({ ...filter, query: e.target.value })}
-          placeholder={t("mods.listPanel.search")}
-          {...{ [SEARCH_ATTRIBUTE]: "" }}
-          className={`${props.dividers ? "" : "ml-auto "}h-7 w-40 max-w-full`}
+        <SearchBox
+          filter={filter}
+          onChange={setFilter}
+          className={props.dividers ? "" : "ml-auto"}
         />
       </header>
-      <FilterBar sources={sources} filter={filter} onChange={setFilter} />
+      <FilterBar sources={sources} tags={tags} filter={filter} onChange={setFilter} />
       {/* Dragging within a filtered view would be ambiguous, so filters disable it. */}
       {filtering ? (
         <Virtuoso
           ref={attach}
           className="flex-1"
-          data={visible}
-          itemContent={(_, id) => row(props, id, visible)}
+          data={listed}
+          itemContent={(_, id) => row(props, id, listed, !matching.has(id))}
         />
       ) : (
         <DraggableModList {...props} rows={rows} shown={shown} onHandle={attach} />
@@ -131,7 +136,7 @@ export function ModListPanel(props: ModListPanelProps) {
   );
 }
 
-function row(props: ModListPanelProps, id: string, order: string[]) {
+function row(props: ModListPanelProps, id: string, order: string[], dimmed = false) {
   return (
     <ModRow
       mod={props.mods[id]}
@@ -140,6 +145,7 @@ function row(props: ModListPanelProps, id: string, order: string[]) {
       note={props.notes[id]}
       translations={props.translations?.[id]}
       selected={props.selection.has(id)}
+      dimmed={dimmed}
       toggle={props.toggle}
       onSelect={(mode) => props.onSelect(id, mode, order)}
       onToggle={() => props.onToggle(id)}

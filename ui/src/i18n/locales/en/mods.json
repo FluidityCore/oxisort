@@ -31,7 +31,34 @@
     "errors": "Errors",
     "warnings": "Warnings",
     "recent": "Recently updated",
-    "recentTitle": "Changed in the last {{days}} days"
+    "recentTitle": "Changed in the last {{days}} days",
+    "panel": {
+      "open": "More filters",
+      "title": "Filters",
+      "type": "Type",
+      "types": {
+        "all": "All",
+        "code": "C#",
+        "data": "XML only"
+      },
+      "tags": "Tags",
+      "untagged": "No tags",
+      "noTagsYet": "No mod has tags yet.",
+      "tagMode": "Match tags",
+      "tagModes": {
+        "any": "Any",
+        "anyTitle": "Mods with at least one of the chosen tags",
+        "all": "All",
+        "allTitle": "Mods with every chosen tag"
+      },
+      "color": "Color",
+      "colorOption": "Filter by {{color}}",
+      "noColor": "No color",
+      "display": "Filtered mods",
+      "hide": "Hide",
+      "dim": "Dim",
+      "clear": "Clear filters"
+    }
   },
   "issueIcon": {
     "hasErrors": "Has errors",
@@ -157,5 +184,18 @@
     "unsubscribed": "Unsubscribed from {{count}} mods. Steam will remove them shortly.",
     "unsubscribeFailed": "Couldn't unsubscribe from {{id}}: {{reason}}",
     "noDependencies": "No inactive dependencies to activate"
+  },
+  "search": {
+    "field": "Search in",
+    "fields": {
+      "all": "All fields",
+      "name": "Name",
+      "author": "Author",
+      "packageId": "Package id",
+      "workshopId": "Workshop id",
+      "version": "Version",
+      "notes": "Notes",
+      "tags": "Tags"
+    }
   }
 }

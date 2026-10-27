@@ -31,7 +31,34 @@
     "errors": "Errores",
     "warnings": "Advertencias",
     "recent": "Actualizados recientemente",
-    "recentTitle": "Modificados en los últimos {{days}} días"
+    "recentTitle": "Modificados en los últimos {{days}} días",
+    "panel": {
+      "open": "Más filtros",
+      "title": "Filtros",
+      "type": "Tipo",
+      "types": {
+        "all": "Todos",
+        "code": "C#",
+        "data": "Solo XML"
+      },
+      "tags": "Etiquetas",
+      "untagged": "Sin etiquetas",
+      "noTagsYet": "Ningún mod tiene etiquetas todavía.",
+      "tagMode": "Coincidir etiquetas",
+      "tagModes": {
+        "any": "Alguna",
+        "anyTitle": "Mods con al menos una de las etiquetas elegidas",
+        "all": "Todas",
+        "allTitle": "Mods con todas las etiquetas elegidas"
+      },
+      "color": "Color",
+      "colorOption": "Filtrar por {{color}}",
+      "noColor": "Sin color",
+      "display": "Mods filtrados",
+      "hide": "Ocultar",
+      "dim": "Atenuar",
+      "clear": "Quitar filtros"
+    }
   },
   "issueIcon": {
     "hasErrors": "Tiene errores",
@@ -157,5 +184,18 @@
     "unsubscribed": "Se canceló la suscripción a {{count}} mods. Steam los eliminará en breve.",
     "unsubscribeFailed": "No se pudo cancelar la suscripción a {{id}}: {{reason}}",
     "noDependencies": "No hay dependencias inactivas por activar"
+  },
+  "search": {
+    "field": "Buscar en",
+    "fields": {
+      "all": "Todos los campos",
+      "name": "Nombre",
+      "author": "Autor",
+      "packageId": "Id del paquete",
+      "workshopId": "Id de Workshop",
+      "version": "Versión",
+      "notes": "Notas",
+      "tags": "Etiquetas"
+    }
   }
 }
