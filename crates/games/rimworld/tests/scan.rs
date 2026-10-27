@@ -146,3 +146,11 @@ fn preview_is_found_ignoring_case() {
     let odd = find(&report, "test.mod.oddcase");
     assert!(odd.preview.as_deref().is_some_and(|path| path.is_file()));
 }
+
+#[test]
+fn mods_with_assemblies_are_flagged_as_code() {
+    let report = scan_fixture();
+    assert_eq!(find(&report, "test.mod.workshop").extra["has_code"], true);
+    assert_eq!(find(&report, "test.mod.a").extra["has_code"], false);
+    assert_eq!(find(&report, "ludeon.rimworld").extra["has_code"], false);
+}

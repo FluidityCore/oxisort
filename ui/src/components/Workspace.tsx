@@ -106,6 +106,7 @@ export function Workspace(props: WorkspaceProps) {
     if (result.status === "error") toast.error(describeError(result.error));
   };
   const shared = {
+    gameId,
     mods: state.mods,
     notes: state.notes,
     issues: issuesById,
