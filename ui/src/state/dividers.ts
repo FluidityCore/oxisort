@@ -51,15 +51,6 @@ export function fromRows(
   return { active, dividers: placed };
 }
 
-/** The rows with `id` taken out and put back at `to` (an index of the rows without it). */
-export function moveRow(rows: ActiveRow[], id: string, to: number): ActiveRow[] {
-  const moved = rows.find((row) => row.id === id);
-  if (!moved) return rows;
-  const rest = rows.filter((row) => row.id !== id);
-  const at = Math.min(Math.max(to, 0), rest.length);
-  return [...rest.slice(0, at), moved, ...rest.slice(at)];
-}
-
 /**
  * Dividers after `active` changed to `next` by sorting or replacing it: each one
  * stays after its mod; if that mod is gone, it keeps its place by position.

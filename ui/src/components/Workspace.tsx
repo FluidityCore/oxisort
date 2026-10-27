@@ -142,6 +142,7 @@ export function Workspace(props: WorkspaceProps) {
           active={state.active}
           inactive={state.inactive}
           dividers={state.dividers}
+          selection={state.selection}
           dispatch={dispatch}
         >
           <WorkspacePanels

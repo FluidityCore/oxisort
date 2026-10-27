@@ -4,6 +4,9 @@
     "title_other": "¿Eliminar {{count}} mods?",
     "description": "Sus carpetas se mueven a la papelera de reciclaje y la lista de mods se escanea de nuevo."
   },
+  "dnd": {
+    "carrying": "{{count}} mods"
+  },
   "unsubscribeDialog": {
     "title_one": "¿Cancelar la suscripción a este mod?",
     "title_other": "¿Cancelar la suscripción a {{count}} mods?",
