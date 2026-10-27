@@ -1,5 +1,6 @@
 import type { TranslationPair } from "@/bindings";
 import { insertTranslations } from "@/lib/translations";
+import { isExpansion, isOfficial } from "@/lib/modActions";
 import { sortMods, type InactiveSort, type StatsById } from "@/lib/modSort";
 import type {
   Divider,
@@ -85,6 +86,10 @@ export type ModListAction =
   /** A mod list read from a file: its new installed mods go to the end of the active list. */
   | { type: "append"; active: string[]; missing: string[] }
   | { type: "saved"; ids: string[]; dividers: Divider[] }
+  /** Leaves only the official mods active (not the expansions too, if `removeExpansions`). */
+  | { type: "clear"; removeExpansions: boolean }
+  /** Goes back to the active list as last read or saved. */
+  | { type: "restore" }
   | { type: "sortInactive"; sort: InactiveSort }
   /** Folder stats measured for `scan`; ignored if the game was scanned again since. */
   | { type: "stats"; scan: ScanResult; stats: StatsById }
@@ -198,6 +203,26 @@ function appendActive(state: ReadyState, ids: string[], missing: string[]): Read
   const known = new Set([...state.active, ...state.missing]);
   const newMissing = unique(missing).filter((id) => !known.has(id) && !(id in state.mods));
   return { ...next, missing: [...state.missing, ...newMissing] };
+}
+
+/** Keeps only the official mods active, in their order, and drops the missing ones. */
+function clear(state: ReadyState, removeExpansions: boolean): ReadyState {
+  const keep = (id: string) =>
+    isOfficial(state.mods[id]) && !(removeExpansions && isExpansion(state.mods[id]));
+  const next = deactivateMany(
+    state,
+    state.active.filter((id) => !keep(id)),
+  );
+  return { ...next, missing: [] };
+}
+
+/** The active list, missing ids and dividers as last read or saved. */
+function restore(state: ReadyState): ReadyState {
+  if (!state.saved) return state;
+  const active = state.saved.filter((id) => id in state.mods);
+  const missing = unique(state.saved.filter((id) => !(id in state.mods)));
+  const inactive = inactiveFor(state, active);
+  return { ...state, active, missing, inactive, dividers: state.savedDividers };
 }
 
 function deactivateMany(state: ReadyState, ids: string[]): ReadyState {
@@ -376,6 +401,10 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return appendActive(state, action.active, action.missing);
     case "saved":
       return { ...state, saved: action.ids, savedDividers: action.dividers };
+    case "clear":
+      return clear(state, action.removeExpansions);
+    case "restore":
+      return restore(state);
     case "sortInactive":
       return {
         ...state,

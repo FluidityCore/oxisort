@@ -36,6 +36,19 @@
     "copyUrl": "Copy URL",
     "open": "Open list…"
   },
+  "clear": {
+    "menu": "Clear active list…",
+    "title": "Clear the active list?",
+    "description": "Only the official content stays active. You can bring the list back with Restore or by discarding your changes.",
+    "expansions": "Also remove the expansions (DLC)",
+    "confirm": "Clear"
+  },
+  "restore": {
+    "menu": "Restore list…",
+    "title": "Restore the active list?",
+    "description": "The active list goes back to how it was last loaded or saved. Your unsaved changes to it are lost.",
+    "confirm": "Restore"
+  },
   "replacements": "Replacements",
   "updateRules": "Update community rules",
   "textures": {
