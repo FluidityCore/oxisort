@@ -6,7 +6,7 @@ use oxisort_core::{Pull, SortRules, Tier};
 
 /// Load-order patchers, Harmony and official content, in the order the game
 /// expects them.
-const LOAD_FIRST: [&str; 9] = [
+pub(crate) const LOAD_FIRST: [&str; 9] = [
     "zetrith.prepatcher",
     "brrainz.harmony",
     "brrainz.visualexceptions",

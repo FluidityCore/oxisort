@@ -1,5 +1,5 @@
 {
-  "noActiveList": "The game hasn't created its active mod list yet. Launch the game once to enable saving.",
+  "noActiveList": "The game hasn't created its active mod list yet. Saving will create it.",
   "gameNotFound": "Game not found: {{detail}}",
   "unknownGame": "Unsupported game: {{detail}}",
   "notScanned": "Mods haven't been scanned yet.",

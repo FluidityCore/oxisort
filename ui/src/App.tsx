@@ -176,7 +176,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     open: listReady ? importList : undefined,
     append: listReady ? appendList : undefined,
     export: listReady ? exportList : undefined,
-    save: state.status === "ready" && state.scan.active ? saveList : undefined,
+    save: listReady ? saveList : undefined,
     settings: openSettings,
     search: focusSearch,
   });

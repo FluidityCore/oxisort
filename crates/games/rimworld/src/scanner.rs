@@ -11,6 +11,7 @@ use serde_json::json;
 use crate::about::{About, parse_about};
 use crate::game_id;
 use crate::modsconfig::EXPANSION_PREFIX;
+use crate::official;
 
 pub fn scan(paths: &GamePaths, game_version: Option<&str>) -> ScanReport {
     let (dirs, mut issues) = collect_mod_dirs(&paths.mod_roots);
@@ -26,7 +27,11 @@ pub fn scan(paths: &GamePaths, game_version: Option<&str>) -> ScanReport {
             Err(issue) => issues.push(issue),
         }
     }
-    ScanReport { mods, issues }
+    ScanReport {
+        official: official::content(&mods),
+        mods,
+        issues,
+    }
 }
 
 /// Every subfolder of every existing root, paired with the root's label.

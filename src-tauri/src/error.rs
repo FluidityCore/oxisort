@@ -17,8 +17,6 @@ pub enum CommandError {
     Unavailable(String),
     /// Mods (by id) forming each dependency cycle.
     Cycle(Vec<Vec<String>>),
-    /// The game's active list doesn't exist yet, so it can't be saved.
-    NoActiveList,
     /// Reading or writing a game file failed.
     File(String),
     /// The copy of this game (by id) that Oxisort started is still running.

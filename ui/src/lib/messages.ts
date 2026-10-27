@@ -3,7 +3,7 @@ import { t } from "i18next";
 import type { CatalogEntries } from "@/lib/catalog";
 import type { CommandError, Issue, ModsById } from "@/lib/types";
 
-/** Why saving isn't possible yet. */
+/** Saving creates the game's active list, which it hasn't written yet. */
 export function noActiveList(): string {
   return t("errors.noActiveList");
 }
@@ -24,8 +24,6 @@ export function describeError(error: CommandError): string {
       return t("errors.cycle", {
         cycles: error.detail.map((cycle) => cycle.join(" → ")).join("; "),
       });
-    case "NoActiveList":
-      return noActiveList();
     case "File":
       return error.detail;
     case "AlreadyRunning":
