@@ -14,7 +14,7 @@ const FILE_NAME: &str = "ModsConfig.xml";
 /// Timestamped backups kept next to the file; older ones are deleted.
 const BACKUPS_KEPT: usize = 10;
 /// Package ids of the official expansions (Royalty, Ideology…), not the base game.
-const EXPANSION_PREFIX: &str = "ludeon.rimworld.";
+pub(crate) const EXPANSION_PREFIX: &str = "ludeon.rimworld.";
 
 /// Active package ids, lowercased, in load order.
 pub fn parse_active(xml: &str) -> Result<Vec<String>, String> {

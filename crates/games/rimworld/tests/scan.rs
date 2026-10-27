@@ -95,6 +95,17 @@ fn official_core_without_name_uses_folder_name() {
 }
 
 #[test]
+fn official_expansions_are_flagged_but_not_the_base_game() {
+    let report = scan_fixture();
+    assert_eq!(find(&report, "ludeon.rimworld").extra["expansion"], false);
+    assert_eq!(
+        find(&report, "ludeon.rimworld.biotech").extra["expansion"],
+        true
+    );
+    assert_eq!(find(&report, "test.mod.a").extra["expansion"], false);
+}
+
+#[test]
 fn workshop_mod_gets_its_workshop_id() {
     let report = scan_fixture();
     let workshop = find(&report, "test.mod.workshop");

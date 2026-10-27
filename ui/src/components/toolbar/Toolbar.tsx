@@ -48,6 +48,8 @@ type ToolbarProps = {
   onToggleLog: () => void;
   onTroubleshooting: () => void;
   onActivateDependencies: () => void;
+  onClear: (removeExpansions: boolean) => void;
+  onRestore: () => void;
   steamCmdSupported: boolean;
   replacements: Replacements;
   textures: ToddsRun;
@@ -92,6 +94,11 @@ function ToolbarMenus(props: ToolbarProps) {
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
         onActivateDependencies={props.onActivateDependencies}
+        clearRestore={{
+          canRestore: props.unsaved,
+          onClear: props.onClear,
+          onRestore: props.onRestore,
+        }}
       />
       <RulesMenu
         community={scan?.community_rules ?? null}

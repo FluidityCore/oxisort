@@ -191,6 +191,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onToggleLog={() => setLogOpen((open) => !open)}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
         onActivateDependencies={() => void activateDependencies()}
+        onClear={(removeExpansions) => dispatch({ type: "clear", removeExpansions })}
+        onRestore={() => dispatch({ type: "restore" })}
         steamCmdSupported={steamcmd.supported}
         replacements={replacements}
         textures={textures}

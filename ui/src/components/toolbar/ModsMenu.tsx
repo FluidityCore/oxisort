@@ -3,6 +3,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ReplacementsDialog } from "@/components/replacements/ReplacementsDialog";
+import {
+  ClearRestoreDialogs,
+  ClearRestoreItems,
+  type Asking,
+  type ClearRestoreProps,
+} from "@/components/toolbar/ClearRestoreItems";
 import { AddModDialog, AddModMenu, useAddMod } from "@/components/toolbar/AddModMenu";
 import {
   MenubarContent,
@@ -21,6 +27,7 @@ type ModsMenuProps = {
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   onActivateDependencies: () => void;
+  clearRestore: ClearRestoreProps;
 };
 
 /** Adding mods and keeping the installed ones in order. */
@@ -28,6 +35,7 @@ export function ModsMenu(props: ModsMenuProps) {
   const { t } = useTranslation();
   const { disabled, replacements } = props;
   const [replacementsOpen, setReplacementsOpen] = useState(false);
+  const [asking, setAsking] = useState<Asking>(null);
   const add = useAddMod(props.gameId, props.onModInstalled);
   const count = replacements.list.length;
   return (
@@ -48,9 +56,20 @@ export function ModsMenu(props: ModsMenuProps) {
           <MenubarItem disabled={disabled} onSelect={props.onActivateDependencies}>
             {t("issues.panel.activateDependencies")}
           </MenubarItem>
+          <MenubarSeparator />
+          <ClearRestoreItems
+            disabled={disabled}
+            canRestore={props.clearRestore.canRestore}
+            onAsk={setAsking}
+          />
         </MenubarContent>
       </MenubarMenu>
       <AddModDialog add={add} />
+      <ClearRestoreDialogs
+        {...props.clearRestore}
+        asking={asking}
+        onClose={() => setAsking(null)}
+      />
       <ReplacementsDialog
         open={replacementsOpen}
         onOpenChange={setReplacementsOpen}

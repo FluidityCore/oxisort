@@ -36,6 +36,19 @@
     "copyUrl": "Copiar URL",
     "open": "Abrir lista…"
   },
+  "clear": {
+    "menu": "Vaciar lista activa…",
+    "title": "¿Vaciar la lista activa?",
+    "description": "Solo queda activo el contenido oficial. Puedes recuperar la lista con Restaurar o descartando los cambios.",
+    "expansions": "Quitar también las expansiones (DLC)",
+    "confirm": "Vaciar"
+  },
+  "restore": {
+    "menu": "Restaurar lista…",
+    "title": "¿Restaurar la lista activa?",
+    "description": "La lista activa vuelve a como se cargó o guardó por última vez. Se pierden tus cambios sin guardar en ella.",
+    "confirm": "Restaurar"
+  },
   "replacements": "Reemplazos",
   "updateRules": "Actualizar reglas de la comunidad",
   "textures": {

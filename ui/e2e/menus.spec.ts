@@ -20,7 +20,14 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
   },
   {
     menu: "Mods",
-    items: ["Add mod", "Replacements", "Check for mod updates", "Activate dependencies"],
+    items: [
+      "Add mod",
+      "Replacements",
+      "Check for mod updates",
+      "Activate dependencies",
+      "Clear active list…",
+      "Restore list…",
+    ],
   },
   { menu: "Rules", items: ["My rules", /^Update community rules/] },
   { menu: "Workshop", items: ["Browse Workshop", "SteamCMD"] },
