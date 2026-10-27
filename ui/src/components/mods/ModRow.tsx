@@ -3,11 +3,12 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { IssueIcon } from "@/components/mods/IssueIcon";
+import { ModTooltip } from "@/components/mods/ModTooltip";
 import { NoteBadges } from "@/components/mods/NoteBadges";
 import { TranslationIcon } from "@/components/mods/TranslationIcon";
 import { Button } from "@/components/ui/button";
 import { swatch } from "@/lib/modColors";
-import type { Issue, Mod, ModNote } from "@/lib/types";
+import type { FolderStats, Issue, Mod, ModNote } from "@/lib/types";
 import type { SelectMode } from "@/state/modListReducer";
 
 export type ToggleDirection = "activate" | "deactivate";
@@ -20,6 +21,10 @@ export type ModRowProps = {
   note?: ModNote;
   /** Names of this mod's installed translations, when the status is shown. */
   translations?: string[];
+  /** Folder size and newest file time of the mod, once measured. */
+  stats?: FolderStats;
+  /** Keeps the hover tooltip closed, e.g. while a drag is in progress. */
+  tooltipDisabled?: boolean;
   selected: boolean;
   toggle: ToggleDirection;
   onSelect: (mode: SelectMode) => void;
@@ -46,6 +51,8 @@ export function ModRow({
   issues,
   note,
   translations,
+  stats,
+  tooltipDisabled = false,
   selected,
   toggle,
   onSelect,
@@ -55,7 +62,7 @@ export function ModRow({
 }: ModRowProps) {
   const { t } = useTranslation();
   const ToggleIcon = toggle === "activate" ? ArrowRight : ArrowLeft;
-  return (
+  const row = (
     <div
       ref={rowRef}
       {...rowProps}
@@ -90,5 +97,10 @@ export function ModRow({
         <ToggleIcon />
       </Button>
     </div>
+  );
+  return (
+    <ModTooltip mod={mod} stats={stats} disabled={tooltipDisabled}>
+      {row}
+    </ModTooltip>
   );
 }
