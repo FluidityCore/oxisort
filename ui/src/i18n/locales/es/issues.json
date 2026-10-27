@@ -29,5 +29,22 @@
     "remove": "Quitar",
     "copied": "Se copió {{id}}",
     "copyFailed": "No se pudo copiar al portapapeles"
+  },
+  "sortReview": {
+    "title": "Dependencias faltantes",
+    "description": "Algunos mods activos necesitan mods que no están activos. Elige qué hacer antes de ordenar.",
+    "showSatisfied": "Mostrar dependencias satisfechas",
+    "group": {
+      "inactive": "Instaladas pero inactivas",
+      "missing": "Sin instalar",
+      "satisfied": "Ya activas"
+    },
+    "activate": "Activar {{name}}",
+    "requiredBy": "Requerido por {{mods}}",
+    "workshop": "Workshop",
+    "search": "Buscar",
+    "download": "SteamCMD",
+    "sortWithout": "Ordenar sin agregar",
+    "addAndSort": "Agregar seleccionadas y ordenar"
   }
 }

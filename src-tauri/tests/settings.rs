@@ -87,3 +87,19 @@ fn app_settings_saved_before_the_language_still_load() {
     assert_eq!(loaded.language, None);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_dependency_review_is_on_until_the_game_skips_it() {
+    let dir = temp_config_dir("skip-dependency-review");
+    assert!(!settings::load(&dir, "rimworld").skip_dependency_review);
+
+    let skipped = GameSettings {
+        skip_dependency_review: true,
+        ..GameSettings::default()
+    };
+    settings::save(&dir, "rimworld", &skipped).expect("save settings");
+
+    assert!(settings::load(&dir, "rimworld").skip_dependency_review);
+    assert!(!settings::load(&dir, "othergame").skip_dependency_review);
+    let _ = std::fs::remove_dir_all(&dir);
+}
