@@ -7,6 +7,7 @@ import type { GameEntry } from "@/bindings";
 import { Workspace } from "@/components/Workspace";
 import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
+import { MissingOfficialDialog } from "@/components/mods/MissingOfficialDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
@@ -30,6 +31,7 @@ import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
 import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
+import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
 import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
@@ -95,6 +97,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
   const launch = useLaunch(gameId, unsaved, list.save);
+  const officialContent = useOfficialContentCheck(list.state, list.save);
   const ready = list.state.status === "ready" ? list.state : null;
   const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
@@ -119,6 +122,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     rescan,
     rules,
     launch,
+    officialContent,
     files,
     history,
     updates,
@@ -148,11 +152,11 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     dispatch,
     scan,
     sort,
-    save,
     unsaved,
     rescan,
     rules,
     launch,
+    officialContent,
     files,
     history,
     updates,
@@ -170,7 +174,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
   const importList = () => discard.guard(() => void files.importList());
   const appendList = () => void files.appendList();
   const exportList = () => void files.exportList();
-  const saveList = () => void save();
+  const saveList = officialContent.request;
   // The same conditions as the toolbar's buttons and menu items.
   useShortcuts({
     open: listReady ? importList : undefined,
@@ -278,6 +282,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
       )}
       <TroubleshootingDialog troubleshooting={troubleshooting} />
       <DiscardChangesDialog discard={discard} />
+      <MissingOfficialDialog check={officialContent} />
       <LaunchDialog launch={launch} />
       <RunningGameDialog launch={launch} />
     </div>

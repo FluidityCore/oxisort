@@ -1,4 +1,9 @@
 {
+  "officialContent": {
+    "title": "Falta contenido oficial",
+    "description": "El juego podría no iniciar con esta lista, porque estos paquetes oficiales no están instalados: {{ids}}.",
+    "saveAnyway": "Guardar igual"
+  },
   "deleteDialog": {
     "title_one": "¿Eliminar este mod?",
     "title_other": "¿Eliminar {{count}} mods?",
