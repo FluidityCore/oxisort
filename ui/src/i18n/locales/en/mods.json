@@ -4,6 +4,9 @@
     "title_other": "Delete {{count}} mods?",
     "description": "Their folders are moved to the recycle bin and the mod list is scanned again."
   },
+  "dnd": {
+    "carrying": "{{count}} mods"
+  },
   "unsubscribeDialog": {
     "title_one": "Unsubscribe from this mod?",
     "title_other": "Unsubscribe from {{count}} mods?",
