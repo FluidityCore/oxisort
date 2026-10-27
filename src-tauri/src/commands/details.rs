@@ -38,10 +38,20 @@ pub async fn mod_folder_stats(
         StatsLookup::Cached(stats) => return Ok(stats.as_ref().clone()),
         StatsLookup::Missing { scan } => scan,
     };
-    let folders = state.with_game(&game_id, |game| game.folders_by_id())?;
-    let stats = tauri::async_runtime::spawn_blocking(move || folder_stats::stats_by_id(folders))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))?;
+    let adapter = state.adapter(&game_id)?;
+    let (folders, paths) =
+        state.with_game(&game_id, |game| (game.folders_by_id(), game.paths.clone()))?;
+    let stats = tauri::async_runtime::spawn_blocking(move || {
+        let mut stats = folder_stats::stats_by_id(folders);
+        // Without update times the stats are still useful, so a bad file only drops them.
+        let versions = adapter
+            .installed_remote_versions(&paths)
+            .unwrap_or_default();
+        folder_stats::add_remote_updates(&mut stats, &versions);
+        stats
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?;
     let stats = Arc::new(stats);
     state.store_stats(&game_id, scan, Arc::clone(&stats))?;
     Ok(stats.as_ref().clone())

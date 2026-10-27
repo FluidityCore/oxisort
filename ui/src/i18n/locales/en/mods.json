@@ -122,7 +122,12 @@
     "name": "Name",
     "author": "Author",
     "size": "Folder size",
-    "modified": "Modified"
+    "modified": "Modified",
+    "version": "Version",
+    "packageId": "Package ID",
+    "color": "Color",
+    "tags": "Tags",
+    "remoteUpdated": "Updated on the Workshop"
   },
   "translations": {
     "show": "Show translation status",
