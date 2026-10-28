@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, activeIds, openedUrls } from "./sandbox";
+import { failToddsNext, toddsArgs, toddsFolders } from "./todds";
 import { button, chooseMenuItem, modRow } from "./ui";
 
 /** A harmless Windows program standing in for the game: it prints and exits. */
@@ -123,4 +124,69 @@ test("Play passes the custom arguments to the game", async ({ app }) => {
   const recorded = join(app.sandbox.gameDir, "args.txt");
   await expect.poll(() => readFile(recorded, "utf8").catch(() => "")).not.toBe("");
   expect(JSON.parse(await readFile(recorded, "utf8"))).toEqual(["first", "second word"]);
+});
+
+const BEFORE_LAUNCH = { "oxisort/todds.json": JSON.stringify({ run_before_launch: true }) };
+
+test.describe("with todds before launch on", () => {
+  test.use({ todds: true, seedFiles: BEFORE_LAUNCH });
+
+  test("Play optimizes the active mods first and then starts the game", async ({ app }) => {
+    await installFakeGame(app);
+    await button(app.page, "Play").click();
+
+    await expect(app.page.getByText("Game launched")).toBeVisible();
+    expect(await toddsArgs(app.sandbox)).toMatch(/^-f BC1 -af BC7 -on -vf -fs -ss Textures -t -p /);
+    expect(await toddsFolders(app.sandbox)).toHaveLength(INITIAL_ACTIVE.length);
+    await expect(app.page.getByRole("dialog", { name: "Optimize textures" })).toBeHidden();
+  });
+
+  test("a failure says so and Cancel leaves the game closed", async ({ app }) => {
+    await installFakeGame(app);
+    await failToddsNext(app.sandbox);
+    await button(app.page, "Play").click();
+
+    const dialog = app.page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Textures couldn't be optimized");
+    await expect(dialog).toContainText("todds failed");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await app.page.waitForTimeout(300);
+    await expect(app.page.getByText("Game launched")).toBeHidden();
+  });
+
+  test("a failure can be ignored by launching anyway", async ({ app }) => {
+    await installFakeGame(app);
+    await failToddsNext(app.sandbox);
+    await button(app.page, "Play").click();
+    await app.page.getByRole("alertdialog").getByRole("button", { name: "Launch anyway" }).click();
+
+    await expect(app.page.getByText("Game launched")).toBeVisible();
+  });
+});
+
+test.describe("with todds before launch off", () => {
+  test.use({ todds: true });
+
+  test("Play doesn't run todds", async ({ app }) => {
+    await installFakeGame(app);
+    await button(app.page, "Play").click();
+
+    await expect(app.page.getByText("Game launched")).toBeVisible();
+    await expect(toddsArgs(app.sandbox)).rejects.toThrow();
+  });
+});
+
+test.describe("with todds before launch on but not installed", () => {
+  test.use({ seedFiles: BEFORE_LAUNCH });
+
+  test("Play says todds isn't installed and offers to launch anyway", async ({ app }) => {
+    await installFakeGame(app);
+    await button(app.page, "Play").click();
+
+    const dialog = app.page.getByRole("alertdialog");
+    await expect(dialog).toContainText("todds isn't installed");
+    await dialog.getByRole("button", { name: "Launch anyway" }).click();
+    await expect(app.page.getByText("Game launched")).toBeVisible();
+  });
 });

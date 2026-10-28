@@ -280,3 +280,12 @@ export async function writeSave(
   await utimes(path, time, time);
   return path;
 }
+
+/** Writes `files` (relative to the sandbox root, with `/` separators) before the app starts. */
+export async function writeFiles(sandbox: Sandbox, files: Record<string, string>): Promise<void> {
+  for (const [relative, content] of Object.entries(files)) {
+    const path = join(sandbox.root, ...relative.split("/"));
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, content, "utf8");
+  }
+}
