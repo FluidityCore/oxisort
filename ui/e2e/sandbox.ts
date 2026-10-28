@@ -175,6 +175,7 @@ export type GameSettings = {
   review_integrity_after_scan?: boolean;
   ignored_unreadable?: string[];
   compare_last_save?: boolean;
+  recent_update_days?: number | null;
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
@@ -186,6 +187,21 @@ export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
 export async function openedUrls(sandbox: Sandbox): Promise<string[]> {
   const text = await readFile(sandbox.openUrlLog, "utf8").catch(() => "");
   return text.split("\n").filter((line) => line !== "");
+}
+
+/** Rewrites Steam's record of the installed Workshop items; rescan for the app to notice. */
+export async function setWorkshopUpdated(
+  sandbox: Sandbox,
+  updated: Record<string, number>,
+): Promise<void> {
+  const file = join(
+    sandbox.root,
+    "steam-library",
+    "steamapps",
+    "workshop",
+    "appworkshop_294100.acf",
+  );
+  await writeFile(file, workshopAcf(updated), "utf8");
 }
 
 /** Ids inside `<activeMods>`, in order. */
