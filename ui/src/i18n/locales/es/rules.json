@@ -31,7 +31,16 @@
     "addTo": "Agregar a {{label}}",
     "tier": "Nivel",
     "communityTiers": "Comunidad: {{tiers}}",
-    "communityTiersReplaced": "Comunidad: {{tiers}} (reemplazado por tu elección)"
+    "communityTiersReplaced": "Comunidad: {{tiers}} (reemplazado por tu elección)",
+    "about": "About.xml",
+    "commentPlaceholder": "Comentario…",
+    "commentOn": "Comentario sobre {{name}}",
+    "forceTop": "Forzar arriba",
+    "forceBottom": "Forzar abajo",
+    "duplicate": {
+      "User": "Duplicada de otra regla tuya",
+      "Community": "La comunidad ya dice esto"
+    }
   },
   "relation": {
     "load_after": "Cargar después de",
@@ -51,5 +60,18 @@
     "status": "Reglas de la comunidad: {{count}} mods · actualizadas el {{date}}",
     "updated": "Reglas de la comunidad actualizadas: {{count}} mods",
     "sourceSaved": "Origen de las reglas de la comunidad guardado"
+  },
+  "sources": {
+    "about": "Mostrar las reglas del propio mod (About.xml)",
+    "community": "Mostrar reglas de la comunidad"
+  },
+  "files": {
+    "label": "Importar y exportar",
+    "title": "Importar y exportar",
+    "description": "Guarda tus reglas, sus comentarios y los problemas ignorados en un archivo. Al importar se reemplazan los que tienes ahora.",
+    "export": "Exportar reglas…",
+    "import": "Importar reglas…",
+    "exported": "Reglas exportadas a {{path}}",
+    "imported": "Se importaron {{rules}} reglas y {{ignored}} problemas ignorados"
   }
 }

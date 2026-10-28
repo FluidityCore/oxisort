@@ -31,7 +31,16 @@
     "addTo": "Add to {{label}}",
     "tier": "Tier",
     "communityTiers": "Community: {{tiers}}",
-    "communityTiersReplaced": "Community: {{tiers}} (replaced by your choice)"
+    "communityTiersReplaced": "Community: {{tiers}} (replaced by your choice)",
+    "about": "About.xml",
+    "commentPlaceholder": "Comment…",
+    "commentOn": "Comment on {{name}}",
+    "forceTop": "Force to top",
+    "forceBottom": "Force to bottom",
+    "duplicate": {
+      "User": "Duplicate of another rule of yours",
+      "Community": "The community already says this"
+    }
   },
   "relation": {
     "load_after": "Load after",
@@ -51,5 +60,18 @@
     "status": "Community rules: {{count}} mods · updated {{date}}",
     "updated": "Community rules updated: {{count}} mods",
     "sourceSaved": "Community rules source saved"
+  },
+  "sources": {
+    "about": "Show the mod's own rules (About.xml)",
+    "community": "Show community rules"
+  },
+  "files": {
+    "label": "Import and export",
+    "title": "Import and export",
+    "description": "Saves your rules, their comments and the ignored issues to a file. Importing replaces the ones you have now.",
+    "export": "Export rules…",
+    "import": "Import rules…",
+    "exported": "Rules exported to {{path}}",
+    "imported": "Imported {{rules}} rules and {{ignored}} ignored issues"
   }
 }

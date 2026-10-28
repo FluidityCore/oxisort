@@ -128,6 +128,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             troubleshooting::verify_game_files,
             user_rules_commands::get_user_rules,
             user_rules_commands::save_user_rules,
+            user_rules_commands::export_user_rules,
+            user_rules_commands::import_user_rules,
             ignored::list_ignored_issues,
             ignored::ignore_issue,
             ignored::unignore_issue,
