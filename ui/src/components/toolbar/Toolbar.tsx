@@ -49,6 +49,7 @@ type ToolbarProps = {
   logOpen: boolean;
   onToggleLog: () => void;
   onTroubleshooting: () => void;
+  onFileSearch: () => void;
   onActivateDependencies: () => void;
   integrity: { duplicates: number; unreadable: number; onOpen: (panel: IntegrityPanel) => void };
   onClear: (removeExpansions: boolean) => void;
@@ -125,6 +126,7 @@ function ToolbarMenus(props: ToolbarProps) {
         logOpen={props.logOpen}
         onToggleLog={props.onToggleLog}
         onTroubleshooting={props.onTroubleshooting}
+        onFileSearch={props.onFileSearch}
       />
       <HelpMenu />
     </Menubar>

@@ -16,9 +16,10 @@ type ToolsMenuProps = {
   logOpen: boolean;
   onToggleLog: () => void;
   onTroubleshooting: () => void;
+  onFileSearch: () => void;
 };
 
-/** Texture optimization, the log and the troubleshooting checks. */
+/** Texture optimization, text search in files, the log and the troubleshooting checks. */
 export function ToolsMenu(props: ToolsMenuProps) {
   const { t } = useTranslation();
   const { disabled } = props;
@@ -27,6 +28,9 @@ export function ToolsMenu(props: ToolsMenuProps) {
       <MenubarTrigger>{t("toolbar.menu.tools")}</MenubarTrigger>
       <MenubarContent>
         <TexturesMenu run={props.textures} disabled={disabled} />
+        <MenubarItem disabled={disabled} onSelect={props.onFileSearch}>
+          {t("toolbar.fileSearch")}
+        </MenubarItem>
         <MenubarCheckboxItem
           checked={props.logOpen}
           disabled={disabled}
