@@ -177,6 +177,14 @@ pub trait GameAdapter: Send + Sync {
     fn parse_replacements(&self, _bytes: &[u8]) -> Result<Vec<Replacement>, AdapterError> {
         Ok(Vec::new())
     }
+    /// Where to download the list of mods that work on the current game version even though they don't declare it, if any.
+    fn no_version_warning_url(&self) -> Option<&'static str> {
+        None
+    }
+    /// Parses a downloaded list into the ids of the mods it names.
+    fn parse_no_version_warning(&self, _bytes: &[u8]) -> Result<Vec<String>, AdapterError> {
+        Ok(Vec::new())
+    }
     fn sort_rules(&self) -> SortRules;
     /// Installed game version, used to check mods' supported versions.
     fn game_version(&self, paths: &GamePaths) -> Option<String>;
