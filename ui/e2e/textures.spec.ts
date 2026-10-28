@@ -1,3 +1,4 @@
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -116,5 +117,91 @@ test.describe("with todds installed", () => {
     await expect(dialog.getByTestId("todds-summary")).toHaveText("Dry run finished for 1 mod.");
     const args = await toddsArgs(app.sandbox);
     expect(args).toBe(`-f BC1 -af BC7 -o -vf -fs -ss Textures -v -dr ${listFile(app)}`);
+  });
+
+  test("optimizing every mod goes over the installed mods, not only the active ones", async ({
+    app,
+  }) => {
+    await chooseMenuItem(app.page, "Tools", "Textures", "Optimize all mods");
+
+    const dialog = toddsDialog(app, "Optimize textures");
+    await expect(dialog.getByTestId("todds-summary")).toHaveText(/Finished \d+ mods\./);
+    const folders = await toddsFolders(app.sandbox);
+    expect(folders.length).toBeGreaterThan(4);
+    expect(folders.some((folder) => folder.endsWith("test-mod-a"))).toBe(true);
+    expect(folders.some((folder) => folder.endsWith("1000000001"))).toBe(true);
+  });
+
+  test("a custom preset replaces the default one when optimizing", async ({ app }) => {
+    await chooseMenuItem(app.page, "File", "Settings…");
+    const settings = app.page.getByRole("dialog", { name: "Settings" });
+    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    await settings
+      .getByRole("textbox", { name: "Custom todds arguments" })
+      .fill("-f BC7 -ss Sprites -o");
+    await settings.getByRole("button", { name: "Save todds options" }).click();
+    await expect(app.page.getByText("todds options saved")).toBeVisible();
+    await app.page.keyboard.press("Escape");
+
+    await openMenu(app, LOCAL);
+    await menuItem(app, "Optimize textures").click();
+    await expect(toddsDialog(app, "Optimize textures").getByTestId("todds-summary")).toHaveText(
+      "Finished 1 mod.",
+    );
+    expect(await toddsArgs(app.sandbox)).toBe(`-f BC7 -ss Sprites -o -p ${listFile(app)}`);
+  });
+
+  test("a custom preset with no arguments can't be saved", async ({ app }) => {
+    await chooseMenuItem(app.page, "File", "Settings…");
+    const settings = app.page.getByRole("dialog", { name: "Settings" });
+    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    await settings.getByRole("button", { name: "Save todds options" }).click();
+
+    await expect(app.page.getByText(/needs at least one argument/)).toBeVisible();
+    await expect(app.page.getByText("todds options saved")).toBeHidden();
+  });
+});
+
+const GAME = "steam-library/steamapps/common/RimWorld";
+const ORPHANS = {
+  local: `${GAME}/Mods/test-mod-a/Textures/Orphan.dds`,
+  workshop: "steam-library/steamapps/workshop/content/294100/1000000001/Textures/Orphan.dds",
+  official: `${GAME}/Data/Core/Textures/Orphan.dds`,
+  paired: `${GAME}/Mods/test-mod-a/Textures/Paired.dds`,
+  png: `${GAME}/Mods/test-mod-a/Textures/Paired.png`,
+};
+const ORPHAN_FILES = Object.fromEntries(Object.values(ORPHANS).map((path) => [path, "x"]));
+
+async function exists(app: App, path: string): Promise<boolean> {
+  return stat(join(app.sandbox.root, ...path.split("/"))).then(
+    () => true,
+    () => false,
+  );
+}
+
+test.describe("orphan textures", () => {
+  test.use({ seedFiles: ORPHAN_FILES });
+
+  test("are kept unless Settings says to delete them", async ({ app }) => {
+    await expect(app.page.getByTestId("active-list")).toBeVisible();
+    await app.page.waitForTimeout(500);
+    expect(await exists(app, ORPHANS.local)).toBe(true);
+  });
+
+  test.describe("with delete on startup on", () => {
+    test.use({
+      seedFiles: {
+        ...ORPHAN_FILES,
+        "oxisort/todds.json": JSON.stringify({ delete_orphans_on_start: true }),
+      },
+    });
+
+    test("only the .dds without a .png of local and Workshop mods go", async ({ app }) => {
+      await expect(app.page.getByText("Deleted 2 orphan .dds textures")).toBeVisible();
+      expect(await exists(app, ORPHANS.local)).toBe(false);
+      expect(await exists(app, ORPHANS.workshop)).toBe(false);
+      expect(await exists(app, ORPHANS.paired)).toBe(true);
+      expect(await exists(app, ORPHANS.official)).toBe(true);
+    });
   });
 });

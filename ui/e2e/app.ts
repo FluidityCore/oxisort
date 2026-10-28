@@ -10,7 +10,7 @@ import {
   type CatalogServer,
 } from "./catalog-server";
 import { APP_EXE, REPO_ROOT } from "./paths";
-import { createSandbox, removeSandbox, type Sandbox } from "./sandbox";
+import { createSandbox, removeSandbox, writeFiles, type Sandbox } from "./sandbox";
 import {
   UNREACHABLE_STEAM_URL,
   startSteamApi,
@@ -173,6 +173,8 @@ type Options = {
   releaseTag: string | null;
   /** Whether todds is installed, as a stand-in that records what it is run with (see `todds.ts`). */
   todds: boolean;
+  /** Files to write under the sandbox root before the app starts, by relative path. */
+  seedFiles: Record<string, string>;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -190,6 +192,7 @@ export const test = base.extend<{ app: App } & Options>({
   steamCmd: [null, { option: true }],
   releaseTag: [null, { option: true }],
   todds: [false, { option: true }],
+  seedFiles: [{}, { option: true }],
   app: async (
     {
       playwright,
@@ -207,6 +210,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamCmd,
       releaseTag,
       todds,
+      seedFiles,
     },
     use,
   ) => {
@@ -229,6 +233,7 @@ export const test = base.extend<{ app: App } & Options>({
     const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
     const steamCmdProgram = steamCmd ? await writeSteamCmd(sandbox, steamCmd.items) : "";
     const releasesServer = releaseTag ? await startReleasesServer(releaseTag) : null;
+    await writeFiles(sandbox, seedFiles);
     const toddsProgram = todds ? await writeTodds(sandbox) : "";
     const child = launch(
       sandbox,
