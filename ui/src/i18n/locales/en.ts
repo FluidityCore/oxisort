@@ -1,5 +1,6 @@
 import common from "./en/common.json";
 import errors from "./en/errors.json";
+import fileSearch from "./en/fileSearch.json";
 import app from "./en/app.json";
 import toolbar from "./en/toolbar.json";
 import settings from "./en/settings.json";
@@ -25,6 +26,7 @@ import acf from "./en/acf.json";
 export const en = {
   common,
   errors,
+  fileSearch,
   app,
   toolbar,
   settings,

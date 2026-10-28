@@ -1,0 +1,36 @@
+{
+  "title": "Search in files",
+  "description": "Looks for text in the files of your mods, without blocking the app. You can stop it at any time.",
+  "query": "Text to search for",
+  "placeholder": "Text or pattern…",
+  "search": "Search",
+  "stop": "Stop",
+  "scope": {
+    "label": "Where to search",
+    "all": "All mods",
+    "active": "Active mods",
+    "inactive": "Inactive mods",
+    "config": "Game config folder"
+  },
+  "options": {
+    "caseSensitive": "Match case",
+    "regex": "Regular expression",
+    "dataOnly": ".{{extension}} files only",
+    "skipTranslations": "Skip translations",
+    "skipGit": "Skip .git",
+    "skipSource": "Skip Source",
+    "skipTextures": "Skip Textures"
+  },
+  "configFolder": "Game config",
+  "searching_one": "Searching… {{count}} match so far",
+  "searching_other": "Searching… {{count}} matches so far",
+  "done_one": "{{count}} match in {{files}} files searched",
+  "done_other": "{{count}} matches in {{files}} files searched",
+  "truncated_one": "Stopped at {{count}} match. Narrow the search to see the rest.",
+  "truncated_other": "Stopped at {{count}} matches. Narrow the search to see the rest.",
+  "cancelled_one": "Search stopped with {{count}} match",
+  "cancelled_other": "Search stopped with {{count}} matches",
+  "openFile": "Open file",
+  "openFolder": "Show in folder",
+  "copyPath": "Copy path"
+}

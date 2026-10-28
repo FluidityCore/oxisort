@@ -1,0 +1,36 @@
+{
+  "title": "Buscar en archivos",
+  "description": "Busca texto en los archivos de tus mods sin bloquear la aplicación. Puedes detenerla en cualquier momento.",
+  "query": "Texto a buscar",
+  "placeholder": "Texto o patrón…",
+  "search": "Buscar",
+  "stop": "Detener",
+  "scope": {
+    "label": "Dónde buscar",
+    "all": "Todos los mods",
+    "active": "Mods activos",
+    "inactive": "Mods inactivos",
+    "config": "Carpeta de configuración del juego"
+  },
+  "options": {
+    "caseSensitive": "Distinguir mayúsculas",
+    "regex": "Expresión regular",
+    "dataOnly": "Solo archivos .{{extension}}",
+    "skipTranslations": "Omitir traducciones",
+    "skipGit": "Omitir .git",
+    "skipSource": "Omitir Source",
+    "skipTextures": "Omitir Textures"
+  },
+  "configFolder": "Configuración del juego",
+  "searching_one": "Buscando… {{count}} coincidencia hasta ahora",
+  "searching_other": "Buscando… {{count}} coincidencias hasta ahora",
+  "done_one": "{{count}} coincidencia en {{files}} archivos revisados",
+  "done_other": "{{count}} coincidencias en {{files}} archivos revisados",
+  "truncated_one": "Se detuvo en {{count}} coincidencia. Acota la búsqueda para ver el resto.",
+  "truncated_other": "Se detuvo en {{count}} coincidencias. Acota la búsqueda para ver el resto.",
+  "cancelled_one": "Búsqueda detenida con {{count}} coincidencia",
+  "cancelled_other": "Búsqueda detenida con {{count}} coincidencias",
+  "openFile": "Abrir archivo",
+  "openFolder": "Mostrar en la carpeta",
+  "copyPath": "Copiar ruta"
+}

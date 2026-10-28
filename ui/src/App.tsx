@@ -15,6 +15,7 @@ import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { RulesDialog } from "@/components/rules/RulesDialog";
+import { FileSearchDialog } from "@/components/search/FileSearchDialog";
 import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -38,6 +39,7 @@ import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdD
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
+import { useFileSearch } from "@/hooks/useFileSearch";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
 import { useSortReview } from "@/hooks/useSortReview";
@@ -112,6 +114,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
   const updates = useModUpdates(gameId);
   const troubleshooting = useTroubleshooting(gameId, rescan);
+  const fileSearch = useFileSearch(gameId, ready);
   const replacements = useReplacements(gameId, ready?.scan ?? null);
   const userRules = useUserRules(gameId);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
@@ -139,6 +142,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     history,
     updates,
     troubleshooting,
+    fileSearch,
     replacements,
     userRules,
     steamcmd,
@@ -176,6 +180,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     history,
     updates,
     troubleshooting,
+    fileSearch,
     replacements,
     userRules,
     steamcmd,
@@ -236,6 +241,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((open) => !open)}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
+        onFileSearch={() => fileSearch.setOpen(true)}
         onActivateDependencies={() => void activateDependencies()}
         integrity={{
           duplicates: integrity.duplicates.length,
@@ -321,6 +327,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         />
       )}
       <TroubleshootingDialog troubleshooting={troubleshooting} />
+      {state.status === "ready" && <FileSearchDialog search={fileSearch} mods={state.mods} />}
       <DiscardChangesDialog discard={discard} />
       <MissingOfficialDialog check={officialContent} />
       <LaunchDialog launch={launch} />
