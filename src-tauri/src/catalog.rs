@@ -5,19 +5,15 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::path::Path;
-use std::time::Duration;
 
 use oxisort_core::{CatalogMod, GameAdapter};
 use serde::Serialize;
 
+use crate::database_source::{self, Database};
 use crate::error::CommandError;
 use crate::remote_db;
 
-const FILE_NAME: &str = "catalog.json";
-/// The database is tens of megabytes: allow a slow connection.
-const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
-/// End-to-end tests point this at a local server; unset in normal use.
-const URL_VAR: &str = "OXISORT_CATALOG_URL";
+const DATABASE: Database = Database::Catalog;
 
 /// What the UI shows about the catalog: how old it is and how big.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
@@ -33,6 +29,15 @@ pub struct CatalogEntry {
     pub mod_id: String,
     pub name: String,
     pub remote_id: String,
+}
+
+/// A mod the catalog advises against downloading.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct BlacklistedMod {
+    pub remote_id: String,
+    pub name: String,
+    /// Why it is blacklisted; may be empty.
+    pub comment: String,
 }
 
 /// A parsed catalog with lookups by mod id and by remote id.
@@ -90,6 +95,21 @@ impl Catalog {
             .map(|&index| &self.mods[index])
     }
 
+    /// The `remote_ids` the catalog blacklists, in the order asked.
+    pub fn blacklisted(&self, remote_ids: &[String]) -> Vec<BlacklistedMod> {
+        remote_ids
+            .iter()
+            .filter_map(|id| {
+                let found = self.by_remote_id(id)?;
+                Some(BlacklistedMod {
+                    remote_id: id.clone(),
+                    name: found.name.clone(),
+                    comment: found.blacklist.clone()?,
+                })
+            })
+            .collect()
+    }
+
     /// Name and remote id of each of `mod_ids` the catalog knows, in that order.
     pub fn entries(&self, mod_ids: &[String]) -> Vec<CatalogEntry> {
         mod_ids
@@ -110,22 +130,14 @@ fn is_translation(found: &CatalogMod) -> bool {
     !found.translation_of.is_empty()
 }
 
-/// Where the game's catalog comes from; none if the game has no catalog.
-fn catalog_url(adapter: &dyn GameAdapter) -> Option<String> {
-    let default = adapter.catalog_url()?;
-    Some(match std::env::var(URL_VAR) {
-        Ok(url) if !url.is_empty() => url,
-        _ => default.to_string(),
-    })
-}
-
 /// The cached catalog, or `None` if it was never downloaded.
 pub fn load(
     base: &Path,
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Option<Catalog>, CommandError> {
-    let Some((bytes, modified_at)) = remote_db::read_cache(base, game_id, FILE_NAME) else {
+    let Some((bytes, modified_at)) = remote_db::read_cache(base, game_id, DATABASE.file_name())
+    else {
         return Ok(None);
     };
     let mods = adapter.parse_catalog(&bytes)?;
@@ -138,18 +150,10 @@ pub fn update(
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Catalog, CommandError> {
-    let url = catalog_url(adapter)
-        .ok_or_else(|| CommandError::Internal(format!("{game_id} has no mod catalog")))?;
-    let bytes = remote_db::download(&url, DOWNLOAD_TIMEOUT)?;
-    let mods = adapter.parse_catalog(&bytes)?;
-    remote_db::write_cache(base, game_id, FILE_NAME, &bytes)?;
-    Ok(Catalog::new(mods, now()))
-}
-
-fn now() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_secs())
+    let mods = database_source::update_cached(base, game_id, DATABASE, adapter, |bytes| {
+        adapter.parse_catalog(bytes)
+    })?;
+    Ok(Catalog::new(mods, remote_db::now_secs()))
 }
 
 #[cfg(test)]
@@ -163,6 +167,7 @@ mod tests {
             name: name.into(),
             requires: vec![],
             translation_of: translates.iter().map(|id| id.to_string()).collect(),
+            blacklist: None,
         }
     }
 
@@ -223,6 +228,22 @@ mod tests {
     }
 
     #[test]
+    fn blacklisted_lists_only_the_marked_items_among_those_asked() {
+        let mut bad = item("7", Some("bad.mod"), "Bad", &[]);
+        bad.blacklist = Some("Breaks saves".into());
+        let catalog = Catalog::new(vec![item("5", Some("b.mod"), "B", &[]), bad], 0);
+        let asked = ["5".to_string(), "7".to_string(), "99".to_string()];
+        assert_eq!(
+            catalog.blacklisted(&asked),
+            vec![BlacklistedMod {
+                remote_id: "7".into(),
+                name: "Bad".into(),
+                comment: "Breaks saves".into()
+            }]
+        );
+    }
+
+    #[test]
     fn status_counts_every_item() {
         assert_eq!(
             catalog().status(),
@@ -244,7 +265,7 @@ mod tests {
                 .is_none()
         );
 
-        remote_db::write_cache(&base, "example", FILE_NAME, b"{}").expect("write cache");
+        remote_db::write_cache(&base, "example", DATABASE.file_name(), b"{}").expect("write cache");
         let loaded = load(&base, "example", &game)
             .expect("loads")
             .expect("cached");

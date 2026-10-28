@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
+import { withoutBlacklisted } from "@/hooks/useBlacklistGuard";
 import { describeError } from "@/lib/messages";
 
 /** Sent by the Workshop browser window when the user presses its Subscribe button. */
@@ -25,7 +26,9 @@ export function useWorkshopSubscribe(gameId: string, onRescan: () => void) {
   const [pending, setPending] = useState<PendingSubscription | null>(null);
 
   const subscribe = useCallback(
-    async (target: string, ids: string[]) => {
+    async (target: string, asked: string[]) => {
+      const ids = await withoutBlacklisted(target, asked);
+      if (ids === null) return;
       const progress = toast.loading(t("workshop.subscribe.progress"));
       const result = await commands.subscribeMods(target, ids);
       toast.dismiss(progress);

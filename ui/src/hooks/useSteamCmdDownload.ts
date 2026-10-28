@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { commands, type DownloadStatus } from "@/bindings";
+import { withoutBlacklisted } from "@/hooks/useBlacklistGuard";
 import { describeError } from "@/lib/messages";
 
 const POLL_MS = 500;
@@ -45,8 +46,14 @@ export function useSteamCmdDownload(gameId: string, onDownloaded: () => void) {
   useRescanWhenDone(status, onDownloaded);
 
   /** Starts the download and opens its progress; false (with a toast) if it couldn't start. */
-  const start = async (items: WorkshopDownload[]): Promise<boolean> => {
-    const ids = items.map((item) => item.id);
+  const start = async (asked: WorkshopDownload[]): Promise<boolean> => {
+    const allowed = await withoutBlacklisted(
+      gameId,
+      asked.map((item) => item.id),
+    );
+    if (allowed === null) return false;
+    const items = asked.filter((item) => allowed.includes(item.id));
+    const ids = allowed;
     const result = await commands.startSteamcmdDownload(gameId, ids);
     if (result.status === "error") {
       toast.error(describeError(result.error));

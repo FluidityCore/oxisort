@@ -9,8 +9,6 @@ use serde::Serialize;
 
 use crate::error::CommandError;
 
-const DATABASE_TIMEOUT: Duration = Duration::from_secs(30);
-
 /// When a cached database was downloaded and how many entries it holds.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
 pub struct DatabaseInfo {
@@ -56,20 +54,6 @@ pub fn load_cached<T>(
         return Ok(None);
     };
     Ok(Some((parse(&bytes)?, modified_at)))
-}
-
-/// Downloads `url`, checks that `parse` accepts it, then caches it.
-pub fn update_cached<T>(
-    base: &Path,
-    game_id: &str,
-    file_name: &str,
-    url: &str,
-    parse: impl FnOnce(&[u8]) -> Result<T, AdapterError>,
-) -> Result<T, CommandError> {
-    let bytes = download(url, DATABASE_TIMEOUT)?;
-    let parsed = parse(&bytes)?;
-    write_cache(base, game_id, file_name, &bytes)?;
-    Ok(parsed)
 }
 
 /// Downloads a remote database as raw bytes.

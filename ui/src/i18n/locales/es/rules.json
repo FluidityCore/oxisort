@@ -58,8 +58,7 @@
   "community": {
     "notDownloaded": "Las reglas de la comunidad aún no se han descargado.",
     "status": "Reglas de la comunidad: {{count}} mods · actualizadas el {{date}}",
-    "updated": "Reglas de la comunidad actualizadas: {{count}} mods",
-    "sourceSaved": "Origen de las reglas de la comunidad guardado"
+    "updated": "Reglas de la comunidad actualizadas: {{count}} mods"
   },
   "sources": {
     "about": "Mostrar las reglas del propio mod (About.xml)",

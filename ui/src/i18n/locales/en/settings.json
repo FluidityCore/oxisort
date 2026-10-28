@@ -7,18 +7,6 @@
     "checking": "Checking…",
     "check": "Check for updates"
   },
-  "communityRules": {
-    "source": "Community rules source",
-    "default": "Default source",
-    "url": "Custom URL",
-    "file": "Local file",
-    "urlLabel": "Community rules URL",
-    "fileLabel": "Community rules file",
-    "urlPlaceholder": "https://example.com/rules.json",
-    "filePlaceholder": "Path to rules file",
-    "title": "Community rules",
-    "save": "Save rules source"
-  },
   "databases": {
     "title": "Databases",
     "description": "The Workshop database names missing mods and links to their Workshop page. It is RimSort's Steam Workshop Database (CC0), downloaded when you ask.",
@@ -33,6 +21,25 @@
       "update": "Update No Version Warning list",
       "download": "Download No Version Warning list",
       "updated": "No Version Warning list updated: {{count}} mods."
+    },
+    "updateOnStart": "Update the databases when Oxisort starts",
+    "source": "{{name}} source",
+    "default": "Default source",
+    "url": "Custom URL",
+    "file": "Local file",
+    "urlLabel": "{{name}} URL",
+    "fileLabel": "{{name}} file",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "Path to a local file",
+    "save": "Save {{name}} source",
+    "saveShort": "Save",
+    "sourceSaved": "{{name}} source saved",
+    "updateFailed": "{{name}} couldn't be updated: {{error}}",
+    "names": {
+      "community_rules": "Community rules",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
     }
   },
   "discard": {

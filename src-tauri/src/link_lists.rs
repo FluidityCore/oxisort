@@ -321,6 +321,7 @@ mod tests {
                 name: "Missing".into(),
                 requires: vec![],
                 translation_of: vec![],
+                blacklist: None,
             }],
             0,
         );
