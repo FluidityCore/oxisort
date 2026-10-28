@@ -8,6 +8,8 @@ export type CatalogItem = {
   packageId?: string;
   dependencies?: Record<string, [string, string]>;
   tags?: { tag: string }[];
+  /** Set when the community advises against downloading the mod. */
+  blacklist?: { value: boolean; comment?: string };
 };
 
 /** The database file: items keyed by published file id. */

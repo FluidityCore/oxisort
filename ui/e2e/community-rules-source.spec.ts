@@ -15,7 +15,9 @@ async function saveSource(app: App, kind: "url" | "file", value: string): Promis
   await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption(kind);
   const field = kind === "url" ? "Community rules URL" : "Community rules file";
   await dialog.getByRole("textbox", { name: field }).fill(value);
-  await dialog.getByRole("button", { name: "Save rules source" }).click();
+  await dialog.getByRole("button", { name: "Save Community rules source" }).click();
+  await expect(app.page.getByText("Community rules source saved")).toBeVisible();
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 }
 
@@ -53,7 +55,7 @@ test("an invalid URL shows an inline error", async ({ app }) => {
   const dialog = app.page.getByRole("dialog", { name: "Settings" });
   await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption("url");
   await dialog.getByRole("textbox", { name: "Community rules URL" }).fill("file:///rules.json");
-  await dialog.getByRole("button", { name: "Save rules source" }).click();
+  await dialog.getByRole("button", { name: "Save Community rules source" }).click();
   await expect(dialog.getByText(/valid http:\/\/ or https:\/\/ URL/)).toBeVisible();
   await expect(dialog).toBeVisible();
 });
