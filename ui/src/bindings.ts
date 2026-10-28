@@ -58,6 +58,8 @@ export const commands = {
 	setCommunityRulesSource: (gameId: string, source: CommunityRulesSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_community_rules_source", { gameId, source })),
 	/**  Saves whether sorting skips the review of the active mods' unmet dependencies. */
 	setSkipDependencyReview: (gameId: string, skip: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_skip_dependency_review", { gameId, skip })),
+	/**  Saves whether a requirement's alternatives stop counting as satisfying it. */
+	setIgnoreAlternativeDependencies: (gameId: string, ignore: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_ignore_alternative_dependencies", { gameId, ignore })),
 	/**  Opens a scanned mod's folder in the system file manager. */
 	openModFolder: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_folder", { gameId, modId })),
 	/**  Opens the game's mod search page, including for mods that aren't installed. */
@@ -506,6 +508,11 @@ export type GameSettings_Deserialize = {
 	skip_dependency_review?: boolean,
 	/**  How many saved lists the history keeps; `None` keeps the default. */
 	history_limit?: number | null,
+	/**
+	 *  Don't let a mod's `alternatives` satisfy a requirement. Off by default,
+	 *  so alternatives count.
+	 */
+	ignore_alternative_dependencies?: boolean,
 };
 
 export type GameSettings_Serialize = {
@@ -524,6 +531,11 @@ export type GameSettings_Serialize = {
 	skip_dependency_review: boolean,
 	/**  How many saved lists the history keeps; `None` keeps the default. */
 	history_limit: number | null,
+	/**
+	 *  Don't let a mod's `alternatives` satisfy a requirement. Off by default,
+	 *  so alternatives count.
+	 */
+	ignore_alternative_dependencies: boolean,
 };
 
 /**  One hidden issue kind of one mod, or all of them. */
@@ -706,6 +718,8 @@ export type Mod_Deserialize = {
 	source: string,
 	supported_versions: string[],
 	requires: string[],
+	/**  Required id -> ids of other mods that satisfy that requirement too. */
+	alternatives?: { [key in string]: string[] },
 	load_after: string[],
 	load_before: string[],
 	incompatible_with: string[],
@@ -735,6 +749,8 @@ export type Mod_Serialize = {
 	source: string,
 	supported_versions: string[],
 	requires: string[],
+	/**  Required id -> ids of other mods that satisfy that requirement too. */
+	alternatives: { [key in string]: string[] },
 	load_after: string[],
 	load_before: string[],
 	incompatible_with: string[],

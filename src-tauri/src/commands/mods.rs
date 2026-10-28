@@ -83,11 +83,13 @@ pub fn validate_mods(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<Vec<Issue>, CommandError> {
+    let use_alternatives = use_alternatives(&state, &game_id);
     let issues = state.with_game(&game_id, |game| {
         validate(
             &game.select_with_rules(&active_ids),
             &game.mods,
             game.version.as_deref(),
+            use_alternatives,
         )
     })?;
     let ignored = ignored_issues::load(&state.config_dir, &game_id);
@@ -104,9 +106,15 @@ pub fn inactive_dependencies(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<Vec<String>, CommandError> {
+    let use_alternatives = use_alternatives(&state, &game_id);
     state.with_game(&game_id, |game| {
-        oxisort_core::inactive_dependencies(&game.select(&active_ids), &game.mods)
+        oxisort_core::inactive_dependencies(&game.select(&active_ids), &game.mods, use_alternatives)
     })
+}
+
+/// Whether the game's settings let alternatives satisfy a requirement.
+fn use_alternatives(state: &AppState, game_id: &str) -> bool {
+    !settings::load(&state.config_dir, game_id).ignore_alternative_dependencies
 }
 
 /// Writes `active_ids` as the game's active list, then adds it to the history.
