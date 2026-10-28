@@ -153,7 +153,10 @@ fn the_recent_update_window_keeps_the_default_until_the_game_sets_it() {
         Some(14)
     );
     assert_eq!(settings::load(&dir, "othergame").recent_update_days, None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
 
+#[test]
 fn a_community_rules_source_saved_before_the_other_databases_still_loads() {
     let dir = temp_config_dir("old-rules-source");
     std::fs::create_dir_all(dir.join("rimworld")).expect("create dir");
