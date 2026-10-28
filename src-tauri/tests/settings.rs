@@ -103,3 +103,19 @@ fn the_dependency_review_is_on_until_the_game_skips_it() {
     assert!(!settings::load(&dir, "othergame").skip_dependency_review);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn alternative_dependencies_count_until_the_game_ignores_them() {
+    let dir = temp_config_dir("alternative-dependencies");
+    assert!(!settings::load(&dir, "rimworld").ignore_alternative_dependencies);
+
+    let ignoring = GameSettings {
+        ignore_alternative_dependencies: true,
+        ..GameSettings::default()
+    };
+    settings::save(&dir, "rimworld", &ignoring).expect("save settings");
+
+    assert!(settings::load(&dir, "rimworld").ignore_alternative_dependencies);
+    assert!(!settings::load(&dir, "othergame").ignore_alternative_dependencies);
+    let _ = std::fs::remove_dir_all(&dir);
+}

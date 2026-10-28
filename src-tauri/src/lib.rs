@@ -77,6 +77,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_launch_options,
             settings_commands::set_community_rules_source,
             settings_commands::set_skip_dependency_review,
+            settings_commands::set_ignore_alternative_dependencies,
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,

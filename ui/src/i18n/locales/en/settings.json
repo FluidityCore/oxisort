@@ -87,6 +87,8 @@
   "sort": {
     "title": "Sorting",
     "reviewDependencies": "Review missing dependencies before sorting",
-    "reviewHelp": "Sorting first lists the dependencies of the active mods that are inactive or not installed."
+    "reviewHelp": "Sorting first lists the dependencies of the active mods that are inactive or not installed.",
+    "useAlternatives": "Accept alternative mods as satisfying a dependency",
+    "alternativesHelp": "A mod can list other mods that replace one of its dependencies. With this on, having any of them active is enough."
   }
 }

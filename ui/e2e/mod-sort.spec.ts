@@ -19,6 +19,7 @@ function mod(id: string, name: string, version: string | null, authors: string[]
     source: "local",
     supported_versions: [],
     requires: [],
+    alternatives: {},
     load_after: [],
     load_before: [],
     incompatible_with: [],

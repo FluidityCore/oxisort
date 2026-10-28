@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
@@ -29,8 +30,24 @@ pub struct Mod {
     pub source: String,
     pub supported_versions: Vec<String>,
     pub requires: Vec<String>,
+    /// Required id -> ids of other mods that satisfy that requirement too.
+    #[serde(default)]
+    pub alternatives: HashMap<String, Vec<String>>,
     pub load_after: Vec<String>,
     pub load_before: Vec<String>,
     pub incompatible_with: Vec<String>,
     pub extra: serde_json::Value,
+}
+
+impl Mod {
+    /// Ids that satisfy the requirement `dep`: itself, then its alternatives
+    /// when `use_alternatives` is set.
+    pub fn satisfiers<'a>(
+        &'a self,
+        dep: &'a str,
+        use_alternatives: bool,
+    ) -> impl Iterator<Item = &'a str> {
+        let alternatives = self.alternatives.get(dep).filter(|_| use_alternatives);
+        std::iter::once(dep).chain(alternatives.into_iter().flatten().map(String::as_str))
+    }
 }
