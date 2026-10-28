@@ -16,6 +16,7 @@ pub mod logs;
 pub mod mods;
 pub mod no_version_warning;
 pub mod notes;
+pub mod recent_updates;
 pub mod replacements;
 pub mod saves;
 pub mod settings;

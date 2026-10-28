@@ -41,7 +41,7 @@ use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
     files, game_process as game_process_commands, games, history as history_commands, ignored,
-    install, integrity, launch, lists, logs as log_commands, mods, notes,
+    install, integrity, launch, lists, logs as log_commands, mods, notes, recent_updates,
     replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
     steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
     unsubscribe, updates, user_rules as user_rules_commands, workshop,
@@ -122,6 +122,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             lists::import_workshop_collection,
             lists::share_rentry_list,
             lists::export_mod_list,
+            recent_updates::set_recent_update_days,
+            recent_updates::open_workshop_changelog,
             saves_commands::set_compare_last_save,
             saves_commands::latest_save_mods,
             saves_commands::import_save_list,

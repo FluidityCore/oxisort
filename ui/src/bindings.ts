@@ -193,6 +193,13 @@ export const commands = {
 	 *  path, or `None` if the user cancelled.
 	 */
 	exportModList: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_list", { gameId, ids })),
+	/**  Saves how many days back a mod counts as recently updated. */
+	setRecentUpdateDays: (gameId: string, days: number) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_recent_update_days", { gameId, days })),
+	/**
+	 *  Opens the Workshop change notes of an installed mod that comes from the
+	 *  Workshop. Needs a scanned game.
+	 */
+	openWorkshopChangelog: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_changelog", { gameId, modId })),
 	/**  Saves whether the list marks the mods that differ from the latest saved game. */
 	setCompareLastSave: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_compare_last_save", { gameId, enabled })),
 	/**  The mod ids of the game's latest saved game, or `None` if it has no saves. */
@@ -581,6 +588,8 @@ export type GameSettings_Deserialize = {
 	ignored_unreadable?: string[],
 	/**  Mark the mods that differ from the ones the latest saved game was made with. */
 	compare_last_save?: boolean,
+	/**  How many days back a mod counts as recently updated; `None` keeps the default. */
+	recent_update_days?: number | null,
 };
 
 export type GameSettings_Serialize = {
@@ -610,6 +619,8 @@ export type GameSettings_Serialize = {
 	ignored_unreadable: string[],
 	/**  Mark the mods that differ from the ones the latest saved game was made with. */
 	compare_last_save: boolean,
+	/**  How many days back a mod counts as recently updated; `None` keeps the default. */
+	recent_update_days: number | null,
 };
 
 /**  One hidden issue kind of one mod, or all of them. */
