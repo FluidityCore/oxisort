@@ -15,6 +15,7 @@ import { loadFilter, saveFilter } from "@/lib/filterPreference";
 import { saveMark } from "@/lib/lastSave";
 import { filterMods, isFiltering, sourcesOf, tagsOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
+import { recentMark } from "@/lib/recentUpdates";
 import type { TranslationNames } from "@/lib/translations";
 import type { Divider, IssuesById, ModsById, NotesById } from "@/lib/types";
 import { rowsOf, visibleRows, type ActiveRow } from "@/state/dividers";
@@ -46,6 +47,10 @@ export type ModListPanelProps = {
   dividers?: DividerList;
   issues: IssuesById;
   stats: StatsById | null;
+  /** How many days back a mod counts as recently updated. */
+  recentDays: number;
+  /** Opens the Workshop changelog of a mod. */
+  onChangelog: (id: string) => void;
   /** Installed translations of each mod; set only while the translation status is shown. */
   translations?: TranslationNames;
   /** The order of a list that can be sorted (the inactive one); shows the sort control. */
@@ -70,10 +75,26 @@ export function ModListPanel(props: ModListPanelProps) {
   const filtering = isFiltering(filter) || props.onlyIds !== undefined;
   const visible = useMemo(
     () =>
-      filterMods(props.ids, props.mods, props.issues, props.stats, filter, props.notes).filter(
-        (id) => !props.onlyIds || props.onlyIds.has(id),
-      ),
-    [props.ids, props.mods, props.issues, props.stats, filter, props.notes, props.onlyIds],
+      filterMods(
+        props.ids,
+        props.mods,
+        props.issues,
+        props.stats,
+        filter,
+        props.notes,
+        undefined,
+        props.recentDays,
+      ).filter((id) => !props.onlyIds || props.onlyIds.has(id)),
+    [
+      props.ids,
+      props.mods,
+      props.issues,
+      props.stats,
+      filter,
+      props.notes,
+      props.recentDays,
+      props.onlyIds,
+    ],
   );
   const rows = useMemo(() => shownRows(props.ids, props.dividers), [props.ids, props.dividers]);
   const shown = useMemo(() => modIds(rows), [rows]);
@@ -128,7 +149,13 @@ export function ModListPanel(props: ModListPanelProps) {
           className={props.dividers ? "" : "ml-auto"}
         />
       </header>
-      <FilterBar sources={sources} tags={tags} filter={filter} onChange={setFilter} />
+      <FilterBar
+        sources={sources}
+        tags={tags}
+        filter={filter}
+        recentDays={props.recentDays}
+        onChange={setFilter}
+      />
       {/* Dragging within a filtered view would be ambiguous, so filters disable it. */}
       {filtering ? (
         <Virtuoso
@@ -152,6 +179,7 @@ function row(props: ModListPanelProps, id: string, order: string[], dimmed = fal
       issues={props.issues[id]}
       note={props.notes[id]}
       saveMark={saveMark(props.list, id, props.lastSave)}
+      recent={recentMark(props.stats?.[id], props.recentDays, () => props.onChangelog(id))}
       translations={props.translations?.[id]}
       selected={props.selection.has(id)}
       dimmed={dimmed}

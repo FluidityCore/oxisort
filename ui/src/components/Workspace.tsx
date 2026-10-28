@@ -22,6 +22,7 @@ import { useIssues } from "@/hooks/useIssues";
 import { useNoVersionWarningVersion } from "@/hooks/useNoVersionWarning";
 import type { ListKeyActions } from "@/hooks/useListKeys";
 import { useModNotes } from "@/hooks/useModNotes";
+import { useRecentView } from "@/hooks/useRecentView";
 import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
 import type { Replacements } from "@/hooks/useReplacements";
@@ -35,7 +36,7 @@ import { isDeletable, modsOf } from "@/lib/modActions";
 import { describeError, groupIssues } from "@/lib/messages";
 import { ignoreEntry } from "@/lib/userRules";
 import type { InactiveSort } from "@/lib/modSort";
-import type { ScanIssue } from "@/lib/types";
+import type { ModUpdate, ScanIssue } from "@/lib/types";
 import { translationNames } from "@/lib/translations";
 import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
@@ -59,6 +60,10 @@ type WorkspaceProps = {
   textures: ToddsRun;
   /** Ids of the mods of the latest save, when the list is compared with it. */
   lastSave: ReadonlySet<string> | null;
+  /** How many days back a mod counts as recently updated. */
+  recentDays: number;
+  /** Mods the last update check found a newer Workshop version of. */
+  updates: ModUpdate[];
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
@@ -68,6 +73,7 @@ export function Workspace(props: WorkspaceProps) {
   const { replacements, userRules, steamcmd, textures } = props;
   const save = useLastSaveView(state, props.lastSave);
   const listVersion = useNoVersionWarningVersion();
+  const recent = useRecentView(gameId, state, props.recentDays, props.updates);
   const issues = useIssues(gameId, state.active, userRules.revision + listVersion);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -119,12 +125,14 @@ export function Workspace(props: WorkspaceProps) {
     mods: state.mods,
     notes: state.notes,
     issues: issuesById,
-    stats: state.stats,
+    stats: recent.stats,
+    recentDays: props.recentDays,
+    onChangelog: recent.openChangelog,
     selection,
     translations,
     onSelect: selectRow,
     lastSave: save.ids,
-    onlyIds: save.onlyIds,
+    onlyIds: intersection(save.onlyIds, recent.onlyIds),
   };
 
   const menu = {
@@ -222,6 +230,7 @@ export function Workspace(props: WorkspaceProps) {
         missingCount={state.missing.length + dependencies.length}
         ignoredCount={userRules.ignored.length}
         lastSave={save.counter}
+        recent={recent.counter}
         onSelect={select}
         onIgnore={(issue, scope) => void userRules.ignore(ignoreEntry(issue, scope))}
         onShowIgnored={() => userRules.show()}
@@ -251,6 +260,12 @@ export function Workspace(props: WorkspaceProps) {
       <CleanTexturesDialog run={textures} mods={state.mods} />
     </>
   );
+}
+
+/** The ids in both sets; a set that is `undefined` puts no condition. */
+function intersection(a?: ReadonlySet<string>, b?: ReadonlySet<string>) {
+  if (!a || !b) return a ?? b;
+  return new Set([...a].filter((id) => b.has(id)));
 }
 
 /** The latest save's mods, how many of the list's differ from them, and the filter to those. */

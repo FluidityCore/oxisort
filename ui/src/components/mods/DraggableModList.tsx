@@ -6,6 +6,7 @@ import { SortableDividerRow } from "@/components/mods/SortableDividerRow";
 import type { ModListPanelProps } from "@/components/mods/ModListPanel";
 import { SortableModRow } from "@/components/mods/SortableModRow";
 import { saveMark } from "@/lib/lastSave";
+import { recentMark } from "@/lib/recentUpdates";
 import { dropZoneId } from "@/state/dragDrop";
 import type { ActiveRow } from "@/state/dividers";
 
@@ -64,6 +65,9 @@ export function DraggableModList({ onHandle, ...props }: DraggableModListProps) 
                 issues={props.issues[row.id]}
                 note={props.notes[row.id]}
                 saveMark={saveMark(props.list, row.id, props.lastSave)}
+                recent={recentMark(props.stats?.[row.id], props.recentDays, () =>
+                  props.onChangelog(row.id),
+                )}
                 translations={props.translations?.[row.id]}
                 stats={props.stats?.[row.id]}
                 selected={props.selection.has(row.id)}

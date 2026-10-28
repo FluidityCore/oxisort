@@ -14,8 +14,8 @@ import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, ModsById, ScanIssue } from "@/lib/types";
 
-/** How many mods differ from the latest save, and whether the lists show only those. */
-export type LastSaveCounter = { count: number; on: boolean; onToggle: () => void };
+/** How many mods a counter stands for, and whether the lists show only those. */
+export type ListCounter = { count: number; on: boolean; onToggle: () => void };
 
 type IssuesPanelProps = {
   issues: Issue[];
@@ -31,7 +31,9 @@ type IssuesPanelProps = {
   /** How many issues the user chose to hide. */
   ignoredCount: number;
   /** Set while the list is compared with the latest save and some mods differ. */
-  lastSave?: LastSaveCounter;
+  lastSave?: ListCounter;
+  /** Set while some mods were updated recently. */
+  recent?: ListCounter;
   onSelect: (id: string) => void;
   /** Hides this kind of issue of its mod, or every issue of the mod. */
   onIgnore: (issue: Issue, scope: "issue" | "mod") => void;
@@ -63,16 +65,20 @@ export function IssuesPanel(props: IssuesPanelProps) {
           <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
         {props.lastSave && (
-          <Button
-            variant={props.lastSave.on ? "secondary" : "ghost"}
-            size="sm"
-            aria-pressed={props.lastSave.on}
+          <CounterButton
+            counter={props.lastSave}
+            label={t("lastSave.counter", { count: props.lastSave.count })}
             title={t("lastSave.counterTitle")}
-            data-testid="save-counter"
-            onClick={props.lastSave.onToggle}
-          >
-            {t("lastSave.counter", { count: props.lastSave.count })}
-          </Button>
+            testId="save-counter"
+          />
+        )}
+        {props.recent && (
+          <CounterButton
+            counter={props.recent}
+            label={t("recent.counter", { count: props.recent.count })}
+            title={t("recent.counterTitle")}
+            testId="recent-counter"
+          />
         )}
         {ignoredCount > 0 && (
           <Button variant="ghost" size="sm" onClick={onShowIgnored}>
@@ -158,5 +164,23 @@ function UnreadableMods({ scanIssues }: { scanIssues: ScanIssue[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+type CounterButtonProps = { counter: ListCounter; label: string; title: string; testId: string };
+
+/** A count in the summary that narrows the lists to the mods it counts. */
+function CounterButton({ counter, label, title, testId }: CounterButtonProps) {
+  return (
+    <Button
+      variant={counter.on ? "secondary" : "ghost"}
+      size="sm"
+      aria-pressed={counter.on}
+      title={title}
+      data-testid={testId}
+      onClick={counter.onToggle}
+    >
+      {label}
+    </Button>
   );
 }
