@@ -17,6 +17,7 @@ export function TexturesMenu({ run, disabled }: { run: ToddsRun; disabled: boole
       <MenubarSubTrigger disabled={disabled}>{t("toolbar.textures.label")}</MenubarSubTrigger>
       <MenubarSubContent>
         <MenubarItem onSelect={run.optimizeActive}>{t("toolbar.textures.optimize")}</MenubarItem>
+        <MenubarItem onSelect={run.optimizeAll}>{t("toolbar.textures.optimizeAll")}</MenubarItem>
         <MenubarItem onSelect={run.cleanActive}>{t("toolbar.textures.clean")}</MenubarItem>
       </MenubarSubContent>
     </MenubarSub>

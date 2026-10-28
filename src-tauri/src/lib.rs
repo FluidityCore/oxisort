@@ -177,6 +177,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             todds_commands::install_todds,
             todds_commands::set_todds_options,
             todds_commands::start_todds,
+            todds_commands::delete_orphan_textures,
             todds_commands::todds_status,
             todds_commands::cancel_todds,
         ])

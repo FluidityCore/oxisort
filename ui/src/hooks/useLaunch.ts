@@ -5,12 +5,23 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
 
-function useLaunchAction(gameId: string) {
+/** Optimizes textures first, if the user asked for it; resolves to why it failed, or `null`. */
+export type BeforeLaunch = () => Promise<string | null>;
+
+function useLaunchAction(gameId: string, beforeLaunch: BeforeLaunch) {
   const [launching, setLaunching] = useState(false);
   const [runningGame, setRunningGame] = useState<string | null>(null);
+  const [toddsFailure, setToddsFailure] = useState<string | null>(null);
 
-  const launch = async () => {
+  /** Launches the game, after the pre-launch step unless `prepared` says it is done or unwanted. */
+  const launch = async (prepared: boolean) => {
     setLaunching(true);
+    const failure = prepared ? null : await beforeLaunch();
+    if (failure !== null) {
+      setToddsFailure(failure);
+      setLaunching(false);
+      return;
+    }
     const result = await commands.launchGame(gameId);
     setLaunching(false);
     if (result.status === "error") toast.error(describeError(result.error));
@@ -26,27 +37,40 @@ function useLaunchAction(gameId: string) {
       setLaunching(false);
       return;
     }
-    await launch();
+    await launch(false);
   };
 
   const launchAnyway = () => {
     setRunningGame(null);
-    void launch();
+    void launch(true);
+  };
+
+  const launchDespiteTodds = () => {
+    setToddsFailure(null);
+    void launch(true);
   };
 
   return {
     launching,
     runningGame,
+    toddsFailure,
     checkAndLaunch,
     launchAnyway,
+    launchDespiteTodds,
     cancelRunning: () => setRunningGame(null),
+    cancelToddsFailure: () => setToddsFailure(null),
   };
 }
 
 /** Asks about unsaved changes before checking whether the game is running. */
-export function useLaunch(gameId: string, unsaved: boolean, save: () => Promise<boolean>) {
+export function useLaunch(
+  gameId: string,
+  unsaved: boolean,
+  save: () => Promise<boolean>,
+  beforeLaunch: BeforeLaunch,
+) {
   const [asking, setAsking] = useState(false);
-  const action = useLaunchAction(gameId);
+  const action = useLaunchAction(gameId, beforeLaunch);
 
   const request = () => {
     if (action.launching) return;
