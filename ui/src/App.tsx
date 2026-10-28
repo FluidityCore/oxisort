@@ -253,6 +253,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         open={history.open}
         onOpenChange={history.setOpen}
         current={history.current}
+        mods={history.mods}
         onRestore={history.restore}
       />
       <UpdatesDialog

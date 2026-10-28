@@ -27,6 +27,15 @@ export const commands = {
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
 	/**  The lists saved so far, newest first. */
 	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
+	/**  Sets the note of one saved list (by its `id`); a blank note clears it. */
+	setHistoryNote: (gameId: string, id: string, note: string) => typedError<null, CommandError>(__TAURI_INVOKE("set_history_note", { gameId, id, note })),
+	/**  How many saved lists the history keeps. */
+	getHistoryLimit: (gameId: string) => typedError<number, CommandError>(__TAURI_INVOKE("get_history_limit", { gameId })),
+	/**
+	 *  Saves how many lists the history keeps (from 1 to [`history::MAX_KEEP`])
+	 *  and returns the number in effect. Older lists go on the next save.
+	 */
+	setHistoryLimit: (gameId: string, limit: number) => typedError<number, CommandError>(__TAURI_INVOKE("set_history_limit", { gameId, limit })),
 	/**  Every registered game, in registry order, with whether it was found. */
 	listGames: () => typedError<GameEntry[], CommandError>(__TAURI_INVOKE("list_games")),
 	/**  The game the user last picked, unless it is no longer registered. */
@@ -495,6 +504,8 @@ export type GameSettings_Deserialize = {
 	community_rules_source?: CommunityRulesSource,
 	/**  Sort without first reviewing the active mods' unmet dependencies. */
 	skip_dependency_review?: boolean,
+	/**  How many saved lists the history keeps; `None` keeps the default. */
+	history_limit?: number | null,
 };
 
 export type GameSettings_Serialize = {
@@ -511,6 +522,8 @@ export type GameSettings_Serialize = {
 	community_rules_source: CommunityRulesSource,
 	/**  Sort without first reviewing the active mods' unmet dependencies. */
 	skip_dependency_review: boolean,
+	/**  How many saved lists the history keeps; `None` keeps the default. */
+	history_limit: number | null,
 };
 
 /**  One hidden issue kind of one mod, or all of them. */
@@ -831,20 +844,34 @@ export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;
 
 /**  A mod list as it was when it was saved. */
 export type Snapshot_Deserialize = {
+	/**
+	 *  Names the snapshot's file: the save time in milliseconds, zero-padded.
+	 *  Always taken from the file name when reading.
+	 */
+	id?: string,
 	/**  Seconds since the Unix epoch. */
 	saved_at: number,
 	game_version?: string | null,
 	/**  What was saved, in order: the active mods, then the missing ones. */
 	active: string[],
+	/**  What the user wrote about this snapshot; empty when nothing. */
+	note?: string,
 };
 
 /**  A mod list as it was when it was saved. */
 export type Snapshot_Serialize = {
+	/**
+	 *  Names the snapshot's file: the save time in milliseconds, zero-padded.
+	 *  Always taken from the file name when reading.
+	 */
+	id: string,
 	/**  Seconds since the Unix epoch. */
 	saved_at: number,
 	game_version: string | null,
 	/**  What was saved, in order: the active mods, then the missing ones. */
 	active: string[],
+	/**  What the user wrote about this snapshot; empty when nothing. */
+	note: string,
 };
 
 /**  SteamCMD's state and options, for Settings. */

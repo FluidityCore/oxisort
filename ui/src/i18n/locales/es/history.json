@@ -1,13 +1,31 @@
 {
   "dialog": {
     "title": "Historial",
-    "description": "Listas guardadas en el juego. +N / -M es la cantidad de mods que se agregan y se quitan de la lista actual al restaurar una.",
+    "description": "Listas guardadas en el juego. +N / -M es la cantidad de mods que se agregan y se quitan de la lista actual al restaurar una. Marca dos listas para compararlas.",
     "empty": "Aún no hay listas guardadas. Cada vez que guardas se agrega una aquí."
   },
   "row": {
     "mods": "{{count}} mods",
     "difference": "Diferencia",
+    "compare": "Comparar",
+    "note": "Nota",
+    "notePlaceholder": "Agregar una nota",
+    "export": "Exportar",
     "restore": "Restaurar"
+  },
+  "compare": {
+    "label": "Comparación",
+    "title": "{{from}} → {{to}}",
+    "same": "Las dos listas son idénticas.",
+    "installed": "De los mods que difieren, {{installed}} están instalados ahora y {{uninstalled}} no.",
+    "added": "Agregados ({{count}})",
+    "removed": "Quitados ({{count}})",
+    "reordered": "Reordenados ({{count}})",
+    "notInstalled": "no instalado"
+  },
+  "limit": {
+    "label": "Listas a conservar",
+    "help": "Las listas más antiguas se borran al guardar la próxima vez."
   },
   "restored": "Se restauró la lista del {{date}}. Guarda para aplicarla al juego."
 }
