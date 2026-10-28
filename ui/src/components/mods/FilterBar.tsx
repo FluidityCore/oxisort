@@ -2,18 +2,20 @@ import { useTranslation } from "react-i18next";
 
 import { FilterPanel } from "@/components/mods/FilterPanel";
 import { FilterToggle as Toggle } from "@/components/mods/FilterToggle";
-import { RECENT_DAYS, type IssueFilter, type ModFilter } from "@/lib/modFilter";
+import type { IssueFilter, ModFilter } from "@/lib/modFilter";
 
 type FilterBarProps = {
   sources: string[];
   /** Every tag in use, for the filter panel. */
   tags: string[];
   filter: ModFilter;
+  /** How many days back "recently updated" reaches. */
+  recentDays: number;
   onChange: (filter: ModFilter) => void;
 };
 
 /** Toggle buttons that narrow a mod list by source, issues and recent updates, and the advanced filter panel. */
-export function FilterBar({ sources, tags, filter, onChange }: FilterBarProps) {
+export function FilterBar({ sources, tags, filter, recentDays, onChange }: FilterBarProps) {
   const { t } = useTranslation();
   const toggleSource = (source: string) =>
     onChange({
@@ -48,7 +50,7 @@ export function FilterBar({ sources, tags, filter, onChange }: FilterBarProps) {
       </Toggle>
       <Toggle
         on={filter.recent}
-        title={t("mods.filter.recentTitle", { days: RECENT_DAYS })}
+        title={t("mods.filter.recentTitle", { days: recentDays })}
         onClick={() => onChange({ ...filter, recent: !filter.recent })}
       >
         {t("mods.filter.recent")}

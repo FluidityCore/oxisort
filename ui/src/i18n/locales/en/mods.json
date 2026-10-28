@@ -31,7 +31,7 @@
     "errors": "Errors",
     "warnings": "Warnings",
     "recent": "Recently updated",
-    "recentTitle": "Changed in the last {{days}} days",
+    "recentTitle": "Updated in the last {{days}} days",
     "panel": {
       "open": "More filters",
       "title": "Filters",
