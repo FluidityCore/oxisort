@@ -4,6 +4,7 @@ use oxisort_core::{GameAdapter, GamePaths, Issue, RuleSet, ScanIssue, ScanReport
 use serde::Serialize;
 use tauri::State;
 
+use crate::commands::history as history_commands;
 use crate::community_rules::{self, CommunityRules};
 use crate::error::CommandError;
 use crate::history;
@@ -131,8 +132,14 @@ fn write_active_list(
         state.with_game(game_id, |game| (game.paths.clone(), game.version.clone()))?;
     adapter.write_active(&paths, active_ids)?;
     // The game's file is already written: a history failure must not fail the save.
-    if let Err(error) = history::record(&state.config_dir, game_id, version.as_deref(), active_ids)
-    {
+    let keep = history_commands::history_limit(&state.config_dir, game_id) as usize;
+    if let Err(error) = history::record(
+        &state.config_dir,
+        game_id,
+        version.as_deref(),
+        active_ids,
+        keep,
+    ) {
         eprintln!("failed to record the mod list history: {error:?}");
     }
     Ok(())

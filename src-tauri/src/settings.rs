@@ -24,6 +24,8 @@ pub struct GameSettings {
     pub community_rules_source: CommunityRulesSource,
     /// Sort without first reviewing the active mods' unmet dependencies.
     pub skip_dependency_review: bool,
+    /// How many saved lists the history keeps; `None` keeps the default.
+    pub history_limit: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
