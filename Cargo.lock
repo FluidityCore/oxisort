@@ -2574,6 +2574,7 @@ version = "0.1.0"
 dependencies = [
  "oxisort-core",
  "oxisort-rimworld",
+ "oxisort-steam",
  "reqwest",
  "serde",
  "serde_json",

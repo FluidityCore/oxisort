@@ -20,6 +20,7 @@ import textures from "./es/textures.json";
 import troubleshooting from "./es/troubleshooting.json";
 import updates from "./es/updates.json";
 import workshop from "./es/workshop.json";
+import acf from "./es/acf.json";
 
 /** Spanish (Latin American). Must define exactly the keys of `en`. */
 export const es: typeof en = {
@@ -44,4 +45,5 @@ export const es: typeof en = {
   troubleshooting,
   updates,
   workshop,
+  acf,
 };
