@@ -31,6 +31,11 @@ pub fn page_url(id: &str) -> String {
     format!("https://steamcommunity.com/sharedfiles/filedetails/?id={id}")
 }
 
+/// The item's change notes in the Steam community.
+pub fn changelog_url(id: &str) -> String {
+    format!("https://steamcommunity.com/sharedfiles/filedetails/changelog/{id}")
+}
+
 /// Details for the items Steam still lists. Ids that aren't plain numbers are
 /// never sent; items Steam no longer has are left out.
 pub fn fetch_items(ids: &[String]) -> Result<Vec<RemoteItem>, CommandError> {
@@ -170,6 +175,14 @@ mod tests {
         assert_eq!(
             request_body(&["1", "22"]),
             "itemcount=2&publishedfileids%5B0%5D=1&publishedfileids%5B1%5D=22"
+        );
+    }
+
+    #[test]
+    fn changelog_url_points_to_the_change_notes() {
+        assert_eq!(
+            changelog_url("111"),
+            "https://steamcommunity.com/sharedfiles/filedetails/changelog/111"
         );
     }
 

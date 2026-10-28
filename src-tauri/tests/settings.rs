@@ -135,3 +135,22 @@ fn the_last_save_comparison_is_off_until_the_game_turns_it_on() {
     assert!(!settings::load(&dir, "othergame").compare_last_save);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_recent_update_window_keeps_the_default_until_the_game_sets_it() {
+    let dir = temp_config_dir("recent-update-days");
+    assert_eq!(settings::load(&dir, "rimworld").recent_update_days, None);
+
+    let set = GameSettings {
+        recent_update_days: Some(14),
+        ..GameSettings::default()
+    };
+    settings::save(&dir, "rimworld", &set).expect("save settings");
+
+    assert_eq!(
+        settings::load(&dir, "rimworld").recent_update_days,
+        Some(14)
+    );
+    assert_eq!(settings::load(&dir, "othergame").recent_update_days, None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
