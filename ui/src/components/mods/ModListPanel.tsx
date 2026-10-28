@@ -12,6 +12,7 @@ import { SortControl } from "@/components/mods/SortControl";
 import { Button } from "@/components/ui/button";
 import { useListKeys, type ListKeyActions } from "@/hooks/useListKeys";
 import { loadFilter, saveFilter } from "@/lib/filterPreference";
+import { saveMark } from "@/lib/lastSave";
 import { filterMods, isFiltering, sourcesOf, tagsOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import type { TranslationNames } from "@/lib/translations";
@@ -37,6 +38,10 @@ export type ModListPanelProps = {
   mods: ModsById;
   /** The user's color, tags and comment per mod. */
   notes: NotesById;
+  /** Ids of the mods of the latest save, when it is compared with the list. */
+  lastSave?: ReadonlySet<string>;
+  /** Narrows the list to these mods, as a filter would. */
+  onlyIds?: ReadonlySet<string>;
   /** Set only for the active list, the one that has dividers. */
   dividers?: DividerList;
   issues: IssuesById;
@@ -62,10 +67,13 @@ export function ModListPanel(props: ModListPanelProps) {
   useEffect(() => saveFilter(props.gameId, props.list, filter), [props.gameId, props.list, filter]);
   const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
   const tags = useMemo(() => tagsOf(props.notes), [props.notes]);
-  const filtering = isFiltering(filter);
+  const filtering = isFiltering(filter) || props.onlyIds !== undefined;
   const visible = useMemo(
-    () => filterMods(props.ids, props.mods, props.issues, props.stats, filter, props.notes),
-    [props.ids, props.mods, props.issues, props.stats, filter, props.notes],
+    () =>
+      filterMods(props.ids, props.mods, props.issues, props.stats, filter, props.notes).filter(
+        (id) => !props.onlyIds || props.onlyIds.has(id),
+      ),
+    [props.ids, props.mods, props.issues, props.stats, filter, props.notes, props.onlyIds],
   );
   const rows = useMemo(() => shownRows(props.ids, props.dividers), [props.ids, props.dividers]);
   const shown = useMemo(() => modIds(rows), [rows]);
@@ -143,6 +151,7 @@ function row(props: ModListPanelProps, id: string, order: string[], dimmed = fal
       position={props.list === "active" ? props.ids.indexOf(id) + 1 : undefined}
       issues={props.issues[id]}
       note={props.notes[id]}
+      saveMark={saveMark(props.list, id, props.lastSave)}
       translations={props.translations?.[id]}
       selected={props.selection.has(id)}
       dimmed={dimmed}

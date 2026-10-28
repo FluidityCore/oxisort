@@ -7,6 +7,7 @@ import mods from "./en/mods.json";
 import integrity from "./en/integrity.json";
 import issues from "./en/issues.json";
 import language from "./en/language.json";
+import lastSave from "./en/lastSave.json";
 import log from "./en/log.json";
 import history from "./en/history.json";
 import replacements from "./en/replacements.json";
@@ -28,6 +29,7 @@ export const en = {
   integrity,
   issues,
   language,
+  lastSave,
   log,
   history,
   replacements,

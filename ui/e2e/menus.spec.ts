@@ -8,6 +8,7 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
     menu: "File",
     items: [
       "Open list…",
+      "Import from a save…",
       "Append from file…",
       "Export list…",
       "Import from link…",

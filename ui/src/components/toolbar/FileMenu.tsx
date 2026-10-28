@@ -31,6 +31,7 @@ type FileMenuProps = {
   /** The list actions need a scanned game; folders and settings don't. */
   disabled: boolean;
   onImport: () => void;
+  onImportSave: () => void;
   onAppend: () => void;
   onExport: () => void;
   onCopy: () => void;
@@ -53,6 +54,9 @@ export function FileMenu(props: FileMenuProps) {
           <ShortcutItem shortcut="open" disabled={disabled} onSelect={props.onImport}>
             {t("toolbar.list.open")}
           </ShortcutItem>
+          <MenubarItem disabled={disabled} onSelect={props.onImportSave}>
+            {t("lastSave.menu.import")}
+          </MenubarItem>
           <ShortcutItem shortcut="append" disabled={disabled} onSelect={props.onAppend}>
             {t("toolbar.list.append")}
           </ShortcutItem>
