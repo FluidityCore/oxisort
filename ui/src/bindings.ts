@@ -335,13 +335,19 @@ export const commands = {
 	 *  already there.
 	 */
 	installTodds: () => typedError<ToddsInfo_Serialize, CommandError>(__TAURI_INVOKE("install_todds")),
-	setToddsOptions: (overwrite: boolean, dryRun: boolean) => typedError<ToddsInfo_Serialize, CommandError>(__TAURI_INVOKE("set_todds_options", { overwrite, dryRun })),
+	setToddsOptions: (settings: ToddsSettings_Deserialize) => typedError<ToddsInfo_Serialize, CommandError>(__TAURI_INVOKE("set_todds_options", { settings })),
 	/**
 	 *  Starts todds over the folders of the scanned mods `mod_ids`, in the
 	 *  background, with the saved options. Follow it with [`todds_status`]. Needs
 	 *  todds installed and a game whose textures can be optimized.
 	 */
 	startTodds: (gameId: string, preset: Preset, modIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("start_todds", { gameId, preset, modIds })),
+	/**
+	 *  Deletes the DDS files without a PNG next to them from the local and
+	 *  Workshop mods of the scanned game, if the user asked for it in Settings.
+	 *  Does nothing for a game whose textures can't be optimized, or while todds runs.
+	 */
+	deleteOrphanTextures: (gameId: string) => typedError<Sweep, CommandError>(__TAURI_INVOKE("delete_orphan_textures", { gameId })),
 	/**  The latest todds run's live log. */
 	toddsStatus: () => __TAURI_INVOKE<ToddsStatus_Serialize>("todds_status"),
 	/**  Stops the running todds. */
@@ -1238,6 +1244,13 @@ export type SubscribeResult = {
 	failed: SubscribeFailure[],
 };
 
+/**  What a sweep over mod folders did. */
+export type Sweep = {
+	deleted: number,
+	/**  Files that were orphans but couldn't be deleted. */
+	failed: number,
+};
+
 /**  todds' state and options, for Settings. */
 export type ToddsInfo = ToddsInfo_Serialize | ToddsInfo_Deserialize;
 
@@ -1246,8 +1259,7 @@ export type ToddsInfo_Deserialize = {
 	installed: boolean,
 	/**  The release that was installed, if known. */
 	version?: string | null,
-	overwrite: boolean,
-	dry_run: boolean,
+	settings: ToddsSettings_Deserialize,
 };
 
 /**  todds' state and options, for Settings. */
@@ -1255,8 +1267,54 @@ export type ToddsInfo_Serialize = {
 	installed: boolean,
 	/**  The release that was installed, if known. */
 	version: string | null,
+	settings: ToddsSettings_Serialize,
+};
+
+/**  todds' options, shared by every game. */
+export type ToddsSettings = ToddsSettings_Serialize | ToddsSettings_Deserialize;
+
+/**  todds' options, shared by every game. */
+export type ToddsSettings_Deserialize = {
+	/**  Encode textures that already have a DDS too, instead of only new or changed ones. */
+	overwrite?: boolean,
+	/**  Only list what would be done, changing nothing. */
+	dry_run?: boolean,
+	/**  Optimize with `custom_args` instead of the built-in BC1/BC7 preset. */
+	use_custom_preset?: boolean,
+	/**
+	 *  The user's own todds arguments, split like the launch options. todds'
+	 *  input is added after them.
+	 */
+	custom_args?: string,
+	/**
+	 *  Delete the DDS files that have no PNG next to them, in the local and
+	 *  Workshop mods, when the app starts.
+	 */
+	delete_orphans_on_start?: boolean,
+	/**  Optimize the active mods and wait for it before launching the game. */
+	run_before_launch?: boolean,
+};
+
+/**  todds' options, shared by every game. */
+export type ToddsSettings_Serialize = {
+	/**  Encode textures that already have a DDS too, instead of only new or changed ones. */
 	overwrite: boolean,
+	/**  Only list what would be done, changing nothing. */
 	dry_run: boolean,
+	/**  Optimize with `custom_args` instead of the built-in BC1/BC7 preset. */
+	use_custom_preset: boolean,
+	/**
+	 *  The user's own todds arguments, split like the launch options. todds'
+	 *  input is added after them.
+	 */
+	custom_args: string,
+	/**
+	 *  Delete the DDS files that have no PNG next to them, in the local and
+	 *  Workshop mods, when the app starts.
+	 */
+	delete_orphans_on_start: boolean,
+	/**  Optimize the active mods and wait for it before launching the game. */
+	run_before_launch: boolean,
 };
 
 /**  A snapshot of the latest run. */

@@ -97,7 +97,12 @@
     "checking": "Checking…",
     "notInstalled": "Not installed",
     "installed": "Installed",
-    "installedVersion": "Installed ({{version}})"
+    "installedVersion": "Installed ({{version}})",
+    "deleteOrphans": "Delete orphan .dds textures (no .png next to them) from local and Workshop mods on startup",
+    "runBeforeLaunch": "Optimize the active mods and wait for it before launching the game",
+    "customPreset": "Optimize with a custom preset instead of the default one",
+    "customArgs": "Custom todds arguments",
+    "customHelp": "Free todds arguments, e.g. -f BC7 -ss Textures -o. The folders to process are added after them. Deleting optimized textures always uses its own preset."
   },
   "sort": {
     "title": "Sorting",

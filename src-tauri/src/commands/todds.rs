@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::thread;
 
-use oxisort_core::GameAdapter;
+use oxisort_core::{GameAdapter, Mod};
 use serde::Serialize;
 use tauri::State;
 
@@ -12,6 +12,7 @@ use crate::error::CommandError;
 use crate::state::{AppState, LoadedGame};
 use crate::todds::args::{self, Preset};
 use crate::todds::job::{self, Plan, ToddsJob, ToddsStatus};
+use crate::todds::orphans::{self, Sweep};
 use crate::todds::{self, Layout, ToddsSettings, install};
 
 /// todds' state and options, for Settings.
@@ -20,8 +21,7 @@ pub struct ToddsInfo {
     pub installed: bool,
     /// The release that was installed, if known.
     pub version: Option<String>,
-    pub overwrite: bool,
-    pub dry_run: bool,
+    pub settings: ToddsSettings,
 }
 
 fn info_of(state: &AppState) -> ToddsInfo {
@@ -30,8 +30,7 @@ fn info_of(state: &AppState) -> ToddsInfo {
     ToddsInfo {
         installed: layout.is_installed(),
         version: layout.version(),
-        overwrite: settings.overwrite,
-        dry_run: settings.dry_run,
+        settings,
     }
 }
 
@@ -62,10 +61,13 @@ pub async fn install_todds(state: State<'_, AppState>) -> Result<ToddsInfo, Comm
 #[specta::specta]
 pub fn set_todds_options(
     state: State<'_, AppState>,
-    overwrite: bool,
-    dry_run: bool,
+    settings: ToddsSettings,
 ) -> Result<ToddsInfo, CommandError> {
-    let settings = ToddsSettings { overwrite, dry_run };
+    let settings = ToddsSettings {
+        custom_args: settings.custom_args.trim().to_string(),
+        ..settings
+    };
+    settings.custom_preset()?;
     todds::save_settings(&state.config_dir, &settings)?;
     Ok(info_of(&state))
 }
@@ -150,18 +152,67 @@ fn prepare(
     fs::write(&file, list).map_err(file_error)?;
     Ok(Plan {
         program: layout.program(),
-        args: args::build(
+        args: run_args(preset, texture_folder, settings, &file)?,
+    })
+}
+
+/// The built-in preset's arguments, or the user's own when Optimize is set to
+/// use them.
+fn run_args(
+    preset: Preset,
+    texture_folder: &str,
+    settings: &ToddsSettings,
+    input: &Path,
+) -> Result<Vec<String>, CommandError> {
+    let custom = settings
+        .custom_preset()?
+        .filter(|_| preset == Preset::Optimize);
+    Ok(match custom {
+        Some(custom) => args::build_custom(&custom, settings.dry_run, input),
+        None => args::build(
             preset,
             texture_folder,
             settings.overwrite,
             settings.dry_run,
-            &file,
+            input,
         ),
     })
 }
 
 fn spawn_run(job: Arc<ToddsJob>, plan: Plan) {
     thread::spawn(move || job::run(&job, &plan));
+}
+
+/// Mod sources whose folders are cleaned of orphan textures: never the game's own.
+const ORPHAN_SOURCES: [&str; 2] = ["local", "workshop"];
+
+/// Deletes the DDS files without a PNG next to them from the local and
+/// Workshop mods of the scanned game, if the user asked for it in Settings.
+/// Does nothing for a game whose textures can't be optimized, or while todds runs.
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_orphan_textures(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Sweep, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let enabled = todds::load_settings(&state.config_dir).delete_orphans_on_start;
+    if !enabled || adapter.texture_folder().is_none() || state.todds.is_running() {
+        return Ok(Sweep::default());
+    }
+    let folders = state.with_game(&game_id, |game| orphan_folders(&game.mods))?;
+    tauri::async_runtime::spawn_blocking(move || orphans::sweep(&folders))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))
+}
+
+/// The folder of every scanned mod from [`ORPHAN_SOURCES`].
+fn orphan_folders(mods: &[Mod]) -> Vec<PathBuf> {
+    let from_user = |source: &str| ORPHAN_SOURCES.contains(&source);
+    mods.iter()
+        .filter(|found| from_user(&found.source))
+        .map(|found| found.path.clone())
+        .collect()
 }
 
 /// The latest todds run's live log.
@@ -182,6 +233,7 @@ pub fn cancel_todds(state: State<'_, AppState>) {
 mod tests {
     use super::*;
     use crate::test_support::ExampleGame;
+    use oxisort_core::{GameId, ModId};
 
     #[test]
     fn a_game_without_a_texture_folder_cannot_be_optimized() {
@@ -198,7 +250,7 @@ mod tests {
         let folders = [PathBuf::from("mods/a"), PathBuf::from("mods/b")];
         let settings = ToddsSettings {
             overwrite: true,
-            dry_run: false,
+            ..ToddsSettings::default()
         };
         let plan =
             prepare(&layout, Preset::Optimize, "Textures", &settings, &folders).expect("plan");
@@ -212,5 +264,66 @@ mod tests {
         assert!(plan.args.contains(&"-o".to_string()));
         let input = layout.paths_file().display().to_string();
         assert_eq!(plan.args.last(), Some(&input));
+    }
+
+    fn mod_from(source: &str, path: &str) -> Mod {
+        Mod {
+            id: ModId::new(GameId::new("testgame"), path),
+            name: path.into(),
+            version: None,
+            description: None,
+            url: None,
+            preview: None,
+            authors: Vec::new(),
+            path: PathBuf::from(path),
+            source: source.into(),
+            supported_versions: Vec::new(),
+            requires: Vec::new(),
+            alternatives: Default::default(),
+            load_after: Vec::new(),
+            load_before: Vec::new(),
+            incompatible_with: Vec::new(),
+            extra: serde_json::Value::Null,
+        }
+    }
+
+    #[test]
+    fn only_local_and_workshop_mods_are_cleaned_of_orphans() {
+        let mods = [
+            mod_from("official", "data/core"),
+            mod_from("local", "mods/mine"),
+            mod_from("workshop", "steam/123"),
+        ];
+        assert_eq!(
+            orphan_folders(&mods),
+            [PathBuf::from("mods/mine"), PathBuf::from("steam/123")]
+        );
+    }
+
+    #[test]
+    fn optimizing_can_use_the_custom_preset_but_cleaning_cannot() {
+        let settings = ToddsSettings {
+            use_custom_preset: true,
+            custom_args: "-f BC7 -ss Sprites".into(),
+            ..ToddsSettings::default()
+        };
+        let input = Path::new("paths.txt");
+        let optimize = run_args(Preset::Optimize, "Textures", &settings, input).expect("args");
+        assert_eq!(optimize.join(" "), "-f BC7 -ss Sprites -p paths.txt");
+        let clean = run_args(Preset::Clean, "Textures", &settings, input).expect("args");
+        assert_eq!(clean.join(" "), "-cl -o -ss Textures -t -p paths.txt");
+    }
+
+    #[test]
+    fn a_custom_preset_with_no_arguments_does_not_run() {
+        let settings = ToddsSettings {
+            use_custom_preset: true,
+            ..ToddsSettings::default()
+        };
+        let input = Path::new("paths.txt");
+        assert!(matches!(
+            run_args(Preset::Optimize, "Textures", &settings, input),
+            Err(CommandError::Unavailable(_))
+        ));
     }
 }

@@ -10,7 +10,7 @@ import { HistoryDialog } from "@/components/history/HistoryDialog";
 import { MissingOfficialDialog } from "@/components/mods/MissingOfficialDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
-import { RunningGameDialog } from "@/components/settings/RunningGameDialog";
+import { RunningGameDialog, ToddsFailedDialog } from "@/components/settings/RunningGameDialog";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
@@ -27,6 +27,7 @@ import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { BlacklistDialog } from "@/components/workshop/BlacklistDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
+import { useStartupOrphanCleanup } from "@/hooks/useOrphanTextures";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
 import { useGames } from "@/hooks/useGames";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
@@ -107,7 +108,6 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
   useStartupDatabaseUpdate(gameId, list.state.status !== "loading", rescan);
-  const launch = useLaunch(gameId, unsaved, list.save);
   const officialContent = useOfficialContentCheck(list.state, list.save);
   const ready = list.state.status === "ready" ? list.state : null;
   const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
@@ -119,7 +119,9 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const userRules = useUserRules(gameId);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
   const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
-  const textures = useToddsRun(gameId, activeMods);
+  const textures = useToddsRun(gameId, activeMods, ready ? Object.keys(ready.mods) : NO_ACTIVE);
+  const launch = useLaunch(gameId, unsaved, list.save, textures.beforeLaunch);
+  useStartupOrphanCleanup(gameId, list.state.status === "ready");
   const activateDependencies = useActivateDependencies(
     gameId,
     ready?.active ?? NO_ACTIVE,
@@ -332,6 +334,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
       <MissingOfficialDialog check={officialContent} />
       <LaunchDialog launch={launch} />
       <RunningGameDialog launch={launch} />
+      <ToddsFailedDialog launch={launch} />
     </div>
   );
 }
