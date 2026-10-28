@@ -1,6 +1,13 @@
 import { t } from "i18next";
 
-import type { ExtraRelations, IgnoredIssue, Issue, RuleSet } from "@/lib/types";
+import type {
+  DuplicateRule,
+  ExtraRelations,
+  IgnoredIssue,
+  Issue,
+  RuleComments,
+  RuleSet,
+} from "@/lib/types";
 
 /** Which of a mod's relations a rule edits. */
 export type RelationKind = keyof ExtraRelations;
@@ -79,4 +86,38 @@ export function setUserTier(rules: RuleSet, id: string, tier: string | null): Ru
   }
   if (tier !== null) next[tier] = [...(next[tier] ?? []), id];
   return { ...rules, tier_members: next };
+}
+
+/** Kind of the rule that puts a mod in a tier; its value is the tier's name. */
+export const TIER_KIND = "tier";
+
+/** Identifies one rule of a mod, like the backend does: `load_after:other.mod`, `tier:load last`. */
+export function ruleKey(kind: RelationKind | typeof TIER_KIND, value: string): string {
+  return `${kind}:${value}`;
+}
+
+export function commentOf(comments: RuleComments, id: string, key: string): string {
+  return comments[id]?.[key] ?? "";
+}
+
+/** `comments` with the note of one rule replaced; a blank note removes it. */
+export function setComment(
+  comments: RuleComments,
+  id: string,
+  key: string,
+  text: string,
+): RuleComments {
+  const { [id]: current = {}, ...others } = comments;
+  const rest = Object.fromEntries(Object.entries(current).filter(([found]) => found !== key));
+  const notes = text.trim() === "" ? rest : { ...rest, [key]: text.trim() };
+  return Object.keys(notes).length === 0 ? others : { ...others, [id]: notes };
+}
+
+/** The duplicate warning of one rule, if it has one. */
+export function duplicateOf(
+  duplicates: DuplicateRule[],
+  id: string,
+  key: string,
+): DuplicateRule | undefined {
+  return duplicates.find((found) => found.mod_id === id && found.key === key);
 }

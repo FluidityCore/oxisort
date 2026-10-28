@@ -1,9 +1,11 @@
-import { ArrowDownUp, Undo2 } from "lucide-react";
+import { ArrowDownUp, Download, Undo2, Upload } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ModPicker } from "@/components/rules/ModPicker";
-import { ModRulesEditor } from "@/components/rules/ModRulesEditor";
+import { ModRulesEditor, type RuleSources } from "@/components/rules/ModRulesEditor";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +31,7 @@ type RulesDialogProps = {
 export function RulesDialog({ editor, mods, community, onSort }: RulesDialogProps) {
   const { t } = useTranslation();
   const { modId, open, setOpen } = editor;
+  const [show, setShow] = useState<RuleSources>({ about: true, community: true });
   const sortNow = () => {
     setOpen(false);
     void editor.saved().then(onSort);
@@ -42,17 +45,28 @@ export function RulesDialog({ editor, mods, community, onSort }: RulesDialogProp
         </DialogHeader>
         <ModChoice modId={modId} mods={mods} onChoose={(id) => editor.show(id)} />
         {modId !== null && mods[modId] && (
-          <ModRulesEditor
-            key={modId}
-            modId={modId}
-            mods={mods}
-            rules={editor.rules}
-            tiers={editor.tiers}
-            community={rulesForMod(community, modId)}
-            onChange={(rules) => void editor.saveRules(rules)}
-          />
+          <>
+            <SourceToggles show={show} onChange={setShow} />
+            <ModRulesEditor
+              key={modId}
+              modId={modId}
+              mods={mods}
+              rules={editor.rules}
+              comments={editor.comments}
+              duplicates={editor.duplicates}
+              tiers={editor.tiers}
+              topTier={editor.topTier}
+              bottomTier={editor.bottomTier}
+              community={rulesForMod(community, modId)}
+              about={mods[modId]}
+              show={show}
+              onChange={(rules) => void editor.saveRules(rules)}
+              onComment={(key, text) => void editor.saveComment(modId, key, text)}
+            />
+          </>
         )}
         <IgnoredSection ignored={editor.ignored} mods={mods} onRestore={editor.unignore} />
+        <FilesSection onExport={editor.exportRules} onImport={editor.importRules} />
         <DialogFooter>
           <Button onClick={sortNow}>
             <ArrowDownUp /> {t("rules.dialog.sortNow")}
@@ -60,6 +74,30 @@ export function RulesDialog({ editor, mods, community, onSort }: RulesDialogProp
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+type SourceTogglesProps = { show: RuleSources; onChange: (show: RuleSources) => void };
+
+/** Shows or hides the read-only rules next to the user's. */
+function SourceToggles({ show, onChange }: SourceTogglesProps) {
+  const { t } = useTranslation();
+  const toggles = [
+    { key: "about", label: t("rules.sources.about") },
+    { key: "community", label: t("rules.sources.community") },
+  ] as const;
+  return (
+    <div className="flex flex-wrap gap-4">
+      {toggles.map(({ key, label }) => (
+        <label key={key} className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={show[key]}
+            onCheckedChange={(next) => onChange({ ...show, [key]: next === true })}
+          />
+          {label}
+        </label>
+      ))}
+    </div>
   );
 }
 
@@ -79,6 +117,27 @@ function ModChoice({ modId, mods, onChoose }: ModChoiceProps) {
         label={chosen ? t("rules.modChoice.editAnother") : t("rules.modChoice.modToEdit")}
         onPick={onChoose}
       />
+    </section>
+  );
+}
+
+type FilesSectionProps = { onExport: () => Promise<void>; onImport: () => Promise<void> };
+
+/** Saves or restores the rules, their comments and the ignored issues as a file. */
+function FilesSection({ onExport, onImport }: FilesSectionProps) {
+  const { t } = useTranslation();
+  return (
+    <section aria-label={t("rules.files.label")} className="flex flex-col gap-2 border-t pt-3">
+      <h3 className="text-xs font-medium">{t("rules.files.title")}</h3>
+      <p className="text-sm text-muted-foreground">{t("rules.files.description")}</p>
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" onClick={() => void onExport()}>
+          <Download /> {t("rules.files.export")}
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => void onImport()}>
+          <Upload /> {t("rules.files.import")}
+        </Button>
+      </div>
     </section>
   );
 }
