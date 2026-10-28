@@ -29,6 +29,10 @@ pub struct GameSettings {
     /// Don't let a mod's `alternatives` satisfy a requirement. Off by default,
     /// so alternatives count.
     pub ignore_alternative_dependencies: bool,
+    /// Open the duplicate and unreadable mods panels after a scan that finds some.
+    pub review_integrity_after_scan: bool,
+    /// Folders of unreadable mods the user chose to ignore, as the scan reported them.
+    pub ignored_unreadable: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]

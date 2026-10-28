@@ -74,6 +74,22 @@ export const commands = {
 	 *  deleted if any id isn't scanned or comes from a protected source.
 	 */
 	deleteMods: (gameId: string, modIds: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mods", { gameId, modIds })),
+	/**
+	 *  Moves the folders at `paths` to the recycle bin. Each is either a scanned mod's
+	 *  folder (one copy of a duplicated id) or something inside a mod root that the
+	 *  scan couldn't read as a mod. Nothing is deleted if one is anywhere else or
+	 *  in a protected source.
+	 */
+	deleteModFolders: (gameId: string, paths: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mod_folders", { gameId, paths })),
+	/**
+	 *  Folder stats of the scanned mods at `paths`, by path. Paths that aren't a
+	 *  scanned mod's folder are left out, so the UI can't have others measured.
+	 */
+	copyStats: (gameId: string, paths: string[]) => typedError<{ [key in string]: FolderStats_Serialize }, CommandError>(__TAURI_INVOKE("copy_stats", { gameId, paths })),
+	/**  Saves whether the panels open by themselves after a scan that finds something to review. */
+	setReviewIntegrityAfterScan: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_review_integrity_after_scan", { gameId, enabled })),
+	/**  Saves the folders of unreadable mods the user doesn't want to be told about. */
+	setIgnoredUnreadable: (gameId: string, paths: string[]) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_ignored_unreadable", { gameId, paths })),
 	installZipFile: (gameId: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("install_zip_file", { gameId })),
 	installZipUrl: (gameId: string, url: string) => typedError<string, CommandError>(__TAURI_INVOKE("install_zip_url", { gameId, url })),
 	installGit: (gameId: string, url: string) => typedError<string, CommandError>(__TAURI_INVOKE("install_git", { gameId, url })),
@@ -513,6 +529,10 @@ export type GameSettings_Deserialize = {
 	 *  so alternatives count.
 	 */
 	ignore_alternative_dependencies?: boolean,
+	/**  Open the duplicate and unreadable mods panels after a scan that finds some. */
+	review_integrity_after_scan?: boolean,
+	/**  Folders of unreadable mods the user chose to ignore, as the scan reported them. */
+	ignored_unreadable?: string[],
 };
 
 export type GameSettings_Serialize = {
@@ -536,6 +556,10 @@ export type GameSettings_Serialize = {
 	 *  so alternatives count.
 	 */
 	ignore_alternative_dependencies: boolean,
+	/**  Open the duplicate and unreadable mods panels after a scan that finds some. */
+	review_integrity_after_scan: boolean,
+	/**  Folders of unreadable mods the user chose to ignore, as the scan reported them. */
+	ignored_unreadable: string[],
 };
 
 /**  One hidden issue kind of one mod, or all of them. */

@@ -17,6 +17,7 @@ import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import type { ScanResult } from "@/lib/types";
+import type { IntegrityPanel } from "@/hooks/useIntegrity";
 
 type ToolbarProps = {
   gameId: string;
@@ -48,6 +49,7 @@ type ToolbarProps = {
   onToggleLog: () => void;
   onTroubleshooting: () => void;
   onActivateDependencies: () => void;
+  integrity: { duplicates: number; unreadable: number; onOpen: (panel: IntegrityPanel) => void };
   onClear: (removeExpansions: boolean) => void;
   onRestore: () => void;
   steamCmdSupported: boolean;
@@ -94,6 +96,7 @@ function ToolbarMenus(props: ToolbarProps) {
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
         onActivateDependencies={props.onActivateDependencies}
+        integrity={props.integrity}
         clearRestore={{
           canRestore: props.unsaved,
           onClear: props.onClear,

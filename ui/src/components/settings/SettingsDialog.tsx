@@ -6,6 +6,7 @@ import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
+import { IntegritySection } from "@/components/settings/IntegritySection";
 import { SortSection } from "@/components/settings/SortSection";
 import { SteamCmdSection } from "@/components/settings/SteamCmdSection";
 import { ToddsSection } from "@/components/settings/ToddsSection";
@@ -78,6 +79,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
         onSaved={onClose}
       />
       <SortSection gameId={gameId} saved={settings} />
+      <IntegritySection gameId={gameId} saved={settings} />
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} />

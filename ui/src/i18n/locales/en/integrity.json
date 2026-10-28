@@ -1,0 +1,38 @@
+{
+  "menu": {
+    "duplicates": "Duplicate mods…",
+    "unreadable": "Unreadable mods…"
+  },
+  "duplicates": {
+    "title": "Duplicate mods",
+    "description": "These mods are installed in more than one folder. Oxisort uses the first copy; delete the ones you don't want.",
+    "none": "No duplicate mods.",
+    "used": "In use",
+    "version": "Version {{version}}",
+    "noVersion": "No version",
+    "modified": "Modified {{date}}",
+    "protected": "Official and Workshop copies can't be deleted here.",
+    "select": "Select {{path}}"
+  },
+  "unreadable": {
+    "title": "Unreadable mods",
+    "description": "Folders without a valid About.xml or packageId. The game can't load them.",
+    "none": "No unreadable mods.",
+    "ignore": "Ignore",
+    "ignoreSelected": "Ignore selected ({{count}})",
+    "showIgnored": "Show {{count}} ignored",
+    "protected": "Official and Workshop folders can't be deleted here.",
+    "select": "Select {{path}}"
+  },
+  "delete": {
+    "button": "Delete selected ({{count}})",
+    "title_one": "Delete this folder?",
+    "title_other": "Delete {{count}} folders?",
+    "description": "They are moved to the recycle bin and the mod list is scanned again."
+  },
+  "settings": {
+    "title": "Duplicate and unreadable mods",
+    "openAfterScan": "Review them after each scan",
+    "help": "After scanning, open the panel of duplicate or unreadable mods when there are any."
+  }
+}
