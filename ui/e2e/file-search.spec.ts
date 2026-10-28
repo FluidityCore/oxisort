@@ -73,12 +73,12 @@ test("searches the active mods, the inactive mods or all of them", async ({ app 
   await search(dialog, "ScopeMarker");
   await expect(hits(dialog)).toHaveCount(2);
 
-  await dialog.getByRole("radio", { name: "Active mods" }).check();
+  await dialog.getByRole("radio", { name: "Active mods", exact: true }).check();
   await search(dialog, "ScopeMarker");
   await expect(hits(dialog)).toHaveCount(1);
   await expect(hits(dialog)).toContainText("Test Mod A");
 
-  await dialog.getByRole("radio", { name: "Inactive mods" }).check();
+  await dialog.getByRole("radio", { name: "Inactive mods", exact: true }).check();
   await search(dialog, "ScopeMarker");
   await expect(hits(dialog)).toHaveCount(1);
   await expect(hits(dialog)).toContainText("Odd Case");
@@ -196,7 +196,7 @@ test("a hit can be opened, shown in its folder and have its path copied", async 
   await dialog.getByRole("button", { name: "Open file" }).click();
   await expect
     .poll(() => openedUrls(app.sandbox))
-    .toContainEqual(expect.stringMatching(/^open .*/));
+    .toContainEqual(expect.stringMatching(/Things\.xml$/));
   await dialog.getByRole("button", { name: "Show in folder" }).click();
   await expect
     .poll(() => openedUrls(app.sandbox))
@@ -208,5 +208,5 @@ test("a hit can be opened, shown in its folder and have its path copied", async 
   await expect(app.page.getByText("Copied Defs/Things.xml to the clipboard")).toBeVisible();
   const copied = await app.page.evaluate(() => navigator.clipboard.readText());
   expect(copied.endsWith(file)).toBe(true);
-  expect(copied).toBe(opened[0].replace(/^open /, ""));
+  expect(copied).toBe(opened[0]);
 });
