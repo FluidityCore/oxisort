@@ -19,6 +19,7 @@ import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useIssues } from "@/hooks/useIssues";
+import { useNoVersionWarningVersion } from "@/hooks/useNoVersionWarning";
 import type { ListKeyActions } from "@/hooks/useListKeys";
 import { useModNotes } from "@/hooks/useModNotes";
 import { useGitMods } from "@/hooks/useGitMods";
@@ -66,7 +67,8 @@ export function Workspace(props: WorkspaceProps) {
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onModsRemoved } = props;
   const { replacements, userRules, steamcmd, textures } = props;
   const save = useLastSaveView(state, props.lastSave);
-  const issues = useIssues(gameId, state.active, userRules.revision);
+  const listVersion = useNoVersionWarningVersion();
+  const issues = useIssues(gameId, state.active, userRules.revision + listVersion);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
     () => missingDependencies(issues, state.mods, state.missing),

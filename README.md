@@ -81,6 +81,11 @@ keeps a copy per game in its config folder.
 - **Use This Instead** (Replacements): replacements for outdated mods from
   [emipa606/UseThisInstead](https://github.com/emipa606/UseThisInstead)
   (`replacements.json.gz`), MIT License.
+- **No Version Warning** (Settings > Databases): the list of mods that work on
+  the current game version without declaring it, from
+  [emipa606/NoVersionWarning](https://github.com/emipa606/NoVersionWarning)
+  (`ModIdsToFix.xml`), MIT License (checked on 2026-10-27). The mods it names
+  don't get the unsupported version warning.
 
 ## Downloaded tools
 
