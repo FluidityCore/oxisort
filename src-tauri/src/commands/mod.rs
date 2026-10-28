@@ -14,6 +14,7 @@ pub mod launch;
 pub mod lists;
 pub mod logs;
 pub mod mods;
+pub mod no_version_warning;
 pub mod notes;
 pub mod replacements;
 pub mod saves;

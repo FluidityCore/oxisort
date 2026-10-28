@@ -14,6 +14,7 @@ pub mod list_notes;
 pub mod logs;
 pub mod mod_install;
 pub mod mod_lists;
+pub mod no_version_warning;
 pub mod process;
 pub mod remote_db;
 pub mod replacements;
@@ -36,6 +37,7 @@ pub mod workshop_browser;
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
+use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
     files, game_process as game_process_commands, games, history as history_commands, ignored,
@@ -109,6 +111,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             replacement_commands::replacements_info,
             replacement_commands::update_replacements,
             replacement_commands::list_replacements,
+            no_version_warning_commands::no_version_warning_info,
+            no_version_warning_commands::update_no_version_warning,
             replacement_commands::open_replacement_page,
             notes::get_list_notes,
             notes::save_dividers,

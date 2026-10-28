@@ -9,6 +9,7 @@ use crate::community_rules::{self, CommunityRules};
 use crate::error::CommandError;
 use crate::history;
 use crate::ignored_issues;
+use crate::no_version_warning;
 use crate::settings;
 use crate::state::{AppState, LoadedGame};
 use crate::user_rules;
@@ -93,7 +94,20 @@ pub fn validate_mods(
         )
     })?;
     let ignored = ignored_issues::load(&state.config_dir, &game_id);
-    Ok(ignored_issues::without_ignored(issues, &ignored))
+    let issues = ignored_issues::without_ignored(issues, &ignored);
+    Ok(without_listed_versions(&state, &game_id, issues))
+}
+
+/// `issues` without the version warnings the downloaded No Version Warning
+/// list silences. Without the list, or if it can't be read, nothing is dropped.
+fn without_listed_versions(state: &AppState, game_id: &str, issues: Vec<Issue>) -> Vec<Issue> {
+    let Ok(adapter) = state.adapter(game_id) else {
+        return issues;
+    };
+    match no_version_warning::load(&state.config_dir, game_id, adapter.as_ref()) {
+        Ok(Some((listed, _))) => no_version_warning::without_listed(issues, &listed),
+        _ => issues,
+    }
 }
 
 /// Ids of installed mods outside `active_ids` that the list requires,

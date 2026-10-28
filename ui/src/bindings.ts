@@ -157,14 +157,18 @@ export const commands = {
 	 */
 	installedTranslations: (gameId: string) => typedError<InstalledTranslations, CommandError>(__TAURI_INVOKE("installed_translations", { gameId })),
 	/**  When the replacements database was downloaded, or `None` if it never was. */
-	replacementsInfo: (gameId: string) => typedError<ReplacementsInfo | null, CommandError>(__TAURI_INVOKE("replacements_info", { gameId })),
+	replacementsInfo: (gameId: string) => typedError<DatabaseInfo | null, CommandError>(__TAURI_INVOKE("replacements_info", { gameId })),
 	/**  Downloads the game's replacements database and caches it. */
-	updateReplacements: (gameId: string) => typedError<ReplacementsInfo, CommandError>(__TAURI_INVOKE("update_replacements", { gameId })),
+	updateReplacements: (gameId: string) => typedError<DatabaseInfo, CommandError>(__TAURI_INVOKE("update_replacements", { gameId })),
 	/**
 	 *  The scanned mods that have a replacement in the cached database. Needs a
 	 *  scanned game; empty if the database was never downloaded.
 	 */
 	listReplacements: (gameId: string) => typedError<ModReplacement[], CommandError>(__TAURI_INVOKE("list_replacements", { gameId })),
+	/**  When the No Version Warning list was downloaded, or `None` if it never was. */
+	noVersionWarningInfo: (gameId: string) => typedError<DatabaseInfo | null, CommandError>(__TAURI_INVOKE("no_version_warning_info", { gameId })),
+	/**  Downloads the game's No Version Warning list and caches it. */
+	updateNoVersionWarning: (gameId: string) => typedError<DatabaseInfo, CommandError>(__TAURI_INVOKE("update_no_version_warning", { gameId })),
 	/**  Opens the Workshop page of the replacement suggested for a scanned mod. */
 	openReplacementPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_replacement_page", { gameId, modId })),
 	/**  The dividers and mod notes saved for `game_id`. */
@@ -377,6 +381,13 @@ export type ConfigResetResult = {
 	/**  Names of the files now in the trash. */
 	moved: string[],
 	failed: ResetFailure[],
+};
+
+/**  When a cached database was downloaded and how many entries it holds. */
+export type DatabaseInfo = {
+	/**  Seconds since the Unix epoch. */
+	downloaded_at: number,
+	count: number,
 };
 
 /**  A mod whose folder couldn't be moved to the recycle bin. */
@@ -846,13 +857,6 @@ export type Preset =
 "Optimize" | 
 /**  Delete the DDS files todds made. */
 "Clean";
-
-/**  When the database was downloaded and how many replacements it holds. */
-export type ReplacementsInfo = {
-	/**  Seconds since the Unix epoch. */
-	downloaded_at: number,
-	count: number,
-};
 
 /**  A file that couldn't be moved to the trash. */
 export type ResetFailure = {
