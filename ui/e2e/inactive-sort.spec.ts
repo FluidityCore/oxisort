@@ -90,10 +90,11 @@ test("the recently updated filter shows touched mods and hides old ones", async 
     .getByRole("button", { name: FILTER_NAME });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  // test.mod.a's files are 30 days old; the others were just copied.
+  // test.mod.a's files are 30 days old, and the Workshop updated test.mod.workshop long ago
+  // although its files were just copied; the official mods have no Workshop time.
   await expect
     .poll(() => listIds(app.page, "active"))
-    .toEqual(["ludeon.rimworld", "test.mod.workshop", "ludeon.rimworld.biotech"]);
+    .toEqual(["ludeon.rimworld", "ludeon.rimworld.biotech"]);
 
   await toggle.click();
   await expect.poll(() => listIds(app.page, "active")).toContain("test.mod.a");
