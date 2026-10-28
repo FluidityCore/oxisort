@@ -40,6 +40,7 @@ import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
 import { useSortReview } from "@/hooks/useSortReview";
 import { useIntegrity } from "@/hooks/useIntegrity";
+import { useLastSave } from "@/hooks/useLastSave";
 import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
@@ -119,6 +120,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   );
   const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
   const integrity = useIntegrity(gameId, ready);
+  const lastSave = useLastSave(gameId, ready?.scan ?? null);
   return {
     ...list,
     ...unsavedGuard,
@@ -138,6 +140,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     activateDependencies,
     sortReview,
     integrity,
+    lastSave,
   };
 }
 
@@ -173,11 +176,13 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     activateDependencies,
     sortReview,
     integrity,
+    lastSave,
     ...discard
   } = useModManager(gameId, showMissing);
   const listReady = state.status === "ready";
   const openSettings = () => setSettingsOpen(true);
   const importList = () => discard.guard(() => void files.importList());
+  const importSave = () => discard.guard(() => void files.importSave());
   const appendList = () => void files.appendList();
   const exportList = () => void files.exportList();
   const saveList = officialContent.request;
@@ -209,6 +214,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onUpdateRules={() => void rules.update()}
         onEditRules={() => userRules.show()}
         onImport={importList}
+        onImportSave={importSave}
         onAppend={appendList}
         onExport={exportList}
         onCopy={() => void files.copyList()}
@@ -252,6 +258,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           userRules={userRules}
           steamcmd={steamcmd}
           textures={textures}
+          lastSave={lastSave.ids}
         />
       )}
       <SettingsDialog
@@ -259,6 +266,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         onFolderChanged={rescan}
+        onCompareSaveChanged={lastSave.setEnabled}
       />
       <HistoryDialog
         gameId={gameId}
@@ -326,6 +334,7 @@ type BodyProps = {
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;
+  lastSave: ReadonlySet<string> | null;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {

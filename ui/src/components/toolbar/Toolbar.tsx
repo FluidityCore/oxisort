@@ -35,6 +35,7 @@ type ToolbarProps = {
   onUpdateRules: () => void;
   onEditRules: () => void;
   onImport: () => void;
+  onImportSave: () => void;
   onAppend: () => void;
   onExport: () => void;
   onCopy: () => void;
@@ -80,6 +81,7 @@ function ToolbarMenus(props: ToolbarProps) {
         gameId={props.gameId}
         disabled={disabled}
         onImport={props.onImport}
+        onImportSave={props.onImportSave}
         onAppend={props.onAppend}
         onExport={props.onExport}
         onCopy={props.onCopy}

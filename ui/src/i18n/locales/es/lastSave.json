@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "new": "nuevo",
+    "newTitle": "Activo, pero no estaba en la última partida",
+    "inSave": "en la última partida",
+    "inSaveTitle": "Inactivo, pero estaba en la última partida"
+  },
+  "counter": "{{count}} distintos de la última partida",
+  "counterTitle": "Mostrar solo los mods que difieren de la última partida",
+  "settings": {
+    "title": "Última partida",
+    "compare": "Comparar la lista con la última partida",
+    "help": "Marca los mods activos que la última partida no tenía y los inactivos que sí. Requiere una partida guardada."
+  },
+  "menu": {
+    "import": "Importar desde una partida…"
+  },
+  "imported": "Se cargaron los mods de la partida"
+}

@@ -38,6 +38,16 @@ export function useModListFiles(
     applyImport(result.data);
   };
 
+  const importSave = async () => {
+    const result = await commands.importSaveList(gameId);
+    if (result.status === "error") {
+      toast.error(describeError(result.error));
+      return;
+    }
+    if (!result.data) return;
+    applyImport(result.data);
+  };
+
   const importLink = async (link: string): Promise<boolean> => {
     const trimmed = link.trim();
     const result = /^(\d+|https:\/\/steamcommunity\.com\/)/i.test(trimmed)
@@ -100,5 +110,5 @@ export function useModListFiles(
     }
   };
 
-  return { importList, importLink, shareRentry, appendList, exportList, copyList };
+  return { importList, importSave, importLink, shareRentry, appendList, exportList, copyList };
 }

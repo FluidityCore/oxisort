@@ -174,6 +174,7 @@ export type GameSettings = {
   ignore_alternative_dependencies?: boolean;
   review_integrity_after_scan?: boolean;
   ignored_unreadable?: string[];
+  compare_last_save?: boolean;
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
@@ -229,4 +230,31 @@ export async function addMod(
   const aboutPath = join(sandbox.gameDir, "Mods", folder, "About", "About.xml");
   await mkdir(dirname(aboutPath), { recursive: true });
   await writeFile(aboutPath, about, "utf8");
+}
+
+/** The game's saves folder, next to its Config folder. */
+export function savesDir(sandbox: Sandbox): string {
+  return join(sandbox.logDir, "Saves");
+}
+
+/**
+ * Writes a saved game that lists `ids` as its mods, last modified `ageSeconds`
+ * ago, and returns its path.
+ */
+export async function writeSave(
+  sandbox: Sandbox,
+  name: string,
+  ids: string[],
+  ageSeconds = 0,
+): Promise<string> {
+  const items = ids.map((id) => `<li>${id}</li>`).join("");
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<savegame><meta><gameVersion>1.7.9999 rev1</gameVersion><modIds>${items}</modIds></meta></savegame>
+`;
+  const path = join(savesDir(sandbox), name);
+  await mkdir(savesDir(sandbox), { recursive: true });
+  await writeFile(path, xml, "utf8");
+  const time = new Date(Date.now() - ageSeconds * 1000);
+  await utimes(path, time, time);
+  return path;
 }

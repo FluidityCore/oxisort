@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "new": "new",
+    "newTitle": "Active, but not in the latest save",
+    "inSave": "in last save",
+    "inSaveTitle": "Inactive, but it was in the latest save"
+  },
+  "counter": "{{count}} differ from the last save",
+  "counterTitle": "Show only the mods that differ from the latest save",
+  "settings": {
+    "title": "Latest save",
+    "compare": "Compare the list with the latest save",
+    "help": "Marks the active mods the latest save doesn't have and the inactive ones it does. Needs a saved game."
+  },
+  "menu": {
+    "import": "Import from a save…"
+  },
+  "imported": "Loaded the mods of the save"
+}
