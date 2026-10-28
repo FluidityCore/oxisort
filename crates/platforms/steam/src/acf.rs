@@ -1,5 +1,5 @@
 //! Reads Steam's `appworkshop_<app_id>.acf`: for every installed Workshop item,
-//! when Steam last updated it (`timeupdated`).
+//! its size and when Steam last updated and checked it.
 //!
 //! Adapted from RimSort app/utils/acf_utils.py (GPL-3.0).
 
@@ -22,23 +22,59 @@ enum Token {
     Close,
 }
 
-/// Seconds since the Unix epoch of each installed item's last update, by
-/// published file id. Items without a valid `timeupdated` are left out.
-pub fn workshop_times(text: &str) -> Result<HashMap<String, u64>, String> {
+/// One installed Workshop item, as the `.acf` records it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkshopItem {
+    /// The published file id.
+    pub id: String,
+    /// Bytes on disk.
+    pub size: Option<u64>,
+    /// Seconds since the Unix epoch of the last update (`timeupdated`).
+    pub time_updated: Option<u64>,
+    /// Seconds since the Unix epoch of the last time Steam checked the item
+    /// (`timetouched`, from the details section).
+    pub time_touched: Option<u64>,
+}
+
+const MISSING_SECTION: &str = "no AppWorkshop/WorkshopItemsInstalled section";
+
+/// Every item in `WorkshopItemsInstalled`, in file order. Numbers that are
+/// missing or invalid are `None`.
+pub fn workshop_items(text: &str) -> Result<Vec<WorkshopItem>, String> {
     let root = parse(text.trim_start_matches('\u{feff}'))?;
-    let items = child_block(&root, "AppWorkshop")
-        .and_then(|app| child_block(app, "WorkshopItemsInstalled"))
-        .ok_or("no AppWorkshop/WorkshopItemsInstalled section")?;
-    Ok(items
+    let app = child_block(&root, "AppWorkshop").ok_or(MISSING_SECTION)?;
+    let installed = child_block(app, "WorkshopItemsInstalled").ok_or(MISSING_SECTION)?;
+    let details = child_block(app, "WorkshopItemDetails");
+    Ok(installed
         .iter()
         .filter_map(|(id, entry)| {
             let Entry::Block(item) = entry else {
                 return None;
             };
-            let time = child_value(item, "timeupdated")?.trim().parse().ok()?;
-            Some((id.clone(), time))
+            let touched = details
+                .and_then(|details| child_block(details, id))
+                .and_then(|detail| number(detail, "timetouched"));
+            Some(WorkshopItem {
+                id: id.clone(),
+                size: number(item, "size"),
+                time_updated: number(item, "timeupdated"),
+                time_touched: touched,
+            })
         })
         .collect())
+}
+
+/// Seconds since the Unix epoch of each installed item's last update, by
+/// published file id. Items without a valid `timeupdated` are left out.
+pub fn workshop_times(text: &str) -> Result<HashMap<String, u64>, String> {
+    Ok(workshop_items(text)?
+        .into_iter()
+        .filter_map(|item| Some((item.id, item.time_updated?)))
+        .collect())
+}
+
+fn number(block: &Block, key: &str) -> Option<u64> {
+    child_value(block, key)?.trim().parse().ok()
 }
 
 fn child_block<'a>(block: &'a Block, key: &str) -> Option<&'a Block> {
@@ -172,6 +208,7 @@ mod tests {
 \t\t\"2009463077\"
 \t\t{
 \t\t\t\"timeupdated\"\t\t\"1\"
+\t\t\t\"timetouched\"\t\t\"1700000500\"
 \t\t}
 \t}
 }
@@ -183,6 +220,25 @@ mod tests {
         assert_eq!(times.len(), 2);
         assert_eq!(times["2009463077"], 1_700_000_000);
         assert_eq!(times["818773962"], 1_600_000_000);
+    }
+
+    #[test]
+    fn reads_size_and_both_times_of_each_item() {
+        let items = workshop_items(SAMPLE).expect("valid acf");
+        let ids: Vec<&str> = items.iter().map(|item| item.id.as_str()).collect();
+        assert_eq!(ids, ["2009463077", "818773962", "555"]);
+        assert_eq!(
+            items[0],
+            WorkshopItem {
+                id: "2009463077".into(),
+                size: Some(2_193_452),
+                time_updated: Some(1_700_000_000),
+                time_touched: Some(1_700_000_500),
+            }
+        );
+        assert_eq!(items[1].time_touched, None);
+        assert_eq!(items[2].time_updated, None);
+        assert_eq!(items[2].size, Some(1));
     }
 
     #[test]
