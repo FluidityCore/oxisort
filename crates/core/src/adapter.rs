@@ -133,6 +133,10 @@ pub trait GameAdapter: Send + Sync {
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
+    /// Folder holding the game's saved games, if known.
+    fn saves_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
+        None
+    }
     /// Folder where mods installed outside the platform's workshop go so the game loads them
     /// (e.g. downloaded archives, cloned repositories, links to SteamCMD downloads). None if unknown.
     fn install_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
