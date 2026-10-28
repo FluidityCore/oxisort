@@ -6,6 +6,7 @@ pub mod database_source;
 pub mod database_update;
 pub mod dates;
 pub mod error;
+pub mod file_search;
 pub mod folder_stats;
 mod folders;
 pub mod game_process;
@@ -47,11 +48,12 @@ use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
-    files, game_process as game_process_commands, games, history as history_commands, ignored,
-    install, integrity, launch, lists, logs as log_commands, mods, notes, recent_updates,
-    replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
-    steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
-    unsubscribe, updates, user_rules as user_rules_commands, workshop,
+    file_search as file_search_commands, files, game_process as game_process_commands, games,
+    history as history_commands, ignored, install, integrity, launch, lists, logs as log_commands,
+    mods, notes, recent_updates, replacements as replacement_commands, saves as saves_commands,
+    settings as settings_commands, steamcmd as steamcmd_commands, subscribe,
+    todds as todds_commands, troubleshooting, unsubscribe, updates,
+    user_rules as user_rules_commands, workshop,
 };
 use crate::state::AppState;
 
@@ -89,6 +91,12 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_update_databases_on_start,
             settings_commands::set_skip_dependency_review,
             settings_commands::set_ignore_alternative_dependencies,
+            file_search_commands::file_search_info,
+            file_search_commands::start_file_search,
+            file_search_commands::cancel_file_search,
+            file_search_commands::open_search_file,
+            file_search_commands::reveal_search_file,
+            file_search_commands::search_file_path,
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,

@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{
     AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
-    RemoteVersion, Replacement, RuleSet, ScanReport, SortRules,
+    RemoteVersion, Replacement, RuleSet, ScanReport, SearchLayout, SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
@@ -72,6 +72,16 @@ impl GameAdapter for RimWorld {
 
     fn texture_folder(&self) -> Option<&'static str> {
         Some("Textures")
+    }
+
+    // Adapted from RimSort app/views/file_search_dialog.py (GPL-3.0).
+    fn search_layout(&self) -> SearchLayout {
+        SearchLayout {
+            data_extension: Some("xml"),
+            translations_folder: Some("Languages"),
+            source_folder: Some("Source"),
+            textures_folder: self.texture_folder(),
+        }
     }
 
     // Adapted from RimSort app/views/troubleshooting_dialog.py (GPL-3.0).
@@ -265,6 +275,15 @@ mod tests {
     #[test]
     fn textures_live_in_the_textures_folder() {
         assert_eq!(RimWorld.texture_folder(), Some("Textures"));
+    }
+
+    #[test]
+    fn searches_skip_translations_source_and_textures() {
+        let layout = RimWorld.search_layout();
+        assert_eq!(layout.data_extension, Some("xml"));
+        assert_eq!(layout.translations_folder, Some("Languages"));
+        assert_eq!(layout.source_folder, Some("Source"));
+        assert_eq!(layout.textures_folder, Some("Textures"));
     }
 
     #[test]

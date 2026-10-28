@@ -4,6 +4,7 @@ pub mod community;
 pub mod databases;
 pub mod deletion;
 pub mod details;
+pub mod file_search;
 pub mod files;
 pub mod game_process;
 pub mod games;

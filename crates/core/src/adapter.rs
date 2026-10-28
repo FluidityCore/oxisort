@@ -110,6 +110,20 @@ pub struct FileFilter {
     pub default_file_name: &'static str,
 }
 
+/// What a mod's folder holds that a text search can leave out, named as the
+/// game names it. A field is `None` when the game has no such thing.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SearchLayout {
+    /// Extension (without the dot) of the game's data files, e.g. `xml`.
+    pub data_extension: Option<&'static str>,
+    /// Folder holding a mod's translations.
+    pub translations_folder: Option<&'static str>,
+    /// Folder holding a mod's source code.
+    pub source_folder: Option<&'static str>,
+    /// Folder holding a mod's textures.
+    pub textures_folder: Option<&'static str>,
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum AdapterError {
     #[error("game installation not found: {0}")]
@@ -148,6 +162,10 @@ pub trait GameAdapter: Send + Sync {
     /// textures can be converted to a faster format. None if they can't.
     fn texture_folder(&self) -> Option<&'static str> {
         None
+    }
+    /// How a mod's folder is laid out, for searching text in its files.
+    fn search_layout(&self) -> SearchLayout {
+        SearchLayout::default()
     }
     /// Config files the user can reset, grouped. Empty if the game has none.
     fn config_resets(&self, _paths: &GamePaths) -> Vec<ConfigReset> {
