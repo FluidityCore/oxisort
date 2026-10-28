@@ -25,6 +25,8 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
       "Replacements",
       "Check for mod updates",
       "Activate dependencies",
+      /^Duplicate mods…/,
+      /^Unreadable mods…/,
       "Clear active list…",
       "Restore list…",
     ],
