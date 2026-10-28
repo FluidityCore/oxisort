@@ -177,6 +177,9 @@ export type GameSettings = {
   ignored_unreadable?: string[];
   compare_last_save?: boolean;
   recent_update_days?: number | null;
+  backup_saves?: boolean;
+  backup_saves_count?: number | null;
+  backup_saves_keep?: number | null;
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
