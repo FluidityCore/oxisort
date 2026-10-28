@@ -10,16 +10,32 @@ use crate::error::CommandError;
 /// of `extensions` (compared ignoring case). `None` if the folder is missing,
 /// can't be read or has no such file.
 pub fn latest_save(dir: &Path, extensions: &[&str]) -> Option<PathBuf> {
-    fs::read_dir(dir)
-        .ok()?
+    newest_files(dir, 1, |path| has_extension(path, extensions))
+        .into_iter()
+        .next()
+}
+
+/// The `count` most recently modified files directly inside `dir` that
+/// `wanted` accepts, newest first (ties by name). Empty if the folder is
+/// missing or can't be read.
+pub fn newest_files(dir: &Path, count: usize, wanted: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut saves: Vec<_> = entries
         .filter_map(Result::ok)
-        .filter(|entry| has_extension(&entry.path(), extensions))
+        .filter(|entry| wanted(&entry.path()))
         .filter_map(|entry| {
             let meta = entry.metadata().ok().filter(fs::Metadata::is_file)?;
             Some((meta.modified().ok()?, entry.path()))
         })
-        .max_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)))
+        .collect();
+    saves.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    saves
+        .into_iter()
+        .take(count)
         .map(|(_, path)| path)
+        .collect()
 }
 
 fn has_extension(path: &Path, extensions: &[&str]) -> bool {
@@ -90,6 +106,30 @@ mod tests {
             Some(dir.join("newest.RWS")),
             "the newest save wins whatever its name or extension case"
         );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn picks_the_n_newest_files_newest_first() {
+        let dir = temp_dir("n-newest");
+        write(&dir, "old.rws", 300);
+        write(&dir, "newest.rws", 10);
+        write(&dir, "middle.RWS", 100);
+        write(&dir, "notes.txt", 1);
+        fs::create_dir(dir.join("folder.rws")).expect("create folder");
+        let any = |_: &Path| true;
+        assert_eq!(
+            newest_files(&dir, 2, any),
+            [dir.join("notes.txt"), dir.join("newest.rws")]
+        );
+        let saves = |path: &Path| has_extension(path, &["rws"]);
+        assert_eq!(
+            newest_files(&dir, 2, saves),
+            [dir.join("newest.rws"), dir.join("middle.RWS")]
+        );
+        assert_eq!(newest_files(&dir, 10, saves).len(), 3);
+        assert!(newest_files(&dir, 0, saves).is_empty());
+        assert!(newest_files(&dir.join("missing"), 2, saves).is_empty());
         let _ = fs::remove_dir_all(dir);
     }
 

@@ -1,0 +1,8 @@
+{
+  "title": "Copias de seguridad de partidas",
+  "enable": "Copiar las partidas la primera vez que se lanza el juego cada día",
+  "saves": "Partidas más recientes a copiar",
+  "keep": "Copias a conservar",
+  "openFolder": "Abrir carpeta de copias",
+  "help": "Comprime las partidas más recientes en Saves_<fecha>.zip y borra las copias más antiguas que pasen del límite. El lanzamiento nunca espera a la copia."
+}

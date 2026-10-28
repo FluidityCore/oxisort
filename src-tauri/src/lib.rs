@@ -22,6 +22,7 @@ pub mod remote_db;
 pub mod replacements;
 pub mod running;
 pub mod saves;
+pub mod saves_backup;
 pub mod settings;
 pub mod state;
 pub mod steam_helper;
@@ -133,6 +134,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             saves_commands::set_compare_last_save,
             saves_commands::latest_save_mods,
             saves_commands::import_save_list,
+            saves_commands::set_saves_backup,
+            saves_commands::open_saves_backups,
             launch::launch_game,
             game_process_commands::is_game_running,
             updates::check_mod_updates,
