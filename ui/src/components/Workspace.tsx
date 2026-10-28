@@ -33,6 +33,7 @@ import { isDeletable, modsOf } from "@/lib/modActions";
 import { describeError, groupIssues } from "@/lib/messages";
 import { ignoreEntry } from "@/lib/userRules";
 import type { InactiveSort } from "@/lib/modSort";
+import type { ScanIssue } from "@/lib/types";
 import { translationNames } from "@/lib/translations";
 import { saveSort } from "@/lib/sortPreference";
 import { hasInactiveDependencies, missingDependencies } from "@/lib/missing";
@@ -47,6 +48,8 @@ type WorkspaceProps = {
   onMissingOpenChange: (open: boolean) => void;
   /** Scans the game again after mods were removed (asking before discarding unsaved changes). */
   onModsRemoved: () => void;
+  /** Unreadable mod folders the user hasn't ignored. */
+  unreadable: ScanIssue[];
   onActivateDependencies: () => void;
   replacements: Replacements;
   userRules: UserRulesEditor;
@@ -205,7 +208,7 @@ export function Workspace(props: WorkspaceProps) {
       </main>
       <IssuesPanel
         issues={issues}
-        scanIssues={state.scan.report.issues}
+        scanIssues={props.unreadable}
         mods={state.mods}
         catalog={catalog}
         missingCount={state.missing.length + dependencies.length}

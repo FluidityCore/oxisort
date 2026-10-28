@@ -1,0 +1,38 @@
+{
+  "menu": {
+    "duplicates": "Mods duplicados…",
+    "unreadable": "Mods ilegibles…"
+  },
+  "duplicates": {
+    "title": "Mods duplicados",
+    "description": "Estos mods están instalados en más de una carpeta. Oxisort usa la primera copia; elimina las que no quieras.",
+    "none": "No hay mods duplicados.",
+    "used": "En uso",
+    "version": "Versión {{version}}",
+    "noVersion": "Sin versión",
+    "modified": "Modificado {{date}}",
+    "protected": "Las copias oficiales y de Workshop no se pueden eliminar desde aquí.",
+    "select": "Seleccionar {{path}}"
+  },
+  "unreadable": {
+    "title": "Mods ilegibles",
+    "description": "Carpetas sin un About.xml válido o sin packageId. El juego no puede cargarlas.",
+    "none": "No hay mods ilegibles.",
+    "ignore": "Ignorar",
+    "ignoreSelected": "Ignorar seleccionados ({{count}})",
+    "showIgnored": "Mostrar {{count}} ignorados",
+    "protected": "Las carpetas oficiales y de Workshop no se pueden eliminar desde aquí.",
+    "select": "Seleccionar {{path}}"
+  },
+  "delete": {
+    "button": "Eliminar seleccionados ({{count}})",
+    "title_one": "¿Eliminar esta carpeta?",
+    "title_other": "¿Eliminar {{count}} carpetas?",
+    "description": "Se mueven a la papelera de reciclaje y la lista de mods se escanea de nuevo."
+  },
+  "settings": {
+    "title": "Mods duplicados e ilegibles",
+    "openAfterScan": "Revisarlos después de cada escaneo",
+    "help": "Después de escanear, abre el panel de mods duplicados o ilegibles cuando haya alguno."
+  }
+}

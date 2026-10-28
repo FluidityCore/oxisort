@@ -172,6 +172,8 @@ export type GameSettings = {
   community_rules_source?: { kind: string; value?: string };
   skip_dependency_review?: boolean;
   ignore_alternative_dependencies?: boolean;
+  review_integrity_after_scan?: boolean;
+  ignored_unreadable?: string[];
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {

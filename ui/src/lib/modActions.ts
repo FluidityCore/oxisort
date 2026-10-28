@@ -9,8 +9,12 @@ const OFFICIAL_SOURCE = "official";
 /** Sources whose mods can't be deleted from here; the backend refuses them too. */
 const PROTECTED_SOURCES = [OFFICIAL_SOURCE, WORKSHOP_SOURCE];
 
+export function isDeletableSource(source: string): boolean {
+  return !PROTECTED_SOURCES.includes(source);
+}
+
 export function isDeletable(mod: Mod): boolean {
-  return !PROTECTED_SOURCES.includes(mod.source);
+  return isDeletableSource(mod.source);
 }
 
 /** The game's own content, which a cleared list keeps. */
