@@ -25,6 +25,11 @@ import {
   type ReplacementRule,
   type ReplacementsServer,
 } from "./replacements-server";
+import {
+  UNREACHABLE_NO_VERSION_WARNING_URL,
+  startNoVersionWarningServer,
+  type NoVersionWarningServer,
+} from "./no-version-warning-server";
 import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
 import { startReleasesServer, type ReleasesServer } from "./releases-server";
 import { writeSteamCmd, type SteamCmdItem } from "./steamcmd";
@@ -39,6 +44,8 @@ export type App = {
   catalogServer: CatalogServer | null;
   /** The stand-in replacements database, when the test serves rules with `replacements`. */
   replacementsServer: ReplacementsServer | null;
+  /** The stand-in No Version Warning list, when the test serves mods with `noVersionWarning`. */
+  noVersionWarningServer: NoVersionWarningServer | null;
   rentryServer: RentryServer | null;
   releasesServer: ReleasesServer | null;
   process: ChildProcess;
@@ -58,6 +65,7 @@ function launch(
   runningGames: string | null,
   catalogUrl: string,
   replacementsUrl: string,
+  noVersionWarningUrl: string,
   rentryUrl: string,
   steamCmd: string,
   releasesUrl: string,
@@ -78,6 +86,7 @@ function launch(
       OXISORT_GIT_TEST_REPO: join(sandbox.root, "repo.git"),
       OXISORT_RUNNING_GAMES: runningGames ?? "",
       OXISORT_REPLACEMENTS_URL: replacementsUrl,
+      OXISORT_NO_VERSION_WARNING_URL: noVersionWarningUrl,
       OXISORT_RENTRY_URL: rentryUrl,
       OXISORT_STEAMCMD: steamCmd,
       OXISORT_RELEASES_URL: releasesUrl,
@@ -145,6 +154,11 @@ type Options = {
    * app at an unreachable address instead. Wrapped in an object like `steam`.
    */
   replacements: { rules: ReplacementRule[] } | null;
+  /**
+   * Mod ids a local stand-in for the No Version Warning list names. `null` points the app
+   * at an unreachable address instead. Wrapped in an object like `steam`.
+   */
+  noVersionWarning: { ids: string[] } | null;
   rentry: string | null;
   collections: SteamCollection[];
   /**
@@ -166,6 +180,7 @@ export const test = base.extend<{ app: App } & Options>({
   runningGames: [null, { option: true }],
   catalog: [null, { option: true }],
   replacements: [null, { option: true }],
+  noVersionWarning: [null, { option: true }],
   rentry: [null, { option: true }],
   collections: [[], { option: true }],
   steamCmd: [null, { option: true }],
@@ -182,6 +197,7 @@ export const test = base.extend<{ app: App } & Options>({
       runningGames,
       catalog,
       replacements,
+      noVersionWarning,
       rentry,
       collections,
       steamCmd,
@@ -201,6 +217,10 @@ export const test = base.extend<{ app: App } & Options>({
       ? await startReplacementsServer(replacements.rules)
       : null;
     const replacementsUrl = replacementsServer?.url ?? UNREACHABLE_REPLACEMENTS_URL;
+    const noVersionWarningServer = noVersionWarning
+      ? await startNoVersionWarningServer(noVersionWarning.ids)
+      : null;
+    const noVersionWarningUrl = noVersionWarningServer?.url ?? UNREACHABLE_NO_VERSION_WARNING_URL;
     const rentryServer = rentry !== null ? await startRentryServer(rentry) : null;
     const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
     const steamCmdProgram = steamCmd ? await writeSteamCmd(sandbox, steamCmd.items) : "";
@@ -215,6 +235,7 @@ export const test = base.extend<{ app: App } & Options>({
       runningGames,
       catalogUrl,
       replacementsUrl,
+      noVersionWarningUrl,
       rentryUrl,
       steamCmdProgram,
       releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
@@ -230,6 +251,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamApi,
       catalogServer,
       replacementsServer,
+      noVersionWarningServer,
       rentryServer,
       releasesServer,
       process: child,
@@ -241,6 +263,7 @@ export const test = base.extend<{ app: App } & Options>({
     await steamApi?.close();
     await catalogServer?.close();
     await replacementsServer?.close();
+    await noVersionWarningServer?.close();
     await rentryServer?.close();
     await releasesServer?.close();
     await removeSandbox(sandbox);

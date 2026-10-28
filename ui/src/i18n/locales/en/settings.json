@@ -25,7 +25,15 @@
     "status": "Workshop database: {{status}}",
     "checking": "checking…",
     "update": "Update Workshop database",
-    "download": "Download Workshop database"
+    "download": "Download Workshop database",
+    "noVersionWarning": {
+      "status": "No Version Warning list: {{status}}",
+      "none": "not downloaded yet",
+      "summary": "{{count}} mods · updated {{date}}",
+      "update": "Update No Version Warning list",
+      "download": "Download No Version Warning list",
+      "updated": "No Version Warning list updated: {{count}} mods."
+    }
   },
   "discard": {
     "title": "Discard unsaved changes?",

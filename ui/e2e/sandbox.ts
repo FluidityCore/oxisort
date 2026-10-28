@@ -211,6 +211,8 @@ export async function addMod(
     /** Raw `<descriptionsByVersion>` children, e.g. `<v1.7>Text</v1.7>`. */
     descriptionsByVersion?: string;
     url?: string;
+    /** Game versions the mod declares; defaults to the fixture game's 1.7. */
+    supportedVersions?: string[];
   },
 ): Promise<void> {
   const dependencies = mod.dependency
@@ -220,7 +222,7 @@ export async function addMod(
 <ModMetaData>
   <name>${mod.name}</name>
   <packageId>${mod.packageId}</packageId>
-  <supportedVersions><li>1.7</li></supportedVersions>
+  <supportedVersions>${(mod.supportedVersions ?? ["1.7"]).map((version) => `<li>${version}</li>`).join("")}</supportedVersions>
   ${dependencies}
   ${mod.description ? `<description>${mod.description}</description>` : ""}
   ${mod.descriptionsByVersion ? `<descriptionsByVersion>${mod.descriptionsByVersion}</descriptionsByVersion>` : ""}
