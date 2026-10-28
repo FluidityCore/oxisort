@@ -4,6 +4,7 @@ mod commands;
 pub mod community_rules;
 pub mod database_source;
 pub mod database_update;
+pub mod dates;
 pub mod error;
 pub mod folder_stats;
 mod folders;
