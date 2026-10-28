@@ -13,7 +13,7 @@ import type {
   ModNote_Serialize,
   ModReplacement,
   ModUpdate,
-  ReplacementsInfo,
+  DatabaseInfo,
   RuleSet,
   ScanIssue,
   ScanResult_Serialize,
@@ -42,7 +42,7 @@ export type {
   Issue,
   ModReplacement,
   ModUpdate,
-  ReplacementsInfo,
+  DatabaseInfo,
   RuleSet,
   ScanIssue,
 };
