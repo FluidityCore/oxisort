@@ -1,0 +1,66 @@
+//! Comparing the mod list with the latest saved game, and loading a list from a save.
+
+use tauri::{AppHandle, State};
+
+use crate::commands::lists::{Dialog, ask_path_in};
+use crate::error::CommandError;
+use crate::mod_lists::{self, ImportedList};
+use crate::saves;
+use crate::settings::{self, GameSettings};
+use crate::state::AppState;
+
+/// Saves whether the list marks the mods that differ from the latest saved game.
+#[tauri::command]
+#[specta::specta]
+pub fn set_compare_last_save(
+    state: State<'_, AppState>,
+    game_id: String,
+    enabled: bool,
+) -> Result<GameSettings, CommandError> {
+    state.adapter(&game_id)?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.compare_last_save = enabled;
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
+/// The mod ids of the game's latest saved game, or `None` if it has no saves.
+#[tauri::command]
+#[specta::specta]
+pub async fn latest_save_mods(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<Vec<String>>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let Some(dir) = saves_dir(&state, &game_id)? else {
+        return Ok(None);
+    };
+    tauri::async_runtime::spawn_blocking(move || saves::latest_save_mods(&dir, adapter.as_ref()))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Asks for a saved game, starting in the saves folder, and reads its mod list
+/// like [`super::lists::import_mod_list`]. `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn import_save_list(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<ImportedList>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let installed = state.with_game(&game_id, |game| game.installed_ids())?;
+    let start = saves_dir(&state, &game_id)?;
+    let Some(path) = ask_path_in(app, adapter.mod_list_filter(), Dialog::Open, start).await? else {
+        return Ok(None);
+    };
+    mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
+}
+
+/// The game's saves folder, if the game has one and its paths are known.
+fn saves_dir(state: &AppState, game_id: &str) -> Result<Option<std::path::PathBuf>, CommandError> {
+    let adapter = state.adapter(game_id)?;
+    let paths = state.with_game(game_id, |game| game.paths.clone())?;
+    Ok(adapter.saves_dir(&paths))
+}

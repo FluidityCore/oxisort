@@ -119,3 +119,19 @@ fn alternative_dependencies_count_until_the_game_ignores_them() {
     assert!(!settings::load(&dir, "othergame").ignore_alternative_dependencies);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_last_save_comparison_is_off_until_the_game_turns_it_on() {
+    let dir = temp_config_dir("compare-last-save");
+    assert!(!settings::load(&dir, "rimworld").compare_last_save);
+
+    let on = GameSettings {
+        compare_last_save: true,
+        ..GameSettings::default()
+    };
+    settings::save(&dir, "rimworld", &on).expect("save settings");
+
+    assert!(settings::load(&dir, "rimworld").compare_last_save);
+    assert!(!settings::load(&dir, "othergame").compare_last_save);
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -120,14 +120,27 @@ pub(super) async fn ask_path(
     filter: FileFilter,
     kind: Dialog,
 ) -> Result<Option<PathBuf>, CommandError> {
+    ask_path_in(app, filter, kind, None).await
+}
+
+/// Like [`ask_path`], opening in `start` when it is given.
+pub(super) async fn ask_path_in(
+    app: AppHandle,
+    filter: FileFilter,
+    kind: Dialog,
+    start: Option<PathBuf>,
+) -> Result<Option<PathBuf>, CommandError> {
     if let Some(path) = std::env::var_os(DIALOG_PATH_ENV).filter(|p| !p.is_empty()) {
         return Ok(Some(path.into()));
     }
     tauri::async_runtime::spawn_blocking(move || {
-        let dialog = app
+        let mut dialog = app
             .dialog()
             .file()
             .add_filter(filter.name, filter.extensions);
+        if let Some(start) = start {
+            dialog = dialog.set_directory(start);
+        }
         let picked = match kind {
             Dialog::Open => dialog.blocking_pick_file(),
             Dialog::Save => dialog
