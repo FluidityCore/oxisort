@@ -5,8 +5,10 @@ import { useTranslation } from "react-i18next";
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { ModTooltip } from "@/components/mods/ModTooltip";
 import { NoteBadges } from "@/components/mods/NoteBadges";
+import { SaveBadge } from "@/components/mods/SaveBadge";
 import { TranslationIcon } from "@/components/mods/TranslationIcon";
 import { Button } from "@/components/ui/button";
+import type { SaveMark } from "@/lib/lastSave";
 import { swatch } from "@/lib/modColors";
 import type { FolderStats, Issue, Mod, ModNote } from "@/lib/types";
 import type { SelectMode } from "@/state/modListReducer";
@@ -19,6 +21,8 @@ export type ModRowProps = {
   issues: Issue[] | undefined;
   /** The user's color, tags and comment for this mod, if any. */
   note?: ModNote;
+  /** How the mod differs from the latest save, when that is compared. */
+  saveMark?: SaveMark;
   /** Names of this mod's installed translations, when the status is shown. */
   translations?: string[];
   /** Folder size and newest file time of the mod, once measured. */
@@ -52,6 +56,7 @@ export function ModRow({
   position,
   issues,
   note,
+  saveMark,
   translations,
   stats,
   tooltipDisabled = false,
@@ -84,6 +89,7 @@ export function ModRow({
       )}
       <span className="min-w-0 flex-1 truncate">{mod.name}</span>
       <NoteBadges note={note} />
+      <SaveBadge mark={saveMark} />
       <TranslationIcon names={translations} />
       <IssueIcon issues={issues} />
       <Button

@@ -29,6 +29,7 @@ import type { ToddsRun } from "@/hooks/useToddsRun";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
+import { savedDifferences } from "@/lib/lastSave";
 import { isDeletable, modsOf } from "@/lib/modActions";
 import { describeError, groupIssues } from "@/lib/messages";
 import { ignoreEntry } from "@/lib/userRules";
@@ -55,6 +56,8 @@ type WorkspaceProps = {
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;
+  /** Ids of the mods of the latest save, when the list is compared with it. */
+  lastSave: ReadonlySet<string> | null;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
@@ -62,6 +65,7 @@ export function Workspace(props: WorkspaceProps) {
   const { t } = useTranslation();
   const { gameId, state, dispatch, missingOpen, onMissingOpenChange, onModsRemoved } = props;
   const { replacements, userRules, steamcmd, textures } = props;
+  const save = useLastSaveView(state, props.lastSave);
   const issues = useIssues(gameId, state.active, userRules.revision);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
   const dependencies = useMemo(
@@ -117,6 +121,8 @@ export function Workspace(props: WorkspaceProps) {
     selection,
     translations,
     onSelect: selectRow,
+    lastSave: save.ids,
+    onlyIds: save.onlyIds,
   };
 
   const menu = {
@@ -213,6 +219,7 @@ export function Workspace(props: WorkspaceProps) {
         catalog={catalog}
         missingCount={state.missing.length + dependencies.length}
         ignoredCount={userRules.ignored.length}
+        lastSave={save.counter}
         onSelect={select}
         onIgnore={(issue, scope) => void userRules.ignore(ignoreEntry(issue, scope))}
         onShowIgnored={() => userRules.show()}
@@ -242,6 +249,30 @@ export function Workspace(props: WorkspaceProps) {
       <CleanTexturesDialog run={textures} mods={state.mods} />
     </>
   );
+}
+
+/** The latest save's mods, how many of the list's differ from them, and the filter to those. */
+function useLastSaveView(state: ReadyState, ids: ReadonlySet<string> | null) {
+  const [only, setOnly] = useState(false);
+  const { active, inactive, mods } = state;
+  const differences = useMemo(
+    () =>
+      savedDifferences(
+        active.filter((id) => id in mods),
+        inactive,
+        ids ?? undefined,
+      ),
+    [active, inactive, mods, ids],
+  );
+  const filtering = only && differences.size > 0;
+  return {
+    ids: ids ?? undefined,
+    onlyIds: filtering ? differences : undefined,
+    counter:
+      differences.size > 0
+        ? { count: differences.size, on: filtering, onToggle: () => setOnly(!only) }
+        : undefined,
+  };
 }
 
 /** The active list's dividers with what the list can do with them. */

@@ -8,6 +8,7 @@ import mods from "./es/mods.json";
 import integrity from "./es/integrity.json";
 import issues from "./es/issues.json";
 import language from "./es/language.json";
+import lastSave from "./es/lastSave.json";
 import log from "./es/log.json";
 import history from "./es/history.json";
 import replacements from "./es/replacements.json";
@@ -29,6 +30,7 @@ export const es: typeof en = {
   integrity,
   issues,
   language,
+  lastSave,
   log,
   history,
   replacements,

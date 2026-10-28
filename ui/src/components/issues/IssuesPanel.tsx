@@ -14,6 +14,9 @@ import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, ModsById, ScanIssue } from "@/lib/types";
 
+/** How many mods differ from the latest save, and whether the lists show only those. */
+export type LastSaveCounter = { count: number; on: boolean; onToggle: () => void };
+
 type IssuesPanelProps = {
   issues: Issue[];
   /** Folders the scan couldn't read (missing or broken mod metadata…). */
@@ -27,6 +30,8 @@ type IssuesPanelProps = {
   canActivateDependencies: boolean;
   /** How many issues the user chose to hide. */
   ignoredCount: number;
+  /** Set while the list is compared with the latest save and some mods differ. */
+  lastSave?: LastSaveCounter;
   onSelect: (id: string) => void;
   /** Hides this kind of issue of its mod, or every issue of the mod. */
   onIgnore: (issue: Issue, scope: "issue" | "mod") => void;
@@ -57,6 +62,18 @@ export function IssuesPanel(props: IssuesPanelProps) {
           </span>
           <ChevronUp className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
+        {props.lastSave && (
+          <Button
+            variant={props.lastSave.on ? "secondary" : "ghost"}
+            size="sm"
+            aria-pressed={props.lastSave.on}
+            title={t("lastSave.counterTitle")}
+            data-testid="save-counter"
+            onClick={props.lastSave.onToggle}
+          >
+            {t("lastSave.counter", { count: props.lastSave.count })}
+          </Button>
+        )}
         {ignoredCount > 0 && (
           <Button variant="ghost" size="sm" onClick={onShowIgnored}>
             <EyeOff /> {t("issues.panel.ignored", { count: ignoredCount })}

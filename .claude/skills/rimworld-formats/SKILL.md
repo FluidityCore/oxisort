@@ -78,6 +78,10 @@ The `Config` folder (with `ModsConfig.xml`, `Prefs.xml`, `KeyPrefs.xml`,
 launched on that machine. Steam Cloud syncs `Saves/` and `Scenarios/` but not
 `Config/`, so a PC can have saves and no config.
 
+Saves are `.rws` files in `Saves/`, next to `Config/` (the adapter's `saves_dir`).
+Their `<savegame><meta><modIds>` lists the mods the game was played with, which
+`parse_mod_list` reads like any other mod list.
+
 Always back up the file before writing it.
 
 Implemented in `crates/games/rimworld/src/modsconfig.rs`:

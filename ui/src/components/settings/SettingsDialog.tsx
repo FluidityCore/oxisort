@@ -5,6 +5,7 @@ import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
+import { LastSaveSection } from "@/components/settings/LastSaveSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
 import { IntegritySection } from "@/components/settings/IntegritySection";
 import { SortSection } from "@/components/settings/SortSection";
@@ -25,6 +26,8 @@ type SettingsDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** Called after the game folder changed, so the caller can rescan. */
   onFolderChanged: () => void;
+  /** Called after the latest-save comparison was turned on or off. */
+  onCompareSaveChanged: (enabled: boolean) => void;
 };
 
 /** The current game's settings. Each section saves with its own button and closes the dialog. */
@@ -33,6 +36,7 @@ export function SettingsDialog({
   open,
   onOpenChange,
   onFolderChanged,
+  onCompareSaveChanged,
 }: SettingsDialogProps) {
   const { t } = useTranslation();
   return (
@@ -46,16 +50,27 @@ export function SettingsDialog({
           gameId={gameId}
           onClose={() => onOpenChange(false)}
           onFolderChanged={onFolderChanged}
+          onCompareSaveChanged={onCompareSaveChanged}
         />
       </DialogContent>
     </Dialog>
   );
 }
 
-type SectionsProps = { gameId: string; onClose: () => void; onFolderChanged: () => void };
+type SectionsProps = {
+  gameId: string;
+  onClose: () => void;
+  onFolderChanged: () => void;
+  onCompareSaveChanged: (enabled: boolean) => void;
+};
 
 /** Mounted only while the dialog is open, so the sections always start from the saved values. */
-function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
+function SettingsSections({
+  gameId,
+  onClose,
+  onFolderChanged,
+  onCompareSaveChanged,
+}: SectionsProps) {
   const loaded = useGameSettings(gameId);
   if (loaded.status === "error")
     return <p className="text-sm text-destructive">{loaded.message}</p>;
@@ -80,6 +95,7 @@ function SettingsSections({ gameId, onClose, onFolderChanged }: SectionsProps) {
       />
       <SortSection gameId={gameId} saved={settings} />
       <IntegritySection gameId={gameId} saved={settings} />
+      <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} />
