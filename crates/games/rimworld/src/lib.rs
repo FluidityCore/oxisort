@@ -60,6 +60,10 @@ impl GameAdapter for RimWorld {
         paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
     }
 
+    fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
+        Some(paths.config_dir.as_deref()?.parent()?.join("Saves"))
+    }
+
     fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
         Some(paths::local_mods_dir(&paths.game_dir))
     }
@@ -256,6 +260,14 @@ mod tests {
         assert_eq!(RimWorld.log_dir(&paths), Some("user".into()));
         paths.config_dir = None;
         assert_eq!(RimWorld.log_dir(&paths), None);
+    }
+
+    #[test]
+    fn saves_are_next_to_the_config_folder_when_known() {
+        let mut paths = paths_for_game("game".into(), Some("user/Config".into()));
+        assert_eq!(RimWorld.saves_dir(&paths), Some("user/Saves".into()));
+        paths.config_dir = None;
+        assert_eq!(RimWorld.saves_dir(&paths), None);
     }
 
     #[test]
