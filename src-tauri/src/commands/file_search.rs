@@ -180,7 +180,9 @@ fn inside(root: &Path, file: &str) -> Result<PathBuf, CommandError> {
             "{file}: not a path inside the folder"
         )));
     }
-    let path = root.join(relative);
+    // Component by component, so the separators are the platform's own.
+    let mut path = root.to_path_buf();
+    path.extend(relative.components());
     if path.is_file() {
         Ok(path)
     } else {

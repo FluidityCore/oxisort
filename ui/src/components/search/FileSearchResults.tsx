@@ -51,7 +51,12 @@ function HitRow({ hit, mods, search }: HitRowProps) {
   const { t } = useTranslation();
   const owner = hit.mod_id ? (mods[hit.mod_id]?.name ?? hit.mod_id) : t("fileSearch.configFolder");
   return (
-    <div className="flex items-start gap-2 border-b px-2 py-1.5" data-testid="search-hit">
+    <div
+      className="flex items-start gap-2 border-b px-2 py-1.5"
+      data-testid="search-hit"
+      data-file={hit.file}
+      data-line={hit.line}
+    >
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs">
           <span className="font-medium">{owner}</span>
