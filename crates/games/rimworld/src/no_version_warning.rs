@@ -60,7 +60,11 @@ mod tests {
     #[test]
     fn an_empty_list_is_valid() {
         let empty = "<ModIdsToFix>\n</ModIdsToFix>";
-        assert!(parse_no_version_warning(empty.as_bytes()).unwrap().is_empty());
+        assert!(
+            parse_no_version_warning(empty.as_bytes())
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
