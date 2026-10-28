@@ -25,7 +25,15 @@
     "status": "Base de datos de Workshop: {{status}}",
     "checking": "comprobando…",
     "update": "Actualizar base de datos de Workshop",
-    "download": "Descargar base de datos de Workshop"
+    "download": "Descargar base de datos de Workshop",
+    "noVersionWarning": {
+      "status": "Lista No Version Warning: {{status}}",
+      "none": "aún sin descargar",
+      "summary": "{{count}} mods · actualizada el {{date}}",
+      "update": "Actualizar lista No Version Warning",
+      "download": "Descargar lista No Version Warning",
+      "updated": "Lista No Version Warning actualizada: {{count}} mods."
+    }
   },
   "discard": {
     "title": "¿Descartar los cambios sin guardar?",

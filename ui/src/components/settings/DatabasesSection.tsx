@@ -1,6 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { NoVersionWarningRow } from "@/components/settings/NoVersionWarningRow";
 import { Button } from "@/components/ui/button";
 import { useCatalogUpdate } from "@/hooks/useCatalog";
 import { describeCatalog } from "@/lib/catalog";
@@ -26,6 +27,7 @@ export function DatabasesSection({ gameId }: { gameId: string }) {
           {status ? t("settings.databases.update") : t("settings.databases.download")}
         </Button>
       </div>
+      <NoVersionWarningRow gameId={gameId} />
     </section>
   );
 }
