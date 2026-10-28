@@ -55,7 +55,9 @@ export const commands = {
 	setGameDir: (gameId: string, gameDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_game_dir", { gameId, gameDir })),
 	/**  Saves how the game is started. Through Steam is refused for a game that isn't on Steam. */
 	setLaunchOptions: (gameId: string, launchViaSteam: boolean, launchArgs: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_launch_options", { gameId, launchViaSteam, launchArgs })),
-	setCommunityRulesSource: (gameId: string, source: CommunityRulesSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_community_rules_source", { gameId, source })),
+	/**  Saves where a database comes from, after checking the URL or file. */
+	setDatabaseSource: (gameId: string, database: Database, source: DatabaseSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_database_source", { gameId, database, source })),
+	setUpdateDatabasesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_update_databases_on_start", { enabled })),
 	/**  Saves whether sorting skips the review of the active mods' unmet dependencies. */
 	setSkipDependencyReview: (gameId: string, skip: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_skip_dependency_review", { gameId, skip })),
 	/**  Saves whether a requirement's alternatives stop counting as satisfying it. */
@@ -137,6 +139,12 @@ export const commands = {
 	 *  mods they cover; rescan to apply them.
 	 */
 	updateCommunityRules: (gameId: string) => typedError<number, CommandError>(__TAURI_INVOKE("update_community_rules", { gameId })),
+	/**
+	 *  Updates every database the game has from its configured source, all at
+	 *  once. A database that fails is reported in the result, not as an error, so
+	 *  the others still update. Rescan to apply new community rules.
+	 */
+	updateDatabases: (gameId: string) => typedError<DatabasesUpdate, CommandError>(__TAURI_INVOKE("update_databases", { gameId })),
 	/**  Age and size of the game's cached catalog, or `None` if it was never downloaded. */
 	catalogStatus: (gameId: string) => typedError<CatalogStatus | null, CommandError>(__TAURI_INVOKE("catalog_status", { gameId })),
 	/**  Downloads the game's catalog, caches it and uses it from now on. */
@@ -151,6 +159,11 @@ export const commands = {
 	 *  supplies a URL.
 	 */
 	openCatalogPage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_catalog_page", { gameId, modId })),
+	/**
+	 *  The Workshop items among `workshop_ids` that the catalog advises against
+	 *  downloading. Empty when there is no usable catalog.
+	 */
+	blacklistedMods: (gameId: string, workshopIds: string[]) => typedError<BlacklistedMod[], CommandError>(__TAURI_INVOKE("blacklisted_mods", { gameId, workshopIds })),
 	/**
 	 *  The installed translation mods and the installed mods they translate, or
 	 *  `CatalogNeeded` if the game's catalog was never downloaded. Needs a scanned game.
@@ -307,6 +320,8 @@ export type AppSettings_Deserialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game?: string | null,
 	check_updates_on_start?: boolean,
+	/**  Download the databases again in the background when the app starts. */
+	update_databases_on_start?: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
 	language?: string | null,
 };
@@ -316,6 +331,8 @@ export type AppSettings_Serialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game: string | null,
 	check_updates_on_start: boolean,
+	/**  Download the databases again in the background when the app starts. */
+	update_databases_on_start: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
 	language: string | null,
 };
@@ -325,6 +342,14 @@ export type AppUpdate = {
 	latest: string,
 	url: string,
 	newer: boolean,
+};
+
+/**  A mod the catalog advises against downloading. */
+export type BlacklistedMod = {
+	remote_id: string,
+	name: string,
+	/**  Why it is blacklisted; may be empty. */
+	comment: string,
 };
 
 /**  What the catalog knows about a mod the UI asked for. */
@@ -373,8 +398,6 @@ export type CommunityRules = {
 	rules: RuleSet,
 };
 
-export type CommunityRulesSource = { kind: "default" } | { kind: "url"; value: string } | { kind: "file"; value: string };
-
 /**  A group of config files that can be reset, as the UI shows it. */
 export type ConfigResetInfo = {
 	id: string,
@@ -390,11 +413,27 @@ export type ConfigResetResult = {
 	failed: ResetFailure[],
 };
 
+/**  The remote databases a game can have. */
+export type Database = "community_rules" | "catalog" | "replacements" | "no_version_warning";
+
+export type DatabaseFailure = {
+	database: Database,
+	error: CommandError,
+};
+
 /**  When a cached database was downloaded and how many entries it holds. */
 export type DatabaseInfo = {
 	/**  Seconds since the Unix epoch. */
 	downloaded_at: number,
 	count: number,
+};
+
+export type DatabaseSource = { kind: "default" } | { kind: "url"; value: string } | { kind: "file"; value: string };
+
+/**  What an update-all did: the databases it refreshed and the ones that failed. */
+export type DatabasesUpdate = {
+	updated: Database[],
+	failed: DatabaseFailure[],
 };
 
 /**  A mod whose folder couldn't be moved to the recycle bin. */
@@ -572,7 +611,13 @@ export type GameSettings_Deserialize = {
 	 */
 	launch_args?: string,
 	/**  Where this game's community rules come from. */
-	community_rules_source?: CommunityRulesSource,
+	community_rules_source?: DatabaseSource,
+	/**  Where this game's Steam DB (the mod catalog) comes from. */
+	catalog_source?: DatabaseSource,
+	/**  Where this game's Use This Instead replacements come from. */
+	replacements_source?: DatabaseSource,
+	/**  Where this game's No Version Warning list comes from. */
+	no_version_warning_source?: DatabaseSource,
 	/**  Sort without first reviewing the active mods' unmet dependencies. */
 	skip_dependency_review?: boolean,
 	/**  How many saved lists the history keeps; `None` keeps the default. */
@@ -603,7 +648,13 @@ export type GameSettings_Serialize = {
 	 */
 	launch_args: string,
 	/**  Where this game's community rules come from. */
-	community_rules_source: CommunityRulesSource,
+	community_rules_source: DatabaseSource,
+	/**  Where this game's Steam DB (the mod catalog) comes from. */
+	catalog_source: DatabaseSource,
+	/**  Where this game's Use This Instead replacements come from. */
+	replacements_source: DatabaseSource,
+	/**  Where this game's No Version Warning list comes from. */
+	no_version_warning_source: DatabaseSource,
 	/**  Sort without first reviewing the active mods' unmet dependencies. */
 	skip_dependency_review: boolean,
 	/**  How many saved lists the history keeps; `None` keeps the default. */

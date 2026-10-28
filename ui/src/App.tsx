@@ -23,7 +23,9 @@ import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { ToddsDialog } from "@/components/textures/ToddsDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
+import { BlacklistDialog } from "@/components/workshop/BlacklistDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
+import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
 import { useGames } from "@/hooks/useGames";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
@@ -57,6 +59,7 @@ export function App() {
   return (
     <TooltipProvider>
       <GameScreen />
+      <BlacklistDialog />
       <Toaster />
     </TooltipProvider>
   );
@@ -101,6 +104,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const unsavedGuard = useUnsavedGuard(unsaved);
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
+  useStartupDatabaseUpdate(gameId, list.state.status !== "loading", rescan);
   const launch = useLaunch(gameId, unsaved, list.save);
   const officialContent = useOfficialContentCheck(list.state, list.save);
   const ready = list.state.status === "ready" ? list.state : null;

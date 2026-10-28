@@ -7,12 +7,11 @@ use std::path::Path;
 use oxisort_core::{GameAdapter, Mod, Replacement};
 use serde::Serialize;
 
+use crate::database_source::{self, Database};
 use crate::error::CommandError;
 use crate::remote_db;
 
-const FILE_NAME: &str = "replacements.json.gz";
-/// End-to-end tests point this at a local server; unset in normal use.
-const URL_VAR: &str = "OXISORT_REPLACEMENTS_URL";
+const DATABASE: Database = Database::Replacements;
 
 /// An installed mod that has a suggested replacement.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
@@ -32,7 +31,7 @@ pub fn load(
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Option<(Vec<Replacement>, u64)>, CommandError> {
-    remote_db::load_cached(base, game_id, FILE_NAME, |bytes| {
+    remote_db::load_cached(base, game_id, DATABASE.file_name(), |bytes| {
         adapter.parse_replacements(bytes)
     })
 }
@@ -43,9 +42,7 @@ pub fn update(
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Vec<Replacement>, CommandError> {
-    let url = remote_db::database_url(URL_VAR, adapter.replacements_url())
-        .ok_or_else(|| CommandError::Internal(format!("{game_id} has no replacements")))?;
-    remote_db::update_cached(base, game_id, FILE_NAME, &url, |bytes| {
+    database_source::update_cached(base, game_id, DATABASE, adapter, |bytes| {
         adapter.parse_replacements(bytes)
     })
 }

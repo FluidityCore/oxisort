@@ -73,6 +73,7 @@ mod tests {
             name: remote_id.into(),
             requires: Vec::new(),
             translation_of: translation_of.iter().map(|id| (*id).into()).collect(),
+            blacklist: None,
         }
     }
 

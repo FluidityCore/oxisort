@@ -42,6 +42,17 @@ struct Entry<'a> {
     dependencies: Option<Keys>,
     #[serde(borrow, default)]
     tags: Option<Vec<Tag<'a>>>,
+    #[serde(borrow, default)]
+    blacklist: Option<Blacklist<'a>>,
+}
+
+/// RimSort's mark for mods the community advises against downloading.
+#[derive(Deserialize)]
+struct Blacklist<'a> {
+    #[serde(default)]
+    value: bool,
+    #[serde(borrow, default)]
+    comment: Option<Cow<'a, str>>,
 }
 
 #[derive(Deserialize)]
@@ -138,6 +149,10 @@ fn catalog_mod(remote_id: Cow<'_, str>, entry: Entry<'_>) -> Option<CatalogMod> 
         name: name.into_owned(),
         requires,
         translation_of,
+        blacklist: entry
+            .blacklist
+            .filter(|blacklist| blacklist.value)
+            .map(|blacklist| blacklist.comment.unwrap_or_default().into_owned()),
     })
 }
 
@@ -190,7 +205,10 @@ mod tests {
         },
         "3003": { "tags": [{ "tag": "Translation" }] },
         "3004": { "name": "  ", "steamName": "" },
-        "3005": { "name": "Odd case", "tags": [{ "tag": "tRaNsLaTiOn" }], "dependencies": { "3001": [] } }
+        "3005": { "name": "Odd case", "tags": [{ "tag": "tRaNsLaTiOn" }], "dependencies": { "3001": [] } },
+        "3006": { "name": "Bad mod", "blacklist": { "value": true, "comment": "Breaks saves" } },
+        "3007": { "name": "Cleared", "blacklist": { "value": false, "comment": "was bad" } },
+        "3008": { "name": "No reason", "blacklist": { "value": true } }
       }
     }"#;
 
@@ -216,7 +234,19 @@ mod tests {
     #[test]
     fn keeps_file_order() {
         let ids: Vec<_> = parse(SAMPLE).into_iter().map(|m| m.remote_id).collect();
-        assert_eq!(ids, ["294100", "2009463077", "3001", "3002", "3005"]);
+        assert_eq!(
+            ids,
+            [
+                "294100",
+                "2009463077",
+                "3001",
+                "3002",
+                "3005",
+                "3006",
+                "3007",
+                "3008"
+            ]
+        );
     }
 
     #[test]
@@ -249,10 +279,22 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_blacklist_mark_and_its_reason() {
+        let mods = parse(SAMPLE);
+        assert_eq!(
+            find(&mods, "3006").blacklist.as_deref(),
+            Some("Breaks saves")
+        );
+        assert_eq!(find(&mods, "3008").blacklist.as_deref(), Some(""));
+        assert_eq!(find(&mods, "3007").blacklist, None);
+        assert_eq!(find(&mods, "2009463077").blacklist, None);
+    }
+
+    #[test]
     fn accepts_a_byte_order_mark() {
         let mut bytes = UTF8_BOM.to_vec();
         bytes.extend_from_slice(SAMPLE.as_bytes());
-        assert_eq!(parse_catalog(&bytes).expect("parses").len(), 5);
+        assert_eq!(parse_catalog(&bytes).expect("parses").len(), 8);
     }
 
     #[test]

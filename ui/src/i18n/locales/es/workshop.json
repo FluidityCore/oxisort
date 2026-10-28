@@ -18,5 +18,12 @@
     "added_one": "Se agregó {{count}} traducción",
     "added_other": "Se agregaron {{count}} traducciones",
     "none": "No hay traducciones para agregar"
+  },
+  "blacklist": {
+    "title": "¿Descargar mods de la lista negra?",
+    "description": "La Steam DB desaconseja estos mods. Puedes omitirlos o descargarlos igualmente.",
+    "list": "Mods de la lista negra",
+    "skip": "Omitir los de la lista negra",
+    "download": "Descargar igualmente"
   }
 }

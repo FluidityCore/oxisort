@@ -8,6 +8,7 @@ use oxisort_core::{GameAdapter, GamePaths};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::database_source::DatabaseSource;
 use crate::error::CommandError;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -21,7 +22,13 @@ pub struct GameSettings {
     /// (see `launch_options::split_args`) and added after the game's own.
     pub launch_args: String,
     /// Where this game's community rules come from.
-    pub community_rules_source: CommunityRulesSource,
+    pub community_rules_source: DatabaseSource,
+    /// Where this game's Steam DB (the mod catalog) comes from.
+    pub catalog_source: DatabaseSource,
+    /// Where this game's Use This Instead replacements come from.
+    pub replacements_source: DatabaseSource,
+    /// Where this game's No Version Warning list comes from.
+    pub no_version_warning_source: DatabaseSource,
     /// Sort without first reviewing the active mods' unmet dependencies.
     pub skip_dependency_review: bool,
     /// How many saved lists the history keeps; `None` keeps the default.
@@ -39,15 +46,6 @@ pub struct GameSettings {
     pub recent_update_days: Option<u32>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
-#[serde(tag = "kind", content = "value", rename_all = "snake_case")]
-pub enum CommunityRulesSource {
-    #[default]
-    Default,
-    Url(String),
-    File(PathBuf),
-}
-
 /// Settings that belong to the app, not to one game.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 #[serde(default)]
@@ -55,6 +53,8 @@ pub struct AppSettings {
     /// Id of the game the user last picked in the game selector.
     pub selected_game: Option<String>,
     pub check_updates_on_start: bool,
+    /// Download the databases again in the background when the app starts.
+    pub update_databases_on_start: bool,
     /// Language of the interface (e.g. `en`, `es`); `None` follows the system's.
     pub language: Option<String>,
 }
@@ -64,6 +64,7 @@ impl Default for AppSettings {
         Self {
             selected_game: None,
             check_updates_on_start: true,
+            update_databases_on_start: false,
             language: None,
         }
     }
