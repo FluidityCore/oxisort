@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
+import { AcfDialog } from "@/components/workshop/AcfDialog";
 import { SubscribeCollectionDialog } from "@/components/workshop/SubscribeCollectionDialog";
 import {
   MenubarContent,
@@ -15,11 +17,13 @@ import {
 import { useSteamCmd } from "@/hooks/useSteamCmd";
 import { useWorkshopSubscribe } from "@/hooks/useWorkshopSubscribe";
 import { describeError } from "@/lib/messages";
+import type { ScanResult } from "@/lib/types";
 
 type WorkshopMenuProps = {
   gameId: string;
   /** SteamCMD is only for games on Steam. */
   steamCmdSupported: boolean;
+  scan: ScanResult | null;
   onRescan: () => void;
 };
 
@@ -27,8 +31,9 @@ type WorkshopMenuProps = {
  * Opens the Workshop browser window, and handles the Subscribe requests it
  * sends back (the toolbar is always mounted, so it can listen for them).
  */
-export function WorkshopMenu({ gameId, steamCmdSupported, onRescan }: WorkshopMenuProps) {
+export function WorkshopMenu({ gameId, steamCmdSupported, scan, onRescan }: WorkshopMenuProps) {
   const { t } = useTranslation();
+  const [acfOpen, setAcfOpen] = useState(false);
   const subscription = useWorkshopSubscribe(gameId, onRescan);
   const open = async () => {
     const result = await commands.openWorkshopBrowser(gameId);
@@ -40,10 +45,22 @@ export function WorkshopMenu({ gameId, steamCmdSupported, onRescan }: WorkshopMe
         <MenubarTrigger>{t("toolbar.menu.workshop")}</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onSelect={() => void open()}>{t("toolbar.browseWorkshop")}</MenubarItem>
+          {steamCmdSupported && (
+            <MenubarItem disabled={!scan} onSelect={() => setAcfOpen(true)}>
+              {t("acf.menu")}
+            </MenubarItem>
+          )}
           {steamCmdSupported && <SteamCmdMenu />}
         </MenubarContent>
       </MenubarMenu>
       <SubscribeCollectionDialog subscription={subscription} />
+      <AcfDialog
+        gameId={gameId}
+        scan={scan}
+        open={acfOpen}
+        onOpenChange={setAcfOpen}
+        onRescan={onRescan}
+      />
     </>
   );
 }

@@ -19,6 +19,7 @@ import textures from "./en/textures.json";
 import troubleshooting from "./en/troubleshooting.json";
 import updates from "./en/updates.json";
 import workshop from "./en/workshop.json";
+import acf from "./en/acf.json";
 
 /** The source language: every key the interface uses is defined here. */
 export const en = {
@@ -43,4 +44,5 @@ export const en = {
   troubleshooting,
   updates,
   workshop,
+  acf,
 };
