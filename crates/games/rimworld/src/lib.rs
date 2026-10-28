@@ -7,6 +7,7 @@ mod community;
 mod config_resets;
 mod modlist;
 mod modsconfig;
+mod no_version_warning;
 mod official;
 mod paths;
 mod replacements;
@@ -24,6 +25,7 @@ use oxisort_core::{
 pub use about::{About, AboutError, parse_about};
 pub use catalog::{STEAM_DB_URL, parse_catalog};
 pub use community::{COMMUNITY_RULES_URL, parse_community_rules};
+pub use no_version_warning::{NO_VERSION_WARNING_URL, parse_no_version_warning};
 pub use paths::{STEAM_APP_ID, game_version, paths_for_game};
 pub use replacements::{REPLACEMENTS_URL, parse_replacements};
 
@@ -143,6 +145,17 @@ impl GameAdapter for RimWorld {
     fn parse_replacements(&self, bytes: &[u8]) -> Result<Vec<Replacement>, AdapterError> {
         parse_replacements(bytes).map_err(|message| AdapterError::Malformed {
             path: PathBuf::from("replacements"),
+            message,
+        })
+    }
+
+    fn no_version_warning_url(&self) -> Option<&'static str> {
+        Some(NO_VERSION_WARNING_URL)
+    }
+
+    fn parse_no_version_warning(&self, bytes: &[u8]) -> Result<Vec<String>, AdapterError> {
+        parse_no_version_warning(bytes).map_err(|message| AdapterError::Malformed {
+            path: PathBuf::from("no version warning"),
             message,
         })
     }
