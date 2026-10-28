@@ -33,7 +33,7 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
     ],
   },
   { menu: "Rules", items: ["My rules", /^Update community rules/] },
-  { menu: "Workshop", items: ["Browse Workshop", "SteamCMD"] },
+  { menu: "Workshop", items: ["Browse Workshop", "Workshop items…", "SteamCMD"] },
   { menu: "Tools", items: ["Textures", "Search in files…", "Log", "Troubleshooting"] },
   { menu: "Help", items: ["Check for Oxisort updates", "About Oxisort…"] },
 ];
