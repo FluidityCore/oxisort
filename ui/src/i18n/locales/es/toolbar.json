@@ -54,6 +54,7 @@
   "textures": {
     "label": "Texturas",
     "optimize": "Optimizar mods activos",
+    "optimizeAll": "Optimizar todos los mods",
     "clean": "Eliminar texturas optimizadas de los mods activos…"
   },
   "checkUpdates": "Buscar actualizaciones de mods",

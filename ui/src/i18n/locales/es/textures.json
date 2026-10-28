@@ -21,5 +21,13 @@
     "confirm": "Eliminar texturas"
   },
   "installed": "todds instalado",
-  "optionsSaved": "Opciones de todds guardadas"
+  "optionsSaved": "Opciones de todds guardadas",
+  "beforeLaunch": {
+    "failedTitle": "No se pudieron optimizar las texturas",
+    "failedDescription": "{{error}} El juego aún puede iniciar; solo sus texturas no se optimizarán.",
+    "launchAnyway": "Lanzar igualmente",
+    "cancelled": "todds se canceló"
+  },
+  "orphansDeleted_one": "Se borró {{count}} textura .dds huérfana",
+  "orphansDeleted_other": "Se borraron {{count}} texturas .dds huérfanas"
 }

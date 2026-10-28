@@ -46,6 +46,17 @@ pub fn build(
     args
 }
 
+/// The user's own `custom` arguments over the paths listed in `input`. A `-p`
+/// of theirs is dropped: todds is told to process (or, in a dry run, only list)
+/// what `input` names, as with the built-in presets.
+pub fn build_custom(custom: &[String], dry_run: bool, input: &Path) -> Vec<String> {
+    let mut args: Vec<String> = custom.iter().filter(|arg| *arg != "-p").cloned().collect();
+    let tail: &[&str] = if dry_run { &["-v", "-dr"] } else { &["-p"] };
+    args.extend(tail.iter().map(|arg| arg.to_string()));
+    args.push(input.display().to_string());
+    args
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -93,6 +104,32 @@ mod tests {
         assert_eq!(
             args(Preset::Clean, false, true),
             "-cl -o -ss Textures -v -dr paths.txt"
+        );
+    }
+
+    fn custom(args: &[&str], dry_run: bool) -> String {
+        let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
+        build_custom(&args, dry_run, Path::new("paths.txt")).join(" ")
+    }
+
+    #[test]
+    fn a_custom_preset_gets_the_input_after_its_arguments() {
+        assert_eq!(
+            custom(&["-f", "BC7", "-o"], false),
+            "-f BC7 -o -p paths.txt"
+        );
+    }
+
+    #[test]
+    fn a_custom_preset_does_not_repeat_its_own_input_flag() {
+        assert_eq!(custom(&["-t", "-p"], false), "-t -p paths.txt");
+    }
+
+    #[test]
+    fn a_custom_dry_run_lists_files_instead() {
+        assert_eq!(
+            custom(&["-f", "BC7", "-p"], true),
+            "-f BC7 -v -dr paths.txt"
         );
     }
 }

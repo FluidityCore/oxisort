@@ -97,7 +97,12 @@
     "checking": "Comprobando…",
     "notInstalled": "No instalado",
     "installed": "Instalado",
-    "installedVersion": "Instalado ({{version}})"
+    "installedVersion": "Instalado ({{version}})",
+    "deleteOrphans": "Borrar al iniciar las texturas .dds huérfanas (sin .png al lado) de los mods locales y de Workshop",
+    "runBeforeLaunch": "Optimizar los mods activos y esperar antes de lanzar el juego",
+    "customPreset": "Optimizar con un preset propio en vez del predeterminado",
+    "customArgs": "Argumentos propios de todds",
+    "customHelp": "Argumentos libres de todds, p. ej. -f BC7 -ss Textures -o. Las carpetas a procesar se añaden después. Borrar las texturas optimizadas usa siempre su propio preset."
   },
   "sort": {
     "title": "Ordenar",
