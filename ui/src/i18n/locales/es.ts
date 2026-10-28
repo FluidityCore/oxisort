@@ -1,6 +1,7 @@
 import type { en } from "./en";
 import common from "./es/common.json";
 import errors from "./es/errors.json";
+import fileSearch from "./es/fileSearch.json";
 import app from "./es/app.json";
 import toolbar from "./es/toolbar.json";
 import settings from "./es/settings.json";
@@ -26,6 +27,7 @@ import acf from "./es/acf.json";
 export const es: typeof en = {
   common,
   errors,
+  fileSearch,
   app,
   toolbar,
   settings,
