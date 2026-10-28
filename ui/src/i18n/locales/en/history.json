@@ -1,13 +1,31 @@
 {
   "dialog": {
     "title": "History",
-    "description": "Lists saved to the game. +N / -M is how many mods restoring one adds to and removes from the current list.",
+    "description": "Lists saved to the game. +N / -M is how many mods restoring one adds to and removes from the current list. Tick two lists to compare them.",
     "empty": "No saved lists yet. Each Save adds one here."
   },
   "row": {
     "mods": "{{count}} mods",
     "difference": "Difference",
+    "compare": "Compare",
+    "note": "Note",
+    "notePlaceholder": "Add a note",
+    "export": "Export",
     "restore": "Restore"
+  },
+  "compare": {
+    "label": "Comparison",
+    "title": "{{from}} → {{to}}",
+    "same": "These two lists are identical.",
+    "installed": "Of the mods that differ, {{installed}} are installed now and {{uninstalled}} are not.",
+    "added": "Added ({{count}})",
+    "removed": "Removed ({{count}})",
+    "reordered": "Reordered ({{count}})",
+    "notInstalled": "not installed"
+  },
+  "limit": {
+    "label": "Lists to keep",
+    "help": "Older lists are deleted on the next save."
   },
   "restored": "Restored list from {{date}}. Save to apply it to the game."
 }

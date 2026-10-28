@@ -28,5 +28,11 @@ export function useHistoryDialog(
     });
   };
 
-  return { open, setOpen, current: ready ? listToSave(ready) : [], restore };
+  return {
+    open,
+    setOpen,
+    current: ready ? listToSave(ready) : [],
+    mods: ready?.mods ?? {},
+    restore,
+  };
 }
