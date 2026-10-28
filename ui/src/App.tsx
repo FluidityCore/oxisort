@@ -41,11 +41,12 @@ import { useShortcuts } from "@/hooks/useShortcuts";
 import { useSortReview } from "@/hooks/useSortReview";
 import { useIntegrity } from "@/hooks/useIntegrity";
 import { useLastSave } from "@/hooks/useLastSave";
+import { useRecentDays } from "@/hooks/useRecentDays";
 import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { focusSearch } from "@/lib/listFocus";
-import type { ScanIssue } from "@/lib/types";
+import type { ModUpdate, ScanIssue } from "@/lib/types";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
@@ -121,6 +122,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
   const integrity = useIntegrity(gameId, ready);
   const lastSave = useLastSave(gameId, ready?.scan ?? null);
+  const recentDays = useRecentDays(gameId);
   return {
     ...list,
     ...unsavedGuard,
@@ -141,6 +143,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     sortReview,
     integrity,
     lastSave,
+    recentDays,
   };
 }
 
@@ -177,6 +180,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     sortReview,
     integrity,
     lastSave,
+    recentDays,
     ...discard
   } = useModManager(gameId, showMissing);
   const listReady = state.status === "ready";
@@ -259,6 +263,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           steamcmd={steamcmd}
           textures={textures}
           lastSave={lastSave.ids}
+          recentDays={recentDays.days}
+          updates={updates.updates}
         />
       )}
       <SettingsDialog
@@ -267,6 +273,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onOpenChange={setSettingsOpen}
         onFolderChanged={rescan}
         onCompareSaveChanged={lastSave.setEnabled}
+        onRecentDaysChanged={recentDays.setDays}
       />
       <HistoryDialog
         gameId={gameId}
@@ -335,6 +342,8 @@ type BodyProps = {
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;
   lastSave: ReadonlySet<string> | null;
+  recentDays: number;
+  updates: ModUpdate[];
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {

@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 import {
   NO_COLOR,
   NO_FILTER,
-  RECENT_DAYS,
   filterMods,
   hasCode,
   isFiltering,
@@ -13,6 +12,7 @@ import {
   type ModFilter,
 } from "./modFilter";
 import type { StatsById } from "./modSort";
+import { RECENT_DAYS } from "./recentUpdates";
 import type { Issue, IssuesById, Mod, ModsById, NotesById } from "./types";
 
 const NOW = 1_800_000_000;
@@ -160,6 +160,19 @@ test.describe("filters", () => {
       beta: { size: 1, modified: NOW - (RECENT_DAYS + 1) * DAY, remote_updated: null },
     };
     expect(run({ recent: true }, {}, stats)).toEqual(["alpha"]);
+  });
+
+  test("recent follows the Workshop time over the folder time, and the chosen number of days", () => {
+    const stats: StatsById = {
+      // Files touched just now, but the Workshop updated it long ago.
+      alpha: { size: 1, modified: NOW, remote_updated: NOW - 30 * DAY },
+      // Old files, but the Workshop updated it yesterday.
+      beta: { size: 1, modified: NOW - 30 * DAY, remote_updated: NOW - DAY },
+      gamma: { size: 1, modified: NOW - 10 * DAY, remote_updated: null },
+    };
+    expect(run({ recent: true }, {}, stats)).toEqual(["beta"]);
+    const ids = filterMods(IDS, MODS, {}, stats, { ...NO_FILTER, recent: true }, {}, NOW, 14);
+    expect(ids).toEqual(["beta", "gamma"]);
   });
 
   test("type: C# mods, XML-only mods, and none of them when the adapter doesn't say", () => {

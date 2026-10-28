@@ -6,6 +6,7 @@ import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
 import { LastSaveSection } from "@/components/settings/LastSaveSection";
+import { RecentUpdatesSection } from "@/components/settings/RecentUpdatesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
 import { IntegritySection } from "@/components/settings/IntegritySection";
 import { SortSection } from "@/components/settings/SortSection";
@@ -28,6 +29,8 @@ type SettingsDialogProps = {
   onFolderChanged: () => void;
   /** Called after the latest-save comparison was turned on or off. */
   onCompareSaveChanged: (enabled: boolean) => void;
+  /** Called after the number of days a mod counts as recently updated was saved. */
+  onRecentDaysChanged: (days: number) => void;
 };
 
 /** The current game's settings. Each section saves with its own button and closes the dialog. */
@@ -37,6 +40,7 @@ export function SettingsDialog({
   onOpenChange,
   onFolderChanged,
   onCompareSaveChanged,
+  onRecentDaysChanged,
 }: SettingsDialogProps) {
   const { t } = useTranslation();
   return (
@@ -51,6 +55,7 @@ export function SettingsDialog({
           onClose={() => onOpenChange(false)}
           onFolderChanged={onFolderChanged}
           onCompareSaveChanged={onCompareSaveChanged}
+          onRecentDaysChanged={onRecentDaysChanged}
         />
       </DialogContent>
     </Dialog>
@@ -62,6 +67,7 @@ type SectionsProps = {
   onClose: () => void;
   onFolderChanged: () => void;
   onCompareSaveChanged: (enabled: boolean) => void;
+  onRecentDaysChanged: (days: number) => void;
 };
 
 /** Mounted only while the dialog is open, so the sections always start from the saved values. */
@@ -70,6 +76,7 @@ function SettingsSections({
   onClose,
   onFolderChanged,
   onCompareSaveChanged,
+  onRecentDaysChanged,
 }: SectionsProps) {
   const loaded = useGameSettings(gameId);
   if (loaded.status === "error")
@@ -96,6 +103,7 @@ function SettingsSections({
       <SortSection gameId={gameId} saved={settings} />
       <IntegritySection gameId={gameId} saved={settings} />
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
+      <RecentUpdatesSection gameId={gameId} saved={settings} onChanged={onRecentDaysChanged} />
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} />

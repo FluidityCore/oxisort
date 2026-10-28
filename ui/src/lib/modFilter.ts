@@ -1,10 +1,6 @@
 import type { StatsById } from "@/lib/modSort";
+import { RECENT_DAYS, isRecentlyUpdated } from "@/lib/recentUpdates";
 import type { IssuesById, Mod, ModNote, ModsById, NotesById } from "@/lib/types";
-
-/** How far back "recently updated" reaches. */
-export const RECENT_DAYS = 7;
-
-const SECONDS_PER_DAY = 24 * 60 * 60;
 
 /** Which issues a list shows: all mods, or only those with errors or warnings. */
 export type IssueFilter = "all" | "errors" | "warnings";
@@ -38,7 +34,7 @@ export type ModFilter = {
   /** Mod sources to show (e.g. "workshop"); empty shows every source. */
   sources: string[];
   issues: IssueFilter;
-  /** Only mods whose folder changed in the last `RECENT_DAYS` days. */
+  /** Only mods updated in the last few days (see `isRecentlyUpdated`). */
   recent: boolean;
   type: TypeFilter;
   /** Tags to show, combined by `tagMode`; empty puts no condition on tags. */
@@ -83,8 +79,9 @@ export function isFiltering(filter: ModFilter): boolean {
 }
 
 /**
- * The ids matching `filter`, in their original order. `now` is in seconds; mods
- * whose folder time isn't known (yet) never count as recently updated.
+ * The ids matching `filter`, in their original order. `now` is in seconds and
+ * `recentDays` how far back "recently updated" reaches; mods whose update time
+ * isn't known (yet) never count as recently updated.
  */
 export function filterMods(
   ids: string[],
@@ -94,15 +91,15 @@ export function filterMods(
   filter: ModFilter,
   notes: NotesById = {},
   now = Date.now() / 1000,
+  recentDays = RECENT_DAYS,
 ): string[] {
   const needle = filter.query.trim().toLowerCase();
-  const since = now - RECENT_DAYS * SECONDS_PER_DAY;
   return ids.filter(
     (id) =>
       (!needle || matchesQuery(id, mods[id], notes[id], needle, filter.field)) &&
       (filter.sources.length === 0 || filter.sources.includes(mods[id].source)) &&
       hasIssues(issues[id], filter.issues) &&
-      (!filter.recent || (stats?.[id]?.modified ?? 0) >= since) &&
+      (!filter.recent || isRecentlyUpdated(stats?.[id], recentDays, now)) &&
       matchesType(mods[id], filter.type) &&
       matchesTags(notes[id]?.tags ?? [], filter) &&
       (filter.colors.length === 0 || filter.colors.includes(notes[id]?.color ?? NO_COLOR)),

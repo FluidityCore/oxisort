@@ -5,11 +5,13 @@ import { useTranslation } from "react-i18next";
 import { IssueIcon } from "@/components/mods/IssueIcon";
 import { ModTooltip } from "@/components/mods/ModTooltip";
 import { NoteBadges } from "@/components/mods/NoteBadges";
+import { RecentBadge } from "@/components/mods/RecentBadge";
 import { SaveBadge } from "@/components/mods/SaveBadge";
 import { TranslationIcon } from "@/components/mods/TranslationIcon";
 import { Button } from "@/components/ui/button";
 import type { SaveMark } from "@/lib/lastSave";
 import { swatch } from "@/lib/modColors";
+import type { RecentMark } from "@/lib/recentUpdates";
 import type { FolderStats, Issue, Mod, ModNote } from "@/lib/types";
 import type { SelectMode } from "@/state/modListReducer";
 
@@ -23,6 +25,8 @@ export type ModRowProps = {
   note?: ModNote;
   /** How the mod differs from the latest save, when that is compared. */
   saveMark?: SaveMark;
+  /** Set when the mod was updated recently. */
+  recent?: RecentMark;
   /** Names of this mod's installed translations, when the status is shown. */
   translations?: string[];
   /** Folder size and newest file time of the mod, once measured. */
@@ -57,6 +61,7 @@ export function ModRow({
   issues,
   note,
   saveMark,
+  recent,
   translations,
   stats,
   tooltipDisabled = false,
@@ -90,6 +95,7 @@ export function ModRow({
       <span className="min-w-0 flex-1 truncate">{mod.name}</span>
       <NoteBadges note={note} />
       <SaveBadge mark={saveMark} />
+      <RecentBadge recent={recent} />
       <TranslationIcon names={translations} />
       <IssueIcon issues={issues} />
       <Button
