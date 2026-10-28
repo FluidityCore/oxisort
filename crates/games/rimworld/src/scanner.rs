@@ -85,6 +85,7 @@ fn to_mod(about: About, dir: &Path, source: &str) -> Mod {
         source: source.into(),
         supported_versions: about.supported_versions,
         requires: about.requires,
+        alternatives: about.alternatives,
         load_after: about.load_after,
         load_before: about.load_before,
         incompatible_with: about.incompatible_with,

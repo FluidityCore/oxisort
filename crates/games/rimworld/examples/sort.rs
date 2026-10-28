@@ -36,7 +36,7 @@ fn main() -> ExitCode {
         .iter()
         .filter_map(|id| mods.iter().find(|m| &m.id == id).cloned())
         .collect();
-    let issues = validate(&sorted, &mods, version.as_deref());
+    let issues = validate(&sorted, &mods, version.as_deref(), true);
     println!("\n{} issues:", issues.len());
     for issue in &issues {
         println!(

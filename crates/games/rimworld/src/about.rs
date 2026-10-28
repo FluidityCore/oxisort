@@ -1,9 +1,14 @@
 //! Parses RimWorld's `About/About.xml`.
 //!
-//! `*ByVersion` handling adapted from RimSort
-//! app/models/metadata/metadata_factory.py (GPL-3.0). Rich text tags in the
-//! description are handled after RimSort app/views/description_widget.py
-//! (GPL-3.0), which converts them to HTML where Oxisort drops them.
+//! `*ByVersion` handling and `alternativePackageIds` adapted from RimSort
+//! app/models/metadata/metadata_factory.py (GPL-3.0). `descriptionsByVersion`
+//! is adapted from RimSort app/views/mod_info_panel.py (GPL-3.0), except that
+//! a matching version wins over `<description>` here, as in the game. Rich
+//! text tags in the description are handled after RimSort
+//! app/views/description_widget.py (GPL-3.0), which converts them to HTML where
+//! Oxisort drops them.
+
+use std::collections::HashMap;
 
 use roxmltree::{Document, Node};
 
@@ -23,6 +28,8 @@ pub struct About {
     pub url: Option<String>,
     pub supported_versions: Vec<String>,
     pub requires: Vec<String>,
+    /// Required id -> ids that satisfy that requirement too.
+    pub alternatives: HashMap<String, Vec<String>>,
     pub load_after: Vec<String>,
     pub load_before: Vec<String>,
     pub incompatible_with: Vec<String>,
@@ -39,7 +46,7 @@ pub enum AboutError {
 }
 
 /// Parses `About.xml`. With `game_version` (e.g. `1.7`), a matching
-/// `*ByVersion` entry replaces the base list, as the game does.
+/// `*ByVersion` entry replaces the base value, as the game does.
 pub fn parse_about(xml: &str, game_version: Option<&str>) -> Result<About, AboutError> {
     let doc = Document::parse(xml.trim_start_matches('\u{feff}'))?;
     let root = doc.root_element();
@@ -49,15 +56,17 @@ pub fn parse_about(xml: &str, game_version: Option<&str>) -> Result<About, About
     }
     let package_id = text(root, "packageId").ok_or(AboutError::MissingPackageId)?;
     let relation = |key: &str| lowercase(li_texts(versioned(root, key, game_version)));
+    let (requires, alternatives) = dependencies(versioned(root, "modDependencies", game_version));
     Ok(About {
         package_id,
         name: text(root, "name"),
         authors: authors(root),
         version: text(root, "modVersion"),
-        description: child(root, "description").and_then(description_text),
+        description: description(root, game_version),
         url: text(root, "url"),
         supported_versions: li_texts(child(root, "supportedVersions")),
-        requires: dependency_ids(versioned(root, "modDependencies", game_version)),
+        requires,
+        alternatives,
         load_after: [relation("loadAfter"), relation("forceLoadAfter")].concat(),
         load_before: [relation("loadBefore"), relation("forceLoadBefore")].concat(),
         incompatible_with: relation("incompatibleWith"),
@@ -70,14 +79,28 @@ fn versioned<'a, 'i>(
     key: &str,
     game_version: Option<&str>,
 ) -> Option<Node<'a, 'i>> {
-    let by_version = game_version.and_then(|version| {
-        let entries = child(root, &format!("{key}ByVersion"))?;
-        entries
-            .children()
-            .filter(Node::is_element)
-            .find(|entry| version_matches(entry.tag_name().name(), version))
-    });
-    by_version.or_else(|| child(root, key))
+    by_version_entry(root, &format!("{key}ByVersion"), game_version).or_else(|| child(root, key))
+}
+
+/// The entry of `<tag>` (a `*ByVersion` element) that matches `game_version`.
+fn by_version_entry<'a, 'i>(
+    root: Node<'a, 'i>,
+    tag: &str,
+    game_version: Option<&str>,
+) -> Option<Node<'a, 'i>> {
+    let version = game_version?;
+    child(root, tag)?
+        .children()
+        .filter(Node::is_element)
+        .find(|entry| version_matches(entry.tag_name().name(), version))
+}
+
+/// The `descriptionsByVersion` entry for `game_version` when it has text,
+/// else `<description>`.
+fn description(root: Node, game_version: Option<&str>) -> Option<String> {
+    by_version_entry(root, "descriptionsByVersion", game_version)
+        .and_then(description_text)
+        .or_else(|| child(root, "description").and_then(description_text))
 }
 
 /// Matches `v1.7`, `1.7` or `v1.7.<build>` against a game version.
@@ -96,10 +119,23 @@ fn authors(root: Node) -> Vec<String> {
     }
 }
 
-/// `<modDependencies><li><packageId>…</packageId></li></modDependencies>`.
-fn dependency_ids(node: Option<Node>) -> Vec<String> {
-    let ids = list_items(node).filter_map(|li| text(li, "packageId"));
-    lowercase(ids.collect())
+/// `<modDependencies><li><packageId>…</packageId>` with an optional
+/// `<alternativePackageIds><li>…</li></alternativePackageIds></li></modDependencies>`.
+/// Returns the required ids and, for those that list any, their alternatives.
+fn dependencies(node: Option<Node>) -> (Vec<String>, HashMap<String, Vec<String>>) {
+    let mut requires = Vec::new();
+    let mut alternatives = HashMap::new();
+    for li in list_items(node) {
+        let Some(id) = text(li, "packageId").map(|id| id.to_lowercase()) else {
+            continue;
+        };
+        let alts = lowercase(li_texts(child(li, "alternativePackageIds")));
+        if !alts.is_empty() {
+            alternatives.insert(id.clone(), alts);
+        }
+        requires.push(id);
+    }
+    (requires, alternatives)
 }
 
 fn li_texts(node: Option<Node>) -> Vec<String> {
@@ -241,6 +277,70 @@ mod tests {
         </ModMetaData>"#;
         let about = parse_about(xml, Some("1.7")).expect("valid");
         assert!(about.requires.is_empty());
+    }
+
+    #[test]
+    fn reads_alternative_package_ids_of_each_dependency() {
+        let xml = r#"<ModMetaData><packageId>test.mod.a</packageId>
+            <modDependencies>
+              <li><packageId>Test.Base</packageId>
+                <alternativePackageIds><li>Test.Base.Dev</li><li MayRequire="x">test.base.fork</li></alternativePackageIds>
+              </li>
+              <li><packageId>test.plain</packageId></li>
+            </modDependencies>
+            <modDependenciesByVersion><v1.7>
+              <li><packageId>test.only17</packageId>
+                <alternativePackageIds><li>test.alt17</li></alternativePackageIds>
+              </li>
+            </v1.7></modDependenciesByVersion>
+        </ModMetaData>"#;
+        let base = parse_about(xml, Some("1.6")).expect("valid");
+        assert_eq!(base.requires, ["test.base", "test.plain"]);
+        assert_eq!(base.alternatives.len(), 1);
+        assert_eq!(
+            base.alternatives["test.base"],
+            ["test.base.dev", "test.base.fork"]
+        );
+        let on_17 = parse_about(xml, Some("1.7")).expect("valid");
+        assert_eq!(on_17.requires, ["test.only17"]);
+        assert_eq!(on_17.alternatives["test.only17"], ["test.alt17"]);
+    }
+
+    #[test]
+    fn descriptions_by_version_win_over_the_base_description() {
+        let xml = r#"<ModMetaData><packageId>a.b</packageId>
+            <description>Base</description>
+            <descriptionsByVersion>
+              <v1.6>Old &lt;b&gt;text&lt;/b&gt;</v1.6>
+              <v1.7>New text</v1.7>
+              <v1.8 />
+            </descriptionsByVersion>
+        </ModMetaData>"#;
+        let description = |version| parse_about(xml, version).expect("valid").description;
+        assert_eq!(
+            description(Some("1.7.4985 rev1269")).as_deref(),
+            Some("New text")
+        );
+        assert_eq!(description(Some("1.6")).as_deref(), Some("Old text"));
+        assert_eq!(description(Some("1.8")).as_deref(), Some("Base"));
+        assert_eq!(description(Some("1.5")).as_deref(), Some("Base"));
+        assert_eq!(description(None).as_deref(), Some("Base"));
+    }
+
+    #[test]
+    fn descriptions_by_version_work_without_a_base_description() {
+        let xml = "<ModMetaData><packageId>a.b</packageId><descriptionsByVersion><v1.7>Only</v1.7></descriptionsByVersion></ModMetaData>";
+        assert_eq!(
+            parse_about(xml, Some("1.7"))
+                .expect("valid")
+                .description
+                .as_deref(),
+            Some("Only")
+        );
+        assert_eq!(
+            parse_about(xml, Some("1.6")).expect("valid").description,
+            None
+        );
     }
 
     #[test]
