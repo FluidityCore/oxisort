@@ -35,6 +35,8 @@ pub struct GameSettings {
     pub ignored_unreadable: Vec<String>,
     /// Mark the mods that differ from the ones the latest saved game was made with.
     pub compare_last_save: bool,
+    /// How many days back a mod counts as recently updated; `None` keeps the default.
+    pub recent_update_days: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
