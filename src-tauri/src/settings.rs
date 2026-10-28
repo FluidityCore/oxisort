@@ -33,6 +33,8 @@ pub struct GameSettings {
     pub review_integrity_after_scan: bool,
     /// Folders of unreadable mods the user chose to ignore, as the scan reported them.
     pub ignored_unreadable: Vec<String>,
+    /// Mark the mods that differ from the ones the latest saved game was made with.
+    pub compare_last_save: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]

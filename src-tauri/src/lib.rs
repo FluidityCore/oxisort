@@ -18,6 +18,7 @@ pub mod process;
 pub mod remote_db;
 pub mod replacements;
 pub mod running;
+pub mod saves;
 pub mod settings;
 pub mod state;
 pub mod steam_helper;
@@ -39,7 +40,7 @@ use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
     files, game_process as game_process_commands, games, history as history_commands, ignored,
     install, integrity, launch, lists, logs as log_commands, mods, notes,
-    replacements as replacement_commands, settings as settings_commands,
+    replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
     steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
     unsubscribe, updates, user_rules as user_rules_commands, workshop,
 };
@@ -117,6 +118,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             lists::import_workshop_collection,
             lists::share_rentry_list,
             lists::export_mod_list,
+            saves_commands::set_compare_last_save,
+            saves_commands::latest_save_mods,
+            saves_commands::import_save_list,
             launch::launch_game,
             game_process_commands::is_game_running,
             updates::check_mod_updates,

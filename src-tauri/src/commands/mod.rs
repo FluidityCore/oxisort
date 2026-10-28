@@ -16,6 +16,7 @@ pub mod logs;
 pub mod mods;
 pub mod notes;
 pub mod replacements;
+pub mod saves;
 pub mod settings;
 pub mod steamcmd;
 pub mod subscribe;
