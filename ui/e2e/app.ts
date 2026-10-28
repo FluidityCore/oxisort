@@ -53,6 +53,9 @@ export type App = {
   requestClose: () => void;
 };
 
+/** Where nothing listens, so the app never reaches the real community rules in tests. */
+const UNREACHABLE_COMMUNITY_RULES_URL = "http://127.0.0.1:1/communityRules.json";
+
 // A fresh port per launch avoids reconnecting to a WebView2 that is still exiting.
 let nextPort = 9400 + Math.floor(Math.random() * 400);
 
@@ -82,6 +85,7 @@ function launch(
       OXISORT_STEAM_HELPER: steamHelper,
       OXISORT_OPEN_URL_LOG: sandbox.openUrlLog,
       OXISORT_CATALOG_URL: catalogUrl,
+      OXISORT_COMMUNITY_RULES_URL: UNREACHABLE_COMMUNITY_RULES_URL,
       OXISORT_DIALOG_PATH: dialogFile ? join(sandbox.root, dialogFile) : "",
       OXISORT_GIT_TEST_REPO: join(sandbox.root, "repo.git"),
       OXISORT_RUNNING_GAMES: runningGames ?? "",

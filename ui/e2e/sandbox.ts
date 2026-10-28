@@ -170,6 +170,7 @@ export type GameSettings = {
   launch_via_steam: boolean;
   launch_args: string;
   community_rules_source?: { kind: string; value?: string };
+  catalog_source?: { kind: string; value?: string };
   skip_dependency_review?: boolean;
   ignore_alternative_dependencies?: boolean;
   review_integrity_after_scan?: boolean;
