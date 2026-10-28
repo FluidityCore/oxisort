@@ -1,0 +1,8 @@
+{
+  "title": "Save backups",
+  "enable": "Back up the saves the first time the game is launched each day",
+  "saves": "Newest saves to back up",
+  "keep": "Backups to keep",
+  "openFolder": "Open backups folder",
+  "help": "Compresses the newest saves into Saves_<date>.zip, and deletes the oldest backups beyond the ones to keep. Launching never waits for it."
+}

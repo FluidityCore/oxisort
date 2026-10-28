@@ -223,6 +223,14 @@ export const commands = {
 	 */
 	importSaveList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_save_list", { gameId })),
 	/**
+	 *  Saves the daily backup of the game's saves: whether it runs, how many of the
+	 *  newest saves each backup holds and how many backups are kept. Both numbers
+	 *  are limited to what the backup supports.
+	 */
+	setSavesBackup: (gameId: string, enabled: boolean, saves: number, keep: number) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_saves_backup", { gameId, enabled, saves, keep })),
+	/**  Opens the folder holding the game's save backups, creating it if needed. */
+	openSavesBackups: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_saves_backups", { gameId })),
+	/**
 	 *  Starts the game as the game's settings say: through Steam, or from its
 	 *  folder unless the copy Oxisort started is still running. The user's
 	 *  arguments go after the adapter's. Doesn't wait for the game to exit.
@@ -635,6 +643,12 @@ export type GameSettings_Deserialize = {
 	compare_last_save?: boolean,
 	/**  How many days back a mod counts as recently updated; `None` keeps the default. */
 	recent_update_days?: number | null,
+	/**  The first time the game is launched each day, back up its newest saves. */
+	backup_saves?: boolean,
+	/**  How many of the newest saves each backup holds; `None` keeps the default. */
+	backup_saves_count?: number | null,
+	/**  How many backups are kept; `None` keeps the default. */
+	backup_saves_keep?: number | null,
 };
 
 export type GameSettings_Serialize = {
@@ -672,6 +686,12 @@ export type GameSettings_Serialize = {
 	compare_last_save: boolean,
 	/**  How many days back a mod counts as recently updated; `None` keeps the default. */
 	recent_update_days: number | null,
+	/**  The first time the game is launched each day, back up its newest saves. */
+	backup_saves: boolean,
+	/**  How many of the newest saves each backup holds; `None` keeps the default. */
+	backup_saves_count: number | null,
+	/**  How many backups are kept; `None` keeps the default. */
+	backup_saves_keep: number | null,
 };
 
 /**  One hidden issue kind of one mod, or all of them. */

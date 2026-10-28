@@ -6,6 +6,7 @@ use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
 use crate::launch_options::{split_args, steam_url};
+use crate::saves_backup;
 use crate::settings;
 use crate::state::AppState;
 use crate::url::open_url;
@@ -26,10 +27,23 @@ pub fn launch_game(
     let active = adapter.read_active(&paths)?.unwrap_or_default();
     let mut args = adapter.launch_args(&paths, &active);
     args.extend(split_args(&options.launch_args));
-    if options.launch_via_steam {
-        return launch_via_steam(&app, adapter.as_ref(), &args);
+    let launched = if options.launch_via_steam {
+        launch_via_steam(&app, adapter.as_ref(), &args)
+    } else {
+        launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args)
+    };
+    if launched.is_ok()
+        && let Some(job) = saves_backup::job_for(
+            &state.config_dir,
+            &game_id,
+            &options,
+            adapter.as_ref(),
+            &paths,
+        )
+    {
+        saves_backup::start(job);
     }
-    launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args)
+    launched
 }
 
 fn launch_directly(

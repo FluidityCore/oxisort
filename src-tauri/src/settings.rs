@@ -44,6 +44,12 @@ pub struct GameSettings {
     pub compare_last_save: bool,
     /// How many days back a mod counts as recently updated; `None` keeps the default.
     pub recent_update_days: Option<u32>,
+    /// The first time the game is launched each day, back up its newest saves.
+    pub backup_saves: bool,
+    /// How many of the newest saves each backup holds; `None` keeps the default.
+    pub backup_saves_count: Option<u32>,
+    /// How many backups are kept; `None` keeps the default.
+    pub backup_saves_keep: Option<u32>,
 }
 
 /// Settings that belong to the app, not to one game.
