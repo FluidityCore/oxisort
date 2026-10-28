@@ -217,12 +217,23 @@ export const commands = {
 	resetConfig: (gameId: string, resetId: string) => typedError<ConfigResetResult, CommandError>(__TAURI_INVOKE("reset_config", { gameId, resetId })),
 	/**  Asks Steam to verify the game's files. */
 	verifyGameFiles: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("verify_game_files", { gameId })),
-	getUserRules: (gameId: string) => typedError<UserRules, CommandError>(__TAURI_INVOKE("get_user_rules", { gameId })),
+	getUserRules: (gameId: string) => typedError<UserRules_Serialize, CommandError>(__TAURI_INVOKE("get_user_rules", { gameId })),
 	/**
-	 *  Saves the user's rules and applies them to the scanned game right away, so
-	 *  the next sort and validation use them (no rescan needed).
+	 *  Saves the user's rules and their notes, and applies the rules to the
+	 *  scanned game right away, so the next sort and validation use them (no
+	 *  rescan needed).
 	 */
-	saveUserRules: (gameId: string, rules: RuleSet) => typedError<null, CommandError>(__TAURI_INVOKE("save_user_rules", { gameId, rules })),
+	saveUserRules: (gameId: string, rules: RuleSet, comments: { [key in string]: { [key in string]: string } }) => typedError<SavedRules, CommandError>(__TAURI_INVOKE("save_user_rules", { gameId, rules, comments })),
+	/**
+	 *  Asks where to save and writes the user's rules, notes and ignored issues
+	 *  there. Returns the file's path, or `None` if the user cancelled.
+	 */
+	exportUserRules: (gameId: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_user_rules", { gameId })),
+	/**
+	 *  Asks for a file made by [`export_user_rules`] and replaces the user's rules,
+	 *  notes and ignored issues with its content. `None` if the user cancelled.
+	 */
+	importUserRules: (gameId: string) => typedError<ImportedRules | null, CommandError>(__TAURI_INVOKE("import_user_rules", { gameId })),
 	listIgnoredIssues: (gameId: string) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("list_ignored_issues", { gameId })),
 	/**  Hides `entry` from validation results. Returns the ignored list. */
 	ignoreIssue: (gameId: string, entry: IgnoredIssue) => typedError<IgnoredIssue[], CommandError>(__TAURI_INVOKE("ignore_issue", { gameId, entry })),
@@ -413,6 +424,21 @@ export type DownloadStatus_Serialize = {
 	error: string | null,
 };
 
+/**  A user rule that repeats another one. */
+export type DuplicateRule = {
+	mod_id: string,
+	/**  The rule's key, e.g. `load_after:other.mod` or `tier:load last`. */
+	key: string,
+	source: DuplicateSource,
+};
+
+/**  Where the rule a duplicate repeats comes from. */
+export type DuplicateSource = 
+/**  Another user rule (the same ordering worded the other way round). */
+"User" | 
+/**  A community rule. */
+"Community";
+
 /**  Relations a rule source adds to one mod. */
 export type ExtraRelations = {
 	load_after: string[],
@@ -576,6 +602,12 @@ export type ImportedList = {
 	active: string[],
 	/**  Mods the file lists that aren't installed. */
 	missing: string[],
+};
+
+/**  What an import replaced the user's data with. */
+export type ImportedRules = {
+	rules: number,
+	ignored: number,
 };
 
 /**
@@ -822,6 +854,13 @@ export type RuleSet = {
 	tier_members: { [key in string]: string[] },
 };
 
+/**  What changed after saving rules. */
+export type SavedRules = {
+	/**  The notes that were kept (those of rules that still exist). */
+	comments: { [key in string]: { [key in string]: string } },
+	duplicates: DuplicateRule[],
+};
+
 /**  A mod folder that couldn't be read. Scanning continues past it. */
 export type ScanIssue = {
 	path: string,
@@ -1007,10 +1046,34 @@ export type UnsubscribeResult = {
 };
 
 /**  The user's rules of a game, plus what the rule editor needs to offer. */
-export type UserRules = {
+export type UserRules = UserRules_Serialize | UserRules_Deserialize;
+
+/**  The user's rules of a game, plus what the rule editor needs to offer. */
+export type UserRules_Deserialize = {
 	rules: RuleSet,
+	/**  A note per rule, by mod id and rule key. */
+	comments: { [key in string]: { [key in string]: string } },
 	/**  Names of the game's tiers, in load order (see `SortRules`). */
 	tiers: string[],
+	/**  The tier that forces a mod to load early, if the game has one. */
+	top_tier?: string | null,
+	/**  The tier that forces a mod to load late, if the game has one. */
+	bottom_tier?: string | null,
+	duplicates: DuplicateRule[],
+};
+
+/**  The user's rules of a game, plus what the rule editor needs to offer. */
+export type UserRules_Serialize = {
+	rules: RuleSet,
+	/**  A note per rule, by mod id and rule key. */
+	comments: { [key in string]: { [key in string]: string } },
+	/**  Names of the game's tiers, in load order (see `SortRules`). */
+	tiers: string[],
+	/**  The tier that forces a mod to load early, if the game has one. */
+	top_tier: string | null,
+	/**  The tier that forces a mod to load late, if the game has one. */
+	bottom_tier: string | null,
+	duplicates: DuplicateRule[],
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };

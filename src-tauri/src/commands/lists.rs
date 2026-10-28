@@ -109,13 +109,13 @@ pub async fn export_mod_list(
     Ok(Some(path.display().to_string()))
 }
 
-enum Dialog {
+pub(super) enum Dialog {
     Open,
     Save,
 }
 
 /// Shows the native file dialog off the main thread.
-async fn ask_path(
+pub(super) async fn ask_path(
     app: AppHandle,
     filter: FileFilter,
     kind: Dialog,
