@@ -9,8 +9,8 @@ use crate::state::AppState;
 use crate::steam_helper::{self, Outcome, Request};
 
 /// Source label and `Mod.extra` key that Steam game adapters give Workshop mods.
-const WORKSHOP_SOURCE: &str = "workshop";
-const WORKSHOP_ID_KEY: &str = "workshop_id";
+pub(crate) const WORKSHOP_SOURCE: &str = "workshop";
+pub(crate) const WORKSHOP_ID_KEY: &str = "workshop_id";
 
 /// A Workshop mod that Steam couldn't unsubscribe from.
 #[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]

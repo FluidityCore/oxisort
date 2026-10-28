@@ -1,0 +1,30 @@
+{
+  "menu": "Workshop items…",
+  "title": "Workshop items",
+  "description": "What Steam and SteamCMD recorded as installed from the Workshop. Removing an item unsubscribes from its mod (Steam) or deletes it (SteamCMD).",
+  "column": {
+    "id": "Workshop ID",
+    "mod": "Mod",
+    "source": "Source",
+    "updated": "Updated",
+    "touched": "Touched",
+    "size": "Size",
+    "active": "Active"
+  },
+  "search": "Search",
+  "searchColumn": "Search {{column}}",
+  "selectAll": "Select all shown",
+  "selectRow": "Select item {{id}}",
+  "openPage": "Open Workshop page",
+  "openPageOf": "Open the Workshop page of {{id}}",
+  "yes": "Yes",
+  "no": "No",
+  "loading": "Reading the .acf files…",
+  "empty": "No items.",
+  "count": "{{shown}} of {{total}} items",
+  "export": "Export CSV",
+  "exported_one": "Exported {{count}} item to {{path}}",
+  "exported_other": "Exported {{count}} items to {{path}}",
+  "unsubscribeSelected": "Unsubscribe selected ({{count}})",
+  "deleteSelected": "Delete selected ({{count}})"
+}

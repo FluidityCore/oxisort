@@ -116,6 +116,7 @@ function ToolbarMenus(props: ToolbarProps) {
       <WorkshopMenu
         gameId={props.gameId}
         steamCmdSupported={props.steamCmdSupported}
+        scan={scan}
         onRescan={props.onRescan}
       />
       <ToolsMenu

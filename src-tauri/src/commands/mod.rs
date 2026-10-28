@@ -29,3 +29,4 @@ pub mod unsubscribe;
 pub mod updates;
 pub mod user_rules;
 pub mod workshop;
+pub mod workshop_acf;

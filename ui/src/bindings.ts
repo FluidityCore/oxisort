@@ -123,6 +123,19 @@ export const commands = {
 	 */
 	workshopItemIds: (itemId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("workshop_item_ids", { itemId })),
 	/**
+	 *  Every item in the game's Steam and SteamCMD `.acf` files, with the scanned
+	 *  mod it installed and whether that mod is active. Needs a scanned game that
+	 *  is on Steam.
+	 */
+	listWorkshopAcf: (gameId: string) => typedError<AcfEntry_Serialize[], CommandError>(__TAURI_INVOKE("list_workshop_acf", { gameId })),
+	/**
+	 *  Asks where to save and writes `entries` there as CSV. Returns the file's
+	 *  path, or `None` if the user cancelled.
+	 */
+	exportWorkshopAcf: (entries: AcfEntry_Deserialize[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_workshop_acf", { entries })),
+	/**  Opens the Workshop page of an item of a game that is on Steam. */
+	openWorkshopItem: (gameId: string, workshopId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_item", { gameId, workshopId })),
+	/**
 	 *  Size and newest file time of every scanned mod's folder, by mod id. Computed
 	 *  off the main thread in one walk and kept until the game is scanned again.
 	 */
@@ -320,6 +333,52 @@ export const commands = {
 };
 
 /* Types */
+/**  One Workshop item of an `.acf`, and the scanned mod it installed, if any. */
+export type AcfEntry = AcfEntry_Serialize | AcfEntry_Deserialize;
+
+/**  One Workshop item of an `.acf`, and the scanned mod it installed, if any. */
+export type AcfEntry_Deserialize = {
+	workshop_id: string,
+	/**
+	 *  The scanned mod of this item: a Workshop mod for Steam, the mod linked
+	 *  into the game's mods folder for SteamCMD.
+	 */
+	mod_id?: string | null,
+	mod_name?: string | null,
+	source: AcfSource,
+	/**  Seconds since the Unix epoch. */
+	time_updated?: number | null,
+	/**  Seconds since the Unix epoch. */
+	time_touched?: number | null,
+	/**  Bytes on disk. */
+	size?: number | null,
+	/**  Whether the mod is in the game's active list. */
+	active: boolean,
+};
+
+/**  One Workshop item of an `.acf`, and the scanned mod it installed, if any. */
+export type AcfEntry_Serialize = {
+	workshop_id: string,
+	/**
+	 *  The scanned mod of this item: a Workshop mod for Steam, the mod linked
+	 *  into the game's mods folder for SteamCMD.
+	 */
+	mod_id: string | null,
+	mod_name: string | null,
+	source: AcfSource,
+	/**  Seconds since the Unix epoch. */
+	time_updated: number | null,
+	/**  Seconds since the Unix epoch. */
+	time_touched: number | null,
+	/**  Bytes on disk. */
+	size: number | null,
+	/**  Whether the mod is in the game's active list. */
+	active: boolean,
+};
+
+/**  Which program's `.acf` an item comes from. */
+export type AcfSource = "Steam" | "SteamCmd";
+
 /**  Settings that belong to the app, not to one game. */
 export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
 
