@@ -81,3 +81,15 @@ test("a long description is collapsed until Show more", async ({ app }) => {
   await button(app.page, "Show less").click();
   await expect(button(app.page, "Show more")).toBeVisible();
 });
+
+test("the description for the game's version wins over the general one", async ({ app }) => {
+  await addMod(app.sandbox, "versioned", {
+    name: "Versioned Mod",
+    packageId: "test.mod.versioned",
+    description: "General description.",
+    descriptionsByVersion: "<v1.5>For the old game.</v1.5><v1.7>For this game.</v1.7>",
+  });
+  await button(app.page, "Rescan").click();
+  await select(app, "inactive", "test.mod.versioned");
+  await expect(details(app).getByTestId("mod-description")).toHaveText("For this game.");
+});

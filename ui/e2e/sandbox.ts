@@ -171,6 +171,7 @@ export type GameSettings = {
   launch_args: string;
   community_rules_source?: { kind: string; value?: string };
   skip_dependency_review?: boolean;
+  ignore_alternative_dependencies?: boolean;
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
@@ -199,7 +200,15 @@ export async function backups(sandbox: Sandbox): Promise<string[]> {
 export async function addMod(
   sandbox: Sandbox,
   folder: string,
-  mod: { name: string; packageId: string; dependency?: string; description?: string; url?: string },
+  mod: {
+    name: string;
+    packageId: string;
+    dependency?: string;
+    description?: string;
+    /** Raw `<descriptionsByVersion>` children, e.g. `<v1.7>Text</v1.7>`. */
+    descriptionsByVersion?: string;
+    url?: string;
+  },
 ): Promise<void> {
   const dependencies = mod.dependency
     ? `<modDependencies><li><packageId>${mod.dependency}</packageId></li></modDependencies>`
@@ -211,6 +220,7 @@ export async function addMod(
   <supportedVersions><li>1.7</li></supportedVersions>
   ${dependencies}
   ${mod.description ? `<description>${mod.description}</description>` : ""}
+  ${mod.descriptionsByVersion ? `<descriptionsByVersion>${mod.descriptionsByVersion}</descriptionsByVersion>` : ""}
   ${mod.url ? `<url>${mod.url}</url>` : ""}
 </ModMetaData>
 `;
