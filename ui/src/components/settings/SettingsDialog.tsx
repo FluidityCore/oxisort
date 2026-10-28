@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
-import { CommunityRulesSection } from "@/components/settings/CommunityRulesSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
 import { LastSaveSection } from "@/components/settings/LastSaveSection";
 import { RecentUpdatesSection } from "@/components/settings/RecentUpdatesSection";
@@ -95,18 +94,13 @@ function SettingsSections({
         }}
       />
       <LaunchSection game={game} saved={settings} onSaved={onClose} />
-      <CommunityRulesSection
-        gameId={gameId}
-        saved={settings.community_rules_source}
-        onSaved={onClose}
-      />
       <SortSection gameId={gameId} saved={settings} />
       <IntegritySection gameId={gameId} saved={settings} />
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
       <RecentUpdatesSection gameId={gameId} saved={settings} onChanged={onRecentDaysChanged} />
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
-      <DatabasesSection gameId={gameId} />
+      <DatabasesSection gameId={gameId} saved={settings} />
       <LanguageSection />
       <AppUpdatesSection />
     </div>

@@ -15,7 +15,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-function catalogUpdated() {
+export function catalogUpdated() {
   version += 1;
   listeners.forEach((listener) => listener());
 }

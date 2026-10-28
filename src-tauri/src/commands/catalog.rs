@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use tauri::{AppHandle, State};
 
-use crate::catalog::{self, Catalog, CatalogEntry, CatalogStatus};
+use crate::catalog::{self, BlacklistedMod, Catalog, CatalogEntry, CatalogStatus};
 use crate::error::CommandError;
 use crate::state::AppState;
 use crate::steam_workshop;
@@ -73,6 +73,21 @@ pub async fn catalog_entries(
     let found = loaded(&state, &game_id).await.ok().flatten();
     Ok(found
         .map(|found| found.entries(&mod_ids))
+        .unwrap_or_default())
+}
+
+/// The Workshop items among `workshop_ids` that the catalog advises against
+/// downloading. Empty when there is no usable catalog.
+#[tauri::command]
+#[specta::specta]
+pub async fn blacklisted_mods(
+    state: State<'_, AppState>,
+    game_id: String,
+    workshop_ids: Vec<String>,
+) -> Result<Vec<BlacklistedMod>, CommandError> {
+    let found = loaded(&state, &game_id).await.ok().flatten();
+    Ok(found
+        .map(|found| found.blacklisted(&workshop_ids))
         .unwrap_or_default())
 }
 

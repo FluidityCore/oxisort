@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use oxisort_lib::database_source::{Database, DatabaseSource};
 use oxisort_lib::settings::{self, AppSettings, GameSettings};
 
 fn temp_config_dir(name: &str) -> PathBuf {
@@ -152,5 +153,59 @@ fn the_recent_update_window_keeps_the_default_until_the_game_sets_it() {
         Some(14)
     );
     assert_eq!(settings::load(&dir, "othergame").recent_update_days, None);
+
+fn a_community_rules_source_saved_before_the_other_databases_still_loads() {
+    let dir = temp_config_dir("old-rules-source");
+    std::fs::create_dir_all(dir.join("rimworld")).expect("create dir");
+    let old =
+        r#"{ "community_rules_source": { "kind": "url", "value": "https://example.com/r.json" } }"#;
+    std::fs::write(dir.join("rimworld").join("settings.json"), old).expect("write");
+
+    let loaded = settings::load(&dir, "rimworld");
+
+    assert_eq!(
+        loaded.source(Database::CommunityRules),
+        &DatabaseSource::Url("https://example.com/r.json".into())
+    );
+    for database in [
+        Database::Catalog,
+        Database::Replacements,
+        Database::NoVersionWarning,
+    ] {
+        assert_eq!(loaded.source(database), &DatabaseSource::Default);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn every_database_keeps_its_own_source() {
+    let dir = temp_config_dir("database-sources");
+    let mut chosen = GameSettings::default();
+    chosen.set_source(
+        Database::Catalog,
+        DatabaseSource::File(PathBuf::from("db.json")),
+    );
+    chosen.set_source(
+        Database::Replacements,
+        DatabaseSource::Url("https://example.com/u".into()),
+    );
+    settings::save(&dir, "rimworld", &chosen).expect("save settings");
+
+    assert_eq!(settings::load(&dir, "rimworld"), chosen);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn updating_the_databases_on_start_is_off_until_turned_on() {
+    let dir = temp_config_dir("update-on-start");
+    assert!(!settings::load_app(&dir).update_databases_on_start);
+
+    let on = AppSettings {
+        update_databases_on_start: true,
+        ..AppSettings::default()
+    };
+    settings::save_app(&dir, &on).expect("save app settings");
+
+    assert!(settings::load_app(&dir).update_databases_on_start);
     let _ = std::fs::remove_dir_all(&dir);
 }

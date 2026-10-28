@@ -7,18 +7,6 @@
     "checking": "Buscando…",
     "check": "Buscar actualizaciones"
   },
-  "communityRules": {
-    "source": "Origen de las reglas de la comunidad",
-    "default": "Origen predeterminado",
-    "url": "URL personalizada",
-    "file": "Archivo local",
-    "urlLabel": "URL de las reglas de la comunidad",
-    "fileLabel": "Archivo de reglas de la comunidad",
-    "urlPlaceholder": "https://example.com/rules.json",
-    "filePlaceholder": "Ruta del archivo de reglas",
-    "title": "Reglas de la comunidad",
-    "save": "Guardar origen de reglas"
-  },
   "databases": {
     "title": "Bases de datos",
     "description": "La base de datos de Workshop da nombre a los mods que faltan y enlaza a su página de Workshop. Es la Steam Workshop Database de RimSort (CC0) y se descarga cuando lo pides.",
@@ -33,6 +21,25 @@
       "update": "Actualizar lista No Version Warning",
       "download": "Descargar lista No Version Warning",
       "updated": "Lista No Version Warning actualizada: {{count}} mods."
+    },
+    "updateOnStart": "Actualizar las bases de datos al iniciar Oxisort",
+    "source": "Origen de {{name}}",
+    "default": "Origen predeterminado",
+    "url": "URL personalizada",
+    "file": "Archivo local",
+    "urlLabel": "URL de {{name}}",
+    "fileLabel": "Archivo de {{name}}",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "Ruta de un archivo local",
+    "save": "Guardar origen de {{name}}",
+    "saveShort": "Guardar",
+    "sourceSaved": "Origen de {{name}} guardado",
+    "updateFailed": "No se pudo actualizar {{name}}: {{error}}",
+    "names": {
+      "community_rules": "Reglas de la comunidad",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
     }
   },
   "discard": {

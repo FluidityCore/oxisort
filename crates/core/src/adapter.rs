@@ -83,6 +83,8 @@ pub struct CatalogMod {
     pub requires: Vec<String>,
     /// Remote ids of the mods this mod translates.
     pub translation_of: Vec<String>,
+    /// The catalog advises against this mod: why (possibly empty).
+    pub blacklist: Option<String>,
 }
 
 /// A suggested replacement for a mod.

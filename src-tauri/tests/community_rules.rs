@@ -3,8 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_lib::community_rules;
+use oxisort_lib::database_source::{self, Database, DatabaseSource};
 use oxisort_lib::error::CommandError;
-use oxisort_lib::settings::{self, CommunityRulesSource, GameSettings};
+use oxisort_lib::settings::{self, GameSettings};
 use oxisort_rimworld::RimWorld;
 
 fn temp_config_dir(name: &str) -> PathBuf {
@@ -61,7 +62,7 @@ fn local_source_updates_the_same_cache() {
     )
     .expect("write source");
     let settings = GameSettings {
-        community_rules_source: CommunityRulesSource::File(source),
+        community_rules_source: DatabaseSource::File(source),
         ..GameSettings::default()
     };
     settings::save(&dir, "rimworld", &settings).expect("save settings");
@@ -73,14 +74,14 @@ fn local_source_updates_the_same_cache() {
 
 #[test]
 fn invalid_sources_report_clear_errors() {
-    let invalid_url = CommunityRulesSource::Url("file:///rules.json".into());
+    let invalid_url = DatabaseSource::Url("file:///rules.json".into());
     assert!(matches!(
-        community_rules::validate_source(&invalid_url, &RimWorld),
+        database_source::validate(Database::CommunityRules, &invalid_url, &RimWorld),
         Err(CommandError::Unavailable(message)) if message.contains("http://")
     ));
-    let missing = CommunityRulesSource::File(PathBuf::from("missing-rules.json"));
+    let missing = DatabaseSource::File(PathBuf::from("missing-rules.json"));
     assert!(matches!(
-        community_rules::validate_source(&missing, &RimWorld),
+        database_source::validate(Database::CommunityRules, &missing, &RimWorld),
         Err(CommandError::File(message)) if message.contains("missing-rules.json")
     ));
     let dir = temp_config_dir("invalid-file");
@@ -88,7 +89,11 @@ fn invalid_sources_report_clear_errors() {
     let source = dir.join("rules.json");
     std::fs::write(&source, "not json").expect("write source");
     assert!(matches!(
-        community_rules::validate_source(&CommunityRulesSource::File(source), &RimWorld),
+        database_source::validate(
+            Database::CommunityRules,
+            &DatabaseSource::File(source),
+            &RimWorld
+        ),
         Err(CommandError::File(_))
     ));
     let _ = std::fs::remove_dir_all(&dir);

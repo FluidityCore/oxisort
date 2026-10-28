@@ -4,8 +4,9 @@ use oxisort_core::GameAdapter;
 use serde::Serialize;
 use tauri::State;
 
+use crate::database_source::{self, Database, DatabaseSource};
 use crate::error::CommandError;
-use crate::settings::{self, AppSettings, CommunityRulesSource, GameSettings};
+use crate::settings::{self, AppSettings, GameSettings};
 use crate::state::AppState;
 
 /// What the UI shows to identify a game.
@@ -60,6 +61,18 @@ pub fn set_check_updates_on_start(
 ) -> Result<AppSettings, CommandError> {
     let mut current = settings::load_app(&state.config_dir);
     current.check_updates_on_start = enabled;
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_update_databases_on_start(
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.update_databases_on_start = enabled;
     settings::save_app(&state.config_dir, &current)?;
     Ok(current)
 }
@@ -153,17 +166,19 @@ pub fn set_ignore_alternative_dependencies(
     Ok(current)
 }
 
+/// Saves where a database comes from, after checking the URL or file.
 #[tauri::command]
 #[specta::specta]
-pub fn set_community_rules_source(
+pub fn set_database_source(
     state: State<'_, AppState>,
     game_id: String,
-    source: CommunityRulesSource,
+    database: Database,
+    source: DatabaseSource,
 ) -> Result<GameSettings, CommandError> {
     let adapter = state.adapter(&game_id)?;
-    crate::community_rules::validate_source(&source, adapter.as_ref())?;
+    database_source::validate(database, &source, adapter.as_ref())?;
     let mut current = settings::load(&state.config_dir, &game_id);
-    current.community_rules_source = source;
+    current.set_source(database, source);
     settings::save(&state.config_dir, &game_id, &current)?;
     Ok(current)
 }

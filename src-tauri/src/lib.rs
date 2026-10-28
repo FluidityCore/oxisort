@@ -2,6 +2,8 @@ pub mod app_update;
 pub mod catalog;
 mod commands;
 pub mod community_rules;
+pub mod database_source;
+pub mod database_update;
 pub mod error;
 pub mod folder_stats;
 mod folders;
@@ -37,6 +39,7 @@ pub mod workshop_browser;
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
+use crate::commands::databases as database_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
@@ -78,7 +81,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             app_update_commands::open_app_release,
             settings_commands::set_game_dir,
             settings_commands::set_launch_options,
-            settings_commands::set_community_rules_source,
+            settings_commands::set_database_source,
+            settings_commands::set_update_databases_on_start,
             settings_commands::set_skip_dependency_review,
             settings_commands::set_ignore_alternative_dependencies,
             files::open_mod_folder,
@@ -103,10 +107,12 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::list_folders,
             files::open_folder,
             community::update_community_rules,
+            database_commands::update_databases,
             catalog_commands::catalog_status,
             catalog_commands::update_catalog,
             catalog_commands::catalog_entries,
             catalog_commands::open_catalog_page,
+            catalog_commands::blacklisted_mods,
             catalog_commands::installed_translations,
             replacement_commands::replacements_info,
             replacement_commands::update_replacements,

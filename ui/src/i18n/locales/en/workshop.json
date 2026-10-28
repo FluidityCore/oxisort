@@ -18,5 +18,12 @@
     "added_one": "Added {{count}} translation",
     "added_other": "Added {{count}} translations",
     "none": "No translations to add"
+  },
+  "blacklist": {
+    "title": "Download blacklisted mods?",
+    "description": "The Steam DB advises against these mods. You can skip them or download them anyway.",
+    "list": "Blacklisted mods",
+    "skip": "Skip blacklisted",
+    "download": "Download anyway"
   }
 }
