@@ -189,6 +189,15 @@ export const commands = {
 	 *  path, or `None` if the user cancelled.
 	 */
 	exportModList: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_list", { gameId, ids })),
+	/**  Saves whether the list marks the mods that differ from the latest saved game. */
+	setCompareLastSave: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_compare_last_save", { gameId, enabled })),
+	/**  The mod ids of the game's latest saved game, or `None` if it has no saves. */
+	latestSaveMods: (gameId: string) => typedError<string[] | null, CommandError>(__TAURI_INVOKE("latest_save_mods", { gameId })),
+	/**
+	 *  Asks for a saved game, starting in the saves folder, and reads its mod list
+	 *  like [`super::lists::import_mod_list`]. `None` if the user cancelled.
+	 */
+	importSaveList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_save_list", { gameId })),
 	/**
 	 *  Starts the game as the game's settings say: through Steam, or from its
 	 *  folder unless the copy Oxisort started is still running. The user's
@@ -559,6 +568,8 @@ export type GameSettings_Deserialize = {
 	review_integrity_after_scan?: boolean,
 	/**  Folders of unreadable mods the user chose to ignore, as the scan reported them. */
 	ignored_unreadable?: string[],
+	/**  Mark the mods that differ from the ones the latest saved game was made with. */
+	compare_last_save?: boolean,
 };
 
 export type GameSettings_Serialize = {
@@ -586,6 +597,8 @@ export type GameSettings_Serialize = {
 	review_integrity_after_scan: boolean,
 	/**  Folders of unreadable mods the user chose to ignore, as the scan reported them. */
 	ignored_unreadable: string[],
+	/**  Mark the mods that differ from the ones the latest saved game was made with. */
+	compare_last_save: boolean,
 };
 
 /**  One hidden issue kind of one mod, or all of them. */
