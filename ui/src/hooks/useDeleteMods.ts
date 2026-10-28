@@ -8,14 +8,19 @@ import { describeError } from "@/lib/messages";
 /**
  * Deletes mods after the user confirms: `request` opens the dialog for those
  * ids, `confirm` moves them to the recycle bin, reports and calls `onDeleted`.
+ * `remove` says what the ids are: mod ids, or folder paths (`deleteModFolders`).
  */
-export function useDeleteMods(gameId: string, onDeleted: () => void) {
+export function useDeleteMods(
+  gameId: string,
+  onDeleted: () => void,
+  remove: typeof commands.deleteMods = commands.deleteMods,
+) {
   const [pending, setPending] = useState<string[]>([]);
 
   const confirm = async () => {
     const ids = pending;
     setPending([]);
-    const result = await commands.deleteMods(gameId, ids);
+    const result = await remove(gameId, ids);
     if (result.status === "error") {
       toast.error(describeError(result.error));
       return;

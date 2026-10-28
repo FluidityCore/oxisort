@@ -17,6 +17,7 @@ import {
   MenubarSeparator,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import type { IntegrityPanel } from "@/hooks/useIntegrity";
 import type { Replacements } from "@/hooks/useReplacements";
 
 type ModsMenuProps = {
@@ -27,6 +28,7 @@ type ModsMenuProps = {
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   onActivateDependencies: () => void;
+  integrity: { duplicates: number; unreadable: number; onOpen: (panel: IntegrityPanel) => void };
   clearRestore: ClearRestoreProps;
 };
 
@@ -55,6 +57,14 @@ export function ModsMenu(props: ModsMenuProps) {
           </MenubarItem>
           <MenubarItem disabled={disabled} onSelect={props.onActivateDependencies}>
             {t("issues.panel.activateDependencies")}
+          </MenubarItem>
+          <MenubarItem disabled={disabled} onSelect={() => props.integrity.onOpen("duplicates")}>
+            {t("integrity.menu.duplicates")}
+            {props.integrity.duplicates > 0 ? ` (${props.integrity.duplicates})` : ""}
+          </MenubarItem>
+          <MenubarItem disabled={disabled} onSelect={() => props.integrity.onOpen("unreadable")}>
+            {t("integrity.menu.unreadable")}
+            {props.integrity.unreadable > 0 ? ` (${props.integrity.unreadable})` : ""}
           </MenubarItem>
           <MenubarSeparator />
           <ClearRestoreItems

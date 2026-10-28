@@ -10,7 +10,7 @@ use crate::state::AppState;
 
 /// Sources whose mods are never deleted from here: the game's own content, and
 /// the workshop's, which is unsubscribed rather than deleted.
-const PROTECTED_SOURCES: [&str; 2] = ["official", "workshop"];
+pub(crate) const PROTECTED_SOURCES: [&str; 2] = ["official", "workshop"];
 
 /// A mod whose folder couldn't be moved to the recycle bin.
 #[derive(Debug, Serialize, specta::Type)]
@@ -59,7 +59,7 @@ fn plan(mods: &[Mod], ids: &[String]) -> Result<Vec<(String, PathBuf)>, CommandE
     Ok(folders)
 }
 
-fn trash_all(folders: Vec<(String, PathBuf)>) -> DeleteResult {
+pub(crate) fn trash_all(folders: Vec<(String, PathBuf)>) -> DeleteResult {
     let mut result = DeleteResult {
         deleted: Vec::new(),
         failed: Vec::new(),

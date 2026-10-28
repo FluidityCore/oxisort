@@ -4,6 +4,7 @@ import app from "./en/app.json";
 import toolbar from "./en/toolbar.json";
 import settings from "./en/settings.json";
 import mods from "./en/mods.json";
+import integrity from "./en/integrity.json";
 import issues from "./en/issues.json";
 import language from "./en/language.json";
 import log from "./en/log.json";
@@ -24,6 +25,7 @@ export const en = {
   toolbar,
   settings,
   mods,
+  integrity,
   issues,
   language,
   log,

@@ -39,9 +39,12 @@ import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
 import { useSortReview } from "@/hooks/useSortReview";
+import { useIntegrity } from "@/hooks/useIntegrity";
+import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { focusSearch } from "@/lib/listFocus";
+import type { ScanIssue } from "@/lib/types";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
@@ -115,6 +118,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     () => void list.sort(),
   );
   const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
+  const integrity = useIntegrity(gameId, ready);
   return {
     ...list,
     ...unsavedGuard,
@@ -133,6 +137,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     textures,
     activateDependencies,
     sortReview,
+    integrity,
   };
 }
 
@@ -167,6 +172,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     textures,
     activateDependencies,
     sortReview,
+    integrity,
     ...discard
   } = useModManager(gameId, showMissing);
   const listReady = state.status === "ready";
@@ -217,6 +223,11 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onToggleLog={() => setLogOpen((open) => !open)}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
         onActivateDependencies={() => void activateDependencies()}
+        integrity={{
+          duplicates: integrity.duplicates.length,
+          unreadable: integrity.unreadable.length,
+          onOpen: integrity.setOpen,
+        }}
         onClear={(removeExpansions) => dispatch({ type: "clear", removeExpansions })}
         onRestore={() => dispatch({ type: "restore" })}
         steamCmdSupported={steamcmd.supported}
@@ -235,6 +246,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           missingOpen={missingOpen}
           onMissingOpenChange={setMissingOpen}
           onModsRemoved={rescan}
+          unreadable={integrity.unreadable}
           onActivateDependencies={() => void activateDependencies()}
           replacements={replacements}
           userRules={userRules}
@@ -272,6 +284,14 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           steamcmd={steamcmd}
         />
       )}
+      {state.status === "ready" && (
+        <IntegrityDialogs
+          gameId={gameId}
+          integrity={integrity}
+          roots={state.scan.paths.mod_roots}
+          onDeleted={rescan}
+        />
+      )}
       <ToddsDialog run={textures} />
       {state.status === "ready" && (
         <RulesDialog
@@ -299,6 +319,8 @@ type BodyProps = {
   missingOpen: boolean;
   onMissingOpenChange: (open: boolean) => void;
   onModsRemoved: () => void;
+  /** Unreadable mod folders the user hasn't ignored. */
+  unreadable: ScanIssue[];
   onActivateDependencies: () => void;
   replacements: Replacements;
   userRules: UserRulesEditor;
