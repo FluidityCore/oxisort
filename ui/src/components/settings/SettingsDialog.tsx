@@ -5,6 +5,7 @@ import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
 import { LastSaveSection } from "@/components/settings/LastSaveSection";
+import { SavesBackupSection } from "@/components/settings/SavesBackupSection";
 import { RecentUpdatesSection } from "@/components/settings/RecentUpdatesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
 import { IntegritySection } from "@/components/settings/IntegritySection";
@@ -98,6 +99,7 @@ function SettingsSections({
       <IntegritySection gameId={gameId} saved={settings} />
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
       <RecentUpdatesSection gameId={gameId} saved={settings} onChanged={onRecentDaysChanged} />
+      <SavesBackupSection gameId={gameId} saved={settings} />
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} saved={settings} />

@@ -6,8 +6,10 @@ use crate::commands::lists::{Dialog, ask_path_in};
 use crate::error::CommandError;
 use crate::mod_lists::{self, ImportedList};
 use crate::saves;
+use crate::saves_backup;
 use crate::settings::{self, GameSettings};
 use crate::state::AppState;
+use crate::url::open_dir;
 
 /// Saves whether the list marks the mods that differ from the latest saved game.
 #[tauri::command]
@@ -22,6 +24,42 @@ pub fn set_compare_last_save(
     current.compare_last_save = enabled;
     settings::save(&state.config_dir, &game_id, &current)?;
     Ok(current)
+}
+
+/// Saves the daily backup of the game's saves: whether it runs, how many of the
+/// newest saves each backup holds and how many backups are kept. Both numbers
+/// are limited to what the backup supports.
+#[tauri::command]
+#[specta::specta]
+pub fn set_saves_backup(
+    state: State<'_, AppState>,
+    game_id: String,
+    enabled: bool,
+    saves: u32,
+    keep: u32,
+) -> Result<GameSettings, CommandError> {
+    state.adapter(&game_id)?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.backup_saves = enabled;
+    current.backup_saves_count = Some(saves.clamp(1, saves_backup::MAX_SAVES));
+    current.backup_saves_keep = Some(keep.clamp(1, saves_backup::MAX_KEEP));
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
+/// Opens the folder holding the game's save backups, creating it if needed.
+#[tauri::command]
+#[specta::specta]
+pub fn open_saves_backups(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<(), CommandError> {
+    state.adapter(&game_id)?;
+    let dir = saves_backup::backups_dir(&state.config_dir, &game_id);
+    std::fs::create_dir_all(&dir)
+        .map_err(|error| CommandError::File(format!("{}: {error}", dir.display())))?;
+    open_dir(&app, &dir)
 }
 
 /// The mod ids of the game's latest saved game, or `None` if it has no saves.

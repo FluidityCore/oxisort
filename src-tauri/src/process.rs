@@ -1,6 +1,6 @@
 //! Helpers for running external programs.
 
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
@@ -76,6 +76,28 @@ pub fn extract_archive(archive: &Path, into: &Path, what: &str) -> Result<(), Co
     let reason = String::from_utf8_lossy(&output.stderr);
     Err(CommandError::File(format!(
         "unpacking {} failed: {}",
+        archive.display(),
+        reason.trim()
+    )))
+}
+
+/// Packs the files `names` (relative to `base`) into the zip `archive` with the
+/// system's `tar` (bsdtar picks the zip format from the extension).
+pub fn create_zip(archive: &Path, base: &Path, names: &[OsString]) -> Result<(), CommandError> {
+    let program = tar_program();
+    let mut command = Command::new(&program);
+    command.args(["-a", "-cf"]).arg(archive).arg("-C").arg(base);
+    command.arg("--").args(names);
+    hide_console(&mut command);
+    let output = command.output().map_err(|error| {
+        CommandError::Unavailable(format!("{} isn't available ({error})", program.display()))
+    })?;
+    if output.status.success() {
+        return Ok(());
+    }
+    let reason = String::from_utf8_lossy(&output.stderr);
+    Err(CommandError::File(format!(
+        "creating {} failed: {}",
         archive.display(),
         reason.trim()
     )))
