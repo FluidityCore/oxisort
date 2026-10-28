@@ -22,7 +22,7 @@ fn official_content_loads_first_and_dependencies_before_dependents() {
         .iter()
         .filter_map(|id| mods.iter().find(|m| &m.id == id).cloned())
         .collect();
-    let issues = validate(&sorted, &mods, Some("1.7"));
+    let issues = validate(&sorted, &mods, Some("1.7"), true);
     assert!(
         issues.iter().all(|i| i.kind != IssueKind::OrderViolation),
         "sorted order must not violate its own rules: {issues:?}"
