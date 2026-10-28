@@ -4,11 +4,11 @@ import { toast } from "sonner";
 
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
-import type { ModReplacement, ReplacementsInfo, ScanResult } from "@/lib/types";
+import type { ModReplacement, DatabaseInfo, ScanResult } from "@/lib/types";
 
 export type Replacements = {
   /** When the database was downloaded, or `null` if it never was. */
-  info: ReplacementsInfo | null;
+  info: DatabaseInfo | null;
   /** Installed mods that have a replacement, in scan order. */
   list: ModReplacement[];
   /** The replacement of each listed mod, by mod id. */
@@ -33,7 +33,7 @@ async function load(gameId: string): Promise<Loaded> {
 
 /** The "Use This Instead" database: its status, and which scanned mods it replaces. */
 export function useReplacements(gameId: string, scan: ScanResult | null): Replacements {
-  const [info, setInfo] = useState<ReplacementsInfo | null>(null);
+  const [info, setInfo] = useState<DatabaseInfo | null>(null);
   const [list, setList] = useState<ModReplacement[]>([]);
   const [updating, setUpdating] = useState(false);
 

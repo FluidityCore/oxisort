@@ -2,9 +2,75 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use oxisort_core::AdapterError;
+use serde::Serialize;
 
 use crate::error::CommandError;
+
+const DATABASE_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// When a cached database was downloaded and how many entries it holds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct DatabaseInfo {
+    /// Seconds since the Unix epoch.
+    pub downloaded_at: u64,
+    pub count: u32,
+}
+
+impl DatabaseInfo {
+    pub fn new(count: usize, downloaded_at: u64) -> Self {
+        Self {
+            downloaded_at,
+            count: u32::try_from(count).unwrap_or(u32::MAX),
+        }
+    }
+}
+
+/// Seconds since the Unix epoch.
+pub fn now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// The URL to download a database from: the `url_var` environment variable
+/// (end-to-end tests point it at a local server), else the adapter's.
+pub fn database_url(url_var: &str, adapter_url: Option<&str>) -> Option<String> {
+    match std::env::var(url_var) {
+        Ok(url) if !url.is_empty() => Some(url),
+        _ => adapter_url.map(str::to_string),
+    }
+}
+
+/// A cached database parsed by `parse`, with its download time, or `None` if
+/// never downloaded.
+pub fn load_cached<T>(
+    base: &Path,
+    game_id: &str,
+    file_name: &str,
+    parse: impl FnOnce(&[u8]) -> Result<T, AdapterError>,
+) -> Result<Option<(T, u64)>, CommandError> {
+    let Some((bytes, modified_at)) = read_cache(base, game_id, file_name) else {
+        return Ok(None);
+    };
+    Ok(Some((parse(&bytes)?, modified_at)))
+}
+
+/// Downloads `url`, checks that `parse` accepts it, then caches it.
+pub fn update_cached<T>(
+    base: &Path,
+    game_id: &str,
+    file_name: &str,
+    url: &str,
+    parse: impl FnOnce(&[u8]) -> Result<T, AdapterError>,
+) -> Result<T, CommandError> {
+    let bytes = download(url, DATABASE_TIMEOUT)?;
+    let parsed = parse(&bytes)?;
+    write_cache(base, game_id, file_name, &bytes)?;
+    Ok(parsed)
+}
 
 /// Downloads a remote database as raw bytes.
 pub fn download(url: &str, timeout: Duration) -> Result<Vec<u8>, CommandError> {

@@ -2,7 +2,8 @@ use oxisort_core::Replacement;
 use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
-use crate::replacements::{self, ModReplacement, ReplacementsInfo};
+use crate::remote_db::{DatabaseInfo, now_secs};
+use crate::replacements::{self, ModReplacement};
 use crate::state::AppState;
 use crate::steam_workshop;
 use crate::url;
@@ -13,7 +14,7 @@ use crate::url;
 pub async fn replacements_info(
     state: State<'_, AppState>,
     game_id: String,
-) -> Result<Option<ReplacementsInfo>, CommandError> {
+) -> Result<Option<DatabaseInfo>, CommandError> {
     let cached = load_cached(&state, game_id).await?;
     Ok(cached.map(|(found, at)| info(&found, at)))
 }
@@ -24,7 +25,7 @@ pub async fn replacements_info(
 pub async fn update_replacements(
     state: State<'_, AppState>,
     game_id: String,
-) -> Result<ReplacementsInfo, CommandError> {
+) -> Result<DatabaseInfo, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let base = state.config_dir.clone();
     let found = tauri::async_runtime::spawn_blocking(move || {
@@ -82,15 +83,6 @@ async fn load_cached(
     .map_err(|error| CommandError::Internal(error.to_string()))?
 }
 
-fn info(found: &[Replacement], downloaded_at: u64) -> ReplacementsInfo {
-    ReplacementsInfo {
-        downloaded_at,
-        count: u32::try_from(found.len()).unwrap_or(u32::MAX),
-    }
-}
-
-fn now_secs() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_secs())
+fn info(found: &[Replacement], downloaded_at: u64) -> DatabaseInfo {
+    DatabaseInfo::new(found.len(), downloaded_at)
 }

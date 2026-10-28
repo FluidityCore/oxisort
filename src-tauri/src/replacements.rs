@@ -3,7 +3,6 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
-use std::time::Duration;
 
 use oxisort_core::{GameAdapter, Mod, Replacement};
 use serde::Serialize;
@@ -12,17 +11,8 @@ use crate::error::CommandError;
 use crate::remote_db;
 
 const FILE_NAME: &str = "replacements.json.gz";
-const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30);
 /// End-to-end tests point this at a local server; unset in normal use.
 const URL_VAR: &str = "OXISORT_REPLACEMENTS_URL";
-
-/// When the database was downloaded and how many replacements it holds.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
-pub struct ReplacementsInfo {
-    /// Seconds since the Unix epoch.
-    pub downloaded_at: u64,
-    pub count: u32,
-}
 
 /// An installed mod that has a suggested replacement.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
@@ -42,10 +32,9 @@ pub fn load(
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Option<(Vec<Replacement>, u64)>, CommandError> {
-    let Some((bytes, modified_at)) = remote_db::read_cache(base, game_id, FILE_NAME) else {
-        return Ok(None);
-    };
-    Ok(Some((adapter.parse_replacements(&bytes)?, modified_at)))
+    remote_db::load_cached(base, game_id, FILE_NAME, |bytes| {
+        adapter.parse_replacements(bytes)
+    })
 }
 
 /// Downloads, checks that the adapter can parse it, then caches it.
@@ -54,19 +43,11 @@ pub fn update(
     game_id: &str,
     adapter: &dyn GameAdapter,
 ) -> Result<Vec<Replacement>, CommandError> {
-    let url = download_url(adapter)
+    let url = remote_db::database_url(URL_VAR, adapter.replacements_url())
         .ok_or_else(|| CommandError::Internal(format!("{game_id} has no replacements")))?;
-    let bytes = remote_db::download(&url, DOWNLOAD_TIMEOUT)?;
-    let replacements = adapter.parse_replacements(&bytes)?;
-    remote_db::write_cache(base, game_id, FILE_NAME, &bytes)?;
-    Ok(replacements)
-}
-
-fn download_url(adapter: &dyn GameAdapter) -> Option<String> {
-    match std::env::var(URL_VAR) {
-        Ok(url) if !url.is_empty() => Some(url),
-        _ => adapter.replacements_url().map(str::to_string),
-    }
+    remote_db::update_cached(base, game_id, FILE_NAME, &url, |bytes| {
+        adapter.parse_replacements(bytes)
+    })
 }
 
 /// The replacement suggested for `mod_id`, if any.

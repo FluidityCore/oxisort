@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Replacements } from "@/hooks/useReplacements";
-import type { ModReplacement, ReplacementsInfo } from "@/lib/types";
+import type { ModReplacement, DatabaseInfo } from "@/lib/types";
 
 type ReplacementsDialogProps = {
   open: boolean;
@@ -52,7 +52,7 @@ export function ReplacementsDialog({ open, onOpenChange, replacements }: Replace
 }
 
 type DatabaseStatusProps = {
-  info: ReplacementsInfo | null;
+  info: DatabaseInfo | null;
   updating: boolean;
   onUpdate: () => void;
 };
