@@ -16,7 +16,7 @@ mod test_support;
 
 pub use adapter::{
     AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GamePaths, ModRoot,
-    OfficialContent, RemoteVersion, Replacement, ScanIssue, ScanReport,
+    OfficialContent, RemoteVersion, Replacement, ScanIssue, ScanReport, SearchLayout,
 };
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};

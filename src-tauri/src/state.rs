@@ -7,6 +7,7 @@ use oxisort_rimworld::RimWorld;
 
 use crate::catalog::Catalog;
 use crate::error::CommandError;
+use crate::file_search::FileSearches;
 use crate::folder_stats::FolderStats;
 use crate::running::RunningGames;
 use crate::steamcmd::job::DownloadJob;
@@ -136,6 +137,8 @@ pub struct AppState {
     pub steamcmd: Arc<DownloadJob>,
     /// The latest todds run, running or finished.
     pub todds: Arc<ToddsJob>,
+    /// The text searches in mod files running now.
+    pub file_searches: Arc<FileSearches>,
 }
 
 impl AppState {
@@ -170,6 +173,7 @@ impl AppState {
             running: RunningGames::default(),
             steamcmd: Arc::new(DownloadJob::default()),
             todds: Arc::new(ToddsJob::default()),
+            file_searches: Arc::new(FileSearches::default()),
         }
     }
 
