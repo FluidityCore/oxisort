@@ -26,6 +26,9 @@ pub struct GameSettings {
     pub skip_dependency_review: bool,
     /// How many saved lists the history keeps; `None` keeps the default.
     pub history_limit: Option<u32>,
+    /// Don't let a mod's `alternatives` satisfy a requirement. Off by default,
+    /// so alternatives count.
+    pub ignore_alternative_dependencies: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]

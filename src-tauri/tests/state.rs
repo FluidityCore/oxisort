@@ -21,6 +21,7 @@ fn copy(id: &str, source: &str, requires: &[&str]) -> Mod {
         source: source.into(),
         supported_versions: Vec::new(),
         requires: requires.iter().map(|r| r.to_string()).collect(),
+        alternatives: Default::default(),
         load_after: Vec::new(),
         load_before: Vec::new(),
         incompatible_with: Vec::new(),

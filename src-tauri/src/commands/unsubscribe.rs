@@ -127,6 +127,7 @@ mod tests {
             source: source.into(),
             supported_versions: Vec::new(),
             requires: Vec::new(),
+            alternatives: Default::default(),
             load_after: Vec::new(),
             load_before: Vec::new(),
             incompatible_with: Vec::new(),

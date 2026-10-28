@@ -35,8 +35,14 @@ pub struct Issue {
     pub related: Vec<String>,
 }
 
-/// Checks `active` (in load order) against everything `installed`.
-pub fn validate(active: &[Mod], installed: &[Mod], game_version: Option<&str>) -> Vec<Issue> {
+/// Checks `active` (in load order) against everything `installed`. With
+/// `use_alternatives`, an active alternative satisfies a requirement.
+pub fn validate(
+    active: &[Mod],
+    installed: &[Mod],
+    game_version: Option<&str>,
+    use_alternatives: bool,
+) -> Vec<Issue> {
     let position: HashMap<&str, usize> = active
         .iter()
         .enumerate()
@@ -45,7 +51,7 @@ pub fn validate(active: &[Mod], installed: &[Mod], game_version: Option<&str>) -
         .collect();
     let installed_ids: HashSet<&str> = installed.iter().map(|m| m.id.id.as_str()).collect();
 
-    let mut issues = missing_dependencies(active, &position, &installed_ids);
+    let mut issues = missing_dependencies(active, &position, &installed_ids, use_alternatives);
     issues.extend(incompatibilities(active, &position));
     issues.extend(duplicates(installed));
     issues.extend(
@@ -74,22 +80,24 @@ fn missing_dependencies(
     active: &[Mod],
     position: &HashMap<&str, usize>,
     installed: &HashSet<&str>,
+    use_alternatives: bool,
 ) -> Vec<Issue> {
-    active
-        .iter()
-        .flat_map(|found| {
-            found
-                .requires
-                .iter()
-                .filter(|dep| !position.contains_key(dep.as_str()))
-                .map(move |dep| {
-                    let kind = IssueKind::MissingDependency {
-                        installed: installed.contains(dep.as_str()),
-                    };
-                    issue(kind, found, vec![dep.clone()])
-                })
-        })
-        .collect()
+    let mut issues = Vec::new();
+    for found in active {
+        for dep in &found.requires {
+            let mut satisfiers = found.satisfiers(dep, use_alternatives);
+            if satisfiers.any(|id| position.contains_key(id)) {
+                continue;
+            }
+            let kind = IssueKind::MissingDependency {
+                installed: found
+                    .satisfiers(dep, use_alternatives)
+                    .any(|id| installed.contains(id)),
+            };
+            issues.push(issue(kind, found, vec![dep.clone()]));
+        }
+    }
+    issues
 }
 
 /// Reported once per pair, whichever side declares it.
@@ -187,7 +195,7 @@ mod tests {
     #[test]
     fn clean_list_has_no_issues() {
         let mods = [test_mod("b"), test_mod("a").requires("b").supports("1.7")];
-        assert!(validate(&mods, &mods, Some("1.7")).is_empty());
+        assert!(validate(&mods, &mods, Some("1.7"), false).is_empty());
     }
 
     #[test]
@@ -195,7 +203,7 @@ mod tests {
         let inactive = test_mod("installed-dep");
         let active = [test_mod("a").requires("installed-dep").requires("absent")];
         let installed = [active[0].clone(), inactive];
-        let issues = validate(&active, &installed, None);
+        let issues = validate(&active, &installed, None, false);
         assert_eq!(
             kinds(&issues),
             [
@@ -213,7 +221,7 @@ mod tests {
             test_mod("b").incompatible_with("a"),
         ];
         assert_eq!(
-            kinds(&validate(&mods, &mods, None)),
+            kinds(&validate(&mods, &mods, None, false)),
             [IssueKind::Incompatible]
         );
     }
@@ -221,7 +229,7 @@ mod tests {
     #[test]
     fn duplicates_list_every_path() {
         let installed = [test_mod("a").at("local/a"), test_mod("a").at("workshop/1")];
-        let issues = validate(&[], &installed, None);
+        let issues = validate(&[], &installed, None, false);
         assert_eq!(kinds(&issues), [IssueKind::Duplicate]);
         assert_eq!(issues[0].related.len(), 2);
     }
@@ -233,7 +241,7 @@ mod tests {
             test_mod("any"),
             test_mod("new").supports("1.7"),
         ];
-        let issues = validate(&mods, &mods, Some("1.7"));
+        let issues = validate(&mods, &mods, Some("1.7"), false);
         assert_eq!(kinds(&issues), [IssueKind::UnsupportedVersion]);
         assert_eq!(issues[0].mod_id.id, "old");
     }
@@ -246,8 +254,34 @@ mod tests {
             test_mod("c"),
             test_mod("d").load_before("c"),
         ];
-        let issues = validate(&mods, &mods, None);
+        let issues = validate(&mods, &mods, None, false);
         let violators: Vec<&str> = issues.iter().map(|i| i.mod_id.id.as_str()).collect();
         assert_eq!(violators, ["a", "d"]);
+    }
+
+    #[test]
+    fn an_active_alternative_satisfies_the_requirement_only_when_enabled() {
+        let active = [
+            test_mod("a").requires("b").alternative("b", "b-dev"),
+            test_mod("b-dev"),
+        ];
+        assert!(validate(&active, &active, None, true).is_empty());
+        let issues = validate(&active, &active, None, false);
+        assert_eq!(
+            kinds(&issues),
+            [IssueKind::MissingDependency { installed: false }]
+        );
+        assert_eq!(issues[0].related, ["b"]);
+    }
+
+    #[test]
+    fn an_inactive_alternative_counts_as_installed() {
+        let active = [test_mod("a").requires("b").alternative("b", "b-dev")];
+        let installed = [active[0].clone(), test_mod("b-dev")];
+        let on = validate(&active, &installed, None, true);
+        let off = validate(&active, &installed, None, false);
+        let expected = |installed| [IssueKind::MissingDependency { installed }];
+        assert_eq!(kinds(&on), expected(true));
+        assert_eq!(kinds(&off), expected(false));
     }
 }

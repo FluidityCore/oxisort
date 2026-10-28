@@ -87,6 +87,8 @@
   "sort": {
     "title": "Ordenar",
     "reviewDependencies": "Revisar las dependencias faltantes antes de ordenar",
-    "reviewHelp": "Al ordenar se listan primero las dependencias de los mods activos que están inactivas o sin instalar."
+    "reviewHelp": "Al ordenar se listan primero las dependencias de los mods activos que están inactivas o sin instalar.",
+    "useAlternatives": "Aceptar mods alternativos como dependencia satisfecha",
+    "alternativesHelp": "Un mod puede listar otros mods que reemplazan una de sus dependencias. Con esto activado, basta con tener cualquiera de ellos activo."
   }
 }

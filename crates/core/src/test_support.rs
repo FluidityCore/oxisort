@@ -1,5 +1,6 @@
 //! In-memory fake mods for `core` tests. No files, no game formats.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use crate::{GameId, Mod, ModId};
@@ -17,6 +18,7 @@ pub fn test_mod(id: &str) -> Mod {
         source: "test".into(),
         supported_versions: Vec::new(),
         requires: Vec::new(),
+        alternatives: HashMap::new(),
         load_after: Vec::new(),
         load_before: Vec::new(),
         incompatible_with: Vec::new(),
@@ -31,6 +33,8 @@ pub fn ids(order: &[ModId]) -> Vec<&str> {
 /// Builder-style helpers to describe relations in one line.
 pub trait ModBuilder {
     fn requires(self, id: &str) -> Self;
+    /// `alternative` also satisfies the requirement `id`.
+    fn alternative(self, id: &str, alternative: &str) -> Self;
     fn load_after(self, id: &str) -> Self;
     fn load_before(self, id: &str) -> Self;
     fn incompatible_with(self, id: &str) -> Self;
@@ -41,6 +45,14 @@ pub trait ModBuilder {
 impl ModBuilder for Mod {
     fn requires(mut self, id: &str) -> Self {
         self.requires.push(id.into());
+        self
+    }
+
+    fn alternative(mut self, id: &str, alternative: &str) -> Self {
+        self.alternatives
+            .entry(id.into())
+            .or_default()
+            .push(alternative.into());
         self
     }
 

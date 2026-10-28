@@ -138,6 +138,21 @@ pub fn set_skip_dependency_review(
     Ok(current)
 }
 
+/// Saves whether a requirement's alternatives stop counting as satisfying it.
+#[tauri::command]
+#[specta::specta]
+pub fn set_ignore_alternative_dependencies(
+    state: State<'_, AppState>,
+    game_id: String,
+    ignore: bool,
+) -> Result<GameSettings, CommandError> {
+    state.adapter(&game_id)?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.ignore_alternative_dependencies = ignore;
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn set_community_rules_source(

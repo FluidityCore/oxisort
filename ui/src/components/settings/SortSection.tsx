@@ -8,10 +8,11 @@ import { describeError } from "@/lib/messages";
 
 type SortSectionProps = { gameId: string; saved: GameSettings_Serialize };
 
-/** Whether sorting first reviews the active mods' missing dependencies. Saved as it is toggled. */
+/** Dependency options: the review before sorting and alternatives. Saved as they are toggled. */
 export function SortSection({ gameId, saved }: SortSectionProps) {
   const { t } = useTranslation();
   const [review, setReview] = useState(!saved.skip_dependency_review);
+  const [alternatives, setAlternatives] = useState(!saved.ignore_alternative_dependencies);
 
   const change = async (next: boolean) => {
     const result = await commands.setSkipDependencyReview(gameId, !next);
@@ -20,6 +21,15 @@ export function SortSection({ gameId, saved }: SortSectionProps) {
       return;
     }
     setReview(next);
+  };
+
+  const changeAlternatives = async (next: boolean) => {
+    const result = await commands.setIgnoreAlternativeDependencies(gameId, !next);
+    if (result.status === "error") {
+      toast.error(describeError(result.error));
+      return;
+    }
+    setAlternatives(next);
   };
 
   return (
@@ -32,6 +42,14 @@ export function SortSection({ gameId, saved }: SortSectionProps) {
         {t("settings.sort.reviewDependencies")}
       </label>
       <p className="text-sm text-muted-foreground">{t("settings.sort.reviewHelp")}</p>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox
+          checked={alternatives}
+          onCheckedChange={(next) => void changeAlternatives(next === true)}
+        />
+        {t("settings.sort.useAlternatives")}
+      </label>
+      <p className="text-sm text-muted-foreground">{t("settings.sort.alternativesHelp")}</p>
     </section>
   );
 }
