@@ -23,6 +23,7 @@ type WorkshopMenuProps = {
   gameId: string;
   /** SteamCMD is only for games on Steam. */
   steamCmdSupported: boolean;
+  downloadList: { count: number; onOpen: () => void };
   scan: ScanResult | null;
   onRescan: () => void;
 };
@@ -31,7 +32,13 @@ type WorkshopMenuProps = {
  * Opens the Workshop browser window, and handles the Subscribe requests it
  * sends back (the toolbar is always mounted, so it can listen for them).
  */
-export function WorkshopMenu({ gameId, steamCmdSupported, scan, onRescan }: WorkshopMenuProps) {
+export function WorkshopMenu({
+  gameId,
+  steamCmdSupported,
+  downloadList,
+  scan,
+  onRescan,
+}: WorkshopMenuProps) {
   const { t } = useTranslation();
   const [acfOpen, setAcfOpen] = useState(false);
   const subscription = useWorkshopSubscribe(gameId, onRescan);
@@ -45,6 +52,11 @@ export function WorkshopMenu({ gameId, steamCmdSupported, scan, onRescan }: Work
         <MenubarTrigger>{t("toolbar.menu.workshop")}</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onSelect={() => void open()}>{t("toolbar.browseWorkshop")}</MenubarItem>
+          {steamCmdSupported && (
+            <MenubarItem onSelect={downloadList.onOpen}>
+              {t("toolbar.downloadList", { count: downloadList.count })}
+            </MenubarItem>
+          )}
           {steamCmdSupported && (
             <MenubarItem disabled={!scan} onSelect={() => setAcfOpen(true)}>
               {t("acf.menu")}
