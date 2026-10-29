@@ -190,6 +190,18 @@ export const commands = {
 	exportWorkshopAcf: (entries: AcfEntry_Deserialize[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_workshop_acf", { entries })),
 	/**  Opens the Workshop page of an item of a game that is on Steam. */
 	openWorkshopItem: (gameId: string, workshopId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_item", { gameId, workshopId })),
+	/**  The items waiting to be downloaded, in the order they were added. */
+	workshopDownloadList: (gameId: string) => typedError<DownloadEntry[], CommandError>(__TAURI_INVOKE("workshop_download_list", { gameId })),
+	/**
+	 *  Puts a Workshop item on the download list: `input` is an item id or a
+	 *  Workshop page URL, and a collection adds its items (all of them, or only
+	 *  the ones that aren't installed).
+	 */
+	addToDownloadList: (gameId: string, input: string, onlyMissing: boolean) => typedError<AddReport, CommandError>(__TAURI_INVOKE("add_to_download_list", { gameId, input, onlyMissing })),
+	/**  Takes items off the download list. */
+	removeFromDownloadList: (gameId: string, workshopIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("remove_from_download_list", { gameId, workshopIds })),
+	/**  Empties the download list. */
+	clearDownloadList: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_download_list", { gameId })),
 	/**
 	 *  Size and newest file time of every scanned mod's folder, by mod id. Computed
 	 *  off the main thread in one walk and kept until the game is scanned again.
@@ -466,6 +478,15 @@ export type AcfEntry_Serialize = {
 /**  Which program's `.acf` an item comes from. */
 export type AcfSource = "Steam" | "SteamCmd";
 
+/**  What adding to the download list did. */
+export type AddReport = {
+	added: number,
+	/**  Items that were on the list already. */
+	already_listed: number,
+	/**  Installed items left out because only the missing ones were asked for. */
+	installed: number,
+};
+
 /**  Settings that belong to the app, not to one game. */
 export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
 
@@ -619,6 +640,14 @@ export type Divider_Serialize = {
 	name: string,
 	/**  The mod right before the divider; `None` puts it at the top. */
 	after_mod_id: string | null,
+};
+
+/**  An item of the download list, as the list dialog shows it. */
+export type DownloadEntry = {
+	id: string,
+	/**  Empty when Steam gave no title. */
+	name: string,
+	installed: boolean,
 };
 
 /**  A snapshot of the latest download. */

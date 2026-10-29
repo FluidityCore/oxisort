@@ -55,6 +55,8 @@ type ToolbarProps = {
   onClear: (removeExpansions: boolean) => void;
   onRestore: () => void;
   steamCmdSupported: boolean;
+  /** The Workshop download list: how many items it holds, and a way to open it. */
+  downloadList: { count: number; onOpen: () => void };
   replacements: Replacements;
   textures: ToddsRun;
 };
@@ -117,6 +119,7 @@ function ToolbarMenus(props: ToolbarProps) {
       <WorkshopMenu
         gameId={props.gameId}
         steamCmdSupported={props.steamCmdSupported}
+        downloadList={props.downloadList}
         scan={scan}
         onRescan={props.onRescan}
       />

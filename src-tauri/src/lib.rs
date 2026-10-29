@@ -43,6 +43,7 @@ pub mod user_rules;
 pub mod window_state;
 pub mod workshop_acf;
 pub mod workshop_browser;
+pub mod workshop_downloads;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
@@ -51,6 +52,7 @@ use crate::commands::databases as database_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
+use crate::commands::workshop_downloads as workshop_download_commands;
 use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
     file_search as file_search_commands, files, game_process as game_process_commands, games,
@@ -130,6 +132,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             workshop_acf_commands::list_workshop_acf,
             workshop_acf_commands::export_workshop_acf,
             workshop_acf_commands::open_workshop_item,
+            workshop_download_commands::workshop_download_list,
+            workshop_download_commands::add_to_download_list,
+            workshop_download_commands::remove_from_download_list,
+            workshop_download_commands::clear_download_list,
             details::mod_folder_stats,
             details::mod_preview,
             files::list_folders,

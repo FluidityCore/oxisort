@@ -1,9 +1,9 @@
 use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
-use crate::link_lists;
 use crate::state::AppState;
 use crate::workshop_browser;
+use crate::workshop_downloads;
 
 /// Opens the game's Workshop in its own window, where the user can browse and
 /// subscribe, or brings the open one to the front.
@@ -31,58 +31,14 @@ pub async fn open_workshop_browser(
 #[tauri::command]
 #[specta::specta]
 pub async fn workshop_item_ids(item_id: String) -> Result<Vec<String>, CommandError> {
-    if item_id.is_empty() || !item_id.bytes().all(|byte| byte.is_ascii_digit()) {
+    if !workshop_browser::is_item_id(&item_id) {
         return Err(CommandError::Unavailable(format!(
             "{item_id} isn't a Workshop item id"
         )));
     }
-    let id = item_id.clone();
-    let children = tauri::async_runtime::spawn_blocking(move || link_lists::fetch_collection(&id))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))?;
-    expand(item_id, children)
-}
-
-/// Steam answers "unavailable" for ids that aren't collections, which are
-/// then the single item to subscribe to.
-fn expand(
-    item_id: String,
-    children: Result<Vec<String>, CommandError>,
-) -> Result<Vec<String>, CommandError> {
-    match children {
-        Ok(children) if !children.is_empty() => Ok(children),
-        Ok(_) | Err(CommandError::Unavailable(_)) => Ok(vec![item_id]),
-        Err(error) => Err(error),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn ids(ids: &[&str]) -> Vec<String> {
-        ids.iter().map(|id| id.to_string()).collect()
-    }
-
-    #[test]
-    fn a_collection_expands_to_its_children() {
-        let children = Ok(ids(&["1", "2"]));
-        assert_eq!(expand("9".into(), children).ok(), Some(ids(&["1", "2"])));
-    }
-
-    #[test]
-    fn anything_that_is_not_a_collection_is_one_item() {
-        let unavailable = Err(CommandError::Unavailable("not a collection".into()));
-        assert_eq!(expand("9".into(), unavailable).ok(), Some(ids(&["9"])));
-        assert_eq!(expand("9".into(), Ok(Vec::new())).ok(), Some(ids(&["9"])));
-    }
-
-    #[test]
-    fn network_errors_are_not_hidden() {
-        let offline = Err(CommandError::Network("offline".into()));
-        assert!(matches!(
-            expand("9".into(), offline),
-            Err(CommandError::Network(_))
-        ));
-    }
+    let resolved =
+        tauri::async_runtime::spawn_blocking(move || workshop_downloads::resolve(&item_id))
+            .await
+            .map_err(|error| CommandError::Internal(error.to_string()))??;
+    Ok(resolved.ids)
 }

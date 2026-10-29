@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
+import { DownloadListDialog } from "@/components/workshop/DownloadListDialog";
 import { ToddsDialog } from "@/components/textures/ToddsDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
@@ -37,6 +38,7 @@ import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
 import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
+import { useWorkshopDownloads } from "@/hooks/useWorkshopDownloads";
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
@@ -118,6 +120,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const replacements = useReplacements(gameId, ready?.scan ?? null);
   const userRules = useUserRules(gameId);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
+  const downloads = useWorkshopDownloads(gameId, steamcmd, rescan);
   const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
   const textures = useToddsRun(gameId, activeMods, ready ? Object.keys(ready.mods) : NO_ACTIVE);
   const launch = useLaunch(gameId, unsaved, list.save, textures.beforeLaunch);
@@ -148,6 +151,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     replacements,
     userRules,
     steamcmd,
+    downloads,
     textures,
     activateDependencies,
     sortReview,
@@ -186,6 +190,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     replacements,
     userRules,
     steamcmd,
+    downloads,
     textures,
     activateDependencies,
     sortReview,
@@ -253,6 +258,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onClear={(removeExpansions) => dispatch({ type: "clear", removeExpansions })}
         onRestore={() => dispatch({ type: "restore" })}
         steamCmdSupported={steamcmd.supported}
+        downloadList={{ count: downloads.entries.length, onOpen: () => downloads.setOpen(true) }}
         replacements={replacements}
         textures={textures}
       />
@@ -303,6 +309,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onUpdate={steamcmd.supported ? steamcmd.start : undefined}
       />
       <SteamCmdDialog download={steamcmd} />
+      <DownloadListDialog downloads={downloads} />
       {state.status === "ready" && (
         <SortReviewDialog
           gameId={gameId}
