@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { FileMenu } from "@/components/toolbar/FileMenu";
+import { InstanceSelect } from "@/components/instances/InstanceSelect";
 import { GameSelect } from "@/components/toolbar/GameSelect";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
@@ -69,6 +70,7 @@ export function Toolbar(props: ToolbarProps) {
     <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5">
       <h1 className="font-semibold">Oxisort</h1>
       <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
+      <InstanceSelect gameId={props.gameId} onSelect={props.onSelectGame} />
       <ToolbarMenus {...props} />
       {scan && <GameSummary scan={scan} />}
       <DailyActions {...props} />

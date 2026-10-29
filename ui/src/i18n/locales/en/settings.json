@@ -55,6 +55,15 @@
     "auto": "Use auto-detection",
     "save": "Save folder"
   },
+  "configFolder": {
+    "title": "Config folder",
+    "description": "Where the game's config and active mod list are read and saved. Leave empty to use the game's own; give each instance its own to keep their mod lists apart.",
+    "placeholder": "The game's own config folder",
+    "auto": "Use the game's own",
+    "save": "Save folder",
+    "saved": "Config folder saved",
+    "cleared": "Using the game's own config folder"
+  },
   "launchDialog": {
     "title": "Save before launching?",
     "description": "The game loads the saved mod list, not the unsaved changes shown here.",

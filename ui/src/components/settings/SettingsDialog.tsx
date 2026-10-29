@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { ConfigFolderSection } from "@/components/settings/ConfigFolderSection";
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
@@ -89,6 +90,14 @@ function SettingsSections({
         gameId={gameId}
         gameName={game.name}
         saved={settings.game_dir ?? ""}
+        onSaved={() => {
+          onClose();
+          onFolderChanged();
+        }}
+      />
+      <ConfigFolderSection
+        gameId={gameId}
+        saved={settings.config_dir ?? ""}
         onSaved={() => {
           onClose();
           onFolderChanged();

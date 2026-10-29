@@ -55,6 +55,15 @@
     "auto": "Usar detección automática",
     "save": "Guardar carpeta"
   },
+  "configFolder": {
+    "title": "Carpeta de configuración",
+    "description": "Dónde se lee y guarda la configuración del juego y su lista de mods activos. Déjalo vacío para usar la del juego; dale una propia a cada instancia para separar sus listas.",
+    "placeholder": "La carpeta de configuración del propio juego",
+    "auto": "Usar la del juego",
+    "save": "Guardar carpeta",
+    "saved": "Carpeta de configuración guardada",
+    "cleared": "Se usa la carpeta de configuración del juego"
+  },
   "launchDialog": {
     "title": "¿Guardar antes de iniciar?",
     "description": "El juego carga la lista de mods guardada, no los cambios sin guardar que se ven aquí.",
