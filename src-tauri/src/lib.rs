@@ -30,6 +30,7 @@ pub mod saves_backup;
 pub mod settings;
 pub mod state;
 pub mod steam_helper;
+pub mod steam_utilities;
 pub mod steam_workshop;
 pub mod steamcmd;
 #[cfg(test)]
@@ -165,6 +166,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             troubleshooting::list_config_resets,
             troubleshooting::reset_config,
             troubleshooting::verify_game_files,
+            troubleshooting::preview_steam_utility,
+            troubleshooting::run_steam_utility,
             user_rules_commands::get_user_rules,
             user_rules_commands::save_user_rules,
             user_rules_commands::export_user_rules,

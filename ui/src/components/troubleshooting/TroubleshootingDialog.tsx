@@ -20,11 +20,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { ConfigResetInfo } from "@/bindings";
+import { SteamUtilities } from "@/components/troubleshooting/SteamUtilities";
 import type { useTroubleshooting } from "@/hooks/useTroubleshooting";
 
 type TroubleshootingDialogProps = { troubleshooting: ReturnType<typeof useTroubleshooting> };
 
-/** Resets the game's config files, verifies its files through Steam or opens its config folder. */
+/** Resets the game's config files, runs the Steam fixes or opens the config folder. */
 export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialogProps) {
   const { t } = useTranslation();
   const { open, setOpen, resets, canVerifyFiles, request } = troubleshooting;
@@ -54,6 +55,7 @@ export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialog
               <FolderOpen /> {t("troubleshooting.dialog.openConfigFolder")}
             </Button>
           </div>
+          {canVerifyFiles && <SteamUtilities steam={troubleshooting.steam} />}
         </DialogContent>
       </Dialog>
       <ConfirmResetDialog troubleshooting={troubleshooting} />

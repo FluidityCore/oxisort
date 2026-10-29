@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { commands, type ConfigResetInfo } from "@/bindings";
+import { useSteamUtilities } from "@/hooks/useSteamUtilities";
 import { describeError } from "@/lib/messages";
 
 /** Reset groups that change what a scan finds (the game's own active list). */
@@ -10,7 +11,7 @@ const RESCAN_AFTER = new Set(["game-settings"]);
 
 /**
  * The troubleshooting dialog: what can be reset, resetting a group once the
- * user confirms it, and verifying the game's files. `onRescan` runs after a
+ * user confirms it, verifying the game's files and the Steam utilities. `onRescan` runs after a
  * reset that changes the mod list (it asks before discarding unsaved changes).
  */
 export function useTroubleshooting(gameId: string, onRescan: () => void) {
@@ -18,6 +19,7 @@ export function useTroubleshooting(gameId: string, onRescan: () => void) {
   const [resets, setResets] = useState<ConfigResetInfo[] | null>(null);
   const [canVerifyFiles, setCanVerifyFiles] = useState(false);
   const [pending, setPending] = useState<ConfigResetInfo | null>(null);
+  const steam = useSteamUtilities(gameId);
 
   useEffect(() => {
     if (!open) return;
@@ -73,6 +75,7 @@ export function useTroubleshooting(gameId: string, onRescan: () => void) {
     setOpen,
     resets,
     canVerifyFiles,
+    steam,
     pending,
     request: setPending,
     confirm,
