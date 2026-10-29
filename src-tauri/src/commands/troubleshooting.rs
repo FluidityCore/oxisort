@@ -6,6 +6,7 @@ use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
 use crate::state::AppState;
+use crate::steam_utilities::{self, SteamUtility, validate_url};
 use crate::url::open_url;
 
 /// A group of config files that can be reset, as the UI shows it.
@@ -76,6 +77,71 @@ pub fn verify_game_files(
     open_url(&app, &validate_url(app_id))
 }
 
+/// What a Steam utility did.
+#[derive(Debug, Serialize, specta::Type)]
+pub struct SteamUtilityResult {
+    /// Files and folders deleted, or `.acf` entries dropped.
+    pub removed: u32,
+    /// `steam://` URLs handed to Steam.
+    pub opened: u32,
+    pub failed: Vec<ResetFailure>,
+}
+
+/// What a Steam utility would delete or ask Steam to do, for the confirmation:
+/// names of files and folders, Workshop item ids or Steam app ids. Empty if
+/// there is nothing to do. Nothing is changed.
+#[tauri::command]
+#[specta::specta]
+pub async fn preview_steam_utility(
+    state: State<'_, AppState>,
+    game_id: String,
+    utility: SteamUtility,
+) -> Result<Vec<String>, CommandError> {
+    let context = steam_context(&state, &game_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        steam_utilities::plan(utility, &context).map(|plan| plan.items)
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Runs a Steam utility: deletes what it plans to and hands its `steam://`
+/// URLs to Steam. The plan is made again here, so the UI only names the utility.
+#[tauri::command]
+#[specta::specta]
+pub async fn run_steam_utility(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    utility: SteamUtility,
+) -> Result<SteamUtilityResult, CommandError> {
+    let context = steam_context(&state, &game_id)?;
+    let (plan, outcome) = tauri::async_runtime::spawn_blocking(move || {
+        let plan = steam_utilities::plan(utility, &context)?;
+        let outcome = steam_utilities::apply(&plan)?;
+        Ok::<_, CommandError>((plan, outcome))
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))??;
+    for url in &plan.urls {
+        open_url(&app, url)?;
+    }
+    Ok(SteamUtilityResult {
+        removed: outcome.removed,
+        opened: u32::try_from(plan.urls.len()).unwrap_or(u32::MAX),
+        failed: outcome.failed,
+    })
+}
+
+fn steam_context(
+    state: &AppState,
+    game_id: &str,
+) -> Result<steam_utilities::Context, CommandError> {
+    let adapter = state.adapter(game_id)?;
+    let paths = state.with_game(game_id, |game| game.paths.clone())?;
+    steam_utilities::context(adapter.as_ref(), &paths)
+}
+
 fn resets_of(
     state: &AppState,
     adapter: &dyn GameAdapter,
@@ -126,10 +192,6 @@ fn trash_all(files: Vec<PathBuf>) -> ConfigResetResult {
     result
 }
 
-fn validate_url(app_id: u32) -> String {
-    format!("steam://validate/{app_id}")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -169,10 +231,5 @@ mod tests {
         assert!(result.moved.is_empty());
         assert_eq!(result.failed.len(), 1);
         assert!(result.failed[0].file.starts_with("oxisort-no-such-"));
-    }
-
-    #[test]
-    fn steam_validates_by_app_id() {
-        assert_eq!(validate_url(294100), "steam://validate/294100");
     }
 }

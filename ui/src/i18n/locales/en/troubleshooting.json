@@ -16,5 +16,63 @@
   "moved_one": "Moved {{count}} file to the trash",
   "moved_other": "Moved {{count}} files to the trash",
   "moveFailed": "Couldn't move {{file}}: {{reason}}",
-  "verifying": "Steam is verifying the game files"
+  "verifying": "Steam is verifying the game files",
+  "steam": {
+    "title": "Steam utilities",
+    "description": "Fixes for downloads and installs, for the Steam library this game is in. Close Steam first: it rewrites its files when it exits.",
+    "nothing": "There is nothing to do.",
+    "itemCount_one": "{{count}} item:",
+    "itemCount_other": "{{count}} items:",
+    "deleteFailed": "Couldn't delete {{file}}: {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "Reset game files",
+        "button": "Reset game files",
+        "description": "Deletes the game's files and has Steam download them again. Your Mods folder stays.",
+        "confirmTitle": "Reset the game files?",
+        "confirmBody": "These items are deleted from the game's folder for good, not moved to the trash. Your Mods folder stays. Steam then verifies the game and downloads what is missing.",
+        "action": "Delete and verify",
+        "done": "Game files deleted. Steam is downloading them again."
+      },
+      "ResetWorkshopMods": {
+        "label": "Reset Workshop mods",
+        "button": "Reset Workshop mods",
+        "description": "Deletes every downloaded Workshop mod and has Steam download them again.",
+        "confirmTitle": "Reset the Workshop mods?",
+        "confirmBody": "The folders of these Workshop mods are deleted for good, not moved to the trash. Steam then verifies the game and downloads the mods again; you stay subscribed.",
+        "action": "Delete and download again",
+        "done_one": "{{count}} Workshop mod deleted. Steam is downloading it again.",
+        "done_other": "{{count}} Workshop mods deleted. Steam is downloading them again."
+      },
+      "ClearDownloadCache": {
+        "label": "Clear download cache",
+        "button": "Clear cache",
+        "description": "Deletes Steam's folder of unfinished downloads, to fix downloads that are stuck.",
+        "confirmTitle": "Clear Steam's download cache?",
+        "confirmBody": "This folder is deleted for good. Unfinished downloads start over. Restart Steam afterwards.",
+        "action": "Delete folder",
+        "done": "Steam's download cache is cleared. Restart Steam."
+      },
+      "RepairLibrary": {
+        "label": "Repair Steam library",
+        "button": "Repair library",
+        "description": "Has Steam verify the files of every game installed in this library.",
+        "confirmTitle": "Verify every game of the library?",
+        "confirmBody": "Steam verifies the games with these app ids, one after another. It can take a long while. Oxisort deletes nothing.",
+        "action": "Verify games",
+        "done_one": "Steam is verifying {{count}} game",
+        "done_other": "Steam is verifying {{count}} games"
+      },
+      "CleanOrphanEntries": {
+        "label": "Clean orphan Workshop entries",
+        "button": "Clean entries",
+        "description": "Removes the Workshop items Steam still lists although their folder is gone.",
+        "confirmTitle": "Remove the orphan Workshop entries?",
+        "confirmBody": "These items are removed from Steam's appworkshop file because their folder doesn't exist. A copy of the file is saved next to it with the extension .backup.",
+        "action": "Remove entries",
+        "done_one": "{{count}} orphan entry removed",
+        "done_other": "{{count}} orphan entries removed"
+      }
+    }
+  }
 }
