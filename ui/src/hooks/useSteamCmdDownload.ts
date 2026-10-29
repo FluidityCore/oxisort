@@ -12,6 +12,9 @@ export type WorkshopDownload = { id: string; name: string };
 
 export type SteamCmdDownload = ReturnType<typeof useSteamCmdDownload>;
 
+/** Starts a download of these Workshop ids in the background. */
+type Begin = (ids: string[]) => ReturnType<typeof commands.startSteamcmdDownload>;
+
 /**
  * Downloads Workshop mods with SteamCMD and follows the download while it runs.
  * `onDownloaded` is called once a download that got at least one mod finishes,
@@ -45,8 +48,14 @@ export function useSteamCmdDownload(gameId: string, onDownloaded: () => void) {
 
   useRescanWhenDone(status, onDownloaded);
 
-  /** Starts the download and opens its progress; false (with a toast) if it couldn't start. */
-  const start = async (asked: WorkshopDownload[]): Promise<boolean> => {
+  /**
+   * Starts the download and opens its progress; false (with a toast) if it couldn't start.
+   * `begin` starts it with the ids that may be downloaded, for actions that do more than download.
+   */
+  const start = async (
+    asked: WorkshopDownload[],
+    begin: Begin = (ids) => commands.startSteamcmdDownload(gameId, ids),
+  ): Promise<boolean> => {
     const allowed = await withoutBlacklisted(
       gameId,
       asked.map((item) => item.id),
@@ -54,7 +63,7 @@ export function useSteamCmdDownload(gameId: string, onDownloaded: () => void) {
     if (allowed === null) return false;
     const items = asked.filter((item) => allowed.includes(item.id));
     const ids = allowed;
-    const result = await commands.startSteamcmdDownload(gameId, ids);
+    const result = await begin(ids);
     if (result.status === "error") {
       toast.error(describeError(result.error));
       return false;

@@ -18,6 +18,69 @@
     "description": "Steam will remove their files.",
     "confirm": "Unsubscribe"
   },
+  "options": {
+    "working": "Working…",
+    "failed": "Failed for {{id}}: {{reason}}",
+    "deleteKeepDds": {
+      "menu": "Delete keeping .dds…",
+      "title_one": "Delete this mod keeping its textures?",
+      "title_other": "Delete {{count}} mods keeping their textures?",
+      "description": "Everything in their folders but the .dds textures is moved to the recycle bin.",
+      "confirm": "Delete",
+      "done_one": "Deleted {{count}} mod, keeping its .dds textures",
+      "done_other": "Deleted {{count}} mods, keeping their .dds textures"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "Delete and unsubscribe…",
+      "title_one": "Delete and unsubscribe from this mod?",
+      "title_other": "Delete and unsubscribe from {{count}} mods?",
+      "description": "Steam unsubscribes from them and their folders are moved to the recycle bin at once.",
+      "confirm": "Delete and unsubscribe",
+      "done_one": "Deleted and unsubscribed from {{count}} mod",
+      "done_other": "Deleted and unsubscribed from {{count}} mods"
+    },
+    "resubscribe": {
+      "menu": "Resubscribe…",
+      "title_one": "Resubscribe to this mod?",
+      "title_other": "Resubscribe to {{count}} mods?",
+      "description": "Steam unsubscribes and subscribes again, so it downloads them afresh. Their folders are cleared first, keeping only the .dds textures.",
+      "confirm": "Resubscribe",
+      "done_one": "Resubscribed to {{count}} mod. Steam is downloading it.",
+      "done_other": "Resubscribed to {{count}} mods. Steam is downloading them."
+    },
+    "redownload": {
+      "menu": "Re-download with SteamCMD…",
+      "title_one": "Re-download this mod with SteamCMD?",
+      "title_other": "Re-download {{count}} mods with SteamCMD?",
+      "description": "Their files, but the .dds textures, are moved to the recycle bin and SteamCMD downloads them again.",
+      "confirm": "Re-download"
+    },
+    "toLocal": {
+      "menu": "Convert to local…",
+      "title_one": "Convert this mod to local?",
+      "title_other": "Convert {{count}} mods to local?",
+      "description": "Their folders are copied to the local mods folder. Steam then unsubscribes from the Workshop ones, and SteamCMD ones lose their link.",
+      "confirm": "Convert",
+      "done_one": "Converted {{count}} mod to local",
+      "done_other": "Converted {{count}} mods to local"
+    },
+    "toWorkshop": {
+      "menu": "Convert to Workshop…",
+      "title_one": "Convert this mod to a Workshop mod?",
+      "title_other": "Convert {{count}} mods to Workshop mods?",
+      "description": "Steam subscribes to their Workshop items and downloads them. Their local copies are then moved to the recycle bin.",
+      "confirm": "Convert",
+      "done_one": "Subscribed to {{count}} mod. Steam is downloading it; the local copy is in the recycle bin.",
+      "done_other": "Subscribed to {{count}} mods. Steam is downloading them; the local copies are in the recycle bin."
+    },
+    "toSteamCmd": {
+      "menu": "Convert to SteamCMD…",
+      "title_one": "Convert this mod to a SteamCMD mod?",
+      "title_other": "Convert {{count}} mods to SteamCMD mods?",
+      "description": "SteamCMD downloads their Workshop items. Each local copy is moved to the recycle bin once its download is linked.",
+      "confirm": "Convert"
+    }
+  },
   "divider": {
     "newName": "New divider",
     "nameLabel": "Divider name",
@@ -113,7 +176,8 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "unsubscribe": "Unsubscribe…",
-    "delete": "Delete…"
+    "delete": "Delete…",
+    "options": "Delete and convert"
   },
   "notes": {
     "title": "Notes",
