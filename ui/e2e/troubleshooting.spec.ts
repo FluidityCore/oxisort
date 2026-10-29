@@ -48,8 +48,11 @@ test("resetting game settings removes them and scans the game again", async ({ a
   await expect(app.page.getByText("Moved 3 files to the trash")).toBeVisible();
   expect((await configFiles(app)).sort()).toEqual([...CONFIG_FILES.mods].sort());
   await expect(dialog).toHaveCount(0);
-  // The game no longer has an active list to save into.
-  await expect(button(app.page, "Save")).toBeDisabled();
+  // The game has no active list now, but saving is still allowed and recreates it.
+  await expect(button(app.page, /^Save/)).toBeEnabled();
+  await button(app.page, /^Save/).click();
+  await expect(app.page.getByText(/^Saved \d+ active mods$/)).toBeVisible();
+  expect(await readFile(app.sandbox.modsConfigPath, "utf8")).toContain("<activeMods>");
 });
 
 test("resetting game settings asks before discarding unsaved changes", async ({ app }) => {
