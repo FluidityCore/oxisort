@@ -93,6 +93,45 @@ export const commands = {
 	 */
 	deleteMods: (gameId: string, modIds: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mods", { gameId, modIds })),
 	/**
+	 *  Moves everything of local and SteamCMD mods but their `.dds` textures to the
+	 *  recycle bin.
+	 */
+	deleteModsKeepDds: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("delete_mods_keep_dds", { gameId, modIds })),
+	/**
+	 *  Unsubscribes from Workshop mods through Steam and moves their folders to the
+	 *  recycle bin without waiting for Steam to remove them.
+	 */
+	deleteAndUnsubscribeMods: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("delete_and_unsubscribe_mods", { gameId, modIds })),
+	/**  Unsubscribes from Workshop mods and subscribes again, so Steam downloads them anew. */
+	resubscribeMods: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("resubscribe_mods", { gameId, modIds })),
+	/**
+	 *  Copies Workshop and SteamCMD mods into the game's local mods folder, then
+	 *  unsubscribes from the Workshop ones and unlinks the SteamCMD ones.
+	 */
+	convertModsToLocal: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("convert_mods_to_local", { gameId, modIds })),
+	/**
+	 *  Subscribes to the Workshop item of local mods, then moves the local copies to
+	 *  the recycle bin.
+	 */
+	convertModsToWorkshop: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("convert_mods_to_workshop", { gameId, modIds })),
+	/**
+	 *  Starts downloading the Workshop item of local mods with SteamCMD, in the
+	 *  background; the local copy of each is moved to the recycle bin once its
+	 *  download is linked. Follow it with `steamcmd_download_status`.
+	 */
+	convertModsToSteamcmd: (gameId: string, modIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("convert_mods_to_steamcmd", { gameId, modIds })),
+	/**
+	 *  Clears out the SteamCMD copy of these Workshop items but for the `.dds`
+	 *  textures, and downloads them again in the background with SteamCMD, checking
+	 *  every file. Follow it with `steamcmd_download_status`.
+	 */
+	redownloadSteamcmdMods: (gameId: string, workshopIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("redownload_steamcmd_mods", { gameId, workshopIds })),
+	/**
+	 *  The ids of the scanned mods that SteamCMD downloaded, which the UI can't tell
+	 *  from local ones.
+	 */
+	steamcmdModIds: (gameId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("steamcmd_mod_ids", { gameId })),
+	/**
 	 *  Moves the folders at `paths` to the recycle bin. Each is either a scanned mod's
 	 *  folder (one copy of a duplicated id) or something inside a mod root that the
 	 *  scan couldn't read as a mod. Nothing is deleted if one is anywhere else or
@@ -953,6 +992,18 @@ export type LogRules = {
  *  game. Anything game-specific goes in `extra`.
  */
 export type Mod = Mod_Serialize | Mod_Deserialize;
+
+/**  A mod an action couldn't be done to. */
+export type ModActionFailure = {
+	mod_id: string,
+	reason: string,
+};
+
+export type ModActionResult = {
+	/**  Ids of the mods the action was done to. */
+	done: string[],
+	failed: ModActionFailure[],
+};
 
 /**  A mod id namespaced by its game, so ids from different games never collide. */
 export type ModId = {
