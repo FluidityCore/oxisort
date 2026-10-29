@@ -17,37 +17,51 @@ const SUBSCRIBE_EVENT = "workshop-subscribe";
 export type PendingSubscription = { gameId: string; ids: string[] };
 
 /**
+ * Subscribes `target`'s game to Workshop items through Steam, asking first about
+ * blacklisted ones, and reports the outcome in toasts. A toast offers `onRescan`
+ * when given, since Steam downloads the items in the background. Resolves to
+ * the ids Steam subscribed to.
+ */
+export async function subscribeItems(
+  target: string,
+  asked: string[],
+  onRescan?: () => void,
+): Promise<string[]> {
+  const ids = await withoutBlacklisted(target, asked);
+  if (ids === null) return [];
+  const progress = toast.loading(t("workshop.subscribe.progress"));
+  const result = await commands.subscribeMods(target, ids);
+  toast.dismiss(progress);
+  if (result.status === "error") {
+    toast.error(describeError(result.error));
+    return [];
+  }
+  const { subscribed, failed } = result.data;
+  if (subscribed.length > 0)
+    toast.success(
+      t("workshop.subscribe.done", { count: subscribed.length }),
+      onRescan
+        ? { action: { label: t("workshop.subscribe.rescan"), onClick: onRescan } }
+        : undefined,
+    );
+  for (const failure of failed)
+    toast.error(
+      t("workshop.subscribe.failed", { id: failure.workshop_id, reason: failure.reason }),
+    );
+  return subscribed;
+}
+
+/**
  * Subscribes to what the user picks in the Workshop browser window. A single
  * item is subscribed at once; a collection's items wait in `pending` until
- * `confirm`. After subscribing, a toast offers `onRescan` for the current game,
- * since Steam downloads the items in the background.
+ * `confirm`. After subscribing, a toast offers `onRescan` for the current game.
  */
 export function useWorkshopSubscribe(gameId: string, onRescan: () => void) {
   const [pending, setPending] = useState<PendingSubscription | null>(null);
 
   const subscribe = useCallback(
     async (target: string, asked: string[]) => {
-      const ids = await withoutBlacklisted(target, asked);
-      if (ids === null) return;
-      const progress = toast.loading(t("workshop.subscribe.progress"));
-      const result = await commands.subscribeMods(target, ids);
-      toast.dismiss(progress);
-      if (result.status === "error") {
-        toast.error(describeError(result.error));
-        return;
-      }
-      const { subscribed, failed } = result.data;
-      if (subscribed.length > 0)
-        toast.success(
-          t("workshop.subscribe.done", { count: subscribed.length }),
-          target === gameId
-            ? { action: { label: t("workshop.subscribe.rescan"), onClick: onRescan } }
-            : undefined,
-        );
-      for (const failure of failed)
-        toast.error(
-          t("workshop.subscribe.failed", { id: failure.workshop_id, reason: failure.reason }),
-        );
+      await subscribeItems(target, asked, target === gameId ? onRescan : undefined);
     },
     [gameId, onRescan],
   );

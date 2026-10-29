@@ -84,5 +84,6 @@
     "license": "Free software, released under the GPL-3.0 license."
   },
   "checkAppUpdate": "Check for Oxisort updates",
-  "steamcmd": "SteamCMD"
+  "steamcmd": "SteamCMD",
+  "downloadList": "Download list ({{count}})"
 }

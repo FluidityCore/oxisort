@@ -25,5 +25,22 @@
     "list": "Blacklisted mods",
     "skip": "Skip blacklisted",
     "download": "Download anyway"
+  },
+  "downloads": {
+    "title": "Workshop download list",
+    "description": "Items you added from the Workshop browser or by id. Download them all with Steam or SteamCMD.",
+    "placeholder": "Item or collection id, or Workshop page URL",
+    "input": "Item id or URL",
+    "onlyMissing": "Only missing",
+    "add": "Add",
+    "empty": "The list is empty. Add items from the Workshop browser or by id.",
+    "clear": "Clear list",
+    "remove": "Remove {{name}}",
+    "installed": "Installed",
+    "withSteam": "Download with Steam ({{count}})",
+    "withSteamCmd": "Download with SteamCMD ({{count}})",
+    "added_one": "Added {{count}} item to the download list",
+    "added_other": "Added {{count}} items to the download list",
+    "nothingNew": "Nothing new to add: {{listed}} already on the list, {{installed}} already installed"
   }
 }

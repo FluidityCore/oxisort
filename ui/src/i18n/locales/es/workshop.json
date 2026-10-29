@@ -25,5 +25,22 @@
     "list": "Mods de la lista negra",
     "skip": "Omitir los de la lista negra",
     "download": "Descargar igualmente"
+  },
+  "downloads": {
+    "title": "Lista de descargas del Workshop",
+    "description": "Elementos que agregaste desde el navegador del Workshop o por id. Descárgalos todos con Steam o SteamCMD.",
+    "placeholder": "Id de elemento o colección, o URL de la página del Workshop",
+    "input": "Id o URL del elemento",
+    "onlyMissing": "Solo los faltantes",
+    "add": "Agregar",
+    "empty": "La lista está vacía. Agrega elementos desde el navegador del Workshop o por id.",
+    "clear": "Vaciar lista",
+    "remove": "Quitar {{name}}",
+    "installed": "Instalado",
+    "withSteam": "Descargar con Steam ({{count}})",
+    "withSteamCmd": "Descargar con SteamCMD ({{count}})",
+    "added_one": "Se agregó {{count}} elemento a la lista de descargas",
+    "added_other": "Se agregaron {{count}} elementos a la lista de descargas",
+    "nothingNew": "No hay nada nuevo para agregar: {{listed}} ya en la lista, {{installed}} ya instalados"
   }
 }
