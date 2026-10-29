@@ -4,6 +4,7 @@ import { ConfigFolderSection } from "@/components/settings/ConfigFolderSection";
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
+import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
 import { LastSaveSection } from "@/components/settings/LastSaveSection";
 import { SavesBackupSection } from "@/components/settings/SavesBackupSection";
@@ -112,6 +113,7 @@ function SettingsSections({
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} saved={settings} />
+      <AppearanceSection />
       <LanguageSection />
       <AppUpdatesSection />
     </div>

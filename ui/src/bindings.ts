@@ -70,6 +70,8 @@ export const commands = {
 	setCheckUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_updates_on_start", { enabled })),
 	/**  Saves the interface language; `None` (or a blank one) follows the system's. */
 	setLanguage: (language: string | null) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_language", { language })),
+	/**  Saves how the app looks (theme, colors, font and font size). */
+	setAppearance: (appearance: Appearance_Deserialize) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_appearance", { appearance })),
 	checkAppUpdate: () => typedError<AppUpdate, CommandError>(__TAURI_INVOKE("check_app_update")),
 	currentAppVersion: () => __TAURI_INVOKE<string>("current_app_version"),
 	openAppRelease: () => typedError<null, CommandError>(__TAURI_INVOKE("open_app_release")),
@@ -545,6 +547,8 @@ export type AppSettings_Deserialize = {
 	update_databases_on_start?: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
 	language?: string | null,
+	/**  Light or dark, color theme, font and font size. */
+	appearance?: Appearance_Deserialize,
 };
 
 /**  Settings that belong to the app, not to one game. */
@@ -556,6 +560,8 @@ export type AppSettings_Serialize = {
 	update_databases_on_start: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
 	language: string | null,
+	/**  Light or dark, color theme, font and font size. */
+	appearance: Appearance_Serialize,
 };
 
 export type AppUpdate = {
@@ -563,6 +569,25 @@ export type AppUpdate = {
 	latest: string,
 	url: string,
 	newer: boolean,
+};
+
+/**  The user's look-and-feel choices; the defaults are how the app always looked. */
+export type Appearance = Appearance_Serialize | Appearance_Deserialize;
+
+/**  The user's look-and-feel choices; the defaults are how the app always looked. */
+export type Appearance_Deserialize = {
+	theme_mode?: ThemeMode,
+	color_theme?: ColorTheme,
+	font_family?: FontFamily,
+	font_size?: FontSize,
+};
+
+/**  The user's look-and-feel choices; the defaults are how the app always looked. */
+export type Appearance_Serialize = {
+	theme_mode: ThemeMode,
+	color_theme: ColorTheme,
+	font_family: FontFamily,
+	font_size: FontSize,
 };
 
 /**  A downloadable file attached to a release. */
@@ -592,6 +617,10 @@ export type CatalogStatus = {
 	downloaded_at: number,
 	mod_count: number,
 };
+
+export type ColorTheme = 
+/**  The neutral palette the app ships with. */
+"default" | "blue" | "green" | "rose" | "amber";
 
 /**  Errors sent to the frontend, tagged so the UI can react to each kind. */
 export type CommandError = 
@@ -813,6 +842,14 @@ export type FolderStats_Serialize = {
 	 */
 	remote_updated: number | null,
 };
+
+export type FontFamily = 
+/**  The font the app ships with. */
+"default" | 
+/**  The operating system's interface font. */
+"system" | "serif" | "mono";
+
+export type FontSize = "small" | "medium" | "large" | "extra_large";
 
 /**  A registered game, as listed in the game selector. */
 export type GameEntry = {
@@ -1521,6 +1558,10 @@ export type Sweep = {
 	/**  Files that were orphans but couldn't be deleted. */
 	failed: number,
 };
+
+export type ThemeMode = 
+/**  Follows the operating system's color scheme. */
+"system" | "light" | "dark";
 
 /**  todds' state and options, for Settings. */
 export type ToddsInfo = ToddsInfo_Serialize | ToddsInfo_Deserialize;

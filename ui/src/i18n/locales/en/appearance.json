@@ -1,0 +1,33 @@
+{
+  "title": "Appearance",
+  "description": "Applies to the whole app, right away.",
+  "saveError": "Couldn't save the appearance",
+  "theme_mode": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "color_theme": {
+    "label": "Accent color",
+    "default": "Neutral",
+    "blue": "Blue",
+    "green": "Green",
+    "rose": "Rose",
+    "amber": "Amber"
+  },
+  "font_family": {
+    "label": "Font",
+    "default": "Default",
+    "system": "System",
+    "serif": "Serif",
+    "mono": "Monospace"
+  },
+  "font_size": {
+    "label": "Font size",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "extra_large": "Extra large"
+  }
+}

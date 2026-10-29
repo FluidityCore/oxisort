@@ -1,0 +1,33 @@
+{
+  "title": "Apariencia",
+  "description": "Se aplica a toda la aplicación, de inmediato.",
+  "saveError": "No se pudo guardar la apariencia",
+  "theme_mode": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "color_theme": {
+    "label": "Color de acento",
+    "default": "Neutro",
+    "blue": "Azul",
+    "green": "Verde",
+    "rose": "Rosa",
+    "amber": "Ámbar"
+  },
+  "font_family": {
+    "label": "Fuente",
+    "default": "Predeterminada",
+    "system": "Del sistema",
+    "serif": "Con serifa",
+    "mono": "Monoespaciada"
+  },
+  "font_size": {
+    "label": "Tamaño de fuente",
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande",
+    "extra_large": "Muy grande"
+  }
+}

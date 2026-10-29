@@ -4,6 +4,7 @@ use oxisort_core::GameAdapter;
 use serde::Serialize;
 use tauri::State;
 
+use crate::appearance::Appearance;
 use crate::database_source::{self, Database, DatabaseSource};
 use crate::error::CommandError;
 use crate::settings::{self, AppSettings, GameSettings};
@@ -88,6 +89,19 @@ pub fn set_language(
     current.language = language
         .map(|language| language.trim().to_string())
         .filter(|language| !language.is_empty());
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
+/// Saves how the app looks (theme, colors, font and font size).
+#[tauri::command]
+#[specta::specta]
+pub fn set_appearance(
+    state: State<'_, AppState>,
+    appearance: Appearance,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.appearance = appearance;
     settings::save_app(&state.config_dir, &current)?;
     Ok(current)
 }
