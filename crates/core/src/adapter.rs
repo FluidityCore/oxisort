@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -218,6 +219,11 @@ pub trait GameAdapter: Send + Sync {
     /// Parses a downloaded list into the ids of the mods it names.
     fn parse_no_version_warning(&self, _bytes: &[u8]) -> Result<Vec<String>, AdapterError> {
         Ok(Vec::new())
+    }
+    /// Milliseconds each mod took to load the last time the game started, by
+    /// mod id. Empty if the game doesn't report it or no report exists.
+    fn mod_load_times(&self, _paths: &GamePaths) -> HashMap<String, u64> {
+        HashMap::new()
     }
     fn sort_rules(&self) -> SortRules;
     /// Installed game version, used to check mods' supported versions.
