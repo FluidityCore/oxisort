@@ -25,6 +25,7 @@ import acf from "./es/acf.json";
 import github from "./es/github.json";
 import instances from "./es/instances.json";
 import appearance from "./es/appearance.json";
+import editor from "./es/editor.json";
 
 /** Spanish (Latin American). Must define exactly the keys of `en`. */
 export const es: typeof en = {
@@ -54,4 +55,5 @@ export const es: typeof en = {
   github,
   instances,
   appearance,
+  editor,
 };

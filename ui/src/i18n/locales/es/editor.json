@@ -1,0 +1,15 @@
+{
+  "title": "Editor de texto",
+  "description": "Abre las carpetas de los mods y los registros desde sus menús. Déjalo vacío para ocultar esas opciones.",
+  "path": "Programa del editor",
+  "pathPlaceholder": "Ruta del programa del editor",
+  "pick": "Examinar…",
+  "args": "Argumentos del editor",
+  "argsHelp": "Usa %path% donde va la carpeta o el archivo; sin él, se añade al final.",
+  "save": "Guardar editor",
+  "clear": "Quitar editor",
+  "saved": "Editor guardado",
+  "cleared": "Editor quitado",
+  "openInEditor": "Abrir en el editor",
+  "saveError": "No se pudo guardar el editor"
+}

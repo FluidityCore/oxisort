@@ -1,10 +1,11 @@
-import { ArrowDown, ArrowUp, Radio, RefreshCw, Search, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Radio, RefreshCw, Search, SquarePen, Upload } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { LogFile } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useEditorConfigured } from "@/hooks/useExternalEditor";
 import { LOG_KINDS, type LogKind } from "@/lib/logLines";
 import type { ModsById } from "@/lib/types";
 
@@ -28,11 +29,14 @@ type LogToolbarProps = {
   refreshing: boolean;
   onUpload: () => void;
   uploading: boolean;
+  /** Opens the selected log in the text editor. */
+  onOpenInEditor: () => void;
 };
 
 /** The log's controls: file, filters, search, live mode, error navigation and upload. */
 export function LogToolbar(props: LogToolbarProps) {
   const { t } = useTranslation();
+  const editorConfigured = useEditorConfigured();
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
       {props.files.length > 0 && (
@@ -81,6 +85,16 @@ export function LogToolbar(props: LogToolbarProps) {
       >
         <Upload /> {t("log.upload.button")}
       </Button>
+      {editorConfigured && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={props.onOpenInEditor}
+          disabled={!props.selected}
+        >
+          <SquarePen /> {t("editor.openInEditor")}
+        </Button>
+      )}
     </div>
   );
 }

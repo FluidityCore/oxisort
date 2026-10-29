@@ -1,0 +1,15 @@
+{
+  "title": "Text editor",
+  "description": "Opens mod folders and logs from their menus. Leave it empty to hide those options.",
+  "path": "Editor program",
+  "pathPlaceholder": "Path to the editor's program",
+  "pick": "Browse…",
+  "args": "Editor arguments",
+  "argsHelp": "Use %path% where the folder or file goes; without it, it is added last.",
+  "save": "Save editor",
+  "clear": "Remove editor",
+  "saved": "Editor saved",
+  "cleared": "Editor removed",
+  "openInEditor": "Open in editor",
+  "saveError": "Couldn't save the editor"
+}

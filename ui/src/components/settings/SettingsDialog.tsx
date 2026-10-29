@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { ConfigFolderSection } from "@/components/settings/ConfigFolderSection";
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
+import { EditorSection } from "@/components/settings/EditorSection";
 import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
@@ -114,6 +115,7 @@ function SettingsSections({
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} saved={settings} />
       <AppearanceSection />
+      <EditorSection />
       <LanguageSection />
       <AppUpdatesSection />
     </div>
