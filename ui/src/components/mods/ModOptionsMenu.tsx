@@ -6,13 +6,13 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
-import { MOD_OPTIONS, optionIds, type ModOption } from "@/lib/modOptions";
+import { MOD_OPTIONS, optionIds, type ModOption, type SteamCmdItems } from "@/lib/modOptions";
 import type { Mod } from "@/lib/types";
 
 /** What the menu needs of the delete and convert options. */
 export type ModOptionsMenuActions = {
-  /** Ids of the scanned mods that SteamCMD downloaded. */
-  steamcmdIds: string[];
+  /** The Workshop item of each scanned mod that SteamCMD downloaded, by mod id. */
+  steamcmdItems: SteamCmdItems;
   /** Whether the game is on Steam, so the Steam and SteamCMD options apply. */
   steam: boolean;
   /** Asks to do an option to these mods (the ones it applies to). */
@@ -22,9 +22,9 @@ export type ModOptionsMenuActions = {
 type ModOptionsMenuProps = ModOptionsMenuActions & { mods: Mod[] };
 
 /** A submenu with the delete and convert options that apply to the selected mods. */
-export function ModOptionsMenu({ mods, steamcmdIds, steam, onOption }: ModOptionsMenuProps) {
+export function ModOptionsMenu({ mods, steamcmdItems, steam, onOption }: ModOptionsMenuProps) {
   const { t } = useTranslation();
-  const applicable = optionIds(mods, steamcmdIds, steam);
+  const applicable = optionIds(mods, steamcmdItems, steam);
   const shown = MOD_OPTIONS.filter((option) => applicable[option].length > 0);
   if (shown.length === 0) return null;
   return (

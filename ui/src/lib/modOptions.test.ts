@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { MOD_OPTIONS, optionIds, workshopIdOf } from "./modOptions";
+import { MOD_OPTIONS, itemOf, optionIds, workshopIdOf } from "./modOptions";
 import type { Mod } from "./types";
 
 function mod(id: string, source: string, item?: string): Mod {
@@ -26,14 +26,14 @@ function mod(id: string, source: string, item?: string): Mod {
 
 const OFFICIAL = mod("core", "official");
 const SHARED = mod("shared", "workshop", "11");
-const CMD = mod("cmd", "local", "22");
+const CMD = mod("cmd", "local");
 const MINE = mod("mine", "local", "33");
 const PLAIN = mod("plain", "local");
 const ALL = [OFFICIAL, SHARED, CMD, MINE, PLAIN];
 
 test.describe("mod options", () => {
   test("each option takes the mods it can act on and never the official ones", () => {
-    expect(optionIds(ALL, ["cmd"], true)).toEqual({
+    expect(optionIds(ALL, { cmd: "22" }, true)).toEqual({
       deleteKeepDds: ["cmd", "mine", "plain"],
       deleteAndUnsubscribe: ["shared"],
       resubscribe: ["shared"],
@@ -45,10 +45,16 @@ test.describe("mod options", () => {
   });
 
   test("a game that isn't on Steam only offers to delete keeping textures", () => {
-    const options = optionIds(ALL, ["cmd"], false);
+    const options = optionIds(ALL, { cmd: "22" }, false);
     expect(options.deleteKeepDds).toEqual(["cmd", "mine", "plain"]);
     for (const option of MOD_OPTIONS.filter((option) => option !== "deleteKeepDds"))
       expect(options[option]).toEqual([]);
+  });
+
+  test("a SteamCMD mod's item is the one it was downloaded from, even without a declared id", () => {
+    expect(itemOf(CMD, { cmd: "22" })).toBe("22");
+    expect(itemOf(CMD, {})).toBeNull();
+    expect(itemOf(SHARED, {})).toBe("11");
   });
 
   test("only a valid published file id counts as a Workshop id", () => {

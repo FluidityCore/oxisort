@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { commands, type CommandError, type ModActionResult } from "@/bindings";
 import type { SteamCmdDownload, WorkshopDownload } from "@/hooks/useSteamCmdDownload";
 import { describeError } from "@/lib/messages";
-import { workshopIdOf, type ModOption } from "@/lib/modOptions";
+import { itemOf, type ModOption, type SteamCmdItems } from "@/lib/modOptions";
 import type { ModsById, ScanResult } from "@/lib/types";
 
 type ActionResult =
@@ -28,15 +28,16 @@ const RUNNERS: Record<ImmediateOption, Runner> = {
 
 type Pending = { option: ModOption; ids: string[] };
 
-/** The ids of the scanned mods that SteamCMD downloaded, refreshed after every scan. */
-function useSteamCmdModIds(gameId: string, scan: ScanResult): string[] {
-  const [ids, setIds] = useState<string[]>([]);
+/** The Workshop item of each scanned mod that SteamCMD downloaded, refreshed after every scan. */
+function useSteamCmdItems(gameId: string, scan: ScanResult): SteamCmdItems {
+  const [items, setItems] = useState<SteamCmdItems>({});
   useEffect(() => {
-    void commands.steamcmdModIds(gameId).then((result) => {
-      if (result.status === "ok") setIds(result.data);
+    void commands.steamcmdMods(gameId).then((result) => {
+      if (result.status === "ok")
+        setItems(Object.fromEntries(result.data.map((mod) => [mod.mod_id, mod.workshop_id])));
     });
   }, [gameId, scan]);
-  return ids;
+  return items;
 }
 
 /** Reports what an action did and rescans if it did anything. */
@@ -50,9 +51,9 @@ function report(option: ImmediateOption, { done, failed }: ModActionResult, onCh
 type Item = WorkshopDownload & { modId: string };
 
 /** The Workshop item of each mod in `ids` that has one. */
-function itemsOf(ids: string[], mods: ModsById): Item[] {
+function itemsOf(ids: string[], mods: ModsById, steamcmd: SteamCmdItems): Item[] {
   return ids.flatMap((modId) => {
-    const item = modId in mods ? workshopIdOf(mods[modId]) : null;
+    const item = modId in mods ? itemOf(mods[modId], steamcmd) : null;
     return item === null ? [] : [{ id: item, name: mods[modId].name, modId }];
   });
 }
@@ -69,11 +70,11 @@ export function useModOptions(
   steamcmd: SteamCmdDownload,
   onChanged: () => void,
 ) {
-  const steamcmdIds = useSteamCmdModIds(gameId, scan);
+  const steamcmdItems = useSteamCmdItems(gameId, scan);
   const [pending, setPending] = useState<Pending | null>(null);
 
   const download = async (option: DownloadOption, ids: string[]) => {
-    const items = itemsOf(ids, mods);
+    const items = itemsOf(ids, mods, steamcmdItems);
     const begin = (itemIds: string[]) =>
       option === "redownload"
         ? commands.redownloadSteamcmdMods(gameId, itemIds)
@@ -100,7 +101,7 @@ export function useModOptions(
   };
 
   return {
-    steamcmdIds,
+    steamcmdItems,
     option: pending?.option ?? null,
     pending: pending?.ids ?? [],
     request: (option: ModOption, ids: string[]) => setPending({ option, ids }),
