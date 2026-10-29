@@ -56,6 +56,40 @@ pub fn appworkshop_acf_path(content_dir: &Path, app_id: u32) -> Option<PathBuf> 
     Some(workshop.join(format!("appworkshop_{app_id}.acf")))
 }
 
+/// The `steamapps` folder of a game installed in `steamapps/common`.
+pub fn steamapps_dir(game_dir: &Path) -> Option<PathBuf> {
+    let common = game_dir.parent()?;
+    let steamapps = common.parent()?;
+    let named = |dir: &Path, name: &str| {
+        dir.file_name()
+            .is_some_and(|found| found.eq_ignore_ascii_case(name))
+    };
+    (named(common, "common") && named(steamapps, "steamapps")).then(|| steamapps.to_path_buf())
+}
+
+/// Ids of the games installed in the given libraries (those with an
+/// `appmanifest_<id>.acf` in their `steamapps` folder), sorted and without repeats.
+pub fn installed_app_ids(libraries: &[PathBuf]) -> Vec<u32> {
+    let mut ids: Vec<u32> = libraries
+        .iter()
+        .filter_map(|library| fs::read_dir(library.join("steamapps")).ok())
+        .flatten()
+        .filter_map(Result::ok)
+        .filter_map(|entry| manifest_app_id(&entry.file_name().to_string_lossy()))
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
+fn manifest_app_id(file_name: &str) -> Option<u32> {
+    file_name
+        .strip_prefix("appmanifest_")?
+        .strip_suffix(".acf")?
+        .parse()
+        .ok()
+}
+
 /// User home, with the test-only `OXISORT_HOME` override.
 pub fn home() -> Option<PathBuf> {
     home_from(std::env::var_os("OXISORT_HOME"))
@@ -173,6 +207,39 @@ mod tests {
             libraries(&root),
             vec![root.clone(), PathBuf::from(r"E:\SteamLibrary")]
         );
+        fs::remove_dir_all(root).expect("remove fixture");
+    }
+
+    #[test]
+    fn steamapps_is_found_only_for_games_in_common() {
+        let game = PathBuf::from("lib")
+            .join("steamapps")
+            .join("common")
+            .join("Game");
+        assert_eq!(
+            steamapps_dir(&game),
+            Some(PathBuf::from("lib").join("steamapps"))
+        );
+        assert_eq!(steamapps_dir(Path::new("games/Game")), None);
+        assert_eq!(steamapps_dir(Path::new("lib/other/common/Game")), None);
+        assert_eq!(steamapps_dir(Path::new("Game")), None);
+    }
+
+    #[test]
+    fn lists_installed_games_by_their_manifests() {
+        let root = std::env::temp_dir().join(format!("oxisort-steam-apps-{}", std::process::id()));
+        let steamapps = root.join("steamapps");
+        fs::create_dir_all(&steamapps).expect("create steamapps");
+        for name in [
+            "appmanifest_400.acf",
+            "appmanifest_12.acf",
+            "appmanifest_x.acf",
+            "other.acf",
+        ] {
+            fs::write(steamapps.join(name), "").expect("write manifest");
+        }
+        let libraries = [root.clone(), root.join("missing"), root.clone()];
+        assert_eq!(installed_app_ids(&libraries), [12, 400]);
         fs::remove_dir_all(root).expect("remove fixture");
     }
 
