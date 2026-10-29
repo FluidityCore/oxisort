@@ -7,6 +7,7 @@ pub mod database_source;
 pub mod database_update;
 pub mod dates;
 pub mod error;
+pub mod external_editor;
 pub mod file_search;
 pub mod folder_stats;
 mod folders;
@@ -54,6 +55,7 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::databases as database_commands;
+use crate::commands::editor as editor_commands;
 use crate::commands::github_mods as github_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
@@ -192,6 +194,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             saves_commands::set_saves_backup,
             saves_commands::open_saves_backups,
             launch::launch_game,
+            editor_commands::pick_editor_program,
+            editor_commands::set_external_editor,
+            editor_commands::open_mod_in_editor,
+            editor_commands::open_log_in_editor,
             game_process_commands::is_game_running,
             updates::check_mod_updates,
             updates::open_update_page,
