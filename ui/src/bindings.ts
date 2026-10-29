@@ -302,6 +302,17 @@ export const commands = {
 	resetConfig: (gameId: string, resetId: string) => typedError<ConfigResetResult, CommandError>(__TAURI_INVOKE("reset_config", { gameId, resetId })),
 	/**  Asks Steam to verify the game's files. */
 	verifyGameFiles: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("verify_game_files", { gameId })),
+	/**
+	 *  What a Steam utility would delete or ask Steam to do, for the confirmation:
+	 *  names of files and folders, Workshop item ids or Steam app ids. Empty if
+	 *  there is nothing to do. Nothing is changed.
+	 */
+	previewSteamUtility: (gameId: string, utility: SteamUtility) => typedError<string[], CommandError>(__TAURI_INVOKE("preview_steam_utility", { gameId, utility })),
+	/**
+	 *  Runs a Steam utility: deletes what it plans to and hands its `steam://`
+	 *  URLs to Steam. The plan is made again here, so the UI only names the utility.
+	 */
+	runSteamUtility: (gameId: string, utility: SteamUtility) => typedError<SteamUtilityResult, CommandError>(__TAURI_INVOKE("run_steam_utility", { gameId, utility })),
 	getUserRules: (gameId: string) => typedError<UserRules_Serialize, CommandError>(__TAURI_INVOKE("get_user_rules", { gameId })),
 	/**
 	 *  Saves the user's rules and their notes, and applies the rules to the
@@ -1266,6 +1277,27 @@ export type SteamCmdInfo = {
 	/**  Whether the folder was chosen by the user rather than Oxisort's own. */
 	custom_folder: boolean,
 	validate: boolean,
+};
+
+export type SteamUtility = 
+/**  Deletes the game's files, except the folder with the user's mods, and has Steam download them again. */
+"ResetGameFiles" | 
+/**  Deletes every downloaded Workshop mod and has Steam download them again. */
+"ResetWorkshopMods" | 
+/**  Deletes Steam's folder of unfinished downloads. */
+"ClearDownloadCache" | 
+/**  Has Steam verify every game installed in the game's Steam libraries. */
+"RepairLibrary" | 
+/**  Drops the Workshop items that have no folder from Steam's `.acf`. */
+"CleanOrphanEntries";
+
+/**  What a Steam utility did. */
+export type SteamUtilityResult = {
+	/**  Files and folders deleted, or `.acf` entries dropped. */
+	removed: number,
+	/**  `steam://` URLs handed to Steam. */
+	opened: number,
+	failed: ResetFailure[],
 };
 
 /**  A Workshop item that Steam couldn't subscribe to. */

@@ -16,5 +16,63 @@
   "moved_one": "Se movió {{count}} archivo a la papelera",
   "moved_other": "Se movieron {{count}} archivos a la papelera",
   "moveFailed": "No se pudo mover {{file}}: {{reason}}",
-  "verifying": "Steam está verificando los archivos del juego"
+  "verifying": "Steam está verificando los archivos del juego",
+  "steam": {
+    "title": "Utilidades de Steam",
+    "description": "Soluciones para descargas e instalaciones, en la biblioteca de Steam donde está este juego. Cierra Steam antes: reescribe sus archivos al salir.",
+    "nothing": "No hay nada que hacer.",
+    "itemCount_one": "{{count}} elemento:",
+    "itemCount_other": "{{count}} elementos:",
+    "deleteFailed": "No se pudo eliminar {{file}}: {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "Reiniciar archivos del juego",
+        "button": "Reiniciar archivos",
+        "description": "Elimina los archivos del juego y hace que Steam los vuelva a descargar. Tu carpeta Mods se conserva.",
+        "confirmTitle": "¿Reiniciar los archivos del juego?",
+        "confirmBody": "Estos elementos se eliminan de la carpeta del juego de forma definitiva, sin pasar por la papelera. Tu carpeta Mods se conserva. Después Steam verifica el juego y descarga lo que falte.",
+        "action": "Eliminar y verificar",
+        "done": "Archivos del juego eliminados. Steam los está descargando de nuevo."
+      },
+      "ResetWorkshopMods": {
+        "label": "Reiniciar mods del Workshop",
+        "button": "Reiniciar mods",
+        "description": "Elimina todos los mods descargados del Workshop y hace que Steam los descargue de nuevo.",
+        "confirmTitle": "¿Reiniciar los mods del Workshop?",
+        "confirmBody": "Las carpetas de estos mods del Workshop se eliminan de forma definitiva, sin pasar por la papelera. Después Steam verifica el juego y descarga los mods otra vez; sigues suscrito.",
+        "action": "Eliminar y descargar de nuevo",
+        "done_one": "{{count}} mod del Workshop eliminado. Steam lo está descargando de nuevo.",
+        "done_other": "{{count}} mods del Workshop eliminados. Steam los está descargando de nuevo."
+      },
+      "ClearDownloadCache": {
+        "label": "Limpiar caché de descargas",
+        "button": "Limpiar caché",
+        "description": "Elimina la carpeta de descargas sin terminar de Steam, para arreglar descargas atascadas.",
+        "confirmTitle": "¿Limpiar la caché de descargas de Steam?",
+        "confirmBody": "Esta carpeta se elimina de forma definitiva. Las descargas sin terminar empiezan de cero. Reinicia Steam después.",
+        "action": "Eliminar carpeta",
+        "done": "Caché de descargas de Steam limpiada. Reinicia Steam."
+      },
+      "RepairLibrary": {
+        "label": "Reparar biblioteca de Steam",
+        "button": "Reparar biblioteca",
+        "description": "Hace que Steam verifique los archivos de todos los juegos instalados en esta biblioteca.",
+        "confirmTitle": "¿Verificar todos los juegos de la biblioteca?",
+        "confirmBody": "Steam verifica los juegos con estos ids de aplicación, uno tras otro. Puede tardar bastante. Oxisort no elimina nada.",
+        "action": "Verificar juegos",
+        "done_one": "Steam está verificando {{count}} juego",
+        "done_other": "Steam está verificando {{count}} juegos"
+      },
+      "CleanOrphanEntries": {
+        "label": "Limpiar entradas huérfanas del Workshop",
+        "button": "Limpiar entradas",
+        "description": "Quita los elementos del Workshop que Steam sigue listando aunque su carpeta ya no existe.",
+        "confirmTitle": "¿Quitar las entradas huérfanas del Workshop?",
+        "confirmBody": "Estos elementos se quitan del archivo appworkshop de Steam porque su carpeta no existe. Se guarda una copia del archivo a su lado con la extensión .backup.",
+        "action": "Quitar entradas",
+        "done_one": "{{count}} entrada huérfana quitada",
+        "done_other": "{{count}} entradas huérfanas quitadas"
+      }
+    }
+  }
 }
