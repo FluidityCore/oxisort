@@ -5,7 +5,7 @@ use oxisort_core::{GameAdapter, GamePaths};
 use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
-use crate::launch_options::{split_args, steam_url};
+use crate::launch_options::{LaunchCommand, parse_launch, steam_url};
 use crate::saves_backup;
 use crate::settings;
 use crate::state::AppState;
@@ -13,7 +13,9 @@ use crate::url::open_url;
 
 /// Starts the game as the game's settings say: through Steam, or from its
 /// folder unless the copy Oxisort started is still running. The user's
-/// arguments go after the adapter's. Doesn't wait for the game to exit.
+/// arguments go after the adapter's; their variables and wrapper only apply to
+/// a direct launch, since Steam takes just the arguments. Doesn't wait for the
+/// game to exit.
 #[tauri::command]
 #[specta::specta]
 pub fn launch_game(
@@ -25,12 +27,13 @@ pub fn launch_game(
     let paths = state.with_game(&game_id, |game| game.paths.clone())?;
     let options = settings::load(&state.config_dir, &game_id);
     let active = adapter.read_active(&paths)?.unwrap_or_default();
+    let mut launch = parse_launch(&options.launch_args);
     let mut args = adapter.launch_args(&paths, &active);
-    args.extend(split_args(&options.launch_args));
+    args.append(&mut launch.args);
     let launched = if options.launch_via_steam {
         launch_via_steam(&app, adapter.as_ref(), &args)
     } else {
-        launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args)
+        launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args, &launch)
     };
     if launched.is_ok()
         && let Some(job) = saves_backup::job_for(
@@ -52,6 +55,7 @@ fn launch_directly(
     adapter: &dyn GameAdapter,
     paths: &GamePaths,
     args: &[String],
+    launch: &LaunchCommand,
 ) -> Result<(), CommandError> {
     let program = adapter.executable(paths).ok_or_else(|| {
         CommandError::GameNotFound(format!(
@@ -62,13 +66,17 @@ fn launch_directly(
     // The game logs to its own files; its console output would otherwise
     // stream into Oxisort's and keep its handles open.
     state.running.start(game_id, || {
-        command_for(&program, args, cfg!(target_os = "macos"))
+        let mut command = launch_command(&program, args, cfg!(target_os = "macos"), launch);
+        let started = command
             .current_dir(&paths.game_dir)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .spawn()
-            .map_err(|error| CommandError::File(format!("{}: {error}", program.display())))
+            .spawn();
+        started.map_err(|error| {
+            let name = Path::new(command.get_program()).display().to_string();
+            CommandError::File(format!("{name}: {error}"))
+        })
     })
 }
 
@@ -82,6 +90,27 @@ fn launch_via_steam(
         CommandError::Unavailable(format!("{} isn't on Steam", adapter.display_name()))
     })?;
     open_url(app, &steam_url(app_id, args))
+}
+
+/// The game's command with the user's variables, and behind their wrapper
+/// (`wrapper args... game game_args...`) except on macOS, where wrappers are
+/// ignored.
+fn launch_command(
+    program: &Path,
+    game_args: &[String],
+    macos: bool,
+    launch: &LaunchCommand,
+) -> Command {
+    let mut command = match launch.wrapper.split_first() {
+        Some((wrapper, wrapper_args)) if !macos => {
+            let mut command = Command::new(wrapper);
+            command.args(wrapper_args).arg(program).args(game_args);
+            command
+        }
+        _ => command_for(program, game_args, macos),
+    };
+    command.envs(launch.env.iter().map(|(name, value)| (name, value)));
+    command
 }
 
 /// macOS apps are bundles, started through `open`, which hands everything after
@@ -137,6 +166,56 @@ mod tests {
     fn app_bundles_without_args_skip_args_flag() {
         let command = command_for(Path::new("Game.app"), &[], true);
         assert_eq!(args_of(&command), ["Game.app"]);
+    }
+
+    fn launch(env: &[(&str, &str)], wrapper: &[&str]) -> LaunchCommand {
+        parse_launch(&format!(
+            "{} {} %command%",
+            env.iter()
+                .map(|(name, value)| format!("{name}={value}"))
+                .collect::<Vec<_>>()
+                .join(" "),
+            wrapper.join(" ")
+        ))
+    }
+
+    #[test]
+    fn a_wrapper_starts_the_game_with_its_arguments() {
+        let args = vec!["-a".to_string()];
+        let command = launch_command(
+            Path::new("Game.exe"),
+            &args,
+            false,
+            &launch(&[], &["gamemoderun", "-x"]),
+        );
+        assert_eq!(command.get_program(), "gamemoderun");
+        assert_eq!(args_of(&command), ["-x", "Game.exe", "-a"]);
+    }
+
+    #[test]
+    fn variables_reach_the_process() {
+        let command = launch_command(
+            Path::new("Game.exe"),
+            &[],
+            false,
+            &launch(&[("A", "1")], &[]),
+        );
+        assert_eq!(command.get_program(), "Game.exe");
+        let envs: Vec<_> = command.get_envs().collect();
+        assert_eq!(envs, [(OsStr::new("A"), Some(OsStr::new("1")))]);
+    }
+
+    #[test]
+    fn macos_ignores_the_wrapper_and_keeps_the_variables() {
+        let command = launch_command(
+            Path::new("Game.app"),
+            &[],
+            true,
+            &launch(&[("A", "1")], &["gamemoderun"]),
+        );
+        assert_eq!(command.get_program(), "open");
+        assert_eq!(args_of(&command), ["Game.app"]);
+        assert_eq!(command.get_envs().count(), 1);
     }
 
     #[test]
