@@ -257,7 +257,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         textures={textures}
       />
       {logOpen ? (
-        <LogView gameId={gameId} />
+        <LogView gameId={gameId} mods={state.status === "ready" ? state.mods : undefined} />
       ) : (
         <Body
           gameId={gameId}

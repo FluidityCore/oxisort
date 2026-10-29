@@ -1,0 +1,66 @@
+import { useEffect, useReducer, useState } from "react";
+
+import { commands, type LogRules } from "@/bindings";
+import {
+  EMPTY_STATS,
+  addStats,
+  classify,
+  compileRules,
+  splitLog,
+  type LogLine,
+  type LogMatcher,
+  type LogStats,
+} from "@/lib/logLines";
+
+/** Lines kept while following a log; the oldest go first so memory stays bounded. */
+const MAX_LINES = 400_000;
+
+type LogLines = { lines: LogLine[]; stats: LogStats };
+
+type Action =
+  | { type: "load"; text: string; matcher: LogMatcher }
+  | { type: "append"; text: string; matcher: LogMatcher };
+
+const EMPTY: LogLines = { lines: [], stats: EMPTY_STATS };
+const NO_RULES: LogMatcher = { keyConflicts: [], modProblems: [] };
+const NO_PATTERNS: LogRules = { key_conflicts: [], mod_problems: [] };
+
+function reduce(state: LogLines, action: Action): LogLines {
+  const added = splitLog(action.text).map((text) => classify(text, action.matcher));
+  if (action.type === "load") return { lines: added, stats: addStats(EMPTY_STATS, added) };
+  const lines = state.lines.concat(added);
+  const stats = addStats(state.stats, added);
+  // Dropped lines stay counted: the statistics describe everything the log said.
+  return { lines: lines.length > MAX_LINES ? lines.slice(lines.length - MAX_LINES) : lines, stats };
+}
+
+/**
+ * The classified lines of the log `text`, and its statistics. Each line is
+ * classified once, when it arrives; `append` adds the lines written since
+ * without touching the rest. Nothing is shown until the game's `matcher` is known.
+ */
+export function useLogLines(text: string | null, matcher: LogMatcher | null) {
+  const [state, dispatch] = useReducer(reduce, EMPTY);
+  useEffect(() => {
+    dispatch({ type: "load", text: matcher ? (text ?? "") : "", matcher: matcher ?? NO_RULES });
+  }, [text, matcher]);
+  const append = (added: string) => {
+    if (matcher) dispatch({ type: "append", text: added, matcher });
+  };
+  return { ...state, append };
+}
+
+/** The game's own log patterns, compiled; `null` until the backend answered. */
+export function useLogMatcher(gameId: string): LogMatcher | null {
+  const [matcher, setMatcher] = useState<LogMatcher | null>(null);
+  useEffect(() => {
+    let current = true;
+    void commands.logRules(gameId).then((result) => {
+      if (current) setMatcher(compileRules(result.status === "ok" ? result.data : NO_PATTERNS));
+    });
+    return () => {
+      current = false;
+    };
+  }, [gameId]);
+  return matcher;
+}
