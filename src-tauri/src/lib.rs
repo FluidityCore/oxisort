@@ -32,6 +32,7 @@ pub mod running;
 pub mod saves;
 pub mod saves_backup;
 pub mod settings;
+pub mod single_instance;
 pub mod state;
 pub mod steam_helper;
 pub mod steam_utilities;
@@ -238,7 +239,12 @@ pub fn run() {
         eprintln!("failed to export TypeScript bindings: {error}");
     }
 
-    let mut app_builder = tauri::Builder::default()
+    let mut app_builder = tauri::Builder::default();
+    // Registered first, as the plugin requires.
+    if single_instance::enabled() {
+        app_builder = app_builder.plugin(single_instance::plugin());
+    }
+    app_builder = app_builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init());
     if window_state::enabled() {
