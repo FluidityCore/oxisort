@@ -357,6 +357,13 @@ export const commands = {
 	/**  Opens the folder holding the game's save backups, creating it if needed. */
 	openSavesBackups: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_saves_backups", { gameId })),
 	/**
+	 *  Milliseconds each mod took to load, by mod id. Empty if the game reports no
+	 *  load times.
+	 */
+	getModLoadTimes: (gameId: string) => typedError<{ [key in string]: number }, CommandError>(__TAURI_INVOKE("get_mod_load_times", { gameId })),
+	/**  Saves whether the mod list leaves out the load times. */
+	setHideLoadTimes: (gameId: string, hidden: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_hide_load_times", { gameId, hidden })),
+	/**
 	 *  Starts the game as the game's settings say: through Steam, or from its
 	 *  folder unless the copy Oxisort started is still running. The user's
 	 *  arguments go after the adapter's; their variables and wrapper only apply to
@@ -974,6 +981,11 @@ export type GameSettings_Deserialize = {
 	 *  instance have its own.
 	 */
 	config_dir?: string | null,
+	/**
+	 *  Leave the mods' load times out of the list. Off by default, so they
+	 *  show when the game reports them.
+	 */
+	hide_load_times?: boolean,
 };
 
 export type GameSettings_Serialize = {
@@ -1023,6 +1035,11 @@ export type GameSettings_Serialize = {
 	 *  instance have its own.
 	 */
 	config_dir: string | null,
+	/**
+	 *  Leave the mods' load times out of the list. Off by default, so they
+	 *  show when the game reports them.
+	 */
+	hide_load_times: boolean,
 };
 
 /**  A mod installed from a release, as the panel shows it. */

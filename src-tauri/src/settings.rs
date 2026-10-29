@@ -55,6 +55,9 @@ pub struct GameSettings {
     /// the one the game uses by default; `None` keeps the default. Lets each
     /// instance have its own.
     pub config_dir: Option<PathBuf>,
+    /// Leave the mods' load times out of the list. Off by default, so they
+    /// show when the game reports them.
+    pub hide_load_times: bool,
 }
 
 /// Settings that belong to the app, not to one game.

@@ -13,8 +13,10 @@ mod paths;
 mod replacements;
 mod rules;
 mod scanner;
+mod startup_impact;
 mod workshop;
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
@@ -121,6 +123,11 @@ impl GameAdapter for RimWorld {
         paths: &GamePaths,
     ) -> Result<Vec<RemoteVersion>, AdapterError> {
         workshop::remote_versions(paths, &self.scan_mods(paths).mods)
+    }
+
+    // Adapted from RimSort app/utils/startup_impact.py (GPL-3.0).
+    fn mod_load_times(&self, paths: &GamePaths) -> HashMap<String, u64> {
+        startup_impact::load_times(paths.config_dir.as_deref())
     }
 
     fn sort_rules(&self) -> SortRules {

@@ -10,6 +10,7 @@ import integrity from "./es/integrity.json";
 import issues from "./es/issues.json";
 import language from "./es/language.json";
 import lastSave from "./es/lastSave.json";
+import loadTimes from "./es/loadTimes.json";
 import savesBackup from "./es/savesBackup.json";
 import recent from "./es/recent.json";
 import log from "./es/log.json";
@@ -40,6 +41,7 @@ export const es: typeof en = {
   issues,
   language,
   lastSave,
+  loadTimes,
   savesBackup,
   log,
   recent,

@@ -1,0 +1,8 @@
+{
+  "title": "Load time: {{ms}} ms",
+  "settings": {
+    "title": "Load times",
+    "hide": "Hide the mods' load times",
+    "help": "Each mod shows how long it took to load the last time the game started, when the game reports it."
+  }
+}
