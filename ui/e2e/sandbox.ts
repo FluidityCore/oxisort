@@ -180,6 +180,7 @@ export type GameSettings = {
   backup_saves?: boolean;
   backup_saves_count?: number | null;
   backup_saves_keep?: number | null;
+  hide_load_times?: boolean;
 };
 
 export async function readSettings(sandbox: Sandbox): Promise<GameSettings> {
@@ -288,4 +289,21 @@ export async function writeFiles(sandbox: Sandbox, files: Record<string, string>
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, content, "utf8");
   }
+}
+
+/**
+ * Writes the report the Loading Progress mod leaves next to the Config folder:
+ * how many milliseconds each mod (by package id) took to load.
+ */
+export async function writeStartupImpact(
+  sandbox: Sandbox,
+  times: Record<string, number>,
+): Promise<void> {
+  const mods = Object.entries(times).map(
+    ([id, ms]) =>
+      `<li><modName>${id}</modName><modPackageId>${id}</modPackageId><totalImpact>${ms}</totalImpact></li>`,
+  );
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<StartupImpactSession><sessionData><loadingTime>9000</loadingTime><mods>${mods.join("")}</mods></sessionData></StartupImpactSession>`;
+  await writeFile(join(sandbox.logDir, "StartupImpactData.xml"), xml, "utf8");
 }
