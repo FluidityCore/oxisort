@@ -1,0 +1,37 @@
+{
+  "label": "Instancia",
+  "default": "Predeterminada",
+  "name": "Nombre de la instancia",
+  "new": {
+    "menu": "Nueva instancia…",
+    "title": "Nueva instancia",
+    "description": "Una instancia tiene sus propias carpetas del juego, ajustes, historial, listas y notas.",
+    "confirm": "Crear"
+  },
+  "start": {
+    "title": "Empezar desde",
+    "Empty": "Nada",
+    "EmptyHelp": "La carpeta del juego se detecta sola.",
+    "Paths": "Las carpetas de esta instancia",
+    "PathsHelp": "Las mismas carpetas del juego y de configuración, con ajustes e historial nuevos.",
+    "Clone": "Una copia de esta instancia",
+    "CloneHelp": "Copia también sus ajustes, historial, listas, notas y reglas."
+  },
+  "rename": {
+    "menu": "Renombrar…",
+    "title": "Renombrar instancia",
+    "description": "Solo cambia el nombre; no se mueve nada.",
+    "confirm": "Renombrar"
+  },
+  "delete": {
+    "menu": "Eliminar…",
+    "title": "¿Eliminar {{name}}?",
+    "description": "Se borran sus ajustes, historial y listas. Los archivos del juego y las demás instancias no se tocan.",
+    "confirm": "Eliminar instancia"
+  },
+  "backup": "Respaldar…",
+  "restore": "Restaurar desde un respaldo…",
+  "created": "Se creó {{name}}",
+  "backedUp": "Respaldo guardado en {{path}}",
+  "restored": "Restaurada como {{name}}"
+}

@@ -1,0 +1,37 @@
+{
+  "label": "Instance",
+  "default": "Default",
+  "name": "Instance name",
+  "new": {
+    "menu": "New instance…",
+    "title": "New instance",
+    "description": "An instance keeps its own game folders, settings, history, lists and notes.",
+    "confirm": "Create"
+  },
+  "start": {
+    "title": "Start from",
+    "Empty": "Nothing",
+    "EmptyHelp": "The game folder is auto-detected.",
+    "Paths": "The folders of this instance",
+    "PathsHelp": "The same game and config folders, with fresh settings and history.",
+    "Clone": "A copy of this instance",
+    "CloneHelp": "Also copies its settings, history, lists, notes and rules."
+  },
+  "rename": {
+    "menu": "Rename…",
+    "title": "Rename instance",
+    "description": "Only the name changes; nothing is moved.",
+    "confirm": "Rename"
+  },
+  "delete": {
+    "menu": "Delete…",
+    "title": "Delete {{name}}?",
+    "description": "Its settings, history and lists are removed. The game's files and the other instances are not touched.",
+    "confirm": "Delete instance"
+  },
+  "backup": "Back up…",
+  "restore": "Restore from backup…",
+  "created": "Created {{name}}",
+  "backedUp": "Backup saved to {{path}}",
+  "restored": "Restored as {{name}}"
+}
