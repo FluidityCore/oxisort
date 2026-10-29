@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::Mod;
+use serde::Serialize;
 
 use crate::commands::deletion::PROTECTED_SOURCES;
 use crate::commands::unsubscribe::{WORKSHOP_ID_KEY, WORKSHOP_SOURCE};
@@ -49,19 +50,24 @@ pub fn kind_of(found: &Mod, steamcmd_content: Option<&Path>) -> Kind {
         Kind::Workshop
     } else if PROTECTED_SOURCES.contains(&found.source.as_str()) {
         Kind::Official
-    } else if steamcmd_content.is_some_and(|content| is_inside(&found.path, content)) {
+    } else if steamcmd_content.is_some_and(|content| folder_in(&found.path, content).is_some()) {
         Kind::SteamCmd
     } else {
         Kind::Local
     }
 }
 
-/// Whether `path` (following links) is in `dir`.
-fn is_inside(path: &Path, dir: &Path) -> bool {
-    match (fs::canonicalize(path), fs::canonicalize(dir)) {
-        (Ok(path), Ok(dir)) => path.starts_with(dir),
-        _ => false,
-    }
+/// The folder of `dir` that `path` (following links) is in or is, if any.
+fn folder_in(path: &Path, dir: &Path) -> Option<String> {
+    let path = fs::canonicalize(path).ok()?;
+    let inside = path.strip_prefix(fs::canonicalize(dir).ok()?).ok()?;
+    let first = inside.components().next()?;
+    Some(first.as_os_str().to_string_lossy().into_owned())
+}
+
+/// The Workshop item SteamCMD downloaded into `path`: its folder is named by the item id.
+fn steamcmd_item(path: &Path, content: &Path) -> Option<String> {
+    folder_in(path, content).filter(|folder| folder.parse::<u64>().is_ok())
 }
 
 fn workshop_id(found: &Mod) -> Option<String> {
@@ -92,7 +98,7 @@ pub fn plan(
             if !allowed.contains(&kind) {
                 return Err(CommandError::Unavailable(format!("{id} can't {action}")));
             }
-            Ok(target_of(found, kind))
+            Ok(target_of(found, kind, steamcmd_content))
         })
         .collect::<Result<_, _>>()?;
     if targets.is_empty() {
@@ -101,13 +107,17 @@ pub fn plan(
     Ok(targets)
 }
 
-fn target_of(found: &Mod, kind: Kind) -> Target {
+/// The target for `found`. A SteamCMD mod's item is the one it was downloaded from.
+fn target_of(found: &Mod, kind: Kind, steamcmd_content: Option<&Path>) -> Target {
+    let downloaded = steamcmd_content
+        .filter(|_| kind == Kind::SteamCmd)
+        .and_then(|content| steamcmd_item(&found.path, content));
     Target {
         mod_id: found.id.id.clone(),
         name: found.name.clone(),
         path: found.path.clone(),
         kind,
-        workshop_id: workshop_id(found),
+        workshop_id: downloaded.or_else(|| workshop_id(found)),
     }
 }
 
@@ -115,7 +125,7 @@ fn target_of(found: &Mod, kind: Kind) -> Target {
 pub fn steamcmd_targets(mods: &[Mod], steamcmd_content: &Path, item_ids: &[String]) -> Vec<Target> {
     mods.iter()
         .filter(|found| kind_of(found, Some(steamcmd_content)) == Kind::SteamCmd)
-        .map(|found| target_of(found, Kind::SteamCmd))
+        .map(|found| target_of(found, Kind::SteamCmd, Some(steamcmd_content)))
         .filter(|target| {
             target
                 .workshop_id
@@ -125,13 +135,26 @@ pub fn steamcmd_targets(mods: &[Mod], steamcmd_content: &Path, item_ids: &[Strin
         .collect()
 }
 
-/// The ids of the scanned mods that SteamCMD downloaded.
-pub fn steamcmd_mod_ids(mods: &[Mod], steamcmd_content: &Path) -> Vec<String> {
+/// A scanned mod that SteamCMD downloaded, and the Workshop item it came from.
+#[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
+pub struct SteamCmdMod {
+    pub mod_id: String,
+    pub workshop_id: String,
+}
+
+/// The scanned mods that SteamCMD downloaded (once each id, the first copy).
+pub fn steamcmd_mods(mods: &[Mod], steamcmd_content: &Path) -> Vec<SteamCmdMod> {
     let mut seen = HashSet::new();
     mods.iter()
         .filter(|found| seen.insert(found.id.id.as_str()))
         .filter(|found| kind_of(found, Some(steamcmd_content)) == Kind::SteamCmd)
-        .map(|found| found.id.id.clone())
+        .filter_map(|found| {
+            let workshop_id = steamcmd_item(&found.path, steamcmd_content)?;
+            Some(SteamCmdMod {
+                mod_id: found.id.id.clone(),
+                workshop_id,
+            })
+        })
         .collect()
 }
 
@@ -181,7 +204,7 @@ mod tests {
         let mods = [
             installed("core", "official", &dir, None),
             installed("shared", "workshop", &dir, Some("1")),
-            installed("cmd", "local", &content.join("7"), Some("7")),
+            installed("cmd", "local", &content.join("7"), None),
             installed("mine", "local", &dir.join("mods").join("mine"), None),
         ];
         let kinds: Vec<Kind> = mods
@@ -193,7 +216,10 @@ mod tests {
             [Kind::Official, Kind::Workshop, Kind::SteamCmd, Kind::Local]
         );
         assert_eq!(kind_of(&mods[2], None), Kind::Local);
-        assert_eq!(steamcmd_mod_ids(&mods, &content), ids(&["cmd"]));
+        let downloaded = steamcmd_mods(&mods, &content);
+        assert_eq!(downloaded.len(), 1);
+        assert_eq!(downloaded[0].mod_id, "cmd");
+        assert_eq!(downloaded[0].workshop_id, "7");
         let _ = fs::remove_dir_all(&dir);
     }
 

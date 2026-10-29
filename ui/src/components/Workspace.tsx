@@ -154,7 +154,7 @@ export function Workspace(props: WorkspaceProps) {
     onOptimizeTextures: textures.optimize,
     onCleanTextures: textures.clean,
     modOptions: {
-      steamcmdIds: modOptions.steamcmdIds,
+      steamcmdItems: modOptions.steamcmdItems,
       steam: steamcmd.supported,
       onOption: modOptions.request,
     },

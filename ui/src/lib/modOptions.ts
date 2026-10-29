@@ -22,6 +22,14 @@ export function workshopIdOf(mod: Mod): string | null {
   return typeof id === "string" && /^\d+$/.test(id) ? id : null;
 }
 
+/** The Workshop items of the mods SteamCMD downloaded, by mod id. */
+export type SteamCmdItems = Readonly<Record<string, string>>;
+
+/** The Workshop item of a mod: where SteamCMD got it, or the id its folder declares. */
+export function itemOf(mod: Mod, steamcmd: SteamCmdItems): string | null {
+  return steamcmd[mod.id.id] ?? workshopIdOf(mod);
+}
+
 /**
  * The ids of the `mods` each option applies to. Delete keeping textures takes
  * local and SteamCMD mods; the Steam options take Workshop mods; re-downloading
@@ -31,21 +39,19 @@ export function workshopIdOf(mod: Mod): string | null {
  */
 export function optionIds(
   mods: Mod[],
-  steamcmdIds: readonly string[],
+  steamcmd: SteamCmdItems,
   steam: boolean,
 ): Record<ModOption, string[]> {
   const ids = (keep: (mod: Mod) => boolean) => mods.filter(keep).map((mod) => mod.id.id);
-  const isSteamCmd = (mod: Mod) => isDeletable(mod) && steamcmdIds.includes(mod.id.id);
+  const isSteamCmd = (mod: Mod) => isDeletable(mod) && mod.id.id in steamcmd;
   const isLocal = (mod: Mod) => isDeletable(mod) && !isSteamCmd(mod);
-  const hasItem = (mod: Mod) => workshopIdOf(mod) !== null;
   const workshop = (mod: Mod) => steam && isWorkshop(mod);
-  const steamCmd = (mod: Mod) => steam && isSteamCmd(mod) && hasItem(mod);
-  const movable = (mod: Mod) => steam && isLocal(mod) && hasItem(mod);
+  const movable = (mod: Mod) => steam && isLocal(mod) && workshopIdOf(mod) !== null;
   return {
     deleteKeepDds: ids(isDeletable),
     deleteAndUnsubscribe: ids(workshop),
     resubscribe: ids(workshop),
-    redownload: ids(steamCmd),
+    redownload: ids((mod) => steam && isSteamCmd(mod)),
     toLocal: ids((mod) => workshop(mod) || (steam && isSteamCmd(mod))),
     toWorkshop: ids(movable),
     toSteamCmd: ids(movable),

@@ -4,7 +4,7 @@ use tauri::State;
 
 use crate::commands::steamcmd::{Download, Replaces, begin_download, layout_of};
 use crate::error::CommandError;
-use crate::mod_actions::kind::{self, Kind, Target};
+use crate::mod_actions::kind::{self, Kind, SteamCmdMod, Target};
 use crate::mod_actions::{self, ModActionResult, blocking};
 use crate::process::Phase;
 use crate::state::AppState;
@@ -217,20 +217,18 @@ fn install_dir_of(state: &AppState, game_id: &str) -> Result<PathBuf, CommandErr
     })
 }
 
-/// The ids of the scanned mods that SteamCMD downloaded, which the UI can't tell
-/// from local ones.
+/// The scanned mods that SteamCMD downloaded and their Workshop items, which the
+/// UI can't tell from local mods.
 #[tauri::command]
 #[specta::specta]
-pub fn steamcmd_mod_ids(
+pub fn steamcmd_mods(
     state: State<'_, AppState>,
     game_id: String,
-) -> Result<Vec<String>, CommandError> {
+) -> Result<Vec<SteamCmdMod>, CommandError> {
     let Some(content): Option<PathBuf> = steamcmd_content(&state, &game_id)? else {
         return Ok(Vec::new());
     };
-    state.with_game(&game_id, |game| {
-        kind::steamcmd_mod_ids(&game.mods, &content)
-    })
+    state.with_game(&game_id, |game| kind::steamcmd_mods(&game.mods, &content))
 }
 
 #[cfg(test)]
