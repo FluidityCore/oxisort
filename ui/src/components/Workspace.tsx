@@ -10,6 +10,7 @@ import { ModContextMenu } from "@/components/mods/ModContextMenu";
 import { ModDetails } from "@/components/mods/ModDetails";
 import { ModDnd } from "@/components/mods/ModDnd";
 import { ModNoteDialog } from "@/components/mods/ModNoteDialog";
+import { ModOptionsDialog } from "@/components/mods/ModOptionsDialog";
 import { WorkspacePanels } from "@/components/WorkspacePanels";
 import { ModListPanel, type DividerList } from "@/components/mods/ModListPanel";
 import { TranslationBar } from "@/components/mods/TranslationBar";
@@ -18,6 +19,7 @@ import { CleanTexturesDialog } from "@/components/textures/CleanTexturesDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useFolderStats } from "@/hooks/useFolderStats";
+import { useModOptions } from "@/hooks/useModOptions";
 import { useIssues } from "@/hooks/useIssues";
 import { useNoVersionWarningVersion } from "@/hooks/useNoVersionWarning";
 import type { ListKeyActions } from "@/hooks/useListKeys";
@@ -111,6 +113,7 @@ export function Workspace(props: WorkspaceProps) {
   const keys = useListKeyActions(state, dispatch, deletion.request);
   const git = useGitMods(gameId, state.scan, onModsRemoved);
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
+  const modOptions = useModOptions(gameId, state.scan, state.mods, steamcmd, onModsRemoved);
   useFolderStats(gameId, state.scan, dispatch);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
@@ -150,6 +153,11 @@ export function Workspace(props: WorkspaceProps) {
     texturesSupported: textures.supported,
     onOptimizeTextures: textures.optimize,
     onCleanTextures: textures.clean,
+    modOptions: {
+      steamcmdIds: modOptions.steamcmdIds,
+      steam: steamcmd.supported,
+      onOption: modOptions.request,
+    },
   };
 
   return (
@@ -257,6 +265,7 @@ export function Workspace(props: WorkspaceProps) {
       />
       <DeleteModsDialog deletion={deletion} mods={state.mods} />
       <UnsubscribeModsDialog unsubscription={unsubscription} mods={state.mods} />
+      <ModOptionsDialog options={modOptions} mods={state.mods} />
       <CleanTexturesDialog run={textures} mods={state.mods} />
     </>
   );

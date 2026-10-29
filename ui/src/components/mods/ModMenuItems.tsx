@@ -1,6 +1,7 @@
 import type { Dispatch } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ModOptionsMenu, type ModOptionsMenuActions } from "@/components/mods/ModOptionsMenu";
 import { ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { copyText } from "@/lib/clipboard";
 import { isDeletable, isWorkshop, modsOf, urlsText } from "@/lib/modActions";
@@ -26,6 +27,8 @@ export type ModMenuActions = {
   onOptimizeTextures: (ids: string[]) => void;
   /** Asks to delete the optimized textures of these mods. */
   onCleanTextures: (ids: string[]) => void;
+  /** The delete and convert options of the "Delete and convert" submenu. */
+  modOptions: ModOptionsMenuActions;
 };
 
 type ModMenuItemsProps = ModMenuActions & {
@@ -149,6 +152,7 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
           {t("mods.menu.delete")}
         </ContextMenuItem>
       )}
+      <ModOptionsMenu mods={mods} {...actions.modOptions} />
     </>
   );
 }
