@@ -34,6 +34,11 @@ import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
 import { startReleasesServer, type ReleasesServer } from "./releases-server";
 import { writeSteamCmd, type SteamCmdItem } from "./steamcmd";
 import { writeTodds } from "./todds";
+import {
+  UNREACHABLE_PRIVATEBIN_URL,
+  startPrivateBinServer,
+  type PrivateBinServer,
+} from "./privatebin-server";
 
 export type App = {
   page: Page;
@@ -48,6 +53,8 @@ export type App = {
   noVersionWarningServer: NoVersionWarningServer | null;
   rentryServer: RentryServer | null;
   releasesServer: ReleasesServer | null;
+  /** The stand-in PrivateBin server, when the test sets `privateBin`. */
+  privateBinServer: PrivateBinServer | null;
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
@@ -73,6 +80,7 @@ function launch(
   steamCmd: string,
   releasesUrl: string,
   todds: string,
+  privateBinUrl: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -95,6 +103,7 @@ function launch(
       OXISORT_STEAMCMD: steamCmd,
       OXISORT_RELEASES_URL: releasesUrl,
       OXISORT_TODDS: todds,
+      OXISORT_PRIVATEBIN_URL: privateBinUrl,
       OXISORT_NO_WINDOW_STATE: "1",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
@@ -173,6 +182,8 @@ type Options = {
   releaseTag: string | null;
   /** Whether todds is installed, as a stand-in that records what it is run with (see `todds.ts`). */
   todds: boolean;
+  /** Whether a stand-in PrivateBin server takes the uploaded logs; else uploads reach no server. */
+  privateBin: boolean;
   /** Files to write under the sandbox root before the app starts, by relative path. */
   seedFiles: Record<string, string>;
 };
@@ -192,6 +203,7 @@ export const test = base.extend<{ app: App } & Options>({
   steamCmd: [null, { option: true }],
   releaseTag: [null, { option: true }],
   todds: [false, { option: true }],
+  privateBin: [false, { option: true }],
   seedFiles: [{}, { option: true }],
   app: async (
     {
@@ -210,6 +222,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamCmd,
       releaseTag,
       todds,
+      privateBin,
       seedFiles,
     },
     use,
@@ -235,6 +248,7 @@ export const test = base.extend<{ app: App } & Options>({
     const releasesServer = releaseTag ? await startReleasesServer(releaseTag) : null;
     await writeFiles(sandbox, seedFiles);
     const toddsProgram = todds ? await writeTodds(sandbox) : "";
+    const privateBinServer = privateBin ? await startPrivateBinServer() : null;
     const child = launch(
       sandbox,
       nextPort,
@@ -249,6 +263,7 @@ export const test = base.extend<{ app: App } & Options>({
       steamCmdProgram,
       releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
       toddsProgram,
+      privateBinServer?.url ?? UNREACHABLE_PRIVATEBIN_URL,
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
@@ -263,6 +278,7 @@ export const test = base.extend<{ app: App } & Options>({
       noVersionWarningServer,
       rentryServer,
       releasesServer,
+      privateBinServer,
       process: child,
       requestClose: () => postClose(pid),
     });
@@ -275,6 +291,7 @@ export const test = base.extend<{ app: App } & Options>({
     await noVersionWarningServer?.close();
     await rentryServer?.close();
     await releasesServer?.close();
+    await privateBinServer?.close();
     await removeSandbox(sandbox);
   },
 });
