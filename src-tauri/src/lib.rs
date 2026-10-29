@@ -10,6 +10,8 @@ pub mod file_search;
 pub mod folder_stats;
 mod folders;
 pub mod game_process;
+pub mod github_mods;
+pub mod github_releases;
 pub mod history;
 pub mod ignored_issues;
 pub mod launch_options;
@@ -49,6 +51,7 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::databases as database_commands;
+use crate::commands::github_mods as github_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
@@ -125,6 +128,14 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             install::install_git,
             install::git_backed_mods,
             install::update_git_mod,
+            github_commands::github_releases,
+            github_commands::github_mods,
+            github_commands::github_install_release,
+            github_commands::github_switch_release,
+            github_commands::github_check_updates,
+            github_commands::github_update_mods,
+            github_commands::github_auto_update,
+            github_commands::github_set_auto_update,
             unsubscribe::unsubscribe_mods,
             subscribe::subscribe_mods,
             workshop::open_workshop_browser,

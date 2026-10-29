@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ModDescription } from "@/components/mods/ModDescription";
 import { ModNoteEditor } from "@/components/mods/ModNoteEditor";
+import type { GithubMod } from "@/bindings";
 import { useModPreview } from "@/hooks/useModPreview";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
@@ -42,6 +43,10 @@ type ModDetailsProps = {
   replacement: ModReplacement | undefined;
   /** Opens the page of the replacement suggested for the mod with this id. */
   onOpenReplacement: (id: string) => void;
+  /** Where the mod came from when it was installed from a GitHub release. */
+  github: GithubMod | undefined;
+  /** Opens the dialog to change a GitHub mod to another release. */
+  onChangeVersion: (found: GithubMod) => void;
   /** The user's color, tags and comment for this mod, if any. */
   note: ModNote | undefined;
   /** Saves the mod's new note. */
@@ -62,6 +67,8 @@ export function ModDetails({
   onOpenWorkshop,
   replacement,
   onOpenReplacement,
+  github,
+  onChangeVersion,
   note,
   onNoteChange,
 }: ModDetailsProps) {
@@ -88,6 +95,7 @@ export function ModDetails({
       {replacement && (
         <ReplacementNote replacement={replacement} onOpen={() => onOpenReplacement(mod.id.id)} />
       )}
+      {github && <GithubSource found={github} onChange={() => onChangeVersion(github)} />}
       <ModNoteEditor
         key={`notes-${mod.id.id}`}
         note={note}
@@ -287,6 +295,24 @@ function ReplacementNote({
           <ExternalLink /> {t("mods.details.openPage")}
         </Button>
       )}
+    </section>
+  );
+}
+
+/** Where a mod installed from a GitHub release came from, and a way to change its version. */
+function GithubSource({ found, onChange }: { found: GithubMod; onChange: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <section
+      aria-label={t("github.details.changeVersion")}
+      className="flex flex-col gap-2 rounded-md border p-2"
+    >
+      <p className="text-xs break-all" data-testid="github-source">
+        {t("github.details.from", { repo: found.repo, tag: found.tag })}
+      </p>
+      <Button variant="outline" size="sm" className="self-start" onClick={onChange}>
+        {t("github.details.changeVersion")}
+      </Button>
     </section>
   );
 }

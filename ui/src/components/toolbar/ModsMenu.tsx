@@ -17,6 +17,7 @@ import {
   MenubarSeparator,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import type { GithubMods } from "@/hooks/useGithubMods";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
 import type { Replacements } from "@/hooks/useReplacements";
 
@@ -25,6 +26,7 @@ type ModsMenuProps = {
   disabled: boolean;
   onModInstalled: () => void;
   replacements: Replacements;
+  github: GithubMods;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   onActivateDependencies: () => void;
@@ -45,11 +47,18 @@ export function ModsMenu(props: ModsMenuProps) {
       <MenubarMenu>
         <MenubarTrigger>{t("toolbar.menu.mods")}</MenubarTrigger>
         <MenubarContent>
-          <AddModMenu add={add} disabled={disabled} />
+          <AddModMenu
+            add={add}
+            disabled={disabled}
+            onGithub={(repo) => props.github.setTarget({ kind: "install", repo })}
+          />
           <MenubarSeparator />
           <MenubarItem disabled={disabled} onSelect={() => setReplacementsOpen(true)}>
             {t("toolbar.replacements")}
             {count > 0 ? ` (${count})` : ""}
+          </MenubarItem>
+          <MenubarItem disabled={disabled} onSelect={() => props.github.setPanelOpen(true)}>
+            {t("github.menu.panel")}
           </MenubarItem>
           <MenubarItem disabled={disabled || props.checkingUpdates} onSelect={props.onCheckUpdates}>
             {props.checkingUpdates && <LoaderCircle className="animate-spin" />}
@@ -74,7 +83,10 @@ export function ModsMenu(props: ModsMenuProps) {
           />
         </MenubarContent>
       </MenubarMenu>
-      <AddModDialog add={add} />
+      <AddModDialog
+        add={add}
+        onGithub={(repo) => props.github.setTarget({ kind: "install", repo })}
+      />
       <ClearRestoreDialogs
         {...props.clearRestore}
         asking={asking}

@@ -40,7 +40,15 @@ export function useAddMod(gameId: string, onInstalled: () => void) {
 export type AddMod = ReturnType<typeof useAddMod>;
 
 /** The ways to add a mod, as a submenu. */
-export function AddModMenu({ add, disabled }: { add: AddMod; disabled: boolean }) {
+export function AddModMenu({
+  add,
+  disabled,
+  onGithub,
+}: {
+  add: AddMod;
+  disabled: boolean;
+  onGithub: (repo: string) => void;
+}) {
   const { t } = useTranslation();
   return (
     <MenubarSub>
@@ -51,15 +59,20 @@ export function AddModMenu({ add, disabled }: { add: AddMod; disabled: boolean }
         <MenubarItem onSelect={() => add.choose("file")}>{t("toolbar.addMod.zipFile")}</MenubarItem>
         <MenubarItem onSelect={() => add.choose("url")}>{t("toolbar.addMod.zipUrl")}</MenubarItem>
         <MenubarItem onSelect={() => add.choose("git")}>{t("toolbar.addMod.git")}</MenubarItem>
+        <MenubarItem onSelect={() => onGithub("")}>{t("github.menu.release")}</MenubarItem>
       </MenubarSubContent>
     </MenubarSub>
   );
 }
 
 /** Asks for the address of the mod to add. It lives outside the menu, which closes on selection. */
-export function AddModDialog({ add }: { add: AddMod }) {
+export function AddModDialog({ add, onGithub }: { add: AddMod; onGithub: (repo: string) => void }) {
   return (
     <AddUrlDialog
+      onGithub={(repo) => {
+        add.close();
+        onGithub(repo);
+      }}
       source={add.source}
       value={add.value}
       busy={add.busy}
@@ -77,9 +90,14 @@ type AddUrlDialogProps = {
   onValue: (value: string) => void;
   onClose: () => void;
   onSubmit: () => void;
+  /** Offers the releases of the GitHub repository the address names. */
+  onGithub: (repo: string) => void;
 };
 
-function AddUrlDialog({ source, value, busy, onValue, onClose, onSubmit }: AddUrlDialogProps) {
+const GITHUB_REPO = /^https?:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i;
+
+function AddUrlDialog(props: AddUrlDialogProps) {
+  const { source, value, busy, onValue, onClose, onSubmit, onGithub } = props;
   const { t } = useTranslation();
   return (
     <Dialog
@@ -104,6 +122,11 @@ function AddUrlDialog({ source, value, busy, onValue, onClose, onSubmit }: AddUr
           }}
         />
         <DialogFooter>
+          {GITHUB_REPO.test(value.trim()) && (
+            <Button variant="outline" onClick={() => onGithub(value.trim())}>
+              {t("github.menu.chooseRelease")}
+            </Button>
+          )}
           <Button disabled={busy || !value.trim()} onClick={onSubmit}>
             {t("toolbar.addMod.install")}
           </Button>
