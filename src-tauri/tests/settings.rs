@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use oxisort_lib::appearance::{Appearance, ColorTheme, FontFamily, FontSize, ThemeMode};
 use oxisort_lib::database_source::{Database, DatabaseSource};
 use oxisort_lib::settings::{self, AppSettings, GameSettings};
 
@@ -210,5 +211,45 @@ fn updating_the_databases_on_start_is_off_until_turned_on() {
     settings::save_app(&dir, &on).expect("save app settings");
 
     assert!(settings::load_app(&dir).update_databases_on_start);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_appearance_is_saved_and_defaults_to_how_the_app_always_looked() {
+    let dir = temp_config_dir("appearance");
+    assert_eq!(settings::load_app(&dir).appearance, Appearance::default());
+
+    let chosen = Appearance {
+        theme_mode: ThemeMode::Dark,
+        color_theme: ColorTheme::Rose,
+        font_family: FontFamily::Mono,
+        font_size: FontSize::Large,
+    };
+    let saved = AppSettings {
+        appearance: chosen,
+        ..AppSettings::default()
+    };
+    settings::save_app(&dir, &saved).expect("save app settings");
+
+    assert_eq!(settings::load_app(&dir).appearance, chosen);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_partly_saved_appearance_keeps_the_defaults_for_the_rest() {
+    let dir = temp_config_dir("appearance-partial");
+    std::fs::create_dir_all(&dir).expect("create dir");
+    std::fs::write(
+        dir.join("app.json"),
+        r#"{ "appearance": { "theme_mode": "light", "font_size": "extra_large" } }"#,
+    )
+    .expect("write");
+
+    let loaded = settings::load_app(&dir).appearance;
+
+    assert_eq!(loaded.theme_mode, ThemeMode::Light);
+    assert_eq!(loaded.font_size, FontSize::ExtraLarge);
+    assert_eq!(loaded.color_theme, ColorTheme::Default);
+    assert_eq!(loaded.font_family, FontFamily::Default);
     let _ = std::fs::remove_dir_all(&dir);
 }
