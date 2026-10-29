@@ -7,7 +7,7 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: var(--app-font, "Geist Variable", sans-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -118,6 +118,84 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Color themes: only the accent tokens change; `default` keeps the neutral palette. */
+:root[data-color-theme="blue"]:not(.dark) {
+  --primary: oklch(0.546 0.215 262);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.623 0.19 259);
+  --sidebar-primary: oklch(0.546 0.215 262);
+  --sidebar-ring: oklch(0.623 0.19 259);
+}
+:root[data-color-theme="green"]:not(.dark) {
+  --primary: oklch(0.527 0.154 150);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.627 0.17 149);
+  --sidebar-primary: oklch(0.527 0.154 150);
+  --sidebar-ring: oklch(0.627 0.17 149);
+}
+:root[data-color-theme="rose"]:not(.dark) {
+  --primary: oklch(0.586 0.22 17);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.645 0.2 17);
+  --sidebar-primary: oklch(0.586 0.22 17);
+  --sidebar-ring: oklch(0.645 0.2 17);
+}
+:root[data-color-theme="amber"]:not(.dark) {
+  --primary: oklch(0.666 0.179 58);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.769 0.188 70);
+  --sidebar-primary: oklch(0.666 0.179 58);
+  --sidebar-ring: oklch(0.769 0.188 70);
+}
+.dark[data-color-theme="blue"] {
+  --primary: oklch(0.707 0.165 254);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.623 0.19 259);
+  --sidebar-primary: oklch(0.623 0.19 259);
+  --sidebar-ring: oklch(0.623 0.19 259);
+}
+.dark[data-color-theme="green"] {
+  --primary: oklch(0.765 0.177 153);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.627 0.17 149);
+  --sidebar-primary: oklch(0.627 0.17 149);
+  --sidebar-ring: oklch(0.627 0.17 149);
+}
+.dark[data-color-theme="rose"] {
+  --primary: oklch(0.712 0.194 13);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.645 0.2 17);
+  --sidebar-primary: oklch(0.645 0.2 17);
+  --sidebar-ring: oklch(0.645 0.2 17);
+}
+.dark[data-color-theme="amber"] {
+  --primary: oklch(0.828 0.189 84);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.769 0.188 70);
+  --sidebar-primary: oklch(0.769 0.188 70);
+  --sidebar-ring: oklch(0.769 0.188 70);
+}
+
+/* Font families (`default` keeps Geist) and font sizes (every size in the app is in rem). */
+:root[data-font="system"] {
+  --app-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-font="serif"] {
+  --app-font: Georgia, Cambria, "Times New Roman", serif;
+}
+:root[data-font="mono"] {
+  --app-font: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+:root[data-font-size="small"] {
+  font-size: 14px;
+}
+:root[data-font-size="large"] {
+  font-size: 18px;
+}
+:root[data-font-size="extra_large"] {
+  font-size: 20px;
 }
 
 @layer base {

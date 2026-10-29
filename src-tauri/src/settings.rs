@@ -8,6 +8,7 @@ use oxisort_core::{GameAdapter, GamePaths};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::appearance::Appearance;
 use crate::database_source::DatabaseSource;
 use crate::error::CommandError;
 
@@ -67,6 +68,8 @@ pub struct AppSettings {
     pub update_databases_on_start: bool,
     /// Language of the interface (e.g. `en`, `es`); `None` follows the system's.
     pub language: Option<String>,
+    /// Light or dark, color theme, font and font size.
+    pub appearance: Appearance,
 }
 
 impl Default for AppSettings {
@@ -76,6 +79,7 @@ impl Default for AppSettings {
             check_updates_on_start: true,
             update_databases_on_start: false,
             language: None,
+            appearance: Appearance::default(),
         }
     }
 }
