@@ -126,6 +126,45 @@ test("Play passes the custom arguments to the game", async ({ app }) => {
   expect(JSON.parse(await readFile(recorded, "utf8"))).toEqual(["first", "second word"]);
 });
 
+/** Node standing in for a wrapper: it records its variable and arguments, then starts the game. */
+async function installWrapper(app: App): Promise<string> {
+  const wrapper = join(app.sandbox.gameDir, "wrapper.exe");
+  await copyFile(process.execPath, wrapper);
+  return wrapper;
+}
+
+const WRAPPER_CODE =
+  "const fs=require('fs');" +
+  "fs.writeFileSync('wrapper.txt',JSON.stringify({v:process.env.OXI_TEST,a:process.argv.slice(1)}));" +
+  "require('child_process').spawn(process.argv[1],process.argv.slice(2),{stdio:'ignore'})";
+const GAME_CODE =
+  "require('fs').writeFileSync('args.txt',JSON.stringify({v:process.env.OXI_TEST,a:process.argv.slice(1)}))";
+
+test("Play runs the game through the wrapper with the variables", async ({ app }) => {
+  await installArgsRecorder(app);
+  const wrapper = await installWrapper(app);
+  const options = `OXI_TEST=hello "${wrapper}" -e "${WRAPPER_CODE}" %command% -e "${GAME_CODE}" first`;
+  await saveLaunchOptions(app, false, options);
+  await button(app.page, "Play").click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  const recorded = join(app.sandbox.gameDir, "args.txt");
+  await expect.poll(() => readFile(recorded, "utf8").catch(() => "")).not.toBe("");
+  expect(JSON.parse(await readFile(recorded, "utf8"))).toEqual({ v: "hello", a: ["first"] });
+  const wrapped = JSON.parse(await readFile(join(app.sandbox.gameDir, "wrapper.txt"), "utf8"));
+  const game = join(app.sandbox.gameDir, "RimWorldWin64.exe");
+  expect(wrapped.v).toBe("hello");
+  expect(wrapped.a).toEqual([game, "-e", GAME_CODE, "first"]);
+});
+
+test("Play through Steam passes only the arguments after %command%", async ({ app }) => {
+  await saveLaunchOptions(app, true, "OXI_TEST=1 gamemoderun %command% -popupwindow");
+  await button(app.page, "Play").click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  expect(await openedUrls(app.sandbox)).toEqual(["steam://run/294100//-popupwindow/"]);
+});
+
 const BEFORE_LAUNCH = { "oxisort/todds.json": JSON.stringify({ run_before_launch: true }) };
 
 test.describe("with todds before launch on", () => {
