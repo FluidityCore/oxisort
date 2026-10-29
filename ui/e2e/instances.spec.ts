@@ -146,7 +146,9 @@ test("names are unique and renaming changes only the name", async ({ app }) => {
   await dialog.getByRole("button", { name: "Rename" }).click();
   await expect(dialog).toBeHidden();
   await expect(instanceButton(app)).toContainText("Job");
-  const manifest = await readJson<{ name: string }>(join(instanceDir(app, "work"), "instance.json"));
+  const manifest = await readJson<{ name: string }>(
+    join(instanceDir(app, "work"), "instance.json"),
+  );
   expect(manifest.name).toBe("Job");
 });
 
