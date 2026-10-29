@@ -127,10 +127,10 @@ export const commands = {
 	 */
 	redownloadSteamcmdMods: (gameId: string, workshopIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("redownload_steamcmd_mods", { gameId, workshopIds })),
 	/**
-	 *  The ids of the scanned mods that SteamCMD downloaded, which the UI can't tell
-	 *  from local ones.
+	 *  The scanned mods that SteamCMD downloaded and their Workshop items, which the
+	 *  UI can't tell from local mods.
 	 */
-	steamcmdModIds: (gameId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("steamcmd_mod_ids", { gameId })),
+	steamcmdMods: (gameId: string) => typedError<SteamCmdMod[], CommandError>(__TAURI_INVOKE("steamcmd_mods", { gameId })),
 	/**
 	 *  Moves the folders at `paths` to the recycle bin. Each is either a scanned mod's
 	 *  folder (one copy of a duplicated id) or something inside a mod root that the
@@ -1328,6 +1328,12 @@ export type SteamCmdInfo = {
 	/**  Whether the folder was chosen by the user rather than Oxisort's own. */
 	custom_folder: boolean,
 	validate: boolean,
+};
+
+/**  A scanned mod that SteamCMD downloaded, and the Workshop item it came from. */
+export type SteamCmdMod = {
+	mod_id: string,
+	workshop_id: string,
 };
 
 export type SteamUtility = 

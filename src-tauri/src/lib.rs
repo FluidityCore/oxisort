@@ -113,7 +113,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mod_action_commands::convert_mods_to_workshop,
             mod_action_commands::convert_mods_to_steamcmd,
             mod_action_commands::redownload_steamcmd_mods,
-            mod_action_commands::steamcmd_mod_ids,
+            mod_action_commands::steamcmd_mods,
             integrity::delete_mod_folders,
             integrity::copy_stats,
             integrity::set_review_integrity_after_scan,
