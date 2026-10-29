@@ -64,11 +64,7 @@ test("the submenus list their items", async ({ app }) => {
     ],
     [
       ["Tools", "Textures"],
-      [
-        "Optimize active mods",
-        "Optimize all mods",
-        "Delete optimized textures of active mods…",
-      ],
+      ["Optimize active mods", "Optimize all mods", "Delete optimized textures of active mods…"],
     ],
     [["Workshop", "SteamCMD"], ["Install SteamCMD"]],
   ];
