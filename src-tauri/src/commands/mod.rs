@@ -12,6 +12,7 @@ pub mod github_mods;
 pub mod history;
 pub mod ignored;
 pub mod install;
+pub mod instances;
 pub mod integrity;
 pub mod launch;
 pub mod lists;

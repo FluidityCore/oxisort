@@ -44,13 +44,14 @@ pub async fn scan_mods(
     game_id: String,
 ) -> Result<ScanResult, CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let game_dir = settings::load(&state.config_dir, &game_id).game_dir;
+    let game_settings = settings::load(&state.config_dir, &game_id);
     let base = state.config_dir.clone();
     let id = game_id.clone();
-    let (result, rules) =
-        tauri::async_runtime::spawn_blocking(move || load(adapter.as_ref(), game_dir, &base, &id))
-            .await
-            .map_err(|error| CommandError::Internal(error.to_string()))??;
+    let (result, rules) = tauri::async_runtime::spawn_blocking(move || {
+        load(adapter.as_ref(), &game_settings, &base, &id)
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))??;
     let game = LoadedGame {
         paths: result.paths.clone(),
         mods: result.report.mods.clone(),
@@ -170,11 +171,11 @@ fn write_active_list(
 /// Uses the user's game folder when set, otherwise auto-detects.
 fn load(
     adapter: &dyn GameAdapter,
-    game_dir: Option<PathBuf>,
+    game_settings: &settings::GameSettings,
     base: &Path,
     game_id: &str,
 ) -> Result<(ScanResult, Option<RuleSet>), CommandError> {
-    let paths = settings::resolve_paths(adapter, game_dir)?;
+    let paths = settings::resolve_paths(adapter, game_settings)?;
     let mut report = adapter.scan_mods(&paths);
     let game_version = adapter.game_version(&paths);
     // Broken optional files shouldn't hide the mods: report them and go on.

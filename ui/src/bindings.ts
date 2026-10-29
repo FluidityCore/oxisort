@@ -42,6 +42,28 @@ export const commands = {
 	selectedGame: () => __TAURI_INVOKE<string | null>("selected_game"),
 	/**  Remembers `game_id` as the selected game across restarts. */
 	selectGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("select_game", { gameId })),
+	/**  The instances of the game `game_id` names (an instance key works too). */
+	listInstances: (gameId: string) => typedError<Instance[], CommandError>(__TAURI_INVOKE("list_instances", { gameId })),
+	/**  Makes an instance of the game `game_id` names, started as `seed` says. */
+	createInstance: (gameId: string, name: string, seed: Seed) => typedError<Instance, CommandError>(__TAURI_INVOKE("create_instance", { gameId, name, seed })),
+	renameInstance: (gameId: string, name: string) => typedError<Instance, CommandError>(__TAURI_INVOKE("rename_instance", { gameId, name })),
+	/**
+	 *  Deletes the instance `game_id` with its settings, history and lists. The
+	 *  Default instance can't be deleted, and the game's own files are never touched.
+	 */
+	deleteInstance: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_instance", { gameId })),
+	/**
+	 *  Asks where to save, then packs the instance into a zip there. Returns the
+	 *  file's path, or `None` if the user cancelled.
+	 */
+	backupInstance: (gameId: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("backup_instance", { gameId })),
+	/**
+	 *  Asks for a backup made by [`backup_instance`] and makes an instance of
+	 *  the game `game_id` names from it. `None` if the user cancelled.
+	 */
+	restoreInstance: (gameId: string) => typedError<Instance | null, CommandError>(__TAURI_INVOKE("restore_instance", { gameId })),
+	/**  Sets or clears the folder with the game's config the instance uses. */
+	setConfigDir: (gameId: string, configDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_config_dir", { gameId, configDir })),
 	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
@@ -877,6 +899,12 @@ export type GameSettings_Deserialize = {
 	backup_saves_count?: number | null,
 	/**  How many backups are kept; `None` keeps the default. */
 	backup_saves_keep?: number | null,
+	/**
+	 *  Folder holding the game's config (e.g. its active mod list) instead of
+	 *  the one the game uses by default; `None` keeps the default. Lets each
+	 *  instance have its own.
+	 */
+	config_dir?: string | null,
 };
 
 export type GameSettings_Serialize = {
@@ -920,6 +948,12 @@ export type GameSettings_Serialize = {
 	backup_saves_count: number | null,
 	/**  How many backups are kept; `None` keeps the default. */
 	backup_saves_keep: number | null,
+	/**
+	 *  Folder holding the game's config (e.g. its active mod list) instead of
+	 *  the one the game uses by default; `None` keeps the default. Lets each
+	 *  instance have its own.
+	 */
+	config_dir: string | null,
 };
 
 /**  A mod installed from a release, as the panel shows it. */
@@ -973,6 +1007,14 @@ export type ImportedRules = {
  *  the same as having no translations.
  */
 export type InstalledTranslations = { state: "CatalogNeeded" } | { state: "Found"; pairs: TranslationPair[] };
+
+/**  An instance as listed in the instance selector. */
+export type Instance = {
+	/**  What to pass as `game_id` to every command to work in this instance. */
+	key: string,
+	name: string,
+	is_default: boolean,
+};
 
 export type Issue = {
 	kind: IssueKind,
@@ -1370,6 +1412,15 @@ export type SearchSummary = {
 	truncated: boolean,
 	cancelled: boolean,
 };
+
+/**  How a new instance starts. */
+export type Seed = 
+/**  Nothing is set: the game is auto-detected. */
+{ kind: "Empty" } | 
+/**  The game and config folders of the instance with this key. */
+{ kind: "Paths"; from: string } | 
+/**  Everything of the instance with this key: settings, history, lists… */
+{ kind: "Clone"; from: string };
 
 export type Severity = "Error" | "Warning";
 

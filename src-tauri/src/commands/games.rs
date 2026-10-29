@@ -50,8 +50,7 @@ pub fn select_game(state: State<'_, AppState>, game_id: String) -> Result<(), Co
 
 fn entry(adapter: &dyn GameAdapter, base: &Path) -> GameEntry {
     let info = GameInfo::of(adapter);
-    let game_dir = settings::load(base, &info.id).game_dir;
-    let detected = settings::resolve_paths(adapter, game_dir).is_ok();
+    let detected = settings::resolve_paths(adapter, &settings::load(base, &info.id)).is_ok();
     GameEntry { info, detected }
 }
 
