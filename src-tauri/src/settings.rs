@@ -50,6 +50,10 @@ pub struct GameSettings {
     pub backup_saves_count: Option<u32>,
     /// How many backups are kept; `None` keeps the default.
     pub backup_saves_keep: Option<u32>,
+    /// Folder holding the game's config (e.g. its active mod list) instead of
+    /// the one the game uses by default; `None` keeps the default. Lets each
+    /// instance have its own.
+    pub config_dir: Option<PathBuf>,
 }
 
 /// Settings that belong to the app, not to one game.
@@ -102,15 +106,20 @@ pub fn save_app(base: &Path, settings: &AppSettings) -> Result<(), CommandError>
     write_json(&app_settings_path(base), settings)
 }
 
-/// Finds the game: the user's folder when set, otherwise auto-detect.
+/// Finds the game: the user's folder when set, otherwise auto-detect. The
+/// user's config folder, when set, replaces the game's own.
 pub fn resolve_paths(
     adapter: &dyn GameAdapter,
-    game_dir: Option<PathBuf>,
+    settings: &GameSettings,
 ) -> Result<GamePaths, CommandError> {
-    Ok(match game_dir {
-        Some(dir) => adapter.paths_from_game_dir(&dir)?,
+    let mut paths = match &settings.game_dir {
+        Some(dir) => adapter.paths_from_game_dir(dir)?,
         None => adapter.detect_paths()?,
-    })
+    };
+    if let Some(config_dir) = &settings.config_dir {
+        paths.config_dir = Some(config_dir.clone());
+    }
+    Ok(paths)
 }
 
 pub(crate) fn read_json<T: DeserializeOwned + Default>(path: &Path) -> T {

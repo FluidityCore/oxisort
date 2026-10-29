@@ -1,0 +1,144 @@
+use std::path::PathBuf;
+
+use oxisort_core::FileFilter;
+use tauri::{AppHandle, State};
+
+use super::lists::{Dialog, ask_path};
+use crate::error::CommandError;
+use crate::instances::{self, Instance, Seed};
+use crate::settings::{self, GameSettings};
+use crate::state::AppState;
+
+const BACKUP_FILTER: FileFilter = FileFilter {
+    name: "Instance backup",
+    extensions: &["zip"],
+    default_file_name: "instance-backup.zip",
+};
+
+/// The game of `key`, once it is known to be a registered one.
+fn game_of<'a>(state: &AppState, key: &'a str) -> Result<&'a str, CommandError> {
+    let (game, _) =
+        instances::split_key(key).ok_or_else(|| CommandError::UnknownGame(key.to_string()))?;
+    state.adapter(game)?;
+    Ok(game)
+}
+
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, CommandError> + Send + 'static,
+) -> Result<T, CommandError> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// The instances of the game `game_id` names (an instance key works too).
+#[tauri::command]
+#[specta::specta]
+pub async fn list_instances(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Vec<Instance>, CommandError> {
+    let game = game_of(&state, &game_id)?.to_string();
+    let base = state.config_dir.clone();
+    blocking(move || Ok(instances::list(&base, &game))).await
+}
+
+/// Makes an instance of the game `game_id` names, started as `seed` says.
+#[tauri::command]
+#[specta::specta]
+pub async fn create_instance(
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+    seed: Seed,
+) -> Result<Instance, CommandError> {
+    let game = game_of(&state, &game_id)?.to_string();
+    let base = state.config_dir.clone();
+    blocking(move || instances::create(&base, &game, &name, &seed)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn rename_instance(
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+) -> Result<Instance, CommandError> {
+    game_of(&state, &game_id)?;
+    instances::rename(&state.config_dir, &game_id, &name)
+}
+
+/// Deletes the instance `game_id` with its settings, history and lists. The
+/// Default instance can't be deleted, and the game's own files are never touched.
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_instance(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<(), CommandError> {
+    game_of(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    let key = game_id.clone();
+    blocking(move || instances::delete(&base, &key)).await?;
+    state.forget(&game_id)
+}
+
+/// Asks where to save, then packs the instance into a zip there. Returns the
+/// file's path, or `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn backup_instance(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<String>, CommandError> {
+    game_of(&state, &game_id)?;
+    let Some(archive) = ask_path(app, BACKUP_FILTER, Dialog::Save).await? else {
+        return Ok(None);
+    };
+    let base = state.config_dir.clone();
+    let shown = archive.display().to_string();
+    blocking(move || instances::backup(&base, &game_id, &archive)).await?;
+    Ok(Some(shown))
+}
+
+/// Asks for a backup made by [`backup_instance`] and makes an instance of
+/// the game `game_id` names from it. `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn restore_instance(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<Instance>, CommandError> {
+    game_of(&state, &game_id)?;
+    let Some(archive) = ask_path(app, BACKUP_FILTER, Dialog::Open).await? else {
+        return Ok(None);
+    };
+    let base = state.config_dir.clone();
+    let adapters = state.adapters();
+    let restored = blocking(move || {
+        instances::restore(&base, &archive, |game| {
+            adapters.iter().any(|adapter| adapter.id().as_str() == game)
+        })
+    })
+    .await?;
+    Ok(Some(restored))
+}
+
+/// Sets or clears the folder with the game's config the instance uses.
+#[tauri::command]
+#[specta::specta]
+pub fn set_config_dir(
+    state: State<'_, AppState>,
+    game_id: String,
+    config_dir: Option<String>,
+) -> Result<GameSettings, CommandError> {
+    state.adapter(&game_id)?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.config_dir = config_dir
+        .map(|dir| PathBuf::from(dir.trim()))
+        .filter(|dir| !dir.as_os_str().is_empty());
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}

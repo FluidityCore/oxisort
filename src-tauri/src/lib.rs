@@ -14,6 +14,7 @@ pub mod github_mods;
 pub mod github_releases;
 pub mod history;
 pub mod ignored_issues;
+pub mod instances;
 pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
@@ -59,11 +60,11 @@ use crate::commands::workshop_downloads as workshop_download_commands;
 use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
     file_search as file_search_commands, files, game_process as game_process_commands, games,
-    history as history_commands, ignored, install, integrity, launch, lists, logs as log_commands,
-    mods, notes, recent_updates, replacements as replacement_commands, saves as saves_commands,
-    settings as settings_commands, steamcmd as steamcmd_commands, subscribe,
-    todds as todds_commands, troubleshooting, unsubscribe, updates,
-    user_rules as user_rules_commands, workshop,
+    history as history_commands, ignored, install, instances as instance_commands, integrity,
+    launch, lists, logs as log_commands, mods, notes, recent_updates,
+    replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
+    steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
+    unsubscribe, updates, user_rules as user_rules_commands, workshop,
 };
 use crate::state::AppState;
 
@@ -87,6 +88,13 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             games::list_games,
             games::selected_game,
             games::select_game,
+            instance_commands::list_instances,
+            instance_commands::create_instance,
+            instance_commands::rename_instance,
+            instance_commands::delete_instance,
+            instance_commands::backup_instance,
+            instance_commands::restore_instance,
+            instance_commands::set_config_dir,
             settings_commands::game_info,
             settings_commands::get_settings,
             settings_commands::get_app_settings,
