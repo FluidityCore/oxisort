@@ -9,6 +9,7 @@ use crate::catalog::Catalog;
 use crate::error::CommandError;
 use crate::file_search::FileSearches;
 use crate::folder_stats::FolderStats;
+use crate::instances;
 use crate::running::RunningGames;
 use crate::steamcmd::job::DownloadJob;
 use crate::todds::job::ToddsJob;
@@ -185,11 +186,24 @@ impl AppState {
             .collect()
     }
 
+    /// The adapter of the game `game_id` names. `game_id` is an instance key
+    /// (see [`instances`]): the game's id, or the id of one of its instances.
     pub fn adapter(&self, game_id: &str) -> Result<Arc<dyn GameAdapter>, CommandError> {
-        self.adapters
-            .get(game_id)
-            .cloned()
-            .ok_or_else(|| CommandError::UnknownGame(game_id.to_string()))
+        let unknown = || CommandError::UnknownGame(game_id.to_string());
+        let (game, _) = instances::split_key(game_id).ok_or_else(unknown)?;
+        if !instances::exists(&self.config_dir, game_id) {
+            return Err(unknown());
+        }
+        self.adapters.get(game).cloned().ok_or_else(unknown)
+    }
+
+    /// Drops everything kept in memory for the instance `key`, e.g. once it was deleted.
+    pub fn forget(&self, key: &str) -> Result<(), CommandError> {
+        self.lock()?.remove(key);
+        self.lock_stats()?.remove(key);
+        self.lock_pages()?.remove(key);
+        self.lock_catalogs()?.remove(key);
+        Ok(())
     }
 
     /// Keeps the new scan of `game_id` and forgets its folder stats.
