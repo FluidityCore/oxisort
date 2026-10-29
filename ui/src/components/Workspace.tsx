@@ -18,6 +18,7 @@ import { UnsubscribeModsDialog } from "@/components/mods/UnsubscribeModsDialog";
 import { CleanTexturesDialog } from "@/components/textures/CleanTexturesDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
+import { useOpenInEditor } from "@/hooks/useExternalEditor";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useModOptions } from "@/hooks/useModOptions";
 import { useIssues } from "@/hooks/useIssues";
@@ -117,6 +118,7 @@ export function Workspace(props: WorkspaceProps) {
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
   const modOptions = useModOptions(gameId, state.scan, state.mods, steamcmd, onModsRemoved);
   useFolderStats(gameId, state.scan, dispatch);
+  const editor = useOpenInEditor(gameId);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
     if (result.status === "error") toast.error(describeError(result.error));
@@ -145,6 +147,7 @@ export function Workspace(props: WorkspaceProps) {
     dispatch,
     onOpenFolder: (id: string) => void openFolder(id),
     onOpenUrl: (id: string) => void openUrl(id),
+    onOpenInEditor: (id: string) => void editor.openMod(id),
     onDelete: deletion.request,
     onUnsubscribe: unsubscription.request,
     onEditRules: userRules.show,
