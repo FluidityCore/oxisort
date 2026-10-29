@@ -63,7 +63,9 @@ test("the font size and the font family apply at once", async ({ app }) => {
 
   await dialog.getByRole("combobox", { name: "Font size" }).selectOption({ label: "Large" });
   await expect(html).toHaveCSS("font-size", "18px");
-  await dialog.getByRole("combobox", { name: "Font" }).selectOption({ label: "Monospace" });
+  await dialog
+    .getByRole("combobox", { name: "Font", exact: true })
+    .selectOption({ label: "Monospace" });
   await expect(html).toHaveCSS("font-family", /monospace/);
 
   const saved = await savedAppearance(app.sandbox.configDir);
