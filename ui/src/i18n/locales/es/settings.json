@@ -75,7 +75,7 @@
     "viaSteam": "Iniciar a través de Steam",
     "argsPlaceholder": "Argumentos adicionales, p. ej. -popupwindow",
     "args": "Argumentos personalizados",
-    "argsHelp": "Se agregan después de los argumentos propios del juego. Usa comillas en los valores con espacios.",
+    "argsHelp": "Se agregan después de los argumentos propios del juego. Usa comillas en los valores con espacios. También sirve la sintaxis de Steam: VAR=valor wrapper %command% args ejecuta el juego con ese wrapper y esas variables, salvo al lanzar por Steam, que solo recibe los argumentos (y macOS ignora los wrappers).",
     "save": "Guardar opciones de inicio"
   },
   "runningGame": {
