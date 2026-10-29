@@ -3,6 +3,8 @@
 //!
 //! Adapted from RimSort app/utils/dds_utility.py (GPL-3.0).
 
+use std::collections::HashSet;
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -39,20 +41,35 @@ pub fn find(folder: &Path) -> Vec<PathBuf> {
         let Ok(entries) = fs::read_dir(&dir) else {
             continue;
         };
+        let mut files = Vec::new();
         for path in entries.flatten().map(|entry| entry.path()) {
             if path.is_dir() {
                 pending.push(path);
-            } else if is_orphan(&path) {
-                found.push(path);
+            } else {
+                files.push(path);
             }
         }
+        found.extend(orphans_among(files));
     }
     found.sort();
     found
 }
 
-fn is_orphan(path: &Path) -> bool {
-    has_extension(path, DDS) && !path.with_extension(PNG).exists()
+/// The `.dds` files of one folder whose stem no `.png` of that folder shares.
+/// Extensions are compared ignoring case without asking the file system, which
+/// only folds case on some platforms.
+fn orphans_among(files: Vec<PathBuf>) -> Vec<PathBuf> {
+    let pngs: HashSet<&OsStr> = files
+        .iter()
+        .filter(|path| has_extension(path, PNG))
+        .filter_map(|path| path.file_stem())
+        .collect();
+    files
+        .iter()
+        .filter(|path| has_extension(path, DDS))
+        .filter(|path| path.file_stem().is_some_and(|stem| !pngs.contains(stem)))
+        .cloned()
+        .collect()
 }
 
 fn has_extension(path: &Path, wanted: &str) -> bool {
