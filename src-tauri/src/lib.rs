@@ -15,10 +15,12 @@ pub mod ignored_issues;
 pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
+pub mod log_watch;
 pub mod logs;
 pub mod mod_install;
 pub mod mod_lists;
 pub mod no_version_warning;
+pub mod privatebin;
 pub mod process;
 pub mod remote_db;
 pub mod replacements;
@@ -156,6 +158,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             updates::open_update_page,
             log_commands::list_logs,
             log_commands::read_log,
+            log_commands::log_rules,
+            log_commands::watch_log,
+            log_commands::stop_log_watch,
+            log_commands::upload_log,
             troubleshooting::list_config_resets,
             troubleshooting::reset_config,
             troubleshooting::verify_game_files,

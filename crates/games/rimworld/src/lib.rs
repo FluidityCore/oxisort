@@ -18,7 +18,7 @@ mod workshop;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
+    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, LogRules,
     RemoteVersion, Replacement, RuleSet, ScanReport, SearchLayout, SortRules,
 };
 
@@ -60,6 +60,19 @@ impl GameAdapter for RimWorld {
     // Adapted from RimSort app/views/main_content_panel.py (GPL-3.0).
     fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
         paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
+    }
+
+    // Adapted from RimSort app/views/player_log_tab.py (GPL-3.0).
+    fn log_rules(&self) -> LogRules {
+        LogRules {
+            key_conflicts: &["key binding conflict"],
+            mod_problems: &[
+                r"\[[^\]]+\].*(error|warning|exception)",
+                r"mod.*(conflict|issue)",
+                r"could not resolve cross-reference",
+                r"config error in",
+            ],
+        }
     }
 
     fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
@@ -292,6 +305,13 @@ mod tests {
         assert_eq!(RimWorld.log_dir(&paths), Some("user".into()));
         paths.config_dir = None;
         assert_eq!(RimWorld.log_dir(&paths), None);
+    }
+
+    #[test]
+    fn the_game_has_its_own_log_rules() {
+        let rules = RimWorld.log_rules();
+        assert!(!rules.key_conflicts.is_empty());
+        assert!(!rules.mod_problems.is_empty());
     }
 
     #[test]
