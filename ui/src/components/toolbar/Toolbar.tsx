@@ -13,6 +13,7 @@ import { WorkshopMenu } from "@/components/toolbar/WorkshopMenu";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { GithubMods } from "@/hooks/useGithubMods";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
 import { SHORTCUTS } from "@/lib/shortcuts";
@@ -58,6 +59,7 @@ type ToolbarProps = {
   /** The Workshop download list: how many items it holds, and a way to open it. */
   downloadList: { count: number; onOpen: () => void };
   replacements: Replacements;
+  github: GithubMods;
   textures: ToddsRun;
 };
 
@@ -98,6 +100,7 @@ function ToolbarMenus(props: ToolbarProps) {
         disabled={disabled}
         onModInstalled={props.onModInstalled}
         replacements={props.replacements}
+        github={props.github}
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
         onActivateDependencies={props.onActivateDependencies}
