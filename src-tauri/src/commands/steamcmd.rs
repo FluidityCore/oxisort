@@ -6,6 +6,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::error::CommandError;
+use crate::mod_actions;
 use crate::state::AppState;
 use crate::steamcmd::job::{self, DownloadJob, DownloadStatus, Plan};
 use crate::steamcmd::{self, Layout, SteamCmdSettings, install, script};
@@ -32,7 +33,7 @@ fn info_of(state: &AppState) -> SteamCmdInfo {
     }
 }
 
-fn layout_of(state: &AppState) -> Layout {
+pub(crate) fn layout_of(state: &AppState) -> Layout {
     Layout::new(
         &state.config_dir,
         &steamcmd::load_settings(&state.config_dir),
@@ -101,12 +102,33 @@ pub fn start_steamcmd_download(
     game_id: String,
     workshop_ids: Vec<String>,
 ) -> Result<(), CommandError> {
-    let adapter = state.adapter(&game_id)?;
+    begin_download(&state, &game_id, &workshop_ids, Download::default())
+}
+
+/// Local copies of items, by Workshop id, to delete once the item is downloaded and linked.
+pub(crate) type Replaces = Vec<(String, PathBuf)>;
+
+/// What a download does beyond fetching the items.
+#[derive(Default)]
+pub(crate) struct Download {
+    /// Ask SteamCMD to check every file even if the settings don't, so items
+    /// whose files were removed are fetched again.
+    pub validate: bool,
+    pub replaces: Replaces,
+}
+
+pub(crate) fn begin_download(
+    state: &AppState,
+    game_id: &str,
+    workshop_ids: &[String],
+    download: Download,
+) -> Result<(), CommandError> {
+    let adapter = state.adapter(game_id)?;
     let app_id = adapter.steam_app_id().ok_or_else(|| {
         CommandError::Unavailable(format!("{} isn't on Steam", adapter.display_name()))
     })?;
-    let ids = script::clean_ids(&workshop_ids)?;
-    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
+    let ids = script::clean_ids(workshop_ids)?;
+    let paths = state.with_game(game_id, |game| game.paths.clone())?;
     let install_dir = adapter.install_dir(&paths).ok_or_else(|| {
         CommandError::Unavailable(format!(
             "{} has no folder to install mods into",
@@ -126,15 +148,19 @@ pub fn start_steamcmd_download(
         layout,
         app_id,
         ids,
-        validate: settings.validate,
+        validate: settings.validate || download.validate,
         install_dir,
     };
-    spawn_download(Arc::clone(&state.steamcmd), plan);
+    spawn_download(Arc::clone(&state.steamcmd), plan, download.replaces);
     Ok(())
 }
 
-fn spawn_download(job: Arc<DownloadJob>, plan: Plan) {
-    thread::spawn(move || job::run(&job, &plan));
+fn spawn_download(job: Arc<DownloadJob>, plan: Plan, replaces: Replaces) {
+    thread::spawn(move || {
+        job::run_with(&job, &plan, |job| {
+            mod_actions::remove_replaced(job, &replaces)
+        });
+    });
 }
 
 /// The latest download's live log and each item's result.

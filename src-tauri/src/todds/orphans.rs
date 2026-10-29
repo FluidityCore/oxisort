@@ -72,7 +72,7 @@ fn orphans_among(files: Vec<PathBuf>) -> Vec<PathBuf> {
         .collect()
 }
 
-fn has_extension(path: &Path, wanted: &str) -> bool {
+pub(crate) fn has_extension(path: &Path, wanted: &str) -> bool {
     path.extension()
         .is_some_and(|extension| extension.eq_ignore_ascii_case(wanted))
 }
