@@ -31,6 +31,12 @@ import {
   type NoVersionWarningServer,
 } from "./no-version-warning-server";
 import { NO_STEAM_REPORT, writeSteamHelper } from "./steam-helper";
+import {
+  UNREACHABLE_GITHUB_URL,
+  startGithubApi,
+  type GithubApi,
+  type GithubRelease,
+} from "./github-server";
 import { startReleasesServer, type ReleasesServer } from "./releases-server";
 import { writeSteamCmd, type SteamCmdItem } from "./steamcmd";
 import { writeTodds } from "./todds";
@@ -53,6 +59,8 @@ export type App = {
   noVersionWarningServer: NoVersionWarningServer | null;
   rentryServer: RentryServer | null;
   releasesServer: ReleasesServer | null;
+  /** The stand-in GitHub releases API, when the test serves releases with `githubApi`. */
+  githubApi: GithubApi | null;
   /** The stand-in PrivateBin server, when the test sets `privateBin`. */
   privateBinServer: PrivateBinServer | null;
   process: ChildProcess;
@@ -81,6 +89,7 @@ function launch(
   releasesUrl: string,
   todds: string,
   privateBinUrl: string,
+  githubUrl: string,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -104,6 +113,7 @@ function launch(
       OXISORT_RELEASES_URL: releasesUrl,
       OXISORT_TODDS: todds,
       OXISORT_PRIVATEBIN_URL: privateBinUrl,
+      OXISORT_GITHUB_API_URL: githubUrl,
       OXISORT_NO_WINDOW_STATE: "1",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
@@ -180,6 +190,8 @@ type Options = {
    */
   steamCmd: { items: SteamCmdItem[] } | null;
   releaseTag: string | null;
+  /** The releases of `repo` (`owner/name`) a stand-in for GitHub serves; else GitHub is unreachable. */
+  githubApi: { repo: string; releases: GithubRelease[] } | null;
   /** Whether todds is installed, as a stand-in that records what it is run with (see `todds.ts`). */
   todds: boolean;
   /** Whether a stand-in PrivateBin server takes the uploaded logs; else uploads reach no server. */
@@ -202,6 +214,7 @@ export const test = base.extend<{ app: App } & Options>({
   collections: [[], { option: true }],
   steamCmd: [null, { option: true }],
   releaseTag: [null, { option: true }],
+  githubApi: [null, { option: true }],
   todds: [false, { option: true }],
   privateBin: [false, { option: true }],
   seedFiles: [{}, { option: true }],
@@ -221,6 +234,7 @@ export const test = base.extend<{ app: App } & Options>({
       collections,
       steamCmd,
       releaseTag,
+      githubApi: githubSetup,
       todds,
       privateBin,
       seedFiles,
@@ -246,6 +260,9 @@ export const test = base.extend<{ app: App } & Options>({
     const rentryUrl = rentryServer?.url ?? UNREACHABLE_RENTRY_URL;
     const steamCmdProgram = steamCmd ? await writeSteamCmd(sandbox, steamCmd.items) : "";
     const releasesServer = releaseTag ? await startReleasesServer(releaseTag) : null;
+    const githubApi = githubSetup
+      ? await startGithubApi(sandbox.root, githubSetup.repo, githubSetup.releases)
+      : null;
     await writeFiles(sandbox, seedFiles);
     const toddsProgram = todds ? await writeTodds(sandbox) : "";
     const privateBinServer = privateBin ? await startPrivateBinServer() : null;
@@ -264,6 +281,7 @@ export const test = base.extend<{ app: App } & Options>({
       releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
       toddsProgram,
       privateBinServer?.url ?? UNREACHABLE_PRIVATEBIN_URL,
+      githubApi?.url ?? UNREACHABLE_GITHUB_URL,
     );
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
@@ -278,6 +296,7 @@ export const test = base.extend<{ app: App } & Options>({
       noVersionWarningServer,
       rentryServer,
       releasesServer,
+      githubApi,
       privateBinServer,
       process: child,
       requestClose: () => postClose(pid),
@@ -291,6 +310,7 @@ export const test = base.extend<{ app: App } & Options>({
     await noVersionWarningServer?.close();
     await rentryServer?.close();
     await releasesServer?.close();
+    await githubApi?.close();
     await privateBinServer?.close();
     await removeSandbox(sandbox);
   },
