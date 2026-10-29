@@ -8,6 +8,7 @@ import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
 import { LastSaveSection } from "@/components/settings/LastSaveSection";
+import { LoadTimesSection } from "@/components/settings/LoadTimesSection";
 import { SavesBackupSection } from "@/components/settings/SavesBackupSection";
 import { RecentUpdatesSection } from "@/components/settings/RecentUpdatesSection";
 import { LaunchSection } from "@/components/settings/LaunchSection";
@@ -109,6 +110,7 @@ function SettingsSections({
       <SortSection gameId={gameId} saved={settings} />
       <IntegritySection gameId={gameId} saved={settings} />
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
+      <LoadTimesSection gameId={gameId} saved={settings} />
       <RecentUpdatesSection gameId={gameId} saved={settings} onChanged={onRecentDaysChanged} />
       <SavesBackupSection gameId={gameId} saved={settings} />
       {game.steam && <SteamCmdSection />}

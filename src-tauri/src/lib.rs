@@ -57,6 +57,7 @@ use tauri_specta::{Builder, collect_commands};
 use crate::commands::databases as database_commands;
 use crate::commands::editor as editor_commands;
 use crate::commands::github_mods as github_commands;
+use crate::commands::load_times as load_time_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
@@ -193,6 +194,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             saves_commands::import_save_list,
             saves_commands::set_saves_backup,
             saves_commands::open_saves_backups,
+            load_time_commands::get_mod_load_times,
+            load_time_commands::set_hide_load_times,
             launch::launch_game,
             editor_commands::pick_editor_program,
             editor_commands::set_external_editor,

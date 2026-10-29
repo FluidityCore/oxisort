@@ -9,6 +9,7 @@ import integrity from "./en/integrity.json";
 import issues from "./en/issues.json";
 import language from "./en/language.json";
 import lastSave from "./en/lastSave.json";
+import loadTimes from "./en/loadTimes.json";
 import savesBackup from "./en/savesBackup.json";
 import recent from "./en/recent.json";
 import log from "./en/log.json";
@@ -39,6 +40,7 @@ export const en = {
   issues,
   language,
   lastSave,
+  loadTimes,
   savesBackup,
   log,
   recent,

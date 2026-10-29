@@ -51,6 +51,7 @@ import { useShortcuts } from "@/hooks/useShortcuts";
 import { useSortReview } from "@/hooks/useSortReview";
 import { useIntegrity } from "@/hooks/useIntegrity";
 import { useLastSave } from "@/hooks/useLastSave";
+import { LoadTimesProvider, useReloadLoadTimes } from "@/hooks/useLoadTimes";
 import { useRecentDays } from "@/hooks/useRecentDays";
 import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
@@ -94,12 +95,14 @@ function GameScreen() {
     );
   }
   return (
-    <ModManager
-      key={state.gameId}
-      gameId={state.gameId}
-      games={state.games}
-      onSelectGame={select}
-    />
+    <LoadTimesProvider gameId={state.gameId}>
+      <ModManager
+        key={state.gameId}
+        gameId={state.gameId}
+        games={state.games}
+        onSelectGame={select}
+      />
+    </LoadTimesProvider>
   );
 }
 
@@ -138,6 +141,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
   const integrity = useIntegrity(gameId, ready);
   const lastSave = useLastSave(gameId, ready?.scan ?? null);
+  useReloadLoadTimes(ready?.scan ?? null);
   const recentDays = useRecentDays(gameId);
   return {
     ...list,

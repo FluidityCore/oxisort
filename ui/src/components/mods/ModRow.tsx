@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { IssueIcon } from "@/components/mods/IssueIcon";
+import { LoadTimeBadge } from "@/components/mods/LoadTimeBadge";
 import { ModTooltip } from "@/components/mods/ModTooltip";
 import { NoteBadges } from "@/components/mods/NoteBadges";
 import { RecentBadge } from "@/components/mods/RecentBadge";
@@ -94,6 +95,7 @@ export function ModRow({
       )}
       <span className="min-w-0 flex-1 truncate">{mod.name}</span>
       <NoteBadges note={note} />
+      <LoadTimeBadge modId={mod.id.id} />
       <SaveBadge mark={saveMark} />
       <RecentBadge recent={recent} />
       <TranslationIcon names={translations} />

@@ -17,6 +17,7 @@ pub mod instances;
 pub mod integrity;
 pub mod launch;
 pub mod lists;
+pub mod load_times;
 pub mod logs;
 pub mod mod_actions;
 pub mod mods;
