@@ -3,7 +3,7 @@
 //!
 //! Adapted from RimSort app/utils/acf_utils.py (GPL-3.0).
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::iter::Peekable;
 use std::str::Chars;
 
@@ -71,6 +71,69 @@ pub fn workshop_times(text: &str) -> Result<HashMap<String, u64>, String> {
         .into_iter()
         .filter_map(|item| Some((item.id, item.time_updated?)))
         .collect())
+}
+
+/// The sections of `AppWorkshop` that hold one block per Workshop item.
+const ITEM_SECTIONS: [&str; 2] = ["WorkshopItemsInstalled", "WorkshopItemDetails"];
+
+/// Ids of the items that the `.acf` records, installed or in its details, but
+/// that are not in `present` (the folders on disk), sorted.
+pub fn orphaned_items(text: &str, present: &HashSet<String>) -> Result<Vec<String>, String> {
+    let root = parse(text.trim_start_matches('\u{feff}'))?;
+    let app = child_block(&root, "AppWorkshop").ok_or(MISSING_SECTION)?;
+    let orphans: BTreeSet<&String> = ITEM_SECTIONS
+        .iter()
+        .filter_map(|section| child_block(app, section))
+        .flatten()
+        .map(|(id, _)| id)
+        .filter(|id| !present.contains(*id))
+        .collect();
+    Ok(orphans.into_iter().cloned().collect())
+}
+
+/// The `.acf` without the items `ids`, in both sections. The rest of the file
+/// is kept, written in Steam's usual formatting.
+pub fn without_items(text: &str, ids: &[String]) -> Result<String, String> {
+    let mut root = parse(text.trim_start_matches('\u{feff}'))?;
+    let app = root.iter_mut().find_map(|(name, entry)| match entry {
+        Entry::Block(app) if name.eq_ignore_ascii_case("AppWorkshop") => Some(app),
+        _ => None,
+    });
+    for (name, entry) in app.ok_or(MISSING_SECTION)?.iter_mut() {
+        let is_section = ITEM_SECTIONS
+            .iter()
+            .any(|section| name.eq_ignore_ascii_case(section));
+        if let (true, Entry::Block(section)) = (is_section, entry) {
+            section.retain(|(id, _)| !ids.contains(id));
+        }
+    }
+    let mut out = String::new();
+    write_block(&root, 0, &mut out);
+    Ok(out)
+}
+
+fn write_block(block: &Block, depth: usize, out: &mut String) {
+    let indent = "\t".repeat(depth);
+    for (key, entry) in block {
+        let key = escaped(key);
+        match entry {
+            Entry::Value(value) => {
+                out.push_str(&format!("{indent}\"{key}\"\t\t\"{}\"\n", escaped(value)));
+            }
+            Entry::Block(inner) => {
+                out.push_str(&format!("{indent}\"{key}\"\n{indent}{{\n"));
+                write_block(inner, depth + 1, out);
+                out.push_str(&format!("{indent}}}\n"));
+            }
+        }
+    }
+}
+
+fn escaped(text: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('\n', "\\n")
+        .replace('\t', "\\t")
 }
 
 fn number(block: &Block, key: &str) -> Option<u64> {
@@ -259,6 +322,47 @@ mod tests {
             SAMPLE.replace("\"NeedsUpdate\"", "// inline\n\"NeedsUpdate\"")
         );
         assert_eq!(workshop_times(&text).expect("valid acf").len(), 2);
+    }
+
+    #[test]
+    fn finds_items_without_a_folder_in_either_section() {
+        let present: HashSet<String> = ["818773962".to_string()].into();
+        let orphans = orphaned_items(SAMPLE, &present).expect("valid acf");
+        assert_eq!(orphans, ["2009463077", "555"]);
+    }
+
+    #[test]
+    fn removes_items_from_both_sections_and_keeps_the_rest() {
+        let ids = ["2009463077".to_string(), "555".to_string()];
+        let cleaned = without_items(SAMPLE, &ids).expect("valid acf");
+        assert!(!cleaned.contains("2009463077") && !cleaned.contains("\"555\""));
+        let items = workshop_items(&cleaned).expect("still valid");
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].id, "818773962");
+        assert_eq!(items[0].time_updated, Some(1_600_000_000));
+        let root = parse(&cleaned).expect("valid acf");
+        let app = child_block(&root, "AppWorkshop").expect("app");
+        assert_eq!(child_value(app, "SizeOnDisk"), Some("1203412"));
+        let details = child_block(app, "WorkshopItemDetails").expect("details");
+        assert!(details.is_empty());
+    }
+
+    #[test]
+    fn escapes_survive_a_rewrite() {
+        let rewritten = without_items(SAMPLE, &[]).expect("valid acf");
+        let root = parse(&rewritten).expect("valid acf");
+        let app = child_block(&root, "AppWorkshop").expect("app");
+        let items = child_block(app, "WorkshopItemsInstalled").expect("items");
+        let Some((_, Entry::Block(item))) = items.iter().find(|(id, _)| id == "818773962") else {
+            panic!("item present");
+        };
+        assert_eq!(child_value(item, "note"), Some(r#"say "hi" in C:\mods"#));
+    }
+
+    #[test]
+    fn cleaning_a_file_without_the_section_is_an_error() {
+        assert!(without_items("\"Other\" { }", &[]).is_err());
+        assert!(orphaned_items("\"Other\" { }", &HashSet::new()).is_err());
     }
 
     #[test]
