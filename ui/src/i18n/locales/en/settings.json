@@ -75,7 +75,7 @@
     "viaSteam": "Launch through Steam",
     "argsPlaceholder": "Extra arguments, e.g. -popupwindow",
     "args": "Custom arguments",
-    "argsHelp": "Added after the game's own arguments. Use quotes around values with spaces.",
+    "argsHelp": "Added after the game's own arguments. Use quotes around values with spaces. Steam's syntax also works: VAR=value wrapper %command% args runs the game through the wrapper with those variables, except when launching through Steam, which only takes the arguments (and macOS ignores wrappers).",
     "save": "Save launch options"
   },
   "runningGame": {

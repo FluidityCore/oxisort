@@ -1,5 +1,60 @@
-//! Pure helpers for the launch options: splitting the user's arguments and
-//! building the Steam URL that starts a game.
+//! Pure helpers for the launch options: splitting the user's arguments,
+//! reading Steam's `VAR=value wrapper %command% args` syntax and building the
+//! Steam URL that starts a game.
+
+/// Where the game goes in the launch options, as in Steam's own syntax.
+const PLACEHOLDER: &str = "%command%";
+
+/// The launch options split into the parts that start the game.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct LaunchCommand {
+    /// Environment variables of the launched process (`VAR=value` before `%command%`).
+    pub env: Vec<(String, String)>,
+    /// A program and its arguments that start the game in its place (the other
+    /// words before `%command%`).
+    pub wrapper: Vec<String>,
+    /// Extra game arguments: the words after `%command%`, or all of them when
+    /// there's no `%command%`.
+    pub args: Vec<String>,
+}
+
+/// Reads the user's launch options. Without `%command%` every word is an extra
+/// game argument; with it, the leading `VAR=value` words are variables, the
+/// rest before it are the wrapper and the ones after it are game arguments.
+/// Adapted from RimSort app/utils/launch_command_parser.py (GPL-3.0)
+pub fn parse_launch(text: &str) -> LaunchCommand {
+    let mut words = split_args(text);
+    let Some(at) = words.iter().position(|word| word == PLACEHOLDER) else {
+        return LaunchCommand {
+            args: words,
+            ..LaunchCommand::default()
+        };
+    };
+    let args = words.split_off(at + 1);
+    words.pop();
+    let wrapper = words.split_off(leading_assignments(&words));
+    let env = words.iter().filter_map(|word| assignment(word)).collect();
+    LaunchCommand { env, wrapper, args }
+}
+
+/// How many words from the start are `VAR=value`.
+fn leading_assignments(words: &[String]) -> usize {
+    words
+        .iter()
+        .take_while(|word| assignment(word).is_some())
+        .count()
+}
+
+/// `NAME=value` with a shell-style variable name, split at the first `=`.
+fn assignment(word: &str) -> Option<(String, String)> {
+    let (name, value) = word.split_once('=')?;
+    let mut chars = name.chars();
+    let valid = chars
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_');
+    valid.then(|| (name.to_string(), value.to_string()))
+}
 
 /// Splits the user's arguments the way a shell would, minus escapes (so Windows
 /// paths keep their backslashes): whitespace separates arguments, and single or
@@ -104,6 +159,104 @@ mod tests {
     #[test]
     fn backslashes_are_kept() {
         assert_eq!(split_args(r"C:\Games\x"), strings(&[r"C:\Games\x"]));
+    }
+
+    fn parsed(text: &str) -> LaunchCommand {
+        parse_launch(text)
+    }
+
+    fn pairs(items: &[(&str, &str)]) -> Vec<(String, String)> {
+        items
+            .iter()
+            .map(|(name, value)| (name.to_string(), value.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn without_the_placeholder_every_word_is_a_game_argument() {
+        let launch = parsed("FOO=1 gamemoderun -popupwindow");
+        assert_eq!(
+            launch.args,
+            strings(&["FOO=1", "gamemoderun", "-popupwindow"])
+        );
+        assert!(launch.env.is_empty());
+        assert!(launch.wrapper.is_empty());
+    }
+
+    #[test]
+    fn empty_options_are_empty() {
+        assert_eq!(parsed("  "), LaunchCommand::default());
+    }
+
+    #[test]
+    fn the_placeholder_alone_adds_nothing() {
+        assert_eq!(parsed("%command%"), LaunchCommand::default());
+    }
+
+    #[test]
+    fn words_after_the_placeholder_are_game_arguments() {
+        let launch = parsed("%command% -logfile /tmp/log");
+        assert_eq!(launch.args, strings(&["-logfile", "/tmp/log"]));
+        assert!(launch.wrapper.is_empty());
+    }
+
+    #[test]
+    fn variables_before_the_placeholder() {
+        let launch = parsed("DXVK_HUD=1 PROTON_LOG=1 %command%");
+        assert_eq!(launch.env, pairs(&[("DXVK_HUD", "1"), ("PROTON_LOG", "1")]));
+        assert!(launch.wrapper.is_empty());
+        assert!(launch.args.is_empty());
+    }
+
+    #[test]
+    fn a_wrapper_keeps_its_own_arguments() {
+        let launch = parsed("mangohud --dlsym %command% -a");
+        assert_eq!(launch.wrapper, strings(&["mangohud", "--dlsym"]));
+        assert_eq!(launch.args, strings(&["-a"]));
+    }
+
+    #[test]
+    fn variables_wrapper_and_arguments_together() {
+        let launch = parsed("A=1 B=x=y gamemoderun %command% -a -b");
+        assert_eq!(launch.env, pairs(&[("A", "1"), ("B", "x=y")]));
+        assert_eq!(launch.wrapper, strings(&["gamemoderun"]));
+        assert_eq!(launch.args, strings(&["-a", "-b"]));
+    }
+
+    #[test]
+    fn an_assignment_after_the_wrapper_is_one_of_its_arguments() {
+        let launch = parsed("env A=1 wrapper --mode=fast %command%");
+        assert_eq!(
+            launch.wrapper,
+            strings(&["env", "A=1", "wrapper", "--mode=fast"])
+        );
+        assert!(launch.env.is_empty());
+    }
+
+    #[test]
+    fn quotes_group_values_and_wrapper_paths() {
+        let launch = parsed(r#"NAME="a b" "C:\My Tools\wrap.exe" %command% -dir "C:\My Saves""#);
+        assert_eq!(launch.env, pairs(&[("NAME", "a b")]));
+        assert_eq!(launch.wrapper, strings(&[r"C:\My Tools\wrap.exe"]));
+        assert_eq!(launch.args, strings(&["-dir", r"C:\My Saves"]));
+    }
+
+    #[test]
+    fn an_empty_value_is_a_variable_too() {
+        assert_eq!(parsed("A= %command%").env, pairs(&[("A", "")]));
+    }
+
+    #[test]
+    fn names_that_are_not_variable_names_are_not_variables() {
+        let launch = parsed("-x=1 1A=2 %command%");
+        assert!(launch.env.is_empty());
+        assert_eq!(launch.wrapper, strings(&["-x=1", "1A=2"]));
+    }
+
+    #[test]
+    fn a_second_placeholder_is_a_game_argument() {
+        let launch = parsed("w %command% a %command%");
+        assert_eq!(launch.args, strings(&["a", "%command%"]));
     }
 
     #[test]
