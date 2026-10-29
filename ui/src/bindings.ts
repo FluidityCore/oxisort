@@ -278,6 +278,21 @@ export const commands = {
 	listLogs: (gameId: string) => typedError<LogFile[], CommandError>(__TAURI_INVOKE("list_logs", { gameId })),
 	/**  One of the files [`list_logs`] returns. Only its end if it is very large. */
 	readLog: (gameId: string, name: string) => typedError<LogContent, CommandError>(__TAURI_INVOKE("read_log", { gameId, name })),
+	logRules: (gameId: string) => typedError<LogRules, CommandError>(__TAURI_INVOKE("log_rules", { gameId })),
+	/**
+	 *  Starts following the log `name` from byte `offset` (a [`read_log`] result's
+	 *  `offset`) and returns at once. The lines written since arrive on
+	 *  `on_event`; `watch_id` (chosen by the UI) names the watch for
+	 *  [`stop_log_watch`].
+	 */
+	watchLog: (gameId: string, name: string, watchId: string, offset: number, onEvent: Channel<LogEvent>) => typedError<null, CommandError>(__TAURI_INVOKE("watch_log", { gameId, name, watchId, offset, onEvent })),
+	/**  Stops the watch `watch_id`. Does nothing if it already ended. */
+	stopLogWatch: (watchId: string) => __TAURI_INVOKE<void>("stop_log_watch", { watchId }),
+	/**
+	 *  Uploads the log `name` (its end, if it is very large) to PrivateBin,
+	 *  encrypted here first, and returns the link that opens it.
+	 */
+	uploadLog: (gameId: string, name: string) => typedError<string, CommandError>(__TAURI_INVOKE("upload_log", { gameId, name })),
 	/**  The config file groups that can be reset, omitting groups with no files. */
 	listConfigResets: (gameId: string) => typedError<ConfigResetInfo[], CommandError>(__TAURI_INVOKE("list_config_resets", { gameId })),
 	/**
@@ -889,7 +904,19 @@ export type LogContent = {
 	size: number,
 	/**  The text is only the end of the file. */
 	truncated: boolean,
+	/**  Where in the file the text ends: where watching for new lines starts. */
+	offset: number,
 };
+
+/**  What a watch sends to the UI. */
+export type LogEvent = 
+/**  Whole lines written since the last event. */
+{ kind: "Append"; text: string } | 
+/**
+ *  The file is shorter than what was already sent (the game started a new
+ *  log): the UI reads it again. The watch ends.
+ */
+{ kind: "Reset" };
 
 export type LogFile = {
 	name: string,
@@ -897,6 +924,15 @@ export type LogFile = {
 	size: number,
 	/**  Seconds since the Unix epoch. */
 	modified: number,
+};
+
+/**
+ *  The patterns (case-insensitive regular expressions) that recognize the
+ *  game's own kinds of log lines.
+ */
+export type LogRules = {
+	key_conflicts: string[],
+	mod_problems: string[],
 };
 
 /**

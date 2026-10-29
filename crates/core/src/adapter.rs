@@ -124,6 +124,16 @@ pub struct SearchLayout {
     pub textures_folder: Option<&'static str>,
 }
 
+/// Log lines only this game writes, as case-insensitive regular expressions.
+/// Empty when the game has none.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LogRules {
+    /// Lines reporting two controls bound to the same key.
+    pub key_conflicts: &'static [&'static str],
+    /// Lines reporting a problem with a mod.
+    pub mod_problems: &'static [&'static str],
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum AdapterError {
     #[error("game installation not found: {0}")]
@@ -148,6 +158,10 @@ pub trait GameAdapter: Send + Sync {
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
+    }
+    /// How to recognize the game's own kinds of log lines.
+    fn log_rules(&self) -> LogRules {
+        LogRules::default()
     }
     /// Folder holding the game's saved games, if known.
     fn saves_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {

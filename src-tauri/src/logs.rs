@@ -3,7 +3,7 @@
 
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use serde::Serialize;
@@ -29,6 +29,8 @@ pub struct LogContent {
     pub size: u64,
     /// The text is only the end of the file.
     pub truncated: bool,
+    /// Where in the file the text ends: where watching for new lines starts.
+    pub offset: u64,
 }
 
 /// The `.log` files directly inside `dir`, newest first. Empty if it can't be read.
@@ -64,12 +66,7 @@ fn log_file(entry: &fs::DirEntry) -> Option<LogFile> {
 
 /// Reads the listed log `name` in `dir` (the last [`MAX_LOG_BYTES`] if it's larger).
 pub fn read(dir: &Path, name: &str) -> Result<LogContent, CommandError> {
-    if !list(dir).iter().any(|log| log.name == name) {
-        return Err(CommandError::Unavailable(format!(
-            "{name} is not a log file"
-        )));
-    }
-    let path = dir.join(name);
+    let path = resolve(dir, name)?;
     let io = |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
     let mut file = File::open(&path).map_err(io)?;
     let size = file.metadata().map_err(io)?.len();
@@ -83,7 +80,18 @@ pub fn read(dir: &Path, name: &str) -> Result<LogContent, CommandError> {
         text: decode(&bytes, skipped > 0),
         size,
         truncated: skipped > 0,
+        offset: skipped + bytes.len() as u64,
     })
+}
+
+/// The path of the listed log `name` in `dir`. Never a path outside it.
+pub fn resolve(dir: &Path, name: &str) -> Result<PathBuf, CommandError> {
+    if !list(dir).iter().any(|log| log.name == name) {
+        return Err(CommandError::Unavailable(format!(
+            "{name} is not a log file"
+        )));
+    }
+    Ok(dir.join(name))
 }
 
 /// Lossy UTF-8. A cut start drops its partial first line.
@@ -142,6 +150,7 @@ mod tests {
         let content = read(&dir, "Player.log").expect("listed log is readable");
         assert_eq!(content.text, "ok \u{fffd} line\n");
         assert!(!content.truncated);
+        assert_eq!(content.offset, 10);
         let _ = fs::remove_dir_all(dir);
     }
 

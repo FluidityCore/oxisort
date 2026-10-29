@@ -1,10 +1,28 @@
 use std::path::PathBuf;
+use std::sync::LazyLock;
+use std::thread;
 
+use serde::Serialize;
 use tauri::State;
+use tauri::ipc::Channel;
 
 use crate::error::CommandError;
+use crate::file_search::FileSearches;
+use crate::log_watch::{self, LogEvent};
 use crate::logs::{self, LogContent, LogFile};
+use crate::privatebin;
 use crate::state::AppState;
+
+/// The log watches running right now, by the id the UI chose.
+static WATCHES: LazyLock<FileSearches> = LazyLock::new(FileSearches::default);
+
+/// The patterns (case-insensitive regular expressions) that recognize the
+/// game's own kinds of log lines.
+#[derive(Debug, Serialize, specta::Type)]
+pub struct LogRules {
+    pub key_conflicts: Vec<String>,
+    pub mod_problems: Vec<String>,
+}
 
 /// The game's log files, newest first.
 #[tauri::command]
@@ -27,6 +45,66 @@ pub async fn read_log(
 ) -> Result<LogContent, CommandError> {
     let dir = log_dir(&state, &game_id)?;
     blocking(move || logs::read(&dir, &name)).await?
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules, CommandError> {
+    let rules = state.adapter(&game_id)?.log_rules();
+    let owned = |patterns: &[&str]| patterns.iter().map(|pattern| (*pattern).into()).collect();
+    Ok(LogRules {
+        key_conflicts: owned(rules.key_conflicts),
+        mod_problems: owned(rules.mod_problems),
+    })
+}
+
+/// Starts following the log `name` from byte `offset` (a [`read_log`] result's
+/// `offset`) and returns at once. The lines written since arrive on
+/// `on_event`; `watch_id` (chosen by the UI) names the watch for
+/// [`stop_log_watch`].
+#[tauri::command]
+#[specta::specta]
+pub fn watch_log(
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+    watch_id: String,
+    offset: u64,
+    on_event: Channel<LogEvent>,
+) -> Result<(), CommandError> {
+    let path = logs::resolve(&log_dir(&state, &game_id)?, &name)?;
+    let cancel = WATCHES.begin(&watch_id)?;
+    thread::spawn(move || {
+        log_watch::watch(&path, offset, &cancel, &mut |event| {
+            on_event.send(event).is_ok()
+        });
+        WATCHES.finish(&watch_id);
+    });
+    Ok(())
+}
+
+/// Stops the watch `watch_id`. Does nothing if it already ended.
+#[tauri::command]
+#[specta::specta]
+pub fn stop_log_watch(watch_id: String) {
+    WATCHES.cancel(&watch_id);
+}
+
+/// Uploads the log `name` (its end, if it is very large) to PrivateBin,
+/// encrypted here first, and returns the link that opens it.
+#[tauri::command]
+#[specta::specta]
+pub async fn upload_log(
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+) -> Result<String, CommandError> {
+    let dir = log_dir(&state, &game_id)?;
+    blocking(move || {
+        let content = logs::read(&dir, &name)?;
+        privatebin::upload(&privatebin::server(), &content.text)
+    })
+    .await?
 }
 
 fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
