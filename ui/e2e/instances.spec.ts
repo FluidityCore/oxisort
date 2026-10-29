@@ -1,0 +1,202 @@
+import { execFileSync } from "node:child_process";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { expect, test, type App } from "./app";
+import { INITIAL_ACTIVE, modsConfigXml } from "./sandbox";
+import { button, chooseMenuItem, listIds } from "./ui";
+
+/** Where the Back up and Restore dialogs "pick" the file. */
+const ARCHIVE = "instance-backup.zip";
+test.use({ dialogFile: ARCHIVE });
+
+const FOLDERS = /The folders of this instance/;
+const COPY = /A copy of this instance/;
+
+function instanceButton(app: App) {
+  return button(app.page, /^Instance$/);
+}
+
+async function chooseInstanceItem(app: App, name: string | RegExp): Promise<void> {
+  await expect(app.page.getByRole("menu")).toHaveCount(0);
+  await instanceButton(app).click();
+  await app.page.getByRole("menuitem", { name }).click();
+}
+
+/** Makes an instance through the dialog; the app switches to it. */
+async function createInstance(app: App, name: string, start: RegExp = FOLDERS): Promise<void> {
+  await chooseInstanceItem(app, "New instance…");
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill(name);
+  await dialog.getByRole("radio", { name: start }).check();
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(instanceButton(app)).toContainText(name);
+}
+
+function instanceDir(app: App, id: string): string {
+  return join(app.sandbox.configDir, `rimworld@${id}`);
+}
+
+async function readJson<T>(path: string): Promise<T> {
+  return JSON.parse(await readFile(path, "utf8")) as T;
+}
+
+async function exists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false,
+  );
+}
+
+test("the Default instance is the game's own folder and can't be renamed or deleted", async ({
+  app,
+}) => {
+  await expect(instanceButton(app)).toContainText("Default");
+  await instanceButton(app).click();
+  await expect(app.page.getByRole("menuitem", { name: "Rename…" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(app.page.getByRole("menuitem", { name: "Delete…" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+});
+
+test("a new instance starts with the folders of the open one and its own settings", async ({
+  app,
+}) => {
+  await writeFile(
+    join(app.sandbox.configDir, "rimworld", "settings.json"),
+    JSON.stringify({ game_dir: app.sandbox.gameDir, launch_args: "-vanilla" }),
+    "utf8",
+  );
+  await createInstance(app, "Work setup");
+
+  await expect(app.page.getByRole("banner")).toContainText(app.sandbox.gameDir);
+  const own = await readJson<{ game_dir: string; launch_args: string }>(
+    join(instanceDir(app, "work-setup"), "settings.json"),
+  );
+  expect(own).toMatchObject({ game_dir: app.sandbox.gameDir, launch_args: "" });
+  const saved = await readJson<{ selected_game: string }>(join(app.sandbox.configDir, "app.json"));
+  expect(saved.selected_game).toBe("rimworld@work-setup");
+});
+
+test("cloning copies the settings and the files of the instance, but not the saves backups", async ({
+  app,
+}) => {
+  const main = join(app.sandbox.configDir, "rimworld");
+  await writeFile(
+    join(main, "settings.json"),
+    JSON.stringify({ game_dir: app.sandbox.gameDir, launch_args: "-vanilla" }),
+    "utf8",
+  );
+  await mkdir(join(main, "history"), { recursive: true });
+  await mkdir(join(main, "backups"), { recursive: true });
+  await writeFile(join(main, "history", "1.json"), "[]", "utf8");
+  await writeFile(join(main, "backups", "Saves.zip"), "zip", "utf8");
+
+  await createInstance(app, "Copy", COPY);
+
+  const copy = instanceDir(app, "copy");
+  expect((await readJson<{ launch_args: string }>(join(copy, "settings.json"))).launch_args).toBe(
+    "-vanilla",
+  );
+  expect(await exists(join(copy, "history", "1.json"))).toBe(true);
+  expect(await exists(join(copy, "backups"))).toBe(false);
+  expect(await exists(join(main, "backups", "Saves.zip"))).toBe(true);
+});
+
+test("each instance reads its own config folder and switching rescans with it", async ({ app }) => {
+  const altConfig = join(app.sandbox.root, "alt-config");
+  await mkdir(altConfig, { recursive: true });
+  await writeFile(join(altConfig, "ModsConfig.xml"), modsConfigXml(["ludeon.rimworld"]), "utf8");
+  await createInstance(app, "Alt");
+
+  await chooseMenuItem(app.page, "File", "Settings…");
+  const dialog = app.page.getByRole("dialog");
+  const section = dialog.getByRole("region", { name: "Config folder" });
+  await section.getByRole("textbox", { name: "Config folder" }).fill(altConfig);
+  await section.getByRole("button", { name: "Save config folder" }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => listIds(app.page, "active")).toEqual(["ludeon.rimworld"]);
+
+  await chooseInstanceItem(app, "Default");
+  await expect(instanceButton(app)).toContainText("Default");
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
+
+  await chooseInstanceItem(app, "Alt");
+  await expect.poll(() => listIds(app.page, "active")).toEqual(["ludeon.rimworld"]);
+});
+
+test("names are unique and renaming changes only the name", async ({ app }) => {
+  await createInstance(app, "Work");
+
+  await chooseInstanceItem(app, "New instance…");
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill("work");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(dialog).toContainText("already exists");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+
+  await chooseInstanceItem(app, "Rename…");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill("Job");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(instanceButton(app)).toContainText("Job");
+  const manifest = await readJson<{ name: string }>(join(instanceDir(app, "work"), "instance.json"));
+  expect(manifest.name).toBe("Job");
+});
+
+test("deleting asks first and never touches the Default instance or the game", async ({ app }) => {
+  await createInstance(app, "Work");
+
+  await chooseInstanceItem(app, "Delete…");
+  const alert = app.page.getByRole("alertdialog");
+  await expect(alert).toContainText("Delete Work?");
+  await alert.getByRole("button", { name: "Cancel" }).click();
+  await expect(alert).toBeHidden();
+  expect(await exists(instanceDir(app, "work"))).toBe(true);
+
+  await chooseInstanceItem(app, "Delete…");
+  await alert.getByRole("button", { name: "Delete instance" }).click();
+  await expect(instanceButton(app)).toContainText("Default");
+  await expect(app.page.getByRole("banner")).toContainText(app.sandbox.gameDir);
+  expect(await exists(instanceDir(app, "work"))).toBe(false);
+  expect(await exists(join(app.sandbox.configDir, "rimworld", "settings.json"))).toBe(true);
+  expect(await exists(join(app.sandbox.gameDir, "Mods"))).toBe(true);
+});
+
+test("an instance is backed up to a zip and restored from it", async ({ app }) => {
+  await createInstance(app, "Work");
+  const archive = join(app.sandbox.root, ARCHIVE);
+
+  await chooseInstanceItem(app, "Back up…");
+  await expect(app.page.getByText(/Backup saved to/)).toBeVisible();
+  const tar = join(process.env.SystemRoot ?? "C:/Windows", "System32", "tar.exe");
+  const entries = execFileSync(tar, ["-tf", archive], { encoding: "utf8" });
+  expect(entries).toContain("instance.json");
+  expect(entries).toContain("settings.json");
+
+  await chooseInstanceItem(app, "Delete…");
+  await app.page.getByRole("alertdialog").getByRole("button", { name: "Delete instance" }).click();
+  await expect(instanceButton(app)).toContainText("Default");
+
+  await chooseInstanceItem(app, "Restore from backup…");
+  await expect(instanceButton(app)).toContainText("Work");
+  const restored = await readJson<{ game_dir: string }>(
+    join(instanceDir(app, "work"), "settings.json"),
+  );
+  expect(restored.game_dir).toBe(app.sandbox.gameDir);
+  await expect(app.page.getByRole("banner")).toContainText(app.sandbox.gameDir);
+});
+
+test("a file that isn't an instance backup is refused", async ({ app }) => {
+  await writeFile(join(app.sandbox.root, ARCHIVE), "not a zip", "utf8");
+  await chooseInstanceItem(app, "Restore from backup…");
+  await expect(instanceButton(app)).toContainText("Default");
+  await instanceButton(app).click();
+  await expect(app.page.getByRole("menuitem")).toHaveCount(6);
+});

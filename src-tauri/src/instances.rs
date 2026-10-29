@@ -625,4 +625,32 @@ mod tests {
         let inside = base.join(&work.key).join("work.zip");
         assert!(backup(&base, &work.key, &inside).is_err());
     }
+
+    #[test]
+    fn each_instance_resolves_its_own_game_and_config_folders() {
+        let game = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld",
+        );
+        let base = temp("resolve");
+        let alt_config = base.join("alt-config");
+        let default = GameSettings {
+            game_dir: Some(game.clone()),
+            ..GameSettings::default()
+        };
+        settings::save(&base, GAME, &default).unwrap();
+        let alt = make(&base, "Alt");
+        let own = GameSettings {
+            config_dir: Some(alt_config.clone()),
+            ..default.clone()
+        };
+        settings::save(&base, &alt.key, &own).unwrap();
+
+        let adapter = oxisort_rimworld::RimWorld;
+        let resolve = |key: &str| settings::resolve_paths(&adapter, &settings::load(&base, key));
+        let (main, other) = (resolve(GAME).unwrap(), resolve(&alt.key).unwrap());
+
+        assert_eq!(other.config_dir, Some(alt_config));
+        assert_ne!(main.config_dir, other.config_dir);
+        assert_eq!(main.game_dir, other.game_dir);
+    }
 }
