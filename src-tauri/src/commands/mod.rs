@@ -8,6 +8,7 @@ pub mod file_search;
 pub mod files;
 pub mod game_process;
 pub mod games;
+pub mod github_mods;
 pub mod history;
 pub mod ignored;
 pub mod install;

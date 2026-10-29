@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "Mods de GitHub",
+    "description": "Mods instalados desde releases de GitHub.",
+    "empty": "Todavía no se instaló ningún mod desde un release de GitHub.",
+    "check": "Buscar actualizaciones",
+    "updateSelected": "Actualizar seleccionados ({{count}})",
+    "autoUpdate": "Auto-actualizar",
+    "selectMod": "Seleccionar {{name}}",
+    "newer": "{{tag}} disponible",
+    "upToDate": "Todos los mods de GitHub están actualizados",
+    "updates": "{{count}} mod(s) de GitHub se pueden actualizar"
+  },
+  "release": {
+    "installTitle": "Instalar un release de GitHub",
+    "switchTitle": "Cambiar la versión de {{name}}",
+    "description": "Elige el release y el archivo zip a instalar.",
+    "repoLabel": "Repositorio de GitHub",
+    "repoPlaceholder": "https://github.com/dueño/repositorio",
+    "find": "Buscar releases",
+    "versionLabel": "Release",
+    "assetLabel": "Archivo zip",
+    "prerelease": "pre-release",
+    "installed": "instalado",
+    "noReleases": "Este repositorio no tiene ningún release con un archivo zip.",
+    "install": "Instalar",
+    "change": "Cambiar versión"
+  },
+  "menu": {
+    "release": "Release de GitHub",
+    "panel": "Mods de GitHub…",
+    "chooseRelease": "Elegir un release…"
+  },
+  "details": {
+    "from": "Desde GitHub: {{repo}} {{tag}}",
+    "changeVersion": "Cambiar versión"
+  },
+  "installed": "Se instaló {{name}} desde GitHub",
+  "switched": "{{name}} ahora está en {{tag}}",
+  "updated": "Actualizados: {{names}}",
+  "failed": "{{name}}: {{reason}}",
+  "autoUpdated": "Actualizados desde GitHub: {{names}}"
+}

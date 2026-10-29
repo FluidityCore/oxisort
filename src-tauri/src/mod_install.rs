@@ -185,17 +185,20 @@ fn validate_mod(
     }
 }
 
+/// Where the mod `name` goes. An existing folder is an error unless it is
+/// being replaced.
 fn destination(
     adapter: &dyn GameAdapter,
     paths: &GamePaths,
     name: &str,
+    replace: bool,
 ) -> Result<PathBuf, CommandError> {
     let dir = adapter.install_dir(paths).ok_or_else(|| {
         CommandError::Unavailable("This game does not support local mod installation".into())
     })?;
     fs::create_dir_all(&dir).map_err(file_error)?;
     let target = dir.join(name);
-    if target.exists() {
+    if target.exists() && !replace {
         Err(CommandError::Unavailable(format!(
             "Mod folder already exists: {}",
             target.display()
@@ -285,7 +288,33 @@ pub fn install_zip(
     is_url: bool,
 ) -> Result<String, CommandError> {
     let name = archive_name(source, is_url)?;
-    let target = destination(adapter, paths, &name)?;
+    install_archive(adapter, paths, &name, source, is_url, false)?;
+    Ok(name)
+}
+
+/// Installs the zip at `url` as the mod folder `name`. With `replace`, the
+/// folder already there goes to the recycle bin once the new mod is unpacked
+/// and checked, so a bad download leaves the installed mod alone.
+pub fn install_release(
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    url: &str,
+    name: &str,
+    replace: bool,
+) -> Result<(), CommandError> {
+    http_url(url)?;
+    install_archive(adapter, paths, &folder_name(name)?, url, true, replace)
+}
+
+fn install_archive(
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    name: &str,
+    source: &str,
+    is_url: bool,
+    replace: bool,
+) -> Result<(), CommandError> {
+    let target = destination(adapter, paths, name, replace)?;
     let staging = Staging::new(
         target
             .parent()
@@ -293,9 +322,25 @@ pub fn install_zip(
     )?;
     let archive = archive_file(source, is_url, &staging)?;
     let extracted = extract_archive(&archive, &staging)?;
-    let candidate = stage_mod(adapter, paths, &staging, &extracted, &name)?;
-    fs::rename(candidate, &target).map_err(file_error)?;
-    Ok(name)
+    let candidate = stage_mod(adapter, paths, &staging, &extracted, name)?;
+    swap_in(&candidate, &target, discard_folder)
+}
+
+/// Moves `candidate` to `target`, first discarding the folder already there.
+fn swap_in(
+    candidate: &Path,
+    target: &Path,
+    discard: impl FnOnce(&Path) -> Result<(), CommandError>,
+) -> Result<(), CommandError> {
+    if target.exists() {
+        discard(target)?;
+    }
+    fs::rename(candidate, target).map_err(file_error)
+}
+
+fn discard_folder(folder: &Path) -> Result<(), CommandError> {
+    trash::delete(folder)
+        .map_err(|error| CommandError::File(format!("{}: {error}", folder.display())))
 }
 
 pub fn install_git(
@@ -305,7 +350,7 @@ pub fn install_git(
 ) -> Result<String, CommandError> {
     http_url(url)?;
     let name = folder_name(url)?;
-    let target = destination(adapter, paths, &name)?;
+    let target = destination(adapter, paths, &name, false)?;
     let staging = Staging::new(
         target
             .parent()
@@ -371,6 +416,46 @@ mod tests {
         }
         assert!(safe_entry("wrapped/About/About.xml"));
     }
+    fn folder_with(root: &Path, name: &str, file: &str) -> PathBuf {
+        let folder = root.join(name);
+        fs::create_dir_all(&folder).expect("folder");
+        fs::write(folder.join(file), name).expect("file");
+        folder
+    }
+
+    #[test]
+    fn replacing_discards_the_old_folder_before_moving_the_new_one_in() {
+        let staging = Staging::new(&std::env::temp_dir()).expect("temporary folder");
+        let candidate = folder_with(&staging.0, "new", "new.txt");
+        let target = folder_with(&staging.0, "mod", "old.txt");
+        let discarded = std::cell::Cell::new(false);
+        swap_in(&candidate, &target, |old| {
+            discarded.set(true);
+            fs::remove_dir_all(old).map_err(file_error)
+        })
+        .expect("replaced");
+        assert!(discarded.get());
+        assert!(target.join("new.txt").is_file());
+        assert!(!target.join("old.txt").exists());
+        assert!(!candidate.exists());
+    }
+
+    #[test]
+    fn a_new_folder_discards_nothing_and_a_failed_discard_keeps_the_old_one() {
+        let staging = Staging::new(&std::env::temp_dir()).expect("temporary folder");
+        let candidate = folder_with(&staging.0, "new", "new.txt");
+        let target = staging.0.join("mod");
+        swap_in(&candidate, &target, |_| panic!("nothing to discard")).expect("installed");
+        assert!(target.join("new.txt").is_file());
+        let second = folder_with(&staging.0, "second", "second.txt");
+        let refused = swap_in(&second, &target, |_| {
+            Err(CommandError::File("recycle bin unavailable".into()))
+        });
+        assert!(refused.is_err());
+        assert!(target.join("new.txt").is_file());
+        assert!(second.join("second.txt").is_file());
+    }
+
     #[test]
     fn detects_single_wrapper_and_root_layouts() {
         let staging = Staging::new(&std::env::temp_dir()).expect("temporary folder");

@@ -27,6 +27,7 @@ import { useModNotes } from "@/hooks/useModNotes";
 import { useRecentView } from "@/hooks/useRecentView";
 import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
+import type { GithubMods } from "@/hooks/useGithubMods";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import type { ToddsRun } from "@/hooks/useToddsRun";
@@ -57,6 +58,7 @@ type WorkspaceProps = {
   unreadable: ScanIssue[];
   onActivateDependencies: () => void;
   replacements: Replacements;
+  github: GithubMods;
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;
@@ -223,6 +225,8 @@ export function Workspace(props: WorkspaceProps) {
                 onOpenWorkshop={(id) => void openWorkshop(id)}
                 replacement={state.selected ? replacements.byMod[state.selected] : undefined}
                 onOpenReplacement={(id) => void replacements.openPage(id)}
+                github={state.selected ? props.github.byId[state.selected] : undefined}
+                onChangeVersion={(found) => props.github.setTarget({ kind: "switch", mod: found })}
                 note={state.selected ? state.notes[state.selected] : undefined}
                 onNoteChange={(id, note) => void saveNote(id, note)}
               />

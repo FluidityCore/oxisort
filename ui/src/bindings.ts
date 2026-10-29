@@ -153,6 +153,28 @@ export const commands = {
 	gitBackedMods: (gameId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("git_backed_mods", { gameId })),
 	updateGitMod: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("update_git_mod", { gameId, modId })),
 	/**
+	 *  The releases (with a zip asset) of the repository a GitHub URL or an
+	 *  `owner/name` names.
+	 */
+	githubReleases: (repo: string) => typedError<GithubReleases, CommandError>(__TAURI_INVOKE("github_releases", { repo })),
+	/**  The mods installed from GitHub releases that are still installed. */
+	githubMods: (gameId: string) => typedError<GithubMod[], CommandError>(__TAURI_INVOKE("github_mods", { gameId })),
+	/**  Installs a release of a repository as a new mod; returns the mod's folder name. */
+	githubInstallRelease: (gameId: string, repo: string, tag: string, asset: string) => typedError<string, CommandError>(__TAURI_INVOKE("github_install_release", { gameId, repo, tag, asset })),
+	/**
+	 *  Replaces an installed mod with another release of its repository; the old
+	 *  folder goes to the recycle bin.
+	 */
+	githubSwitchRelease: (gameId: string, modId: string, tag: string, asset: string) => typedError<null, CommandError>(__TAURI_INVOKE("github_switch_release", { gameId, modId, tag, asset })),
+	/**  The installed mods that have a newer release. */
+	githubCheckUpdates: (gameId: string) => typedError<GithubUpdate[], CommandError>(__TAURI_INVOKE("github_check_updates", { gameId })),
+	/**  Updates the mods with these ids to their latest release. */
+	githubUpdateMods: (gameId: string, modIds: string[]) => typedError<UpdateReport, CommandError>(__TAURI_INVOKE("github_update_mods", { gameId, modIds })),
+	/**  Updates the mods that have automatic updates on. */
+	githubAutoUpdate: (gameId: string) => typedError<UpdateReport, CommandError>(__TAURI_INVOKE("github_auto_update", { gameId })),
+	/**  Turns automatic updates of a mod on or off. */
+	githubSetAutoUpdate: (gameId: string, modId: string, enabled: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("github_set_auto_update", { gameId, modId, enabled })),
+	/**
 	 *  Unsubscribes from scanned Workshop mods through Steam, with the separate
 	 *  Steam helper program (see [`steam_helper`]).
 	 *  Nothing is sent to Steam if any id isn't scanned or isn't a Workshop mod.
@@ -517,6 +539,12 @@ export type AppUpdate = {
 	latest: string,
 	url: string,
 	newer: boolean,
+};
+
+/**  A downloadable file attached to a release. */
+export type Asset = {
+	name: string,
+	size: number,
 };
 
 /**  A mod the catalog advises against downloading. */
@@ -894,6 +922,30 @@ export type GameSettings_Serialize = {
 	backup_saves_keep: number | null,
 };
 
+/**  A mod installed from a release, as the panel shows it. */
+export type GithubMod = {
+	mod_id: string,
+	name: string,
+	repo: string,
+	tag: string,
+	asset: string,
+	auto_update: boolean,
+};
+
+/**  The releases of a GitHub repository. */
+export type GithubReleases = {
+	/**  `owner/name`. */
+	repo: string,
+	/**  Newest first. */
+	releases: Release[],
+};
+
+/**  A newer release of an installed mod. */
+export type GithubUpdate = {
+	mod_id: string,
+	tag: string,
+};
+
 /**  One hidden issue kind of one mod, or all of them. */
 export type IgnoredIssue = {
 	/**  Id of the mod the issues are about. */
@@ -1172,6 +1224,18 @@ export type Preset =
 "Optimize" | 
 /**  Delete the DDS files todds made. */
 "Clean";
+
+/**  A published release that has at least one zip asset. */
+export type Release = {
+	tag: string,
+	/**  Title of the release; the tag when it has none. */
+	name: string,
+	/**  Publication date as GitHub sends it (ISO 8601); empty when unknown. */
+	published_at: string,
+	prerelease: boolean,
+	/**  Zip assets only. */
+	assets: Asset[],
+};
 
 /**  A file that couldn't be moved to the trash. */
 export type ResetFailure = {
@@ -1518,6 +1582,19 @@ export type UnsubscribeResult = {
 	/**  Ids of the mods Steam unsubscribed from; it removes their files itself. */
 	unsubscribed: string[],
 	failed: UnsubscribeFailure[],
+};
+
+/**  A mod an update failed for. */
+export type UpdateFailure = {
+	name: string,
+	reason: string,
+};
+
+/**  What updating mods did. */
+export type UpdateReport = {
+	/**  Names of the mods now on their latest release. */
+	updated: string[],
+	failed: UpdateFailure[],
 };
 
 /**  The user's rules of a game, plus what the rule editor needs to offer. */

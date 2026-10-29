@@ -23,6 +23,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { DownloadListDialog } from "@/components/workshop/DownloadListDialog";
 import { ToddsDialog } from "@/components/textures/ToddsDialog";
+import { GithubModsDialog } from "@/components/github/GithubModsDialog";
+import { GithubReleaseDialog } from "@/components/github/GithubReleaseDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
 import { BlacklistDialog } from "@/components/workshop/BlacklistDialog";
@@ -31,6 +33,7 @@ import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
 import { useStartupOrphanCleanup } from "@/hooks/useOrphanTextures";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
 import { useGames } from "@/hooks/useGames";
+import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
@@ -119,6 +122,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const fileSearch = useFileSearch(gameId, ready);
   const replacements = useReplacements(gameId, ready?.scan ?? null);
   const userRules = useUserRules(gameId);
+  const github = useGithubMods(gameId, ready?.scan ?? null, rescan);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
   const downloads = useWorkshopDownloads(gameId, steamcmd, rescan);
   const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
@@ -150,6 +154,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     fileSearch,
     replacements,
     userRules,
+    github,
     steamcmd,
     downloads,
     textures,
@@ -189,6 +194,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     fileSearch,
     replacements,
     userRules,
+    github,
     steamcmd,
     downloads,
     textures,
@@ -260,6 +266,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         steamCmdSupported={steamcmd.supported}
         downloadList={{ count: downloads.entries.length, onOpen: () => downloads.setOpen(true) }}
         replacements={replacements}
+        github={github}
         textures={textures}
       />
       {logOpen ? (
@@ -277,6 +284,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
           unreadable={integrity.unreadable}
           onActivateDependencies={() => void activateDependencies()}
           replacements={replacements}
+          github={github}
           userRules={userRules}
           steamcmd={steamcmd}
           textures={textures}
@@ -310,6 +318,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
       />
       <SteamCmdDialog download={steamcmd} />
       <DownloadListDialog downloads={downloads} />
+      <GithubModsDialog github={github} />
+      <GithubReleaseDialog github={github} />
       {state.status === "ready" && (
         <SortReviewDialog
           gameId={gameId}
@@ -359,6 +369,7 @@ type BodyProps = {
   unreadable: ScanIssue[];
   onActivateDependencies: () => void;
   replacements: Replacements;
+  github: GithubMods;
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;

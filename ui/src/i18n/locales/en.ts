@@ -21,6 +21,7 @@ import troubleshooting from "./en/troubleshooting.json";
 import updates from "./en/updates.json";
 import workshop from "./en/workshop.json";
 import acf from "./en/acf.json";
+import github from "./en/github.json";
 
 /** The source language: every key the interface uses is defined here. */
 export const en = {
@@ -47,4 +48,5 @@ export const en = {
   updates,
   workshop,
   acf,
+  github,
 };
