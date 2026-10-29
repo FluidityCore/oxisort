@@ -1,68 +1,60 @@
-import { useMemo, useState } from "react";
-import { LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { Virtuoso } from "react-virtuoso";
+import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
-import type { LogContent, LogFile } from "@/bindings";
-import { Button } from "@/components/ui/button";
-import { useLogs, type LogsState } from "@/hooks/useLogs";
-import { logLevel, splitLog, visibleLines } from "@/lib/logLines";
+import type { LogContent } from "@/bindings";
+import { LogStatsBar } from "@/components/log/LogStats";
+import { LogToolbar } from "@/components/log/LogToolbar";
+import { LogUploadDialogs } from "@/components/log/LogUploadDialogs";
+import { useLogUpload } from "@/hooks/useLogUpload";
+import { useLogView } from "@/hooks/useLogView";
+import type { LogLine as Line } from "@/lib/logLines";
+import type { ModsById } from "@/lib/types";
+
+const NO_MODS: ModsById = {};
 
 const LINE_STYLES = {
   error: "bg-destructive/15 text-destructive",
   warning: "bg-warning/15 text-warning",
+  info: "",
 };
 
-/** A game log file, virtualized, with errors and warnings highlighted. */
-export function LogView({ gameId }: { gameId: string }) {
-  const { t } = useTranslation();
-  const { state, select, refresh } = useLogs(gameId);
-  const [errorsOnly, setErrorsOnly] = useState(false);
+/**
+ * A game log file, virtualized, with live following, filters by kind, text and
+ * mod, navigation between errors, statistics, and upload.
+ */
+export function LogView({ gameId, mods = NO_MODS }: { gameId: string; mods?: ModsById }) {
+  const view = useLogView(gameId, mods);
+  const upload = useLogUpload(gameId, view.name);
+  const files = view.state.status === "ready" ? view.state.files : [];
+  const { filter } = view;
   return (
     <main className="flex min-h-0 flex-1 flex-col" data-testid="log-view">
-      <div className="flex items-center gap-2 border-b px-3 py-2">
-        {state.status === "ready" && state.files.length > 0 && (
-          <LogPicker files={state.files} selected={state.selected} onSelect={select} />
-        )}
-        <Button
-          variant={errorsOnly ? "default" : "outline"}
-          size="sm"
-          aria-pressed={errorsOnly}
-          onClick={() => setErrorsOnly((on) => !on)}
-        >
-          <TriangleAlert /> {t("log.errorsOnly")}
-        </Button>
-        <Button variant="outline" size="sm" onClick={refresh} disabled={state.status === "loading"}>
-          <RefreshCw /> {t("log.refresh")}
-        </Button>
-        {state.status === "ready" && state.content && <LogInfo content={state.content} />}
-      </div>
-      <LogBody state={state} errorsOnly={errorsOnly} />
+      <LogToolbar
+        files={files}
+        selected={view.name}
+        onSelect={view.select}
+        kind={filter.kind}
+        onKind={filter.setKind}
+        search={filter.search}
+        onSearch={filter.setSearch}
+        mods={mods}
+        modId={filter.modId}
+        onMod={filter.setModId}
+        live={view.live}
+        onLive={view.toggleLive}
+        onStep={view.step}
+        onRefresh={view.refresh}
+        refreshing={view.state.status === "loading"}
+        onUpload={upload.ask}
+        uploading={upload.uploading}
+      />
+      {view.content && <LogInfo content={view.content} />}
+      {view.content && <LogStatsBar stats={view.stats} />}
+      <LogBody view={view} />
+      <LogUploadDialogs upload={upload} />
     </main>
-  );
-}
-
-type LogPickerProps = {
-  files: LogFile[];
-  selected: string | null;
-  onSelect: (name: string) => void;
-};
-
-function LogPicker({ files, selected, onSelect }: LogPickerProps) {
-  const { t, i18n } = useTranslation();
-  return (
-    <select
-      aria-label={t("log.file")}
-      className="h-8 rounded-md border bg-background px-2 text-sm"
-      value={selected ?? ""}
-      onChange={(event) => onSelect(event.target.value)}
-    >
-      {files.map((file) => (
-        <option key={file.name} value={file.name}>
-          {file.name} · {new Date(file.modified * 1000).toLocaleString(i18n.language)}
-        </option>
-      ))}
-    </select>
   );
 }
 
@@ -70,49 +62,60 @@ function LogInfo({ content }: { content: LogContent }) {
   const { t } = useTranslation();
   const megabytes = (content.size / (1024 * 1024)).toFixed(1);
   return (
-    <p className="min-w-0 truncate text-xs text-muted-foreground">
+    <p className="truncate px-3 pt-1 text-xs text-muted-foreground">
       {content.truncated ? t("log.truncated", { megabytes }) : t("log.size", { megabytes })}
     </p>
   );
 }
 
-function LogBody({ state, errorsOnly }: { state: LogsState; errorsOnly: boolean }) {
+type View = ReturnType<typeof useLogView>;
+
+function LogBody({ view }: { view: View }) {
   const { t } = useTranslation();
-  if (state.status === "loading") {
+  if (view.state.status === "loading") {
     return (
       <Notice>
         <LoaderCircle className="animate-spin" /> {t("log.loading")}
       </Notice>
     );
   }
-  if (state.status === "error") return <Notice>{state.message}</Notice>;
-  if (!state.content) {
-    return <Notice>{t("log.noFiles")}</Notice>;
+  if (view.state.status === "error") return <Notice>{view.state.message}</Notice>;
+  if (!view.content) return <Notice>{t("log.noFiles")}</Notice>;
+  if (view.shown.length === 0) {
+    return <Notice>{view.total === 0 ? t("log.empty") : t("log.noMatches")}</Notice>;
   }
-  return <LogLines text={state.content.text} errorsOnly={errorsOnly} />;
+  return <LogLines lines={view.shown} current={view.current} live={view.live} list={view.list} />;
 }
 
-function LogLines({ text, errorsOnly }: { text: string; errorsOnly: boolean }) {
-  const { t } = useTranslation();
-  const lines = useMemo(() => splitLog(text), [text]);
-  const shown = useMemo(() => visibleLines(lines, errorsOnly), [lines, errorsOnly]);
-  if (shown.length === 0) {
-    return <Notice>{errorsOnly ? t("log.noErrors") : t("log.empty")}</Notice>;
-  }
+type LogLinesProps = {
+  lines: Line[];
+  current: Line | null;
+  live: boolean;
+  list: RefObject<VirtuosoHandle | null>;
+};
+
+function LogLines({ lines, current, live, list }: LogLinesProps) {
   return (
-    <Virtuoso className="flex-1" data={shown} itemContent={(_, line) => <LogLine line={line} />} />
+    <Virtuoso
+      ref={list}
+      className="flex-1"
+      data={lines}
+      context={current}
+      followOutput={live ? "auto" : false}
+      itemContent={(_, line, selected) => <LogLine line={line} current={line === selected} />}
+    />
   );
 }
 
-function LogLine({ line }: { line: string }) {
-  const level = logLevel(line);
+function LogLine({ line, current }: { line: Line; current: boolean }) {
   return (
     <div
       data-testid="log-line"
-      data-level={level ?? undefined}
-      className={`px-3 font-mono text-xs break-all whitespace-pre-wrap ${level ? LINE_STYLES[level] : ""}`}
+      data-level={line.level === "info" ? undefined : line.level}
+      data-current={current || undefined}
+      className={`px-3 font-mono text-xs break-all whitespace-pre-wrap ${LINE_STYLES[line.level]} ${current ? "ring-1 ring-ring ring-inset" : ""}`}
     >
-      {line || " "}
+      {line.text || " "}
     </div>
   );
 }

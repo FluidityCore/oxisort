@@ -1,11 +1,36 @@
 {
-  "errorsOnly": "Errors only",
   "refresh": "Refresh",
   "file": "Log file",
   "truncated": "Showing the end of a {{megabytes}} MB log (the start is cut to keep this fast)",
   "size": "{{megabytes}} MB",
   "loading": "Loading log…",
   "noFiles": "No log files found. Launch the game once to create them.",
-  "noErrors": "No errors in this log",
-  "empty": "This log is empty"
+  "empty": "This log is empty",
+  "filter": "Show",
+  "kind": {
+    "all": "All lines",
+    "info": "Info",
+    "warning": "Warnings",
+    "error": "Errors",
+    "exception": "Exceptions",
+    "keyConflict": "Key binding conflicts",
+    "modProblem": "Mod problems"
+  },
+  "search": "Search the log",
+  "mod": "Mod",
+  "allMods": "All mods",
+  "live": "Live",
+  "previousError": "Previous error",
+  "nextError": "Next error",
+  "noMatches": "No lines match the filters",
+  "upload": {
+    "button": "Upload log",
+    "confirmTitle": "Upload the log to PrivateBin?",
+    "confirmBody": "The log is encrypted here and sent to privatebin.net, a third-party service. Only people with the link can read it, and it expires in 1 week. The log can include your user name and the mods you use.",
+    "confirm": "Upload",
+    "doneTitle": "Log uploaded",
+    "doneBody": "The link was copied to the clipboard. Anyone who has it can read the log.",
+    "copy": "Copy link",
+    "linkName": "the link"
+  }
 }

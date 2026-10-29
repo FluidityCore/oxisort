@@ -1,14 +1,71 @@
-export type LogLevel = "error" | "warning";
+import type { LogRules } from "@/bindings";
+
+export type LogLevel = "error" | "warning" | "info";
+
+/** What the filter can single out; `all` shows every line. */
+export const LOG_KINDS = [
+  "all",
+  "info",
+  "warning",
+  "error",
+  "exception",
+  "keyConflict",
+  "modProblem",
+] as const;
+export type LogKind = (typeof LOG_KINDS)[number];
+
+/** A log line with what it is, worked out once when it arrives. */
+export type LogLine = {
+  text: string;
+  /** Lowercase, so filtering never lowercases a big log again. */
+  lower: string;
+  level: LogLevel;
+  exception: boolean;
+  keyConflict: boolean;
+  modProblem: boolean;
+};
+
+/** How many lines of each kind a log has. */
+export type LogStats = Record<Exclude<LogKind, "all">, number>;
+
+export const EMPTY_STATS: LogStats = {
+  info: 0,
+  warning: 0,
+  error: 0,
+  exception: 0,
+  keyConflict: 0,
+  modProblem: 0,
+};
+
+/** The game's own line patterns, compiled. */
+export type LogMatcher = { keyConflicts: RegExp[]; modProblems: RegExp[] };
 
 // Generic patterns shared by Unity and .NET logs; no game-specific wording.
+const EXCEPTION_PATTERN = /exception/i;
 const ERROR_PATTERN = /exception|error/i;
 const WARNING_PATTERN = /warning/i;
 
-/** How a log line should be highlighted, or `null` for an ordinary line. */
-export function logLevel(line: string): LogLevel | null {
+/** Compiles the patterns the game adapter gave for its own kinds of lines. */
+export function compileRules(rules: LogRules): LogMatcher {
+  const compile = (patterns: string[]) => patterns.map((pattern) => new RegExp(pattern, "i"));
+  return { keyConflicts: compile(rules.key_conflicts), modProblems: compile(rules.mod_problems) };
+}
+
+/** How a log line should be highlighted: errors win over warnings. */
+export function logLevel(line: string): LogLevel {
   if (ERROR_PATTERN.test(line)) return "error";
-  if (WARNING_PATTERN.test(line)) return "warning";
-  return null;
+  return WARNING_PATTERN.test(line) ? "warning" : "info";
+}
+
+export function classify(text: string, matcher: LogMatcher): LogLine {
+  return {
+    text,
+    lower: text.toLowerCase(),
+    level: logLevel(text),
+    exception: EXCEPTION_PATTERN.test(text),
+    keyConflict: matcher.keyConflicts.some((pattern) => pattern.test(text)),
+    modProblem: matcher.modProblems.some((pattern) => pattern.test(text)),
+  };
 }
 
 /** The lines of a log's text, without the empty one a final newline leaves. */
@@ -18,7 +75,58 @@ export function splitLog(text: string): string[] {
   return lines;
 }
 
-/** The lines to show: all of them, or only the errors. */
-export function visibleLines(lines: string[], errorsOnly: boolean): string[] {
-  return errorsOnly ? lines.filter((line) => logLevel(line) === "error") : lines;
+/** The kinds of `line`, for the statistics. */
+function kindsOf(line: LogLine): Exclude<LogKind, "all">[] {
+  const kinds: Exclude<LogKind, "all">[] = [line.level];
+  if (line.exception) kinds.push("exception");
+  if (line.keyConflict) kinds.push("keyConflict");
+  if (line.modProblem) kinds.push("modProblem");
+  return kinds;
+}
+
+/** `stats` with `lines` counted in. */
+export function addStats(stats: LogStats, lines: LogLine[]): LogStats {
+  const next = { ...stats };
+  for (const line of lines) for (const kind of kindsOf(line)) next[kind] += 1;
+  return next;
+}
+
+export function isKind(line: LogLine, kind: LogKind): boolean {
+  return kind === "all" || kindsOf(line).includes(kind);
+}
+
+export type LogFilter = {
+  kind: LogKind;
+  /** Text a line must contain, any case; empty matches all. */
+  search: string;
+  /** Texts of which a line must contain one (a mod's name or id); empty matches all. */
+  mod: string[];
+};
+
+/** The lines that pass the filter, in order. */
+export function filterLines(lines: LogLine[], filter: LogFilter): LogLine[] {
+  const search = filter.search.trim().toLowerCase();
+  const mod = filter.mod.map((text) => text.toLowerCase());
+  if (filter.kind === "all" && !search && mod.length === 0) return lines;
+  return lines.filter(
+    (line) =>
+      isKind(line, filter.kind) &&
+      (!search || line.lower.includes(search)) &&
+      (mod.length === 0 || mod.some((text) => line.lower.includes(text))),
+  );
+}
+
+/**
+ * The index of the next (or previous) error in `lines` after `from`, going
+ * round at the ends. `null` when there is none. `from` is `null` before any
+ * error was visited.
+ */
+export function stepError(lines: LogLine[], from: number | null, step: 1 | -1): number | null {
+  const count = lines.length;
+  const start = from ?? (step === 1 ? -1 : count);
+  for (let offset = 1; offset <= count; offset += 1) {
+    const index = (((start + step * offset) % count) + count) % count;
+    if (lines[index]?.level === "error") return index;
+  }
+  return null;
 }

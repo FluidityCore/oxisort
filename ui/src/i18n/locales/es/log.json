@@ -1,11 +1,36 @@
 {
-  "errorsOnly": "Solo errores",
   "refresh": "Actualizar",
   "file": "Archivo de registro",
   "truncated": "Mostrando el final de un registro de {{megabytes}} MB (se recorta el inicio para que sea rápido)",
   "size": "{{megabytes}} MB",
   "loading": "Cargando registro…",
   "noFiles": "No se encontraron archivos de registro. Inicia el juego una vez para crearlos.",
-  "noErrors": "No hay errores en este registro",
-  "empty": "Este registro está vacío"
+  "empty": "Este registro está vacío",
+  "filter": "Mostrar",
+  "kind": {
+    "all": "Todas las l�neas",
+    "info": "Informaci�n",
+    "warning": "Avisos",
+    "error": "Errores",
+    "exception": "Excepciones",
+    "keyConflict": "Conflictos de teclas",
+    "modProblem": "Problemas de mods"
+  },
+  "search": "Buscar en el registro",
+  "mod": "Mod",
+  "allMods": "Todos los mods",
+  "live": "En vivo",
+  "previousError": "Error anterior",
+  "nextError": "Error siguiente",
+  "noMatches": "Ninguna l�nea coincide con los filtros",
+  "upload": {
+    "button": "Subir registro",
+    "confirmTitle": "�Subir el registro a PrivateBin?",
+    "confirmBody": "El registro se cifra aqu� y se env�a a privatebin.net, un servicio de terceros. Solo quien tenga el enlace puede leerlo y caduca en 1 semana. El registro puede incluir tu nombre de usuario y los mods que usas.",
+    "confirm": "Subir",
+    "doneTitle": "Registro subido",
+    "doneBody": "El enlace se copi� al portapapeles. Cualquiera que lo tenga puede leer el registro.",
+    "copy": "Copiar enlace",
+    "linkName": "el enlace"
+  }
 }
