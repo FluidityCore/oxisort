@@ -66,6 +66,8 @@ export type App = {
   process: ChildProcess;
   /** Asks the window to close, like clicking its native close button. */
   requestClose: () => void;
+  /** Starts the app again with the same sandbox, like opening it a second time. */
+  launchAnother: () => ChildProcess;
 };
 
 /** Where nothing listens, so the app never reaches the real community rules in tests. */
@@ -90,6 +92,7 @@ function launch(
   todds: string,
   privateBinUrl: string,
   githubUrl: string,
+  allowMultipleInstances: boolean,
 ): ChildProcess {
   return spawn(APP_EXE, [], {
     // Debug builds export TypeScript bindings relative to `src-tauri`.
@@ -115,6 +118,7 @@ function launch(
       OXISORT_PRIVATEBIN_URL: privateBinUrl,
       OXISORT_GITHUB_API_URL: githubUrl,
       OXISORT_NO_WINDOW_STATE: "1",
+      OXISORT_ALLOW_MULTIPLE_INSTANCES: allowMultipleInstances ? "1" : "",
       WEBVIEW2_USER_DATA_FOLDER: join(sandbox.root, "webview"),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
@@ -198,6 +202,8 @@ type Options = {
   privateBin: boolean;
   /** Files to write under the sandbox root before the app starts, by relative path. */
   seedFiles: Record<string, string>;
+  /** Whether a second instance may run; false lets a test check that it is refused. */
+  allowMultipleInstances: boolean;
 };
 
 export const test = base.extend<{ app: App } & Options>({
@@ -218,6 +224,7 @@ export const test = base.extend<{ app: App } & Options>({
   todds: [false, { option: true }],
   privateBin: [false, { option: true }],
   seedFiles: [{}, { option: true }],
+  allowMultipleInstances: [true, { option: true }],
   app: async (
     {
       playwright,
@@ -238,6 +245,7 @@ export const test = base.extend<{ app: App } & Options>({
       todds,
       privateBin,
       seedFiles,
+      allowMultipleInstances,
     },
     use,
   ) => {
@@ -266,23 +274,26 @@ export const test = base.extend<{ app: App } & Options>({
     await writeFiles(sandbox, seedFiles);
     const toddsProgram = todds ? await writeTodds(sandbox) : "";
     const privateBinServer = privateBin ? await startPrivateBinServer() : null;
-    const child = launch(
-      sandbox,
-      nextPort,
-      dialogFile,
-      steamApiUrl,
-      steamHelper,
-      runningGames,
-      catalogUrl,
-      replacementsUrl,
-      noVersionWarningUrl,
-      rentryUrl,
-      steamCmdProgram,
-      releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
-      toddsProgram,
-      privateBinServer?.url ?? UNREACHABLE_PRIVATEBIN_URL,
-      githubApi?.url ?? UNREACHABLE_GITHUB_URL,
-    );
+    const launchApp = (port: number) =>
+      launch(
+        sandbox,
+        port,
+        dialogFile,
+        steamApiUrl,
+        steamHelper,
+        runningGames,
+        catalogUrl,
+        replacementsUrl,
+        noVersionWarningUrl,
+        rentryUrl,
+        steamCmdProgram,
+        releasesServer?.url ?? "http://127.0.0.1:1/releases/latest",
+        toddsProgram,
+        privateBinServer?.url ?? UNREACHABLE_PRIVATEBIN_URL,
+        githubApi?.url ?? UNREACHABLE_GITHUB_URL,
+        allowMultipleInstances,
+      );
+    const child = launchApp(nextPort);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
     await expect(page.getByTestId("active-list")).toBeVisible();
 
@@ -300,6 +311,7 @@ export const test = base.extend<{ app: App } & Options>({
       privateBinServer,
       process: child,
       requestClose: () => postClose(pid),
+      launchAnother: () => launchApp(nextPort++),
     });
 
     await browser.close().catch(() => undefined);
