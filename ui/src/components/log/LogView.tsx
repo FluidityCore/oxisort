@@ -7,6 +7,7 @@ import type { LogContent } from "@/bindings";
 import { LogStatsBar } from "@/components/log/LogStats";
 import { LogToolbar } from "@/components/log/LogToolbar";
 import { LogUploadDialogs } from "@/components/log/LogUploadDialogs";
+import { useOpenInEditor } from "@/hooks/useExternalEditor";
 import { useLogUpload } from "@/hooks/useLogUpload";
 import { useLogView } from "@/hooks/useLogView";
 import type { LogLine as Line } from "@/lib/logLines";
@@ -27,6 +28,7 @@ const LINE_STYLES = {
 export function LogView({ gameId, mods = NO_MODS }: { gameId: string; mods?: ModsById }) {
   const view = useLogView(gameId, mods);
   const upload = useLogUpload(gameId, view.name);
+  const editor = useOpenInEditor(gameId);
   const files = view.state.status === "ready" ? view.state.files : [];
   const { filter } = view;
   return (
@@ -49,6 +51,7 @@ export function LogView({ gameId, mods = NO_MODS }: { gameId: string; mods?: Mod
         refreshing={view.state.status === "loading"}
         onUpload={upload.ask}
         uploading={upload.uploading}
+        onOpenInEditor={() => view.name && void editor.openLog(view.name)}
       />
       {view.content && <LogInfo content={view.content} />}
       {view.content && <LogStatsBar stats={view.stats} />}

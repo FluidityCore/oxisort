@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ModOptionsMenu, type ModOptionsMenuActions } from "@/components/mods/ModOptionsMenu";
 import { ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
+import { useEditorConfigured } from "@/hooks/useExternalEditor";
 import { copyText } from "@/lib/clipboard";
 import { isDeletable, isWorkshop, modsOf, urlsText } from "@/lib/modActions";
 import { newDividerId } from "@/state/dividers";
@@ -11,6 +12,8 @@ import { selectedIn, type ModListAction, type ReadyState } from "@/state/modList
 export type ModMenuActions = {
   onOpenFolder: (id: string) => void;
   onOpenUrl: (id: string) => void;
+  /** Opens the mod's folder in the text editor. */
+  onOpenInEditor: (id: string) => void;
   /** Asks to delete these mods (the ones that can be). */
   onDelete: (ids: string[]) => void;
   /** Asks to unsubscribe from these Workshop mods. */
@@ -61,6 +64,7 @@ function DividerItems({ id, dispatch }: { id: string; dispatch: Dispatch<ModList
 /** The actions for the selected mods; each one shows only when it applies. */
 export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps) {
   const { t } = useTranslation();
+  const editorConfigured = useEditorConfigured();
   const ids = state.selection.filter((id) => id in state.mods);
   const mods = modsOf(ids, state.mods);
   const urls = urlsText(ids, state.mods);
@@ -87,6 +91,11 @@ export function ModMenuItems({ state, dispatch, ...actions }: ModMenuItemsProps)
       {single && (
         <ContextMenuItem onSelect={() => actions.onOpenFolder(ids[0])}>
           {t("mods.menu.openFolder")}
+        </ContextMenuItem>
+      )}
+      {single && editorConfigured && (
+        <ContextMenuItem onSelect={() => actions.onOpenInEditor(ids[0])}>
+          {t("editor.openInEditor")}
         </ContextMenuItem>
       )}
       {single?.url && (
