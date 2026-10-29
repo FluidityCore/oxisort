@@ -107,7 +107,7 @@ pub async fn upload_log(
     .await?
 }
 
-fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
+pub(super) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
     let adapter = state.adapter(game_id)?;
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
     adapter

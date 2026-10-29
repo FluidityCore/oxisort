@@ -364,6 +364,20 @@ export const commands = {
 	 *  game to exit.
 	 */
 	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
+	/**
+	 *  Asks for the editor's program with the native file dialog and returns the
+	 *  chosen path, or `None` if the user cancelled. Saves nothing.
+	 */
+	pickEditorProgram: () => typedError<string | null, CommandError>(__TAURI_INVOKE("pick_editor_program")),
+	/**
+	 *  Saves the text editor and its arguments. A blank path clears the editor;
+	 *  otherwise it has to be an existing file.
+	 */
+	setExternalEditor: (path: string | null, args: string) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_external_editor", { path, args })),
+	/**  Opens a scanned mod's folder in the text editor. */
+	openModInEditor: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_in_editor", { gameId, modId })),
+	/**  Opens one of the files `list_logs` returns in the text editor. */
+	openLogInEditor: (gameId: string, name: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_log_in_editor", { gameId, name })),
 	/**  Whether the game's executable or Oxisort's own launched child is alive. */
 	isGameRunning: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("is_game_running", { gameId })),
 	/**
@@ -549,6 +563,14 @@ export type AppSettings_Deserialize = {
 	language?: string | null,
 	/**  Light or dark, color theme, font and font size. */
 	appearance?: Appearance_Deserialize,
+	/**  Text editor that opens mod folders and logs; `None` means none is set up. */
+	editor_path?: string | null,
+	/**
+	 *  Arguments of the editor as the user typed them, split like the launch
+	 *  options. `%path%` stands for the folder or file to open; without it the
+	 *  path goes last.
+	 */
+	editor_args?: string,
 };
 
 /**  Settings that belong to the app, not to one game. */
@@ -562,6 +584,14 @@ export type AppSettings_Serialize = {
 	language: string | null,
 	/**  Light or dark, color theme, font and font size. */
 	appearance: Appearance_Serialize,
+	/**  Text editor that opens mod folders and logs; `None` means none is set up. */
+	editor_path: string | null,
+	/**
+	 *  Arguments of the editor as the user typed them, split like the launch
+	 *  options. `%path%` stands for the folder or file to open; without it the
+	 *  path goes last.
+	 */
+	editor_args: string,
 };
 
 export type AppUpdate = {

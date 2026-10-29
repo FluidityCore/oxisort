@@ -70,6 +70,12 @@ pub struct AppSettings {
     pub language: Option<String>,
     /// Light or dark, color theme, font and font size.
     pub appearance: Appearance,
+    /// Text editor that opens mod folders and logs; `None` means none is set up.
+    pub editor_path: Option<PathBuf>,
+    /// Arguments of the editor as the user typed them, split like the launch
+    /// options. `%path%` stands for the folder or file to open; without it the
+    /// path goes last.
+    pub editor_args: String,
 }
 
 impl Default for AppSettings {
@@ -80,6 +86,8 @@ impl Default for AppSettings {
             update_databases_on_start: false,
             language: None,
             appearance: Appearance::default(),
+            editor_path: None,
+            editor_args: String::new(),
         }
     }
 }
