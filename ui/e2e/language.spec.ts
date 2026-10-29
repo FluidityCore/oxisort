@@ -17,7 +17,7 @@ test("the app starts in English and switching to Spanish applies at once", async
 
   await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "Español" });
 
-  await expect(dialog.getByRole("heading", { name: "Configuración" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Configuración", exact: true })).toBeVisible();
   await expect(dialog.getByRole("combobox", { name: "Idioma" })).toHaveValue("es");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -31,7 +31,7 @@ test("the chosen language is remembered after a reload", async ({ app }) => {
   await chooseMenuItem(page, "File", "Settings…");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "Español" });
-  await expect(dialog.getByRole("heading", { name: "Configuración" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Configuración", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
