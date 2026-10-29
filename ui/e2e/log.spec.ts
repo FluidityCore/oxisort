@@ -2,6 +2,8 @@ import { appendFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
+import { decryptPaste, PASTE_ID } from "./privatebin-server";
+import { PLAYER_LOG } from "./sandbox";
 import { button, chooseMenuItem } from "./ui";
 
 function logLines(app: App) {
@@ -25,14 +27,146 @@ test("the log view shows the newest log with errors and warnings highlighted", a
   await expect(logLines(app).filter({ hasText: "Done loading" })).not.toHaveAttribute("data-level");
 });
 
-test("Errors only hides everything but the errors", async ({ app }) => {
+function filterBy(app: App, kind: string) {
+  return app.page.getByLabel("Show").selectOption({ label: kind });
+}
+
+test("the filter shows only one kind of line", async ({ app }) => {
   await openLog(app);
   await expect(logLines(app)).toHaveCount(6);
-  await button(app.page, "Errors only").click();
+  await filterBy(app, "Errors");
   await expect(logLines(app)).toHaveCount(1);
   await expect(logLines(app).first()).toContainText("NullReferenceException");
-  await button(app.page, "Errors only").click();
+  await filterBy(app, "Warnings");
+  await expect(logLines(app)).toHaveCount(1);
+  await expect(logLines(app).first()).toContainText("Warning: texture");
+  await filterBy(app, "Info");
+  await expect(logLines(app)).toHaveCount(4);
+  await filterBy(app, "All lines");
   await expect(logLines(app)).toHaveCount(6);
+});
+
+const GAME_LOG = [
+  "Loading mod Test Mod A",
+  "Error: first failure in Test Mod A",
+  "Key binding conflict: Jump and Crouch",
+  "Could not resolve cross-reference to Other Mod",
+  "NullReferenceException in Other Mod",
+  "Error: last failure",
+].join("\n");
+
+async function openGameLog(app: App) {
+  await writeFile(join(app.sandbox.logDir, "Player.log"), GAME_LOG, "utf8");
+  await openLog(app);
+  await expect(logLines(app)).toHaveCount(6);
+}
+
+test("the game's key binding conflicts and mod problems can be singled out", async ({ app }) => {
+  await openGameLog(app);
+  await filterBy(app, "Key binding conflicts");
+  await expect(logLines(app)).toHaveCount(1);
+  await expect(logLines(app).first()).toContainText("Jump and Crouch");
+  await filterBy(app, "Mod problems");
+  await expect(logLines(app).filter({ hasText: "Could not resolve" })).toBeVisible();
+  await filterBy(app, "Exceptions");
+  await expect(logLines(app)).toHaveCount(1);
+});
+
+test("the statistics count the lines of each kind", async ({ app }) => {
+  await openGameLog(app);
+  const stat = (kind: string) => app.page.getByTestId(`log-stat-${kind}`).locator("dd");
+  await expect(stat("error")).toHaveText("3");
+  await expect(stat("exception")).toHaveText("1");
+  await expect(stat("warning")).toHaveText("0");
+  await expect(stat("info")).toHaveText("3");
+  await expect(stat("keyConflict")).toHaveText("1");
+  await expect(stat("modProblem")).toHaveText("1");
+});
+
+test("the log can be searched and narrowed to one mod", async ({ app }) => {
+  await openGameLog(app);
+  await app.page.getByLabel("Search the log").fill("FAILURE");
+  await expect(logLines(app)).toHaveCount(2);
+  await app.page.getByLabel("Mod", { exact: true }).selectOption({ label: "Test Mod A" });
+  await expect(logLines(app)).toHaveCount(1);
+  await expect(logLines(app).first()).toContainText("first failure");
+  await app.page.getByLabel("Search the log").fill("");
+  await expect(logLines(app)).toHaveCount(2);
+  await app.page.getByLabel("Mod", { exact: true }).selectOption({ label: "All mods" });
+  await expect(logLines(app)).toHaveCount(6);
+});
+
+test("the next and previous error buttons walk the errors, going round", async ({ app }) => {
+  await openGameLog(app);
+  const current = app.page.locator('[data-testid="log-line"][data-current]');
+  await button(app.page, "Next error").click();
+  await expect(current).toContainText("first failure");
+  await button(app.page, "Next error").click();
+  await expect(current).toContainText("NullReferenceException");
+  await button(app.page, "Next error").click();
+  await expect(current).toContainText("last failure");
+  await button(app.page, "Next error").click();
+  await expect(current).toContainText("first failure");
+  await button(app.page, "Previous error").click();
+  await expect(current).toContainText("last failure");
+});
+
+test("live mode shows the lines the game writes without reading the log again", async ({ app }) => {
+  await writeFile(join(app.sandbox.logDir, "Player.log"), `${PLAYER_LOG}\n`, "utf8");
+  await openLog(app);
+  await button(app.page, "Live").click();
+  await expect(button(app.page, "Live")).toHaveAttribute("aria-pressed", "true");
+  await appendFile(join(app.sandbox.logDir, "Player.log"), "Error: written while live\n", "utf8");
+  const live = logLines(app).filter({ hasText: "written while live" });
+  await expect(live).toHaveAttribute("data-level", "error");
+  await expect(app.page.getByTestId("log-stat-error").locator("dd")).toHaveText("2");
+  await appendFile(join(app.sandbox.logDir, "Player.log"), "Warning: and another\n", "utf8");
+  await expect(logLines(app).filter({ hasText: "and another" })).toBeVisible();
+  await expect(logLines(app)).toHaveCount(8);
+});
+
+test.describe("uploading the log", () => {
+  test.use({ privateBin: true });
+
+  test("asks first and sends nothing when cancelled", async ({ app }) => {
+    await openLog(app);
+    await button(app.page, "Upload log").click();
+    const confirm = app.page.getByTestId("log-upload-confirm");
+    await expect(confirm).toContainText("third-party service");
+    await confirm.getByRole("button", { name: "Cancel" }).click();
+    await expect(confirm).toBeHidden();
+    expect(app.privateBinServer?.uploads).toHaveLength(0);
+  });
+
+  test("sends the log encrypted and shows a link that opens it", async ({ app }) => {
+    await openLog(app);
+    await button(app.page, "Upload log").click();
+    await app.page
+      .getByTestId("log-upload-confirm")
+      .getByRole("button", { name: "Upload" })
+      .click();
+    const link = await app.page.getByTestId("log-upload-url").textContent();
+    const server = app.privateBinServer;
+    expect(link).toMatch(new RegExp(`^${server?.url}/\\?${PASTE_ID}#[1-9A-HJ-NP-Za-km-z]+$`));
+    const uploads = server?.uploads ?? [];
+    expect(uploads).toHaveLength(1);
+    const [page, key = ""] = (link ?? "").split("#");
+    expect(page).toBe(`${server?.url}/?${PASTE_ID}`);
+    expect(uploads[0]?.body).not.toContain("NullReferenceException");
+    expect(uploads[0]?.body).not.toContain(key);
+    expect(decryptPaste(uploads[0]?.body ?? "", key)).toBe(PLAYER_LOG);
+  });
+
+  test("a failed upload says so and shows no link", async ({ app }) => {
+    await app.privateBinServer?.close();
+    await openLog(app);
+    await button(app.page, "Upload log").click();
+    await app.page
+      .getByTestId("log-upload-confirm")
+      .getByRole("button", { name: "Upload" })
+      .click();
+    await expect(app.page.getByTestId("log-upload-url")).toHaveCount(0);
+  });
 });
 
 test("another log file can be picked", async ({ app }) => {
@@ -59,7 +193,7 @@ test("a large log opens showing only its end", async ({ app }) => {
   await writeFile(join(app.sandbox.logDir, "Player.log"), big.join("\n"), "utf8");
   await openLog(app);
   await expect(app.page.getByText(/Showing the end of a .* MB log/)).toBeVisible();
-  await button(app.page, "Errors only").click();
+  await filterBy(app, "Errors");
   await expect(logLines(app).filter({ hasText: "the last thing that went wrong" })).toBeVisible();
   await expect(button(app.page, "Refresh")).toBeEnabled();
 });
