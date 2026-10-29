@@ -115,14 +115,14 @@ impl DownloadJob {
         push_log(&mut status.log, line, PROGRESS_MARK, MAX_LOG_LINES);
     }
 
-    fn mark(&self, id: &str, state: ItemState, detail: Option<String>) {
+    pub(crate) fn mark(&self, id: &str, state: ItemState, detail: Option<String>) {
         let mut status = self.lock();
         if let Some(found) = status.items.iter_mut().find(|found| found.id == id) {
             *found = item(id, state, detail);
         }
     }
 
-    fn downloaded(&self) -> Vec<String> {
+    pub(crate) fn downloaded(&self) -> Vec<String> {
         let status = self.lock();
         let done = status
             .items
@@ -169,8 +169,15 @@ fn item(id: &str, state: ItemState, detail: Option<String>) -> ItemStatus {
 
 /// Runs the download described by `plan` to the end. Blocks: run it on its own thread.
 pub fn run(job: &DownloadJob, plan: &Plan) {
+    run_with(job, plan, |_| {});
+}
+
+/// Like [`run`], with `before_finish` called once the items are downloaded and
+/// linked, while the download still counts as running.
+pub fn run_with(job: &DownloadJob, plan: &Plan, before_finish: impl FnOnce(&DownloadJob)) {
     let error = download_all(job, plan).err();
     link_downloaded(job, plan);
+    before_finish(job);
     job.finish(error);
 }
 

@@ -15,6 +15,7 @@ pub mod integrity;
 pub mod launch;
 pub mod lists;
 pub mod logs;
+pub mod mod_actions;
 pub mod mods;
 pub mod no_version_warning;
 pub mod notes;

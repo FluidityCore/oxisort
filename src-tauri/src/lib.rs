@@ -17,6 +17,7 @@ pub mod link_lists;
 pub mod list_notes;
 pub mod log_watch;
 pub mod logs;
+pub mod mod_actions;
 pub mod mod_install;
 pub mod mod_lists;
 pub mod no_version_warning;
@@ -47,6 +48,7 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
 
 use crate::commands::databases as database_commands;
+use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::{
@@ -104,6 +106,14 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_search,
             files::open_mod_url,
             deletion::delete_mods,
+            mod_action_commands::delete_mods_keep_dds,
+            mod_action_commands::delete_and_unsubscribe_mods,
+            mod_action_commands::resubscribe_mods,
+            mod_action_commands::convert_mods_to_local,
+            mod_action_commands::convert_mods_to_workshop,
+            mod_action_commands::convert_mods_to_steamcmd,
+            mod_action_commands::redownload_steamcmd_mods,
+            mod_action_commands::steamcmd_mod_ids,
             integrity::delete_mod_folders,
             integrity::copy_stats,
             integrity::set_review_integrity_after_scan,

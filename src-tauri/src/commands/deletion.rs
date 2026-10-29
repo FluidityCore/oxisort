@@ -43,7 +43,7 @@ pub async fn delete_mods(
 
 /// The id and folder of each mod to delete (once each, the first copy scanned
 /// as everywhere else), or why one of them can't be deleted.
-fn plan(mods: &[Mod], ids: &[String]) -> Result<Vec<(String, PathBuf)>, CommandError> {
+pub(crate) fn plan(mods: &[Mod], ids: &[String]) -> Result<Vec<(String, PathBuf)>, CommandError> {
     let mut seen = HashSet::new();
     let mut folders = Vec::new();
     for id in ids.iter().filter(|id| seen.insert(id.as_str())) {
