@@ -357,7 +357,9 @@ export const commands = {
 	/**
 	 *  Starts the game as the game's settings say: through Steam, or from its
 	 *  folder unless the copy Oxisort started is still running. The user's
-	 *  arguments go after the adapter's. Doesn't wait for the game to exit.
+	 *  arguments go after the adapter's; their variables and wrapper only apply to
+	 *  a direct launch, since Steam takes just the arguments. Doesn't wait for the
+	 *  game to exit.
 	 */
 	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
 	/**  Whether the game's executable or Oxisort's own launched child is alive. */
