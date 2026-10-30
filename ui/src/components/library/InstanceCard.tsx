@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import {
   Copy,
   Download,
+  FolderOpen,
   Gamepad2,
   GripVertical,
   MoreHorizontal,
@@ -11,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 import type { InstanceSummary_Serialize } from "@/bindings";
 import type { InstanceDialog } from "@/components/instances/InstanceDialogs";
 import { Button } from "@/components/ui/button";
@@ -35,15 +37,8 @@ type CardProps = {
 };
 
 export function InstanceCard({ instance, hero, list, revision, ...actions }: CardProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: instance.key, disabled: actions.busy });
+  const sortable = useSortable({ id: instance.key, disabled: actions.busy });
+  const { setNodeRef, transform, transition, isDragging } = sortable;
   return (
     <article
       ref={setNodeRef}
@@ -53,35 +48,48 @@ export function InstanceCard({ instance, hero, list, revision, ...actions }: Car
         zIndex: isDragging ? 1 : undefined,
       }}
       aria-label={instance.name}
-      className={`flex overflow-hidden rounded-xl border bg-card ${list ? "flex-row" : "flex-col"}`}
+      className={`@container flex overflow-hidden rounded-xl border bg-card ${list ? "flex-row" : "flex-col"}`}
     >
       <InstanceArtwork instance={instance} hero={hero} list={list} revision={revision} />
-      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-4 p-4">
-        <InstanceHeading instance={instance} />
-        <div className="flex flex-wrap items-center gap-2">
-          <InstanceDragHandle
-            instance={instance}
-            busy={actions.busy}
-            attributes={attributes}
-            listeners={listeners}
-            setActivatorNodeRef={setActivatorNodeRef}
-          />
-          <InstanceButtons instance={instance} {...actions} />
-        </div>
-      </div>
+      <InstanceContent
+        instance={instance}
+        list={list}
+        {...actions}
+        handle={<InstanceDragHandle instance={instance} busy={actions.busy} {...sortable} />}
+      />
     </article>
+  );
+}
+
+function InstanceContent({
+  instance,
+  list,
+  handle,
+  ...actions
+}: ActionProps & Pick<CardProps, "list"> & { handle: ReactNode }) {
+  return (
+    <div className={`flex min-w-0 flex-1 gap-3 p-4 ${list ? "items-center" : "flex-col"}`}>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <InstanceHeading instance={instance} />
+          {!list && handle}
+        </div>
+        <InstanceDetails instance={instance} list={list} />
+      </div>
+      <div className={`flex items-center gap-2 ${list ? "shrink-0" : "w-full"}`}>
+        {list && handle}
+        <InstanceButtons instance={instance} list={list} {...actions} />
+      </div>
+    </div>
   );
 }
 
 function InstanceHeading({ instance }: Pick<CardProps, "instance">) {
   const { t } = useTranslation();
   return (
-    <div className="min-w-0 flex-1">
-      <h2 className="text-lg font-semibold">
-        {instance.is_default ? t("instances.default") : instance.name}
-      </h2>
-      <InstanceDetails instance={instance} />
-    </div>
+    <h2 className="min-w-0 truncate text-lg font-semibold">
+      {instance.is_default ? t("instances.default") : instance.name}
+    </h2>
   );
 }
 
@@ -104,7 +112,7 @@ function InstanceDragHandle({
       ref={setActivatorNodeRef}
       variant="ghost"
       size="icon"
-      className="touch-none"
+      className="shrink-0 touch-none"
       aria-label={t("instances.reorder.handle", {
         name: instance.is_default ? t("instances.default") : instance.name,
       })}
@@ -127,7 +135,7 @@ function InstanceArtwork({
   const src = cover ?? hero;
   return (
     <div
-      className={`shrink-0 overflow-hidden bg-muted ${list ? "m-3 h-20 w-28 self-center rounded-md" : "h-36 w-full"}`}
+      className={`shrink-0 overflow-hidden bg-muted ${list ? "m-3 h-20 w-28 self-center rounded-md @max-2xl:h-16 @max-2xl:w-16" : "h-36 w-full"}`}
     >
       {src ? (
         <img
@@ -148,14 +156,19 @@ function InstanceArtwork({
 
 type ActionProps = Omit<CardProps, "hero" | "list" | "revision">;
 
-function InstanceButtons({ instance, ...actions }: ActionProps) {
+function InstanceButtons({ instance, list, ...actions }: ActionProps & Pick<CardProps, "list">) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button onClick={() => actions.onOpen(instance.key)}>{t("app.library.open")}</Button>
+    <div
+      className={`flex items-center gap-2 ${list ? "@max-2xl:[&_button]:px-2" : "w-full flex-wrap"}`}
+    >
+      <Button onClick={() => actions.onOpen(instance.key)}>
+        {list && <FolderOpen className="@2xl:hidden" />}
+        <span className={list ? "@max-2xl:sr-only" : undefined}>{t("app.library.open")}</span>
+      </Button>
       <Button variant="outline" onClick={() => actions.onOpen(instance.key, true)}>
         <Play />
-        {t("toolbar.play")}
+        <span className={list ? "@max-2xl:sr-only" : undefined}>{t("toolbar.play")}</span>
       </Button>
       <Button
         variant="outline"
@@ -163,21 +176,23 @@ function InstanceButtons({ instance, ...actions }: ActionProps) {
         onClick={() => actions.onShare(instance.key)}
       >
         <Share2 />
-        {t("instances.share.label")}
+        <span className={list ? "@max-2xl:sr-only" : undefined}>{t("instances.share.label")}</span>
       </Button>
       <InstanceActions instance={instance} {...actions} />
     </div>
   );
 }
 
-function InstanceDetails({ instance }: Pick<CardProps, "instance">) {
+function InstanceDetails({ instance, list }: Pick<CardProps, "instance" | "list">) {
   const { t, i18n } = useTranslation();
   const used =
     instance.last_used === null
       ? t("app.library.never")
       : new Date(instance.last_used).toLocaleString(i18n.language);
   return (
-    <dl className="mt-2 space-y-1 text-sm text-muted-foreground">
+    <dl
+      className={`mt-1 text-xs text-muted-foreground [&>div]:gap-1 [&>div]:whitespace-nowrap [&>div+div]:before:mr-1 [&>div+div]:before:content-['·'] ${list ? "truncate [&>div]:inline" : "flex flex-wrap gap-x-2 gap-y-1 [&>div]:inline-flex"}`}
+    >
       <div>
         <dt className="inline">{t("app.library.version")}: </dt>
         <dd className="inline">{instance.game_version ?? t("app.library.unknown")}</dd>
@@ -200,7 +215,7 @@ function InstanceActions(props: ActionProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("instances.actions")}>
+        <Button className="ml-auto" variant="ghost" size="icon" aria-label={t("instances.actions")}>
           <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
