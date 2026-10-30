@@ -46,6 +46,8 @@ test("the summary shows above the description and in the row's tooltip", async (
   await expect(details(app).getByTestId("mod-summary")).toHaveText(
     "Summarized Mod adds a new trader.",
   );
+  // The click left the pointer on the row and closed any tooltip; it must enter the row again to open one.
+  await app.page.mouse.move(400, 500, { steps: 5 });
   await modRow(app.page, "inactive", "test.mod.summarized").hover();
   await expect(app.page.getByTestId("mod-tooltip-summary")).toHaveText(
     "Summarized Mod adds a new trader.",
