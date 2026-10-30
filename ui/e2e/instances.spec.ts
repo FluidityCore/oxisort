@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, modsConfigXml } from "./sandbox";
-import { button, chooseMenuItem, listIds } from "./ui";
+import { chooseMenuItem, listIds } from "./ui";
 
 /** Where the Back up and Restore dialogs "pick" the file. */
 const ARCHIVE = "instance-backup.zip";
@@ -14,7 +14,9 @@ const FOLDERS = /The folders of this instance/;
 const COPY = /A copy of this instance/;
 
 function instanceButton(app: App) {
-  return button(app.page, /^Instance$/);
+  return app.page
+    .getByRole("navigation", { name: "Navigation" })
+    .getByRole("button", { name: "Instance", exact: true });
 }
 
 async function chooseInstanceItem(app: App, name: string | RegExp): Promise<void> {
@@ -81,6 +83,9 @@ test("a new instance starts with the folders of the open one and its own setting
   expect(own).toMatchObject({ game_dir: app.sandbox.gameDir, launch_args: "" });
   const saved = await readJson<{ selected_game: string }>(join(app.sandbox.configDir, "app.json"));
   expect(saved.selected_game).toBe("rimworld@work-setup");
+  await app.page.reload();
+  await expect(instanceButton(app)).toContainText("Work setup");
+  await expect(app.page.getByRole("banner")).toContainText(app.sandbox.gameDir);
 });
 
 test("cloning copies the settings and the files of the instance, but not the saves backups", async ({
@@ -201,4 +206,47 @@ test("a file that isn't an instance backup is refused", async ({ app }) => {
   await expect(instanceButton(app)).toContainText("Default");
   await instanceButton(app).click();
   await expect(app.page.getByRole("menuitem")).toHaveCount(6);
+});
+
+test("cards can rename, export and delete an instance that is not open", async ({ app }) => {
+  await createInstance(app, "Work");
+  await chooseInstanceItem(app, "Default");
+  await app.page
+    .getByRole("navigation")
+    .getByRole("button", { name: "RimWorld", exact: true })
+    .click();
+  const work = app.page.getByRole("article", { name: "Work", exact: true });
+  await work.getByRole("button", { name: "Rename…" }).click();
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill("Job");
+  await dialog.getByRole("button", { name: "Rename", exact: true }).click();
+  const job = app.page.getByRole("article", { name: "Job", exact: true });
+  await expect(job).toBeVisible();
+  await job.getByRole("button", { name: "Back up…" }).click();
+  await expect(app.page.getByText(/Backup saved to/)).toBeVisible();
+  expect(await exists(join(app.sandbox.root, ARCHIVE))).toBe(true);
+  await job.getByRole("button", { name: "Delete…" }).click();
+  await app.page.getByRole("alertdialog").getByRole("button", { name: "Delete instance" }).click();
+  await expect(job).toHaveCount(0);
+  await expect(app.page.getByRole("article", { name: "Default", exact: true })).toBeVisible();
+  expect(await exists(instanceDir(app, "work"))).toBe(false);
+});
+
+test("duplicating a card clones its source rather than the last open instance", async ({ app }) => {
+  await createInstance(app, "Source");
+  await writeFile(join(instanceDir(app, "source"), "notes.json"), JSON.stringify({ marker: true }));
+  await chooseInstanceItem(app, "Default");
+  await app.page
+    .getByRole("navigation")
+    .getByRole("button", { name: "RimWorld", exact: true })
+    .click();
+  await app.page
+    .getByRole("article", { name: "Source", exact: true })
+    .getByRole("button", { name: "Duplicate" })
+    .click();
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill("Copy");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(instanceButton(app)).toContainText("Copy");
+  expect(await readJson(join(instanceDir(app, "copy"), "notes.json"))).toEqual({ marker: true });
 });

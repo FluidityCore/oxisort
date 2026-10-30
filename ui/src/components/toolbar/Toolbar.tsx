@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { FileMenu } from "@/components/toolbar/FileMenu";
-import { InstanceSelect } from "@/components/instances/InstanceSelect";
-import { GameSelect } from "@/components/toolbar/GameSelect";
+import { Breadcrumbs } from "@/components/library/Breadcrumbs";
+import { gameOf } from "@/lib/games";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
 import { RulesMenu } from "@/components/toolbar/RulesMenu";
@@ -26,6 +26,8 @@ type ToolbarProps = {
   gameId: string;
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
+  onGames: () => void;
+  onInstances: () => void;
   scan: ScanResult | null;
   busy: boolean;
   unsaved: boolean;
@@ -70,12 +72,14 @@ export function Toolbar(props: ToolbarProps) {
   return (
     <header className="flex flex-col border-b">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5">
-        <h1 className="font-semibold">Oxisort</h1>
+        <Breadcrumbs
+          game={props.games.find((game) => game.id === gameOf(props.gameId))}
+          gameId={props.gameId}
+          onGames={props.onGames}
+          onInstances={props.onInstances}
+          onSelect={props.onSelectGame}
+        />
         <ToolbarMenus {...props} />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
-          <InstanceSelect gameId={props.gameId} onSelect={props.onSelectGame} />
-        </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/40 px-3 py-1">
         {scan && <GameSummary scan={scan} />}

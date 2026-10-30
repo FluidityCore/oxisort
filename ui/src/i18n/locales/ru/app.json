@@ -65,5 +65,25 @@
     "copied_few": "Скопировано {{count}} мода в буфер обмена",
     "copied_many": "Скопировано {{count}} модов в буфер обмена",
     "copied_other": "Скопировано {{count}} мода в буфер обмена"
+  },
+  "library": {
+    "navigation": "Навигация",
+    "games": "Игры",
+    "detected": "Обнаружена",
+    "notDetected": "Не обнаружена",
+    "instanceCount": "Экземпляры: {{total}}",
+    "instances": "Экземпляры {{game}}",
+    "open": "Открыть",
+    "never": "Никогда",
+    "version": "Версия игры",
+    "unknown": "Неизвестно",
+    "activeMods": "Активные моды",
+    "lastUsed": "Последнее использование",
+    "duplicate": "Дублировать",
+    "cards": "Карточки",
+    "list": "Список",
+    "startupTitle": "Запуск",
+    "startup": "Начинать с экрана игр",
+    "startupHelp": "Иначе Oxisort открывает последний использованный экземпляр."
   }
 }

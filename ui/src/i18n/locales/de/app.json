@@ -55,5 +55,25 @@
     "exported_other": "{{count}} Mods nach {{path}} exportiert",
     "copied_one": "{{count}} Mod in die Zwischenablage kopiert",
     "copied_other": "{{count}} Mods in die Zwischenablage kopiert"
+  },
+  "library": {
+    "navigation": "Navigation",
+    "games": "Spiele",
+    "detected": "Erkannt",
+    "notDetected": "Nicht erkannt",
+    "instanceCount": "Instanzen: {{total}}",
+    "instances": "Instanzen von {{game}}",
+    "open": "Öffnen",
+    "never": "Nie",
+    "version": "Spielversion",
+    "unknown": "Unbekannt",
+    "activeMods": "Aktive Mods",
+    "lastUsed": "Zuletzt verwendet",
+    "duplicate": "Duplizieren",
+    "cards": "Karten",
+    "list": "Liste",
+    "startupTitle": "Start",
+    "startup": "Mit der Spieleübersicht starten",
+    "startupHelp": "Andernfalls öffnet Oxisort die zuletzt verwendete Instanz."
   }
 }

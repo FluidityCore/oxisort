@@ -55,5 +55,25 @@
     "exported_other": "{{count}} mod şuraya aktarıldı: {{path}}",
     "copied_one": "{{count}} mod panoya kopyalandı",
     "copied_other": "{{count}} mod panoya kopyalandı"
+  },
+  "library": {
+    "navigation": "Gezinme",
+    "games": "Oyunlar",
+    "detected": "Algılandı",
+    "notDetected": "Algılanmadı",
+    "instanceCount": "Örnekler: {{total}}",
+    "instances": "{{game}} örnekleri",
+    "open": "Aç",
+    "never": "Hiçbir zaman",
+    "version": "Oyun sürümü",
+    "unknown": "Bilinmiyor",
+    "activeMods": "Etkin modlar",
+    "lastUsed": "Son kullanım",
+    "duplicate": "Çoğalt",
+    "cards": "Kartlar",
+    "list": "Liste",
+    "startupTitle": "Başlangıç",
+    "startup": "Oyunlar ekranında başlat",
+    "startupHelp": "Aksi takdirde Oxisort son kullanılan örneği açar."
   }
 }

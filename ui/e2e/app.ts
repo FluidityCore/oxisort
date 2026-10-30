@@ -295,7 +295,16 @@ export const test = base.extend<{ app: App } & Options>({
       );
     const child = launchApp(nextPort);
     const { browser, page } = await connect(playwright.chromium, nextPort++);
-    await expect(page.getByTestId("active-list")).toBeVisible();
+    const startsOnGames =
+      typeof appSettings === "object" &&
+      appSettings !== null &&
+      "start_on_games_screen" in appSettings &&
+      appSettings.start_on_games_screen === true;
+    await expect(
+      startsOnGames
+        ? page.getByRole("heading", { name: "Games", exact: true })
+        : page.getByTestId("active-list"),
+    ).toBeVisible();
 
     const pid = child.pid ?? 0;
     await use({
