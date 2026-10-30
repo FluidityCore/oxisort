@@ -87,6 +87,18 @@ pub async fn list_instances(
     blocking(move || Ok(instances::list(&base, &game))).await
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn reorder_instances(
+    state: State<'_, AppState>,
+    game_id: String,
+    keys: Vec<String>,
+) -> Result<(), CommandError> {
+    let game = game_of(&state, &game_id)?.to_string();
+    let base = state.config_dir.clone();
+    blocking(move || instances::reorder(&base, &game, &keys)).await
+}
+
 /// Card details from each instance's resolved paths; unavailable fields stay null.
 #[tauri::command]
 #[specta::specta]

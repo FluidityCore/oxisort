@@ -46,6 +46,7 @@ export const commands = {
 	selectGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("select_game", { gameId })),
 	/**  The instances of the game `game_id` names (an instance key works too). */
 	listInstances: (gameId: string) => typedError<Instance[], CommandError>(__TAURI_INVOKE("list_instances", { gameId })),
+	reorderInstances: (gameId: string, keys: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("reorder_instances", { gameId, keys })),
 	/**  Card details from each instance's resolved paths; unavailable fields stay null. */
 	listInstanceSummaries: (gameId: string) => typedError<InstanceSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_instance_summaries", { gameId })),
 	setInstanceCover: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("set_instance_cover", { gameId })),
