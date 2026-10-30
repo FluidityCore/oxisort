@@ -33,5 +33,10 @@
   "restore": "從備份還原…",
   "created": "已建立 {{name}}",
   "backedUp": "備份已儲存至 {{path}}",
-  "restored": "已還原為 {{name}}"
+  "restored": "已還原為 {{name}}",
+  "cover": {
+    "menu": "封面",
+    "change": "更換封面",
+    "remove": "移除封面"
+  }
 }

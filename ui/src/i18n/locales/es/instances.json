@@ -33,5 +33,10 @@
   "restore": "Restaurar desde un respaldo…",
   "created": "Se creó {{name}}",
   "backedUp": "Respaldo guardado en {{path}}",
-  "restored": "Restaurada como {{name}}"
+  "restored": "Restaurada como {{name}}",
+  "cover": {
+    "menu": "Portada",
+    "change": "Cambiar portada",
+    "remove": "Quitar portada"
+  }
 }

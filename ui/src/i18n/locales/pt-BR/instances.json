@@ -33,5 +33,10 @@
   "restore": "Restaurar de um backup…",
   "created": "{{name}} criada",
   "backedUp": "Backup salvo em {{path}}",
-  "restored": "Restaurada como {{name}}"
+  "restored": "Restaurada como {{name}}",
+  "cover": {
+    "menu": "Capa",
+    "change": "Alterar capa",
+    "remove": "Remover capa"
+  }
 }

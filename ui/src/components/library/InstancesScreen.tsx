@@ -8,6 +8,7 @@ import { LibraryHeader } from "@/components/library/LibraryHeader";
 import { Button } from "@/components/ui/button";
 import { useInstanceLayout } from "@/hooks/useInstanceLayout";
 import { useInstances, type InstancesApi } from "@/hooks/useInstances";
+import { useLibraryImage } from "@/hooks/useLibraryImage";
 
 type ScreenProps = {
   game: GameEntry;
@@ -109,6 +110,7 @@ function LayoutControls({
 
 function InstanceGrid({ game, instances, layout, ask, onOpen }: Omit<ContentProps, "showError">) {
   const { t } = useTranslation();
+  const hero = useLibraryImage(game.id, "hero").data;
   const className =
     layout.layout === "cards"
       ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,380px),1fr))] gap-4"
@@ -119,9 +121,14 @@ function InstanceGrid({ game, instances, layout, ask, onOpen }: Omit<ContentProp
         <InstanceCard
           key={instance.key}
           instance={instance}
+          hero={hero}
+          list={layout.layout === "list"}
+          revision={instances.version}
           onOpen={onOpen}
           onDialog={ask}
           onBackup={(key) => void instances.actions.backup(key)}
+          onSetCover={(key) => void instances.actions.setCover(key)}
+          onClearCover={(key) => void instances.actions.clearCover(key)}
         />
       ))}
       <Button

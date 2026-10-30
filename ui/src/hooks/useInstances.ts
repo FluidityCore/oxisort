@@ -40,7 +40,7 @@ function useInstanceData(gameId: string, details: boolean) {
     };
   }, [gameId, version, details]);
   const reload = () => setVersion((current) => current + 1);
-  return { instances, summaries, loading, error, setError, reload };
+  return { instances, summaries, loading, error, setError, reload, version };
 }
 
 function attemptWith(setError: (message: string | null) => void): Attempt {
@@ -102,6 +102,18 @@ function archiveActions({ gameId, onSwitch, attempt }: ActionsContext) {
   return { backup, restore };
 }
 
+function coverActions({ reload, attempt }: ActionsContext) {
+  const setCover = (key: string) =>
+    attempt(
+      () => commands.setInstanceCover(key),
+      (changed) => changed && reload(),
+      toast.error,
+    );
+  const clearCover = (key: string) =>
+    attempt(() => commands.clearInstanceCover(key), reload, toast.error);
+  return { setCover, clearCover };
+}
+
 /** Lists a game's instances and shares the menu/card actions, with optional summaries. */
 export function useInstances(gameId: string, onSwitch: (key: string) => void, details = false) {
   const { setError, ...data } = useInstanceData(gameId, details);
@@ -110,7 +122,7 @@ export function useInstances(gameId: string, onSwitch: (key: string) => void, de
     ...data,
     current: data.instances.find((instance) => instance.key === gameId),
     clearError: () => setError(null),
-    actions: { ...editingActions(context), ...archiveActions(context) },
+    actions: { ...editingActions(context), ...archiveActions(context), ...coverActions(context) },
   };
 }
 
