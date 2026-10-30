@@ -1,0 +1,270 @@
+{
+  "officialContent": {
+    "title": "Offizielle Inhalte fehlen",
+    "description": "Das Spiel startet mit dieser Liste möglicherweise nicht, da diese offiziellen Pakete nicht installiert sind: {{ids}}.",
+    "saveAnyway": "Trotzdem speichern"
+  },
+  "deleteDialog": {
+    "title_one": "Diese Mod löschen?",
+    "title_other": "{{count}} Mods löschen?",
+    "description": "Ihre Ordner werden in den Papierkorb verschoben und die Mod-Liste wird erneut gescannt."
+  },
+  "dnd": {
+    "carrying": "{{count}} Mods"
+  },
+  "unsubscribeDialog": {
+    "title_one": "Abonnement dieser Mod beenden?",
+    "title_other": "Abonnement von {{count}} Mods beenden?",
+    "description": "Steam entfernt ihre Dateien.",
+    "confirm": "Abonnement beenden"
+  },
+  "options": {
+    "working": "Wird bearbeitet…",
+    "failed": "Fehlgeschlagen für {{id}}: {{reason}}",
+    "deleteKeepDds": {
+      "menu": "Löschen, .dds behalten…",
+      "title_one": "Diese Mod löschen und ihre Texturen behalten?",
+      "title_other": "{{count}} Mods löschen und ihre Texturen behalten?",
+      "description": "Alles in ihren Ordnern außer den .dds-Texturen wird in den Papierkorb verschoben.",
+      "confirm": "Löschen",
+      "done_one": "{{count}} Mod gelöscht, ihre .dds-Texturen wurden behalten",
+      "done_other": "{{count}} Mods gelöscht, ihre .dds-Texturen wurden behalten"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "Löschen und Abonnement beenden…",
+      "title_one": "Diese Mod löschen und ihr Abonnement beenden?",
+      "title_other": "{{count}} Mods löschen und ihre Abonnements beenden?",
+      "description": "Steam beendet die Abonnements und ihre Ordner werden sofort in den Papierkorb verschoben.",
+      "confirm": "Löschen und Abonnement beenden",
+      "done_one": "{{count}} Mod gelöscht und Abonnement beendet",
+      "done_other": "{{count}} Mods gelöscht und Abonnements beendet"
+    },
+    "resubscribe": {
+      "menu": "Erneut abonnieren…",
+      "title_one": "Diese Mod erneut abonnieren?",
+      "title_other": "{{count}} Mods erneut abonnieren?",
+      "description": "Steam beendet die Abonnements und abonniert erneut, sodass die Mods neu heruntergeladen werden. Ihre Ordner werden zuvor geleert, nur die .dds-Texturen bleiben erhalten.",
+      "confirm": "Erneut abonnieren",
+      "done_one": "{{count}} Mod erneut abonniert. Steam lädt sie herunter.",
+      "done_other": "{{count}} Mods erneut abonniert. Steam lädt sie herunter."
+    },
+    "redownload": {
+      "menu": "Mit SteamCMD neu herunterladen…",
+      "title_one": "Diese Mod mit SteamCMD neu herunterladen?",
+      "title_other": "{{count}} Mods mit SteamCMD neu herunterladen?",
+      "description": "Ihre Dateien, außer den .dds-Texturen, werden in den Papierkorb verschoben und SteamCMD lädt sie erneut herunter.",
+      "confirm": "Neu herunterladen"
+    },
+    "toLocal": {
+      "menu": "In lokal umwandeln…",
+      "title_one": "Diese Mod in eine lokale Mod umwandeln?",
+      "title_other": "{{count}} Mods in lokale Mods umwandeln?",
+      "description": "Ihre Ordner werden in den lokalen Mods-Ordner kopiert. Danach beendet Steam die Abonnements der Workshop-Mods, und SteamCMD-Mods verlieren ihre Verknüpfung.",
+      "confirm": "Umwandeln",
+      "done_one": "{{count}} Mod in lokal umgewandelt",
+      "done_other": "{{count}} Mods in lokal umgewandelt"
+    },
+    "toWorkshop": {
+      "menu": "In Workshop umwandeln…",
+      "title_one": "Diese Mod in eine Workshop-Mod umwandeln?",
+      "title_other": "{{count}} Mods in Workshop-Mods umwandeln?",
+      "description": "Steam abonniert ihre Workshop-Elemente und lädt sie herunter. Die lokalen Kopien werden danach in den Papierkorb verschoben.",
+      "confirm": "Umwandeln",
+      "done_one": "{{count}} Mod abonniert. Steam lädt sie herunter; die lokale Kopie liegt im Papierkorb.",
+      "done_other": "{{count}} Mods abonniert. Steam lädt sie herunter; die lokalen Kopien liegen im Papierkorb."
+    },
+    "toSteamCmd": {
+      "menu": "In SteamCMD umwandeln…",
+      "title_one": "Diese Mod in eine SteamCMD-Mod umwandeln?",
+      "title_other": "{{count}} Mods in SteamCMD-Mods umwandeln?",
+      "description": "SteamCMD lädt ihre Workshop-Elemente herunter. Jede lokale Kopie wird in den Papierkorb verschoben, sobald ihr Download verknüpft ist.",
+      "confirm": "Umwandeln"
+    }
+  },
+  "divider": {
+    "newName": "Neuer Trenner",
+    "nameLabel": "Name des Trenners",
+    "expand": "{{name}} aufklappen",
+    "collapse": "{{name}} zuklappen",
+    "rename": "{{name}} umbenennen",
+    "delete": "{{name}} löschen"
+  },
+  "filter": {
+    "label": "Filter",
+    "errors": "Fehler",
+    "warnings": "Warnungen",
+    "recent": "Kürzlich aktualisiert",
+    "recentTitle": "In den letzten {{days}} Tagen aktualisiert",
+    "panel": {
+      "open": "Weitere Filter",
+      "title": "Filter",
+      "type": "Typ",
+      "types": {
+        "all": "Alle",
+        "code": "C#",
+        "data": "Nur XML"
+      },
+      "tags": "Tags",
+      "untagged": "Keine Tags",
+      "noTagsYet": "Noch keine Mod hat Tags.",
+      "tagMode": "Tags abgleichen",
+      "tagModes": {
+        "any": "Beliebig",
+        "anyTitle": "Mods mit mindestens einem der gewählten Tags",
+        "all": "Alle",
+        "allTitle": "Mods mit allen gewählten Tags"
+      },
+      "color": "Farbe",
+      "colorOption": "Nach {{color}} filtern",
+      "noColor": "Keine Farbe",
+      "display": "Gefilterte Mods",
+      "hide": "Ausblenden",
+      "dim": "Abdunkeln",
+      "clear": "Filter zurücksetzen"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "Hat Fehler",
+    "hasWarnings": "Hat Warnungen"
+  },
+  "description": {
+    "label": "Beschreibung",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen"
+  },
+  "details": {
+    "empty": "Wähle eine Mod, um ihre Details zu sehen.",
+    "preview": "Vorschau von {{name}}",
+    "openFolder": "Ordner öffnen",
+    "requires": "Benötigt",
+    "loadsAfter": "Wird geladen nach",
+    "loadsBefore": "Wird geladen vor",
+    "incompatibleWith": "Inkompatibel mit",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "Von {{authors}}",
+    "size": "Größe",
+    "installedTimes": "{{count}}-mal installiert",
+    "used": "verwendet",
+    "communityRules": "Community-Regeln",
+    "replacement": "Ersatz",
+    "useInstead": "Stattdessen {{name}} verwenden",
+    "alreadyInstalled": "Bereits installiert",
+    "openPage": "Seite öffnen"
+  },
+  "listPanel": {
+    "addDividerLabel": "Trenner hinzufügen",
+    "addDivider": "Trenner",
+    "search": "Suchen…"
+  },
+  "menu": {
+    "copyId_one": "ID kopieren",
+    "copyId_other": "IDs kopieren",
+    "copiedId_one": "ID",
+    "copiedId_other": "IDs",
+    "copyUrl_one": "URL kopieren",
+    "copyUrl_other": "URLs kopieren",
+    "copiedUrls": "URLs",
+    "openFolder": "Ordner öffnen",
+    "openWebPage": "Webseite öffnen",
+    "editRules": "Regeln bearbeiten…",
+    "notes": "Notizen…",
+    "updateGit": "Von Git aktualisieren",
+    "optimizeTextures": "Texturen optimieren",
+    "cleanTextures": "Optimierte Texturen löschen…",
+    "addDividerAbove": "Trenner darüber hinzufügen",
+    "addDividerBelow": "Trenner darunter hinzufügen",
+    "activate": "Aktivieren",
+    "deactivate": "Deaktivieren",
+    "unsubscribe": "Abonnement beenden…",
+    "delete": "Löschen…",
+    "options": "Löschen und umwandeln"
+  },
+  "notes": {
+    "title": "Notizen",
+    "color": "Farbe",
+    "colorOption": "Farbe {{color}}",
+    "clear": "Zurücksetzen",
+    "removeTag": "Tag {{tag}} entfernen",
+    "addTag": "Tag hinzufügen…",
+    "newTag": "Neuer Tag",
+    "comment": "Kommentar",
+    "commentPlaceholder": "Kommentar…",
+    "hasComment": "Hat einen Kommentar"
+  },
+  "colors": {
+    "red": "rot",
+    "orange": "orange",
+    "yellow": "gelb",
+    "green": "grün",
+    "blue": "blau",
+    "purple": "lila",
+    "pink": "rosa",
+    "gray": "grau"
+  },
+  "tooltip": {
+    "version": "Version",
+    "supported": "Unterstützte Versionen",
+    "path": "Pfad",
+    "modified": "Geändert"
+  },
+  "row": {
+    "activate": "{{name}} aktivieren",
+    "deactivate": "{{name}} deaktivieren"
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "ascending": "Aufsteigend",
+    "descending": "Absteigend",
+    "name": "Name",
+    "author": "Autor",
+    "size": "Ordnergröße",
+    "modified": "Geändert",
+    "version": "Version",
+    "packageId": "Package-ID",
+    "color": "Farbe",
+    "tags": "Tags",
+    "remoteUpdated": "Im Workshop aktualisiert"
+  },
+  "translations": {
+    "show": "Übersetzungsstatus anzeigen",
+    "add": "Übersetzungen hinzufügen",
+    "installed": "Übersetzungen: {{names}}"
+  },
+  "report": {
+    "header": "Mod-Liste: {{count}} Mods",
+    "notInstalled": "{{id}} (nicht installiert)"
+  },
+  "toast": {
+    "sorted": "Mods sortiert",
+    "saved": "{{count}} aktive Mods gespeichert",
+    "missingActive": "{{count}} aktive Mods sind nicht installiert: {{ids}}",
+    "view": "Anzeigen",
+    "sortAction": "Sortieren",
+    "activatedDependencies_one": "{{count}} Abhängigkeit aktiviert",
+    "activatedDependencies_other": "{{count}} Abhängigkeiten aktiviert",
+    "movedToBin": "{{count}} Mods in den Papierkorb verschoben",
+    "deleteFailed": "{{id}} konnte nicht gelöscht werden: {{reason}}",
+    "unsubscribing": "Abonnement wird über Steam beendet…",
+    "unsubscribed": "Abonnement von {{count}} Mods beendet. Steam entfernt sie in Kürze.",
+    "unsubscribeFailed": "Abonnement von {{id}} konnte nicht beendet werden: {{reason}}",
+    "noDependencies": "Keine inaktiven Abhängigkeiten zu aktivieren"
+  },
+  "search": {
+    "field": "Suchen in",
+    "fields": {
+      "all": "Alle Felder",
+      "name": "Name",
+      "author": "Autor",
+      "packageId": "Package-ID",
+      "workshopId": "Workshop-ID",
+      "version": "Version",
+      "notes": "Notizen",
+      "tags": "Tags"
+    }
+  },
+  "source": {
+    "official": "offiziell",
+    "local": "lokal",
+    "workshop": "workshop"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "label": "Instância",
+  "default": "Padrão",
+  "name": "Nome da instância",
+  "new": {
+    "menu": "Nova instância…",
+    "title": "Nova instância",
+    "description": "Uma instância mantém suas próprias pastas do jogo, configurações, histórico, listas e notas.",
+    "confirm": "Criar"
+  },
+  "start": {
+    "title": "Começar a partir de",
+    "Empty": "Nada",
+    "EmptyHelp": "A pasta do jogo é detectada automaticamente.",
+    "Paths": "As pastas desta instância",
+    "PathsHelp": "As mesmas pastas do jogo e de configuração, com configurações e histórico novos.",
+    "Clone": "Uma cópia desta instância",
+    "CloneHelp": "Também copia suas configurações, histórico, listas, notas e regras."
+  },
+  "rename": {
+    "menu": "Renomear…",
+    "title": "Renomear instância",
+    "description": "Só o nome muda; nada é movido.",
+    "confirm": "Renomear"
+  },
+  "delete": {
+    "menu": "Excluir…",
+    "title": "Excluir {{name}}?",
+    "description": "Suas configurações, histórico e listas são removidos. Os arquivos do jogo e as outras instâncias não são tocados.",
+    "confirm": "Excluir instância"
+  },
+  "backup": "Fazer backup…",
+  "restore": "Restaurar de um backup…",
+  "created": "{{name}} criada",
+  "backedUp": "Backup salvo em {{path}}",
+  "restored": "Restaurada como {{name}}"
+}

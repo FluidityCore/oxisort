@@ -1,0 +1,37 @@
+{
+  "label": "Instance",
+  "default": "Par défaut",
+  "name": "Nom de l'instance",
+  "new": {
+    "menu": "Nouvelle instance…",
+    "title": "Nouvelle instance",
+    "description": "Une instance conserve ses propres dossiers de jeu, réglages, historique, listes et notes.",
+    "confirm": "Créer"
+  },
+  "start": {
+    "title": "Partir de",
+    "Empty": "Rien",
+    "EmptyHelp": "Le dossier du jeu est détecté automatiquement.",
+    "Paths": "Les dossiers de cette instance",
+    "PathsHelp": "Les mêmes dossiers de jeu et de configuration, avec des réglages et un historique vierges.",
+    "Clone": "Une copie de cette instance",
+    "CloneHelp": "Copie aussi ses réglages, son historique, ses listes, ses notes et ses règles."
+  },
+  "rename": {
+    "menu": "Renommer…",
+    "title": "Renommer l'instance",
+    "description": "Seul le nom change ; rien n'est déplacé.",
+    "confirm": "Renommer"
+  },
+  "delete": {
+    "menu": "Supprimer…",
+    "title": "Supprimer {{name}} ?",
+    "description": "Ses réglages, son historique et ses listes sont supprimés. Les fichiers du jeu et les autres instances ne sont pas touchés.",
+    "confirm": "Supprimer l'instance"
+  },
+  "backup": "Sauvegarder…",
+  "restore": "Restaurer depuis une sauvegarde…",
+  "created": "{{name}} créée",
+  "backedUp": "Sauvegarde enregistrée dans {{path}}",
+  "restored": "Restaurée sous le nom {{name}}"
+}

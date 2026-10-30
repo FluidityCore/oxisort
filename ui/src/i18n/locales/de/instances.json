@@ -1,0 +1,37 @@
+{
+  "label": "Instanz",
+  "default": "Standard",
+  "name": "Name der Instanz",
+  "new": {
+    "menu": "Neue Instanz…",
+    "title": "Neue Instanz",
+    "description": "Eine Instanz hat ihre eigenen Spielordner, Einstellungen, ihren eigenen Verlauf, eigene Listen und Notizen.",
+    "confirm": "Erstellen"
+  },
+  "start": {
+    "title": "Ausgangspunkt",
+    "Empty": "Nichts",
+    "EmptyHelp": "Der Spielordner wird automatisch erkannt.",
+    "Paths": "Die Ordner dieser Instanz",
+    "PathsHelp": "Dieselben Spiel- und Konfigurationsordner, aber mit neuen Einstellungen und neuem Verlauf.",
+    "Clone": "Eine Kopie dieser Instanz",
+    "CloneHelp": "Kopiert auch Einstellungen, Verlauf, Listen, Notizen und Regeln."
+  },
+  "rename": {
+    "menu": "Umbenennen…",
+    "title": "Instanz umbenennen",
+    "description": "Nur der Name ändert sich; nichts wird verschoben.",
+    "confirm": "Umbenennen"
+  },
+  "delete": {
+    "menu": "Löschen…",
+    "title": "{{name}} löschen?",
+    "description": "Einstellungen, Verlauf und Listen werden entfernt. Die Dateien des Spiels und die anderen Instanzen bleiben unberührt.",
+    "confirm": "Instanz löschen"
+  },
+  "backup": "Sichern…",
+  "restore": "Aus Sicherung wiederherstellen…",
+  "created": "{{name}} erstellt",
+  "backedUp": "Sicherung gespeichert unter {{path}}",
+  "restored": "Als {{name}} wiederhergestellt"
+}

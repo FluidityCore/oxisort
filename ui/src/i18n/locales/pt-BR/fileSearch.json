@@ -1,0 +1,40 @@
+{
+  "title": "Pesquisar nos arquivos",
+  "description": "Procura texto nos arquivos dos seus mods, sem travar o aplicativo. Você pode interromper a qualquer momento.",
+  "query": "Texto a pesquisar",
+  "placeholder": "Texto ou padrão…",
+  "search": "Pesquisar",
+  "stop": "Parar",
+  "scope": {
+    "label": "Onde pesquisar",
+    "all": "Todos os mods",
+    "active": "Mods ativos",
+    "inactive": "Mods inativos",
+    "config": "Pasta de configuração do jogo"
+  },
+  "options": {
+    "caseSensitive": "Diferenciar maiúsculas",
+    "regex": "Expressão regular",
+    "dataOnly": "Somente arquivos .{{extension}}",
+    "skipTranslations": "Ignorar traduções",
+    "skipGit": "Ignorar .git",
+    "skipSource": "Ignorar Source",
+    "skipTextures": "Ignorar Textures"
+  },
+  "configFolder": "Configuração do jogo",
+  "searching_one": "Pesquisando… {{count}} resultado até agora",
+  "searching_many": "Pesquisando… {{count}} de resultados até agora",
+  "searching_other": "Pesquisando… {{count}} resultados até agora",
+  "done_one": "{{count}} resultado em {{files}} arquivos pesquisados",
+  "done_many": "{{count}} de resultados em {{files}} arquivos pesquisados",
+  "done_other": "{{count}} resultados em {{files}} arquivos pesquisados",
+  "truncated_one": "Parou em {{count}} resultado. Restrinja a pesquisa para ver o restante.",
+  "truncated_many": "Parou em {{count}} de resultados. Restrinja a pesquisa para ver o restante.",
+  "truncated_other": "Parou em {{count}} resultados. Restrinja a pesquisa para ver o restante.",
+  "cancelled_one": "Pesquisa interrompida com {{count}} resultado",
+  "cancelled_many": "Pesquisa interrompida com {{count}} de resultados",
+  "cancelled_other": "Pesquisa interrompida com {{count}} resultados",
+  "openFile": "Abrir arquivo",
+  "openFolder": "Mostrar na pasta",
+  "copyPath": "Copiar caminho"
+}

@@ -1,0 +1,13 @@
+{
+  "row": {
+    "title": "Atualizado nos últimos {{days}} dias",
+    "openChangelog": "Atualizado nos últimos {{days}} dias — abrir o registro de alterações do Workshop"
+  },
+  "counter": "{{count}} atualizados recentemente",
+  "counterTitle": "Mostrar apenas os mods atualizados recentemente",
+  "settings": {
+    "title": "Mods atualizados recentemente",
+    "days": "Dias que contam como recente",
+    "help": "Um mod conta como atualizado recentemente quando o Workshop o atualizou dentro desse número de dias (ou, sem data do Workshop, quando seus arquivos mudaram)."
+  }
+}

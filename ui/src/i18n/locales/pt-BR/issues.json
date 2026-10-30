@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "{{errors}} erros · {{warnings}} avisos",
+    "summaryUnreadable": "{{errors}} erros · {{warnings}} avisos · {{unreadable}} ilegíveis",
+    "ignored": "{{count}} ignorados",
+    "activateDependencies": "Ativar dependências",
+    "missing": "{{count}} ausentes",
+    "ignore": "Ignorar",
+    "ignoreIssue": "Ignorar este problema",
+    "ignoreMod": "Ignorar todos os problemas deste mod",
+    "unreadableMods": "Mods ilegíveis ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Mods ausentes",
+    "description": "Mods da sua lista ativa, ou exigidos por ela, que não estão instalados.",
+    "nothing": "Não falta nada.",
+    "notInstalled": "Não instalados",
+    "dependencies": "Dependências ausentes",
+    "inActiveList": "Na lista ativa",
+    "requiredBy": "Exigido por {{mods}}",
+    "download": "Baixar com o SteamCMD ({{count}})",
+    "workshopLabel": "Abrir {{name}} no Workshop",
+    "workshop": "Workshop",
+    "copyIdLabel": "Copiar o ID {{id}}",
+    "copyId": "Copiar ID",
+    "searchLabel": "Pesquisar por {{id}}",
+    "search": "Pesquisar",
+    "removeLabel": "Remover {{id}}",
+    "remove": "Remover",
+    "copied": "{{id}} copiado",
+    "copyFailed": "Não foi possível copiar para a área de transferência"
+  },
+  "sortReview": {
+    "title": "Dependências ausentes",
+    "description": "Alguns mods ativos precisam de mods que não estão ativos. Escolha o que fazer antes de ordenar.",
+    "showSatisfied": "Mostrar dependências atendidas",
+    "group": {
+      "inactive": "Instalados, mas inativos",
+      "missing": "Não instalados",
+      "satisfied": "Já ativos"
+    },
+    "activate": "Ativar {{name}}",
+    "requiredBy": "Exigido por {{mods}}",
+    "workshop": "Workshop",
+    "search": "Pesquisar",
+    "download": "SteamCMD",
+    "sortWithout": "Ordenar sem adicionar",
+    "addAndSort": "Adicionar selecionados e ordenar"
+  }
+}

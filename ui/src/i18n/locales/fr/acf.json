@@ -1,0 +1,31 @@
+{
+  "menu": "Éléments du Workshop…",
+  "title": "Éléments du Workshop",
+  "description": "Ce que Steam et SteamCMD ont enregistré comme installé depuis le Workshop. Retirer un élément désabonne de son mod (Steam) ou le supprime (SteamCMD).",
+  "column": {
+    "id": "ID Workshop",
+    "mod": "Mod",
+    "source": "Source",
+    "updated": "Mis à jour",
+    "touched": "Modifié",
+    "size": "Taille",
+    "active": "Actif"
+  },
+  "search": "Rechercher",
+  "searchColumn": "Rechercher dans {{column}}",
+  "selectAll": "Tout sélectionner (éléments affichés)",
+  "selectRow": "Sélectionner l'élément {{id}}",
+  "openPage": "Ouvrir la page du Workshop",
+  "openPageOf": "Ouvrir la page du Workshop de {{id}}",
+  "yes": "Oui",
+  "no": "Non",
+  "loading": "Lecture des fichiers .acf…",
+  "empty": "Aucun élément.",
+  "count": "{{shown}} sur {{total}} éléments",
+  "export": "Exporter en CSV",
+  "exported_one": "{{count}} élément exporté vers {{path}}",
+  "exported_many": "{{count}} d'éléments exportés vers {{path}}",
+  "exported_other": "{{count}} éléments exportés vers {{path}}",
+  "unsubscribeSelected": "Se désabonner de la sélection ({{count}})",
+  "deleteSelected": "Supprimer la sélection ({{count}})"
+}

@@ -1,0 +1,33 @@
+{
+  "dialog": {
+    "titleClean": "Optimierte Texturen löschen",
+    "titleOptimize": "Texturen optimieren",
+    "dryRun": " (Testlauf)",
+    "done": "Fertig"
+  },
+  "summary": {
+    "failed": "todds ist fehlgeschlagen: {{error}}",
+    "running": "{{mods}} wird bearbeitet…",
+    "cancelled": "Abgebrochen.",
+    "dryRunFinished": "Testlauf für {{mods}} abgeschlossen.",
+    "finished": "{{mods}} abgeschlossen.",
+    "mods_one": "{{count}} Mod",
+    "mods_other": "{{count}} Mods"
+  },
+  "clean": {
+    "title_one": "Optimierte Texturen dieser Mod löschen?",
+    "title_other": "Optimierte Texturen von {{count}} Mods löschen?",
+    "description": "Dadurch werden die von todds erzeugten .dds-Texturen gelöscht. Du kannst später erneut optimieren.",
+    "confirm": "Texturen löschen"
+  },
+  "installed": "todds installiert",
+  "optionsSaved": "todds-Optionen gespeichert",
+  "beforeLaunch": {
+    "failedTitle": "Texturen konnten nicht optimiert werden",
+    "failedDescription": "{{error}} Das Spiel kann trotzdem starten; nur seine Texturen werden nicht optimiert.",
+    "launchAnyway": "Trotzdem starten",
+    "cancelled": "todds wurde abgebrochen"
+  },
+  "orphansDeleted_one": "{{count}} verwaiste .dds-Textur gelöscht",
+  "orphansDeleted_other": "{{count}} verwaiste .dds-Texturen gelöscht"
+}

@@ -1,0 +1,23 @@
+{
+  "noActiveList": "O jogo ainda não criou sua lista de mods ativos. Ao salvar, ela será criada.",
+  "gameNotFound": "Jogo não encontrado: {{detail}}",
+  "unknownGame": "Jogo não suportado: {{detail}}",
+  "notScanned": "Os mods ainda não foram escaneados.",
+  "unknownMod": "Mod não encontrado: {{detail}}",
+  "unavailable": "Indisponível: {{detail}}",
+  "cycle": "Ciclos de dependência: {{cycles}}",
+  "alreadyRunning": "O jogo já está em execução.",
+  "network": "Falha no download: {{detail}}",
+  "internal": "Erro inesperado: {{detail}}",
+  "issue": {
+    "installedInactive": "instalado, mas inativo",
+    "notInstalled": "não instalado",
+    "requires": "Requer {{mods}} ({{where}})",
+    "incompatible": "Incompatível com {{mods}}",
+    "duplicate_one": "Instalado {{count}} vez",
+    "duplicate_many": "Instalado {{count}} de vezes",
+    "duplicate_other": "Instalado {{count}} vezes",
+    "unsupportedVersion": "Não declara suporte à versão do jogo {{versions}}",
+    "orderViolation": "Deve carregar depois de {{mods}}"
+  }
+}

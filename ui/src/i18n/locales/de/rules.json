@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "Regeln",
+    "description": "Deine Regeln haben bei Widersprüchen Vorrang vor denen der Community. Sortiere, um sie auf die Ladereihenfolge anzuwenden.",
+    "sortNow": "Jetzt sortieren"
+  },
+  "modChoice": {
+    "label": "Mod",
+    "rulesFor": "Regeln für {{name}}",
+    "pick": "Mod zum Bearbeiten wählen",
+    "editAnother": "Andere Mod bearbeiten",
+    "modToEdit": "Zu bearbeitende Mod"
+  },
+  "ignored": {
+    "label": "Ignorierte Probleme",
+    "title": "Ignorierte Probleme ({{count}})",
+    "none": "Es werden keine Probleme ignoriert.",
+    "stop": "Nicht mehr ignorieren",
+    "stopLabel": "{{kind}} von {{name}} nicht mehr ignorieren",
+    "added": "Problem ignoriert",
+    "undo": "Rückgängig"
+  },
+  "picker": {
+    "placeholder": "Installierte Mods durchsuchen…",
+    "results": "Ergebnisse für {{label}}"
+  },
+  "editor": {
+    "you": "Du",
+    "community": "Community",
+    "removeFrom": "{{name}} aus {{label}} entfernen",
+    "addTo": "Zu {{label}} hinzufügen",
+    "tier": "Stufe",
+    "communityTiers": "Community: {{tiers}}",
+    "communityTiersReplaced": "Community: {{tiers}} (durch deine Wahl ersetzt)",
+    "about": "About.xml",
+    "commentPlaceholder": "Kommentar…",
+    "commentOn": "Kommentar zu {{name}}",
+    "forceTop": "Ganz nach oben erzwingen",
+    "forceBottom": "Ganz nach unten erzwingen",
+    "duplicate": {
+      "User": "Duplikat einer anderen deiner Regeln",
+      "Community": "Die Community sagt das bereits"
+    }
+  },
+  "relation": {
+    "load_after": "Laden nach",
+    "load_before": "Laden vor",
+    "incompatible_with": "Inkompatibel mit"
+  },
+  "kind": {
+    "all": "Alle Probleme",
+    "missingDependency": "Fehlende Abhängigkeit",
+    "incompatible": "Inkompatible Mod",
+    "duplicate": "Mehrfach installiert",
+    "unsupportedVersion": "Nicht unterstützte Spielversion",
+    "orderViolation": "Falsche Ladereihenfolge"
+  },
+  "community": {
+    "notDownloaded": "Community-Regeln noch nicht heruntergeladen.",
+    "status": "Community-Regeln: {{count}} Mods · aktualisiert {{date}}",
+    "updated": "Community-Regeln aktualisiert: {{count}} Mods"
+  },
+  "sources": {
+    "about": "Eigene Regeln der Mod anzeigen (About.xml)",
+    "community": "Community-Regeln anzeigen"
+  },
+  "files": {
+    "label": "Import und Export",
+    "title": "Import und Export",
+    "description": "Speichert deine Regeln, deren Kommentare und die ignorierten Probleme in einer Datei. Beim Import werden die aktuellen ersetzt.",
+    "export": "Regeln exportieren…",
+    "import": "Regeln importieren…",
+    "exported": "Regeln nach {{path}} exportiert",
+    "imported": "{{rules}} Regeln und {{ignored}} ignorierte Probleme importiert"
+  }
+}

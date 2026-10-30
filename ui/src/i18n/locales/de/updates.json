@@ -1,0 +1,12 @@
+{
+  "dialog": {
+    "title": "Updates",
+    "description": "Installierte Mods, für die eine neuere Version verfügbar ist.",
+    "upToDate": "Alle Mods sind auf dem neuesten Stand",
+    "updateWithSteamcmd": "Mit SteamCMD aktualisieren"
+  },
+  "row": {
+    "dates": "Installiert {{installed}} · Neueste {{latest}}",
+    "openPage": "Seite öffnen"
+  }
+}

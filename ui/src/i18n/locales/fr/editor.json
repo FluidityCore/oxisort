@@ -1,0 +1,15 @@
+{
+  "title": "Éditeur de texte",
+  "description": "Ouvre les dossiers de mods et les journaux depuis leurs menus. Laissez vide pour masquer ces options.",
+  "path": "Programme de l'éditeur",
+  "pathPlaceholder": "Chemin du programme de l'éditeur",
+  "pick": "Parcourir…",
+  "args": "Arguments de l'éditeur",
+  "argsHelp": "Utilisez %path% à l'endroit où placer le dossier ou le fichier ; sans cela, il est ajouté à la fin.",
+  "save": "Enregistrer l'éditeur",
+  "clear": "Retirer l'éditeur",
+  "saved": "Éditeur enregistré",
+  "cleared": "Éditeur retiré",
+  "openInEditor": "Ouvrir dans l'éditeur",
+  "saveError": "Impossible d'enregistrer l'éditeur"
+}

@@ -1,0 +1,59 @@
+{
+  "subscribe": {
+    "title": "Inscrever-se em {{count}} mods?",
+    "description": "Esta página é uma coleção. A Steam baixará todos os itens dela.",
+    "confirm": "Inscrever-se",
+    "progress": "Inscrevendo-se pela Steam…",
+    "done": "Inscrição feita em {{count}} mods. A Steam está baixando.",
+    "rescan": "Reescanear",
+    "failed": "Não foi possível se inscrever em {{id}}: {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "Ainda não baixado.",
+    "status": "{{count}} mods · atualizado em {{date}}",
+    "updated": "Banco de dados do Workshop atualizado: {{count}} mods",
+    "needed": "Requer o banco de dados do Workshop: baixe-o em Configurações > Bancos de dados."
+  },
+  "translations": {
+    "added_one": "{{count}} tradução adicionada",
+    "added_many": "{{count}} de traduções adicionadas",
+    "added_other": "{{count}} traduções adicionadas",
+    "none": "Nenhuma tradução a adicionar"
+  },
+  "blacklist": {
+    "title": "Baixar mods da lista negra?",
+    "description": "O Steam DB desaconselha estes mods. Você pode ignorá-los ou baixá-los mesmo assim.",
+    "list": "Mods da lista negra",
+    "skip": "Ignorar os da lista negra",
+    "download": "Baixar mesmo assim"
+  },
+  "downloads": {
+    "title": "Lista de downloads do Workshop",
+    "description": "Itens que você adicionou pelo navegador do Workshop ou por ID. Baixe todos com a Steam ou o SteamCMD.",
+    "placeholder": "ID de item ou coleção, ou URL da página do Workshop",
+    "input": "ID ou URL do item",
+    "onlyMissing": "Somente os ausentes",
+    "add": "Adicionar",
+    "empty": "A lista está vazia. Adicione itens pelo navegador do Workshop ou por ID.",
+    "clear": "Limpar lista",
+    "remove": "Remover {{name}}",
+    "installed": "Instalado",
+    "withSteam": "Baixar com a Steam ({{count}})",
+    "withSteamCmd": "Baixar com o SteamCMD ({{count}})",
+    "added_one": "{{count}} item adicionado à lista de downloads",
+    "added_many": "{{count}} de itens adicionados à lista de downloads",
+    "added_other": "{{count}} itens adicionados à lista de downloads",
+    "nothingNew": "Nada novo a adicionar: {{listed}} já na lista, {{installed}} já instalados"
+  },
+  "browser": {
+    "back": "Voltar",
+    "address": "Endereço",
+    "installed": "Instalado",
+    "added": "Adicionado",
+    "addToList": "Adicionar à lista",
+    "addAll": "Adicionar todos ({count})",
+    "addMissing": "Adicionar ausentes ({count})",
+    "subscribe": "Inscrever-se",
+    "list": "Lista: {count}"
+  }
+}

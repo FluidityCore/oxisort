@@ -1,0 +1,131 @@
+{
+  "title": "Paramètres",
+  "description": "Enregistrés séparément pour chaque jeu.",
+  "watchFolders": {
+    "title": "Dossiers de mods",
+    "watch": "Analyser de nouveau quand les dossiers de mods changent",
+    "help": "Surveille les dossiers d'où le jeu charge les mods et le fichier Workshop de Steam, et relance l'analyse une ou deux secondes après le dernier changement. Si la liste a des modifications non enregistrées, il demande d'abord.",
+    "changed": "Les dossiers de mods ont changé.",
+    "rescan": "Réanalyser",
+    "failed": "Impossible de surveiller les dossiers de mods : {{message}}"
+  },
+  "appUpdates": {
+    "title": "À propos / Mises à jour",
+    "checkOnStart": "Rechercher les mises à jour au démarrage",
+    "checking": "Vérification…",
+    "check": "Rechercher les mises à jour"
+  },
+  "databases": {
+    "title": "Bases de données",
+    "description": "La base de données du Workshop donne le nom des mods manquants et le lien vers leur page du Workshop. Il s'agit de la Steam Workshop Database de RimSort (CC0), téléchargée à la demande.",
+    "status": "Base de données du Workshop : {{status}}",
+    "checking": "vérification…",
+    "update": "Mettre à jour la base de données du Workshop",
+    "download": "Télécharger la base de données du Workshop",
+    "noVersionWarning": {
+      "status": "Liste No Version Warning : {{status}}",
+      "none": "pas encore téléchargée",
+      "summary": "{{count}} mods · mise à jour le {{date}}",
+      "update": "Mettre à jour la liste No Version Warning",
+      "download": "Télécharger la liste No Version Warning",
+      "updated": "Liste No Version Warning mise à jour : {{count}} mods."
+    },
+    "updateOnStart": "Mettre à jour les bases de données au démarrage d'Oxisort",
+    "source": "Source de {{name}}",
+    "default": "Source par défaut",
+    "url": "URL personnalisée",
+    "file": "Fichier local",
+    "urlLabel": "URL de {{name}}",
+    "fileLabel": "Fichier de {{name}}",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "Chemin d'un fichier local",
+    "save": "Enregistrer la source de {{name}}",
+    "saveShort": "Enregistrer",
+    "sourceSaved": "Source de {{name}} enregistrée",
+    "updateFailed": "Impossible de mettre à jour {{name}} : {{error}}",
+    "names": {
+      "community_rules": "Règles de la communauté",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
+    }
+  },
+  "discard": {
+    "title": "Abandonner les modifications non enregistrées ?",
+    "description": "Votre liste de mods actifs contient des modifications qui n'ont pas été enregistrées dans le jeu.",
+    "keep": "Continuer la modification",
+    "confirm": "Abandonner les modifications"
+  },
+  "gameFolder": {
+    "title": "Dossier du jeu",
+    "description": "Laissez vide pour détecter automatiquement l'installation Steam. Utilisez-le pour GOG ou d'autres installations.",
+    "placeholder": "Dossier où {{game}} est installé",
+    "auto": "Utiliser la détection automatique",
+    "save": "Enregistrer le dossier"
+  },
+  "configFolder": {
+    "title": "Dossier de configuration",
+    "description": "Où la configuration du jeu et la liste des mods actifs sont lues et enregistrées. Laissez vide pour utiliser celui du jeu ; donnez-en un à chaque instance pour séparer leurs listes de mods.",
+    "placeholder": "Le dossier de configuration propre au jeu",
+    "auto": "Utiliser celui du jeu",
+    "save": "Enregistrer le dossier de configuration",
+    "saved": "Dossier de configuration enregistré",
+    "cleared": "Le dossier de configuration propre au jeu est utilisé"
+  },
+  "launchDialog": {
+    "title": "Enregistrer avant de lancer ?",
+    "description": "Le jeu charge la liste de mods enregistrée, pas les modifications non enregistrées affichées ici.",
+    "withoutSaving": "Lancer sans enregistrer",
+    "saveAndLaunch": "Enregistrer et lancer"
+  },
+  "launch": {
+    "title": "Lancement",
+    "viaSteam": "Lancer via Steam",
+    "argsPlaceholder": "Arguments supplémentaires, p. ex. -popupwindow",
+    "args": "Arguments personnalisés",
+    "argsHelp": "Ajoutés après les arguments propres au jeu. Mettez entre guillemets les valeurs contenant des espaces. La syntaxe de Steam fonctionne aussi : VAR=value wrapper %command% args lance le jeu via le wrapper avec ces variables, sauf lors d'un lancement via Steam, qui ne prend que les arguments (et macOS ignore les wrappers).",
+    "save": "Enregistrer les options de lancement"
+  },
+  "runningGame": {
+    "title": "{{game}} est déjà en cours d'exécution",
+    "launchAnyway": "Lancer quand même"
+  },
+  "steamcmd": {
+    "description": "L'outil en ligne de commande de Valve. Il télécharge les mods du Workshop sans le client Steam, afin que les installations hors Steam (GOG, sans DRM) puissent aussi les obtenir et les mettre à jour.",
+    "checking": "Vérification…",
+    "installed": "Installé",
+    "notInstalled": "Non installé",
+    "clearCache": "Vider le cache",
+    "reinstall": "Réinstaller SteamCMD",
+    "install": "Installer SteamCMD",
+    "folder": "Dossier de SteamCMD",
+    "folderHelp": "Où SteamCMD et ses téléchargements sont conservés. Laissez vide pour utiliser le dossier propre à Oxisort.",
+    "validate": "Valider les téléchargements",
+    "save": "Enregistrer les options de SteamCMD"
+  },
+  "todds": {
+    "title": "Optimisation des textures (todds)",
+    "description": "todds convertit les textures des mods en DDS, qui se chargent plus vite et utilisent moins de mémoire vidéo. Il est téléchargé depuis GitHub (MPL-2.0) et exécuté comme programme séparé. Le jeu a besoin d'un mod qui charge les textures DDS.",
+    "reinstall": "Réinstaller todds",
+    "install": "Installer todds",
+    "overwrite": "Écraser les textures .dds existantes",
+    "dryRun": "Simulation (liste seulement ce qui serait fait)",
+    "save": "Enregistrer les options de todds",
+    "checking": "Vérification…",
+    "notInstalled": "Non installé",
+    "installed": "Installé",
+    "installedVersion": "Installé ({{version}})",
+    "deleteOrphans": "Supprimer au démarrage les textures .dds orphelines (sans .png à côté) des mods locaux et du Workshop",
+    "runBeforeLaunch": "Optimiser les mods actifs et attendre la fin avant de lancer le jeu",
+    "customPreset": "Optimiser avec un préréglage personnalisé au lieu de celui par défaut",
+    "customArgs": "Arguments personnalisés de todds",
+    "customHelp": "Arguments todds libres, p. ex. -f BC7 -ss Textures -o. Les dossiers à traiter sont ajoutés après. La suppression des textures optimisées utilise toujours son propre préréglage."
+  },
+  "sort": {
+    "title": "Tri",
+    "reviewDependencies": "Examiner les dépendances manquantes avant de trier",
+    "reviewHelp": "Le tri commence par lister les dépendances des mods actifs qui sont inactives ou non installées.",
+    "useAlternatives": "Accepter les mods alternatifs comme satisfaisant une dépendance",
+    "alternativesHelp": "Un mod peut lister d'autres mods qui remplacent l'une de ses dépendances. Si cette option est activée, il suffit que l'un d'eux soit actif."
+  }
+}

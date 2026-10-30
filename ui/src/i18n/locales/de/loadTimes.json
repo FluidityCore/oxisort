@@ -1,0 +1,8 @@
+{
+  "title": "Ladezeit: {{ms}} ms",
+  "settings": {
+    "title": "Ladezeiten",
+    "hide": "Ladezeiten der Mods ausblenden",
+    "help": "Zeigt bei jeder Mod, wie lange sie beim letzten Spielstart zum Laden brauchte, sofern das Spiel dies meldet."
+  }
+}
