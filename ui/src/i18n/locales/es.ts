@@ -1,4 +1,4 @@
-import type { en } from "./en";
+import { defineLocale } from "./schema";
 import common from "./es/common.json";
 import errors from "./es/errors.json";
 import fileSearch from "./es/fileSearch.json";
@@ -29,7 +29,7 @@ import appearance from "./es/appearance.json";
 import editor from "./es/editor.json";
 
 /** Spanish (Latin American). Must define exactly the keys of `en`. */
-export const es: typeof en = {
+export const es = defineLocale<"one" | "other">()({
   common,
   errors,
   fileSearch,
@@ -58,4 +58,4 @@ export const es: typeof en = {
   instances,
   appearance,
   editor,
-};
+});
