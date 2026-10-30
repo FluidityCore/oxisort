@@ -7,7 +7,7 @@
 use std::collections::HashSet;
 use std::fs;
 use std::io::ErrorKind;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use oxisort_core::{GamePaths, Mod};
 use oxisort_steam::acf::{self, WorkshopItem};
@@ -66,18 +66,31 @@ pub fn load(
     app_id: u32,
     layout: &Layout,
 ) -> Result<Vec<AcfEntry>, CommandError> {
-    let steam_path = paths
-        .mod_roots
-        .iter()
-        .find(|root| root.label == WORKSHOP_SOURCE)
-        .and_then(|root| appworkshop_acf_path(&root.path, app_id));
-    let steamcmd_path = appworkshop_acf_path(&layout.content_dir(app_id), app_id);
+    let (steam_path, steamcmd_path) = acf_paths(paths, app_id, layout);
     let steam = steam_path.map_or_else(|| Ok(Vec::new()), |path| read_items(&path))?;
     let steamcmd = steamcmd_path.map_or_else(|| Ok(Vec::new()), |path| read_items(&path))?;
     let active: HashSet<String> = active_ids.iter().map(|id| id.to_lowercase()).collect();
     let mut entries = entries_of(AcfSource::Steam, steam, mods, &active);
     entries.extend(entries_of(AcfSource::SteamCmd, steamcmd, mods, &active));
     Ok(entries)
+}
+
+/// Where Steam's and SteamCMD's `.acf` files for `app_id` are, whether or not
+/// they exist yet.
+pub fn acf_paths(
+    paths: &GamePaths,
+    app_id: u32,
+    layout: &Layout,
+) -> (Option<PathBuf>, Option<PathBuf>) {
+    let steam = paths
+        .mod_roots
+        .iter()
+        .find(|root| root.label == WORKSHOP_SOURCE)
+        .and_then(|root| appworkshop_acf_path(&root.path, app_id));
+    (
+        steam,
+        appworkshop_acf_path(&layout.content_dir(app_id), app_id),
+    )
 }
 
 fn read_items(path: &Path) -> Result<Vec<WorkshopItem>, CommandError> {

@@ -25,6 +25,7 @@ pub mod logs;
 pub mod mod_actions;
 pub mod mod_install;
 pub mod mod_lists;
+pub mod mod_watch;
 pub mod no_version_warning;
 pub mod privatebin;
 pub mod process;
@@ -59,6 +60,7 @@ use crate::commands::editor as editor_commands;
 use crate::commands::github_mods as github_commands;
 use crate::commands::load_times as load_time_commands;
 use crate::commands::mod_actions as mod_action_commands;
+use crate::commands::mod_watch as mod_watch_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::workshop_downloads as workshop_download_commands;
@@ -113,6 +115,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_launch_options,
             settings_commands::set_database_source,
             settings_commands::set_update_databases_on_start,
+            settings_commands::set_watch_mod_folders,
+            mod_watch_commands::start_mod_watch,
+            mod_watch_commands::stop_mod_watch,
             settings_commands::set_skip_dependency_review,
             settings_commands::set_ignore_alternative_dependencies,
             file_search_commands::file_search_info,

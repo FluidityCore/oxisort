@@ -78,6 +78,18 @@ pub fn set_update_databases_on_start(
     Ok(current)
 }
 
+#[tauri::command]
+#[specta::specta]
+pub fn set_watch_mod_folders(
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.watch_mod_folders = enabled;
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
 /// Saves the interface language; `None` (or a blank one) follows the system's.
 #[tauri::command]
 #[specta::specta]

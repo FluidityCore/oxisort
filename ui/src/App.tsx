@@ -37,6 +37,7 @@ import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useModList } from "@/hooks/useModList";
+import { foldersChanged, modRootsKey, useModFolderWatch } from "@/hooks/useModFolderWatch";
 import { useModListFiles } from "@/hooks/useModListFiles";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
@@ -118,6 +119,14 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   useStartupDatabaseUpdate(gameId, list.state.status !== "loading", rescan);
   const officialContent = useOfficialContentCheck(list.state, list.save);
   const ready = list.state.status === "ready" ? list.state : null;
+  useModFolderWatch(gameId, modRootsKey(ready?.scan ?? null), () =>
+    foldersChanged({
+      loading: list.state.status === "loading",
+      unsaved,
+      scan: () => void list.scan(),
+      rescan,
+    }),
+  );
   const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
   const updates = useModUpdates(gameId);
