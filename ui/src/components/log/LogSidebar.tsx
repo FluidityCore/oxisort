@@ -2,7 +2,9 @@ import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { LogFile } from "@/bindings";
-import { Checkbox } from "@/components/ui/checkbox";
+import { LogComparison, LogToggle, ModErrorsPanel } from "@/components/log/LogAnalysisSidebar";
+import type { useLogComparison } from "@/hooks/useLogComparison";
+import type { ModErrors } from "@/lib/logAttribution";
 import { LOG_KINDS, type LogKind, type LogStats } from "@/lib/logLines";
 import type { ModsById } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -23,6 +25,11 @@ type LogSidebarProps = {
   onMod: (id: string) => void;
   times: boolean;
   onTimes: () => void;
+  grouped: boolean;
+  onGrouped: () => void;
+  errors: ModErrors[];
+  comparison: ReturnType<typeof useLogComparison>;
+  onGoToMod?: (id: string) => void;
 };
 
 /** What the log shows: which file, which kinds of lines (with how many of each), which mod. */
@@ -41,16 +48,38 @@ export function LogSidebar(props: LogSidebarProps) {
       <Group title={t("log.filter")}>
         <KindList kind={props.kind} onKind={props.onKind} stats={props.stats} total={props.total} />
       </Group>
+      <Group title={t("log.errorsByMod")}>
+        <ModErrorsPanel
+          errors={props.errors}
+          selected={props.modId}
+          onMod={props.onMod}
+          onGoToMod={props.onGoToMod}
+        />
+      </Group>
       <Group title={t("log.mod")}>
         <ModPicker mods={props.mods} value={props.modId} onChange={props.onMod} />
       </Group>
       <Group title={t("log.view")}>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={props.times} onCheckedChange={props.onTimes} />
-          {t("log.times")}
-        </label>
+        <ViewControls {...props} />
+      </Group>
+      <Group title={t("log.compare")}>
+        <LogComparison comparison={props.comparison} />
       </Group>
     </aside>
+  );
+}
+
+function ViewControls(props: Pick<LogSidebarProps, "times" | "onTimes" | "grouped" | "onGrouped">) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <LogToggle checked={props.times} onChange={props.onTimes}>
+        {t("log.times")}
+      </LogToggle>
+      <LogToggle checked={props.grouped} onChange={props.onGrouped}>
+        {t("log.groupRepeated")}
+      </LogToggle>
+    </>
   );
 }
 
@@ -142,6 +171,7 @@ function ModPicker({ mods, value, onChange }: ModPickerProps) {
       onChange={(event) => onChange(event.target.value)}
     >
       <option value="">{t("log.allMods")}</option>
+      {value.startsWith("label:") && <option value={value}>{value.slice(6)}</option>}
       {sorted.map((mod) => (
         <option key={mod.id.id} value={mod.id.id}>
           {mod.name}

@@ -42,5 +42,20 @@
     "copied": "表示中の行をクリップボードにコピーしました"
   },
   "view": "表示",
-  "actions": "その他の操作"
+  "actions": "その他の操作",
+  "groupRepeated": "重複をまとめる",
+  "traceLines": "{{total}} 行",
+  "occurrences": "{{total}} 件の出現",
+  "expandAll": "すべてのトレースを展開",
+  "collapseAll": "すべてのトレースを折りたたむ",
+  "errorsByMod": "Mod別のエラー",
+  "noModErrors": "Modに関連するエラーはありません",
+  "showMore": "もっと見る",
+  "showLess": "表示を減らす",
+  "goToMod": "Modへ移動",
+  "compare": "比較",
+  "compareWith": "{{file}} と比べて新しい項目を表示",
+  "noPrevious": "以前のログはありません",
+  "onlyNew": "新規のみ",
+  "new": "新規"
 }

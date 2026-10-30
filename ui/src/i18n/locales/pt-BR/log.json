@@ -42,5 +42,20 @@
     "copied": "Linhas visíveis copiadas para a área de transferência"
   },
   "view": "Exibição",
-  "actions": "Mais ações"
+  "actions": "Mais ações",
+  "groupRepeated": "Agrupar repetições",
+  "traceLines": "{{total}} linhas",
+  "occurrences": "{{total}} ocorrências",
+  "expandAll": "Expandir todas as pilhas",
+  "collapseAll": "Recolher todas as pilhas",
+  "errorsByMod": "Erros por mod",
+  "noModErrors": "Nenhum erro atribuído a mods",
+  "showMore": "Ver mais",
+  "showLess": "Ver menos",
+  "goToMod": "Ir ao mod",
+  "compare": "Comparar",
+  "compareWith": "Marcar novidades em relação a {{file}}",
+  "noPrevious": "Nenhum registro anterior disponível",
+  "onlyNew": "Somente novos",
+  "new": "Novo"
 }

@@ -42,5 +42,20 @@
     "copied": "Görünen satırlar panoya kopyalandı"
   },
   "view": "Görünüm",
-  "actions": "Diğer işlemler"
+  "actions": "Diğer işlemler",
+  "groupRepeated": "Tekrarlananları grupla",
+  "traceLines": "{{total}} satır",
+  "occurrences": "{{total}} tekrar",
+  "expandAll": "Tüm izleri genişlet",
+  "collapseAll": "Tüm izleri daralt",
+  "errorsByMod": "Moda göre hatalar",
+  "noModErrors": "Modlara atfedilen hata yok",
+  "showMore": "Daha fazla göster",
+  "showLess": "Daha az göster",
+  "goToMod": "Moda git",
+  "compare": "Karşılaştır",
+  "compareWith": "{{file}} dosyasına göre yeni kayıtları işaretle",
+  "noPrevious": "Önceki günlük yok",
+  "onlyNew": "Yalnızca yeniler",
+  "new": "Yeni"
 }

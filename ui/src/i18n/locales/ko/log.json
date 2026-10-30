@@ -42,5 +42,20 @@
     "copied": "보이는 줄을 클립보드에 복사했습니다"
   },
   "view": "보기",
-  "actions": "추가 작업"
+  "actions": "추가 작업",
+  "groupRepeated": "반복 항목 묶기",
+  "traceLines": "{{total}}줄",
+  "occurrences": "{{total}}회 발생",
+  "expandAll": "모든 추적 펼치기",
+  "collapseAll": "모든 추적 접기",
+  "errorsByMod": "모드별 오류",
+  "noModErrors": "모드에 연결된 오류 없음",
+  "showMore": "더 보기",
+  "showLess": "간략히 보기",
+  "goToMod": "모드로 이동",
+  "compare": "비교",
+  "compareWith": "{{file}} 대비 새 항목 표시",
+  "noPrevious": "이전 로그 없음",
+  "onlyNew": "새 항목만",
+  "new": "신규"
 }

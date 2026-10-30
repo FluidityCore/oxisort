@@ -1,0 +1,72 @@
+import type { LogEntry } from "./logEntries";
+
+export type LogMod = { id: string; name: string };
+export type ModErrors = LogMod & { errors: number; installed: boolean };
+type ModIndex = { aliases: Map<string, LogMod[]>; pattern: RegExp | null };
+
+function aliasesFor(mod: LogMod): string[] {
+  return [
+    ...new Set([mod.id, mod.name, mod.name.replace(/\s+/g, "")].map((text) => text.toLowerCase())),
+  ];
+}
+
+export function indexLogMods(mods: LogMod[]): ModIndex {
+  const aliases = new Map<string, LogMod[]>();
+  for (const mod of mods)
+    for (const alias of aliasesFor(mod)) {
+      if (alias) aliases.set(alias, [...(aliases.get(alias) ?? []), mod]);
+    }
+  const escaped = [...aliases.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((alias) => alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = escaped.length
+    ? new RegExp(`(?<![\\p{L}\\p{N}_])(?:${escaped.join("|")})(?![\\p{L}\\p{N}_])`, "giu")
+    : null;
+  return { aliases, pattern };
+}
+
+function entryMods(entry: LogEntry, index: ModIndex): Map<string, LogMod> {
+  const found = new Map<string, LogMod>();
+  for (const match of entry.lower.matchAll(index.pattern ?? /$^/g)) {
+    for (const mod of index.aliases.get(match[0]) ?? []) found.set(mod.id, mod);
+  }
+  const label = /^(?:\[\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]\s*)?\[([^\]]+)\]/.exec(entry.text)?.[1];
+  if (label && !/^(?:\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?|0x[\da-f]+)$/i.test(label)) {
+    const known = index.aliases.get(label.toLowerCase());
+    if (known) for (const mod of known) found.set(mod.id, mod);
+    else
+      found.set(`label:${label.toLowerCase()}`, {
+        id: `label:${label.toLowerCase()}`,
+        name: label,
+      });
+  }
+  return found;
+}
+
+/** Attribution is computed for all entries once, before any view filter or grouping. */
+export function attributeEntries(
+  entries: LogEntry[],
+  index: ModIndex,
+): { entries: LogEntry[]; errors: ModErrors[] } {
+  const counts = new Map<string, ModErrors>();
+  const attributed = entries.map((entry) => {
+    const mods = entryMods(entry, index);
+    if (entry.level === "error")
+      for (const mod of mods.values()) {
+        const count = counts.get(mod.id) ?? {
+          ...mod,
+          errors: 0,
+          installed: !mod.id.startsWith("label:"),
+        };
+        count.errors += entry.occurrences.length;
+        counts.set(mod.id, count);
+      }
+    return { ...entry, modIds: [...mods.keys()] };
+  });
+  return {
+    entries: attributed,
+    errors: [...counts.values()].sort(
+      (a, b) => b.errors - a.errors || a.name.localeCompare(b.name),
+    ),
+  };
+}
