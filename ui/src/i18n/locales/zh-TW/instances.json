@@ -17,12 +17,6 @@
     "Clone": "此實例的副本",
     "CloneHelp": "同時複製其設定、歷史記錄、清單、備註與規則。"
   },
-  "rename": {
-    "menu": "重新命名…",
-    "title": "重新命名實例",
-    "description": "只會變更名稱，不會移動任何檔案。",
-    "confirm": "重新命名"
-  },
   "delete": {
     "menu": "刪除…",
     "title": "要刪除 {{name}} 嗎？",
@@ -35,8 +29,28 @@
   "backedUp": "備份已儲存至 {{path}}",
   "restored": "已還原為 {{name}}",
   "cover": {
-    "menu": "封面",
     "change": "更換封面",
-    "remove": "移除封面"
+    "remove": "移除封面",
+    "label": "封面",
+    "preview": "封面預覽"
+  },
+  "actions": "更多操作",
+  "edit": {
+    "menu": "編輯…",
+    "title": "編輯執行個體",
+    "description": "變更名稱和封面。封面變更會立即生效。"
+  },
+  "share": {
+    "label": "分享",
+    "copied": "連結已複製"
+  },
+  "reorder": {
+    "handle": "調整 {{name}} 的順序",
+    "list": "執行個體順序",
+    "instructions": "按空白鍵選取執行個體，使用方向鍵移動，再按空白鍵放下，或按 Escape 取消。",
+    "started": "已選取 {{name}}。",
+    "position": "第 {{position}} 項，共 {{count}} 項。",
+    "finished": "執行個體已放下。",
+    "cancelled": "已取消排序。"
   }
 }

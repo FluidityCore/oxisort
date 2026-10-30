@@ -102,7 +102,7 @@ function archiveActions({ gameId, onSwitch, attempt }: ActionsContext) {
   return { backup, restore };
 }
 
-function coverActions({ reload, attempt }: ActionsContext) {
+function coverActions({ gameId, reload, attempt }: ActionsContext) {
   const setCover = (key: string) =>
     attempt(
       () => commands.setInstanceCover(key),
@@ -111,7 +111,9 @@ function coverActions({ reload, attempt }: ActionsContext) {
     );
   const clearCover = (key: string) =>
     attempt(() => commands.clearInstanceCover(key), reload, toast.error);
-  return { setCover, clearCover };
+  const reorder = (keys: string[]) =>
+    attempt(() => commands.reorderInstances(gameId, keys), reload, toast.error);
+  return { setCover, clearCover, reorder };
 }
 
 /** Lists a game's instances and shares the menu/card actions, with optional summaries. */

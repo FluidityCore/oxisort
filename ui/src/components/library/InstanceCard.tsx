@@ -1,39 +1,119 @@
-import { Copy, Download, Gamepad2, Pencil, Play, Trash2 } from "lucide-react";
+import { useSortable } from "@dnd-kit/sortable";
+import {
+  Copy,
+  Download,
+  Gamepad2,
+  GripVertical,
+  MoreHorizontal,
+  Pencil,
+  Play,
+  Share2,
+  Trash2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { InstanceSummary_Serialize } from "@/bindings";
 import type { InstanceDialog } from "@/components/instances/InstanceDialogs";
 import { Button } from "@/components/ui/button";
-import { InstanceCoverMenu, type CoverActions } from "@/components/library/InstanceCoverMenu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useLibraryImage } from "@/hooks/useLibraryImage";
 
-type CardProps = CoverActions & {
+type CardProps = {
   instance: InstanceSummary_Serialize;
   onOpen: (key: string, launch?: boolean) => void;
   onDialog: (kind: InstanceDialog, key: string) => void;
   onBackup: (key: string) => void;
+  onShare: (key: string) => void;
+  busy: boolean;
   hero: string | null;
   list: boolean;
   revision: number;
 };
 
 export function InstanceCard({ instance, hero, list, revision, ...actions }: CardProps) {
-  const { t } = useTranslation();
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: instance.key, disabled: actions.busy });
   return (
     <article
+      ref={setNodeRef}
+      style={{
+        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+        transition,
+        zIndex: isDragging ? 1 : undefined,
+      }}
       aria-label={instance.name}
       className={`flex overflow-hidden rounded-xl border bg-card ${list ? "flex-row" : "flex-col"}`}
     >
       <InstanceArtwork instance={instance} hero={hero} list={list} revision={revision} />
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-4 p-4">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold">
-            {instance.is_default ? t("instances.default") : instance.name}
-          </h2>
-          <InstanceDetails instance={instance} />
+        <InstanceHeading instance={instance} />
+        <div className="flex flex-wrap items-center gap-2">
+          <InstanceDragHandle
+            instance={instance}
+            busy={actions.busy}
+            attributes={attributes}
+            listeners={listeners}
+            setActivatorNodeRef={setActivatorNodeRef}
+          />
+          <InstanceButtons instance={instance} {...actions} />
         </div>
-        <InstanceButtons instance={instance} {...actions} />
       </div>
     </article>
+  );
+}
+
+function InstanceHeading({ instance }: Pick<CardProps, "instance">) {
+  const { t } = useTranslation();
+  return (
+    <div className="min-w-0 flex-1">
+      <h2 className="text-lg font-semibold">
+        {instance.is_default ? t("instances.default") : instance.name}
+      </h2>
+      <InstanceDetails instance={instance} />
+    </div>
+  );
+}
+
+type HandleProps = Pick<
+  ReturnType<typeof useSortable>,
+  "attributes" | "listeners" | "setActivatorNodeRef"
+> &
+  Pick<CardProps, "instance" | "busy">;
+
+function InstanceDragHandle({
+  instance,
+  busy,
+  attributes,
+  listeners,
+  setActivatorNodeRef,
+}: HandleProps) {
+  const { t } = useTranslation();
+  return (
+    <Button
+      ref={setActivatorNodeRef}
+      variant="ghost"
+      size="icon"
+      className="touch-none"
+      aria-label={t("instances.reorder.handle", {
+        name: instance.is_default ? t("instances.default") : instance.name,
+      })}
+      {...attributes}
+      {...listeners}
+      disabled={busy}
+    >
+      <GripVertical />
+    </Button>
   );
 }
 
@@ -77,8 +157,15 @@ function InstanceButtons({ instance, ...actions }: ActionProps) {
         <Play />
         {t("toolbar.play")}
       </Button>
+      <Button
+        variant="outline"
+        disabled={actions.busy}
+        onClick={() => actions.onShare(instance.key)}
+      >
+        <Share2 />
+        {t("instances.share.label")}
+      </Button>
       <InstanceActions instance={instance} {...actions} />
-      <InstanceCoverMenu instanceKey={instance.key} hasCover={instance.has_cover} {...actions} />
     </div>
   );
 }
@@ -108,29 +195,32 @@ function InstanceDetails({ instance }: Pick<CardProps, "instance">) {
 }
 
 function InstanceActions(props: ActionProps) {
+  const { t } = useTranslation();
   const actions = useInstanceActions(props);
   return (
-    <div className="flex flex-wrap gap-1">
-      {actions.map(({ icon: Icon, label, run, disabled }) => (
-        <Button key={label} variant="ghost" size="sm" disabled={disabled} onClick={run}>
-          <Icon />
-          {label}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={t("instances.actions")}>
+          <MoreHorizontal />
         </Button>
-      ))}
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {actions.map(({ icon: Icon, label, run, disabled }) => (
+          <DropdownMenuItem key={label} disabled={disabled} onSelect={run}>
+            <Icon />
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
 function useInstanceActions({ instance, onDialog, onBackup }: ActionProps) {
   const { t } = useTranslation();
   const actions = [
+    { icon: Pencil, label: t("instances.edit.menu"), run: () => onDialog("edit", instance.key) },
     { icon: Copy, label: t("app.library.duplicate"), run: () => onDialog("clone", instance.key) },
-    {
-      icon: Pencil,
-      label: t("instances.rename.menu"),
-      run: () => onDialog("rename", instance.key),
-      disabled: instance.is_default,
-    },
     { icon: Download, label: t("instances.backup"), run: () => onBackup(instance.key) },
     {
       icon: Trash2,

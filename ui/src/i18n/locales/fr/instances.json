@@ -17,12 +17,6 @@
     "Clone": "Une copie de cette instance",
     "CloneHelp": "Copie aussi ses réglages, son historique, ses listes, ses notes et ses règles."
   },
-  "rename": {
-    "menu": "Renommer…",
-    "title": "Renommer l'instance",
-    "description": "Seul le nom change ; rien n'est déplacé.",
-    "confirm": "Renommer"
-  },
   "delete": {
     "menu": "Supprimer…",
     "title": "Supprimer {{name}} ?",
@@ -35,8 +29,28 @@
   "backedUp": "Sauvegarde enregistrée dans {{path}}",
   "restored": "Restaurée sous le nom {{name}}",
   "cover": {
-    "menu": "Couverture",
     "change": "Changer la couverture",
-    "remove": "Supprimer la couverture"
+    "remove": "Supprimer la couverture",
+    "label": "Couverture",
+    "preview": "Aperçu de la couverture"
+  },
+  "actions": "Plus d’actions",
+  "edit": {
+    "menu": "Modifier…",
+    "title": "Modifier l’instance",
+    "description": "Modifiez le nom et la couverture. Les changements de couverture sont immédiats."
+  },
+  "share": {
+    "label": "Partager",
+    "copied": "Lien copié"
+  },
+  "reorder": {
+    "handle": "Réordonner {{name}}",
+    "list": "Ordre des instances",
+    "instructions": "Appuyez sur Espace pour saisir une instance, les flèches pour la déplacer, Espace pour la déposer ou Échap pour annuler.",
+    "started": "{{name}} saisie.",
+    "position": "Position {{position}} sur {{count}}.",
+    "finished": "Instance déposée.",
+    "cancelled": "Réorganisation annulée."
   }
 }
