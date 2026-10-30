@@ -140,6 +140,15 @@ pub struct LogRules {
     pub key_conflicts: &'static [&'static str],
     /// Lines reporting a problem with a mod.
     pub mod_problems: &'static [&'static str],
+    /// Known problems whose explanations are supplied by the UI's translations.
+    pub known_issues: &'static [KnownIssue],
+}
+
+/// A game-provided, case-insensitive regular expression identifying a known problem.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KnownIssue {
+    pub id: &'static str,
+    pub pattern: &'static str,
 }
 
 #[derive(Debug, thiserror::Error)]

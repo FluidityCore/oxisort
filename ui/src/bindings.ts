@@ -1234,6 +1234,11 @@ export type ItemStatus_Serialize = {
 	detail: string | null,
 };
 
+export type KnownIssue = {
+	id: string,
+	pattern: string,
+};
+
 export type ListNotes = ListNotes_Serialize | ListNotes_Deserialize;
 
 export type ListNotes_Deserialize = {
@@ -1285,6 +1290,7 @@ export type LogFile = {
 export type LogRules = {
 	key_conflicts: string[],
 	mod_problems: string[],
+	known_issues: KnownIssue[],
 };
 
 /**
