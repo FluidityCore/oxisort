@@ -24,6 +24,7 @@ function mod(id: string, overrides: Partial<Mod> = {}, extra: Record<string, unk
     name: id,
     version: null,
     description: null,
+    summary: null,
     url: null,
     preview: null,
     authors: [],
