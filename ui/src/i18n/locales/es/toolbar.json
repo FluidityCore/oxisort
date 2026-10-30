@@ -36,10 +36,16 @@
     "importLinkHelp": "Pega el enlace o el ID de una lista de Rentry o de una colección del Workshop.",
     "linkLabel": "Enlace de la lista",
     "sharedTitle": "Compartido en Rentry",
-    "sharedHelp": "Guarda el código de edición si necesitas editar esta lista más adelante.",
-    "editCode": "Código de edición:",
-    "copyUrl": "Copiar URL",
-    "open": "Abrir lista…"
+    "sharedHelp": "Tu lista ya está en línea. Cualquiera con el enlace puede abrirla.",
+    "copyUrl": "Copiar enlace",
+    "open": "Abrir lista…",
+    "urlLabel": "Enlace",
+    "editCodeLabel": "Código de edición",
+    "copyCode": "Copiar código de edición",
+    "copyBoth": "Copiar enlace y código",
+    "copied": "Copiado",
+    "done": "Listo",
+    "editCodeWarning": "Rentry no vuelve a mostrar este código. Guárdalo: sin él no podrás editar ni borrar esta lista."
   },
   "clear": {
     "menu": "Vaciar lista activa…",

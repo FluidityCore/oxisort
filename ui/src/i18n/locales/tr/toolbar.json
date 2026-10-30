@@ -36,10 +36,16 @@
     "importLinkHelp": "Bir Rentry listesi veya Steam Workshop koleksiyonu bağlantısını ya da koleksiyon kimliğini yapıştırın.",
     "linkLabel": "Liste bağlantısı",
     "sharedTitle": "Rentry'de paylaşıldı",
-    "sharedHelp": "Bu listeyi sonra düzenlemeniz gerekirse düzenleme kodunu kaydedin.",
-    "editCode": "Düzenleme kodu:",
-    "copyUrl": "URL'yi kopyala",
-    "open": "Listeyi aç…"
+    "sharedHelp": "Listen artık çevrimiçi. Bağlantıya sahip herkes açabilir.",
+    "copyUrl": "Bağlantıyı kopyala",
+    "open": "Listeyi aç…",
+    "urlLabel": "Bağlantı",
+    "editCodeLabel": "Düzenleme kodu",
+    "copyCode": "Düzenleme kodunu kopyala",
+    "copyBoth": "Bağlantıyı ve kodu kopyala",
+    "copied": "Kopyalandı",
+    "done": "Tamam",
+    "editCodeWarning": "Rentry bu kodu bir daha göstermeyecek. Sakla: o olmadan bu listeyi düzenleyemez veya silemezsin."
   },
   "clear": {
     "menu": "Etkin listeyi temizle…",

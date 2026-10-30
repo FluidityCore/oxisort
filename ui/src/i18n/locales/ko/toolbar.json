@@ -36,10 +36,16 @@
     "importLinkHelp": "Rentry 목록 또는 Steam Workshop 컬렉션 링크나 컬렉션 ID를 붙여넣으세요.",
     "linkLabel": "목록 링크",
     "sharedTitle": "Rentry에 공유됨",
-    "sharedHelp": "나중에 이 목록을 편집해야 하면 편집 코드를 저장해 두세요.",
-    "editCode": "편집 코드:",
-    "copyUrl": "URL 복사",
-    "open": "목록 열기…"
+    "sharedHelp": "목록이 온라인에 게시되었습니다. 링크가 있는 누구나 열 수 있습니다.",
+    "copyUrl": "링크 복사",
+    "open": "목록 열기…",
+    "urlLabel": "링크",
+    "editCodeLabel": "편집 코드",
+    "copyCode": "편집 코드 복사",
+    "copyBoth": "링크와 코드 복사",
+    "copied": "복사됨",
+    "done": "완료",
+    "editCodeWarning": "Rentry는 이 코드를 다시 보여 주지 않습니다. 저장해 두세요. 코드가 없으면 이 목록을 수정하거나 삭제할 수 없습니다."
   },
   "clear": {
     "menu": "활성 목록 비우기…",

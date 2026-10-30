@@ -35,11 +35,17 @@
     "importLinkTitle": "リンクからインポート",
     "importLinkHelp": "RentryのリストまたはSteam Workshopコレクションのリンク、もしくはコレクションIDを貼り付けてください。",
     "linkLabel": "リストのリンク",
-    "sharedTitle": "Rentryで共有しました",
-    "sharedHelp": "あとでこのリストを編集する場合に備えて、編集コードを保存してください。",
-    "editCode": "編集コード：",
-    "copyUrl": "URLをコピー",
-    "open": "リストを開く…"
+    "sharedTitle": "Rentry で共有しました",
+    "sharedHelp": "リストを公開しました。リンクを知っている人なら誰でも開けます。",
+    "copyUrl": "リンクをコピー",
+    "open": "リストを開く…",
+    "urlLabel": "リンク",
+    "editCodeLabel": "編集コード",
+    "copyCode": "編集コードをコピー",
+    "copyBoth": "リンクとコードをコピー",
+    "copied": "コピーしました",
+    "done": "完了",
+    "editCodeWarning": "Rentry はこのコードを再表示しません。保存してください。コードがないとこのリストを編集・削除できません。"
   },
   "clear": {
     "menu": "アクティブリストをクリア…",
