@@ -671,7 +671,13 @@ export type CatalogStatus = {
 
 export type ColorTheme = 
 /**  The neutral palette the app ships with. */
-"default" | "blue" | "green" | "rose" | "amber";
+"default" | "blue" | "green" | "rose" | "amber" | "violet" | "teal" | "orange" | 
+/**  Cool grey surfaces tinted blue. */
+"slate" | 
+/**  An arctic, bluish palette. */
+"nord" | 
+/**  Maximum text contrast, for low vision. */
+"contrast";
 
 /**  Errors sent to the frontend, tagged so the UI can react to each kind. */
 export type CommandError = 

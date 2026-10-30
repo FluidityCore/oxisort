@@ -14,7 +14,13 @@
     "blue": "Blue",
     "green": "Green",
     "rose": "Rose",
-    "amber": "Amber"
+    "amber": "Amber",
+    "violet": "Violet",
+    "teal": "Teal",
+    "orange": "Orange",
+    "slate": "Slate",
+    "nord": "Nord",
+    "contrast": "High contrast"
   },
   "font_family": {
     "label": "Font",

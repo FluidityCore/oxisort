@@ -15,7 +15,27 @@ export const COLOR_THEMES = [
   "green",
   "rose",
   "amber",
+  "violet",
+  "teal",
+  "orange",
+  "slate",
+  "nord",
+  "contrast",
 ] as const satisfies readonly ColorTheme[];
+/** The accent of each color theme, for the swatch beside the picker (same hues as index.css). */
+export const THEME_SWATCHES = {
+  default: "oklch(0.205 0 0)",
+  blue: "oklch(0.546 0.215 262)",
+  green: "oklch(0.527 0.154 150)",
+  rose: "oklch(0.586 0.22 17)",
+  amber: "oklch(0.666 0.179 58)",
+  violet: "oklch(0.5 0.22 293)",
+  teal: "oklch(0.51 0.096 186)",
+  orange: "oklch(0.553 0.195 38)",
+  slate: "oklch(0.372 0.044 257.3)",
+  nord: "#5e81ac",
+  contrast: "#000000",
+} as const satisfies Record<ColorTheme, string>;
 export const FONT_FAMILIES = [
   "default",
   "system",

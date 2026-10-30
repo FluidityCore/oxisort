@@ -57,6 +57,21 @@ test("an accent color changes the theme tokens", async ({ app }) => {
   expect((await savedAppearance(app.sandbox.configDir)).color_theme).toBe("rose");
 });
 
+test("a theme with its own surfaces restyles the background and is saved", async ({ app }) => {
+  const { page } = app;
+  const dialog = await openSettings(page);
+  await dialog.getByRole("combobox", { name: "Theme" }).selectOption({ label: "Dark" });
+  const before = await rootStyle(page, "--background");
+
+  await dialog.getByRole("combobox", { name: "Accent color" }).selectOption({ label: "Nord" });
+
+  await expect(page.locator("html")).toHaveAttribute("data-color-theme", "nord");
+  expect(await rootStyle(page, "--background")).not.toBe(before);
+  expect(await rootStyle(page, "--background")).toBe("#2e3440");
+  await expect(dialog.getByTestId("appearance-color_theme-swatch")).toBeVisible();
+  expect((await savedAppearance(app.sandbox.configDir)).color_theme).toBe("nord");
+});
+
 test("the font size and the font family apply at once", async ({ app }) => {
   const { page } = app;
   const dialog = await openSettings(page);

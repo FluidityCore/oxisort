@@ -23,6 +23,15 @@ pub enum ColorTheme {
     Green,
     Rose,
     Amber,
+    Violet,
+    Teal,
+    Orange,
+    /// Cool grey surfaces tinted blue.
+    Slate,
+    /// An arctic, bluish palette.
+    Nord,
+    /// Maximum text contrast, for low vision.
+    Contrast,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
