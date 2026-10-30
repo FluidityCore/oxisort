@@ -4,7 +4,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport};
+use oxisort_core::{
+    GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport, summarize,
+};
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -77,6 +79,7 @@ fn to_mod(about: About, dir: &Path, source: &str) -> Mod {
         id: ModId::new(game_id(), about.package_id.to_lowercase()),
         name: about.name.unwrap_or_else(|| folder_name(dir)),
         version: about.version,
+        summary: about.description.as_deref().and_then(summarize),
         description: about.description,
         url: about.url,
         preview: find_preview(dir),

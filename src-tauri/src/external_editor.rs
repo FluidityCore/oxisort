@@ -124,6 +124,7 @@ mod tests {
             name: id.into(),
             version: None,
             description: None,
+            summary: None,
             url: None,
             preview: None,
             authors: Vec::new(),

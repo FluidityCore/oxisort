@@ -125,6 +125,7 @@ fn reads_description_url_and_preview() {
 Second line."
         )
     );
+    assert_eq!(a.summary.as_deref(), Some("Test Mod A adds fake things."));
     assert_eq!(a.url.as_deref(), Some("https://example.test/test-mod-a"));
     let preview = a.preview.as_deref().expect("preview found");
     assert!(preview.is_file());
@@ -136,6 +137,7 @@ fn mods_without_description_or_preview_leave_them_empty() {
     let report = scan_fixture();
     let workshop = find(&report, "test.mod.workshop");
     assert_eq!(workshop.description, None);
+    assert_eq!(workshop.summary, None);
     assert_eq!(workshop.url, None);
     assert_eq!(workshop.preview, None);
 }
