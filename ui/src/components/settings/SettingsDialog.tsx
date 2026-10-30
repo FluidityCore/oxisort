@@ -1,24 +1,14 @@
-import type { ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConfigFolderSection } from "@/components/settings/ConfigFolderSection";
-import { DatabasesSection } from "@/components/settings/DatabasesSection";
-import { EditorSection } from "@/components/settings/EditorSection";
-import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
-import { GameFolderSection } from "@/components/settings/GameFolderSection";
-import { AppearanceSection } from "@/components/settings/AppearanceSection";
-import { LanguageSection } from "@/components/settings/LanguageSection";
-import { LastSaveSection } from "@/components/settings/LastSaveSection";
-import { LoadTimesSection } from "@/components/settings/LoadTimesSection";
-import { SavesBackupSection } from "@/components/settings/SavesBackupSection";
-import { RecentUpdatesSection } from "@/components/settings/RecentUpdatesSection";
-import { LaunchSection } from "@/components/settings/LaunchSection";
-import { IntegritySection } from "@/components/settings/IntegritySection";
-import { SortSection } from "@/components/settings/SortSection";
-import { SteamCmdSection } from "@/components/settings/SteamCmdSection";
-import { ToddsSection } from "@/components/settings/ToddsSection";
-import { WatchFoldersSection } from "@/components/settings/WatchFoldersSection";
-import { StartupSection } from "@/components/settings/StartupSection";
+import type { GamePaths_Serialize } from "@/bindings";
+import { AppSettingsPages } from "@/components/settings/AppSettingsPages";
+import {
+  GameSettingsPages,
+  type GameSettingsCallbacks,
+} from "@/components/settings/GameSettingsPages";
+import { SettingsSidebar } from "@/components/settings/SettingsSidebar";
+import type { SettingsPage } from "@/components/settings/settingsPages";
 import {
   Dialog,
   DialogContent,
@@ -26,182 +16,94 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { GameInfo, GamePaths_Serialize, GameSettings_Serialize } from "@/bindings";
-import { useGameSettings } from "@/hooks/useGameSettings";
+import { useInstanceTitle } from "@/hooks/useInstanceTitle";
 
 type SettingsDialogProps = {
-  gameId: string;
-  /** The folders the game is using now; with nothing saved, those auto-detection found. */
+  /** The instance the dialog opens on; without one it opens on the app's settings. */
+  gameId?: string;
+  /** The folders that instance is using now; with nothing saved, those auto-detection found. */
   paths: GamePaths_Serialize | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called after the game folder changed, so the caller can rescan. */
+  /** Called after that instance's game folder changed, so the caller can rescan. */
   onFolderChanged: () => void;
-  /** Called after the latest-save comparison was turned on or off. */
+  /** Called after that instance's latest-save comparison was turned on or off. */
   onCompareSaveChanged: (enabled: boolean) => void;
-  /** Called after the number of days a mod counts as recently updated was saved. */
+  /** Called after that instance's number of recently-updated days was saved. */
   onRecentDaysChanged: (days: number) => void;
 };
 
-/** The current game's settings. Each section saves with its own button and closes the dialog. */
-export function SettingsDialog({
-  gameId,
-  paths,
-  open,
-  onOpenChange,
-  onFolderChanged,
-  onCompareSaveChanged,
-  onRecentDaysChanged,
-}: SettingsDialogProps) {
-  const { t } = useTranslation();
+const startPage = (gameId?: string): SettingsPage =>
+  gameId ? { kind: "game", key: gameId, tab: "paths" } : { kind: "app", tab: "appearance" };
+
+/** App-wide and per-instance settings in one place, picked from a sidebar. */
+export function SettingsDialog(props: SettingsDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="h-[80vh] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("settings.title")}</DialogTitle>
-          <DialogDescription>{t("settings.description")}</DialogDescription>
-        </DialogHeader>
-        <SettingsSections
-          gameId={gameId}
-          paths={paths}
-          onClose={() => onOpenChange(false)}
-          onFolderChanged={onFolderChanged}
-          onCompareSaveChanged={onCompareSaveChanged}
-          onRecentDaysChanged={onRecentDaysChanged}
-        />
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent className="grid h-[min(860px,calc(100vh-4rem))] w-[min(1200px,calc(100vw-4rem))] max-w-none grid-cols-[15rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-none">
+        <SettingsBody {...props} />
       </DialogContent>
     </Dialog>
   );
 }
 
-type SectionsProps = {
-  gameId: string;
-  paths: GamePaths_Serialize | null;
-  onClose: () => void;
-  onFolderChanged: () => void;
-  onCompareSaveChanged: (enabled: boolean) => void;
-  onRecentDaysChanged: (days: number) => void;
-};
-
-/** Mounted only while the dialog is open, so the sections always start from the saved values. */
-function SettingsSections(props: SectionsProps) {
-  const { t } = useTranslation();
-  const loaded = useGameSettings(props.gameId);
-  if (loaded.status === "error")
-    return <p className="text-sm text-destructive">{loaded.message}</p>;
-  if (loaded.status === "loading") return null;
-  const { settings, game } = loaded;
-  const saved = { ...props, settings, game };
-  return (
-    <Tabs defaultValue="paths" className="min-h-0 min-w-0">
-      <TabsList className="w-full">
-        {TABS.map((tab) => (
-          <TabsTrigger key={tab} value={tab}>
-            {t(`settings.tabs.${tab}`)}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      <TabPanel value="paths">
-        <PathsTab {...saved} />
-      </TabPanel>
-      <TabPanel value="game">
-        <GameTab {...saved} />
-      </TabPanel>
-      <TabPanel value="sorting">
-        <SortingTab {...saved} />
-      </TabPanel>
-      <TabPanel value="tools">
-        <ToolsTab game={game} />
-      </TabPanel>
-      <TabPanel value="app">
-        <AppTab />
-      </TabPanel>
-    </Tabs>
-  );
-}
-
-const TABS = ["paths", "game", "sorting", "tools", "app"] as const;
-
-/** Every panel stays mounted, so edits in a tab you switched away from aren't lost. */
-function TabPanel({ value, children }: { value: (typeof TABS)[number]; children: ReactNode }) {
-  return (
-    <TabsContent
-      value={value}
-      forceMount
-      className="flex min-h-0 flex-col gap-6 overflow-y-auto pr-1 data-[state=inactive]:hidden"
-    >
-      {children}
-    </TabsContent>
-  );
-}
-
-type TabProps = SectionsProps & { settings: GameSettings_Serialize; game: GameInfo };
-
-function PathsTab({ gameId, settings, game, paths, onClose, onFolderChanged }: TabProps) {
-  const onSaved = () => {
-    onClose();
-    onFolderChanged();
+/** Mounted only while the dialog is open, so it always starts on the page of where it opened. */
+function SettingsBody(props: SettingsDialogProps) {
+  const { gameId } = props;
+  const [page, setPage] = useState<SettingsPage>(() => startPage(gameId));
+  const [gameKey, setGameKey] = useState<string | null>(gameId ?? null);
+  const navigate = (next: SettingsPage) => {
+    setPage(next);
+    if (next.kind === "game") setGameKey(next.key);
   };
   return (
     <>
-      <GameFolderSection
-        gameId={gameId}
-        gameName={game.name}
-        saved={settings.game_dir ?? ""}
-        detected={paths?.game_dir ?? null}
-        onSaved={onSaved}
-      />
-      <ConfigFolderSection
-        gameId={gameId}
-        saved={settings.config_dir ?? ""}
-        detected={paths?.config_dir ?? null}
-        onSaved={onSaved}
-      />
-      <WatchFoldersSection />
+      <SettingsSidebar page={page} contextKey={gameId ?? null} onNavigate={navigate} />
+      <div className="flex min-h-0 flex-col gap-4 px-8 py-6">
+        <PageHeader page={page} />
+        <div className="@container min-h-0 flex-1 overflow-y-auto pr-1">
+          <AppSettingsPages tab={page.kind === "app" ? page.tab : null} />
+          {gameKey && (
+            <GameSettingsPages
+              key={gameKey}
+              gameId={gameKey}
+              tab={page.kind === "game" ? page.tab : null}
+              {...callbacksFor(gameKey, props)}
+            />
+          )}
+        </div>
+      </div>
     </>
   );
 }
 
-function GameTab({ gameId, settings, game, onClose, onCompareSaveChanged }: TabProps) {
-  return (
-    <>
-      <LaunchSection game={game} saved={settings} onSaved={onClose} />
-      <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
-      <LoadTimesSection gameId={gameId} saved={settings} />
-      <SavesBackupSection gameId={gameId} saved={settings} />
-    </>
-  );
+const ignore = () => {};
+
+/** Only the instance the dialog was opened from has a screen to tell about its changes. */
+function callbacksFor(key: string, props: SettingsDialogProps): GameSettingsCallbacks {
+  const onClose = () => props.onOpenChange(false);
+  if (key !== props.gameId)
+    return {
+      paths: null,
+      onClose,
+      onFolderChanged: ignore,
+      onCompareSaveChanged: ignore,
+      onRecentDaysChanged: ignore,
+    };
+  const { paths, onFolderChanged, onCompareSaveChanged, onRecentDaysChanged } = props;
+  return { paths, onClose, onFolderChanged, onCompareSaveChanged, onRecentDaysChanged };
 }
 
-function SortingTab({ gameId, settings, onRecentDaysChanged }: TabProps) {
+function PageHeader({ page }: { page: SettingsPage }) {
+  const { t } = useTranslation();
+  const instance = useInstanceTitle(page.kind === "game" ? page.key : "", page.kind === "game");
+  const scope = page.kind === "app" ? t("settings.general") : instance;
   return (
-    <>
-      <SortSection gameId={gameId} saved={settings} />
-      <IntegritySection gameId={gameId} saved={settings} />
-      <RecentUpdatesSection gameId={gameId} saved={settings} onChanged={onRecentDaysChanged} />
-      <DatabasesSection gameId={gameId} saved={settings} />
-    </>
-  );
-}
-
-function ToolsTab({ game }: { game: GameInfo }) {
-  return (
-    <>
-      {game.steam && <SteamCmdSection />}
-      {game.textures && <ToddsSection />}
-      <EditorSection />
-    </>
-  );
-}
-
-function AppTab() {
-  return (
-    <>
-      <AppearanceSection />
-      <LanguageSection />
-      <StartupSection />
-      <AppUpdatesSection />
-    </>
+    <DialogHeader className="gap-1 border-b pb-4">
+      <DialogDescription className="text-xs font-medium tracking-wide uppercase">
+        {scope ?? " "}
+      </DialogDescription>
+      <DialogTitle className="text-xl">{t(`settings.tabs.${page.tab}`)}</DialogTitle>
+    </DialogHeader>
   );
 }

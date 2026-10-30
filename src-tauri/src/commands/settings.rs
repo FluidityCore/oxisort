@@ -124,6 +124,11 @@ pub fn set_appearance(
     state: State<'_, AppState>,
     appearance: Appearance,
 ) -> Result<AppSettings, CommandError> {
+    if !appearance.has_valid_accent() {
+        return Err(CommandError::Unavailable(
+            "the custom accent must be a #rrggbb color".into(),
+        ));
+    }
     let mut current = settings::load_app(&state.config_dir);
     current.appearance = appearance;
     settings::save_app(&state.config_dir, &current)?;

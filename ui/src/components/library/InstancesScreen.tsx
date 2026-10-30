@@ -2,12 +2,12 @@ import { LayoutGrid, List, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
-import { InstanceDialogs, type InstanceDialog } from "@/components/instances/InstanceDialogs";
+import { InstanceDialogs } from "@/components/instances/InstanceDialogs";
 import { InstanceOrdering } from "@/components/library/InstanceOrdering";
 import { SharedLinkDialog } from "@/components/toolbar/ListLinkDialogs";
 import { useInstanceShare } from "@/hooks/useInstanceShare";
-import { InstanceCard } from "@/components/library/InstanceCard";
-import { LibraryHeader } from "@/components/library/LibraryHeader";
+import { InstanceCard, type CardDialog } from "@/components/library/InstanceCard";
+import { LibraryHeader, LibrarySettings } from "@/components/library/LibraryHeader";
 import { Button } from "@/components/ui/button";
 import { useInstanceLayout } from "@/hooks/useInstanceLayout";
 import { useInstances, type InstancesApi } from "@/hooks/useInstances";
@@ -19,12 +19,12 @@ type ScreenProps = {
   onOpen: (key: string, launch?: boolean) => void;
   onRefresh: () => void;
 };
-type Ask = (kind: InstanceDialog, key: string) => void;
+type Ask = (kind: CardDialog, key: string) => void;
 
 export function InstancesScreen({ game, onGames, onOpen, onRefresh }: ScreenProps) {
   const instances = useInstances(game.id, onOpen, true);
   const layout = useInstanceLayout();
-  const [dialog, setDialog] = useState<{ kind: InstanceDialog; key: string }>({
+  const [dialog, setDialog] = useState<{ kind: CardDialog; key: string }>({
     kind: null,
     key: game.id,
   });
@@ -51,9 +51,18 @@ export function InstancesScreen({ game, onGames, onOpen, onRefresh }: ScreenProp
         gameId={game.id}
         targetKey={dialog.key}
         instances={instances}
-        open={dialog.kind}
+        open={dialog.kind === "settings" ? null : dialog.kind}
         onClose={() => setDialog({ ...dialog, kind: null })}
       />
+      {dialog.kind === "settings" && (
+        <LibrarySettings
+          key={dialog.key}
+          gameId={dialog.key}
+          open
+          onOpenChange={(open) => !open && setDialog({ ...dialog, kind: null })}
+          onChanged={refresh}
+        />
+      )}
     </div>
   );
 }

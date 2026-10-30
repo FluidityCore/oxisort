@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "アクセントカラー",
     "default": "ニュートラル",
+    "oxide": "錆",
     "blue": "ブルー",
     "green": "グリーン",
     "rose": "ローズ",
@@ -20,7 +21,8 @@
     "orange": "オレンジ",
     "slate": "スレート",
     "nord": "ノルド",
-    "contrast": "ハイコントラスト"
+    "contrast": "ハイコントラスト",
+    "custom": "カスタム"
   },
   "font_family": {
     "label": "フォント",
@@ -35,5 +37,59 @@
     "medium": "中",
     "large": "大",
     "extra_large": "特大"
+  },
+  "custom_accent": {
+    "label": "カスタムカラー"
+  },
+  "ui_scale": {
+    "label": "インターフェースの拡大率",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "密度",
+    "compact": "コンパクト",
+    "comfortable": "標準",
+    "spacious": "ゆったり"
+  },
+  "corners": {
+    "label": "角",
+    "sharp": "四角",
+    "rounded": "丸み",
+    "round": "大きな丸み"
+  },
+  "game_backdrop": {
+    "label": "ゲームアートを背景に表示",
+    "help": "開いているゲームのアートを薄くアプリの背後に表示します。"
+  },
+  "reduce_motion": {
+    "label": "アニメーションを減らす",
+    "help": "トランジションとアニメーションをオフにします。"
+  },
+  "groups": {
+    "theme": "テーマと色",
+    "text": "テキスト",
+    "layout": "インターフェース",
+    "effects": "効果",
+    "layoutHelp": "拡大率は画像を含むすべてを拡大し、密度は余白と行の高さを変えます。"
+  },
+  "preview": {
+    "title": "プレビュー",
+    "active": "有効",
+    "update": "アップデート",
+    "text": "アプリの通常のテキストはこのように表示されます。",
+    "muted": "補助テキストはこうなります。",
+    "warning": "3 個の Mod にアップデートがあります。"
+  },
+  "reset": "外観をリセット",
+  "backdrop_strength": {
+    "label": "強さ",
+    "subtle": "控えめ",
+    "medium": "中",
+    "strong": "強め"
   }
 }

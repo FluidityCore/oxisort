@@ -1,12 +1,18 @@
 {
   "title": "Settings",
-  "description": "Saved separately for each game.",
+  "general": "General",
+  "tools": "Tools",
   "tabs": {
     "paths": "Folders",
     "game": "Game",
     "sorting": "Sorting",
-    "tools": "Tools",
-    "app": "App"
+    "appearance": "Appearance",
+    "language": "Language",
+    "behavior": "Behavior",
+    "updates": "Updates",
+    "steamcmd": "SteamCMD",
+    "textures": "Textures",
+    "editor": "External editor"
   },
   "detected": "Detected: {{path}}",
   "notDetected": "Not detected",

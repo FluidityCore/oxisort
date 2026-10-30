@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "Akzentfarbe",
     "default": "Neutral",
+    "oxide": "Rost",
     "blue": "Blau",
     "green": "Grün",
     "rose": "Rosa",
@@ -20,7 +21,8 @@
     "orange": "Orange",
     "slate": "Schiefer",
     "nord": "Nord",
-    "contrast": "Hoher Kontrast"
+    "contrast": "Hoher Kontrast",
+    "custom": "Benutzerdefiniert"
   },
   "font_family": {
     "label": "Schriftart",
@@ -35,5 +37,59 @@
     "medium": "Mittel",
     "large": "Groß",
     "extra_large": "Sehr groß"
+  },
+  "custom_accent": {
+    "label": "Eigene Farbe"
+  },
+  "ui_scale": {
+    "label": "Oberflächenskalierung",
+    "p80": "80 %",
+    "p90": "90 %",
+    "p100": "100 %",
+    "p110": "110 %",
+    "p125": "125 %",
+    "p150": "150 %"
+  },
+  "density": {
+    "label": "Dichte",
+    "compact": "Kompakt",
+    "comfortable": "Bequem",
+    "spacious": "Großzügig"
+  },
+  "corners": {
+    "label": "Ecken",
+    "sharp": "Eckig",
+    "rounded": "Abgerundet",
+    "round": "Rund"
+  },
+  "game_backdrop": {
+    "label": "Spielgrafik im Hintergrund",
+    "help": "Zeigt die Grafik des geöffneten Spiels verblasst hinter der App."
+  },
+  "reduce_motion": {
+    "label": "Bewegung reduzieren",
+    "help": "Schaltet Übergänge und Animationen aus."
+  },
+  "groups": {
+    "theme": "Design und Farbe",
+    "text": "Text",
+    "layout": "Oberfläche",
+    "effects": "Effekte",
+    "layoutHelp": "Die Skalierung vergrößert alles samt Bildern; die Dichte ändert Abstände und Zeilenhöhe."
+  },
+  "preview": {
+    "title": "Vorschau",
+    "active": "Aktiv",
+    "update": "Update",
+    "text": "So sieht normaler Text in der App aus.",
+    "muted": "Und so sekundärer Text.",
+    "warning": "Für 3 Mods gibt es Updates."
+  },
+  "reset": "Darstellung zurücksetzen",
+  "backdrop_strength": {
+    "label": "Intensität",
+    "subtle": "Dezent",
+    "medium": "Mittel",
+    "strong": "Stark"
   }
 }

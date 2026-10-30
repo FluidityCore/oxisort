@@ -1,12 +1,18 @@
 {
   "title": "设置",
-  "description": "每个游戏单独保存。",
+  "general": "通用",
+  "tools": "工具",
   "tabs": {
     "paths": "文件夹",
     "game": "游戏",
     "sorting": "排序",
-    "tools": "工具",
-    "app": "应用"
+    "appearance": "外观",
+    "language": "语言",
+    "behavior": "行为",
+    "updates": "更新",
+    "steamcmd": "SteamCMD",
+    "textures": "纹理",
+    "editor": "外部编辑器"
   },
   "detected": "已检测到：{{path}}",
   "notDetected": "未检测到",

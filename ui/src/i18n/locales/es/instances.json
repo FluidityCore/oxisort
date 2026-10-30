@@ -24,6 +24,7 @@
     "confirm": "Eliminar instancia"
   },
   "backup": "Respaldar…",
+  "settings": "Configuración…",
   "restore": "Restaurar desde un respaldo…",
   "created": "Se creó {{name}}",
   "backedUp": "Respaldo guardado en {{path}}",

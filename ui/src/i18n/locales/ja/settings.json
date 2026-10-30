@@ -1,12 +1,18 @@
 {
   "title": "設定",
-  "description": "ゲームごとに別々に保存されます。",
+  "general": "全般",
+  "tools": "ツール",
   "tabs": {
     "paths": "フォルダー",
     "game": "ゲーム",
     "sorting": "並べ替え",
-    "tools": "ツール",
-    "app": "アプリ"
+    "appearance": "外観",
+    "language": "言語",
+    "behavior": "動作",
+    "updates": "アップデート",
+    "steamcmd": "SteamCMD",
+    "textures": "テクスチャ",
+    "editor": "外部エディター"
   },
   "detected": "検出済み: {{path}}",
   "notDetected": "検出されませんでした",

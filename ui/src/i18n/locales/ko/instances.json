@@ -24,6 +24,7 @@
     "confirm": "인스턴스 삭제"
   },
   "backup": "백업…",
+  "settings": "설정…",
   "restore": "백업에서 복원…",
   "created": "{{name}}을(를) 만들었습니다",
   "backedUp": "백업을 {{path}}에 저장했습니다",

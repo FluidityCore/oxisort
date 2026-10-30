@@ -24,6 +24,7 @@
     "confirm": "Supprimer l'instance"
   },
   "backup": "Sauvegarder…",
+  "settings": "Paramètres…",
   "restore": "Restaurer depuis une sauvegarde…",
   "created": "{{name}} créée",
   "backedUp": "Sauvegarde enregistrée dans {{path}}",

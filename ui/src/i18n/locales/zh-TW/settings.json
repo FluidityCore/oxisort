@@ -1,12 +1,18 @@
 {
   "title": "設定",
-  "description": "每個遊戲各自儲存。",
+  "general": "一般",
+  "tools": "工具",
   "tabs": {
     "paths": "資料夾",
     "game": "遊戲",
     "sorting": "排序",
-    "tools": "工具",
-    "app": "應用程式"
+    "appearance": "外觀",
+    "language": "語言",
+    "behavior": "行為",
+    "updates": "更新",
+    "steamcmd": "SteamCMD",
+    "textures": "材質",
+    "editor": "外部編輯器"
   },
   "detected": "已偵測到：{{path}}",
   "notDetected": "未偵測到",

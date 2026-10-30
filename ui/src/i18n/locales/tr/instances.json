@@ -24,6 +24,7 @@
     "confirm": "Örneği sil"
   },
   "backup": "Yedekle…",
+  "settings": "Ayarlar…",
   "restore": "Yedekten geri yükle…",
   "created": "{{name}} oluşturuldu",
   "backedUp": "Yedek şuraya kaydedildi: {{path}}",
