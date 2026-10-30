@@ -1,6 +1,15 @@
 {
   "title": "Einstellungen",
   "description": "Wird für jedes Spiel separat gespeichert.",
+  "tabs": {
+    "paths": "Ordner",
+    "game": "Spiel",
+    "sorting": "Sortierung",
+    "tools": "Werkzeuge",
+    "app": "App"
+  },
+  "detected": "Erkannt: {{path}}",
+  "notDetected": "Nicht erkannt",
   "watchFolders": {
     "title": "Mod-Ordner",
     "watch": "Erneut scannen, wenn sich die Mod-Ordner ändern",

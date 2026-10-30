@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
+import { DetectedPath } from "@/components/settings/DetectedPath";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { describeError } from "@/lib/messages";
@@ -11,12 +12,19 @@ type ConfigFolderSectionProps = {
   gameId: string;
   /** The folder saved so far; empty means the game's own. */
   saved: string;
+  /** The config folder the game uses by default, shown while nothing is saved. */
+  detected: string | null;
   /** Called after the setting changed, so the caller can rescan. */
   onSaved: () => void;
 };
 
 /** Lets an instance read and write the game's config (e.g. its active mod list) in its own folder. */
-export function ConfigFolderSection({ gameId, saved, onSaved }: ConfigFolderSectionProps) {
+export function ConfigFolderSection({
+  gameId,
+  saved,
+  detected,
+  onSaved,
+}: ConfigFolderSectionProps) {
   const { t } = useTranslation();
   const [folder, setFolder] = useState(saved);
   const apply = async (configDir: string | null) => {
@@ -34,6 +42,7 @@ export function ConfigFolderSection({ gameId, saved, onSaved }: ConfigFolderSect
         {t("settings.configFolder.title")}
       </h3>
       <p className="text-sm text-muted-foreground">{t("settings.configFolder.description")}</p>
+      {saved === "" && <DetectedPath path={detected} />}
       <Input
         value={folder}
         onChange={(e) => setFolder(e.target.value)}
