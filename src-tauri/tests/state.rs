@@ -14,6 +14,7 @@ fn copy(id: &str, source: &str, requires: &[&str]) -> Mod {
         name: format!("{id} ({source})"),
         version: None,
         description: None,
+        summary: None,
         url: None,
         preview: None,
         authors: Vec::new(),

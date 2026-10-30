@@ -17,6 +17,9 @@ pub struct Mod {
     /// Free-text description written by the mod author.
     #[serde(default)]
     pub description: Option<String>,
+    /// One line taken from the start of `description`, if it has prose.
+    #[serde(default)]
+    pub summary: Option<String>,
     /// The mod's web page, if it declares one.
     #[serde(default)]
     pub url: Option<String>,

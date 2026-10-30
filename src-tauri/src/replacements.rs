@@ -101,6 +101,7 @@ mod tests {
             name: format!("{id} name"),
             version: None,
             description: None,
+            summary: None,
             url: None,
             preview: None,
             authors: Vec::new(),

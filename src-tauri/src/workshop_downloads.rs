@@ -230,6 +230,7 @@ mod tests {
             name: format!("Name of {id}"),
             version: None,
             description: None,
+            summary: None,
             url: None,
             preview: None,
             authors: Vec::new(),
