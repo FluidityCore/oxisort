@@ -87,5 +87,29 @@
       "title": "Definição duplicada",
       "hint": "Mais de um mod define o mesmo elemento do jogo. Atualize os mods envolvidos ou desative um deles e avise os autores."
     }
-  }
+  },
+  "minimap": "Minimapa do registro",
+  "addBookmark": "Adicionar marcador",
+  "removeBookmark": "Remover marcador",
+  "onlyBookmarks": "Somente marcadores",
+  "previousBookmark": "Marcador anterior",
+  "nextBookmark": "Próximo marcador",
+  "caseSensitive": "Diferenciar maiúsculas",
+  "regex": "Expressão regular",
+  "invalidRegex": "Expressão regular inválida",
+  "matchPosition": "{{current}} de {{total}}",
+  "matchKeys": "Enter: próxima correspondência · Shift+Enter: correspondência anterior",
+  "lineNumbers": "Números de linha",
+  "goToLine": "Ir para a linha…",
+  "linePrompt": "Digite um número de linha do arquivo original. Grupos e rastros são expandidos automaticamente.",
+  "lineNotVisible": "Esta linha não está nos resultados atuais. Altere os filtros e tente novamente.",
+  "copyLine": "Copiar linha",
+  "copyTrace": "Copiar com rastro",
+  "filterThisMod": "Filtrar por este mod",
+  "searchThisText": "Buscar este texto",
+  "onlySimilar": "Somente entradas semelhantes",
+  "clearSimilar": "Remover filtro de entradas semelhantes",
+  "wrapLines": "Quebrar linhas longas",
+  "closedErrors": "O jogo foi fechado com {{total}} erros",
+  "viewLog": "Ver registro"
 }

@@ -87,5 +87,29 @@
       "title": "定义重复",
       "hint": "多个模组定义了同一个游戏内容。请更新相关模组或禁用其中一个，并告知作者。"
     }
-  }
+  },
+  "minimap": "日志缩略图",
+  "addBookmark": "添加书签",
+  "removeBookmark": "移除书签",
+  "onlyBookmarks": "仅显示书签",
+  "previousBookmark": "上一个书签",
+  "nextBookmark": "下一个书签",
+  "caseSensitive": "区分大小写",
+  "regex": "正则表达式",
+  "invalidRegex": "正则表达式无效",
+  "matchPosition": "{{current}} / {{total}}",
+  "matchKeys": "Enter：下一个匹配 · Shift+Enter：上一个匹配",
+  "lineNumbers": "行号",
+  "goToLine": "转到行…",
+  "linePrompt": "请输入原始文件的行号。分组和堆栈将自动展开。",
+  "lineNotVisible": "当前结果中没有此行。请更改筛选条件后重试。",
+  "copyLine": "复制行",
+  "copyTrace": "复制并包含堆栈",
+  "filterThisMod": "按此模组筛选",
+  "searchThisText": "搜索此文本",
+  "onlySimilar": "仅显示类似条目",
+  "clearSimilar": "清除类似条目筛选",
+  "wrapLines": "长行自动换行",
+  "closedErrors": "游戏已关闭，出现 {{total}} 个错误",
+  "viewLog": "查看日志"
 }

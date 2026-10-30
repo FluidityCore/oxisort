@@ -20,6 +20,26 @@ export function traceIsOpen(key: string, expansion: LogExpansion): boolean {
   return expansion.allTraces !== expansion.traces.has(key);
 }
 
+export function revealEntryLine(
+  expansion: LogExpansion,
+  entry: LogEntry,
+  number: number,
+): LogExpansion {
+  const occurrence = entry.occurrences.find(
+    (item) => number >= item.number && number < item.number + item.lines.length,
+  );
+  if (!occurrence) return expansion;
+  const groups = new Set(expansion.groups);
+  const traces = new Set(expansion.traces);
+  if (occurrence !== entry.occurrences[0]) groups.add(entry.id);
+  const key = `${entry.id}:${occurrence.number}`;
+  if (number > occurrence.number) {
+    if (expansion.allTraces) traces.delete(key);
+    else traces.add(key);
+  }
+  return { ...expansion, groups, traces };
+}
+
 function occurrenceRows(
   entry: LogEntry,
   occurrence: LogOccurrence,

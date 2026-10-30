@@ -9,9 +9,9 @@ export type LogsState =
   | { status: "ready"; files: LogFile[]; selected: string | null; content: LogContent | null };
 
 /** Reads the game's log files: the newest by default, or the one `select` picks. */
-export function useLogs(gameId: string) {
+export function useLogs(gameId: string, initialFile?: string) {
   const [state, setState] = useState<LogsState>({ status: "loading" });
-  const [wanted, setWanted] = useState<string | null>(null);
+  const [wanted, setWanted] = useState<string | null>(initialFile ?? null);
   const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
