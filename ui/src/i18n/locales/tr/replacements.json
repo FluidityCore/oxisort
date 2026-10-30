@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Yedek modlar",
+    "description": "Topluluğun başka bir modla değiştirilmesini önerdiği kurulu modlar.",
+    "noneInstalled": "Kurulu hiçbir modun yedeği yok",
+    "downloadToLook": "Bakmak için veritabanını indirin",
+    "credit": "Veriler Use This Instead veritabanından (MIT lisansı)."
+  },
+  "status": {
+    "summary": "{{count}} kayıt · güncellenme: {{date}}",
+    "none": "Veritabanı henüz indirilmedi.",
+    "update": "Veritabanını güncelle",
+    "download": "Veritabanını indir"
+  },
+  "row": {
+    "use": "Bunun yerine {{name}} kullanın",
+    "installed": "Kurulu",
+    "openPage": "Sayfayı aç"
+  },
+  "updated": "Yedek modlar güncellendi: {{count}} kayıt"
+}

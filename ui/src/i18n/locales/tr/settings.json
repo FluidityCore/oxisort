@@ -1,0 +1,131 @@
+{
+  "title": "Ayarlar",
+  "description": "Her oyun için ayrı kaydedilir.",
+  "watchFolders": {
+    "title": "Mod klasörleri",
+    "watch": "Mod klasörleri değiştiğinde yeniden tara",
+    "help": "Oyunun mod yüklediği klasörleri ve Steam'in Workshop dosyasını izler, son değişiklikten bir iki saniye sonra yeniden tarar. Listede kaydedilmemiş değişiklikler varsa önce sorar.",
+    "changed": "Mod klasörleri değişti.",
+    "rescan": "Yeniden tara",
+    "failed": "Mod klasörleri izlenemedi: {{message}}"
+  },
+  "appUpdates": {
+    "title": "Hakkında / Güncellemeler",
+    "checkOnStart": "Başlangıçta güncellemeleri denetle",
+    "checking": "Denetleniyor…",
+    "check": "Güncellemeleri denetle"
+  },
+  "databases": {
+    "title": "Veritabanları",
+    "description": "Workshop veritabanı eksik modların adlarını ve Workshop sayfalarına bağlantıları sağlar. RimSort'un Steam Workshop Database (CC0) veritabanıdır ve siz istediğinizde indirilir.",
+    "status": "Workshop veritabanı: {{status}}",
+    "checking": "denetleniyor…",
+    "update": "Workshop veritabanını güncelle",
+    "download": "Workshop veritabanını indir",
+    "noVersionWarning": {
+      "status": "No Version Warning listesi: {{status}}",
+      "none": "henüz indirilmedi",
+      "summary": "{{count}} mod · güncellenme: {{date}}",
+      "update": "No Version Warning listesini güncelle",
+      "download": "No Version Warning listesini indir",
+      "updated": "No Version Warning listesi güncellendi: {{count}} mod."
+    },
+    "updateOnStart": "Oxisort başlarken veritabanlarını güncelle",
+    "source": "{{name}} kaynağı",
+    "default": "Varsayılan kaynak",
+    "url": "Özel URL",
+    "file": "Yerel dosya",
+    "urlLabel": "{{name}} URL'si",
+    "fileLabel": "{{name}} dosyası",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "Yerel dosyanın yolu",
+    "save": "{{name}} kaynağını kaydet",
+    "saveShort": "Kaydet",
+    "sourceSaved": "{{name}} kaynağı kaydedildi",
+    "updateFailed": "{{name}} güncellenemedi: {{error}}",
+    "names": {
+      "community_rules": "Topluluk kuralları",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
+    }
+  },
+  "discard": {
+    "title": "Kaydedilmemiş değişiklikler silinsin mi?",
+    "description": "Etkin mod listenizde oyuna kaydedilmemiş değişiklikler var.",
+    "keep": "Düzenlemeye devam et",
+    "confirm": "Değişiklikleri sil"
+  },
+  "gameFolder": {
+    "title": "Oyun klasörü",
+    "description": "Steam kurulumunu otomatik algılamak için boş bırakın. GOG veya diğer kurulumlar için bunu kullanın.",
+    "placeholder": "{{game}} oyununun kurulu olduğu klasör",
+    "auto": "Otomatik algılamayı kullan",
+    "save": "Klasörü kaydet"
+  },
+  "configFolder": {
+    "title": "Yapılandırma klasörü",
+    "description": "Oyunun yapılandırmasının ve etkin mod listesinin okunduğu ve kaydedildiği yer. Oyunun kendi klasörünü kullanmak için boş bırakın; mod listelerini ayrı tutmak için her örneğe kendi klasörünü verin.",
+    "placeholder": "Oyunun kendi yapılandırma klasörü",
+    "auto": "Oyunun kendisininkini kullan",
+    "save": "Yapılandırma klasörünü kaydet",
+    "saved": "Yapılandırma klasörü kaydedildi",
+    "cleared": "Oyunun kendi yapılandırma klasörü kullanılıyor"
+  },
+  "launchDialog": {
+    "title": "Başlatmadan önce kaydedilsin mi?",
+    "description": "Oyun, burada görünen kaydedilmemiş değişiklikleri değil, kaydedilmiş mod listesini yükler.",
+    "withoutSaving": "Kaydetmeden başlat",
+    "saveAndLaunch": "Kaydet ve başlat"
+  },
+  "launch": {
+    "title": "Başlatma",
+    "viaSteam": "Steam üzerinden başlat",
+    "argsPlaceholder": "Ek bağımsız değişkenler, ör. -popupwindow",
+    "args": "Özel bağımsız değişkenler",
+    "argsHelp": "Oyunun kendi bağımsız değişkenlerinden sonra eklenir. Boşluk içeren değerleri tırnak içine alın. Steam'in söz dizimi de çalışır: VAR=value wrapper %command% args oyunu bu değişkenlerle sarmalayıcı üzerinden çalıştırır; Steam üzerinden başlatırken yalnızca bağımsız değişkenler alınır (macOS ise sarmalayıcıları yok sayar).",
+    "save": "Başlatma seçeneklerini kaydet"
+  },
+  "runningGame": {
+    "title": "{{game}} zaten çalışıyor",
+    "launchAnyway": "Yine de başlat"
+  },
+  "steamcmd": {
+    "description": "Valve'in komut satırı aracı. Workshop modlarını Steam istemcisi olmadan indirir; böylece Steam dışı kurulumlar (GOG, DRM'siz) da onları alıp güncelleyebilir.",
+    "checking": "Denetleniyor…",
+    "installed": "Kurulu",
+    "notInstalled": "Kurulu değil",
+    "clearCache": "Önbelleği temizle",
+    "reinstall": "SteamCMD'yi yeniden kur",
+    "install": "SteamCMD'yi kur",
+    "folder": "SteamCMD klasörü",
+    "folderHelp": "SteamCMD'nin ve indirmelerinin tutulduğu yer. Oxisort'un kendi klasörünü kullanmak için boş bırakın.",
+    "validate": "İndirmeleri doğrula",
+    "save": "SteamCMD seçeneklerini kaydet"
+  },
+  "todds": {
+    "title": "Doku optimizasyonu (todds)",
+    "description": "todds, mod dokularını daha hızlı yüklenen ve daha az video belleği kullanan DDS biçimine dönüştürür. GitHub'dan (MPL-2.0) indirilir ve ayrı bir program olarak çalıştırılır. Oyunun DDS dokularını yükleyen bir moda ihtiyacı vardır.",
+    "reinstall": "todds'u yeniden kur",
+    "install": "todds'u kur",
+    "overwrite": "Mevcut .dds dokularının üzerine yaz",
+    "dryRun": "Deneme çalıştırması (yalnızca yapılacakları listele)",
+    "save": "todds seçeneklerini kaydet",
+    "checking": "Denetleniyor…",
+    "notInstalled": "Kurulu değil",
+    "installed": "Kurulu",
+    "installedVersion": "Kurulu ({{version}})",
+    "deleteOrphans": "Başlangıçta yerel ve Workshop modlarındaki yetim .dds dokularını (yanında .png olmayanları) sil",
+    "runBeforeLaunch": "Oyunu başlatmadan önce etkin modları optimize et ve bitmesini bekle",
+    "customPreset": "Varsayılan yerine özel bir ön ayarla optimize et",
+    "customArgs": "Özel todds bağımsız değişkenleri",
+    "customHelp": "Serbest todds bağımsız değişkenleri, ör. -f BC7 -ss Textures -o. İşlenecek klasörler bunlardan sonra eklenir. Optimize edilmiş dokuları silme işlemi her zaman kendi ön ayarını kullanır."
+  },
+  "sort": {
+    "title": "Sıralama",
+    "reviewDependencies": "Sıralamadan önce eksik bağımlılıkları incele",
+    "reviewHelp": "Sıralama önce etkin modların devre dışı veya kurulu olmayan bağımlılıklarını listeler.",
+    "useAlternatives": "Alternatif modları bağımlılığı karşılıyor say",
+    "alternativesHelp": "Bir mod, bağımlılıklarından birinin yerini alan diğer modları listeleyebilir. Bu açıkken bunlardan herhangi birinin etkin olması yeterlidir."
+  }
+}

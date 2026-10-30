@@ -1,0 +1,94 @@
+{
+  "addMod": {
+    "label": "Mod ekle",
+    "zipFile": "Zip dosyası",
+    "zipUrl": "Zip URL'si",
+    "git": "Git deposu",
+    "addGit": "Git deposu ekle",
+    "addZipUrl": "Zip URL'si ekle",
+    "urlHelp": "Mod için bir HTTP veya HTTPS URL'si girin.",
+    "urlLabel": "Mod URL'si",
+    "install": "Kur"
+  },
+  "folders": {
+    "label": "Klasörler",
+    "loading": "Klasörler yükleniyor…",
+    "none": "Kullanılabilir klasör yok",
+    "game": "Oyun klasörü",
+    "config": "Oyun yapılandırması",
+    "logs": "Günlükler",
+    "modRoot": "Modlar: {{source}}",
+    "app": "Oxisort yapılandırması"
+  },
+  "game": {
+    "label": "Oyun",
+    "notFound": "bulunamadı"
+  },
+  "list": {
+    "import": "İçe aktar",
+    "export": "Listeyi dışa aktar…",
+    "history": "Geçmiş…",
+    "append": "Dosyadan ekle…",
+    "copy": "Listeyi panoya kopyala",
+    "importLink": "Bağlantıdan içe aktar…",
+    "share": "Rentry'de paylaş",
+    "importLinkTitle": "Bağlantıdan içe aktar",
+    "importLinkHelp": "Bir Rentry listesi veya Steam Workshop koleksiyonu bağlantısını ya da koleksiyon kimliğini yapıştırın.",
+    "linkLabel": "Liste bağlantısı",
+    "sharedTitle": "Rentry'de paylaşıldı",
+    "sharedHelp": "Bu listeyi sonra düzenlemeniz gerekirse düzenleme kodunu kaydedin.",
+    "editCode": "Düzenleme kodu:",
+    "copyUrl": "URL'yi kopyala",
+    "open": "Listeyi aç…"
+  },
+  "clear": {
+    "menu": "Etkin listeyi temizle…",
+    "title": "Etkin liste temizlensin mi?",
+    "description": "Yalnızca resmi içerik etkin kalır. Listeyi Geri yükle ile veya değişikliklerinizi silerek geri getirebilirsiniz.",
+    "expansions": "Genişletmeleri (DLC) de kaldır",
+    "confirm": "Temizle"
+  },
+  "restore": {
+    "menu": "Listeyi geri yükle…",
+    "title": "Etkin liste geri yüklensin mi?",
+    "description": "Etkin liste en son yüklendiği veya kaydedildiği haline döner. Üzerindeki kaydedilmemiş değişiklikler kaybolur.",
+    "confirm": "Geri yükle"
+  },
+  "replacements": "Yedek modlar",
+  "updateRules": "Topluluk kurallarını güncelle",
+  "textures": {
+    "label": "Dokular",
+    "optimize": "Etkin modları optimize et",
+    "optimizeAll": "Tüm modları optimize et",
+    "clean": "Etkin modların optimize edilmiş dokularını sil…"
+  },
+  "checkUpdates": "Mod güncellemelerini denetle",
+  "browseWorkshop": "Workshop'a göz at",
+  "rescan": "Yeniden tara",
+  "sort": "Sırala",
+  "play": "Oyna",
+  "settings": "Ayarlar…",
+  "myRules": "Kurallarım",
+  "log": "Günlük",
+  "troubleshooting": "Sorun giderme",
+  "fileSearch": "Dosyalarda ara…",
+  "unsavedChanges": "Kaydedilmemiş değişiklikler",
+  "menu": {
+    "file": "Dosya",
+    "mods": "Modlar",
+    "rules": "Kurallar",
+    "workshop": "Workshop",
+    "tools": "Araçlar",
+    "help": "Yardım"
+  },
+  "about": {
+    "menu": "Oxisort Hakkında…",
+    "title": "Oxisort Hakkında",
+    "description": "Bir masaüstü mod yöneticisi.",
+    "version": "Sürüm {{version}}",
+    "license": "Özgür yazılım, GPL-3.0 lisansı altında yayınlanmıştır."
+  },
+  "checkAppUpdate": "Oxisort güncellemelerini denetle",
+  "steamcmd": "SteamCMD",
+  "downloadList": "İndirme listesi ({{count}})"
+}

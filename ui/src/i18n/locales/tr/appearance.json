@@ -1,0 +1,33 @@
+{
+  "title": "Görünüm",
+  "description": "Tüm uygulamaya anında uygulanır.",
+  "saveError": "Görünüm kaydedilemedi",
+  "theme_mode": {
+    "label": "Tema",
+    "system": "Sistem",
+    "light": "Açık",
+    "dark": "Koyu"
+  },
+  "color_theme": {
+    "label": "Vurgu rengi",
+    "default": "Nötr",
+    "blue": "Mavi",
+    "green": "Yeşil",
+    "rose": "Gül",
+    "amber": "Kehribar"
+  },
+  "font_family": {
+    "label": "Yazı tipi",
+    "default": "Varsayılan",
+    "system": "Sistem",
+    "serif": "Serifli",
+    "mono": "Tek aralıklı"
+  },
+  "font_size": {
+    "label": "Yazı boyutu",
+    "small": "Küçük",
+    "medium": "Orta",
+    "large": "Büyük",
+    "extra_large": "Çok büyük"
+  }
+}

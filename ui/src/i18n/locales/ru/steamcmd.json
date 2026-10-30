@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Скачивание через SteamCMD",
+    "done": "Готово"
+  },
+  "phase": {
+    "error": "Не удалось запустить SteamCMD: {{error}}",
+    "running": "Скачивание… По окончании моды связываются с папкой модов игры.",
+    "cancelled": "Скачивание отменено.",
+    "finished": "Скачивание завершено."
+  },
+  "state": {
+    "Pending": "Ожидание",
+    "Downloaded": "Скачан",
+    "Failed": "Ошибка",
+    "Skipped": "Пропущен"
+  },
+  "installed": "SteamCMD установлен",
+  "optionsSaved": "Параметры SteamCMD сохранены",
+  "cacheCleared": "Кэш SteamCMD очищен"
+}

@@ -1,0 +1,37 @@
+{
+  "label": "Örnek",
+  "default": "Varsayılan",
+  "name": "Örnek adı",
+  "new": {
+    "menu": "Yeni örnek…",
+    "title": "Yeni örnek",
+    "description": "Bir örnek kendi oyun klasörlerini, ayarlarını, geçmişini, listelerini ve notlarını ayrı tutar.",
+    "confirm": "Oluştur"
+  },
+  "start": {
+    "title": "Başlangıç noktası",
+    "Empty": "Boş",
+    "EmptyHelp": "Oyun klasörü otomatik algılanır.",
+    "Paths": "Bu örneğin klasörleri",
+    "PathsHelp": "Aynı oyun ve yapılandırma klasörleri; ayarlar ve geçmiş sıfırdan başlar.",
+    "Clone": "Bu örneğin kopyası",
+    "CloneHelp": "Ayarlarını, geçmişini, listelerini, notlarını ve kurallarını da kopyalar."
+  },
+  "rename": {
+    "menu": "Yeniden adlandır…",
+    "title": "Örneği yeniden adlandır",
+    "description": "Yalnızca ad değişir; hiçbir şey taşınmaz.",
+    "confirm": "Yeniden adlandır"
+  },
+  "delete": {
+    "menu": "Sil…",
+    "title": "{{name}} silinsin mi?",
+    "description": "Ayarları, geçmişi ve listeleri silinir. Oyunun dosyalarına ve diğer örneklere dokunulmaz.",
+    "confirm": "Örneği sil"
+  },
+  "backup": "Yedekle…",
+  "restore": "Yedekten geri yükle…",
+  "created": "{{name}} oluşturuldu",
+  "backedUp": "Yedek şuraya kaydedildi: {{path}}",
+  "restored": "{{name}} olarak geri yüklendi"
+}

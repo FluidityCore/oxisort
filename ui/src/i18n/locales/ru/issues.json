@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "Ошибок: {{errors}} · предупреждений: {{warnings}}",
+    "summaryUnreadable": "Ошибок: {{errors}} · предупреждений: {{warnings}} · нечитаемых: {{unreadable}}",
+    "ignored": "Игнорируется: {{count}}",
+    "activateDependencies": "Активировать зависимости",
+    "missing": "Отсутствует: {{count}}",
+    "ignore": "Игнорировать",
+    "ignoreIssue": "Игнорировать эту проблему",
+    "ignoreMod": "Игнорировать все проблемы этого мода",
+    "unreadableMods": "Нечитаемые моды ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Отсутствующие моды",
+    "description": "Моды из вашего списка активных или нужные ему, которые не установлены.",
+    "nothing": "Ничего не отсутствует.",
+    "notInstalled": "Не установлены",
+    "dependencies": "Отсутствующие зависимости",
+    "inActiveList": "В списке активных",
+    "requiredBy": "Требуется для: {{mods}}",
+    "download": "Скачать через SteamCMD ({{count}})",
+    "workshopLabel": "Открыть {{name}} в Workshop",
+    "workshop": "Workshop",
+    "copyIdLabel": "Копировать ID {{id}}",
+    "copyId": "Копировать ID",
+    "searchLabel": "Искать {{id}}",
+    "search": "Поиск",
+    "removeLabel": "Убрать {{id}}",
+    "remove": "Убрать",
+    "copied": "Скопировано: {{id}}",
+    "copyFailed": "Не удалось скопировать в буфер обмена"
+  },
+  "sortReview": {
+    "title": "Отсутствующие зависимости",
+    "description": "Некоторым активным модам нужны моды, которые не активны. Решите, что делать, прежде чем сортировать.",
+    "showSatisfied": "Показывать удовлетворённые зависимости",
+    "group": {
+      "inactive": "Установлены, но не активны",
+      "missing": "Не установлены",
+      "satisfied": "Уже активны"
+    },
+    "activate": "Активировать {{name}}",
+    "requiredBy": "Требуется для: {{mods}}",
+    "workshop": "Workshop",
+    "search": "Поиск",
+    "download": "SteamCMD",
+    "sortWithout": "Сортировать без добавления",
+    "addAndSort": "Добавить выбранные и сортировать"
+  }
+}

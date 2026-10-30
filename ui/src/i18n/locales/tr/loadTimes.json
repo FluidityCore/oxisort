@@ -1,0 +1,8 @@
+{
+  "title": "Yüklenme süresi: {{ms}} ms",
+  "settings": {
+    "title": "Yüklenme süreleri",
+    "hide": "Modların yüklenme sürelerini gizle",
+    "help": "Oyun bildirdiğinde, her mod oyunun en son başlatılışında ne kadar sürede yüklendiğini gösterir."
+  }
+}

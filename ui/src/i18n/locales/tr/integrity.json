@@ -1,0 +1,39 @@
+{
+  "menu": {
+    "duplicates": "Yinelenen modlar…",
+    "unreadable": "Okunamayan modlar…"
+  },
+  "duplicates": {
+    "title": "Yinelenen modlar",
+    "description": "Bu modlar birden fazla klasörde kurulu. Oxisort ilk kopyayı kullanır; istemediklerinizi silin.",
+    "none": "Yinelenen mod yok.",
+    "used": "Kullanımda",
+    "version": "Sürüm: {{version}}",
+    "noVersion": "Sürüm yok",
+    "modified": "Değiştirilme: {{date}}",
+    "protected": "Resmi ve Workshop kopyaları buradan silinemez.",
+    "select": "{{path}} öğesini seç"
+  },
+  "unreadable": {
+    "title": "Okunamayan modlar",
+    "description": "Geçerli bir About.xml veya packageId içermeyen klasörler. Oyun bunları yükleyemez.",
+    "none": "Okunamayan mod yok.",
+    "ignore": "Yoksay",
+    "ignoreSelected": "Seçilenleri yoksay ({{count}})",
+    "showIgnored": "Yoksayılan {{count}} öğeyi göster",
+    "protected": "Resmi ve Workshop klasörleri buradan silinemez.",
+    "select": "{{path}} öğesini seç",
+    "missingManifest": "About/About.xml eksik"
+  },
+  "delete": {
+    "button": "Seçilenleri sil ({{count}})",
+    "title_one": "Bu klasör silinsin mi?",
+    "title_other": "{{count}} klasör silinsin mi?",
+    "description": "Geri dönüşüm kutusuna taşınırlar ve mod listesi yeniden taranır."
+  },
+  "settings": {
+    "title": "Yinelenen ve okunamayan modlar",
+    "openAfterScan": "Her taramadan sonra bunları incele",
+    "help": "Taramadan sonra yinelenen veya okunamayan mod varsa bunların panelini açar."
+  }
+}
