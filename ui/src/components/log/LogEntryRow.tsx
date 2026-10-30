@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { LogRow } from "@/lib/logRows";
+import type { MatchRange } from "@/lib/logSearch";
 import { cn } from "@/lib/utils";
 
 const LINE_STYLES = {
@@ -14,25 +15,39 @@ type Props = {
   row: LogRow;
   current: boolean;
   times: boolean;
+  numbers: boolean;
+  wrap: boolean;
+  ranges: MatchRange[] | undefined;
   onTrace: (key: string) => void;
   onGroup: (id: number) => void;
 };
 
-export function LogEntryRow({ row, current, times, onTrace, onGroup }: Props) {
+export function LogEntryRow({
+  row,
+  current,
+  times,
+  numbers,
+  wrap,
+  ranges,
+  onTrace,
+  onGroup,
+}: Props) {
   return (
     <div
       data-testid="log-line"
       data-level={row.line.level === "info" ? undefined : row.line.level}
       data-current={current || undefined}
       className={cn(
-        "flex items-start gap-2 px-3 font-mono text-xs",
+        "flex items-start gap-2 px-3 pr-6 font-mono text-xs",
         LINE_STYLES[row.line.level],
         current && "ring-1 ring-ring ring-inset",
       )}
     >
-      <span className="w-[6ch] shrink-0 text-right text-muted-foreground tabular-nums">
-        {row.number}
-      </span>
+      {numbers && (
+        <span className="w-[6ch] shrink-0 text-right text-muted-foreground tabular-nums">
+          {row.number}
+        </span>
+      )}
       {times && (
         <span
           data-testid="log-line-time"
@@ -41,16 +56,24 @@ export function LogEntryRow({ row, current, times, onTrace, onGroup }: Props) {
           {row.line.time ?? ""}
         </span>
       )}
-      <EntryText row={row} onTrace={onTrace} onGroup={onGroup} />
+      <EntryText row={row} onTrace={onTrace} onGroup={onGroup} wrap={wrap} ranges={ranges} />
     </div>
   );
 }
 
-function EntryText({ row, onTrace, onGroup }: Pick<Props, "row" | "onTrace" | "onGroup">) {
+function EntryText({
+  row,
+  onTrace,
+  onGroup,
+  wrap,
+  ranges,
+}: Pick<Props, "row" | "onTrace" | "onGroup" | "wrap" | "ranges">) {
   const { t } = useTranslation();
   return (
     <div className={cn("min-w-0 flex-1", row.depth > 0 && "pl-4")}>
-      <span className="break-all whitespace-pre-wrap">{row.line.text || " "}</span>{" "}
+      <span className={wrap ? "break-all whitespace-pre-wrap" : "whitespace-pre"}>
+        <HighlightedText text={row.line.text} ranges={ranges} />
+      </span>{" "}
       {row.isNew && (
         <span className="rounded bg-primary/15 px-1 font-sans text-primary">{t("log.new")}</span>
       )}
@@ -75,6 +98,23 @@ function EntryText({ row, onTrace, onGroup }: Pick<Props, "row" | "onTrace" | "o
       <KnownIssues ids={row.line.knownIssues} />
     </div>
   );
+}
+
+function HighlightedText({ text, ranges }: { text: string; ranges: MatchRange[] | undefined }) {
+  if (!ranges?.length) return text || " ";
+  const parts: React.ReactNode[] = [];
+  let end = 0;
+  for (const range of ranges) {
+    parts.push(text.slice(end, range.start));
+    parts.push(
+      <mark key={`${range.start}:${range.end}`} className="rounded bg-primary/25 text-inherit">
+        {text.slice(range.start, range.end)}
+      </mark>,
+    );
+    end = range.end;
+  }
+  parts.push(text.slice(end));
+  return parts;
 }
 
 function FoldButton({

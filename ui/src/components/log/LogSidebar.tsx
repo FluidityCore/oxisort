@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { LogFile } from "@/bindings";
 import { LogComparison, LogToggle, ModErrorsPanel } from "@/components/log/LogAnalysisSidebar";
 import type { useLogComparison } from "@/hooks/useLogComparison";
+import type { useLogView } from "@/hooks/useLogView";
 import type { ModErrors } from "@/lib/logAttribution";
 import { LOG_KINDS, type LogKind, type LogStats } from "@/lib/logLines";
 import type { ModsById } from "@/lib/types";
@@ -30,6 +31,7 @@ type LogSidebarProps = {
   errors: ModErrors[];
   comparison: ReturnType<typeof useLogComparison>;
   onGoToMod?: (id: string) => void;
+  comfort: Pick<ReturnType<typeof useLogView>, "preferences" | "filter">;
 };
 
 /** What the log shows: which file, which kinds of lines (with how many of each), which mod. */
@@ -45,9 +47,46 @@ export function LogSidebar(props: LogSidebarProps) {
           <LogPicker files={props.files} selected={props.selected} onSelect={props.onSelect} />
         </Group>
       )}
-      <Group title={t("log.filter")}>
-        <KindList kind={props.kind} onKind={props.onKind} stats={props.stats} total={props.total} />
+      <FilterControls {...props} />
+      <ModControls {...props} />
+      <Group title={t("log.view")}>
+        <ViewControls {...props} />
       </Group>
+      <Group title={t("log.compare")}>
+        <LogComparison comparison={props.comparison} />
+      </Group>
+    </aside>
+  );
+}
+
+function FilterControls(props: LogSidebarProps) {
+  const { t } = useTranslation();
+  return (
+    <Group title={t("log.filter")}>
+      <KindList kind={props.kind} onKind={props.onKind} stats={props.stats} total={props.total} />
+      <LogToggle
+        checked={props.comfort.filter.onlyBookmarks}
+        onChange={() => props.comfort.filter.setOnlyBookmarks(!props.comfort.filter.onlyBookmarks)}
+      >
+        {t("log.onlyBookmarks")}
+      </LogToggle>
+      {props.comfort.filter.similar !== null && (
+        <button
+          type="button"
+          className="text-left text-xs text-primary"
+          onClick={() => props.comfort.filter.setSimilar(null)}
+        >
+          {t("log.clearSimilar")}
+        </button>
+      )}
+    </Group>
+  );
+}
+
+function ModControls(props: LogSidebarProps) {
+  const { t } = useTranslation();
+  return (
+    <>
       <Group title={t("log.errorsByMod")}>
         <ModErrorsPanel
           errors={props.errors}
@@ -59,17 +98,13 @@ export function LogSidebar(props: LogSidebarProps) {
       <Group title={t("log.mod")}>
         <ModPicker mods={props.mods} value={props.modId} onChange={props.onMod} />
       </Group>
-      <Group title={t("log.view")}>
-        <ViewControls {...props} />
-      </Group>
-      <Group title={t("log.compare")}>
-        <LogComparison comparison={props.comparison} />
-      </Group>
-    </aside>
+    </>
   );
 }
 
-function ViewControls(props: Pick<LogSidebarProps, "times" | "onTimes" | "grouped" | "onGrouped">) {
+function ViewControls(
+  props: Pick<LogSidebarProps, "times" | "onTimes" | "grouped" | "onGrouped" | "comfort">,
+) {
   const { t } = useTranslation();
   return (
     <>
@@ -78,6 +113,18 @@ function ViewControls(props: Pick<LogSidebarProps, "times" | "onTimes" | "groupe
       </LogToggle>
       <LogToggle checked={props.grouped} onChange={props.onGrouped}>
         {t("log.groupRepeated")}
+      </LogToggle>
+      <LogToggle
+        checked={props.comfort.preferences.numbers.value}
+        onChange={props.comfort.preferences.numbers.toggle}
+      >
+        {t("log.lineNumbers")}
+      </LogToggle>
+      <LogToggle
+        checked={props.comfort.preferences.wrap.value}
+        onChange={props.comfort.preferences.wrap.toggle}
+      >
+        {t("log.wrapLines")}
       </LogToggle>
     </>
   );

@@ -1,9 +1,13 @@
 import { LoaderCircle } from "lucide-react";
+import { forwardRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Virtuoso } from "react-virtuoso";
+import { Virtuoso, type ListProps } from "react-virtuoso";
 
 import type { LogContent } from "@/bindings";
 import { LogEntryRow } from "@/components/log/LogEntryRow";
+import { LogEntryMenu } from "@/components/log/LogEntryMenu";
+import { LogGoToLine } from "@/components/log/LogGoToLine";
+import { LogMinimap } from "@/components/log/LogMinimap";
 import { LogSidebar } from "@/components/log/LogSidebar";
 import { LogTopBar } from "@/components/log/LogTopBar";
 import { LogUploadDialogs } from "@/components/log/LogUploadDialogs";
@@ -11,15 +15,23 @@ import { useOpenInEditor } from "@/hooks/useExternalEditor";
 import { useLogOutput, type LogOutput } from "@/hooks/useLogOutput";
 import { useLogUpload } from "@/hooks/useLogUpload";
 import { useLogView } from "@/hooks/useLogView";
+import { useLogShortcuts } from "@/hooks/useLogShortcuts";
 import type { ModsById } from "@/lib/types";
 
 const NO_MODS: ModsById = {};
 type View = ReturnType<typeof useLogView>;
-type LogViewProps = { gameId: string; mods?: ModsById; onGoToMod?: (id: string) => void };
+type LogViewProps = {
+  gameId: string;
+  mods?: ModsById;
+  onGoToMod?: (id: string) => void;
+  initialFile?: string;
+};
 
 /** The virtualized log with its file, filters, diagnosis and actions. */
-export function LogView({ gameId, mods = NO_MODS, onGoToMod }: LogViewProps) {
-  const view = useLogView(gameId, mods);
+export function LogView({ gameId, mods = NO_MODS, onGoToMod, initialFile }: LogViewProps) {
+  const view = useLogView(gameId, mods, initialFile);
+  const [goOpen, setGoOpen] = useState(false);
+  useLogShortcuts(view, () => setGoOpen(true));
   const upload = useLogUpload(gameId, view.name);
   const editor = useOpenInEditor(gameId);
   const output = useLogOutput(view.exported);
@@ -27,8 +39,15 @@ export function LogView({ gameId, mods = NO_MODS, onGoToMod }: LogViewProps) {
   return (
     <main className="flex min-h-0 flex-1" data-testid="log-view">
       <Sidebar view={view} mods={mods} output={output} onGoToMod={onGoToMod} />
-      <LogMain view={view} output={output} upload={upload} onOpenInEditor={openInEditor} />
+      <LogMain
+        view={view}
+        output={output}
+        upload={upload}
+        onOpenInEditor={openInEditor}
+        onGoToLine={() => setGoOpen(true)}
+      />
       <LogUploadDialogs upload={upload} />
+      <LogGoToLine open={goOpen} onOpenChange={setGoOpen} onGo={view.goToLine} />
     </main>
   );
 }
@@ -64,6 +83,7 @@ function Sidebar({
       errors={view.errors}
       comparison={view.comparison}
       onGoToMod={onGoToMod}
+      comfort={view}
     />
   );
 }
@@ -73,14 +93,15 @@ type LogMainProps = {
   output: LogOutput;
   upload: ReturnType<typeof useLogUpload>;
   onOpenInEditor: () => void;
+  onGoToLine: () => void;
 };
 
-function LogMain({ view, output, upload, onOpenInEditor }: LogMainProps) {
+function LogMain({ view, output, upload, onOpenInEditor, onGoToLine }: LogMainProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <LogTopBar
-        search={view.filter.search}
-        onSearch={view.filter.setSearch}
+        view={view}
+        onGoToLine={onGoToLine}
         onStep={view.step}
         live={view.live}
         onLive={view.toggleLive}
@@ -136,41 +157,51 @@ function LogBody({ view, output }: { view: View; output: LogOutput }) {
   if (!view.content) return <Notice>{t("log.noFiles")}</Notice>;
   if (view.rows.length === 0)
     return <Notice>{view.total === 0 ? t("log.empty") : t("log.noMatches")}</Notice>;
-  return <VirtualLog {...view} times={output.times} />;
+  return <VirtualLog view={view} times={output.times} />;
 }
 
-type VirtualLogProps = Pick<
-  View,
-  "rows" | "list" | "currentEntryId" | "live" | "toggleTrace" | "toggleGroup"
-> & { times: boolean };
+const UNWRAPPED = {
+  List: forwardRef<HTMLDivElement, ListProps>(function WideLogList({ style, children }, ref) {
+    return (
+      <div ref={ref} style={{ ...style, width: "max-content", minWidth: "100%" }}>
+        {children}
+      </div>
+    );
+  }),
+};
 
-function VirtualLog({
-  rows,
-  list,
-  currentEntryId,
-  live,
-  toggleTrace,
-  toggleGroup,
-  times,
-}: VirtualLogProps) {
+function VirtualLog({ view, times }: { view: View; times: boolean }) {
+  const { list } = view;
   return (
-    <Virtuoso
-      ref={list}
-      className="flex-1"
-      data={rows}
-      context={currentEntryId}
-      followOutput={live ? "auto" : false}
-      computeItemKey={(_, row) => row.key}
-      itemContent={(_, row, selected) => (
-        <LogEntryRow
-          row={row}
-          current={row.entryId === selected && row.depth === 0}
-          times={times}
-          onTrace={toggleTrace}
-          onGroup={toggleGroup}
-        />
-      )}
-    />
+    <div className="flex min-h-0 flex-1">
+      <Virtuoso
+        ref={list}
+        className="min-w-0 flex-1"
+        data={view.rows}
+        context={view.currentEntryId}
+        components={view.preferences.wrap.value ? undefined : UNWRAPPED}
+        followOutput={view.live ? "auto" : false}
+        computeItemKey={(_, row) => row.key}
+        itemContent={(_, row, selected) => (
+          <LogEntryMenu view={view} row={row}>
+            <LogEntryRow
+              row={row}
+              current={
+                row.entryId === selected &&
+                (view.currentLine === null ? row.depth === 0 : row.number === view.currentLine)
+              }
+              times={times}
+              numbers={view.preferences.numbers.value}
+              wrap={view.preferences.wrap.value}
+              ranges={view.search.ranges.get(row.number)}
+              onTrace={view.toggleTrace}
+              onGroup={view.toggleGroup}
+            />
+          </LogEntryMenu>
+        )}
+      />
+      <LogMinimap marks={view.marks} current={view.currentEntryId} onJump={view.jump} />
+    </div>
   );
 }
 

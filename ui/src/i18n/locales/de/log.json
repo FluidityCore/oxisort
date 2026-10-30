@@ -87,5 +87,29 @@
       "title": "Doppelte Definition",
       "hint": "Mehrere Mods definieren denselben Spielinhalt. Aktualisiere die Mods oder deaktiviere einen davon und informiere die Autoren."
     }
-  }
+  },
+  "minimap": "Protokollübersicht",
+  "addBookmark": "Lesezeichen setzen",
+  "removeBookmark": "Lesezeichen entfernen",
+  "onlyBookmarks": "Nur Lesezeichen",
+  "previousBookmark": "Vorheriges Lesezeichen",
+  "nextBookmark": "Nächstes Lesezeichen",
+  "caseSensitive": "Groß-/Kleinschreibung beachten",
+  "regex": "Regulärer Ausdruck",
+  "invalidRegex": "Ungültiger regulärer Ausdruck",
+  "matchPosition": "{{current}} von {{total}}",
+  "matchKeys": "Enter: nächster Treffer · Shift+Enter: vorheriger Treffer",
+  "lineNumbers": "Zeilennummern",
+  "goToLine": "Zu Zeile gehen…",
+  "linePrompt": "Eine Zeilennummer der Originaldatei eingeben. Gruppen und Stacktraces werden automatisch aufgeklappt.",
+  "lineNotVisible": "Diese Zeile ist nicht in den aktuellen Ergebnissen. Filter ändern und erneut versuchen.",
+  "copyLine": "Zeile kopieren",
+  "copyTrace": "Mit Stacktrace kopieren",
+  "filterThisMod": "Nach diesem Mod filtern",
+  "searchThisText": "Diesen Text suchen",
+  "onlySimilar": "Nur ähnliche Einträge",
+  "clearSimilar": "Ähnlichkeitsfilter entfernen",
+  "wrapLines": "Lange Zeilen umbrechen",
+  "closedErrors": "Das Spiel wurde mit {{total}} Fehlern beendet",
+  "viewLog": "Protokoll anzeigen"
 }

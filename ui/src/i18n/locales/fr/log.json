@@ -87,5 +87,29 @@
       "title": "Définition en double",
       "hint": "Plusieurs mods définissent le même élément du jeu. Mettez-les à jour ou désactivez-en un, puis prévenez leurs auteurs."
     }
-  }
+  },
+  "minimap": "Minicarte du journal",
+  "addBookmark": "Ajouter un signet",
+  "removeBookmark": "Retirer le signet",
+  "onlyBookmarks": "Signets uniquement",
+  "previousBookmark": "Signet précédent",
+  "nextBookmark": "Signet suivant",
+  "caseSensitive": "Respecter la casse",
+  "regex": "Expression régulière",
+  "invalidRegex": "Expression régulière invalide",
+  "matchPosition": "{{current}} sur {{total}}",
+  "matchKeys": "Entrée : résultat suivant · Maj+Entrée : résultat précédent",
+  "lineNumbers": "Numéros de ligne",
+  "goToLine": "Aller à la ligne…",
+  "linePrompt": "Saisissez un numéro de ligne du fichier original. Les groupes et traces se déplient automatiquement.",
+  "lineNotVisible": "Cette ligne ne figure pas dans les résultats actuels. Modifiez les filtres et réessayez.",
+  "copyLine": "Copier la ligne",
+  "copyTrace": "Copier avec la trace",
+  "filterThisMod": "Filtrer par ce mod",
+  "searchThisText": "Rechercher ce texte",
+  "onlySimilar": "Uniquement les entrées similaires",
+  "clearSimilar": "Retirer le filtre des entrées similaires",
+  "wrapLines": "Renvoyer les lignes longues à la ligne",
+  "closedErrors": "Le jeu s’est fermé avec {{total}} erreurs",
+  "viewLog": "Voir le journal"
 }

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { attributeEntries, indexLogMods } from "@/lib/logAttribution";
 import { collectEntries, groupEntries, markNewEntries, type LogEntry } from "@/lib/logEntries";
 import type { LogLine } from "@/lib/logLines";
-import { entryRows, exportEntries, type LogExpansion } from "@/lib/logRows";
+import { entryRows, exportEntries, revealEntryLine, type LogExpansion } from "@/lib/logRows";
 import type { ModsById } from "@/lib/types";
 
 const GROUP_KEY = "oxisort.logGroupRepeated";
@@ -16,13 +16,21 @@ function savedGrouping(): boolean {
   }
 }
 
-export function useLogEntries(lines: LogLine[], mods: ModsById, previous: Set<string> | null) {
+export function useLogEntries(
+  lines: LogLine[],
+  mods: ModsById,
+  previous: Set<string> | null,
+  firstLine = 1,
+) {
   const [grouped, setGrouped] = useState(savedGrouping);
   const index = useMemo(
     () => indexLogMods(Object.values(mods).map((mod) => ({ id: mod.id.id, name: mod.name }))),
     [mods],
   );
-  const attributed = useMemo(() => attributeEntries(collectEntries(lines), index), [lines, index]);
+  const attributed = useMemo(
+    () => attributeEntries(collectEntries(lines, firstLine), index),
+    [lines, index, firstLine],
+  );
   const compared = useMemo(
     () => markNewEntries(attributed.entries, previous),
     [attributed.entries, previous],
@@ -59,8 +67,11 @@ export function useLogExpansion(entries: LogEntry[], scope: unknown) {
   };
   const setAllTraces = (allTraces: boolean) =>
     update({ ...expansion, allTraces, traces: new Set() });
+  const revealLine = (entry: LogEntry, number: number) => {
+    update(revealEntryLine(expansion, entry, number));
+  };
   const rows = useMemo(() => entryRows(entries, expansion), [entries, expansion]);
   const exported = useMemo(() => exportEntries(entries, expansion), [entries, expansion]);
   const hasTimes = useMemo(() => rows.some((row) => row.line.time), [rows]);
-  return { rows, exported, hasTimes, toggleTrace, toggleGroup, setAllTraces };
+  return { rows, exported, hasTimes, toggleTrace, toggleGroup, setAllTraces, revealLine };
 }

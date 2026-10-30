@@ -87,5 +87,29 @@
       "title": "Duplicate definition",
       "hint": "More than one mod defines the same game item. Update the involved mods or disable one of them, then tell the authors."
     }
-  }
+  },
+  "minimap": "Log minimap",
+  "addBookmark": "Add bookmark",
+  "removeBookmark": "Remove bookmark",
+  "onlyBookmarks": "Bookmarks only",
+  "previousBookmark": "Previous bookmark",
+  "nextBookmark": "Next bookmark",
+  "caseSensitive": "Match case",
+  "regex": "Regular expression",
+  "invalidRegex": "Invalid regular expression",
+  "matchPosition": "{{current}} of {{total}}",
+  "matchKeys": "Enter: next match · Shift+Enter: previous match",
+  "lineNumbers": "Line numbers",
+  "goToLine": "Go to line…",
+  "linePrompt": "Enter an original file line number. Folded groups and traces open automatically.",
+  "lineNotVisible": "This line is not in the current results. Change the filters and try again.",
+  "copyLine": "Copy line",
+  "copyTrace": "Copy with trace",
+  "filterThisMod": "Filter by this mod",
+  "searchThisText": "Search this text",
+  "onlySimilar": "Only entries like this",
+  "clearSimilar": "Clear similar entries filter",
+  "wrapLines": "Wrap long lines",
+  "closedErrors": "The game closed with {{total}} errors",
+  "viewLog": "View log"
 }

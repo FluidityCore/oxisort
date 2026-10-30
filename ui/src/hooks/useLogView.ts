@@ -1,57 +1,100 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import type { VirtuosoHandle } from "react-virtuoso";
 
 import type { LogFile } from "@/bindings";
 import { useLiveLog } from "@/hooks/useLiveLog";
+import { useLogBookmarks } from "@/hooks/useLogBookmarks";
 import { useLogComparison } from "@/hooks/useLogComparison";
 import { useLogEntries, useLogExpansion } from "@/hooks/useLogEntries";
 import { useLogLines, useLogMatcher } from "@/hooks/useLogLines";
+import { useLogNavigation } from "@/hooks/useLogNavigation";
+import { useLogPreferences } from "@/hooks/useLogPreferences";
 import { useLogs } from "@/hooks/useLogs";
 import { filterEntries, type LogEntry } from "@/lib/logEntries";
-import { stepError, type LogKind } from "@/lib/logLines";
-import type { LogRow } from "@/lib/logRows";
+import type { LogKind } from "@/lib/logLines";
+import { minimapMarks } from "@/lib/logNavigation";
+import { searchEntries, stepMatch, type LogSearch } from "@/lib/logSearch";
 import type { ModsById } from "@/lib/types";
 
 const NO_FILES: LogFile[] = [];
 
-export function useLogView(gameId: string, mods: ModsById) {
-  const { state, select, refresh } = useLogs(gameId);
+export function useLogView(gameId: string, mods: ModsById, initialFile?: string) {
+  const data = useLogData(gameId, mods, initialFile);
+  const presentation = useLogPresentation(gameId, mods, data);
+  const { shown, expansion, search, pinned } = presentation;
+  const navigation = useLogNavigation({
+    entries: shown,
+    rows: expansion.rows,
+    scope: `${gameId}:${data.name}`,
+    reveal: expansion.revealLine,
+  });
+  const searchNavigation = useSearchNavigation(search, navigation.goToLine);
+  const following = useLogFollowing(
+    {
+      gameId,
+      name: data.name,
+      content: data.content,
+      onAppend: data.append,
+      onReset: data.refresh,
+    },
+    navigation.list,
+  );
+  const preferences = useLogPreferences();
+  return {
+    ...data,
+    ...presentation,
+    ...following,
+    ...navigation,
+    ...expansion,
+    searchNavigation,
+    preferences,
+    stepBookmark: (direction: 1 | -1) => navigation.stepIds(pinned, direction),
+  };
+}
+
+function useLogData(gameId: string, mods: ModsById, initialFile?: string) {
+  const logs = useLogs(gameId, initialFile);
+  const { state } = logs;
   const content = state.status === "ready" ? state.content : null;
   const name = state.status === "ready" ? state.selected : null;
   const files = state.status === "ready" ? state.files : NO_FILES;
   const matcher = useLogMatcher(gameId);
-  const { lines, stats, append } = useLogLines(content?.text ?? null, matcher);
+  const { lines, stats, append, firstLine } = useLogLines(
+    content?.text ?? null,
+    matcher,
+    content?.first_line ?? 1,
+  );
   const comparison = useLogComparison(gameId, files, name, matcher);
-  const entries = useLogEntries(lines, mods, comparison.previous);
+  const entries = useLogEntries(lines, mods, comparison.previous, firstLine);
+  return { ...logs, ...entries, content, name, stats, append, comparison, total: lines.length };
+}
+
+function useLogPresentation(gameId: string, mods: ModsById, data: ReturnType<typeof useLogData>) {
+  const bookmarks = useLogBookmarks(gameId, data.name, data.entries);
   const filter = useLogFilter();
-  const shown = useShownEntries(
-    entries.entries,
+  const candidates = useShownEntries(
+    data.entries,
     filter,
     mods,
-    !!comparison.previous && comparison.onlyNew,
+    !!data.comparison.previous && data.comparison.onlyNew,
+    bookmarks.ids,
   );
-  const expansion = useLogExpansion(shown, content);
-  const navigation = useErrorNavigation(shown, expansion.rows, content);
-  const following = useLogFollowing(
-    { gameId, name, content, onAppend: append, onReset: refresh },
-    navigation.list,
+  const search = useMemo(
+    () => searchEntries(candidates, filter.deferredSearch),
+    [candidates, filter.deferredSearch],
   );
-  return {
-    state,
-    name,
-    content,
-    stats,
-    shown,
-    total: lines.length,
-    filter,
-    ...following,
-    ...navigation,
-    ...expansion,
-    ...entries,
-    comparison,
-    select,
-    refresh,
-  };
+  const shown = search.entries;
+  const expansion = useLogExpansion(shown, `${gameId}:${data.name}`);
+  const marks = useMemo(
+    () => minimapMarks(expansion.rows, bookmarks.ids, search.entryIds),
+    [expansion.rows, bookmarks.ids, search.entryIds],
+  );
+  const pinned = useMemo(
+    () => shown.filter(({ id }) => bookmarks.ids.has(id)).map(({ id }) => id),
+    [shown, bookmarks.ids],
+  );
+  const byId = useMemo(() => new Map(shown.map((entry) => [entry.id, entry])), [shown]);
+  return { bookmarks, filter, search, shown, expansion, marks, pinned, byId };
 }
 
 function useLogFollowing(
@@ -70,9 +113,33 @@ function useLogFollowing(
 function useLogFilter() {
   const [kind, setKind] = useState<LogKind>("all");
   const [search, setSearch] = useState("");
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [regex, setRegex] = useState(false);
   const [modId, setModId] = useState("");
-  const deferredSearch = useDeferredValue(search);
-  return { kind, setKind, search, deferredSearch, setSearch, modId, setModId };
+  const [onlyBookmarks, setOnlyBookmarks] = useState(false);
+  const [similar, setSimilar] = useState<string | null>(null);
+  const options = useMemo(
+    () => ({ text: search, caseSensitive, regex }),
+    [search, caseSensitive, regex],
+  );
+  const deferredSearch = useDeferredValue(options);
+  return {
+    kind,
+    setKind,
+    search,
+    deferredSearch,
+    setSearch,
+    modId,
+    setModId,
+    caseSensitive,
+    setCaseSensitive,
+    regex,
+    setRegex,
+    onlyBookmarks,
+    setOnlyBookmarks,
+    similar,
+    setSimilar,
+  };
 }
 
 function useShownEntries(
@@ -80,49 +147,35 @@ function useShownEntries(
   filter: ReturnType<typeof useLogFilter>,
   mods: ModsById,
   onlyNew: boolean,
+  bookmarks: Set<number>,
 ) {
-  const { kind, deferredSearch: search, modId } = filter;
+  const { kind, modId, onlyBookmarks, similar } = filter;
   const mod = mods[modId];
   return useMemo(
     () =>
       filterEntries(
         entries,
-        { kind, search, mod: mod ? [mod.name, mod.id.id] : [] },
+        { kind, search: "", mod: mod ? [mod.name, mod.id.id] : [] },
         modId,
         onlyNew,
+      ).filter(
+        (entry) =>
+          (!onlyBookmarks || bookmarks.has(entry.id)) &&
+          (similar === null || entry.normalized === similar),
       ),
-    [entries, kind, search, modId, mod, onlyNew],
+    [entries, kind, modId, mod, onlyNew, bookmarks, onlyBookmarks, similar],
   );
 }
 
-function useErrorNavigation(entries: LogEntry[], rows: LogRow[], scope: unknown) {
-  const [visited, setVisited] = useState<{ scope: unknown; id: number | null }>({
-    scope,
-    id: null,
-  });
-  const current = visited.scope === scope ? visited.id : null;
-  const list = useRef<VirtuosoHandle>(null);
-  const positions = useMemo(() => {
-    const found = new Map<number, number>();
-    rows.forEach((row, index) => {
-      if (!found.has(row.entryId)) found.set(row.entryId, index);
-    });
-    return found;
-  }, [rows]);
-  const entryPositions = useMemo(
-    () => new Map(entries.map((entry, index) => [entry.id, index])),
-    [entries],
-  );
+function useSearchNavigation(search: LogSearch, goToLine: (line: number) => boolean) {
+  const [visited, setVisited] = useState({ matches: search.matches, index: null as number | null });
+  const current = visited.matches === search.matches ? visited.index : null;
   const step = (direction: 1 | -1) => {
-    const index = stepError(
-      entries,
-      current === null ? null : (entryPositions.get(current) ?? null),
-      direction,
-    );
-    const entry = index === null ? null : entries[index];
-    if (!entry) return;
-    setVisited({ scope, id: entry.id });
-    list.current?.scrollToIndex({ index: positions.get(entry.id) ?? 0, align: "center" });
+    const index = stepMatch(search.matches.length, current, direction);
+    const match = index === null ? undefined : search.matches[index];
+    if (!match) return;
+    goToLine(match.line);
+    setVisited({ matches: search.matches, index });
   };
-  return { currentEntryId: current, step, list };
+  return { current: current === null ? 0 : current + 1, total: search.matches.length, step };
 }
