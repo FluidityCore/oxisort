@@ -23,6 +23,8 @@ export type LogLine = {
   exception: boolean;
   keyConflict: boolean;
   modProblem: boolean;
+  /** `HH:MM:SS`: the time the line itself carries, or when it arrived while following; else null. */
+  time: string | null;
 };
 
 /** How many lines of each kind a log has. */
@@ -57,7 +59,23 @@ export function logLevel(line: string): LogLevel {
   return WARNING_PATTERN.test(line) ? "warning" : "info";
 }
 
-export function classify(text: string, matcher: LogMatcher): LogLine {
+// A clock time inside the line, as some mods write: `[12:34:56]`, `12:34:56.789 …`.
+const EMBEDDED_TIME = /(?:^|[[\s(])(\d{1,2}:\d{2}:\d{2})(?=[\].,\s)]|$)/;
+
+/** The clock time a log line carries in its own text, if any. */
+export function embeddedTime(text: string): string | null {
+  return EMBEDDED_TIME.exec(text)?.[1] ?? null;
+}
+
+/** `date` as `HH:MM:SS`, the same in every language. */
+export function clockTime(date: Date): string {
+  return [date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}
+
+/** Classifies a line; `arrived` is when it was read while following the log, if it was. */
+export function classify(text: string, matcher: LogMatcher, arrived: Date | null = null): LogLine {
   return {
     text,
     lower: text.toLowerCase(),
@@ -65,7 +83,16 @@ export function classify(text: string, matcher: LogMatcher): LogLine {
     exception: EXCEPTION_PATTERN.test(text),
     keyConflict: matcher.keyConflicts.some((pattern) => pattern.test(text)),
     modProblem: matcher.modProblems.some((pattern) => pattern.test(text)),
+    time: embeddedTime(text) ?? (arrived ? clockTime(arrived) : null),
   };
+}
+
+/** The text a set of lines is saved or copied as, each line with its time first when asked. */
+export function exportText(lines: LogLine[], withTimes: boolean): string {
+  const text = lines.map((line) =>
+    withTimes && line.time && !embeddedTime(line.text) ? `[${line.time}] ${line.text}` : line.text,
+  );
+  return `${text.join("\n")}\n`;
 }
 
 /** The lines of a log's text, without the empty one a final newline leaves. */

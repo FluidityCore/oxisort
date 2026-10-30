@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import type { LogContent } from "@/bindings";
-import { LogStatsBar } from "@/components/log/LogStats";
-import { LogToolbar } from "@/components/log/LogToolbar";
+import { LogSidebar } from "@/components/log/LogSidebar";
+import { LogTopBar } from "@/components/log/LogTopBar";
 import { LogUploadDialogs } from "@/components/log/LogUploadDialogs";
 import { useOpenInEditor } from "@/hooks/useExternalEditor";
+import { useLogOutput, type LogOutput } from "@/hooks/useLogOutput";
 import { useLogUpload } from "@/hooks/useLogUpload";
 import { useLogView } from "@/hooks/useLogView";
 import type { LogLine as Line } from "@/lib/logLines";
@@ -22,43 +23,76 @@ const LINE_STYLES = {
 };
 
 /**
- * A game log file, virtualized, with live following, filters by kind, text and
- * mod, navigation between errors, statistics, and upload.
+ * A game log file, virtualized: a sidebar picks what it shows (file, kind of
+ * line with its count, mod, times) and a bar above does things with it (search,
+ * error navigation, live following, refresh, upload, editor, export).
  */
 export function LogView({ gameId, mods = NO_MODS }: { gameId: string; mods?: ModsById }) {
   const view = useLogView(gameId, mods);
   const upload = useLogUpload(gameId, view.name);
   const editor = useOpenInEditor(gameId);
-  const files = view.state.status === "ready" ? view.state.files : [];
+  const output = useLogOutput(view.shown);
+  const openInEditor = () => view.name && void editor.openLog(view.name);
   const { filter } = view;
   return (
-    <main className="flex min-h-0 flex-1 flex-col" data-testid="log-view">
-      <LogToolbar
-        files={files}
+    <main className="flex min-h-0 flex-1" data-testid="log-view">
+      <LogSidebar
+        files={view.state.status === "ready" ? view.state.files : []}
         selected={view.name}
         onSelect={view.select}
         kind={filter.kind}
         onKind={filter.setKind}
-        search={filter.search}
-        onSearch={filter.setSearch}
+        stats={view.stats}
+        total={view.total}
         mods={mods}
         modId={filter.modId}
         onMod={filter.setModId}
+        times={output.times}
+        onTimes={output.toggleTimes}
+      />
+      <LogMain view={view} output={output} upload={upload} onOpenInEditor={openInEditor} />
+      <LogUploadDialogs upload={upload} />
+    </main>
+  );
+}
+
+type LogMainProps = {
+  view: View;
+  output: LogOutput;
+  upload: ReturnType<typeof useLogUpload>;
+  onOpenInEditor: () => void;
+};
+
+/** The bar of actions above the log's lines, and the lines. */
+function LogMain({ view, output, upload, onOpenInEditor }: LogMainProps) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <LogTopBar
+        search={view.filter.search}
+        onSearch={view.filter.setSearch}
+        onStep={view.step}
         live={view.live}
         onLive={view.toggleLive}
-        onStep={view.step}
         onRefresh={view.refresh}
         refreshing={view.state.status === "loading"}
         onUpload={upload.ask}
         uploading={upload.uploading}
-        onOpenInEditor={() => view.name && void editor.openLog(view.name)}
+        hasFile={!!view.name}
+        onOpenInEditor={onOpenInEditor}
+        output={output}
       />
       {view.content && <LogInfo content={view.content} />}
-      {view.content && <LogStatsBar stats={view.stats} />}
-      <LogBody view={view} />
-      <LogUploadDialogs upload={upload} />
-    </main>
+      <TimesHint times={output.times} lines={view.shown} />
+      <LogBody view={view} output={output} />
+    </div>
   );
+}
+
+/** Why the time column is empty: the game doesn't write times, only following the log gives them. */
+function TimesHint({ times, lines }: { times: boolean; lines: Line[] }) {
+  const { t } = useTranslation();
+  if (!times || lines.length === 0 || lines.some((line) => line.time)) return null;
+  return <p className="px-3 pt-1 text-xs text-muted-foreground">{t("log.timesHint")}</p>;
 }
 
 function LogInfo({ content }: { content: LogContent }) {
@@ -73,7 +107,7 @@ function LogInfo({ content }: { content: LogContent }) {
 
 type View = ReturnType<typeof useLogView>;
 
-function LogBody({ view }: { view: View }) {
+function LogBody({ view, output }: { view: View; output: LogOutput }) {
   const { t } = useTranslation();
   if (view.state.status === "loading") {
     return (
@@ -87,7 +121,15 @@ function LogBody({ view }: { view: View }) {
   if (view.shown.length === 0) {
     return <Notice>{view.total === 0 ? t("log.empty") : t("log.noMatches")}</Notice>;
   }
-  return <LogLines lines={view.shown} current={view.current} live={view.live} list={view.list} />;
+  return (
+    <LogLines
+      lines={view.shown}
+      current={view.current}
+      live={view.live}
+      list={view.list}
+      times={output.times}
+    />
+  );
 }
 
 type LogLinesProps = {
@@ -95,9 +137,11 @@ type LogLinesProps = {
   current: Line | null;
   live: boolean;
   list: RefObject<VirtuosoHandle | null>;
+  /** Show each line's time in a column before it. */
+  times: boolean;
 };
 
-function LogLines({ lines, current, live, list }: LogLinesProps) {
+function LogLines({ lines, current, live, list, times }: LogLinesProps) {
   return (
     <Virtuoso
       ref={list}
@@ -105,20 +149,32 @@ function LogLines({ lines, current, live, list }: LogLinesProps) {
       data={lines}
       context={current}
       followOutput={live ? "auto" : false}
-      itemContent={(_, line, selected) => <LogLine line={line} current={line === selected} />}
+      itemContent={(_, line, selected) => (
+        <LogLine line={line} current={line === selected} times={times} />
+      )}
     />
   );
 }
 
-function LogLine({ line, current }: { line: Line; current: boolean }) {
+type LogLineProps = { line: Line; current: boolean; times: boolean };
+
+function LogLine({ line, current, times }: LogLineProps) {
   return (
     <div
       data-testid="log-line"
       data-level={line.level === "info" ? undefined : line.level}
       data-current={current || undefined}
-      className={`px-3 font-mono text-xs break-all whitespace-pre-wrap ${LINE_STYLES[line.level]} ${current ? "ring-1 ring-ring ring-inset" : ""}`}
+      className={`flex gap-3 px-3 font-mono text-xs ${LINE_STYLES[line.level]} ${current ? "ring-1 ring-ring ring-inset" : ""}`}
     >
-      {line.text || " "}
+      {times && (
+        <span
+          data-testid="log-line-time"
+          className="w-[8ch] shrink-0 text-muted-foreground tabular-nums"
+        >
+          {line.time ?? ""}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 break-all whitespace-pre-wrap">{line.text || " "}</span>
     </div>
   );
 }

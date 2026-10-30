@@ -19,14 +19,15 @@ type LogLines = { lines: LogLine[]; stats: LogStats };
 
 type Action =
   | { type: "load"; text: string; matcher: LogMatcher }
-  | { type: "append"; text: string; matcher: LogMatcher };
+  | { type: "append"; text: string; matcher: LogMatcher; at: Date };
 
 const EMPTY: LogLines = { lines: [], stats: EMPTY_STATS };
 const NO_RULES: LogMatcher = { keyConflicts: [], modProblems: [] };
 const NO_PATTERNS: LogRules = { key_conflicts: [], mod_problems: [] };
 
 function reduce(state: LogLines, action: Action): LogLines {
-  const added = splitLog(action.text).map((text) => classify(text, action.matcher));
+  const arrived = action.type === "append" ? action.at : null;
+  const added = splitLog(action.text).map((text) => classify(text, action.matcher, arrived));
   if (action.type === "load") return { lines: added, stats: addStats(EMPTY_STATS, added) };
   const lines = state.lines.concat(added);
   const stats = addStats(state.stats, added);
@@ -45,7 +46,7 @@ export function useLogLines(text: string | null, matcher: LogMatcher | null) {
     dispatch({ type: "load", text: matcher ? (text ?? "") : "", matcher: matcher ?? NO_RULES });
   }, [text, matcher]);
   const append = (added: string) => {
-    if (matcher) dispatch({ type: "append", text: added, matcher });
+    if (matcher) dispatch({ type: "append", text: added, matcher, at: new Date() });
   };
   return { ...state, append };
 }
