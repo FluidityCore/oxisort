@@ -55,3 +55,53 @@ test.describe("with the interface already in Spanish", () => {
     expect(await savedLanguage(app.sandbox.configDir)).toBe("en");
   });
 });
+
+test("switching to Japanese translates the menus and the settings at once", async ({ app }) => {
+  const { page } = app;
+  await chooseMenuItem(page, "File", "Settings…");
+  const dialog = page.getByRole("dialog");
+
+  await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "日本語" });
+
+  await expect(dialog.getByRole("heading", { name: "設定", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "言語" })).toHaveValue("ja");
+  await page.keyboard.press("Escape");
+  await expect(menuBarItem(page, "ファイル")).toBeVisible();
+  await expect(menuBarItem(page, "File")).toHaveCount(0);
+  expect(await savedLanguage(app.sandbox.configDir)).toBe("ja");
+});
+
+test.describe("with the interface already in Russian", () => {
+  test.use({ appSettings: { language: "ru" } });
+
+  test("the menus are in Russian and every language is named in itself", async ({ app }) => {
+    const { page } = app;
+    await expect(menuBarItem(page, "Файл")).toBeVisible();
+    await chooseMenuItem(page, "Файл", "Настройки…");
+    const picker = page.getByRole("dialog").getByRole("combobox", { name: "Язык" });
+    await expect(picker).toHaveValue("ru");
+    await expect(picker.locator("option")).toHaveText([
+      "Системный",
+      "English",
+      "Español",
+      "Deutsch",
+      "Français",
+      "Português (Brasil)",
+      "Русский",
+      "简体中文",
+      "繁體中文",
+      "日本語",
+      "한국어",
+      "Türkçe",
+    ]);
+  });
+});
+
+test.describe("with the interface already in Traditional Chinese", () => {
+  test.use({ appSettings: { language: "zh-TW" } });
+
+  test("the menus are in Traditional Chinese", async ({ app }) => {
+    await expect(menuBarItem(app.page, "檔案")).toBeVisible();
+    await expect(menuBarItem(app.page, "File")).toHaveCount(0);
+  });
+});
