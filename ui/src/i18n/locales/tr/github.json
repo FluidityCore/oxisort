@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "GitHub modları",
+    "description": "GitHub sürümlerinden kurulan modlar.",
+    "empty": "Henüz bir GitHub sürümünden kurulmuş mod yok.",
+    "check": "Güncellemeleri denetle",
+    "updateSelected": "Seçilenleri güncelle ({{count}})",
+    "autoUpdate": "Otomatik güncelle",
+    "selectMod": "{{name}} modunu seç",
+    "newer": "{{tag}} mevcut",
+    "upToDate": "Tüm GitHub modları güncel",
+    "updates": "{{count}} GitHub modu güncellenebilir"
+  },
+  "release": {
+    "installTitle": "GitHub sürümü kur",
+    "switchTitle": "{{name}} sürümünü değiştir",
+    "description": "Kurulacak sürümü ve zip dosyasını seçin.",
+    "repoLabel": "GitHub deposu",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "Sürümleri bul",
+    "versionLabel": "Sürüm",
+    "assetLabel": "Zip dosyası",
+    "prerelease": "ön sürüm",
+    "installed": "kurulu",
+    "noReleases": "Bu depoda zip dosyası içeren bir sürüm yok.",
+    "install": "Kur",
+    "change": "Sürümü değiştir"
+  },
+  "menu": {
+    "release": "GitHub sürümü",
+    "panel": "GitHub modları…",
+    "chooseRelease": "Sürüm seç…"
+  },
+  "details": {
+    "from": "GitHub'dan: {{repo}} {{tag}}",
+    "changeVersion": "Sürümü değiştir"
+  },
+  "installed": "{{name}} GitHub'dan kuruldu",
+  "switched": "{{name}} artık {{tag}} sürümünde",
+  "updated": "Güncellendi: {{names}}",
+  "failed": "{{name}}: {{reason}}",
+  "autoUpdated": "GitHub'dan güncellendi: {{names}}"
+}

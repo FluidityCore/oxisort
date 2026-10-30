@@ -1,0 +1,90 @@
+{
+  "dialog": {
+    "title": "Sorun giderme",
+    "description": "Çöken veya hatalı çalışan bir oyun için çözümler. Sıfırlanan dosyalar çöp kutusuna gider, böylece geri yüklenebilir.",
+    "noResets": "Sıfırlanacak yapılandırma dosyası yok.",
+    "verifyFiles": "Oyun dosyalarını Steam üzerinden doğrula",
+    "openConfigFolder": "Yapılandırma klasörünü aç"
+  },
+  "confirm": {
+    "files_one": "Bu dosya çöp kutusuna taşınır:",
+    "files_other": "Bu {{count}} dosya çöp kutusuna taşınır:",
+    "moveToTrash": "Çöp kutusuna taşı"
+  },
+  "moved_one": "{{count}} dosya çöp kutusuna taşındı",
+  "moved_other": "{{count}} dosya çöp kutusuna taşındı",
+  "moveFailed": "{{file}} taşınamadı: {{reason}}",
+  "verifying": "Steam oyun dosyalarını doğruluyor",
+  "steam": {
+    "title": "Steam yardımcı araçları",
+    "description": "Bu oyunun bulunduğu Steam kitaplığındaki indirme ve kurulum sorunları için çözümler. Önce Steam'i kapatın: Steam çıkarken dosyalarının üzerine yazar.",
+    "nothing": "Yapılacak bir şey yok.",
+    "itemCount_one": "{{count}} öğe:",
+    "itemCount_other": "{{count}} öğe:",
+    "deleteFailed": "{{file}} silinemedi: {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "Oyun dosyalarını sıfırla",
+        "button": "Oyun dosyalarını sıfırla",
+        "description": "Oyunun dosyalarını siler ve Steam'in yeniden indirmesini sağlar. Mods klasörünüz kalır.",
+        "confirmTitle": "Oyun dosyaları sıfırlansın mı?",
+        "confirmBody": "Bu öğeler oyunun klasöründen çöp kutusuna taşınmadan kalıcı olarak silinir. Mods klasörünüz kalır. Ardından Steam oyunu doğrular ve eksikleri indirir.",
+        "action": "Sil ve doğrula",
+        "done": "Oyun dosyaları silindi. Steam bunları yeniden indiriyor."
+      },
+      "ResetWorkshopMods": {
+        "label": "Workshop modlarını sıfırla",
+        "button": "Workshop modlarını sıfırla",
+        "description": "İndirilmiş her Workshop modunu siler ve Steam'in yeniden indirmesini sağlar.",
+        "confirmTitle": "Workshop modları sıfırlansın mı?",
+        "confirmBody": "Bu Workshop modlarının klasörleri çöp kutusuna taşınmadan kalıcı olarak silinir. Ardından Steam oyunu doğrular ve modları yeniden indirir; abonelikleriniz korunur.",
+        "action": "Sil ve yeniden indir",
+        "done_one": "{{count}} Workshop modu silindi. Steam yeniden indiriyor.",
+        "done_other": "{{count}} Workshop modu silindi. Steam yeniden indiriyor."
+      },
+      "ClearDownloadCache": {
+        "label": "İndirme önbelleğini temizle",
+        "button": "Önbelleği temizle",
+        "description": "Takılan indirmeleri düzeltmek için Steam'in tamamlanmamış indirmeler klasörünü siler.",
+        "confirmTitle": "Steam'in indirme önbelleği temizlensin mi?",
+        "confirmBody": "Bu klasör kalıcı olarak silinir. Tamamlanmamış indirmeler baştan başlar. Sonrasında Steam'i yeniden başlatın.",
+        "action": "Klasörü sil",
+        "done": "Steam'in indirme önbelleği temizlendi. Steam'i yeniden başlatın."
+      },
+      "RepairLibrary": {
+        "label": "Steam kitaplığını onar",
+        "button": "Kitaplığı onar",
+        "description": "Steam'in bu kitaplığa kurulu her oyunun dosyalarını doğrulamasını sağlar.",
+        "confirmTitle": "Kitaplıktaki her oyun doğrulansın mı?",
+        "confirmBody": "Steam bu uygulama kimliklerine sahip oyunları sırayla doğrular. Uzun sürebilir. Oxisort hiçbir şeyi silmez.",
+        "action": "Oyunları doğrula",
+        "done_one": "Steam {{count}} oyunu doğruluyor",
+        "done_other": "Steam {{count}} oyunu doğruluyor"
+      },
+      "CleanOrphanEntries": {
+        "label": "Yetim Workshop kayıtlarını temizle",
+        "button": "Kayıtları temizle",
+        "description": "Klasörü silinmiş olduğu halde Steam'in hâlâ listelediği Workshop öğelerini kaldırır.",
+        "confirmTitle": "Yetim Workshop kayıtları kaldırılsın mı?",
+        "confirmBody": "Bu öğeler, klasörleri mevcut olmadığı için Steam'in appworkshop dosyasından kaldırılır. Dosyanın bir kopyası yanına .backup uzantısıyla kaydedilir.",
+        "action": "Kayıtları kaldır",
+        "done_one": "{{count}} yetim kayıt kaldırıldı",
+        "done_other": "{{count}} yetim kayıt kaldırıldı"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "Mod ayarları",
+      "description": "Modların Config klasörüne kaydettiği ayarları siler, böylece her mod varsayılanlarıyla başlar. Oyunun kendi ayarları ve etkin mod listeniz kalır.",
+      "button": "Mod ayarlarını sıfırla",
+      "confirm": "Mod ayarları sıfırlansın mı?"
+    },
+    "game-settings": {
+      "label": "Oyun ayarları",
+      "description": "ModsConfig.xml, Prefs.xml ve KeyPrefs.xml dosyalarını siler; bu da oyunun seçeneklerini, tuş atamalarını ve etkin mod listesini sıfırlar. ModsConfig.xml'i yeniden oluşturmak için sonrasında oyunu bir kez Steam üzerinden başlatın.",
+      "button": "Oyun ayarlarını sıfırla",
+      "confirm": "Oyun ayarları sıfırlansın mı?"
+    }
+  }
+}

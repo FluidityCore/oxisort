@@ -1,0 +1,24 @@
+{
+  "noActiveList": "Игра ещё не создала список активных модов. Он будет создан при сохранении.",
+  "gameNotFound": "Игра не найдена: {{detail}}",
+  "unknownGame": "Игра не поддерживается: {{detail}}",
+  "notScanned": "Моды ещё не просканированы.",
+  "unknownMod": "Мод не найден: {{detail}}",
+  "unavailable": "Недоступно: {{detail}}",
+  "cycle": "Циклы зависимостей: {{cycles}}",
+  "alreadyRunning": "Игра уже запущена.",
+  "network": "Не удалось скачать: {{detail}}",
+  "internal": "Непредвиденная ошибка: {{detail}}",
+  "issue": {
+    "installedInactive": "установлен, но не активен",
+    "notInstalled": "не установлен",
+    "requires": "Требуется: {{mods}} ({{where}})",
+    "incompatible": "Несовместим с: {{mods}}",
+    "duplicate_one": "Установлен {{count}} раз",
+    "duplicate_few": "Установлен {{count}} раза",
+    "duplicate_many": "Установлен {{count}} раз",
+    "duplicate_other": "Установлен {{count}} раза",
+    "unsupportedVersion": "Не заявляет поддержку версии игры: {{versions}}",
+    "orderViolation": "Должен загружаться после: {{mods}}"
+  }
+}

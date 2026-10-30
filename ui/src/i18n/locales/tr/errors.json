@@ -1,0 +1,22 @@
+{
+  "noActiveList": "Oyun henüz etkin mod listesini oluşturmadı. Kaydetmek onu oluşturacak.",
+  "gameNotFound": "Oyun bulunamadı: {{detail}}",
+  "unknownGame": "Desteklenmeyen oyun: {{detail}}",
+  "notScanned": "Modlar henüz taranmadı.",
+  "unknownMod": "Mod bulunamadı: {{detail}}",
+  "unavailable": "Kullanılamıyor: {{detail}}",
+  "cycle": "Bağımlılık döngüleri: {{cycles}}",
+  "alreadyRunning": "Oyun zaten çalışıyor.",
+  "network": "İndirme başarısız: {{detail}}",
+  "internal": "Beklenmeyen hata: {{detail}}",
+  "issue": {
+    "installedInactive": "kurulu ama devre dışı",
+    "notInstalled": "kurulu değil",
+    "requires": "Gerektirir: {{mods}} ({{where}})",
+    "incompatible": "Şunlarla uyumsuz: {{mods}}",
+    "duplicate_one": "{{count}} kez kurulu",
+    "duplicate_other": "{{count}} kez kurulu",
+    "unsupportedVersion": "{{versions}} oyun sürümünü desteklediğini belirtmiyor",
+    "orderViolation": "Şundan sonra yüklenmeli: {{mods}}"
+  }
+}

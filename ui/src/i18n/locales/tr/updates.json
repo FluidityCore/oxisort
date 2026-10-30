@@ -1,0 +1,12 @@
+{
+  "dialog": {
+    "title": "Güncellemeler",
+    "description": "Daha yeni sürümü bulunan kurulu modlar.",
+    "upToDate": "Tüm modlar güncel",
+    "updateWithSteamcmd": "SteamCMD ile güncelle"
+  },
+  "row": {
+    "dates": "Kurulum: {{installed}} · Son sürüm: {{latest}}",
+    "openPage": "Sayfayı aç"
+  }
+}

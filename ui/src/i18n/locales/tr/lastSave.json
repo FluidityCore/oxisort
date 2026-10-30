@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "new": "yeni",
+    "newTitle": "Etkin, ancak son kayıtta yok",
+    "inSave": "son kayıtta",
+    "inSaveTitle": "Devre dışı, ancak son kayıtta vardı"
+  },
+  "counter": "Son kayıttan {{count}} fark var",
+  "counterTitle": "Yalnızca son kayıttan farklı olan modları göster",
+  "settings": {
+    "title": "Son kayıt",
+    "compare": "Listeyi son kayıtla karşılaştır",
+    "help": "Son kayıtta olmayan etkin modları ve son kayıtta olan devre dışı modları işaretler. Kayıtlı bir oyun gerektirir."
+  },
+  "menu": {
+    "import": "Kayıttan içe aktar…"
+  },
+  "imported": "Kayıttaki modlar yüklendi"
+}

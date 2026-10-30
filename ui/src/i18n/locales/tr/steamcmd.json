@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "SteamCMD ile indir",
+    "done": "Bitti"
+  },
+  "phase": {
+    "error": "SteamCMD çalıştırılamadı: {{error}}",
+    "running": "İndiriliyor… Bittiğinde modlar oyunun mod klasörüne bağlanır.",
+    "cancelled": "İndirme iptal edildi.",
+    "finished": "İndirme tamamlandı."
+  },
+  "state": {
+    "Pending": "Bekliyor",
+    "Downloaded": "İndirildi",
+    "Failed": "Başarısız",
+    "Skipped": "Atlandı"
+  },
+  "installed": "SteamCMD kuruldu",
+  "optionsSaved": "SteamCMD seçenekleri kaydedildi",
+  "cacheCleared": "SteamCMD önbelleği temizlendi"
+}

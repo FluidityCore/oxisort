@@ -1,0 +1,15 @@
+{
+  "title": "Metin düzenleyici",
+  "description": "Mod klasörlerini ve günlükleri menülerinden açar. Bu seçenekleri gizlemek için boş bırakın.",
+  "path": "Düzenleyici programı",
+  "pathPlaceholder": "Düzenleyici programının yolu",
+  "pick": "Gözat…",
+  "args": "Düzenleyici bağımsız değişkenleri",
+  "argsHelp": "Klasörün veya dosyanın geleceği yere %path% yazın; yazılmazsa en sona eklenir.",
+  "save": "Düzenleyiciyi kaydet",
+  "clear": "Düzenleyiciyi kaldır",
+  "saved": "Düzenleyici kaydedildi",
+  "cleared": "Düzenleyici kaldırıldı",
+  "openInEditor": "Düzenleyicide aç",
+  "saveError": "Düzenleyici kaydedilemedi"
+}
