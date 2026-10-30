@@ -31,6 +31,8 @@ import { useGameSettings } from "@/hooks/useGameSettings";
 
 type SettingsDialogProps = {
   gameId: string;
+  /** The folders the game is using now; with nothing saved, those auto-detection found. */
+  paths: GamePaths_Serialize | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called after the game folder changed, so the caller can rescan. */
@@ -44,6 +46,7 @@ type SettingsDialogProps = {
 /** The current game's settings. Each section saves with its own button and closes the dialog. */
 export function SettingsDialog({
   gameId,
+  paths,
   open,
   onOpenChange,
   onFolderChanged,
@@ -60,6 +63,7 @@ export function SettingsDialog({
         </DialogHeader>
         <SettingsSections
           gameId={gameId}
+          paths={paths}
           onClose={() => onOpenChange(false)}
           onFolderChanged={onFolderChanged}
           onCompareSaveChanged={onCompareSaveChanged}
@@ -72,6 +76,7 @@ export function SettingsDialog({
 
 type SectionsProps = {
   gameId: string;
+  paths: GamePaths_Serialize | null;
   onClose: () => void;
   onFolderChanged: () => void;
   onCompareSaveChanged: (enabled: boolean) => void;
@@ -85,7 +90,7 @@ function SettingsSections(props: SectionsProps) {
   if (loaded.status === "error")
     return <p className="text-sm text-destructive">{loaded.message}</p>;
   if (loaded.status === "loading") return null;
-  const { settings, game, detected } = loaded;
+  const { settings, game } = loaded;
   const saved = { ...props, settings, game };
   return (
     <Tabs defaultValue="paths" className="min-h-0 min-w-0">
@@ -97,7 +102,7 @@ function SettingsSections(props: SectionsProps) {
         ))}
       </TabsList>
       <TabPanel value="paths">
-        <PathsTab {...saved} detected={detected} />
+        <PathsTab {...saved} />
       </TabPanel>
       <TabPanel value="game">
         <GameTab {...saved} />
@@ -132,14 +137,7 @@ function TabPanel({ value, children }: { value: (typeof TABS)[number]; children:
 
 type TabProps = SectionsProps & { settings: GameSettings_Serialize; game: GameInfo };
 
-function PathsTab({
-  gameId,
-  settings,
-  game,
-  detected,
-  onClose,
-  onFolderChanged,
-}: TabProps & { detected: GamePaths_Serialize | null }) {
+function PathsTab({ gameId, settings, game, paths, onClose, onFolderChanged }: TabProps) {
   const onSaved = () => {
     onClose();
     onFolderChanged();
@@ -150,13 +148,13 @@ function PathsTab({
         gameId={gameId}
         gameName={game.name}
         saved={settings.game_dir ?? ""}
-        detected={detected?.game_dir ?? null}
+        detected={paths?.game_dir ?? null}
         onSaved={onSaved}
       />
       <ConfigFolderSection
         gameId={gameId}
         saved={settings.config_dir ?? ""}
-        detected={detected?.config_dir ?? null}
+        detected={paths?.config_dir ?? null}
         onSaved={onSaved}
       />
       <WatchFoldersSection />
