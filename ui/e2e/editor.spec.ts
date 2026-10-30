@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { EDITOR_SCRIPT, FAKE_EDITOR, editorArgs } from "./editor";
-import { chooseMenuItem, modRow } from "./ui";
+import { chooseMenuItem, modRow, settingsTab } from "./ui";
 
 const LOCAL = "test.mod.a";
 
@@ -23,6 +23,7 @@ async function openLog(app: App) {
 /** Sets the editor up in Settings with the picked program and these arguments. */
 async function setUpEditor(app: App, args: string) {
   await chooseMenuItem(app.page, "File", "Settings…");
+  await settingsTab(app.page, "Tools");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Browse…" }).click();
   await expect(dialog.getByLabel("Editor program")).toHaveValue(
@@ -79,6 +80,8 @@ test("removing the editor hides the option again", async ({ app }) => {
   await app.page.keyboard.press("Escape");
 
   await chooseMenuItem(app.page, "File", "Settings…");
+
+  await settingsTab(app.page, "Tools");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Remove editor" }).click();
   await expect(app.page.getByText("Editor removed")).toBeVisible();

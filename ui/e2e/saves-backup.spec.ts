@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { openedUrls, readSettings, writeSave } from "./sandbox";
-import { button, chooseMenuItem } from "./ui";
+import { button, chooseMenuItem, settingsTab } from "./ui";
 
 /** A harmless Windows program standing in for the game: it prints and exits. */
 async function installFakeGame(app: App): Promise<void> {
@@ -42,6 +42,7 @@ type Choice = { saves?: number; keep?: number };
 /** Turns the backup on in Settings, optionally with the number of saves and of backups to keep. */
 async function enableBackup(app: App, choice: Choice = {}): Promise<void> {
   await chooseMenuItem(app.page, "File", "Settings…");
+  await settingsTab(app.page, "Game");
   const dialog = app.page.getByRole("dialog");
   const enable = dialog.getByRole("checkbox", { name: /Back up the saves/ });
   await enable.click();
@@ -132,6 +133,7 @@ test("a game without saves launches and makes no backup", async ({ app }) => {
 
 test("Open backups folder opens the folder, creating it", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
+  await settingsTab(app.page, "Game");
   await app.page.getByRole("dialog").getByRole("button", { name: "Open backups folder" }).click();
 
   await expect.poll(() => openedUrls(app.sandbox)).toEqual([backupsDir(app)]);
@@ -140,6 +142,7 @@ test("Open backups folder opens the folder, creating it", async ({ app }) => {
 
 test("the numbers stay within what the backup supports", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
+  await settingsTab(app.page, "Game");
   const dialog = app.page.getByRole("dialog");
   const saves = dialog.getByRole("spinbutton", { name: "Newest saves to back up" });
   await saves.fill("5000");
