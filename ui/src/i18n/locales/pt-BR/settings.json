@@ -1,0 +1,131 @@
+{
+  "title": "Configurações",
+  "description": "Salvas separadamente para cada jogo.",
+  "watchFolders": {
+    "title": "Pastas de mods",
+    "watch": "Escanear novamente quando as pastas de mods mudarem",
+    "help": "Monitora as pastas de onde o jogo carrega mods e o arquivo do Workshop da Steam, e escaneia um ou dois segundos após a última alteração. Se a lista tiver alterações não salvas, pergunta antes.",
+    "changed": "As pastas de mods mudaram.",
+    "rescan": "Escanear de novo",
+    "failed": "Não foi possível monitorar as pastas de mods: {{message}}"
+  },
+  "appUpdates": {
+    "title": "Sobre / Atualizações",
+    "checkOnStart": "Verificar atualizações ao iniciar",
+    "checking": "Verificando…",
+    "check": "Verificar atualizações"
+  },
+  "databases": {
+    "title": "Bancos de dados",
+    "description": "O banco de dados do Workshop informa o nome dos mods ausentes e os links para a página deles no Workshop. É o Steam Workshop Database do RimSort (CC0), baixado quando você pede.",
+    "status": "Banco de dados do Workshop: {{status}}",
+    "checking": "verificando…",
+    "update": "Atualizar banco de dados do Workshop",
+    "download": "Baixar banco de dados do Workshop",
+    "noVersionWarning": {
+      "status": "Lista No Version Warning: {{status}}",
+      "none": "ainda não baixada",
+      "summary": "{{count}} mods · atualizada em {{date}}",
+      "update": "Atualizar lista No Version Warning",
+      "download": "Baixar lista No Version Warning",
+      "updated": "Lista No Version Warning atualizada: {{count}} mods."
+    },
+    "updateOnStart": "Atualizar os bancos de dados quando o Oxisort iniciar",
+    "source": "Fonte de {{name}}",
+    "default": "Fonte padrão",
+    "url": "URL personalizada",
+    "file": "Arquivo local",
+    "urlLabel": "URL de {{name}}",
+    "fileLabel": "Arquivo de {{name}}",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "Caminho de um arquivo local",
+    "save": "Salvar fonte de {{name}}",
+    "saveShort": "Salvar",
+    "sourceSaved": "Fonte de {{name}} salva",
+    "updateFailed": "Não foi possível atualizar {{name}}: {{error}}",
+    "names": {
+      "community_rules": "Regras da comunidade",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
+    }
+  },
+  "discard": {
+    "title": "Descartar alterações não salvas?",
+    "description": "Sua lista de mods ativos tem alterações que não foram salvas no jogo.",
+    "keep": "Continuar editando",
+    "confirm": "Descartar alterações"
+  },
+  "gameFolder": {
+    "title": "Pasta do jogo",
+    "description": "Deixe vazio para detectar a instalação da Steam automaticamente. Use para instalações da GOG ou outras.",
+    "placeholder": "Pasta onde {{game}} está instalado",
+    "auto": "Usar detecção automática",
+    "save": "Salvar pasta"
+  },
+  "configFolder": {
+    "title": "Pasta de configuração",
+    "description": "Onde a configuração do jogo e a lista de mods ativos são lidas e salvas. Deixe vazio para usar a do próprio jogo; dê a cada instância a sua para manter as listas de mods separadas.",
+    "placeholder": "A pasta de configuração do próprio jogo",
+    "auto": "Usar a do próprio jogo",
+    "save": "Salvar pasta de configuração",
+    "saved": "Pasta de configuração salva",
+    "cleared": "Usando a pasta de configuração do próprio jogo"
+  },
+  "launchDialog": {
+    "title": "Salvar antes de iniciar?",
+    "description": "O jogo carrega a lista de mods salva, não as alterações não salvas exibidas aqui.",
+    "withoutSaving": "Iniciar sem salvar",
+    "saveAndLaunch": "Salvar e iniciar"
+  },
+  "launch": {
+    "title": "Inicialização",
+    "viaSteam": "Iniciar pela Steam",
+    "argsPlaceholder": "Argumentos extras, p. ex. -popupwindow",
+    "args": "Argumentos personalizados",
+    "argsHelp": "Adicionados depois dos argumentos do próprio jogo. Use aspas em valores com espaços. A sintaxe da Steam também funciona: VAR=valor wrapper %command% args executa o jogo pelo wrapper com essas variáveis, exceto ao iniciar pela Steam, que só aceita os argumentos (e o macOS ignora wrappers).",
+    "save": "Salvar opções de inicialização"
+  },
+  "runningGame": {
+    "title": "{{game}} já está em execução",
+    "launchAnyway": "Iniciar mesmo assim"
+  },
+  "steamcmd": {
+    "description": "A ferramenta de linha de comando da Valve. Ela baixa mods do Workshop sem o cliente da Steam, para que instalações que não são da Steam (GOG, sem DRM) também possam obtê-los e atualizá-los.",
+    "checking": "Verificando…",
+    "installed": "Instalado",
+    "notInstalled": "Não instalado",
+    "clearCache": "Limpar cache",
+    "reinstall": "Reinstalar o SteamCMD",
+    "install": "Instalar o SteamCMD",
+    "folder": "Pasta do SteamCMD",
+    "folderHelp": "Onde o SteamCMD e seus downloads ficam. Deixe vazio para usar a pasta do próprio Oxisort.",
+    "validate": "Validar downloads",
+    "save": "Salvar opções do SteamCMD"
+  },
+  "todds": {
+    "title": "Otimização de texturas (todds)",
+    "description": "O todds converte as texturas dos mods para DDS, que carregam mais rápido e usam menos memória de vídeo. Ele é baixado do GitHub (MPL-2.0) e executado como um programa separado. O jogo precisa de um mod que carregue texturas DDS.",
+    "reinstall": "Reinstalar o todds",
+    "install": "Instalar o todds",
+    "overwrite": "Sobrescrever texturas .dds existentes",
+    "dryRun": "Simulação (apenas lista o que seria feito)",
+    "save": "Salvar opções do todds",
+    "checking": "Verificando…",
+    "notInstalled": "Não instalado",
+    "installed": "Instalado",
+    "installedVersion": "Instalado ({{version}})",
+    "deleteOrphans": "Ao iniciar, excluir texturas .dds órfãs (sem .png ao lado) dos mods locais e do Workshop",
+    "runBeforeLaunch": "Otimizar os mods ativos e esperar antes de iniciar o jogo",
+    "customPreset": "Otimizar com um preset personalizado em vez do padrão",
+    "customArgs": "Argumentos personalizados do todds",
+    "customHelp": "Argumentos livres do todds, p. ex. -f BC7 -ss Textures -o. As pastas a processar são adicionadas depois deles. A exclusão de texturas otimizadas sempre usa seu próprio preset."
+  },
+  "sort": {
+    "title": "Ordenação",
+    "reviewDependencies": "Revisar dependências ausentes antes de ordenar",
+    "reviewHelp": "Antes de ordenar, lista as dependências dos mods ativos que estão inativas ou não instaladas.",
+    "useAlternatives": "Aceitar mods alternativos como atendendo a uma dependência",
+    "alternativesHelp": "Um mod pode listar outros mods que substituem uma de suas dependências. Com isto ativado, basta ter qualquer um deles ativo."
+  }
+}

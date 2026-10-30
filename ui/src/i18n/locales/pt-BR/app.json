@@ -1,0 +1,64 @@
+{
+  "body": {
+    "scanning": "Escaneando mods…",
+    "setGameFolder": "Definir pasta do jogo",
+    "tryAgain": "Tentar novamente"
+  },
+  "processLog": {
+    "label": "Log de {{program}}",
+    "starting": "Iniciando {{program}}…"
+  },
+  "workspace": {
+    "inactive": "Inativos",
+    "active": "Ativos",
+    "newDivider": "Novo divisor",
+    "resizeLists": "Redimensionar as listas de inativos e ativos",
+    "resizeDetails": "Redimensionar a lista de ativos e os detalhes"
+  },
+  "clipboard": {
+    "copied": "{{what}} copiado para a área de transferência",
+    "failed": "Não foi possível copiar para a área de transferência"
+  },
+  "games": {
+    "none": "Nenhum jogo disponível."
+  },
+  "gameFolder": {
+    "saved": "Pasta do jogo salva",
+    "auto": "Usando detecção automática"
+  },
+  "launch": {
+    "launched": "Jogo iniciado",
+    "optionsSaved": "Opções de inicialização salvas"
+  },
+  "install": {
+    "installed": "{{name}} instalado"
+  },
+  "git": {
+    "updated": "Atualizado pelo Git"
+  },
+  "update": {
+    "available": "O Oxisort {{version}} está disponível",
+    "openRelease": "Abrir versão",
+    "saveFailed": "Não foi possível salvar a configuração de atualização",
+    "checkFailed": "Não foi possível verificar atualizações",
+    "upToDate": "O Oxisort está atualizado"
+  },
+  "listFiles": {
+    "view": "Ver",
+    "missing_one": "{{count}} mod da lista não está instalado: {{names}}",
+    "missing_many": "{{count}} de mods da lista não estão instalados: {{names}}",
+    "missing_other": "{{count}} mods da lista não estão instalados: {{names}}",
+    "imported_one": "{{count}} mod importado. Salve para aplicá-lo ao jogo.",
+    "imported_many": "{{count}} de mods importados. Salve para aplicá-los ao jogo.",
+    "imported_other": "{{count}} mods importados. Salve para aplicá-los ao jogo.",
+    "appended_one": "{{count}} mod anexado. Salve para aplicá-lo ao jogo.",
+    "appended_many": "{{count}} de mods anexados. Salve para aplicá-los ao jogo.",
+    "appended_other": "{{count}} mods anexados. Salve para aplicá-los ao jogo.",
+    "exported_one": "{{count}} mod exportado para {{path}}",
+    "exported_many": "{{count}} de mods exportados para {{path}}",
+    "exported_other": "{{count}} mods exportados para {{path}}",
+    "copied_one": "{{count}} mod copiado para a área de transferência",
+    "copied_many": "{{count}} de mods copiados para a área de transferência",
+    "copied_other": "{{count}} mods copiados para a área de transferência"
+  }
+}

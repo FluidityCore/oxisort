@@ -1,0 +1,15 @@
+{
+  "title": "Editor de texto",
+  "description": "Abre as pastas de mods e os logs a partir dos menus. Deixe vazio para ocultar essas opções.",
+  "path": "Programa do editor",
+  "pathPlaceholder": "Caminho do programa do editor",
+  "pick": "Procurar…",
+  "args": "Argumentos do editor",
+  "argsHelp": "Use %path% onde a pasta ou o arquivo deve entrar; sem isso, ele é adicionado no final.",
+  "save": "Salvar editor",
+  "clear": "Remover editor",
+  "saved": "Editor salvo",
+  "cleared": "Editor removido",
+  "openInEditor": "Abrir no editor",
+  "saveError": "Não foi possível salvar o editor"
+}

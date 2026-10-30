@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Ersatz-Mods",
+    "description": "Installierte Mods, die die Community durch eine andere ersetzen möchte.",
+    "noneInstalled": "Keine installierte Mod hat einen Ersatz",
+    "downloadToLook": "Datenbank herunterladen, um zu suchen",
+    "credit": "Daten aus der Datenbank Use This Instead (MIT-Lizenz)."
+  },
+  "status": {
+    "summary": "{{count}} Einträge · aktualisiert {{date}}",
+    "none": "Datenbank noch nicht heruntergeladen.",
+    "update": "Datenbank aktualisieren",
+    "download": "Datenbank herunterladen"
+  },
+  "row": {
+    "use": "Stattdessen {{name}} verwenden",
+    "installed": "Installiert",
+    "openPage": "Seite öffnen"
+  },
+  "updated": "Ersatz-Mods aktualisiert: {{count}} Einträge"
+}

@@ -1,0 +1,36 @@
+{
+  "refresh": "Aktualisieren",
+  "file": "Logdatei",
+  "truncated": "Es wird das Ende eines {{megabytes}} MB großen Logs angezeigt (der Anfang wird abgeschnitten, damit es schnell bleibt)",
+  "size": "{{megabytes}} MB",
+  "loading": "Log wird geladen…",
+  "noFiles": "Keine Logdateien gefunden. Starte das Spiel einmal, um sie zu erstellen.",
+  "empty": "Dieses Log ist leer",
+  "filter": "Anzeigen",
+  "kind": {
+    "all": "Alle Zeilen",
+    "info": "Info",
+    "warning": "Warnungen",
+    "error": "Fehler",
+    "exception": "Ausnahmen",
+    "keyConflict": "Tastenbelegungskonflikte",
+    "modProblem": "Mod-Probleme"
+  },
+  "search": "Log durchsuchen",
+  "mod": "Mod",
+  "allMods": "Alle Mods",
+  "live": "Live",
+  "previousError": "Vorheriger Fehler",
+  "nextError": "Nächster Fehler",
+  "noMatches": "Keine Zeilen entsprechen den Filtern",
+  "upload": {
+    "button": "Log hochladen",
+    "confirmTitle": "Log auf PrivateBin hochladen?",
+    "confirmBody": "Das Log wird hier verschlüsselt und an privatebin.net gesendet, einen Drittanbieterdienst. Nur Personen mit dem Link können es lesen, und es läuft nach 1 Woche ab. Das Log kann deinen Benutzernamen und die von dir verwendeten Mods enthalten.",
+    "confirm": "Hochladen",
+    "doneTitle": "Log hochgeladen",
+    "doneBody": "Der Link wurde in die Zwischenablage kopiert. Jeder, der ihn hat, kann das Log lesen.",
+    "copy": "Link kopieren",
+    "linkName": "Link"
+  }
+}

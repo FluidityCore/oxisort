@@ -1,0 +1,33 @@
+{
+  "title": "Darstellung",
+  "description": "Gilt sofort für die ganze App.",
+  "saveError": "Darstellung konnte nicht gespeichert werden",
+  "theme_mode": {
+    "label": "Design",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "color_theme": {
+    "label": "Akzentfarbe",
+    "default": "Neutral",
+    "blue": "Blau",
+    "green": "Grün",
+    "rose": "Rosa",
+    "amber": "Bernstein"
+  },
+  "font_family": {
+    "label": "Schriftart",
+    "default": "Standard",
+    "system": "System",
+    "serif": "Serifenschrift",
+    "mono": "Festbreitenschrift"
+  },
+  "font_size": {
+    "label": "Schriftgröße",
+    "small": "Klein",
+    "medium": "Mittel",
+    "large": "Groß",
+    "extra_large": "Sehr groß"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "dialog": {
+    "titleClean": "Excluir texturas otimizadas",
+    "titleOptimize": "Otimizar texturas",
+    "dryRun": " (simulação)",
+    "done": "Concluir"
+  },
+  "summary": {
+    "failed": "O todds falhou: {{error}}",
+    "running": "Processando {{mods}}…",
+    "cancelled": "Cancelado.",
+    "dryRunFinished": "Simulação concluída: {{mods}}.",
+    "finished": "Concluído: {{mods}}.",
+    "mods_one": "{{count}} mod",
+    "mods_many": "{{count}} de mods",
+    "mods_other": "{{count}} mods"
+  },
+  "clean": {
+    "title_one": "Excluir as texturas otimizadas deste mod?",
+    "title_many": "Excluir as texturas otimizadas de {{count}} de mods?",
+    "title_other": "Excluir as texturas otimizadas de {{count}} mods?",
+    "description": "Isto exclui as texturas .dds criadas pelo todds. Você pode otimizar de novo depois.",
+    "confirm": "Excluir texturas"
+  },
+  "installed": "todds instalado",
+  "optionsSaved": "Opções do todds salvas",
+  "beforeLaunch": {
+    "failedTitle": "Não foi possível otimizar as texturas",
+    "failedDescription": "{{error}} O jogo ainda pode iniciar; só as texturas dele não serão otimizadas.",
+    "launchAnyway": "Iniciar mesmo assim",
+    "cancelled": "O todds foi cancelado"
+  },
+  "orphansDeleted_one": "{{count}} textura .dds órfã excluída",
+  "orphansDeleted_many": "{{count}} de texturas .dds órfãs excluídas",
+  "orphansDeleted_other": "{{count}} texturas .dds órfãs excluídas"
+}

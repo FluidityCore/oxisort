@@ -1,0 +1,40 @@
+{
+  "menu": {
+    "duplicates": "Mods en double…",
+    "unreadable": "Mods illisibles…"
+  },
+  "duplicates": {
+    "title": "Mods en double",
+    "description": "Ces mods sont installés dans plusieurs dossiers. Oxisort utilise la première copie ; supprimez celles dont vous ne voulez pas.",
+    "none": "Aucun mod en double.",
+    "used": "Utilisé",
+    "version": "Version {{version}}",
+    "noVersion": "Sans version",
+    "modified": "Modifié le {{date}}",
+    "protected": "Les copies officielles et du Workshop ne peuvent pas être supprimées ici.",
+    "select": "Sélectionner {{path}}"
+  },
+  "unreadable": {
+    "title": "Mods illisibles",
+    "description": "Dossiers sans About.xml ou packageId valide. Le jeu ne peut pas les charger.",
+    "none": "Aucun mod illisible.",
+    "ignore": "Ignorer",
+    "ignoreSelected": "Ignorer la sélection ({{count}})",
+    "showIgnored": "Afficher {{count}} ignoré(s)",
+    "protected": "Les dossiers officiels et du Workshop ne peuvent pas être supprimés ici.",
+    "select": "Sélectionner {{path}}",
+    "missingManifest": "About/About.xml manquant"
+  },
+  "delete": {
+    "button": "Supprimer la sélection ({{count}})",
+    "title_one": "Supprimer ce dossier ?",
+    "title_many": "Supprimer {{count}} de dossiers ?",
+    "title_other": "Supprimer {{count}} dossiers ?",
+    "description": "Ils sont déplacés dans la corbeille et la liste des mods est analysée à nouveau."
+  },
+  "settings": {
+    "title": "Mods en double et illisibles",
+    "openAfterScan": "Les examiner après chaque analyse",
+    "help": "Après l'analyse, ouvre le panneau des mods en double ou illisibles s'il y en a."
+  }
+}

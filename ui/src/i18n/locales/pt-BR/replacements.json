@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Substituições",
+    "description": "Mods instalados que a comunidade sugere substituir por outro.",
+    "noneInstalled": "Nenhum mod instalado tem substituição",
+    "downloadToLook": "Baixe o banco de dados para procurar",
+    "credit": "Dados do banco de dados Use This Instead (licença MIT)."
+  },
+  "status": {
+    "summary": "{{count}} entradas · atualizado em {{date}}",
+    "none": "Banco de dados ainda não baixado.",
+    "update": "Atualizar banco de dados",
+    "download": "Baixar banco de dados"
+  },
+  "row": {
+    "use": "Use {{name}} no lugar",
+    "installed": "Instalado",
+    "openPage": "Abrir página"
+  },
+  "updated": "Substituições atualizadas: {{count}} entradas"
+}

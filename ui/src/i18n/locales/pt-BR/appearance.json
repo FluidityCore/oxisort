@@ -1,0 +1,33 @@
+{
+  "title": "Aparência",
+  "description": "Vale para todo o aplicativo, na hora.",
+  "saveError": "Não foi possível salvar a aparência",
+  "theme_mode": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "color_theme": {
+    "label": "Cor de destaque",
+    "default": "Neutra",
+    "blue": "Azul",
+    "green": "Verde",
+    "rose": "Rosa",
+    "amber": "Âmbar"
+  },
+  "font_family": {
+    "label": "Fonte",
+    "default": "Padrão",
+    "system": "Sistema",
+    "serif": "Com serifa",
+    "mono": "Monoespaçada"
+  },
+  "font_size": {
+    "label": "Tamanho da fonte",
+    "small": "Pequeno",
+    "medium": "Médio",
+    "large": "Grande",
+    "extra_large": "Extragrande"
+  }
+}

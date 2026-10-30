@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "{{errors}} Fehler · {{warnings}} Warnungen",
+    "summaryUnreadable": "{{errors}} Fehler · {{warnings}} Warnungen · {{unreadable}} nicht lesbar",
+    "ignored": "{{count}} ignoriert",
+    "activateDependencies": "Abhängigkeiten aktivieren",
+    "missing": "{{count}} fehlen",
+    "ignore": "Ignorieren",
+    "ignoreIssue": "Dieses Problem ignorieren",
+    "ignoreMod": "Alle Probleme dieser Mod ignorieren",
+    "unreadableMods": "Nicht lesbare Mods ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Fehlende Mods",
+    "description": "Mods in deiner aktiven Liste oder von ihr benötigte Mods, die nicht installiert sind.",
+    "nothing": "Es fehlt nichts.",
+    "notInstalled": "Nicht installiert",
+    "dependencies": "Fehlende Abhängigkeiten",
+    "inActiveList": "In der aktiven Liste",
+    "requiredBy": "Benötigt von {{mods}}",
+    "download": "Mit SteamCMD herunterladen ({{count}})",
+    "workshopLabel": "{{name}} im Workshop öffnen",
+    "workshop": "Workshop",
+    "copyIdLabel": "ID {{id}} kopieren",
+    "copyId": "ID kopieren",
+    "searchLabel": "Nach {{id}} suchen",
+    "search": "Suchen",
+    "removeLabel": "{{id}} entfernen",
+    "remove": "Entfernen",
+    "copied": "{{id}} kopiert",
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
+  },
+  "sortReview": {
+    "title": "Fehlende Abhängigkeiten",
+    "description": "Einige aktive Mods benötigen Mods, die nicht aktiv sind. Wähle vor dem Sortieren, was geschehen soll.",
+    "showSatisfied": "Erfüllte Abhängigkeiten anzeigen",
+    "group": {
+      "inactive": "Installiert, aber inaktiv",
+      "missing": "Nicht installiert",
+      "satisfied": "Bereits aktiv"
+    },
+    "activate": "{{name}} aktivieren",
+    "requiredBy": "Benötigt von {{mods}}",
+    "workshop": "Workshop",
+    "search": "Suchen",
+    "download": "SteamCMD",
+    "sortWithout": "Ohne Hinzufügen sortieren",
+    "addAndSort": "Auswahl hinzufügen und sortieren"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "subscribe": {
+    "title": "S'abonner à {{count}} mods ?",
+    "description": "Cette page est une collection. Steam téléchargera tous ses éléments.",
+    "confirm": "S'abonner",
+    "progress": "Abonnement via Steam…",
+    "done": "Abonné à {{count}} mods. Steam les télécharge.",
+    "rescan": "Réanalyser",
+    "failed": "Impossible de s'abonner à {{id}} : {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "Pas encore téléchargée.",
+    "status": "{{count}} mods · mise à jour le {{date}}",
+    "updated": "Base de données du Workshop mise à jour : {{count}} mods",
+    "needed": "Nécessite la base de données du Workshop : téléchargez-la dans Paramètres > Bases de données."
+  },
+  "translations": {
+    "added_one": "{{count}} traduction ajoutée",
+    "added_many": "{{count}} de traductions ajoutées",
+    "added_other": "{{count}} traductions ajoutées",
+    "none": "Aucune traduction à ajouter"
+  },
+  "blacklist": {
+    "title": "Télécharger les mods sur liste noire ?",
+    "description": "La base Steam DB déconseille ces mods. Vous pouvez les ignorer ou les télécharger quand même.",
+    "list": "Mods sur liste noire",
+    "skip": "Ignorer ceux sur liste noire",
+    "download": "Télécharger quand même"
+  },
+  "downloads": {
+    "title": "Liste de téléchargement du Workshop",
+    "description": "Éléments ajoutés depuis le navigateur du Workshop ou par ID. Téléchargez-les tous avec Steam ou SteamCMD.",
+    "placeholder": "ID d'élément ou de collection, ou URL d'une page du Workshop",
+    "input": "ID ou URL de l'élément",
+    "onlyMissing": "Uniquement les manquants",
+    "add": "Ajouter",
+    "empty": "La liste est vide. Ajoutez des éléments depuis le navigateur du Workshop ou par ID.",
+    "clear": "Vider la liste",
+    "remove": "Retirer {{name}}",
+    "installed": "Installé",
+    "withSteam": "Télécharger avec Steam ({{count}})",
+    "withSteamCmd": "Télécharger avec SteamCMD ({{count}})",
+    "added_one": "{{count}} élément ajouté à la liste de téléchargement",
+    "added_many": "{{count}} d'éléments ajoutés à la liste de téléchargement",
+    "added_other": "{{count}} éléments ajoutés à la liste de téléchargement",
+    "nothingNew": "Rien de nouveau à ajouter : {{listed}} déjà dans la liste, {{installed}} déjà installés"
+  },
+  "browser": {
+    "back": "Retour",
+    "address": "Adresse",
+    "installed": "Installé",
+    "added": "Ajouté",
+    "addToList": "Ajouter à la liste",
+    "addAll": "Tout ajouter ({count})",
+    "addMissing": "Ajouter les manquants ({count})",
+    "subscribe": "S'abonner",
+    "list": "Liste : {count}"
+  }
+}

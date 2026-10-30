@@ -1,0 +1,94 @@
+{
+  "addMod": {
+    "label": "Mod hinzufügen",
+    "zipFile": "Zip-Datei",
+    "zipUrl": "Zip-URL",
+    "git": "Git-Repository",
+    "addGit": "Git-Repository hinzufügen",
+    "addZipUrl": "Zip-URL hinzufügen",
+    "urlHelp": "Gib eine HTTP- oder HTTPS-URL für die Mod ein.",
+    "urlLabel": "Mod-URL",
+    "install": "Installieren"
+  },
+  "folders": {
+    "label": "Ordner",
+    "loading": "Ordner werden geladen…",
+    "none": "Keine Ordner verfügbar",
+    "game": "Spielordner",
+    "config": "Spielkonfiguration",
+    "logs": "Logs",
+    "modRoot": "Mods: {{source}}",
+    "app": "Oxisort-Konfiguration"
+  },
+  "game": {
+    "label": "Spiel",
+    "notFound": "nicht gefunden"
+  },
+  "list": {
+    "import": "Importieren",
+    "export": "Liste exportieren…",
+    "history": "Verlauf…",
+    "append": "Aus Datei anhängen…",
+    "copy": "Liste in die Zwischenablage kopieren",
+    "importLink": "Aus Link importieren…",
+    "share": "Auf Rentry teilen",
+    "importLinkTitle": "Aus Link importieren",
+    "importLinkHelp": "Füge den Link oder die ID einer Rentry-Liste oder einer Steam-Workshop-Kollektion ein.",
+    "linkLabel": "Link der Liste",
+    "sharedTitle": "Auf Rentry geteilt",
+    "sharedHelp": "Speichere den Bearbeitungscode, falls du diese Liste später bearbeiten möchtest.",
+    "editCode": "Bearbeitungscode:",
+    "copyUrl": "URL kopieren",
+    "open": "Liste öffnen…"
+  },
+  "clear": {
+    "menu": "Aktive Liste leeren…",
+    "title": "Aktive Liste leeren?",
+    "description": "Nur die offiziellen Inhalte bleiben aktiv. Du kannst die Liste mit Wiederherstellen oder durch Verwerfen deiner Änderungen zurückholen.",
+    "expansions": "Auch die Erweiterungen (DLC) entfernen",
+    "confirm": "Leeren"
+  },
+  "restore": {
+    "menu": "Liste wiederherstellen…",
+    "title": "Aktive Liste wiederherstellen?",
+    "description": "Die aktive Liste kehrt zum Stand des letzten Ladens oder Speicherns zurück. Deine nicht gespeicherten Änderungen daran gehen verloren.",
+    "confirm": "Wiederherstellen"
+  },
+  "replacements": "Ersatz-Mods",
+  "updateRules": "Community-Regeln aktualisieren",
+  "textures": {
+    "label": "Texturen",
+    "optimize": "Aktive Mods optimieren",
+    "optimizeAll": "Alle Mods optimieren",
+    "clean": "Optimierte Texturen aktiver Mods löschen…"
+  },
+  "checkUpdates": "Nach Mod-Updates suchen",
+  "browseWorkshop": "Workshop durchsuchen",
+  "rescan": "Neu scannen",
+  "sort": "Sortieren",
+  "play": "Spielen",
+  "settings": "Einstellungen…",
+  "myRules": "Meine Regeln",
+  "log": "Log",
+  "troubleshooting": "Fehlerbehebung",
+  "fileSearch": "In Dateien suchen…",
+  "unsavedChanges": "Nicht gespeicherte Änderungen",
+  "menu": {
+    "file": "Datei",
+    "mods": "Mods",
+    "rules": "Regeln",
+    "workshop": "Workshop",
+    "tools": "Werkzeuge",
+    "help": "Hilfe"
+  },
+  "about": {
+    "menu": "Über Oxisort…",
+    "title": "Über Oxisort",
+    "description": "Ein Mod-Manager für den Desktop.",
+    "version": "Version {{version}}",
+    "license": "Freie Software, veröffentlicht unter der GPL-3.0-Lizenz."
+  },
+  "checkAppUpdate": "Nach Oxisort-Updates suchen",
+  "steamcmd": "SteamCMD",
+  "downloadList": "Downloadliste ({{count}})"
+}

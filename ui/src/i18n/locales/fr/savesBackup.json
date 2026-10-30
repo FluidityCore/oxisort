@@ -1,0 +1,8 @@
+{
+  "title": "Sauvegardes des parties",
+  "enable": "Sauvegarder les parties au premier lancement du jeu chaque jour",
+  "saves": "Nombre de parties récentes à sauvegarder",
+  "keep": "Sauvegardes à conserver",
+  "openFolder": "Ouvrir le dossier des sauvegardes",
+  "help": "Compresse les parties les plus récentes dans Saves_<date>.zip et supprime les sauvegardes les plus anciennes au-delà de celles à conserver. Le lancement du jeu n'attend jamais cette opération."
+}

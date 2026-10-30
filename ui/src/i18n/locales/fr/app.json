@@ -1,0 +1,64 @@
+{
+  "body": {
+    "scanning": "Analyse des mods…",
+    "setGameFolder": "Définir le dossier du jeu",
+    "tryAgain": "Réessayer"
+  },
+  "processLog": {
+    "label": "Journal de {{program}}",
+    "starting": "Démarrage de {{program}}…"
+  },
+  "workspace": {
+    "inactive": "Inactifs",
+    "active": "Actifs",
+    "newDivider": "Nouveau séparateur",
+    "resizeLists": "Redimensionner les listes inactive et active",
+    "resizeDetails": "Redimensionner la liste active et les détails"
+  },
+  "clipboard": {
+    "copied": "{{what}} copié dans le presse-papiers",
+    "failed": "Impossible de copier dans le presse-papiers"
+  },
+  "games": {
+    "none": "Aucun jeu disponible."
+  },
+  "gameFolder": {
+    "saved": "Dossier du jeu enregistré",
+    "auto": "Détection automatique utilisée"
+  },
+  "launch": {
+    "launched": "Jeu lancé",
+    "optionsSaved": "Options de lancement enregistrées"
+  },
+  "install": {
+    "installed": "{{name}} installé"
+  },
+  "git": {
+    "updated": "Mis à jour depuis Git"
+  },
+  "update": {
+    "available": "Oxisort {{version}} est disponible",
+    "openRelease": "Ouvrir la version",
+    "saveFailed": "Impossible d'enregistrer le réglage des mises à jour",
+    "checkFailed": "Impossible de rechercher les mises à jour",
+    "upToDate": "Oxisort est à jour"
+  },
+  "listFiles": {
+    "view": "Voir",
+    "missing_one": "{{count}} mod de la liste n'est pas installé : {{names}}",
+    "missing_many": "{{count}} de mods de la liste ne sont pas installés : {{names}}",
+    "missing_other": "{{count}} mods de la liste ne sont pas installés : {{names}}",
+    "imported_one": "{{count}} mod importé. Enregistrez pour l'appliquer au jeu.",
+    "imported_many": "{{count}} de mods importés. Enregistrez pour les appliquer au jeu.",
+    "imported_other": "{{count}} mods importés. Enregistrez pour les appliquer au jeu.",
+    "appended_one": "{{count}} mod ajouté. Enregistrez pour l'appliquer au jeu.",
+    "appended_many": "{{count}} de mods ajoutés. Enregistrez pour les appliquer au jeu.",
+    "appended_other": "{{count}} mods ajoutés. Enregistrez pour les appliquer au jeu.",
+    "exported_one": "{{count}} mod exporté vers {{path}}",
+    "exported_many": "{{count}} de mods exportés vers {{path}}",
+    "exported_other": "{{count}} mods exportés vers {{path}}",
+    "copied_one": "{{count}} mod copié dans le presse-papiers",
+    "copied_many": "{{count}} de mods copiés dans le presse-papiers",
+    "copied_other": "{{count}} mods copiés dans le presse-papiers"
+  }
+}

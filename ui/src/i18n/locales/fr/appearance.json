@@ -1,0 +1,33 @@
+{
+  "title": "Apparence",
+  "description": "S'applique à toute l'application, immédiatement.",
+  "saveError": "Impossible d'enregistrer l'apparence",
+  "theme_mode": {
+    "label": "Thème",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "color_theme": {
+    "label": "Couleur d'accentuation",
+    "default": "Neutre",
+    "blue": "Bleu",
+    "green": "Vert",
+    "rose": "Rose",
+    "amber": "Ambre"
+  },
+  "font_family": {
+    "label": "Police",
+    "default": "Par défaut",
+    "system": "Système",
+    "serif": "Serif",
+    "mono": "Monospace"
+  },
+  "font_size": {
+    "label": "Taille de police",
+    "small": "Petite",
+    "medium": "Moyenne",
+    "large": "Grande",
+    "extra_large": "Très grande"
+  }
+}

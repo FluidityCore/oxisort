@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "Mods GitHub",
+    "description": "Mods installés depuis des versions GitHub.",
+    "empty": "Aucun mod n'a encore été installé depuis une version GitHub.",
+    "check": "Rechercher les mises à jour",
+    "updateSelected": "Mettre à jour la sélection ({{count}})",
+    "autoUpdate": "Mise à jour automatique",
+    "selectMod": "Sélectionner {{name}}",
+    "newer": "{{tag}} disponible",
+    "upToDate": "Tous les mods GitHub sont à jour",
+    "updates": "{{count}} mod(s) GitHub peuvent être mis à jour"
+  },
+  "release": {
+    "installTitle": "Installer une version GitHub",
+    "switchTitle": "Changer la version de {{name}}",
+    "description": "Choisissez la version et le fichier zip à installer.",
+    "repoLabel": "Dépôt GitHub",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "Trouver les versions",
+    "versionLabel": "Version",
+    "assetLabel": "Fichier zip",
+    "prerelease": "préversion",
+    "installed": "installée",
+    "noReleases": "Ce dépôt n'a aucune version avec un fichier zip.",
+    "install": "Installer",
+    "change": "Changer de version"
+  },
+  "menu": {
+    "release": "Version GitHub",
+    "panel": "Mods GitHub…",
+    "chooseRelease": "Choisir une version…"
+  },
+  "details": {
+    "from": "Depuis GitHub : {{repo}} {{tag}}",
+    "changeVersion": "Changer de version"
+  },
+  "installed": "{{name}} installé depuis GitHub",
+  "switched": "{{name}} est maintenant en {{tag}}",
+  "updated": "Mis à jour : {{names}}",
+  "failed": "{{name}} : {{reason}}",
+  "autoUpdated": "Mis à jour depuis GitHub : {{names}}"
+}

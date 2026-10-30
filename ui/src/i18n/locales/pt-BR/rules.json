@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "Regras",
+    "description": "Suas regras prevalecem sobre as da comunidade quando há conflito. Ordene para aplicá-las à ordem de carregamento.",
+    "sortNow": "Ordenar agora"
+  },
+  "modChoice": {
+    "label": "Mod",
+    "rulesFor": "Regras de {{name}}",
+    "pick": "Escolha o mod a editar",
+    "editAnother": "Editar outro mod",
+    "modToEdit": "Mod a editar"
+  },
+  "ignored": {
+    "label": "Problemas ignorados",
+    "title": "Problemas ignorados ({{count}})",
+    "none": "Nenhum problema ignorado.",
+    "stop": "Parar de ignorar",
+    "stopLabel": "Parar de ignorar {{kind}} de {{name}}",
+    "added": "Problema ignorado",
+    "undo": "Desfazer"
+  },
+  "picker": {
+    "placeholder": "Pesquisar mods instalados…",
+    "results": "Resultados de {{label}}"
+  },
+  "editor": {
+    "you": "Você",
+    "community": "Comunidade",
+    "removeFrom": "Remover {{name}} de {{label}}",
+    "addTo": "Adicionar a {{label}}",
+    "tier": "Nível",
+    "communityTiers": "Comunidade: {{tiers}}",
+    "communityTiersReplaced": "Comunidade: {{tiers}} (substituído pela sua escolha)",
+    "about": "About.xml",
+    "commentPlaceholder": "Comentário…",
+    "commentOn": "Comentário sobre {{name}}",
+    "forceTop": "Forçar para o topo",
+    "forceBottom": "Forçar para o fim",
+    "duplicate": {
+      "User": "Duplicata de outra regra sua",
+      "Community": "A comunidade já diz isso"
+    }
+  },
+  "relation": {
+    "load_after": "Carregar depois de",
+    "load_before": "Carregar antes de",
+    "incompatible_with": "Incompatível com"
+  },
+  "kind": {
+    "all": "Todos os problemas",
+    "missingDependency": "Dependência ausente",
+    "incompatible": "Mod incompatível",
+    "duplicate": "Instalado mais de uma vez",
+    "unsupportedVersion": "Versão do jogo não suportada",
+    "orderViolation": "Ordem de carregamento incorreta"
+  },
+  "community": {
+    "notDownloaded": "Regras da comunidade ainda não baixadas.",
+    "status": "Regras da comunidade: {{count}} mods · atualizadas em {{date}}",
+    "updated": "Regras da comunidade atualizadas: {{count}} mods"
+  },
+  "sources": {
+    "about": "Mostrar as regras do próprio mod (About.xml)",
+    "community": "Mostrar as regras da comunidade"
+  },
+  "files": {
+    "label": "Importar e exportar",
+    "title": "Importar e exportar",
+    "description": "Salva suas regras, seus comentários e os problemas ignorados em um arquivo. Importar substitui os que você tem agora.",
+    "export": "Exportar regras…",
+    "import": "Importar regras…",
+    "exported": "Regras exportadas para {{path}}",
+    "imported": "{{rules}} regras e {{ignored}} problemas ignorados importados"
+  }
+}

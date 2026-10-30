@@ -1,0 +1,15 @@
+{
+  "title": "Texteditor",
+  "description": "Öffnet Mod-Ordner und Logs über deren Menüs. Leer lassen, um diese Optionen auszublenden.",
+  "path": "Editor-Programm",
+  "pathPlaceholder": "Pfad zum Programm des Editors",
+  "pick": "Durchsuchen…",
+  "args": "Editor-Argumente",
+  "argsHelp": "%path% steht für den Ordner oder die Datei; fehlt es, wird der Pfad am Ende angehängt.",
+  "save": "Editor speichern",
+  "clear": "Editor entfernen",
+  "saved": "Editor gespeichert",
+  "cleared": "Editor entfernt",
+  "openInEditor": "Im Editor öffnen",
+  "saveError": "Editor konnte nicht gespeichert werden"
+}

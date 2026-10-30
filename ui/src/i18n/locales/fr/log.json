@@ -1,0 +1,36 @@
+{
+  "refresh": "Actualiser",
+  "file": "Fichier journal",
+  "truncated": "Affichage de la fin d'un journal de {{megabytes}} Mo (le début est coupé pour rester rapide)",
+  "size": "{{megabytes}} Mo",
+  "loading": "Chargement du journal…",
+  "noFiles": "Aucun fichier journal trouvé. Lancez le jeu une fois pour les créer.",
+  "empty": "Ce journal est vide",
+  "filter": "Afficher",
+  "kind": {
+    "all": "Toutes les lignes",
+    "info": "Infos",
+    "warning": "Avertissements",
+    "error": "Erreurs",
+    "exception": "Exceptions",
+    "keyConflict": "Conflits de raccourcis",
+    "modProblem": "Problèmes de mods"
+  },
+  "search": "Rechercher dans le journal",
+  "mod": "Mod",
+  "allMods": "Tous les mods",
+  "live": "En direct",
+  "previousError": "Erreur précédente",
+  "nextError": "Erreur suivante",
+  "noMatches": "Aucune ligne ne correspond aux filtres",
+  "upload": {
+    "button": "Envoyer le journal",
+    "confirmTitle": "Envoyer le journal à PrivateBin ?",
+    "confirmBody": "Le journal est chiffré ici puis envoyé à privatebin.net, un service tiers. Seules les personnes ayant le lien peuvent le lire, et il expire au bout d'1 semaine. Le journal peut contenir votre nom d'utilisateur et les mods que vous utilisez.",
+    "confirm": "Envoyer",
+    "doneTitle": "Journal envoyé",
+    "doneBody": "Le lien a été copié dans le presse-papiers. Toute personne qui l'a peut lire le journal.",
+    "copy": "Copier le lien",
+    "linkName": "le lien"
+  }
+}

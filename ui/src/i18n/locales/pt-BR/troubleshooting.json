@@ -1,0 +1,96 @@
+{
+  "dialog": {
+    "title": "Solução de problemas",
+    "description": "Correções para um jogo que trava ou se comporta mal. Os arquivos redefinidos vão para a lixeira, então podem ser restaurados.",
+    "noResets": "Nenhum arquivo de configuração para redefinir.",
+    "verifyFiles": "Verificar arquivos do jogo pela Steam",
+    "openConfigFolder": "Abrir pasta de configuração"
+  },
+  "confirm": {
+    "files_one": "Este arquivo é movido para a lixeira:",
+    "files_many": "Estes {{count}} de arquivos são movidos para a lixeira:",
+    "files_other": "Estes {{count}} arquivos são movidos para a lixeira:",
+    "moveToTrash": "Mover para a lixeira"
+  },
+  "moved_one": "{{count}} arquivo movido para a lixeira",
+  "moved_many": "{{count}} de arquivos movidos para a lixeira",
+  "moved_other": "{{count}} arquivos movidos para a lixeira",
+  "moveFailed": "Não foi possível mover {{file}}: {{reason}}",
+  "verifying": "A Steam está verificando os arquivos do jogo",
+  "steam": {
+    "title": "Utilitários da Steam",
+    "description": "Correções para downloads e instalações, na biblioteca da Steam em que este jogo está. Feche a Steam antes: ela reescreve seus arquivos ao sair.",
+    "nothing": "Não há nada a fazer.",
+    "itemCount_one": "{{count}} item:",
+    "itemCount_many": "{{count}} de itens:",
+    "itemCount_other": "{{count}} itens:",
+    "deleteFailed": "Não foi possível excluir {{file}}: {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "Redefinir arquivos do jogo",
+        "button": "Redefinir arquivos do jogo",
+        "description": "Exclui os arquivos do jogo e faz a Steam baixá-los de novo. Sua pasta Mods é mantida.",
+        "confirmTitle": "Redefinir os arquivos do jogo?",
+        "confirmBody": "Estes itens são excluídos da pasta do jogo em definitivo, não movidos para a lixeira. Sua pasta Mods é mantida. Depois, a Steam verifica o jogo e baixa o que estiver faltando.",
+        "action": "Excluir e verificar",
+        "done": "Arquivos do jogo excluídos. A Steam está baixando-os de novo."
+      },
+      "ResetWorkshopMods": {
+        "label": "Redefinir mods do Workshop",
+        "button": "Redefinir mods do Workshop",
+        "description": "Exclui todos os mods do Workshop baixados e faz a Steam baixá-los de novo.",
+        "confirmTitle": "Redefinir os mods do Workshop?",
+        "confirmBody": "As pastas destes mods do Workshop são excluídas em definitivo, não movidas para a lixeira. Depois, a Steam verifica o jogo e baixa os mods de novo; suas inscrições são mantidas.",
+        "action": "Excluir e baixar de novo",
+        "done_one": "{{count}} mod do Workshop excluído. A Steam está baixando-o de novo.",
+        "done_many": "{{count}} de mods do Workshop excluídos. A Steam está baixando-os de novo.",
+        "done_other": "{{count}} mods do Workshop excluídos. A Steam está baixando-os de novo."
+      },
+      "ClearDownloadCache": {
+        "label": "Limpar cache de downloads",
+        "button": "Limpar cache",
+        "description": "Exclui a pasta de downloads incompletos da Steam, para corrigir downloads travados.",
+        "confirmTitle": "Limpar o cache de downloads da Steam?",
+        "confirmBody": "Esta pasta é excluída em definitivo. Os downloads incompletos recomeçam do zero. Reinicie a Steam depois.",
+        "action": "Excluir pasta",
+        "done": "O cache de downloads da Steam foi limpo. Reinicie a Steam."
+      },
+      "RepairLibrary": {
+        "label": "Reparar biblioteca da Steam",
+        "button": "Reparar biblioteca",
+        "description": "Faz a Steam verificar os arquivos de todos os jogos instalados nesta biblioteca.",
+        "confirmTitle": "Verificar todos os jogos da biblioteca?",
+        "confirmBody": "A Steam verifica os jogos com estes IDs de app, um após o outro. Pode demorar bastante. O Oxisort não exclui nada.",
+        "action": "Verificar jogos",
+        "done_one": "A Steam está verificando {{count}} jogo",
+        "done_many": "A Steam está verificando {{count}} de jogos",
+        "done_other": "A Steam está verificando {{count}} jogos"
+      },
+      "CleanOrphanEntries": {
+        "label": "Limpar entradas órfãs do Workshop",
+        "button": "Limpar entradas",
+        "description": "Remove os itens do Workshop que a Steam ainda lista embora a pasta deles não exista mais.",
+        "confirmTitle": "Remover as entradas órfãs do Workshop?",
+        "confirmBody": "Estes itens são removidos do arquivo appworkshop da Steam porque a pasta deles não existe. Uma cópia do arquivo é salva ao lado dele com a extensão .backup.",
+        "action": "Remover entradas",
+        "done_one": "{{count}} entrada órfã removida",
+        "done_many": "{{count}} de entradas órfãs removidas",
+        "done_other": "{{count}} entradas órfãs removidas"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "Configurações dos mods",
+      "description": "Exclui as configurações que os mods salvaram na pasta Config, para que cada mod comece com seus valores padrão. As configurações do próprio jogo e sua lista de mods ativos são mantidas.",
+      "button": "Redefinir configurações dos mods",
+      "confirm": "Redefinir configurações dos mods?"
+    },
+    "game-settings": {
+      "label": "Configurações do jogo",
+      "description": "Exclui ModsConfig.xml, Prefs.xml e KeyPrefs.xml, o que redefine as opções do jogo, os atalhos de teclado e a lista de mods ativos. Inicie o jogo uma vez pela Steam depois para regenerar o ModsConfig.xml.",
+      "button": "Redefinir configurações do jogo",
+      "confirm": "Redefinir configurações do jogo?"
+    }
+  }
+}

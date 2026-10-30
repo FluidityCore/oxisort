@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Mit SteamCMD herunterladen",
+    "done": "Fertig"
+  },
+  "phase": {
+    "error": "SteamCMD konnte nicht ausgeführt werden: {{error}}",
+    "running": "Download läuft… Die Mods werden am Ende in den Mods-Ordner des Spiels verknüpft.",
+    "cancelled": "Download abgebrochen.",
+    "finished": "Download abgeschlossen."
+  },
+  "state": {
+    "Pending": "Wartet",
+    "Downloaded": "Heruntergeladen",
+    "Failed": "Fehlgeschlagen",
+    "Skipped": "Übersprungen"
+  },
+  "installed": "SteamCMD installiert",
+  "optionsSaved": "SteamCMD-Optionen gespeichert",
+  "cacheCleared": "SteamCMD-Cache geleert"
+}

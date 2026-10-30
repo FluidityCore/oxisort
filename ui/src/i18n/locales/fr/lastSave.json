@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "new": "nouveau",
+    "newTitle": "Actif, mais absent de la dernière sauvegarde",
+    "inSave": "dans la dernière sauvegarde",
+    "inSaveTitle": "Inactif, mais présent dans la dernière sauvegarde"
+  },
+  "counter": "{{count}} diffèrent de la dernière sauvegarde",
+  "counterTitle": "Afficher uniquement les mods qui diffèrent de la dernière sauvegarde",
+  "settings": {
+    "title": "Dernière sauvegarde",
+    "compare": "Comparer la liste avec la dernière sauvegarde",
+    "help": "Repère les mods actifs absents de la dernière sauvegarde et les mods inactifs qui s'y trouvent. Nécessite une sauvegarde de partie."
+  },
+  "menu": {
+    "import": "Importer depuis une sauvegarde…"
+  },
+  "imported": "Mods de la sauvegarde chargés"
+}

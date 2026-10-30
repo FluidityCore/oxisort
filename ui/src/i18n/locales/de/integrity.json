@@ -1,0 +1,39 @@
+{
+  "menu": {
+    "duplicates": "Doppelte Mods…",
+    "unreadable": "Nicht lesbare Mods…"
+  },
+  "duplicates": {
+    "title": "Doppelte Mods",
+    "description": "Diese Mods sind in mehr als einem Ordner installiert. Oxisort verwendet die erste Kopie; lösche die nicht gewünschten.",
+    "none": "Keine doppelten Mods.",
+    "used": "In Verwendung",
+    "version": "Version {{version}}",
+    "noVersion": "Keine Version",
+    "modified": "Geändert {{date}}",
+    "protected": "Offizielle und Workshop-Kopien können hier nicht gelöscht werden.",
+    "select": "{{path}} auswählen"
+  },
+  "unreadable": {
+    "title": "Nicht lesbare Mods",
+    "description": "Ordner ohne gültige About.xml oder packageId. Das Spiel kann sie nicht laden.",
+    "none": "Keine nicht lesbaren Mods.",
+    "ignore": "Ignorieren",
+    "ignoreSelected": "Auswahl ignorieren ({{count}})",
+    "showIgnored": "{{count}} ignorierte anzeigen",
+    "protected": "Offizielle und Workshop-Ordner können hier nicht gelöscht werden.",
+    "select": "{{path}} auswählen",
+    "missingManifest": "About/About.xml fehlt"
+  },
+  "delete": {
+    "button": "Auswahl löschen ({{count}})",
+    "title_one": "Diesen Ordner löschen?",
+    "title_other": "{{count}} Ordner löschen?",
+    "description": "Sie werden in den Papierkorb verschoben und die Mod-Liste wird erneut gescannt."
+  },
+  "settings": {
+    "title": "Doppelte und nicht lesbare Mods",
+    "openAfterScan": "Nach jedem Scan überprüfen",
+    "help": "Öffnet nach dem Scan das Fenster der doppelten oder nicht lesbaren Mods, sofern es solche gibt."
+  }
+}
