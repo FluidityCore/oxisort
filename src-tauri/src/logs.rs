@@ -2,7 +2,7 @@
 //! never a path.
 
 use std::fs::{self, File};
-use std::io::{Read, Seek, SeekFrom};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -20,6 +20,8 @@ pub struct LogFile {
     pub size: u64,
     /// Seconds since the Unix epoch.
     pub modified: u64,
+    /// Milliseconds since the Unix epoch, for comparing against a launch time.
+    pub modified_ms: u64,
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
@@ -31,6 +33,8 @@ pub struct LogContent {
     pub truncated: bool,
     /// Where in the file the text ends: where watching for new lines starts.
     pub offset: u64,
+    /// Original, one-based number of the first returned line.
+    pub first_line: u64,
 }
 
 /// The `.log` files directly inside `dir`, newest first. Empty if it can't be read.
@@ -43,8 +47,8 @@ pub fn list(dir: &Path) -> Vec<LogFile> {
         .filter_map(|entry| log_file(&entry))
         .collect();
     logs.sort_by(|a, b| {
-        b.modified
-            .cmp(&a.modified)
+        b.modified_ms
+            .cmp(&a.modified_ms)
             .then_with(|| a.name.cmp(&b.name))
     });
     logs
@@ -61,6 +65,7 @@ fn log_file(entry: &fs::DirEntry) -> Option<LogFile> {
         name,
         size: meta.len(),
         modified: modified.as_secs(),
+        modified_ms: modified.as_millis() as u64,
     })
 }
 
@@ -71,7 +76,7 @@ pub fn read(dir: &Path, name: &str) -> Result<LogContent, CommandError> {
     let mut file = File::open(&path).map_err(io)?;
     let size = file.metadata().map_err(io)?.len();
     let skipped = size.saturating_sub(MAX_LOG_BYTES);
-    file.seek(SeekFrom::Start(skipped)).map_err(io)?;
+    let skipped_lines = count_newlines(&mut file, skipped).map_err(io)?;
     let mut bytes = Vec::new();
     file.take(MAX_LOG_BYTES)
         .read_to_end(&mut bytes)
@@ -81,7 +86,22 @@ pub fn read(dir: &Path, name: &str) -> Result<LogContent, CommandError> {
         size,
         truncated: skipped > 0,
         offset: skipped + bytes.len() as u64,
+        first_line: 1 + skipped_lines + u64::from(skipped > 0 && bytes.contains(&b'\n')),
     })
+}
+
+/// Count the omitted prefix in fixed-size blocks, never allocating the whole log.
+fn count_newlines(file: &mut File, bytes: u64) -> std::io::Result<u64> {
+    let mut prefix = file.take(bytes);
+    let mut buffer = [0_u8; 64 * 1024];
+    let mut lines = 0;
+    loop {
+        let read = prefix.read(&mut buffer)?;
+        if read == 0 {
+            return Ok(lines);
+        }
+        lines += buffer[..read].iter().filter(|&&byte| byte == b'\n').count() as u64;
+    }
 }
 
 /// The path of the listed log `name` in `dir`. Never a path outside it.
@@ -151,6 +171,7 @@ mod tests {
         assert_eq!(content.text, "ok \u{fffd} line\n");
         assert!(!content.truncated);
         assert_eq!(content.offset, 10);
+        assert_eq!(content.first_line, 1);
         let _ = fs::remove_dir_all(dir);
     }
 
@@ -172,12 +193,16 @@ mod tests {
     fn keeps_only_the_end_of_a_large_log() {
         let dir = temp_dir("large");
         let line = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n";
-        let lines = (MAX_LOG_BYTES as usize / line.len()) + 100;
+        let lines = (MAX_LOG_BYTES as usize / line.len()) + 2000;
         write(&dir, "Player.log", line.repeat(lines).as_bytes(), 1);
         let content = read(&dir, "Player.log").expect("large log is readable");
         assert!(content.truncated);
         assert_eq!(content.size, (line.len() * lines) as u64);
         assert!(content.text.len() as u64 <= MAX_LOG_BYTES);
+        assert_eq!(
+            content.first_line as usize,
+            lines - content.text.lines().count() + 1
+        );
         assert!(
             content
                 .text
@@ -192,5 +217,21 @@ mod tests {
         assert_eq!(decode(b"tial\nwhole\n", true), "whole\n");
         assert_eq!(decode(b"whole\n", false), "whole\n");
         assert_eq!(decode(b"no newline", true), "no newline");
+    }
+
+    #[test]
+    fn listing_preserves_subsecond_modification_times() {
+        let dir = temp_dir("subseconds");
+        for (name, millis) in [("Player-prev.log", 100_250), ("Player.log", 100_750)] {
+            write(&dir, name, b"Error: failed", 1);
+            File::options()
+                .write(true)
+                .open(dir.join(name))
+                .and_then(|file| file.set_modified(UNIX_EPOCH + Duration::from_millis(millis)))
+                .expect("set subsecond timestamp");
+        }
+        assert_eq!(list(&dir)[0].name, "Player.log");
+        assert_eq!(list(&dir)[0].modified_ms, 100_750);
+        let _ = fs::remove_dir_all(dir);
     }
 }

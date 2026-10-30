@@ -171,6 +171,7 @@ test("comparison uses the next older log and normalizes hidden trace frames too"
   const files = ["current.log", "previous.log", "old.log"].map((name, index) => ({
     name,
     modified: 30 - index,
+    modified_ms: (30 - index) * 1000,
     size: 0,
   }));
   expect(previousLog(files, "current.log")).toBe("previous.log");
