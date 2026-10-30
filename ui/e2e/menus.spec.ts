@@ -24,6 +24,7 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
     items: [
       "Add mod",
       "Replacements",
+      "GitHub mods…",
       "Check for mod updates",
       "Activate dependencies",
       /^Duplicate mods…/,
@@ -63,7 +64,7 @@ test("the submenus list their items", async ({ app }) => {
   const submenus: Array<[string[], string[]]> = [
     [
       ["Mods", "Add mod"],
-      ["Zip file", "Zip URL", "Git repository"],
+      ["Zip file", "Zip URL", "Git repository", "GitHub release"],
     ],
     [
       ["Tools", "Textures"],
