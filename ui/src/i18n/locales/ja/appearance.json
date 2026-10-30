@@ -14,7 +14,13 @@
     "blue": "ブルー",
     "green": "グリーン",
     "rose": "ローズ",
-    "amber": "アンバー"
+    "amber": "アンバー",
+    "violet": "バイオレット",
+    "teal": "ティール",
+    "orange": "オレンジ",
+    "slate": "スレート",
+    "nord": "ノルド",
+    "contrast": "ハイコントラスト"
   },
   "font_family": {
     "label": "フォント",

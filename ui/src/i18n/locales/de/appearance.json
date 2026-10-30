@@ -14,7 +14,13 @@
     "blue": "Blau",
     "green": "Grün",
     "rose": "Rosa",
-    "amber": "Bernstein"
+    "amber": "Bernstein",
+    "violet": "Violett",
+    "teal": "Petrol",
+    "orange": "Orange",
+    "slate": "Schiefer",
+    "nord": "Nord",
+    "contrast": "Hoher Kontrast"
   },
   "font_family": {
     "label": "Schriftart",
