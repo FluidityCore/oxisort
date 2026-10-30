@@ -17,12 +17,6 @@
     "Clone": "このインスタンスのコピー",
     "CloneHelp": "設定、履歴、リスト、メモ、ルールもコピーされます。"
   },
-  "rename": {
-    "menu": "名前を変更…",
-    "title": "インスタンス名の変更",
-    "description": "変更されるのは名前だけで、何も移動されません。",
-    "confirm": "名前を変更"
-  },
   "delete": {
     "menu": "削除…",
     "title": "{{name}}を削除しますか？",
@@ -35,8 +29,28 @@
   "backedUp": "バックアップを{{path}}に保存しました",
   "restored": "{{name}}として復元しました",
   "cover": {
-    "menu": "カバー",
     "change": "カバーを変更",
-    "remove": "カバーを削除"
+    "remove": "カバーを削除",
+    "label": "カバー",
+    "preview": "カバーのプレビュー"
+  },
+  "actions": "その他の操作",
+  "edit": {
+    "menu": "編集…",
+    "title": "インスタンスを編集",
+    "description": "名前とカバーを変更します。カバーの変更はすぐに適用されます。"
+  },
+  "share": {
+    "label": "共有",
+    "copied": "リンクをコピーしました"
+  },
+  "reorder": {
+    "handle": "{{name}}を並べ替え",
+    "list": "インスタンスの順序",
+    "instructions": "スペースで選択し、矢印キーで移動、スペースで配置、Escapeでキャンセルします。",
+    "started": "{{name}}を選択しました。",
+    "position": "{{count}}件中{{position}}番目。",
+    "finished": "インスタンスを配置しました。",
+    "cancelled": "並べ替えをキャンセルしました。"
   }
 }

@@ -20,22 +20,39 @@ type LinkActionsProps = {
 /** The state of importing a list from a link and of sharing it. */
 export function useLinkActions(props: LinkActionsProps) {
   const [importOpen, setImportOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
   const [link, setLink] = useState("");
-  const [shared, setShared] = useState<SharedList | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const sharing = useShareLinkActions(props.onShareRentry);
   const importLink = async () => {
-    setBusy(true);
+    setImporting(true);
     try {
       if (await props.onImportLink(link)) setImportOpen(false);
     } finally {
-      setBusy(false);
+      setImporting(false);
     }
   };
-  const share = async () => {
+  return {
+    ...sharing,
+    importOpen,
+    setImportOpen,
+    link,
+    setLink,
+    importLink,
+    busy: importing || sharing.busy,
+  };
+}
+
+/** Shared feedback for uploading a list from the File menu or an instance. */
+export function useShareLinkActions<Args extends unknown[]>(
+  onShare: (...args: Args) => Promise<SharedList | null>,
+) {
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shared, setShared] = useState<SharedList | null>(null);
+  const [busy, setBusy] = useState(false);
+  const share = async (...args: Args) => {
     setBusy(true);
     try {
-      const result = await props.onShareRentry();
+      const result = await onShare(...args);
       if (result) {
         setShared(result);
         setShareOpen(true);
@@ -44,18 +61,7 @@ export function useLinkActions(props: LinkActionsProps) {
       setBusy(false);
     }
   };
-  return {
-    importOpen,
-    setImportOpen,
-    shareOpen,
-    setShareOpen,
-    link,
-    setLink,
-    shared,
-    busy,
-    importLink,
-    share,
-  };
+  return { shareOpen, setShareOpen, shared, busy, share };
 }
 
 /** Both dialogs live outside the File menu, which closes on selection. */
@@ -102,7 +108,11 @@ function ImportLinkDialog({ actions }: { actions: LinkActions }) {
   );
 }
 
-function SharedLinkDialog({ actions }: { actions: LinkActions }) {
+export function SharedLinkDialog({
+  actions,
+}: {
+  actions: Pick<LinkActions, "shared" | "shareOpen" | "setShareOpen">;
+}) {
   const { t } = useTranslation();
   return (
     <Dialog open={actions.shareOpen} onOpenChange={actions.setShareOpen}>

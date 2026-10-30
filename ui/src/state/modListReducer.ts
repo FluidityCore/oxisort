@@ -264,7 +264,7 @@ function sortInactive(state: ReadyState, ids: string[], sort = state.inactiveSor
   return sortMods(ids, state.mods, state, sort);
 }
 
-function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod[]> } {
+export function indexMods(scanned: Mod[]): { mods: ModsById; copies: Record<string, Mod[]> } {
   const all: Record<string, Mod[]> = {};
   for (const mod of scanned) (all[mod.id.id] ??= []).push(mod);
   const mods = Object.fromEntries(Object.entries(all).map(([id, list]) => [id, list[0]]));

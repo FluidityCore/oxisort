@@ -63,8 +63,10 @@ async function replaceCover(app: App, file: string): Promise<void> {
   const card = app.page.getByRole("article", { name: "Default", exact: true });
   const previous = await card.getByTestId("instance-cover").getAttribute("src");
   const replacement = await writeImage(app, file, "#b58c2c");
-  await card.getByRole("button", { name: "Cover", exact: true }).click();
-  await app.page.getByRole("menuitem", { name: "Change cover" }).click();
+  await editDefault(app);
+  await app.page.getByRole("dialog").getByRole("button", { name: "Change cover" }).click();
+  await expect(app.page.getByRole("img", { name: "Cover preview" })).toBeVisible();
+  await app.page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
   await expect(card.getByTestId("instance-cover")).not.toHaveAttribute("src", previous ?? "");
   await expect
     .poll(() => readFile(join(app.sandbox.configDir, "rimworld", "cover.png")))
@@ -97,8 +99,15 @@ test("games, instances and mods connect through breadcrumbs", async ({ app }) =>
   await expect(page.getByRole("heading", { name: "RimWorld instances" })).toBeVisible();
   const card = page.getByRole("article", { name: "Default", exact: true });
   await expect(card).toContainText("Active mods: 4");
-  await expect(card.getByRole("button", { name: "Delete…" })).toBeDisabled();
-  await expect(card.getByRole("button", { name: "Rename…" })).toBeDisabled();
+  await card.getByRole("button", { name: "More actions" }).click();
+  await expect(page.getByRole("menuitem", { name: "Delete…" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await editDefault(app);
+  await expect(page.getByRole("textbox", { name: "Instance name" })).toBeDisabled();
+  await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
   await captureThemes(page, "instances");
   await button(page, "List").click();
   await card.getByRole("button", { name: "Open", exact: true }).press("Enter");
@@ -209,9 +218,13 @@ test.describe("instance cover images", () => {
       .getByRole("button")
       .click();
     const card = app.page.getByRole("article", { name: "Default", exact: true });
-    await card.getByRole("button", { name: "Cover", exact: true }).click();
-    await expect(app.page.getByRole("menuitem", { name: "Remove cover" })).toHaveCount(0);
-    await app.page.getByRole("menuitem", { name: "Change cover" }).click();
+    await editDefault(app);
+    await expect(
+      app.page.getByRole("dialog").getByRole("button", { name: "Remove cover" }),
+    ).toBeDisabled();
+    await app.page.getByRole("dialog").getByRole("button", { name: "Change cover" }).click();
+    await expect(app.page.getByRole("img", { name: "Cover preview" })).toBeVisible();
+    await app.page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
     await expect(card.getByTestId("instance-cover")).toHaveAttribute("data-source", "instance");
     const saved = join(app.sandbox.configDir, "rimworld", "cover.png");
     expect(await readFile(saved)).toEqual(image);
@@ -220,8 +233,10 @@ test.describe("instance cover images", () => {
     await button(app.page, "List").click();
     await expectDecoded(app.page, "instance-cover");
     await captureThemes(app.page, "instance-cover-list");
-    await card.getByRole("button", { name: "Cover", exact: true }).click();
-    await app.page.getByRole("menuitem", { name: "Remove cover" }).click();
+    await editDefault(app);
+    await app.page.getByRole("dialog").getByRole("button", { name: "Remove cover" }).click();
+    await expect(app.page.getByRole("img", { name: "Cover preview" })).toHaveCount(0);
+    await app.page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
     await expect(card.getByTestId("instance-cover")).toHaveAttribute("data-source", "game");
     await expect
       .poll(() =>
@@ -271,3 +286,11 @@ test.describe("running game confirmation from the library", () => {
     await expect(app.page.getByText("Game launched", { exact: true })).toHaveCount(0);
   });
 });
+
+async function editDefault(app: App): Promise<void> {
+  await app.page
+    .getByRole("article", { name: "Default", exact: true })
+    .getByRole("button", { name: "More actions" })
+    .click();
+  await app.page.getByRole("menuitem", { name: "Edit…", exact: true }).click();
+}

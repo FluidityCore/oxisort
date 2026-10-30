@@ -3,6 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 import { InstanceDialogs, type InstanceDialog } from "@/components/instances/InstanceDialogs";
+import { InstanceOrdering } from "@/components/library/InstanceOrdering";
+import { SharedLinkDialog } from "@/components/toolbar/ListLinkDialogs";
+import { useInstanceShare } from "@/hooks/useInstanceShare";
 import { InstanceCard } from "@/components/library/InstanceCard";
 import { LibraryHeader } from "@/components/library/LibraryHeader";
 import { Button } from "@/components/ui/button";
@@ -108,8 +111,38 @@ function LayoutControls({
   );
 }
 
-function InstanceGrid({ game, instances, layout, ask, onOpen }: Omit<ContentProps, "showError">) {
-  const { t } = useTranslation();
+type GridProps = Omit<ContentProps, "showError">;
+
+function InstanceGrid(props: GridProps) {
+  const sharing = useInstanceShare();
+  return (
+    <>
+      <InstanceOrdering
+        instances={props.instances.summaries}
+        onReorder={props.instances.actions.reorder}
+      >
+        {(busy) => (
+          <InstanceCards
+            {...props}
+            busy={busy || sharing.busy}
+            onShare={(key) => void sharing.share(key)}
+          />
+        )}
+      </InstanceOrdering>
+      <SharedLinkDialog actions={sharing} />
+    </>
+  );
+}
+
+function InstanceCards({
+  game,
+  instances,
+  layout,
+  ask,
+  onOpen,
+  busy,
+  onShare,
+}: GridProps & { busy: boolean; onShare: (key: string) => void }) {
   const hero = useLibraryImage(game.id, "hero").data;
   const className =
     layout.layout === "cards"
@@ -127,18 +160,21 @@ function InstanceGrid({ game, instances, layout, ask, onOpen }: Omit<ContentProp
           onOpen={onOpen}
           onDialog={ask}
           onBackup={(key) => void instances.actions.backup(key)}
-          onSetCover={(key) => void instances.actions.setCover(key)}
-          onClearCover={(key) => void instances.actions.clearCover(key)}
+          onShare={onShare}
+          busy={busy}
         />
       ))}
-      <Button
-        variant="outline"
-        className="h-auto min-h-24 border-dashed"
-        onClick={() => ask("new", game.id)}
-      >
-        <Plus />
-        {t("instances.new.title")}
-      </Button>
+      <NewInstanceButton onClick={() => ask("new", game.id)} />
     </div>
+  );
+}
+
+function NewInstanceButton({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Button variant="outline" className="h-auto min-h-24 border-dashed" onClick={onClick}>
+      <Plus />
+      {t("instances.new.title")}
+    </Button>
   );
 }
