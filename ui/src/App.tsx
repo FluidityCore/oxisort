@@ -32,6 +32,7 @@ import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
 import { useStartupOrphanCleanup } from "@/hooks/useOrphanTextures";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
+import { GameBackdrop } from "@/components/library/GameBackdrop";
 import { GamesScreen } from "@/components/library/GamesScreen";
 import { InstancesScreen } from "@/components/library/InstancesScreen";
 import { gameOf } from "@/lib/games";
@@ -81,15 +82,34 @@ export function App() {
 
 /** Three local screens; the manager still remounts per instance. */
 function GameScreen() {
-  const { state, select, browse, refresh } = useGames();
+  const games = useGames();
+  const { state } = games;
   if (state.status !== "ready")
     return <GameScreenStatus message={state.status === "error" ? state.message : undefined} />;
+  return (
+    <>
+      {state.screen !== "games" && (
+        <GameBackdrop key={gameOf(state.gameId)} gameId={gameOf(state.gameId)} />
+      )}
+      <LibraryScreens {...games} state={state} />
+    </>
+  );
+}
+
+type Games = ReturnType<typeof useGames>;
+type LibraryProps = Omit<Games, "state"> & {
+  state: Extract<Games["state"], { status: "ready" }>;
+};
+
+/** The games, the instances of one game, or the mod manager of one instance. */
+function LibraryScreens({ state, select, browse, refresh }: LibraryProps) {
   const onGames = () => browse("games");
   if (state.screen === "games")
     return (
       <GamesScreen
         games={state.games}
         onOpen={(id) => browse("instances", id)}
+        onOpenInstance={(key, launch) => void select(key, launch)}
         onRefresh={() => void refresh()}
       />
     );
@@ -271,6 +291,7 @@ function ModManager({
     save: listReady ? saveList : undefined,
     settings: openSettings,
     search: focusSearch,
+    log: () => setLogOpen((open) => !open),
   });
 
   return (

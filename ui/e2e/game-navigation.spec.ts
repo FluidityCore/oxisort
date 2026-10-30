@@ -87,7 +87,7 @@ async function expectDecoded(page: Page, testId: string): Promise<void> {
 test("games, instances and mods connect through breadcrumbs", async ({ app }) => {
   const page = app.page;
   const navigation = page.getByRole("navigation", { name: "Navigation" });
-  await navigation.getByRole("button", { name: "Oxisort", exact: true }).click();
+  await navigation.getByRole("button", { name: "Games", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Games", exact: true })).toBeVisible();
   await captureThemes(page, "games");
   const gameButton = page
@@ -115,7 +115,7 @@ test("games, instances and mods connect through breadcrumbs", async ({ app }) =>
   await navigation.getByRole("button", { name: "RimWorld", exact: true }).click();
   await expect(button(page, "List")).toHaveAttribute("aria-pressed", "true");
   await captureThemes(page, "instances-list");
-  await navigation.getByRole("button", { name: "Oxisort", exact: true }).click();
+  await navigation.getByRole("button", { name: "Games", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Games", exact: true })).toBeVisible();
 });
 

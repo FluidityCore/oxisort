@@ -69,6 +69,8 @@
     "list": "リスト",
     "startupTitle": "起動",
     "startup": "ゲーム画面から開始する",
-    "startupHelp": "無効の場合、最後に使用したインスタンスを開きます。"
+    "startupHelp": "無効の場合、最後に使用したインスタンスを開きます。",
+    "continue": "続ける",
+    "recent": "最近使用"
   }
 }

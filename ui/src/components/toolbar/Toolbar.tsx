@@ -1,4 +1,4 @@
-import { ArrowDownUp, Play, RefreshCw, Save } from "lucide-react";
+import { ArrowDownUp, Play, RefreshCw, Save, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
@@ -71,7 +71,10 @@ export function Toolbar(props: ToolbarProps) {
   const { scan } = props;
   return (
     <header className="flex flex-col border-b">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5">
+      <div className="flex items-center px-2 py-1">
+        <ToolbarMenus {...props} />
+      </div>
+      <div className="flex items-center gap-x-4 border-t bg-muted/40 px-3 py-1.5">
         <Breadcrumbs
           game={props.games.find((game) => game.id === gameOf(props.gameId))}
           gameId={props.gameId}
@@ -79,9 +82,6 @@ export function Toolbar(props: ToolbarProps) {
           onInstances={props.onInstances}
           onSelect={props.onSelectGame}
         />
-        <ToolbarMenus {...props} />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/40 px-3 py-1">
         {scan && <GameSummary scan={scan} />}
         <DailyActions {...props} />
       </div>
@@ -156,7 +156,8 @@ function DailyActions(props: ToolbarProps) {
   const { t } = useTranslation();
   const { scan, busy } = props;
   return (
-    <div className="ml-auto flex items-center gap-2">
+    <div className="ml-auto flex shrink-0 items-center gap-2">
+      <LogButton open={props.logOpen} onToggle={props.onToggleLog} />
       <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
         <RefreshCw /> {t("toolbar.rescan")}
       </Button>
@@ -173,13 +174,36 @@ function DailyActions(props: ToolbarProps) {
   );
 }
 
+/** Shows the game's log in place of the mod lists, and back; pressed while the log is open. */
+function LogButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant={open ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={open}
+          aria-keyshortcuts="Control+L"
+          onClick={onToggle}
+        >
+          <ScrollText /> {t("toolbar.log")}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        {t("toolbar.log")} ({SHORTCUTS.log.label})
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /** Game version and folder of the scanned install; the folder shrinks first and shows in full on hover. */
 function GameSummary({ scan }: { scan: ScanResult }) {
   const { game_version: version, paths } = scan;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <p className="flex min-w-0 flex-1 basis-48 items-baseline gap-1.5 text-xs text-muted-foreground">
+        <p className="flex min-w-0 flex-1 items-baseline gap-1.5 text-xs text-muted-foreground">
           {version && <span className="shrink-0 font-medium text-foreground">v{version}</span>}
           <span className="truncate">{paths.game_dir}</span>
         </p>
