@@ -1306,6 +1306,8 @@ export type Mod_Deserialize = {
 	version?: string | null,
 	/**  Free-text description written by the mod author. */
 	description?: string | null,
+	/**  One line taken from the start of `description`, if it has prose. */
+	summary?: string | null,
 	/**  The mod's web page, if it declares one. */
 	url?: string | null,
 	/**  Preview image shipped with the mod. */
@@ -1337,6 +1339,8 @@ export type Mod_Serialize = {
 	version: string | null,
 	/**  Free-text description written by the mod author. */
 	description: string | null,
+	/**  One line taken from the start of `description`, if it has prose. */
+	summary: string | null,
 	/**  The mod's web page, if it declares one. */
 	url: string | null,
 	/**  Preview image shipped with the mod. */

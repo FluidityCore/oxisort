@@ -6,9 +6,11 @@ mod adapter;
 mod dependencies;
 mod graph;
 mod ids;
+mod markup;
 mod model;
 mod rules;
 mod sort;
+mod summary;
 mod validate;
 
 #[cfg(test)]
@@ -24,4 +26,5 @@ pub use ids::{GameId, ModId};
 pub use model::Mod;
 pub use rules::{ExtraRelations, RuleSet};
 pub use sort::{Pull, SortError, SortRules, Tier, sort};
+pub use summary::summarize;
 pub use validate::{Issue, IssueKind, Severity, validate};

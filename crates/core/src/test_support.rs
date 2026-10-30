@@ -11,6 +11,7 @@ pub fn test_mod(id: &str) -> Mod {
         name: format!("Test Mod {id}"),
         version: None,
         description: None,
+        summary: None,
         url: None,
         preview: None,
         authors: Vec::new(),
