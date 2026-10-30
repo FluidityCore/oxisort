@@ -32,6 +32,10 @@ import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
 import { useStartupOrphanCleanup } from "@/hooks/useOrphanTextures";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
+import { GamesScreen } from "@/components/library/GamesScreen";
+import { InstancesScreen } from "@/components/library/InstancesScreen";
+import { gameOf } from "@/lib/games";
+import { useLaunchOnReady } from "@/hooks/useLaunchOnReady";
 import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
@@ -75,35 +79,58 @@ export function App() {
   );
 }
 
-/** Picks the game, then shows its mod manager, remounted per game so no state leaks between them. */
+/** Three local screens; the manager still remounts per instance. */
 function GameScreen() {
-  const { t } = useTranslation();
-  const { state, select } = useGames();
-  if (state.status === "loading") {
+  const { state, select, browse, refresh } = useGames();
+  if (state.status !== "ready")
+    return <GameScreenStatus message={state.status === "error" ? state.message : undefined} />;
+  const onGames = () => browse("games");
+  if (state.screen === "games")
     return (
-      <div className="h-screen">
-        <Centered>
-          <LoaderCircle className="animate-spin" /> {t("common.loading")}
-        </Centered>
-      </div>
+      <GamesScreen
+        games={state.games}
+        onOpen={(id) => browse("instances", id)}
+        onRefresh={() => void refresh()}
+      />
     );
-  }
-  if (state.status === "error") {
+  const game = state.games.find((entry) => entry.id === gameOf(state.gameId));
+  if (state.screen === "instances" && game)
     return (
-      <div className="h-screen">
-        <Centered>{state.message}</Centered>
-      </div>
+      <InstancesScreen
+        key={game.id}
+        game={game}
+        onGames={onGames}
+        onOpen={(key, launch) => void select(key, launch)}
+        onRefresh={() => void refresh()}
+      />
     );
-  }
   return (
     <LoadTimesProvider gameId={state.gameId}>
       <ModManager
         key={state.gameId}
         gameId={state.gameId}
         games={state.games}
-        onSelectGame={select}
+        launchOnReady={state.launch}
+        onSelectGame={(key) => void select(key)}
+        onGames={onGames}
+        onInstances={() => browse("instances", gameOf(state.gameId))}
       />
     </LoadTimesProvider>
+  );
+}
+
+function GameScreenStatus({ message }: { message?: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex h-screen flex-col">
+      <Centered>
+        {message ?? (
+          <>
+            <LoaderCircle className="animate-spin" /> {t("common.loading")}
+          </>
+        )}
+      </Centered>
+    </div>
   );
 }
 
@@ -183,9 +210,19 @@ type ModManagerProps = {
   gameId: string;
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
+  onGames: () => void;
+  onInstances: () => void;
+  launchOnReady: boolean;
 };
 
-function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
+function ModManager({
+  gameId,
+  games,
+  onSelectGame,
+  onGames,
+  onInstances,
+  launchOnReady,
+}: ModManagerProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
@@ -219,6 +256,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     ...discard
   } = useModManager(gameId, showMissing);
   const listReady = state.status === "ready";
+  useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
   const importList = () => discard.guard(() => void files.importList());
   const importSave = () => discard.guard(() => void files.importSave());
@@ -241,6 +279,8 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         gameId={gameId}
         games={games}
         onSelectGame={(next) => discard.guard(() => onSelectGame(next))}
+        onGames={() => discard.guard(onGames)}
+        onInstances={() => discard.guard(onInstances)}
         scan={state.status === "ready" ? state.scan : null}
         busy={state.status === "loading"}
         unsaved={unsaved}

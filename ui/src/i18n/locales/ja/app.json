@@ -50,5 +50,25 @@
     "appended_other": "{{count}}個のMODを追加しました。ゲームに反映するには保存してください。",
     "exported_other": "{{count}}個のMODを{{path}}にエクスポートしました",
     "copied_other": "{{count}}個のMODをクリップボードにコピーしました"
+  },
+  "library": {
+    "navigation": "ナビゲーション",
+    "games": "ゲーム",
+    "detected": "検出済み",
+    "notDetected": "未検出",
+    "instanceCount": "インスタンス数: {{total}}",
+    "instances": "{{game}}のインスタンス",
+    "open": "開く",
+    "never": "未使用",
+    "version": "ゲームのバージョン",
+    "unknown": "不明",
+    "activeMods": "有効なMOD",
+    "lastUsed": "最終使用",
+    "duplicate": "複製",
+    "cards": "カード",
+    "list": "リスト",
+    "startupTitle": "起動",
+    "startup": "ゲーム画面から開始する",
+    "startupHelp": "無効の場合、最後に使用したインスタンスを開きます。"
   }
 }
