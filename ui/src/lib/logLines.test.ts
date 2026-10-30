@@ -15,6 +15,7 @@ import {
 } from "./logLines";
 
 const MATCHER = compileRules({
+  known_issues: [],
   key_conflicts: ["key binding conflict"],
   mod_problems: ["could not resolve cross-reference"],
 });

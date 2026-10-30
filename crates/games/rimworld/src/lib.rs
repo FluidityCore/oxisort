@@ -67,6 +67,7 @@ impl GameAdapter for RimWorld {
     // Adapted from RimSort app/views/player_log_tab.py (GPL-3.0).
     fn log_rules(&self) -> LogRules {
         LogRules {
+            known_issues: &[],
             key_conflicts: &["key binding conflict"],
             mod_problems: &[
                 r"\[[^\]]+\].*(error|warning|exception)",

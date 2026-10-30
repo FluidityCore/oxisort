@@ -23,6 +23,7 @@ export type LogLine = {
   exception: boolean;
   keyConflict: boolean;
   modProblem: boolean;
+  knownIssues: string[];
   /** `HH:MM:SS`: the time the line itself carries, or when it arrived while following; else null. */
   time: string | null;
 };
@@ -40,7 +41,11 @@ export const EMPTY_STATS: LogStats = {
 };
 
 /** The game's own line patterns, compiled. */
-export type LogMatcher = { keyConflicts: RegExp[]; modProblems: RegExp[] };
+export type LogMatcher = {
+  keyConflicts: RegExp[];
+  modProblems: RegExp[];
+  knownIssues: { id: string; pattern: RegExp }[];
+};
 
 // Generic patterns shared by Unity and .NET logs; no game-specific wording.
 const EXCEPTION_PATTERN = /exception/i;
@@ -50,7 +55,14 @@ const WARNING_PATTERN = /warning/i;
 /** Compiles the patterns the game adapter gave for its own kinds of lines. */
 export function compileRules(rules: LogRules): LogMatcher {
   const compile = (patterns: string[]) => patterns.map((pattern) => new RegExp(pattern, "i"));
-  return { keyConflicts: compile(rules.key_conflicts), modProblems: compile(rules.mod_problems) };
+  return {
+    keyConflicts: compile(rules.key_conflicts),
+    modProblems: compile(rules.mod_problems),
+    knownIssues: rules.known_issues.map(({ id, pattern }) => ({
+      id,
+      pattern: new RegExp(pattern, "i"),
+    })),
+  };
 }
 
 /** How a log line should be highlighted: errors win over warnings. */
@@ -83,6 +95,9 @@ export function classify(text: string, matcher: LogMatcher, arrived: Date | null
     exception: EXCEPTION_PATTERN.test(text),
     keyConflict: matcher.keyConflicts.some((pattern) => pattern.test(text)),
     modProblem: matcher.modProblems.some((pattern) => pattern.test(text)),
+    knownIssues: matcher.knownIssues
+      .filter(({ pattern }) => pattern.test(text))
+      .map(({ id }) => id),
     time: embeddedTime(text) ?? (arrived ? clockTime(arrived) : null),
   };
 }

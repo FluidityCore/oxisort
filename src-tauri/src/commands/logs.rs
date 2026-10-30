@@ -31,6 +31,13 @@ static WATCHES: LazyLock<FileSearches> = LazyLock::new(FileSearches::default);
 pub struct LogRules {
     pub key_conflicts: Vec<String>,
     pub mod_problems: Vec<String>,
+    pub known_issues: Vec<KnownIssue>,
+}
+
+#[derive(Debug, Serialize, specta::Type)]
+pub struct KnownIssue {
+    pub id: String,
+    pub pattern: String,
 }
 
 /// The game's log files, newest first.
@@ -64,6 +71,14 @@ pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules
     Ok(LogRules {
         key_conflicts: owned(rules.key_conflicts),
         mod_problems: owned(rules.mod_problems),
+        known_issues: rules
+            .known_issues
+            .iter()
+            .map(|issue| KnownIssue {
+                id: issue.id.into(),
+                pattern: issue.pattern.into(),
+            })
+            .collect(),
     })
 }
 
