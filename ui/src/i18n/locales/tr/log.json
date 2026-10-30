@@ -32,5 +32,15 @@
     "doneBody": "Bağlantı panoya kopyalandı. Bağlantıya sahip olan herkes günlüğü okuyabilir.",
     "copy": "Bağlantıyı kopyala",
     "linkName": "bağlantı"
-  }
+  },
+  "times": "Zaman damgaları",
+  "timesHint": "RimWorld günlüğüne saat yazmaz: satırlar Canlı açıkken geldikleri saati ya da kendi içerdikleri saati alır.",
+  "export": {
+    "save": "Görünen satırları kaydet…",
+    "copy": "Görünen satırları kopyala",
+    "saved": "Günlük {{path}} konumuna kaydedildi",
+    "copied": "Görünen satırlar panoya kopyalandı"
+  },
+  "view": "Görünüm",
+  "actions": "Diğer işlemler"
 }

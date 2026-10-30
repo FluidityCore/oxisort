@@ -4,7 +4,10 @@ import {
   EMPTY_STATS,
   addStats,
   classify,
+  clockTime,
   compileRules,
+  embeddedTime,
+  exportText,
   filterLines,
   splitLog,
   stepError,
@@ -84,4 +87,29 @@ test("stepping goes to the next and previous error, going round", () => {
 test("splitting a log drops the empty line a final newline leaves", () => {
   expect(splitLog("a\r\nb\n")).toEqual(["a", "b"]);
   expect(splitLog("")).toEqual([]);
+});
+
+test("a line keeps the clock time it carries, or the time it arrived while following", () => {
+  expect(embeddedTime("[12:34:56] [HugsLib] loaded")).toBe("12:34:56");
+  expect(embeddedTime("09:05:01.123 Autosaving")).toBe("09:05:01");
+  expect(embeddedTime("Autosaving... (game tick 1240)")).toBeNull();
+  expect(embeddedTime("ratio 1:2:3x")).toBeNull();
+  const arrived = new Date(2026, 9, 30, 7, 3, 9);
+  expect(classify("Loading mod Harmony", MATCHER).time).toBeNull();
+  expect(classify("Loading mod Harmony", MATCHER, arrived).time).toBe("07:03:09");
+  expect(classify("[12:00:00] line", MATCHER, arrived).time).toBe("12:00:00");
+  expect(clockTime(arrived)).toBe("07:03:09");
+});
+
+test("exported lines get their time in front only when asked and not already in the text", () => {
+  const arrived = new Date(2026, 9, 30, 7, 3, 9);
+  const lines = [
+    classify("Loading mod Harmony", MATCHER, arrived),
+    classify("[12:00:00] own time", MATCHER),
+    classify("no time", MATCHER),
+  ];
+  expect(exportText(lines, false)).toBe("Loading mod Harmony\n[12:00:00] own time\nno time\n");
+  expect(exportText(lines, true)).toBe(
+    "[07:03:09] Loading mod Harmony\n[12:00:00] own time\nno time\n",
+  );
 });

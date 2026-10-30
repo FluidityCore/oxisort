@@ -32,5 +32,15 @@
     "doneBody": "Der Link wurde in die Zwischenablage kopiert. Jeder, der ihn hat, kann das Log lesen.",
     "copy": "Link kopieren",
     "linkName": "Link"
-  }
+  },
+  "times": "Zeitstempel",
+  "timesHint": "RimWorld schreibt keine Uhrzeiten ins Protokoll: Zeilen erhalten die Uhrzeit ihres Eintreffens, solange Live aktiv ist, oder die, die sie selbst enthalten.",
+  "export": {
+    "save": "Sichtbare Zeilen speichern…",
+    "copy": "Sichtbare Zeilen kopieren",
+    "saved": "Protokoll gespeichert unter {{path}}",
+    "copied": "Sichtbare Zeilen in die Zwischenablage kopiert"
+  },
+  "view": "Ansicht",
+  "actions": "Weitere Aktionen"
 }

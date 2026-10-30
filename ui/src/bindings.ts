@@ -432,6 +432,11 @@ export const commands = {
 	 *  encrypted here first, and returns the link that opens it.
 	 */
 	uploadLog: (gameId: string, name: string) => typedError<string, CommandError>(__TAURI_INVOKE("upload_log", { gameId, name })),
+	/**
+	 *  Asks where to save, then writes `text` (the lines the UI shows, already
+	 *  filtered) there. Returns the file's path, or `None` if the user cancelled.
+	 */
+	exportLogLines: (text: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_log_lines", { text })),
 	/**  The config file groups that can be reset, omitting groups with no files. */
 	listConfigResets: (gameId: string) => typedError<ConfigResetInfo[], CommandError>(__TAURI_INVOKE("list_config_resets", { gameId })),
 	/**
