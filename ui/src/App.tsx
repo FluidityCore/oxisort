@@ -308,6 +308,7 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
       )}
       <SettingsDialog
         gameId={gameId}
+        paths={state.status === "ready" ? state.scan.paths : null}
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         onFolderChanged={rescan}
