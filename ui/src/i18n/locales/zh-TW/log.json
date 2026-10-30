@@ -1,0 +1,36 @@
+{
+  "refresh": "重新整理",
+  "file": "日誌檔",
+  "truncated": "顯示 {{megabytes}} MB 日誌的結尾（為保持流暢，已截去開頭）",
+  "size": "{{megabytes}} MB",
+  "loading": "正在載入日誌…",
+  "noFiles": "找不到日誌檔。請先啟動一次遊戲以建立日誌。",
+  "empty": "此日誌是空的",
+  "filter": "顯示",
+  "kind": {
+    "all": "所有行",
+    "info": "資訊",
+    "warning": "警告",
+    "error": "錯誤",
+    "exception": "例外",
+    "keyConflict": "按鍵綁定衝突",
+    "modProblem": "模組問題"
+  },
+  "search": "搜尋日誌",
+  "mod": "模組",
+  "allMods": "所有模組",
+  "live": "即時",
+  "previousError": "上一個錯誤",
+  "nextError": "下一個錯誤",
+  "noMatches": "沒有符合篩選條件的行",
+  "upload": {
+    "button": "上傳日誌",
+    "confirmTitle": "要將日誌上傳到 PrivateBin 嗎？",
+    "confirmBody": "日誌會先在本機加密，再傳送到第三方服務 privatebin.net。只有取得連結的人才能讀取，並且會在 1 週後到期。日誌可能包含您的使用者名稱與所使用的模組。",
+    "confirm": "上傳",
+    "doneTitle": "日誌已上傳",
+    "doneBody": "連結已複製到剪貼簿。任何取得連結的人都能讀取此日誌。",
+    "copy": "複製連結",
+    "linkName": "連結"
+  }
+}

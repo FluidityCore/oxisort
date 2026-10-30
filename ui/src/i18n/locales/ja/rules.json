@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "ルール",
+    "description": "コミュニティのルールと食い違う場合は、あなたのルールが優先されます。読み込み順に適用するには並べ替えてください。",
+    "sortNow": "今すぐ並べ替え"
+  },
+  "modChoice": {
+    "label": "MOD",
+    "rulesFor": "{{name}}のルール",
+    "pick": "編集するMODを選択",
+    "editAnother": "別のMODを編集",
+    "modToEdit": "編集するMOD"
+  },
+  "ignored": {
+    "label": "無視した問題",
+    "title": "無視した問題（{{count}}）",
+    "none": "無視している問題はありません。",
+    "stop": "無視をやめる",
+    "stopLabel": "{{name}}の{{kind}}の無視をやめる",
+    "added": "問題を無視しました",
+    "undo": "元に戻す"
+  },
+  "picker": {
+    "placeholder": "インストール済みのMODを検索…",
+    "results": "{{label}}の検索結果"
+  },
+  "editor": {
+    "you": "あなた",
+    "community": "コミュニティ",
+    "removeFrom": "{{name}}を{{label}}から削除",
+    "addTo": "{{label}}に追加",
+    "tier": "階層",
+    "communityTiers": "コミュニティ：{{tiers}}",
+    "communityTiersReplaced": "コミュニティ：{{tiers}}（あなたの選択で置き換え済み）",
+    "about": "About.xml",
+    "commentPlaceholder": "コメント…",
+    "commentOn": "{{name}}へのコメント",
+    "forceTop": "最上部に固定",
+    "forceBottom": "最下部に固定",
+    "duplicate": {
+      "User": "あなたの別のルールと重複しています",
+      "Community": "コミュニティのルールにすでに含まれています"
+    }
+  },
+  "relation": {
+    "load_after": "後に読み込む",
+    "load_before": "前に読み込む",
+    "incompatible_with": "互換性なし"
+  },
+  "kind": {
+    "all": "すべての問題",
+    "missingDependency": "依存関係の不足",
+    "incompatible": "互換性のないMOD",
+    "duplicate": "複数回インストール",
+    "unsupportedVersion": "未対応のゲームバージョン",
+    "orderViolation": "読み込み順の誤り"
+  },
+  "community": {
+    "notDownloaded": "コミュニティルールはまだダウンロードされていません。",
+    "status": "コミュニティルール：{{count}}個のMOD · 更新日：{{date}}",
+    "updated": "コミュニティルールを更新しました：{{count}}個のMOD"
+  },
+  "sources": {
+    "about": "MOD自身のルール（About.xml）を表示",
+    "community": "コミュニティルールを表示"
+  },
+  "files": {
+    "label": "インポートとエクスポート",
+    "title": "インポートとエクスポート",
+    "description": "ルール、そのコメント、無視した問題をファイルに保存します。インポートすると、現在のものは置き換えられます。",
+    "export": "ルールをエクスポート…",
+    "import": "ルールをインポート…",
+    "exported": "ルールを{{path}}にエクスポートしました",
+    "imported": "{{rules}}件のルールと{{ignored}}件の無視した問題をインポートしました"
+  }
+}

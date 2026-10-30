@@ -1,0 +1,33 @@
+{
+  "title": "外観",
+  "description": "アプリ全体にすぐ反映されます。",
+  "saveError": "外観を保存できませんでした",
+  "theme_mode": {
+    "label": "テーマ",
+    "system": "システム",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "color_theme": {
+    "label": "アクセントカラー",
+    "default": "ニュートラル",
+    "blue": "ブルー",
+    "green": "グリーン",
+    "rose": "ローズ",
+    "amber": "アンバー"
+  },
+  "font_family": {
+    "label": "フォント",
+    "default": "デフォルト",
+    "system": "システム",
+    "serif": "セリフ",
+    "mono": "等幅"
+  },
+  "font_size": {
+    "label": "フォントサイズ",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "extra_large": "特大"
+  }
+}

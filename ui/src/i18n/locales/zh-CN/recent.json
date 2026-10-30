@@ -1,0 +1,13 @@
+{
+  "row": {
+    "title": "最近 {{days}} 天内有更新",
+    "openChangelog": "最近 {{days}} 天内有更新——打开 Workshop 更新日志"
+  },
+  "counter": "{{count}} 个最近更新",
+  "counterTitle": "仅显示最近更新的模组",
+  "settings": {
+    "title": "最近更新的模组",
+    "days": "视为“最近”的天数",
+    "help": "Workshop 在该天数内更新过的模组会被视为最近更新（没有 Workshop 时间时，则以文件改动时间为准）。"
+  }
+}

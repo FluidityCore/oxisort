@@ -1,0 +1,84 @@
+{
+  "dialog": {
+    "title": "疑難排解",
+    "description": "修復會當機或行為異常的遊戲。重設的檔案會移至資源回收筒，因此可以還原。",
+    "noResets": "沒有可重設的設定檔。",
+    "verifyFiles": "透過 Steam 驗證遊戲檔案",
+    "openConfigFolder": "開啟設定資料夾"
+  },
+  "confirm": {
+    "files_other": "這 {{count}} 個檔案將移至資源回收筒：",
+    "moveToTrash": "移至資源回收筒"
+  },
+  "moved_other": "已將 {{count}} 個檔案移至資源回收筒",
+  "moveFailed": "無法移動 {{file}}：{{reason}}",
+  "verifying": "Steam 正在驗證遊戲檔案",
+  "steam": {
+    "title": "Steam 工具",
+    "description": "修復此遊戲所在 Steam 遊戲庫的下載與安裝問題。請先關閉 Steam：它在結束時會改寫自己的檔案。",
+    "nothing": "沒有需要處理的項目。",
+    "itemCount_other": "{{count}} 個項目：",
+    "deleteFailed": "無法刪除 {{file}}：{{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "重設遊戲檔案",
+        "button": "重設遊戲檔案",
+        "description": "刪除遊戲的檔案並讓 Steam 重新下載。您的 Mods 資料夾會保留。",
+        "confirmTitle": "要重設遊戲檔案嗎？",
+        "confirmBody": "這些項目會從遊戲資料夾中永久刪除，不會移至資源回收筒。您的 Mods 資料夾會保留。Steam 接著會驗證遊戲並下載缺少的內容。",
+        "action": "刪除並驗證",
+        "done": "已刪除遊戲檔案。Steam 正在重新下載。"
+      },
+      "ResetWorkshopMods": {
+        "label": "重設 Workshop 模組",
+        "button": "重設 Workshop 模組",
+        "description": "刪除所有已下載的 Workshop 模組，並讓 Steam 重新下載。",
+        "confirmTitle": "要重設 Workshop 模組嗎？",
+        "confirmBody": "這些 Workshop 模組的資料夾會永久刪除，不會移至資源回收筒。Steam 接著會驗證遊戲並重新下載模組；您仍會保持訂閱。",
+        "action": "刪除並重新下載",
+        "done_other": "已刪除 {{count}} 個 Workshop 模組。Steam 正在重新下載。"
+      },
+      "ClearDownloadCache": {
+        "label": "清除下載快取",
+        "button": "清除快取",
+        "description": "刪除 Steam 存放未完成下載的資料夾，以修復卡住的下載。",
+        "confirmTitle": "要清除 Steam 的下載快取嗎？",
+        "confirmBody": "此資料夾會永久刪除。未完成的下載將從頭開始。之後請重新啟動 Steam。",
+        "action": "刪除資料夾",
+        "done": "已清除 Steam 的下載快取。請重新啟動 Steam。"
+      },
+      "RepairLibrary": {
+        "label": "修復 Steam 遊戲庫",
+        "button": "修復遊戲庫",
+        "description": "讓 Steam 驗證此遊戲庫中所有已安裝遊戲的檔案。",
+        "confirmTitle": "要驗證遊戲庫中的每個遊戲嗎？",
+        "confirmBody": "Steam 會依序驗證這些應用程式 ID 的遊戲，可能需要相當長的時間。Oxisort 不會刪除任何內容。",
+        "action": "驗證遊戲",
+        "done_other": "Steam 正在驗證 {{count}} 個遊戲"
+      },
+      "CleanOrphanEntries": {
+        "label": "清理孤立的 Workshop 項目",
+        "button": "清理項目",
+        "description": "移除 Steam 仍列出、但資料夾已不存在的 Workshop 項目。",
+        "confirmTitle": "要移除孤立的 Workshop 項目嗎？",
+        "confirmBody": "這些項目的資料夾不存在，因此會從 Steam 的 appworkshop 檔案中移除。該檔案的副本會以副檔名 .backup 儲存在旁邊。",
+        "action": "移除項目",
+        "done_other": "已移除 {{count}} 個孤立項目"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "模組設定",
+      "description": "刪除模組儲存在 Config 資料夾中的設定，讓每個模組都回到預設值。遊戲本身的設定與您的已啟用模組清單會保留。",
+      "button": "重設模組設定",
+      "confirm": "要重設模組設定嗎？"
+    },
+    "game-settings": {
+      "label": "遊戲設定",
+      "description": "刪除 ModsConfig.xml、Prefs.xml 與 KeyPrefs.xml，這會重設遊戲的選項、按鍵綁定與已啟用模組清單。之後請透過 Steam 啟動一次遊戲以重新產生 ModsConfig.xml。",
+      "button": "重設遊戲設定",
+      "confirm": "要重設遊戲設定嗎？"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "title": "在文件中搜索",
+  "description": "在模组文件中查找文本，不会阻塞应用。你可以随时停止。",
+  "query": "要搜索的文本",
+  "placeholder": "文本或模式…",
+  "search": "搜索",
+  "stop": "停止",
+  "scope": {
+    "label": "搜索范围",
+    "all": "所有模组",
+    "active": "已启用的模组",
+    "inactive": "未启用的模组",
+    "config": "游戏配置文件夹"
+  },
+  "options": {
+    "caseSensitive": "区分大小写",
+    "regex": "正则表达式",
+    "dataOnly": "仅 .{{extension}} 文件",
+    "skipTranslations": "跳过翻译",
+    "skipGit": "跳过 .git",
+    "skipSource": "跳过 Source",
+    "skipTextures": "跳过 Textures"
+  },
+  "configFolder": "游戏配置",
+  "searching_other": "正在搜索…目前已有 {{count}} 个匹配",
+  "done_other": "在搜索的 {{files}} 个文件中找到 {{count}} 个匹配",
+  "truncated_other": "已在 {{count}} 个匹配处停止。请缩小搜索范围以查看其余结果。",
+  "cancelled_other": "搜索已停止，共 {{count}} 个匹配",
+  "openFile": "打开文件",
+  "openFolder": "在文件夹中显示",
+  "copyPath": "复制路径"
+}

@@ -1,0 +1,13 @@
+{
+  "row": {
+    "title": "過去{{days}}日以内に更新",
+    "openChangelog": "過去{{days}}日以内に更新 — Workshopの更新履歴を開く"
+  },
+  "counter": "最近更新：{{count}}個",
+  "counterTitle": "最近更新されたMODのみ表示",
+  "settings": {
+    "title": "最近更新されたMOD",
+    "days": "最近とみなす日数",
+    "help": "Workshopでその日数以内に更新されたMOD（Workshopの更新日時がない場合は、ファイルが変更されたMOD）を、最近更新されたMODとみなします。"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "title": "모양",
+  "description": "앱 전체에 즉시 적용됩니다.",
+  "saveError": "모양을 저장하지 못했습니다",
+  "theme_mode": {
+    "label": "테마",
+    "system": "시스템",
+    "light": "라이트",
+    "dark": "다크"
+  },
+  "color_theme": {
+    "label": "강조 색상",
+    "default": "중립",
+    "blue": "파랑",
+    "green": "초록",
+    "rose": "로즈",
+    "amber": "호박색"
+  },
+  "font_family": {
+    "label": "글꼴",
+    "default": "기본",
+    "system": "시스템",
+    "serif": "세리프",
+    "mono": "고정폭"
+  },
+  "font_size": {
+    "label": "글꼴 크기",
+    "small": "작게",
+    "medium": "보통",
+    "large": "크게",
+    "extra_large": "매우 크게"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "GitHub 模組",
+    "description": "從 GitHub 發行版本安裝的模組。",
+    "empty": "尚未從 GitHub 發行版本安裝任何模組。",
+    "check": "檢查更新",
+    "updateSelected": "更新所選項目（{{count}}）",
+    "autoUpdate": "自動更新",
+    "selectMod": "選取 {{name}}",
+    "newer": "{{tag}} 已推出",
+    "upToDate": "所有 GitHub 模組都是最新版本",
+    "updates": "有 {{count}} 個 GitHub 模組可更新"
+  },
+  "release": {
+    "installTitle": "安裝 GitHub 發行版本",
+    "switchTitle": "變更 {{name}} 的版本",
+    "description": "選擇要安裝的發行版本與 zip 檔案。",
+    "repoLabel": "GitHub 儲存庫",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "尋找發行版本",
+    "versionLabel": "發行版本",
+    "assetLabel": "Zip 檔案",
+    "prerelease": "預先發行",
+    "installed": "已安裝",
+    "noReleases": "此儲存庫沒有附帶 zip 檔案的發行版本。",
+    "install": "安裝",
+    "change": "變更版本"
+  },
+  "menu": {
+    "release": "GitHub 發行版本",
+    "panel": "GitHub 模組…",
+    "chooseRelease": "選擇發行版本…"
+  },
+  "details": {
+    "from": "來自 GitHub：{{repo}} {{tag}}",
+    "changeVersion": "變更版本"
+  },
+  "installed": "已從 GitHub 安裝 {{name}}",
+  "switched": "{{name}} 現為 {{tag}}",
+  "updated": "已更新：{{names}}",
+  "failed": "{{name}}：{{reason}}",
+  "autoUpdated": "已從 GitHub 更新：{{names}}"
+}

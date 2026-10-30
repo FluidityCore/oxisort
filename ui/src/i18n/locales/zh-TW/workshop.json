@@ -1,0 +1,55 @@
+{
+  "subscribe": {
+    "title": "要訂閱 {{count}} 個模組嗎？",
+    "description": "此頁面是一個收藏集。Steam 會下載其中所有項目。",
+    "confirm": "訂閱",
+    "progress": "正在透過 Steam 訂閱…",
+    "done": "已訂閱 {{count}} 個模組。Steam 正在下載。",
+    "rescan": "重新掃描",
+    "failed": "無法訂閱 {{id}}：{{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "尚未下載。",
+    "status": "{{count}} 個模組 · 更新於 {{date}}",
+    "updated": "已更新 Workshop 資料庫：{{count}} 個模組",
+    "needed": "需要 Workshop 資料庫：請在「設定」>「資料庫」中下載。"
+  },
+  "translations": {
+    "added_other": "已新增 {{count}} 個翻譯",
+    "none": "沒有可新增的翻譯"
+  },
+  "blacklist": {
+    "title": "要下載黑名單中的模組嗎？",
+    "description": "Steam DB 建議不要使用這些模組。您可以略過它們，或仍要下載。",
+    "list": "黑名單中的模組",
+    "skip": "略過黑名單中的模組",
+    "download": "仍要下載"
+  },
+  "downloads": {
+    "title": "Workshop 下載清單",
+    "description": "您從 Workshop 瀏覽器或以 ID 新增的項目。可使用 Steam 或 SteamCMD 一次全部下載。",
+    "placeholder": "項目或收藏集 ID，或 Workshop 頁面 URL",
+    "input": "項目 ID 或 URL",
+    "onlyMissing": "僅顯示缺少的",
+    "add": "新增",
+    "empty": "清單是空的。請從 Workshop 瀏覽器或以 ID 新增項目。",
+    "clear": "清空清單",
+    "remove": "移除 {{name}}",
+    "installed": "已安裝",
+    "withSteam": "使用 Steam 下載（{{count}}）",
+    "withSteamCmd": "使用 SteamCMD 下載（{{count}}）",
+    "added_other": "已將 {{count}} 個項目新增至下載清單",
+    "nothingNew": "沒有新的項目可新增：{{listed}} 個已在清單中，{{installed}} 個已安裝"
+  },
+  "browser": {
+    "back": "返回",
+    "address": "網址",
+    "installed": "已安裝",
+    "added": "已新增",
+    "addToList": "加入清單",
+    "addAll": "全部加入（{count}）",
+    "addMissing": "加入缺少的（{count}）",
+    "subscribe": "訂閱",
+    "list": "清單：{count}"
+  }
+}

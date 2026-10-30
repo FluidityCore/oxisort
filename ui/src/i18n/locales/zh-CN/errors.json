@@ -1,0 +1,21 @@
+{
+  "noActiveList": "游戏尚未创建启用模组列表。保存时将自动创建。",
+  "gameNotFound": "未找到游戏：{{detail}}",
+  "unknownGame": "不支持的游戏：{{detail}}",
+  "notScanned": "尚未扫描模组。",
+  "unknownMod": "未找到模组：{{detail}}",
+  "unavailable": "不可用：{{detail}}",
+  "cycle": "依赖循环：{{cycles}}",
+  "alreadyRunning": "游戏已在运行。",
+  "network": "下载失败：{{detail}}",
+  "internal": "意外错误：{{detail}}",
+  "issue": {
+    "installedInactive": "已安装但未启用",
+    "notInstalled": "未安装",
+    "requires": "需要 {{mods}}（{{where}}）",
+    "incompatible": "与 {{mods}} 不兼容",
+    "duplicate_other": "已安装 {{count}} 次",
+    "unsupportedVersion": "未声明支持游戏版本 {{versions}}",
+    "orderViolation": "应在 {{mods}} 之后加载"
+  }
+}

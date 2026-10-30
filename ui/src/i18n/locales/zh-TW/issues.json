@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "{{errors}} 個錯誤 · {{warnings}} 個警告",
+    "summaryUnreadable": "{{errors}} 個錯誤 · {{warnings}} 個警告 · {{unreadable}} 個無法讀取",
+    "ignored": "已忽略 {{count}} 項",
+    "activateDependencies": "啟用相依項目",
+    "missing": "缺少 {{count}} 個",
+    "ignore": "忽略",
+    "ignoreIssue": "忽略此問題",
+    "ignoreMod": "忽略此模組的所有問題",
+    "unreadableMods": "無法讀取的模組（{{count}}）"
+  },
+  "missingDialog": {
+    "title": "缺少的模組",
+    "description": "已啟用清單中的模組，或其所需要但尚未安裝的模組。",
+    "nothing": "沒有缺少任何模組。",
+    "notInstalled": "未安裝",
+    "dependencies": "缺少的相依項目",
+    "inActiveList": "在已啟用清單中",
+    "requiredBy": "{{mods}} 需要此模組",
+    "download": "使用 SteamCMD 下載（{{count}}）",
+    "workshopLabel": "在 Workshop 開啟 {{name}}",
+    "workshop": "Workshop",
+    "copyIdLabel": "複製 ID {{id}}",
+    "copyId": "複製 ID",
+    "searchLabel": "搜尋 {{id}}",
+    "search": "搜尋",
+    "removeLabel": "移除 {{id}}",
+    "remove": "移除",
+    "copied": "已複製 {{id}}",
+    "copyFailed": "無法複製到剪貼簿"
+  },
+  "sortReview": {
+    "title": "缺少的相依項目",
+    "description": "部分已啟用的模組需要尚未啟用的模組。請在排序前選擇處理方式。",
+    "showSatisfied": "顯示已滿足的相依項目",
+    "group": {
+      "inactive": "已安裝但未啟用",
+      "missing": "未安裝",
+      "satisfied": "已啟用"
+    },
+    "activate": "啟用 {{name}}",
+    "requiredBy": "{{mods}} 需要此模組",
+    "workshop": "Workshop",
+    "search": "搜尋",
+    "download": "SteamCMD",
+    "sortWithout": "不新增直接排序",
+    "addAndSort": "新增所選項目並排序"
+  }
+}

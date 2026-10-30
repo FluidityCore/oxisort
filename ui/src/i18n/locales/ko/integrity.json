@@ -1,0 +1,38 @@
+{
+  "menu": {
+    "duplicates": "중복 모드…",
+    "unreadable": "읽을 수 없는 모드…"
+  },
+  "duplicates": {
+    "title": "중복 모드",
+    "description": "이 모드들은 둘 이상의 폴더에 설치되어 있습니다. Oxisort는 첫 번째 사본을 사용합니다. 필요 없는 사본은 삭제하세요.",
+    "none": "중복 모드가 없습니다.",
+    "used": "사용 중",
+    "version": "버전 {{version}}",
+    "noVersion": "버전 없음",
+    "modified": "수정일 {{date}}",
+    "protected": "공식 및 Workshop 사본은 여기서 삭제할 수 없습니다.",
+    "select": "{{path}} 선택"
+  },
+  "unreadable": {
+    "title": "읽을 수 없는 모드",
+    "description": "유효한 About.xml 또는 packageId가 없는 폴더입니다. 게임이 로드할 수 없습니다.",
+    "none": "읽을 수 없는 모드가 없습니다.",
+    "ignore": "무시",
+    "ignoreSelected": "선택 항목 무시 ({{count}})",
+    "showIgnored": "무시한 항목 {{count}}개 표시",
+    "protected": "공식 및 Workshop 폴더는 여기서 삭제할 수 없습니다.",
+    "select": "{{path}} 선택",
+    "missingManifest": "About/About.xml 없음"
+  },
+  "delete": {
+    "button": "선택 항목 삭제 ({{count}})",
+    "title_other": "폴더 {{count}}개를 삭제할까요?",
+    "description": "휴지통으로 이동되며 모드 목록을 다시 스캔합니다."
+  },
+  "settings": {
+    "title": "중복 및 읽을 수 없는 모드",
+    "openAfterScan": "스캔할 때마다 검토",
+    "help": "스캔 후 중복되거나 읽을 수 없는 모드가 있으면 해당 패널을 엽니다."
+  }
+}

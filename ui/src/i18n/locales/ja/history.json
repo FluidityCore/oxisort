@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "履歴",
+    "description": "ゲームに保存したリストの一覧です。+N / -M は、復元したときに現在のリストへ追加・削除されるMODの数です。2つのリストにチェックを入れると比較できます。",
+    "empty": "保存したリストはまだありません。保存するたびにここへ追加されます。"
+  },
+  "row": {
+    "mods": "{{count}}個のMOD",
+    "difference": "差分",
+    "compare": "比較",
+    "note": "メモ",
+    "notePlaceholder": "メモを追加",
+    "export": "エクスポート",
+    "restore": "復元"
+  },
+  "compare": {
+    "label": "比較",
+    "title": "{{from}} → {{to}}",
+    "same": "この2つのリストは同じです。",
+    "installed": "異なるMODのうち、{{installed}}個は現在インストール済みで、{{uninstalled}}個は未インストールです。",
+    "added": "追加（{{count}}）",
+    "removed": "削除（{{count}}）",
+    "reordered": "順序変更（{{count}}）",
+    "notInstalled": "未インストール"
+  },
+  "limit": {
+    "label": "保持するリスト数",
+    "help": "古いリストは次回の保存時に削除されます。"
+  },
+  "restored": "{{date}}のリストを復元しました。ゲームに反映するには保存してください。"
+}

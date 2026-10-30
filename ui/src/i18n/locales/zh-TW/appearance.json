@@ -1,0 +1,33 @@
+{
+  "title": "外觀",
+  "description": "立即套用至整個應用程式。",
+  "saveError": "無法儲存外觀設定",
+  "theme_mode": {
+    "label": "主題",
+    "system": "跟隨系統",
+    "light": "淺色",
+    "dark": "深色"
+  },
+  "color_theme": {
+    "label": "強調色",
+    "default": "中性",
+    "blue": "藍色",
+    "green": "綠色",
+    "rose": "玫瑰色",
+    "amber": "琥珀色"
+  },
+  "font_family": {
+    "label": "字型",
+    "default": "預設",
+    "system": "系統",
+    "serif": "襯線體",
+    "mono": "等寬"
+  },
+  "font_size": {
+    "label": "字型大小",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "extra_large": "特大"
+  }
+}

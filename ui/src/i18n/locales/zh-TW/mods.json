@@ -1,0 +1,252 @@
+{
+  "officialContent": {
+    "title": "缺少官方內容",
+    "description": "遊戲可能無法使用此清單啟動，因為未安裝這些官方套件：{{ids}}。",
+    "saveAnyway": "仍要儲存"
+  },
+  "deleteDialog": {
+    "title_other": "要刪除 {{count}} 個模組嗎？",
+    "description": "這些模組的資料夾會移至資源回收筒，並重新掃描模組清單。"
+  },
+  "dnd": {
+    "carrying": "{{count}} 個模組"
+  },
+  "unsubscribeDialog": {
+    "title_other": "要取消訂閱 {{count}} 個模組嗎？",
+    "description": "Steam 會移除這些模組的檔案。",
+    "confirm": "取消訂閱"
+  },
+  "options": {
+    "working": "處理中…",
+    "failed": "{{id}} 失敗：{{reason}}",
+    "deleteKeepDds": {
+      "menu": "刪除並保留 .dds…",
+      "title_other": "要刪除 {{count}} 個模組並保留其材質嗎？",
+      "description": "其資料夾中除了 .dds 材質以外的所有內容都會移至資源回收筒。",
+      "confirm": "刪除",
+      "done_other": "已刪除 {{count}} 個模組，並保留其 .dds 材質"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "刪除並取消訂閱…",
+      "title_other": "要刪除並取消訂閱 {{count}} 個模組嗎？",
+      "description": "Steam 會取消訂閱這些模組，其資料夾也會立即移至資源回收筒。",
+      "confirm": "刪除並取消訂閱",
+      "done_other": "已刪除並取消訂閱 {{count}} 個模組"
+    },
+    "resubscribe": {
+      "menu": "重新訂閱…",
+      "title_other": "要重新訂閱 {{count}} 個模組嗎？",
+      "description": "Steam 會先取消訂閱再重新訂閱，因此會重新下載。其資料夾會先清空，僅保留 .dds 材質。",
+      "confirm": "重新訂閱",
+      "done_other": "已重新訂閱 {{count}} 個模組。Steam 正在下載。"
+    },
+    "redownload": {
+      "menu": "使用 SteamCMD 重新下載…",
+      "title_other": "要使用 SteamCMD 重新下載 {{count}} 個模組嗎？",
+      "description": "其檔案（.dds 材質除外）會移至資源回收筒，再由 SteamCMD 重新下載。",
+      "confirm": "重新下載"
+    },
+    "toLocal": {
+      "menu": "轉換為本機模組…",
+      "title_other": "要將 {{count}} 個模組轉換為本機模組嗎？",
+      "description": "其資料夾會複製到本機模組資料夾。接著 Steam 會取消訂閱 Workshop 模組，SteamCMD 模組則會失去連結。",
+      "confirm": "轉換",
+      "done_other": "已將 {{count}} 個模組轉換為本機模組"
+    },
+    "toWorkshop": {
+      "menu": "轉換為 Workshop 模組…",
+      "title_other": "要將 {{count}} 個模組轉換為 Workshop 模組嗎？",
+      "description": "Steam 會訂閱其 Workshop 項目並下載。接著其本機副本會移至資源回收筒。",
+      "confirm": "轉換",
+      "done_other": "已訂閱 {{count}} 個模組。Steam 正在下載；本機副本已在資源回收筒中。"
+    },
+    "toSteamCmd": {
+      "menu": "轉換為 SteamCMD 模組…",
+      "title_other": "要將 {{count}} 個模組轉換為 SteamCMD 模組嗎？",
+      "description": "SteamCMD 會下載其 Workshop 項目。每個本機副本會在其下載完成並建立連結後移至資源回收筒。",
+      "confirm": "轉換"
+    }
+  },
+  "divider": {
+    "newName": "新增分隔線",
+    "nameLabel": "分隔線名稱",
+    "expand": "展開 {{name}}",
+    "collapse": "收合 {{name}}",
+    "rename": "重新命名 {{name}}",
+    "delete": "刪除 {{name}}"
+  },
+  "filter": {
+    "label": "篩選",
+    "errors": "錯誤",
+    "warnings": "警告",
+    "recent": "最近更新",
+    "recentTitle": "最近 {{days}} 天內更新",
+    "panel": {
+      "open": "更多篩選",
+      "title": "篩選",
+      "type": "類型",
+      "types": {
+        "all": "全部",
+        "code": "C#",
+        "data": "僅 XML"
+      },
+      "tags": "標籤",
+      "untagged": "無標籤",
+      "noTagsYet": "還沒有任何模組帶有標籤。",
+      "tagMode": "標籤比對方式",
+      "tagModes": {
+        "any": "任一",
+        "anyTitle": "至少符合所選標籤其中之一的模組",
+        "all": "全部",
+        "allTitle": "符合所有所選標籤的模組"
+      },
+      "color": "顏色",
+      "colorOption": "依{{color}}篩選",
+      "noColor": "無顏色",
+      "display": "被篩選掉的模組",
+      "hide": "隱藏",
+      "dim": "淡化",
+      "clear": "清除篩選"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "有錯誤",
+    "hasWarnings": "有警告"
+  },
+  "description": {
+    "label": "說明",
+    "showMore": "顯示更多",
+    "showLess": "顯示較少"
+  },
+  "details": {
+    "empty": "選取模組即可查看其詳細資料。",
+    "preview": "{{name}} 預覽圖",
+    "openFolder": "開啟資料夾",
+    "requires": "需要",
+    "loadsAfter": "在其後載入",
+    "loadsBefore": "在其前載入",
+    "incompatibleWith": "不相容於",
+    "workshopLink": "Workshop：{{name}}",
+    "by": "作者：{{authors}}",
+    "size": "大小",
+    "installedTimes": "已安裝 {{count}} 次",
+    "used": "使用中",
+    "communityRules": "社群規則",
+    "replacement": "替代模組",
+    "useInstead": "改用 {{name}}",
+    "alreadyInstalled": "已安裝",
+    "openPage": "開啟頁面"
+  },
+  "listPanel": {
+    "addDividerLabel": "新增分隔線",
+    "addDivider": "分隔線",
+    "search": "搜尋…"
+  },
+  "menu": {
+    "copyId_other": "複製 ID",
+    "copiedId_other": "ID",
+    "copyUrl_other": "複製 URL",
+    "copiedUrls": "URL",
+    "openFolder": "開啟資料夾",
+    "openWebPage": "開啟網頁",
+    "editRules": "編輯規則…",
+    "notes": "備註…",
+    "updateGit": "從 Git 更新",
+    "optimizeTextures": "最佳化材質",
+    "cleanTextures": "刪除最佳化材質…",
+    "addDividerAbove": "在上方新增分隔線",
+    "addDividerBelow": "在下方新增分隔線",
+    "activate": "啟用",
+    "deactivate": "停用",
+    "unsubscribe": "取消訂閱…",
+    "delete": "刪除…",
+    "options": "刪除與轉換"
+  },
+  "notes": {
+    "title": "備註",
+    "color": "顏色",
+    "colorOption": "顏色：{{color}}",
+    "clear": "清除",
+    "removeTag": "移除標籤 {{tag}}",
+    "addTag": "新增標籤…",
+    "newTag": "新標籤",
+    "comment": "註解",
+    "commentPlaceholder": "註解…",
+    "hasComment": "有註解"
+  },
+  "colors": {
+    "red": "紅色",
+    "orange": "橙色",
+    "yellow": "黃色",
+    "green": "綠色",
+    "blue": "藍色",
+    "purple": "紫色",
+    "pink": "粉紅色",
+    "gray": "灰色"
+  },
+  "tooltip": {
+    "version": "版本",
+    "supported": "支援的版本",
+    "path": "路徑",
+    "modified": "修改時間"
+  },
+  "row": {
+    "activate": "啟用 {{name}}",
+    "deactivate": "停用 {{name}}"
+  },
+  "sort": {
+    "label": "排序依據",
+    "ascending": "遞增",
+    "descending": "遞減",
+    "name": "名稱",
+    "author": "作者",
+    "size": "資料夾大小",
+    "modified": "修改時間",
+    "version": "版本",
+    "packageId": "Package ID",
+    "color": "顏色",
+    "tags": "標籤",
+    "remoteUpdated": "Workshop 更新時間"
+  },
+  "translations": {
+    "show": "顯示翻譯狀態",
+    "add": "新增翻譯",
+    "installed": "翻譯：{{names}}"
+  },
+  "report": {
+    "header": "模組清單：{{count}} 個模組",
+    "notInstalled": "{{id}}（未安裝）"
+  },
+  "toast": {
+    "sorted": "模組已排序",
+    "saved": "已儲存 {{count}} 個已啟用的模組",
+    "missingActive": "有 {{count}} 個已啟用的模組尚未安裝：{{ids}}",
+    "view": "檢視",
+    "sortAction": "排序",
+    "activatedDependencies_other": "已啟用 {{count}} 個相依項目",
+    "movedToBin": "已將 {{count}} 個模組移至資源回收筒",
+    "deleteFailed": "無法刪除 {{id}}：{{reason}}",
+    "unsubscribing": "正在透過 Steam 取消訂閱…",
+    "unsubscribed": "已取消訂閱 {{count}} 個模組。Steam 稍後會移除它們。",
+    "unsubscribeFailed": "無法取消訂閱 {{id}}：{{reason}}",
+    "noDependencies": "沒有需要啟用的未啟用相依項目"
+  },
+  "search": {
+    "field": "搜尋範圍",
+    "fields": {
+      "all": "所有欄位",
+      "name": "名稱",
+      "author": "作者",
+      "packageId": "Package ID",
+      "workshopId": "Workshop ID",
+      "version": "版本",
+      "notes": "備註",
+      "tags": "標籤"
+    }
+  },
+  "source": {
+    "official": "官方",
+    "local": "本機",
+    "workshop": "workshop"
+  }
+}

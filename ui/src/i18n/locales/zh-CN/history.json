@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "历史记录",
+    "description": "已保存到游戏的列表。+N / -M 表示恢复某个列表会在当前列表中增加和移除多少个模组。勾选两个列表即可进行比较。",
+    "empty": "还没有已保存的列表。每次保存都会在此添加一条。"
+  },
+  "row": {
+    "mods": "{{count}} 个模组",
+    "difference": "差异",
+    "compare": "比较",
+    "note": "备注",
+    "notePlaceholder": "添加备注",
+    "export": "导出",
+    "restore": "恢复"
+  },
+  "compare": {
+    "label": "比较",
+    "title": "{{from}} → {{to}}",
+    "same": "这两个列表完全相同。",
+    "installed": "在有差异的模组中，{{installed}} 个已安装，{{uninstalled}} 个未安装。",
+    "added": "新增（{{count}}）",
+    "removed": "移除（{{count}}）",
+    "reordered": "顺序变化（{{count}}）",
+    "notInstalled": "未安装"
+  },
+  "limit": {
+    "label": "保留的列表数",
+    "help": "较旧的列表会在下次保存时删除。"
+  },
+  "restored": "已恢复 {{date}} 的列表。保存后才会应用到游戏。"
+}

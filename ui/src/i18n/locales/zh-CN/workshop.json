@@ -1,0 +1,55 @@
+{
+  "subscribe": {
+    "title": "订阅 {{count}} 个模组？",
+    "description": "此页面是一个合集。Steam 将下载其中的所有项目。",
+    "confirm": "订阅",
+    "progress": "正在通过 Steam 订阅…",
+    "done": "已订阅 {{count}} 个模组。Steam 正在下载。",
+    "rescan": "重新扫描",
+    "failed": "无法订阅 {{id}}：{{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "尚未下载。",
+    "status": "{{count}} 个模组 · 更新于 {{date}}",
+    "updated": "Workshop 数据库已更新：{{count}} 个模组",
+    "needed": "需要 Workshop 数据库：请在“设置”>“数据库”中下载。"
+  },
+  "translations": {
+    "added_other": "已添加 {{count}} 个翻译",
+    "none": "没有可添加的翻译"
+  },
+  "blacklist": {
+    "title": "下载黑名单中的模组？",
+    "description": "Steam DB 不建议使用这些模组。你可以跳过它们，也可以仍然下载。",
+    "list": "黑名单中的模组",
+    "skip": "跳过黑名单模组",
+    "download": "仍然下载"
+  },
+  "downloads": {
+    "title": "Workshop 下载列表",
+    "description": "你从 Workshop 浏览器或通过 ID 添加的项目。可使用 Steam 或 SteamCMD 全部下载。",
+    "placeholder": "项目或合集 ID，或 Workshop 页面 URL",
+    "input": "项目 ID 或 URL",
+    "onlyMissing": "仅缺少的",
+    "add": "添加",
+    "empty": "列表为空。请从 Workshop 浏览器或通过 ID 添加项目。",
+    "clear": "清空列表",
+    "remove": "移除 {{name}}",
+    "installed": "已安装",
+    "withSteam": "使用 Steam 下载（{{count}}）",
+    "withSteamCmd": "使用 SteamCMD 下载（{{count}}）",
+    "added_other": "已将 {{count}} 个项目添加到下载列表",
+    "nothingNew": "没有可添加的新内容：{{listed}} 个已在列表中，{{installed}} 个已安装"
+  },
+  "browser": {
+    "back": "返回",
+    "address": "地址",
+    "installed": "已安装",
+    "added": "已添加",
+    "addToList": "添加到列表",
+    "addAll": "全部添加（{count}）",
+    "addMissing": "添加缺少的（{count}）",
+    "subscribe": "订阅",
+    "list": "列表：{count}"
+  }
+}

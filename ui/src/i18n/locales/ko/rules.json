@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "규칙",
+    "description": "규칙이 서로 충돌하면 사용자의 규칙이 커뮤니티 규칙보다 우선합니다. 정렬하면 로드 순서에 적용됩니다.",
+    "sortNow": "지금 정렬"
+  },
+  "modChoice": {
+    "label": "모드",
+    "rulesFor": "{{name}}의 규칙",
+    "pick": "편집할 모드를 선택하세요",
+    "editAnother": "다른 모드 편집",
+    "modToEdit": "편집할 모드"
+  },
+  "ignored": {
+    "label": "무시한 문제",
+    "title": "무시한 문제 ({{count}})",
+    "none": "무시한 문제가 없습니다.",
+    "stop": "무시 해제",
+    "stopLabel": "{{name}}의 {{kind}} 무시 해제",
+    "added": "문제를 무시했습니다",
+    "undo": "실행 취소"
+  },
+  "picker": {
+    "placeholder": "설치된 모드 검색…",
+    "results": "{{label}} 결과"
+  },
+  "editor": {
+    "you": "사용자",
+    "community": "커뮤니티",
+    "removeFrom": "{{label}}에서 {{name}} 제거",
+    "addTo": "{{label}}에 추가",
+    "tier": "등급",
+    "communityTiers": "커뮤니티: {{tiers}}",
+    "communityTiersReplaced": "커뮤니티: {{tiers}} (사용자의 선택으로 대체됨)",
+    "about": "About.xml",
+    "commentPlaceholder": "코멘트…",
+    "commentOn": "{{name}}에 대한 코멘트",
+    "forceTop": "맨 위로 강제",
+    "forceBottom": "맨 아래로 강제",
+    "duplicate": {
+      "User": "사용자의 다른 규칙과 중복됩니다",
+      "Community": "커뮤니티에 이미 같은 규칙이 있습니다"
+    }
+  },
+  "relation": {
+    "load_after": "다음 모드 뒤에 로드",
+    "load_before": "다음 모드 앞에 로드",
+    "incompatible_with": "호환되지 않음"
+  },
+  "kind": {
+    "all": "모든 문제",
+    "missingDependency": "누락된 의존성",
+    "incompatible": "호환되지 않는 모드",
+    "duplicate": "여러 번 설치됨",
+    "unsupportedVersion": "지원하지 않는 게임 버전",
+    "orderViolation": "잘못된 로드 순서"
+  },
+  "community": {
+    "notDownloaded": "커뮤니티 규칙을 아직 다운로드하지 않았습니다.",
+    "status": "커뮤니티 규칙: 모드 {{count}}개 · {{date}} 업데이트",
+    "updated": "커뮤니티 규칙을 업데이트했습니다: 모드 {{count}}개"
+  },
+  "sources": {
+    "about": "모드 자체 규칙 표시 (About.xml)",
+    "community": "커뮤니티 규칙 표시"
+  },
+  "files": {
+    "label": "가져오기 및 내보내기",
+    "title": "가져오기 및 내보내기",
+    "description": "규칙, 규칙의 코멘트, 무시한 문제를 파일로 저장합니다. 가져오면 현재 가진 항목이 대체됩니다.",
+    "export": "규칙 내보내기…",
+    "import": "규칙 가져오기…",
+    "exported": "규칙을 {{path}}(으)로 내보냈습니다",
+    "imported": "규칙 {{rules}}개와 무시한 문제 {{ignored}}개를 가져왔습니다"
+  }
+}

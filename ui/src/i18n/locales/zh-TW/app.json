@@ -1,0 +1,54 @@
+{
+  "body": {
+    "scanning": "正在掃描模組…",
+    "setGameFolder": "設定遊戲資料夾",
+    "tryAgain": "再試一次"
+  },
+  "processLog": {
+    "label": "{{program}} 日誌",
+    "starting": "正在啟動 {{program}}…"
+  },
+  "workspace": {
+    "inactive": "未啟用",
+    "active": "已啟用",
+    "newDivider": "新增分隔線",
+    "resizeLists": "調整未啟用與已啟用清單的大小",
+    "resizeDetails": "調整已啟用清單與詳細資料的大小"
+  },
+  "clipboard": {
+    "copied": "已將{{what}}複製到剪貼簿",
+    "failed": "無法複製到剪貼簿"
+  },
+  "games": {
+    "none": "沒有可用的遊戲。"
+  },
+  "gameFolder": {
+    "saved": "已儲存遊戲資料夾",
+    "auto": "使用自動偵測"
+  },
+  "install": {
+    "installed": "已安裝 {{name}}"
+  },
+  "git": {
+    "updated": "已從 Git 更新"
+  },
+  "update": {
+    "available": "Oxisort {{version}} 已推出",
+    "openRelease": "開啟發行版本",
+    "saveFailed": "無法儲存更新設定",
+    "checkFailed": "無法檢查更新",
+    "upToDate": "Oxisort 已是最新版本"
+  },
+  "launch": {
+    "launched": "已啟動遊戲",
+    "optionsSaved": "已儲存啟動選項"
+  },
+  "listFiles": {
+    "view": "檢視",
+    "missing_other": "清單中有 {{count}} 個模組尚未安裝：{{names}}",
+    "imported_other": "已匯入 {{count}} 個模組。請儲存以套用至遊戲。",
+    "appended_other": "已附加 {{count}} 個模組。請儲存以套用至遊戲。",
+    "exported_other": "已將 {{count}} 個模組匯出至 {{path}}",
+    "copied_other": "已將 {{count}} 個模組複製到剪貼簿"
+  }
+}

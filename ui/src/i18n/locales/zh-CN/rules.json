@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "规则",
+    "description": "当与社区规则冲突时，以你的规则为准。排序后才会应用到加载顺序。",
+    "sortNow": "立即排序"
+  },
+  "modChoice": {
+    "label": "模组",
+    "rulesFor": "{{name}} 的规则",
+    "pick": "选择要编辑的模组",
+    "editAnother": "编辑其他模组",
+    "modToEdit": "要编辑的模组"
+  },
+  "ignored": {
+    "label": "已忽略的问题",
+    "title": "已忽略的问题（{{count}}）",
+    "none": "没有已忽略的问题。",
+    "stop": "取消忽略",
+    "stopLabel": "取消忽略 {{name}} 的 {{kind}}",
+    "added": "已忽略该问题",
+    "undo": "撤销"
+  },
+  "picker": {
+    "placeholder": "搜索已安装的模组…",
+    "results": "{{label}}结果"
+  },
+  "editor": {
+    "you": "你",
+    "community": "社区",
+    "removeFrom": "从{{label}}中移除 {{name}}",
+    "addTo": "添加到{{label}}",
+    "tier": "层级",
+    "communityTiers": "社区：{{tiers}}",
+    "communityTiersReplaced": "社区：{{tiers}}（已被你的选择取代）",
+    "about": "About.xml",
+    "commentPlaceholder": "注释…",
+    "commentOn": "为 {{name}} 添加注释",
+    "forceTop": "强制置顶",
+    "forceBottom": "强制置底",
+    "duplicate": {
+      "User": "与你的另一条规则重复",
+      "Community": "社区已有相同规则"
+    }
+  },
+  "relation": {
+    "load_after": "加载于其后",
+    "load_before": "加载于其前",
+    "incompatible_with": "不兼容"
+  },
+  "kind": {
+    "all": "所有问题",
+    "missingDependency": "缺少依赖",
+    "incompatible": "不兼容的模组",
+    "duplicate": "重复安装",
+    "unsupportedVersion": "不支持的游戏版本",
+    "orderViolation": "加载顺序错误"
+  },
+  "community": {
+    "notDownloaded": "尚未下载社区规则。",
+    "status": "社区规则：{{count}} 个模组 · 更新于 {{date}}",
+    "updated": "社区规则已更新：{{count}} 个模组"
+  },
+  "sources": {
+    "about": "显示模组自带的规则（About.xml）",
+    "community": "显示社区规则"
+  },
+  "files": {
+    "label": "导入和导出",
+    "title": "导入和导出",
+    "description": "将你的规则、规则注释和已忽略的问题保存到文件。导入会替换你当前的内容。",
+    "export": "导出规则…",
+    "import": "导入规则…",
+    "exported": "规则已导出到 {{path}}",
+    "imported": "已导入 {{rules}} 条规则和 {{ignored}} 个已忽略的问题"
+  }
+}
