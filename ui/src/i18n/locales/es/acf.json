@@ -25,6 +25,7 @@
   "export": "Exportar CSV",
   "exported_one": "Se exportó {{count}} elemento a {{path}}",
   "exported_other": "Se exportaron {{count}} elementos a {{path}}",
+  "exported_many": "Se exportaron {{count}} elementos a {{path}}",
   "unsubscribeSelected": "Cancelar suscripción de los seleccionados ({{count}})",
   "deleteSelected": "Eliminar seleccionados ({{count}})"
 }

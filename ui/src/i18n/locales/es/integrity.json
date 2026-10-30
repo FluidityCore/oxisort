@@ -22,12 +22,14 @@
     "ignoreSelected": "Ignorar seleccionados ({{count}})",
     "showIgnored": "Mostrar {{count}} ignorados",
     "protected": "Las carpetas oficiales y de Workshop no se pueden eliminar desde aquí.",
-    "select": "Seleccionar {{path}}"
+    "select": "Seleccionar {{path}}",
+    "missingManifest": "falta About/About.xml"
   },
   "delete": {
     "button": "Eliminar seleccionados ({{count}})",
     "title_one": "¿Eliminar esta carpeta?",
     "title_other": "¿Eliminar {{count}} carpetas?",
+    "title_many": "¿Eliminar {{count}} carpetas?",
     "description": "Se mueven a la papelera de reciclaje y la lista de mods se escanea de nuevo."
   },
   "settings": {

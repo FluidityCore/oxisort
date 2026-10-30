@@ -13,7 +13,12 @@
   "folders": {
     "label": "Folders",
     "loading": "Loading folders…",
-    "none": "No folders available"
+    "none": "No folders available",
+    "game": "Game folder",
+    "config": "Game config",
+    "logs": "Logs",
+    "modRoot": "Mods: {{source}}",
+    "app": "Oxisort config"
   },
   "game": {
     "label": "Game",

@@ -7,6 +7,7 @@
   "deleteDialog": {
     "title_one": "¿Eliminar este mod?",
     "title_other": "¿Eliminar {{count}} mods?",
+    "title_many": "¿Eliminar {{count}} mods?",
     "description": "Sus carpetas se mueven a la papelera de reciclaje y la lista de mods se escanea de nuevo."
   },
   "dnd": {
@@ -15,6 +16,7 @@
   "unsubscribeDialog": {
     "title_one": "¿Cancelar la suscripción a este mod?",
     "title_other": "¿Cancelar la suscripción a {{count}} mods?",
+    "title_many": "¿Cancelar la suscripción a {{count}} mods?",
     "description": "Steam eliminará sus archivos.",
     "confirm": "Cancelar suscripción"
   },
@@ -25,33 +27,40 @@
       "menu": "Eliminar conservando .dds…",
       "title_one": "¿Eliminar este mod conservando sus texturas?",
       "title_other": "¿Eliminar {{count}} mods conservando sus texturas?",
+      "title_many": "¿Eliminar {{count}} mods conservando sus texturas?",
       "description": "Todo lo de sus carpetas, salvo las texturas .dds, se mueve a la papelera de reciclaje.",
       "confirm": "Eliminar",
       "done_one": "Se eliminó {{count}} mod, conservando sus texturas .dds",
-      "done_other": "Se eliminaron {{count}} mods, conservando sus texturas .dds"
+      "done_other": "Se eliminaron {{count}} mods, conservando sus texturas .dds",
+      "done_many": "Se eliminaron {{count}} mods, conservando sus texturas .dds"
     },
     "deleteAndUnsubscribe": {
       "menu": "Eliminar y cancelar suscripción…",
       "title_one": "¿Eliminar este mod y cancelar la suscripción?",
       "title_other": "¿Eliminar {{count}} mods y cancelar la suscripción?",
+      "title_many": "¿Eliminar {{count}} mods y cancelar la suscripción?",
       "description": "Steam cancela la suscripción y sus carpetas se mueven de inmediato a la papelera de reciclaje.",
       "confirm": "Eliminar y cancelar suscripción",
       "done_one": "Se eliminó {{count}} mod y se canceló la suscripción",
-      "done_other": "Se eliminaron {{count}} mods y se canceló la suscripción"
+      "done_other": "Se eliminaron {{count}} mods y se canceló la suscripción",
+      "done_many": "Se eliminaron {{count}} mods y se canceló la suscripción"
     },
     "resubscribe": {
       "menu": "Volver a suscribirse…",
       "title_one": "¿Volver a suscribirse a este mod?",
       "title_other": "¿Volver a suscribirse a {{count}} mods?",
+      "title_many": "¿Volver a suscribirse a {{count}} mods?",
       "description": "Steam cancela la suscripción y se suscribe de nuevo, así los descarga otra vez. Antes se vacían sus carpetas, conservando solo las texturas .dds.",
       "confirm": "Volver a suscribirse",
       "done_one": "Te suscribiste de nuevo a {{count}} mod. Steam lo está descargando.",
-      "done_other": "Te suscribiste de nuevo a {{count}} mods. Steam los está descargando."
+      "done_other": "Te suscribiste de nuevo a {{count}} mods. Steam los está descargando.",
+      "done_many": "Te suscribiste de nuevo a {{count}} mods. Steam los está descargando."
     },
     "redownload": {
       "menu": "Volver a descargar con SteamCMD…",
       "title_one": "¿Volver a descargar este mod con SteamCMD?",
       "title_other": "¿Volver a descargar {{count}} mods con SteamCMD?",
+      "title_many": "¿Volver a descargar {{count}} mods con SteamCMD?",
       "description": "Sus archivos, salvo las texturas .dds, se mueven a la papelera de reciclaje y SteamCMD los descarga otra vez.",
       "confirm": "Volver a descargar"
     },
@@ -59,24 +68,29 @@
       "menu": "Convertir a local…",
       "title_one": "¿Convertir este mod a local?",
       "title_other": "¿Convertir {{count}} mods a locales?",
+      "title_many": "¿Convertir {{count}} mods a locales?",
       "description": "Sus carpetas se copian a la carpeta de mods locales. Steam cancela después la suscripción a los del Workshop, y los de SteamCMD pierden su enlace.",
       "confirm": "Convertir",
       "done_one": "Se convirtió {{count}} mod a local",
-      "done_other": "Se convirtieron {{count}} mods a locales"
+      "done_other": "Se convirtieron {{count}} mods a locales",
+      "done_many": "Se convirtieron {{count}} mods a locales"
     },
     "toWorkshop": {
       "menu": "Convertir a Workshop…",
       "title_one": "¿Convertir este mod a uno del Workshop?",
       "title_other": "¿Convertir {{count}} mods a mods del Workshop?",
+      "title_many": "¿Convertir {{count}} mods a mods del Workshop?",
       "description": "Steam se suscribe a sus elementos del Workshop y los descarga. Después sus copias locales se mueven a la papelera de reciclaje.",
       "confirm": "Convertir",
       "done_one": "Te suscribiste a {{count}} mod. Steam lo está descargando; la copia local está en la papelera de reciclaje.",
-      "done_other": "Te suscribiste a {{count}} mods. Steam los está descargando; las copias locales están en la papelera de reciclaje."
+      "done_other": "Te suscribiste a {{count}} mods. Steam los está descargando; las copias locales están en la papelera de reciclaje.",
+      "done_many": "Te suscribiste a {{count}} mods. Steam los está descargando; las copias locales están en la papelera de reciclaje."
     },
     "toSteamCmd": {
       "menu": "Convertir a SteamCMD…",
       "title_one": "¿Convertir este mod a uno de SteamCMD?",
       "title_other": "¿Convertir {{count}} mods a mods de SteamCMD?",
+      "title_many": "¿Convertir {{count}} mods a mods de SteamCMD?",
       "description": "SteamCMD descarga sus elementos del Workshop. Cada copia local se mueve a la papelera de reciclaje cuando su descarga queda enlazada.",
       "confirm": "Convertir"
     }
@@ -159,10 +173,13 @@
   "menu": {
     "copyId_one": "Copiar id",
     "copyId_other": "Copiar ids",
+    "copyId_many": "Copiar ids",
     "copiedId_one": "id",
     "copiedId_other": "ids",
+    "copiedId_many": "ids",
     "copyUrl_one": "Copiar URL",
     "copyUrl_other": "Copiar URLs",
+    "copyUrl_many": "Copiar URLs",
     "copiedUrls": "URLs",
     "openFolder": "Abrir carpeta",
     "openWebPage": "Abrir página web",
@@ -242,6 +259,7 @@
     "sortAction": "Ordenar",
     "activatedDependencies_one": "Se activó {{count}} dependencia",
     "activatedDependencies_other": "Se activaron {{count}} dependencias",
+    "activatedDependencies_many": "Se activaron {{count}} dependencias",
     "movedToBin": "Se movieron {{count}} mods a la papelera de reciclaje",
     "deleteFailed": "No se pudo eliminar {{id}}: {{reason}}",
     "unsubscribing": "Cancelando la suscripción a través de Steam…",
@@ -261,5 +279,10 @@
       "notes": "Notas",
       "tags": "Etiquetas"
     }
+  },
+  "source": {
+    "official": "oficial",
+    "local": "local",
+    "workshop": "workshop"
   }
 }

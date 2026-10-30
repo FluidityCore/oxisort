@@ -12,11 +12,13 @@
     "dryRunFinished": "Simulación finalizada para {{mods}}.",
     "finished": "Finalizado: {{mods}}.",
     "mods_one": "{{count}} mod",
-    "mods_other": "{{count}} mods"
+    "mods_other": "{{count}} mods",
+    "mods_many": "{{count}} mods"
   },
   "clean": {
     "title_one": "¿Eliminar las texturas optimizadas de este mod?",
     "title_other": "¿Eliminar las texturas optimizadas de {{count}} mods?",
+    "title_many": "¿Eliminar las texturas optimizadas de {{count}} mods?",
     "description": "Se eliminan las texturas .dds que creó todds. Puedes volver a optimizar más tarde.",
     "confirm": "Eliminar texturas"
   },
@@ -29,5 +31,6 @@
     "cancelled": "todds se canceló"
   },
   "orphansDeleted_one": "Se borró {{count}} textura .dds huérfana",
-  "orphansDeleted_other": "Se borraron {{count}} texturas .dds huérfanas"
+  "orphansDeleted_other": "Se borraron {{count}} texturas .dds huérfanas",
+  "orphansDeleted_many": "Se borraron {{count}} texturas .dds huérfanas"
 }

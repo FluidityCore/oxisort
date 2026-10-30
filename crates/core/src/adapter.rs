@@ -26,12 +26,8 @@ pub struct GamePaths {
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct ConfigReset {
-    /// Stable identifier the UI uses to request this group.
+    /// Stable identifier the UI uses to request this group and to name it in its own language.
     pub id: String,
-    /// Label shown to the user.
-    pub label: String,
-    /// Description shown to the user.
-    pub description: String,
     /// Existing files in this group.
     pub files: Vec<PathBuf>,
 }
@@ -40,7 +36,18 @@ pub struct ConfigReset {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct ScanIssue {
     pub path: PathBuf,
+    pub kind: ScanIssueKind,
+    /// The technical reason, as reported by the system or the parser.
     pub message: String,
+}
+
+/// Why a mod folder couldn't be read, for causes the UI words itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+pub enum ScanIssueKind {
+    /// The folder has no file describing the mod.
+    MissingManifest,
+    /// Anything else: `message` says what went wrong.
+    Failed,
 }
 
 /// Content that ships with the game itself (the base game, its expansions).

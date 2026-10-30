@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { CatalogEntries } from "@/lib/catalog";
+import { scanIssueText } from "@/lib/integrity";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, ModsById, ScanIssue } from "@/lib/types";
 
@@ -160,7 +161,7 @@ function UnreadableMods({ scanIssues }: { scanIssues: ScanIssue[] }) {
         <div key={issue.path} className="flex items-start gap-2 px-3 py-1 text-sm">
           <FolderX className="mt-0.5 size-4 shrink-0 text-destructive" />
           <span className="break-all">{issue.path}</span>
-          <span className="text-muted-foreground">{issue.message}</span>
+          <span className="text-muted-foreground">{scanIssueText(issue)}</span>
         </div>
       ))}
     </div>

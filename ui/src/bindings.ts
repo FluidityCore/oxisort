@@ -227,7 +227,7 @@ export const commands = {
 	 *  Async on purpose: on Windows, building a webview window from a synchronous
 	 *  command runs on the main thread and deadlocks the new webview (it stays blank).
 	 */
-	openWorkshopBrowser: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_browser", { gameId })),
+	openWorkshopBrowser: (gameId: string, labels: ToolbarLabels) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_browser", { gameId, labels })),
 	/**
 	 *  The items to subscribe to for a Workshop page: the children of a
 	 *  collection, or the item itself.
@@ -708,8 +708,6 @@ export type CommunityRules = {
 /**  A group of config files that can be reset, as the UI shows it. */
 export type ConfigResetInfo = {
 	id: string,
-	label: string,
-	description: string,
 	/**  Names of the files that would go to the trash. */
 	files: string[],
 };
@@ -854,7 +852,6 @@ export type FileSearchInfo_Serialize = {
 
 export type Folder = {
 	id: FolderId,
-	label: string,
 };
 
 export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
@@ -1409,8 +1406,17 @@ export type SavedRules = {
 /**  A mod folder that couldn't be read. Scanning continues past it. */
 export type ScanIssue = {
 	path: string,
+	kind: ScanIssueKind,
+	/**  The technical reason, as reported by the system or the parser. */
 	message: string,
 };
+
+/**  Why a mod folder couldn't be read, for causes the UI words itself. */
+export type ScanIssueKind = 
+/**  The folder has no file describing the mod. */
+"MissingManifest" | 
+/**  Anything else: `message` says what went wrong. */
+"Failed";
 
 export type ScanReport = ScanReport_Serialize | ScanReport_Deserialize;
 
@@ -1726,6 +1732,23 @@ export type ToddsStatus_Serialize = {
 	log: string[],
 	/**  Set when todds couldn't run, or failed. */
 	error: string | null,
+};
+
+/**
+ *  The words on the toolbar, in the interface's language. The script runs in
+ *  remote pages and can't ask the app, so they go in with it. `add_all`,
+ *  `add_missing` and `list` hold `{count}` where the number goes.
+ */
+export type ToolbarLabels = {
+	back: string,
+	address: string,
+	installed: string,
+	added: string,
+	add_to_list: string,
+	add_all: string,
+	add_missing: string,
+	subscribe: string,
+	list: string,
 };
 
 /**  An installed translation and the installed mod it translates. */

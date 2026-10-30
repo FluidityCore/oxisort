@@ -22,7 +22,8 @@
     "ignoreSelected": "Ignore selected ({{count}})",
     "showIgnored": "Show {{count}} ignored",
     "protected": "Official and Workshop folders can't be deleted here.",
-    "select": "Select {{path}}"
+    "select": "Select {{path}}",
+    "missingManifest": "missing About/About.xml"
   },
   "delete": {
     "button": "Delete selected ({{count}})",

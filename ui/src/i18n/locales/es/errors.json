@@ -16,6 +16,7 @@
     "incompatible": "Incompatible con {{mods}}",
     "duplicate_one": "Instalado {{count}} vez",
     "duplicate_other": "Instalado {{count}} veces",
+    "duplicate_many": "Instalado {{count}} veces",
     "unsupportedVersion": "No declara compatibilidad con la versión del juego {{versions}}",
     "orderViolation": "Debería cargarse después de {{mods}}"
   }

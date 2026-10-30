@@ -7,6 +7,7 @@ import {
   MenubarSubTrigger,
 } from "@/components/ui/menubar";
 import { useFolders } from "@/hooks/useFolders";
+import { folderLabel } from "@/lib/folderLabel";
 
 /** The game's folders, listed afresh each time the submenu opens. */
 export function FoldersMenu({ gameId }: { gameId: string }) {
@@ -26,7 +27,7 @@ export function FoldersMenu({ gameId }: { gameId: string }) {
         )}
         {folders.map((folder) => (
           <MenubarItem key={JSON.stringify(folder.id)} onSelect={() => void openFolder(folder.id)}>
-            {folder.label}
+            {folderLabel(folder.id)}
           </MenubarItem>
         ))}
       </MenubarSubContent>
