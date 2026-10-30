@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Check, CircleCheck, Copy, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import type { SharedList } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import {
@@ -114,27 +116,112 @@ export function SharedLinkDialog({
   actions: Pick<LinkActions, "shared" | "shareOpen" | "setShareOpen">;
 }) {
   const { t } = useTranslation();
+  const { shared } = actions;
   return (
     <Dialog open={actions.shareOpen} onOpenChange={actions.setShareOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("toolbar.list.sharedTitle")}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <CircleCheck className="size-5 text-primary" aria-hidden="true" />
+            {t("toolbar.list.sharedTitle")}
+          </DialogTitle>
           <DialogDescription>{t("toolbar.list.sharedHelp")}</DialogDescription>
         </DialogHeader>
-        {actions.shared && (
-          <div className="space-y-3 text-sm">
-            <p className="break-all" data-testid="shared-rentry-url">
-              {actions.shared.url}
-            </p>
-            <p>
-              {t("toolbar.list.editCode")} <code>{actions.shared.edit_code}</code>
-            </p>
-            <Button onClick={() => void navigator.clipboard.writeText(actions.shared?.url ?? "")}>
-              {t("toolbar.list.copyUrl")}
-            </Button>
-          </div>
-        )}
+        {shared && <SharedListFields shared={shared} />}
+        <DialogFooter>
+          {shared && (
+            <CopyButton
+              variant="outline"
+              text={`${shared.url}\n${t("toolbar.list.editCodeLabel")}: ${shared.edit_code}`}
+              label={t("toolbar.list.copyBoth")}
+            />
+          )}
+          <Button onClick={() => actions.setShareOpen(false)}>{t("toolbar.list.done")}</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function SharedListFields({ shared }: { shared: SharedList }) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-4 text-sm">
+      <CopyField
+        label={t("toolbar.list.urlLabel")}
+        value={shared.url}
+        copyLabel={t("toolbar.list.copyUrl")}
+        testId="shared-rentry-url"
+      />
+      <CopyField
+        label={t("toolbar.list.editCodeLabel")}
+        value={shared.edit_code}
+        copyLabel={t("toolbar.list.copyCode")}
+      />
+      <p className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-xs">
+        <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
+        {t("toolbar.list.editCodeWarning")}
+      </p>
+    </div>
+  );
+}
+
+type CopyFieldProps = { label: string; value: string; copyLabel: string; testId?: string };
+
+/** A read-only value that selects itself on focus, with a button that copies it. */
+function CopyField({ label, value, copyLabel, testId }: CopyFieldProps) {
+  const id = useId();
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
+        {label}
+      </label>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          readOnly
+          value={value}
+          data-testid={testId}
+          className="font-mono"
+          onFocus={(event) => event.currentTarget.select()}
+        />
+        <CopyButton variant="outline" text={value} label={copyLabel} iconOnly />
+      </div>
+    </div>
+  );
+}
+
+type CopyButtonProps = {
+  text: string;
+  label: string;
+  variant: "outline" | "default";
+  iconOnly?: boolean;
+};
+
+/** Copies `text`, and shows a check for a moment once it's on the clipboard. */
+function CopyButton({ text, label, variant, iconOnly = false }: CopyButtonProps) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error(t("app.clipboard.failed"));
+    }
+  };
+  const Icon = copied ? Check : Copy;
+  return (
+    <Button
+      variant={variant}
+      size={iconOnly ? "icon" : "default"}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      onClick={() => void copy()}
+    >
+      <Icon className={copied ? "text-primary" : undefined} />
+      {!iconOnly && (copied ? t("toolbar.list.copied") : label)}
+    </Button>
   );
 }
