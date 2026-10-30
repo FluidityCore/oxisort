@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FilterPanel } from "@/components/mods/FilterPanel";
 import { FilterToggle as Toggle } from "@/components/mods/FilterToggle";
 import type { IssueFilter, ModFilter } from "@/lib/modFilter";
+import { sourceLabel } from "@/lib/sourceLabel";
 
 type FilterBarProps = {
   sources: string[];
@@ -39,7 +40,7 @@ export function FilterBar({ sources, tags, filter, recentDays, onChange }: Filte
           on={filter.sources.includes(source)}
           onClick={() => toggleSource(source)}
         >
-          {source}
+          {sourceLabel(source)}
         </Toggle>
       ))}
       <Toggle on={filter.issues === "errors"} onClick={() => toggleIssues("errors")}>

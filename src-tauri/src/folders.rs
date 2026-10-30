@@ -21,42 +21,34 @@ pub enum FolderId {
 #[derive(Debug, Serialize, specta::Type)]
 pub struct Folder {
     pub id: FolderId,
-    pub label: String,
 }
 
 /// Pure resolution: unknown paths are omitted; existence is checked separately.
 fn resolve(paths: Option<&GamePaths>, logs: Option<&Path>, app: &Path) -> Vec<(Folder, PathBuf)> {
     let mut folders = Vec::new();
     if let Some(paths) = paths {
-        folders.push(entry(FolderId::Game, "Game folder", &paths.game_dir));
+        folders.push(entry(FolderId::Game, &paths.game_dir));
         if let Some(config) = &paths.config_dir {
-            folders.push(entry(FolderId::Config, "Game config", config));
+            folders.push(entry(FolderId::Config, config));
         }
         if let Some(logs) = logs {
-            folders.push(entry(FolderId::Logs, "Logs", logs));
+            folders.push(entry(FolderId::Logs, logs));
         }
         folders.extend(paths.mod_roots.iter().map(|root| {
             entry(
                 FolderId::ModRoot {
                     label: root.label.clone(),
                 },
-                &format!("Mods: {}", root.label),
                 &root.path,
             )
         }));
     }
-    folders.push(entry(FolderId::App, "Oxisort config", app));
+    folders.push(entry(FolderId::App, app));
     folders
 }
 
-fn entry(id: FolderId, label: &str, path: &Path) -> (Folder, PathBuf) {
-    (
-        Folder {
-            id,
-            label: label.into(),
-        },
-        path.to_path_buf(),
-    )
+fn entry(id: FolderId, path: &Path) -> (Folder, PathBuf) {
+    (Folder { id }, path.to_path_buf())
 }
 
 fn known_folders(state: &AppState, game_id: &str) -> Result<Vec<(Folder, PathBuf)>, CommandError> {
@@ -93,7 +85,7 @@ mod tests {
     use oxisort_core::ModRoot;
 
     #[test]
-    fn resolves_all_known_folders_and_mod_root_labels() {
+    fn resolves_all_known_folders_and_mod_roots() {
         let paths = GamePaths {
             game_dir: "game".into(),
             config_dir: Some("config".into()),
@@ -105,22 +97,21 @@ mod tests {
         let folders = resolve(Some(&paths), Some(Path::new("logs")), Path::new("app"));
         let actual: Vec<_> = folders
             .iter()
-            .map(|(folder, path)| (folder.id.clone(), folder.label.as_str(), path.as_path()))
+            .map(|(folder, path)| (folder.id.clone(), path.as_path()))
             .collect();
         assert_eq!(
             actual,
             vec![
-                (FolderId::Game, "Game folder", Path::new("game")),
-                (FolderId::Config, "Game config", Path::new("config")),
-                (FolderId::Logs, "Logs", Path::new("logs")),
+                (FolderId::Game, Path::new("game")),
+                (FolderId::Config, Path::new("config")),
+                (FolderId::Logs, Path::new("logs")),
                 (
                     FolderId::ModRoot {
                         label: "local".into()
                     },
-                    "Mods: local",
                     Path::new("mods")
                 ),
-                (FolderId::App, "Oxisort config", Path::new("app")),
+                (FolderId::App, Path::new("app")),
             ]
         );
     }

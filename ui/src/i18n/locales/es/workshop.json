@@ -17,6 +17,7 @@
   "translations": {
     "added_one": "Se agregó {{count}} traducción",
     "added_other": "Se agregaron {{count}} traducciones",
+    "added_many": "Se agregaron {{count}} traducciones",
     "none": "No hay traducciones para agregar"
   },
   "blacklist": {
@@ -41,6 +42,18 @@
     "withSteamCmd": "Descargar con SteamCMD ({{count}})",
     "added_one": "Se agregó {{count}} elemento a la lista de descargas",
     "added_other": "Se agregaron {{count}} elementos a la lista de descargas",
+    "added_many": "Se agregaron {{count}} elementos a la lista de descargas",
     "nothingNew": "No hay nada nuevo para agregar: {{listed}} ya en la lista, {{installed}} ya instalados"
+  },
+  "browser": {
+    "back": "Atrás",
+    "address": "Dirección",
+    "installed": "Instalado",
+    "added": "Añadido",
+    "addToList": "Añadir a la lista",
+    "addAll": "Añadir todo ({count})",
+    "addMissing": "Añadir los que faltan ({count})",
+    "subscribe": "Suscribirse",
+    "list": "Lista: {count}"
   }
 }

@@ -5,6 +5,12 @@
 (() => {
   if (window.top !== window || window.__oxisortToolbar) return;
   const HEIGHT = 40;
+  // The toolbar's words, put in front of this script by the app.
+  const labels = window.__oxisortLabels;
+  delete window.__oxisortLabels;
+  const withCount = (text, count) => text.replace("{count}", String(count));
+  const escape = (text) =>
+    text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
   let page = { url: location.href, itemId: null };
   // What the download list says about the page, once the app has worked it out.
   let list = null;
@@ -25,12 +31,12 @@
     badges.added.hidden = !status?.added;
     addOne.hidden = !status || status.collection || status.addable === 0;
     addAll.hidden = !status || !status.collection || status.addable === 0;
-    addAll.textContent = `Add all (${status?.addable ?? 0})`;
+    addAll.textContent = withCount(labels.add_all, status?.addable ?? 0);
     addMissing.hidden =
       !status || !status.collection || status.addableMissing === 0 || status.addableMissing === status.addable;
-    addMissing.textContent = `Add missing (${status?.addableMissing ?? 0})`;
+    addMissing.textContent = withCount(labels.add_missing, status?.addableMissing ?? 0);
     count.hidden = !status;
-    count.textContent = `List: ${list?.listed ?? 0}`;
+    count.textContent = withCount(labels.list, list?.listed ?? 0);
   };
 
   const add = (mode) => {
@@ -60,15 +66,15 @@
           background: #101822; color: #c6d4df; }
       </style>
       <div>
-        <button id="back" aria-label="Back">&#9664; Back</button>
-        <input id="address" readonly aria-label="Address" />
-        <span id="installed" class="badge installed" hidden>Installed</span>
-        <span id="added" class="badge added" hidden>Added</span>
+        <button id="back" aria-label="${escape(labels.back)}">&#9664; ${escape(labels.back)}</button>
+        <input id="address" readonly aria-label="${escape(labels.address)}" />
+        <span id="installed" class="badge installed" hidden>${escape(labels.installed)}</span>
+        <span id="added" class="badge added" hidden>${escape(labels.added)}</span>
         <span id="count" hidden></span>
-        <button id="add-one" hidden>Add to list</button>
-        <button id="add-all" hidden>Add all</button>
-        <button id="add-missing" hidden>Add missing</button>
-        <button id="subscribe" class="primary" hidden>Subscribe</button>
+        <button id="add-one" hidden>${escape(labels.add_to_list)}</button>
+        <button id="add-all" hidden></button>
+        <button id="add-missing" hidden></button>
+        <button id="subscribe" class="primary" hidden>${escape(labels.subscribe)}</button>
       </div>`;
     address = root.getElementById("address");
     subscribe = root.getElementById("subscribe");

@@ -1,3 +1,5 @@
+import { t } from "i18next";
+
 import { isDeletableSource } from "@/lib/modActions";
 import type { GamePaths, Mod, ScanIssue } from "@/lib/types";
 
@@ -15,6 +17,13 @@ export function duplicateGroups(copies: Record<string, Mod[]>): DuplicateGroup[]
 export function visibleUnreadable(issues: ScanIssue[], ignored: string[]): ScanIssue[] {
   const hidden = new Set(ignored);
   return issues.filter((issue) => !hidden.has(issue.path));
+}
+
+/** Why a mod folder couldn't be read, in the interface's language. */
+export function scanIssueText(issue: ScanIssue): string {
+  return issue.kind === "MissingManifest"
+    ? t("integrity.unreadable.missingManifest")
+    : issue.message;
 }
 
 /** The label of the mod root that holds `path`, if any. */
