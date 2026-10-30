@@ -87,5 +87,29 @@
       "title": "定義が重複しています",
       "hint": "複数のModが同じゲーム要素を定義しています。該当するModを更新するか一つを無効にして、作者に知らせてください。"
     }
-  }
+  },
+  "minimap": "ログのミニマップ",
+  "addBookmark": "ブックマークを追加",
+  "removeBookmark": "ブックマークを削除",
+  "onlyBookmarks": "ブックマークのみ",
+  "previousBookmark": "前のブックマーク",
+  "nextBookmark": "次のブックマーク",
+  "caseSensitive": "大文字と小文字を区別",
+  "regex": "正規表現",
+  "invalidRegex": "無効な正規表現です",
+  "matchPosition": "{{current}} / {{total}}",
+  "matchKeys": "Enter：次の一致 · Shift+Enter：前の一致",
+  "lineNumbers": "行番号",
+  "goToLine": "指定行に移動…",
+  "linePrompt": "元のファイルの行番号を入力してください。グループとトレースは自動的に展開されます。",
+  "lineNotVisible": "この行は現在の結果に含まれていません。フィルターを変更して再試行してください。",
+  "copyLine": "行をコピー",
+  "copyTrace": "トレース付きでコピー",
+  "filterThisMod": "このModで絞り込む",
+  "searchThisText": "このテキストを検索",
+  "onlySimilar": "類似する項目のみ",
+  "clearSimilar": "類似項目のフィルターを解除",
+  "wrapLines": "長い行を折り返す",
+  "closedErrors": "ゲーム終了時のエラー：{{total}}件",
+  "viewLog": "ログを表示"
 }

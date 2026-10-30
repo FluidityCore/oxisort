@@ -41,6 +41,7 @@ import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
+import { useLaunchLogNotice } from "@/hooks/useLaunchLogNotice";
 import { useModList } from "@/hooks/useModList";
 import { foldersChanged, modRootsKey, useModFolderWatch } from "@/hooks/useModFolderWatch";
 import { useModListFiles } from "@/hooks/useModListFiles";
@@ -246,6 +247,7 @@ function ModManager({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  const [logTarget, setLogTarget] = useState<{ name: string; at: number } | null>(null);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const {
     state,
@@ -275,6 +277,10 @@ function ModManager({
     recentDays,
     ...discard
   } = useModManager(gameId, showMissing);
+  useLaunchLogNotice(gameId, launch.lastLaunch, (name) => {
+    setLogTarget({ name, at: Date.now() });
+    setLogOpen(true);
+  });
   const listReady = state.status === "ready";
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
@@ -345,6 +351,8 @@ function ModManager({
       />
       {logOpen ? (
         <LogView
+          key={logTarget?.at ?? gameId}
+          initialFile={logTarget?.name}
           gameId={gameId}
           mods={state.status === "ready" ? state.mods : undefined}
           onGoToMod={(id) => {

@@ -87,5 +87,29 @@
       "title": "Yinelenen tanım",
       "hint": "Birden fazla mod aynı oyun öğesini tanımlıyor. İlgili modları güncelleyin veya birini devre dışı bırakıp yazarlara bildirin."
     }
-  }
+  },
+  "minimap": "Günlük mini haritası",
+  "addBookmark": "Yer imi ekle",
+  "removeBookmark": "Yer imini kaldır",
+  "onlyBookmarks": "Yalnızca yer imleri",
+  "previousBookmark": "Önceki yer imi",
+  "nextBookmark": "Sonraki yer imi",
+  "caseSensitive": "Büyük/küçük harfe duyarlı",
+  "regex": "Düzenli ifade",
+  "invalidRegex": "Geçersiz düzenli ifade",
+  "matchPosition": "{{current}} / {{total}}",
+  "matchKeys": "Enter: sonraki eşleşme · Shift+Enter: önceki eşleşme",
+  "lineNumbers": "Satır numaraları",
+  "goToLine": "Satıra git…",
+  "linePrompt": "Özgün dosyanın satır numarasını girin. Gruplar ve izler otomatik olarak açılır.",
+  "lineNotVisible": "Bu satır geçerli sonuçlarda yok. Filtreleri değiştirip tekrar deneyin.",
+  "copyLine": "Satırı kopyala",
+  "copyTrace": "İz ile kopyala",
+  "filterThisMod": "Bu moda göre filtrele",
+  "searchThisText": "Bu metni ara",
+  "onlySimilar": "Yalnızca benzer girdiler",
+  "clearSimilar": "Benzer girdi filtresini kaldır",
+  "wrapLines": "Uzun satırları kaydır",
+  "closedErrors": "Oyun {{total}} hata ile kapandı",
+  "viewLog": "Günlüğü görüntüle"
 }

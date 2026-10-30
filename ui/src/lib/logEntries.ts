@@ -18,7 +18,7 @@ export function isTraceLine(text: string): boolean {
 }
 
 /** Build entries once per arriving batch; a trace belongs to its error header. */
-export function collectEntries(lines: LogLine[]): LogEntry[] {
+export function collectEntries(lines: LogLine[], firstLine = 1): LogEntry[] {
   const entries: LogEntry[] = [];
   for (const [index, line] of lines.entries()) {
     const previous = entries.at(-1);
@@ -27,8 +27,8 @@ export function collectEntries(lines: LogLine[]): LogEntry[] {
     } else {
       entries.push({
         ...line,
-        id: index + 1,
-        occurrences: [{ number: index + 1, lines: [line] }],
+        id: index + firstLine,
+        occurrences: [{ number: index + firstLine, lines: [line] }],
         modIds: [],
         normalized: "",
         isNew: false,

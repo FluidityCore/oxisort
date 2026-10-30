@@ -6,28 +6,28 @@ import {
   MoreHorizontal,
   Radio,
   RefreshCw,
-  Search,
   SquarePen,
   Upload,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { LogSearchField } from "@/components/log/LogSearchField";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useEditorConfigured } from "@/hooks/useExternalEditor";
 import type { LogOutput } from "@/hooks/useLogOutput";
+import type { useLogView } from "@/hooks/useLogView";
 
 type LogTopBarProps = {
-  search: string;
-  onSearch: (search: string) => void;
+  view: ReturnType<typeof useLogView>;
+  onGoToLine: () => void;
   onStep: (step: 1 | -1) => void;
   live: boolean;
   onLive: () => void;
@@ -47,16 +47,7 @@ export function LogTopBar(props: LogTopBarProps) {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 border-b px-3 py-2">
-      <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute top-2 left-2 size-4 text-muted-foreground" />
-        <Input
-          aria-label={t("log.search")}
-          placeholder={t("log.search")}
-          className="pl-8"
-          value={props.search}
-          onChange={(event) => props.onSearch(event.target.value)}
-        />
-      </div>
+      <LogSearchField {...props.view} />
       <IconButton label={t("log.previousError")} onClick={() => props.onStep(-1)}>
         <ArrowUp />
       </IconButton>
@@ -115,8 +106,28 @@ function LogActionsMenu(props: LogTopBarProps) {
           </DropdownMenuItem>
         )}
         <LogOutputActions output={props.output} onAllTraces={props.onAllTraces} />
+        <LogNavigationActions view={props.view} onGoToLine={props.onGoToLine} />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function LogNavigationActions({ view, onGoToLine }: Pick<LogTopBarProps, "view" | "onGoToLine">) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Separator className="my-1" />
+      <DropdownMenuItem onSelect={onGoToLine}>
+        {t("log.goToLine")} <span className="ml-auto text-xs text-muted-foreground">Ctrl+G</span>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => view.stepBookmark(-1)}>
+        {t("log.previousBookmark")}{" "}
+        <span className="ml-auto text-xs text-muted-foreground">Shift+F2</span>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => view.stepBookmark(1)}>
+        {t("log.nextBookmark")} <span className="ml-auto text-xs text-muted-foreground">F2</span>
+      </DropdownMenuItem>
+    </>
   );
 }
 

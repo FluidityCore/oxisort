@@ -15,24 +15,30 @@ import {
 /** Lines kept while following a log; the oldest go first so memory stays bounded. */
 const MAX_LINES = 400_000;
 
-type LogLines = { lines: LogLine[]; stats: LogStats };
+type LogLines = { lines: LogLine[]; stats: LogStats; firstLine: number };
 
 type Action =
-  | { type: "load"; text: string; matcher: LogMatcher }
+  | { type: "load"; text: string; matcher: LogMatcher; firstLine: number }
   | { type: "append"; text: string; matcher: LogMatcher; at: Date };
 
-const EMPTY: LogLines = { lines: [], stats: EMPTY_STATS };
+const EMPTY: LogLines = { lines: [], stats: EMPTY_STATS, firstLine: 1 };
 const NO_RULES: LogMatcher = { keyConflicts: [], modProblems: [], knownIssues: [] };
 const NO_PATTERNS: LogRules = { key_conflicts: [], mod_problems: [], known_issues: [] };
 
 function reduce(state: LogLines, action: Action): LogLines {
   const arrived = action.type === "append" ? action.at : null;
   const added = splitLog(action.text).map((text) => classify(text, action.matcher, arrived));
-  if (action.type === "load") return { lines: added, stats: addStats(EMPTY_STATS, added) };
+  if (action.type === "load")
+    return { lines: added, stats: addStats(EMPTY_STATS, added), firstLine: action.firstLine };
   const lines = state.lines.concat(added);
   const stats = addStats(state.stats, added);
   // Dropped lines stay counted: the statistics describe everything the log said.
-  return { lines: lines.length > MAX_LINES ? lines.slice(lines.length - MAX_LINES) : lines, stats };
+  const dropped = Math.max(0, lines.length - MAX_LINES);
+  return {
+    lines: dropped ? lines.slice(dropped) : lines,
+    stats,
+    firstLine: state.firstLine + dropped,
+  };
 }
 
 /**
@@ -40,11 +46,16 @@ function reduce(state: LogLines, action: Action): LogLines {
  * classified once, when it arrives; `append` adds the lines written since
  * without touching the rest. Nothing is shown until the game's `matcher` is known.
  */
-export function useLogLines(text: string | null, matcher: LogMatcher | null) {
+export function useLogLines(text: string | null, matcher: LogMatcher | null, firstLine = 1) {
   const [state, dispatch] = useReducer(reduce, EMPTY);
   useEffect(() => {
-    dispatch({ type: "load", text: matcher ? (text ?? "") : "", matcher: matcher ?? NO_RULES });
-  }, [text, matcher]);
+    dispatch({
+      type: "load",
+      text: matcher ? (text ?? "") : "",
+      matcher: matcher ?? NO_RULES,
+      firstLine,
+    });
+  }, [text, matcher, firstLine]);
   const append = (added: string) => {
     if (matcher) dispatch({ type: "append", text: added, matcher, at: new Date() });
   };
