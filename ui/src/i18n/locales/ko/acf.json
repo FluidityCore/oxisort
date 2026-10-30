@@ -1,0 +1,29 @@
+{
+  "menu": "Workshop 항목…",
+  "title": "Workshop 항목",
+  "description": "Steam과 SteamCMD가 Workshop에서 설치한 것으로 기록한 항목입니다. 항목을 제거하면 해당 모드의 구독이 해제되거나(Steam) 삭제됩니다(SteamCMD).",
+  "column": {
+    "id": "Workshop ID",
+    "mod": "모드",
+    "source": "출처",
+    "updated": "업데이트",
+    "touched": "수정됨",
+    "size": "크기",
+    "active": "활성"
+  },
+  "search": "검색",
+  "searchColumn": "{{column}} 검색",
+  "selectAll": "표시된 항목 모두 선택",
+  "selectRow": "항목 {{id}} 선택",
+  "openPage": "Workshop 페이지 열기",
+  "openPageOf": "{{id}}의 Workshop 페이지 열기",
+  "yes": "예",
+  "no": "아니요",
+  "loading": ".acf 파일을 읽는 중…",
+  "empty": "항목이 없습니다.",
+  "count": "{{total}}개 중 {{shown}}개 항목",
+  "export": "CSV 내보내기",
+  "exported_other": "항목 {{count}}개를 {{path}}(으)로 내보냈습니다",
+  "unsubscribeSelected": "선택 항목 구독 해제 ({{count}})",
+  "deleteSelected": "선택 항목 삭제 ({{count}})"
+}

@@ -1,0 +1,84 @@
+{
+  "dialog": {
+    "title": "トラブルシューティング",
+    "description": "クラッシュしたり不具合が出たりするゲームの対処法です。リセットしたファイルはゴミ箱に移動されるため、元に戻せます。",
+    "noResets": "リセットできる設定ファイルがありません。",
+    "verifyFiles": "Steamでゲームファイルの整合性を確認",
+    "openConfigFolder": "設定フォルダーを開く"
+  },
+  "confirm": {
+    "files_other": "次の{{count}}個のファイルがゴミ箱に移動されます：",
+    "moveToTrash": "ゴミ箱に移動"
+  },
+  "moved_other": "{{count}}個のファイルをゴミ箱に移動しました",
+  "moveFailed": "{{file}}を移動できませんでした：{{reason}}",
+  "verifying": "Steamがゲームファイルを確認しています",
+  "steam": {
+    "title": "Steamユーティリティ",
+    "description": "このゲームが入っているSteamライブラリのダウンロードやインストールの不具合を修正します。先にSteamを終了してください。Steamは終了時にファイルを書き換えます。",
+    "nothing": "実行する内容はありません。",
+    "itemCount_other": "{{count}}個のアイテム：",
+    "deleteFailed": "{{file}}を削除できませんでした：{{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "ゲームファイルをリセット",
+        "button": "ゲームファイルをリセット",
+        "description": "ゲームのファイルを削除し、Steamに再ダウンロードさせます。Modsフォルダーはそのまま残ります。",
+        "confirmTitle": "ゲームファイルをリセットしますか？",
+        "confirmBody": "次のアイテムがゲームのフォルダーから完全に削除されます（ゴミ箱には移動されません）。Modsフォルダーは残ります。その後、Steamがゲームを検証し、不足分をダウンロードします。",
+        "action": "削除して検証",
+        "done": "ゲームファイルを削除しました。Steamが再ダウンロードしています。"
+      },
+      "ResetWorkshopMods": {
+        "label": "Workshop MODをリセット",
+        "button": "Workshop MODをリセット",
+        "description": "ダウンロード済みのWorkshop MODをすべて削除し、Steamに再ダウンロードさせます。",
+        "confirmTitle": "Workshop MODをリセットしますか？",
+        "confirmBody": "次のWorkshop MODのフォルダーが完全に削除されます（ゴミ箱には移動されません）。その後、Steamがゲームを検証してMODを再ダウンロードします。購読は維持されます。",
+        "action": "削除して再ダウンロード",
+        "done_other": "{{count}}個のWorkshop MODを削除しました。Steamが再ダウンロードしています。"
+      },
+      "ClearDownloadCache": {
+        "label": "ダウンロードキャッシュを消去",
+        "button": "キャッシュを消去",
+        "description": "止まってしまったダウンロードを直すため、Steamの未完了ダウンロード用フォルダーを削除します。",
+        "confirmTitle": "Steamのダウンロードキャッシュを消去しますか？",
+        "confirmBody": "このフォルダーは完全に削除されます。未完了のダウンロードは最初からやり直しになります。その後、Steamを再起動してください。",
+        "action": "フォルダーを削除",
+        "done": "Steamのダウンロードキャッシュを消去しました。Steamを再起動してください。"
+      },
+      "RepairLibrary": {
+        "label": "Steamライブラリを修復",
+        "button": "ライブラリを修復",
+        "description": "このライブラリにインストールされているすべてのゲームのファイルを、Steamに検証させます。",
+        "confirmTitle": "ライブラリのすべてのゲームを検証しますか？",
+        "confirmBody": "Steamが、これらのアプリIDのゲームを1つずつ検証します。かなり時間がかかる場合があります。Oxisortは何も削除しません。",
+        "action": "ゲームを検証",
+        "done_other": "Steamが{{count}}個のゲームを検証しています"
+      },
+      "CleanOrphanEntries": {
+        "label": "孤立したWorkshopエントリを整理",
+        "button": "エントリを整理",
+        "description": "フォルダーがなくなっているのにSteamに残っているWorkshopアイテムを削除します。",
+        "confirmTitle": "孤立したWorkshopエントリを削除しますか？",
+        "confirmBody": "フォルダーが存在しないため、次のアイテムをSteamのappworkshopファイルから削除します。ファイルのコピーが、拡張子.backupで隣に保存されます。",
+        "action": "エントリを削除",
+        "done_other": "孤立したエントリを{{count}}個削除しました"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "MODの設定",
+      "description": "MODがConfigフォルダーに保存した設定を削除し、すべてのMODを初期設定の状態にします。ゲーム自体の設定とアクティブなMODリストはそのまま残ります。",
+      "button": "MODの設定をリセット",
+      "confirm": "MODの設定をリセットしますか？"
+    },
+    "game-settings": {
+      "label": "ゲームの設定",
+      "description": "ModsConfig.xml、Prefs.xml、KeyPrefs.xmlを削除し、ゲームのオプション、キー割り当て、アクティブなMODリストをリセットします。その後、ModsConfig.xmlを再生成するため、Steam経由でゲームを一度起動してください。",
+      "button": "ゲームの設定をリセット",
+      "confirm": "ゲームの設定をリセットしますか？"
+    }
+  }
+}

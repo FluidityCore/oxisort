@@ -1,0 +1,131 @@
+{
+  "title": "설정",
+  "description": "게임별로 따로 저장됩니다.",
+  "watchFolders": {
+    "title": "모드 폴더",
+    "watch": "모드 폴더가 바뀌면 다시 검색",
+    "help": "게임이 모드를 불러오는 폴더와 Steam의 Workshop 파일을 감시하고, 마지막 변경 1~2초 후에 다시 검색합니다. 목록에 저장하지 않은 변경 사항이 있으면 먼저 묻습니다.",
+    "changed": "모드 폴더가 바뀌었습니다.",
+    "rescan": "다시 검색",
+    "failed": "모드 폴더를 감시하지 못했습니다: {{message}}"
+  },
+  "appUpdates": {
+    "title": "정보 / 업데이트",
+    "checkOnStart": "시작할 때 업데이트 확인",
+    "checking": "확인 중…",
+    "check": "업데이트 확인"
+  },
+  "databases": {
+    "title": "데이터베이스",
+    "description": "Workshop 데이터베이스는 누락된 모드의 이름과 Workshop 페이지 링크를 제공합니다. RimSort의 Steam Workshop Database(CC0)이며 요청할 때 다운로드됩니다.",
+    "status": "Workshop 데이터베이스: {{status}}",
+    "checking": "확인 중…",
+    "update": "Workshop 데이터베이스 업데이트",
+    "download": "Workshop 데이터베이스 다운로드",
+    "noVersionWarning": {
+      "status": "No Version Warning 목록: {{status}}",
+      "none": "아직 다운로드하지 않음",
+      "summary": "모드 {{count}}개 · {{date}} 업데이트",
+      "update": "No Version Warning 목록 업데이트",
+      "download": "No Version Warning 목록 다운로드",
+      "updated": "No Version Warning 목록을 업데이트했습니다: 모드 {{count}}개."
+    },
+    "updateOnStart": "Oxisort를 시작할 때 데이터베이스 업데이트",
+    "source": "{{name}} 출처",
+    "default": "기본 출처",
+    "url": "사용자 지정 URL",
+    "file": "로컬 파일",
+    "urlLabel": "{{name}} URL",
+    "fileLabel": "{{name}} 파일",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "로컬 파일 경로",
+    "save": "{{name}} 출처 저장",
+    "saveShort": "저장",
+    "sourceSaved": "{{name}} 출처를 저장했습니다",
+    "updateFailed": "{{name}}을(를) 업데이트하지 못했습니다: {{error}}",
+    "names": {
+      "community_rules": "커뮤니티 규칙",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
+    }
+  },
+  "discard": {
+    "title": "저장하지 않은 변경 사항을 버릴까요?",
+    "description": "활성 모드 목록에 게임에 저장되지 않은 변경 사항이 있습니다.",
+    "keep": "계속 편집",
+    "confirm": "변경 사항 버리기"
+  },
+  "gameFolder": {
+    "title": "게임 폴더",
+    "description": "비워 두면 Steam 설치를 자동으로 감지합니다. GOG 등 다른 설치에는 이 옵션을 사용하세요.",
+    "placeholder": "{{game}}이(가) 설치된 폴더",
+    "auto": "자동 감지 사용",
+    "save": "폴더 저장"
+  },
+  "configFolder": {
+    "title": "설정 폴더",
+    "description": "게임의 설정과 활성 모드 목록을 읽고 저장하는 위치입니다. 비워 두면 게임 자체 폴더를 사용하며, 인스턴스마다 모드 목록을 분리하려면 각각 별도 폴더를 지정하세요.",
+    "placeholder": "게임 자체 설정 폴더",
+    "auto": "게임 자체 폴더 사용",
+    "save": "설정 폴더 저장",
+    "saved": "설정 폴더를 저장했습니다",
+    "cleared": "게임 자체 설정 폴더를 사용합니다"
+  },
+  "launchDialog": {
+    "title": "실행하기 전에 저장할까요?",
+    "description": "게임은 여기에 표시된 저장하지 않은 변경 사항이 아니라 저장된 모드 목록을 불러옵니다.",
+    "withoutSaving": "저장하지 않고 실행",
+    "saveAndLaunch": "저장 후 실행"
+  },
+  "launch": {
+    "title": "실행",
+    "viaSteam": "Steam으로 실행",
+    "argsPlaceholder": "추가 인수, 예: -popupwindow",
+    "args": "사용자 지정 인수",
+    "argsHelp": "게임 자체 인수 뒤에 추가됩니다. 공백이 있는 값은 따옴표로 묶으세요. Steam 구문도 사용할 수 있습니다: VAR=value wrapper %command% args는 해당 변수와 함께 래퍼를 통해 게임을 실행합니다. 단 Steam으로 실행할 때는 인수만 적용되며 (macOS는 래퍼를 무시합니다).",
+    "save": "실행 옵션 저장"
+  },
+  "runningGame": {
+    "title": "{{game}}이(가) 이미 실행 중입니다",
+    "launchAnyway": "그래도 실행"
+  },
+  "steamcmd": {
+    "description": "Valve의 명령줄 도구입니다. Steam 클라이언트 없이 Workshop 모드를 다운로드하므로, Steam이 아닌 설치(GOG, DRM 없음)에서도 모드를 받고 업데이트할 수 있습니다.",
+    "checking": "확인 중…",
+    "installed": "설치됨",
+    "notInstalled": "설치되지 않음",
+    "clearCache": "캐시 지우기",
+    "reinstall": "SteamCMD 재설치",
+    "install": "SteamCMD 설치",
+    "folder": "SteamCMD 폴더",
+    "folderHelp": "SteamCMD와 다운로드한 파일을 보관하는 위치입니다. 비워 두면 Oxisort 자체 폴더를 사용합니다.",
+    "validate": "다운로드 검증",
+    "save": "SteamCMD 옵션 저장"
+  },
+  "todds": {
+    "title": "텍스처 최적화 (todds)",
+    "description": "todds는 모드 텍스처를 DDS로 변환하여 더 빨리 로드되고 비디오 메모리를 덜 사용하게 합니다. GitHub(MPL-2.0)에서 다운로드되며 별도의 프로그램으로 실행됩니다. 게임에 DDS 텍스처를 로드하는 모드가 필요합니다.",
+    "reinstall": "todds 재설치",
+    "install": "todds 설치",
+    "overwrite": "기존 .dds 텍스처 덮어쓰기",
+    "dryRun": "시험 실행 (수행할 작업만 나열)",
+    "save": "todds 옵션 저장",
+    "checking": "확인 중…",
+    "notInstalled": "설치되지 않음",
+    "installed": "설치됨",
+    "installedVersion": "설치됨 ({{version}})",
+    "deleteOrphans": "시작할 때 로컬 및 Workshop 모드의 고아 .dds 텍스처(옆에 .png가 없는 것) 삭제",
+    "runBeforeLaunch": "게임을 실행하기 전에 활성 모드를 최적화하고 끝날 때까지 대기",
+    "customPreset": "기본 프리셋 대신 사용자 지정 프리셋으로 최적화",
+    "customArgs": "사용자 지정 todds 인수",
+    "customHelp": "자유 형식의 todds 인수입니다. 예: -f BC7 -ss Textures -o. 처리할 폴더는 그 뒤에 추가됩니다. 최적화된 텍스처 삭제는 항상 자체 프리셋을 사용합니다."
+  },
+  "sort": {
+    "title": "정렬",
+    "reviewDependencies": "정렬하기 전에 누락된 의존성 검토",
+    "reviewHelp": "정렬하기 전에 활성 모드의 의존성 중 비활성이거나 설치되지 않은 항목을 먼저 나열합니다.",
+    "useAlternatives": "대체 모드를 의존성 충족으로 인정",
+    "alternativesHelp": "모드는 자신의 의존성 중 하나를 대신할 수 있는 다른 모드를 나열할 수 있습니다. 이 옵션을 켜면 그중 하나라도 활성이면 충분합니다."
+  }
+}

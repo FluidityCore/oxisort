@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "titleClean": "最適化したテクスチャを削除",
+    "titleOptimize": "テクスチャを最適化",
+    "dryRun": "（ドライラン）",
+    "done": "完了"
+  },
+  "summary": {
+    "failed": "toddsが失敗しました：{{error}}",
+    "running": "{{mods}}を処理中…",
+    "cancelled": "キャンセルしました。",
+    "dryRunFinished": "{{mods}}のドライランが完了しました。",
+    "finished": "{{mods}}が完了しました。",
+    "mods_other": "{{count}}個のMOD"
+  },
+  "clean": {
+    "title_other": "{{count}}個のMODの最適化したテクスチャを削除しますか？",
+    "description": "toddsが作成した.ddsテクスチャを削除します。あとでもう一度最適化できます。",
+    "confirm": "テクスチャを削除"
+  },
+  "installed": "toddsをインストールしました",
+  "optionsSaved": "toddsオプションを保存しました",
+  "beforeLaunch": {
+    "failedTitle": "テクスチャを最適化できませんでした",
+    "failedDescription": "{{error}} ゲームは起動できますが、テクスチャは最適化されません。",
+    "launchAnyway": "このまま起動",
+    "cancelled": "toddsはキャンセルされました"
+  },
+  "orphansDeleted_other": "孤立した.ddsテクスチャを{{count}}個削除しました"
+}

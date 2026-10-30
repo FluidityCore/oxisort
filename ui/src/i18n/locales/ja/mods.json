@@ -1,0 +1,252 @@
+{
+  "officialContent": {
+    "title": "公式コンテンツが不足しています",
+    "description": "次の公式パッケージがインストールされていないため、このリストではゲームが起動しない可能性があります：{{ids}}。",
+    "saveAnyway": "このまま保存"
+  },
+  "deleteDialog": {
+    "title_other": "{{count}}個のMODを削除しますか？",
+    "description": "MODのフォルダーはゴミ箱に移動され、MODリストが再スキャンされます。"
+  },
+  "dnd": {
+    "carrying": "{{count}}個のMOD"
+  },
+  "unsubscribeDialog": {
+    "title_other": "{{count}}個のMODの購読を解除しますか？",
+    "description": "Steamがファイルを削除します。",
+    "confirm": "購読を解除"
+  },
+  "options": {
+    "working": "処理中…",
+    "failed": "{{id}}で失敗しました：{{reason}}",
+    "deleteKeepDds": {
+      "menu": ".ddsを残して削除…",
+      "title_other": "テクスチャを残して{{count}}個のMODを削除しますか？",
+      "description": "フォルダー内の.ddsテクスチャ以外すべてがゴミ箱に移動されます。",
+      "confirm": "削除",
+      "done_other": "{{count}}個のMODを削除しました（.ddsテクスチャは残しています）"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "削除して購読を解除…",
+      "title_other": "{{count}}個のMODを削除して購読を解除しますか？",
+      "description": "Steamで購読が解除され、フォルダーはただちにゴミ箱に移動されます。",
+      "confirm": "削除して購読を解除",
+      "done_other": "{{count}}個のMODを削除し、購読を解除しました"
+    },
+    "resubscribe": {
+      "menu": "再購読…",
+      "title_other": "{{count}}個のMODを再購読しますか？",
+      "description": "Steamで購読を解除してから再度購読し、最初からダウンロードし直します。先にフォルダーの中身が消去されますが、.ddsテクスチャは残ります。",
+      "confirm": "再購読",
+      "done_other": "{{count}}個のMODを再購読しました。Steamがダウンロード中です。"
+    },
+    "redownload": {
+      "menu": "SteamCMDで再ダウンロード…",
+      "title_other": "{{count}}個のMODをSteamCMDで再ダウンロードしますか？",
+      "description": ".ddsテクスチャ以外のファイルがゴミ箱に移動され、SteamCMDが再度ダウンロードします。",
+      "confirm": "再ダウンロード"
+    },
+    "toLocal": {
+      "menu": "ローカルに変換…",
+      "title_other": "{{count}}個のMODをローカルに変換しますか？",
+      "description": "フォルダーがローカルのMODフォルダーにコピーされます。その後、WorkshopのMODはSteamで購読が解除され、SteamCMDのMODはリンクが失われます。",
+      "confirm": "変換",
+      "done_other": "{{count}}個のMODをローカルに変換しました"
+    },
+    "toWorkshop": {
+      "menu": "Workshopに変換…",
+      "title_other": "{{count}}個のMODをWorkshop MODに変換しますか？",
+      "description": "SteamでWorkshopアイテムを購読してダウンロードします。その後、ローカルのコピーはゴミ箱に移動されます。",
+      "confirm": "変換",
+      "done_other": "{{count}}個のMODを購読しました。Steamがダウンロード中です。ローカルのコピーはゴミ箱にあります。"
+    },
+    "toSteamCmd": {
+      "menu": "SteamCMDに変換…",
+      "title_other": "{{count}}個のMODをSteamCMD MODに変換しますか？",
+      "description": "SteamCMDがWorkshopアイテムをダウンロードします。ダウンロードがリンクされると、各ローカルのコピーはゴミ箱に移動されます。",
+      "confirm": "変換"
+    }
+  },
+  "divider": {
+    "newName": "新しい区切り線",
+    "nameLabel": "区切り線の名前",
+    "expand": "{{name}}を展開",
+    "collapse": "{{name}}を折りたたむ",
+    "rename": "{{name}}の名前を変更",
+    "delete": "{{name}}を削除"
+  },
+  "filter": {
+    "label": "フィルター",
+    "errors": "エラー",
+    "warnings": "警告",
+    "recent": "最近更新",
+    "recentTitle": "過去{{days}}日以内に更新",
+    "panel": {
+      "open": "その他のフィルター",
+      "title": "フィルター",
+      "type": "種類",
+      "types": {
+        "all": "すべて",
+        "code": "C#",
+        "data": "XMLのみ"
+      },
+      "tags": "タグ",
+      "untagged": "タグなし",
+      "noTagsYet": "タグが付いたMODはまだありません。",
+      "tagMode": "タグの一致条件",
+      "tagModes": {
+        "any": "いずれか",
+        "anyTitle": "選択したタグのうち1つ以上を持つMOD",
+        "all": "すべて",
+        "allTitle": "選択したタグをすべて持つMOD"
+      },
+      "color": "色",
+      "colorOption": "{{color}}で絞り込み",
+      "noColor": "色なし",
+      "display": "絞り込まれたMOD",
+      "hide": "非表示",
+      "dim": "薄く表示",
+      "clear": "フィルターをクリア"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "エラーあり",
+    "hasWarnings": "警告あり"
+  },
+  "description": {
+    "label": "説明",
+    "showMore": "もっと見る",
+    "showLess": "閉じる"
+  },
+  "details": {
+    "empty": "MODを選択すると詳細が表示されます。",
+    "preview": "{{name}}のプレビュー",
+    "openFolder": "フォルダーを開く",
+    "requires": "必須",
+    "loadsAfter": "この後に読み込む",
+    "loadsBefore": "この前に読み込む",
+    "incompatibleWith": "互換性なし",
+    "workshopLink": "Workshop：{{name}}",
+    "by": "作者：{{authors}}",
+    "size": "サイズ",
+    "installedTimes": "{{count}}回インストールされています",
+    "used": "使用中",
+    "communityRules": "コミュニティルール",
+    "replacement": "置き換え",
+    "useInstead": "代わりに{{name}}を使用",
+    "alreadyInstalled": "インストール済み",
+    "openPage": "ページを開く"
+  },
+  "listPanel": {
+    "addDividerLabel": "区切り線を追加",
+    "addDivider": "区切り線",
+    "search": "検索…"
+  },
+  "menu": {
+    "copyId_other": "IDをコピー",
+    "copiedId_other": "ID",
+    "copyUrl_other": "URLをコピー",
+    "copiedUrls": "URL",
+    "openFolder": "フォルダーを開く",
+    "openWebPage": "Webページを開く",
+    "editRules": "ルールを編集…",
+    "notes": "メモ…",
+    "updateGit": "Gitから更新",
+    "optimizeTextures": "テクスチャを最適化",
+    "cleanTextures": "最適化したテクスチャを削除…",
+    "addDividerAbove": "上に区切り線を追加",
+    "addDividerBelow": "下に区切り線を追加",
+    "activate": "有効化",
+    "deactivate": "無効化",
+    "unsubscribe": "購読を解除…",
+    "delete": "削除…",
+    "options": "削除と変換"
+  },
+  "notes": {
+    "title": "メモ",
+    "color": "色",
+    "colorOption": "色：{{color}}",
+    "clear": "クリア",
+    "removeTag": "タグ{{tag}}を削除",
+    "addTag": "タグを追加…",
+    "newTag": "新しいタグ",
+    "comment": "コメント",
+    "commentPlaceholder": "コメント…",
+    "hasComment": "コメントあり"
+  },
+  "colors": {
+    "red": "赤",
+    "orange": "オレンジ",
+    "yellow": "黄",
+    "green": "緑",
+    "blue": "青",
+    "purple": "紫",
+    "pink": "ピンク",
+    "gray": "グレー"
+  },
+  "tooltip": {
+    "version": "バージョン",
+    "supported": "対応バージョン",
+    "path": "パス",
+    "modified": "更新日"
+  },
+  "row": {
+    "activate": "{{name}}を有効化",
+    "deactivate": "{{name}}を無効化"
+  },
+  "sort": {
+    "label": "並べ替え",
+    "ascending": "昇順",
+    "descending": "降順",
+    "name": "名前",
+    "author": "作者",
+    "size": "フォルダーサイズ",
+    "modified": "更新日",
+    "version": "バージョン",
+    "packageId": "パッケージID",
+    "color": "色",
+    "tags": "タグ",
+    "remoteUpdated": "Workshopでの更新日"
+  },
+  "translations": {
+    "show": "翻訳の状況を表示",
+    "add": "翻訳を追加",
+    "installed": "翻訳：{{names}}"
+  },
+  "report": {
+    "header": "MODリスト：{{count}}個のMOD",
+    "notInstalled": "{{id}}（未インストール）"
+  },
+  "toast": {
+    "sorted": "MODを並べ替えました",
+    "saved": "{{count}}個のアクティブなMODを保存しました",
+    "missingActive": "{{count}}個のアクティブなMODがインストールされていません：{{ids}}",
+    "view": "表示",
+    "sortAction": "並べ替え",
+    "activatedDependencies_other": "{{count}}個の依存関係を有効化しました",
+    "movedToBin": "{{count}}個のMODをゴミ箱に移動しました",
+    "deleteFailed": "{{id}}を削除できませんでした：{{reason}}",
+    "unsubscribing": "Steamで購読を解除中…",
+    "unsubscribed": "{{count}}個のMODの購読を解除しました。Steamがまもなく削除します。",
+    "unsubscribeFailed": "{{id}}の購読を解除できませんでした：{{reason}}",
+    "noDependencies": "有効化する非アクティブな依存関係はありません"
+  },
+  "search": {
+    "field": "検索対象",
+    "fields": {
+      "all": "すべての項目",
+      "name": "名前",
+      "author": "作者",
+      "packageId": "パッケージID",
+      "workshopId": "Workshop ID",
+      "version": "バージョン",
+      "notes": "メモ",
+      "tags": "タグ"
+    }
+  },
+  "source": {
+    "official": "公式",
+    "local": "ローカル",
+    "workshop": "workshop"
+  }
+}

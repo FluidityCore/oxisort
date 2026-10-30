@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "替代模组",
+    "description": "社区建议用其他模组替换的已安装模组。",
+    "noneInstalled": "没有已安装的模组有替代模组",
+    "downloadToLook": "请下载数据库以进行查询",
+    "credit": "数据来自 Use This Instead 数据库（MIT 许可证）。"
+  },
+  "status": {
+    "summary": "{{count}} 条记录 · 更新于 {{date}}",
+    "none": "尚未下载数据库。",
+    "update": "更新数据库",
+    "download": "下载数据库"
+  },
+  "row": {
+    "use": "改用 {{name}}",
+    "installed": "已安装",
+    "openPage": "打开页面"
+  },
+  "updated": "替代模组已更新：{{count}} 条记录"
+}

@@ -1,0 +1,38 @@
+{
+  "menu": {
+    "duplicates": "重複的模組…",
+    "unreadable": "無法讀取的模組…"
+  },
+  "duplicates": {
+    "title": "重複的模組",
+    "description": "這些模組安裝在多個資料夾中。Oxisort 會使用第一個副本；請刪除不需要的副本。",
+    "none": "沒有重複的模組。",
+    "used": "使用中",
+    "version": "版本 {{version}}",
+    "noVersion": "無版本",
+    "modified": "修改於 {{date}}",
+    "protected": "官方與 Workshop 的副本無法在此刪除。",
+    "select": "選取 {{path}}"
+  },
+  "unreadable": {
+    "title": "無法讀取的模組",
+    "description": "沒有有效 About.xml 或 packageId 的資料夾。遊戲無法載入這些模組。",
+    "none": "沒有無法讀取的模組。",
+    "ignore": "忽略",
+    "ignoreSelected": "忽略所選項目（{{count}}）",
+    "showIgnored": "顯示 {{count}} 個已忽略項目",
+    "protected": "官方與 Workshop 的資料夾無法在此刪除。",
+    "select": "選取 {{path}}",
+    "missingManifest": "缺少 About/About.xml"
+  },
+  "delete": {
+    "button": "刪除所選項目（{{count}}）",
+    "title_other": "要刪除這 {{count}} 個資料夾嗎？",
+    "description": "這些資料夾會移至資源回收筒，並重新掃描模組清單。"
+  },
+  "settings": {
+    "title": "重複與無法讀取的模組",
+    "openAfterScan": "每次掃描後進行檢視",
+    "help": "掃描後，若有重複或無法讀取的模組，便開啟對應的面板。"
+  }
+}

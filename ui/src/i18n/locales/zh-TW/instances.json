@@ -1,0 +1,37 @@
+{
+  "label": "實例",
+  "default": "預設",
+  "name": "實例名稱",
+  "new": {
+    "menu": "新增實例…",
+    "title": "新增實例",
+    "description": "每個實例都有自己的遊戲資料夾、設定、歷史記錄、清單與備註。",
+    "confirm": "建立"
+  },
+  "start": {
+    "title": "起始內容",
+    "Empty": "空白",
+    "EmptyHelp": "自動偵測遊戲資料夾。",
+    "Paths": "此實例的資料夾",
+    "PathsHelp": "使用相同的遊戲與設定資料夾，但設定與歷史記錄全新開始。",
+    "Clone": "此實例的副本",
+    "CloneHelp": "同時複製其設定、歷史記錄、清單、備註與規則。"
+  },
+  "rename": {
+    "menu": "重新命名…",
+    "title": "重新命名實例",
+    "description": "只會變更名稱，不會移動任何檔案。",
+    "confirm": "重新命名"
+  },
+  "delete": {
+    "menu": "刪除…",
+    "title": "要刪除 {{name}} 嗎？",
+    "description": "其設定、歷史記錄與清單會被移除。遊戲檔案與其他實例不受影響。",
+    "confirm": "刪除實例"
+  },
+  "backup": "備份…",
+  "restore": "從備份還原…",
+  "created": "已建立 {{name}}",
+  "backedUp": "備份已儲存至 {{path}}",
+  "restored": "已還原為 {{name}}"
+}

@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "titleClean": "刪除最佳化材質",
+    "titleOptimize": "最佳化材質",
+    "dryRun": "（試執行）",
+    "done": "完成"
+  },
+  "summary": {
+    "failed": "todds 失敗：{{error}}",
+    "running": "正在處理{{mods}}…",
+    "cancelled": "已取消。",
+    "dryRunFinished": "{{mods}}的試執行已完成。",
+    "finished": "已完成{{mods}}。",
+    "mods_other": "{{count}} 個模組"
+  },
+  "clean": {
+    "title_other": "要刪除 {{count}} 個模組的最佳化材質嗎？",
+    "description": "這會刪除 todds 產生的 .dds 材質。之後仍可重新最佳化。",
+    "confirm": "刪除材質"
+  },
+  "installed": "已安裝 todds",
+  "optionsSaved": "已儲存 todds 選項",
+  "beforeLaunch": {
+    "failedTitle": "無法最佳化材質",
+    "failedDescription": "{{error}} 遊戲仍可啟動，只是材質不會被最佳化。",
+    "launchAnyway": "仍要啟動",
+    "cancelled": "已取消 todds"
+  },
+  "orphansDeleted_other": "已刪除 {{count}} 個孤立的 .dds 材質"
+}

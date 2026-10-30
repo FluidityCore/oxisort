@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "SteamCMD로 다운로드",
+    "done": "완료"
+  },
+  "phase": {
+    "error": "SteamCMD를 실행하지 못했습니다: {{error}}",
+    "running": "다운로드 중… 끝나면 모드가 게임의 mods 폴더에 연결됩니다.",
+    "cancelled": "다운로드를 취소했습니다.",
+    "finished": "다운로드를 마쳤습니다."
+  },
+  "state": {
+    "Pending": "대기 중",
+    "Downloaded": "다운로드됨",
+    "Failed": "실패",
+    "Skipped": "건너뜀"
+  },
+  "installed": "SteamCMD를 설치했습니다",
+  "optionsSaved": "SteamCMD 옵션을 저장했습니다",
+  "cacheCleared": "SteamCMD 캐시를 지웠습니다"
+}

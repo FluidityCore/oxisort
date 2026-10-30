@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "替代模組",
+    "description": "社群建議改用其他模組來取代的已安裝模組。",
+    "noneInstalled": "已安裝的模組都沒有替代模組",
+    "downloadToLook": "請下載資料庫以查看",
+    "credit": "資料來自 Use This Instead 資料庫（MIT 授權）。"
+  },
+  "status": {
+    "summary": "{{count}} 筆資料 · 更新於 {{date}}",
+    "none": "尚未下載資料庫。",
+    "update": "更新資料庫",
+    "download": "下載資料庫"
+  },
+  "row": {
+    "use": "改用 {{name}}",
+    "installed": "已安裝",
+    "openPage": "開啟頁面"
+  },
+  "updated": "已更新替代模組：{{count}} 筆資料"
+}

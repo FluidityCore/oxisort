@@ -1,0 +1,38 @@
+{
+  "menu": {
+    "duplicates": "重複したMOD…",
+    "unreadable": "読み取れないMOD…"
+  },
+  "duplicates": {
+    "title": "重複したMOD",
+    "description": "これらのMODは複数のフォルダーにインストールされています。Oxisortは最初のコピーを使用します。不要なものは削除してください。",
+    "none": "重複したMODはありません。",
+    "used": "使用中",
+    "version": "バージョン{{version}}",
+    "noVersion": "バージョンなし",
+    "modified": "更新日：{{date}}",
+    "protected": "公式およびWorkshopのコピーはここでは削除できません。",
+    "select": "{{path}}を選択"
+  },
+  "unreadable": {
+    "title": "読み取れないMOD",
+    "description": "有効なAbout.xmlまたはpackageIdがないフォルダーです。ゲームはこれらを読み込めません。",
+    "none": "読み取れないMODはありません。",
+    "ignore": "無視",
+    "ignoreSelected": "選択項目を無視（{{count}}）",
+    "showIgnored": "無視した{{count}}件を表示",
+    "protected": "公式およびWorkshopのフォルダーはここでは削除できません。",
+    "select": "{{path}}を選択",
+    "missingManifest": "About/About.xmlがありません"
+  },
+  "delete": {
+    "button": "選択項目を削除（{{count}}）",
+    "title_other": "{{count}}個のフォルダーを削除しますか？",
+    "description": "フォルダーはゴミ箱に移動され、MODリストが再スキャンされます。"
+  },
+  "settings": {
+    "title": "重複および読み取れないMOD",
+    "openAfterScan": "スキャンのたびに確認する",
+    "help": "スキャン後に、重複または読み取れないMODがある場合はそのパネルを開きます。"
+  }
+}

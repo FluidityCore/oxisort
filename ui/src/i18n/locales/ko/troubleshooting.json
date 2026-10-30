@@ -1,0 +1,84 @@
+{
+  "dialog": {
+    "title": "문제 해결",
+    "description": "충돌하거나 오작동하는 게임을 위한 해결 방법입니다. 초기화한 파일은 휴지통으로 이동하므로 복원할 수 있습니다.",
+    "noResets": "초기화할 설정 파일이 없습니다.",
+    "verifyFiles": "Steam으로 게임 파일 확인",
+    "openConfigFolder": "설정 폴더 열기"
+  },
+  "confirm": {
+    "files_other": "다음 파일 {{count}}개를 휴지통으로 이동합니다:",
+    "moveToTrash": "휴지통으로 이동"
+  },
+  "moved_other": "파일 {{count}}개를 휴지통으로 이동했습니다",
+  "moveFailed": "{{file}}을(를) 이동하지 못했습니다: {{reason}}",
+  "verifying": "Steam이 게임 파일을 확인하고 있습니다",
+  "steam": {
+    "title": "Steam 유틸리티",
+    "description": "이 게임이 있는 Steam 라이브러리의 다운로드와 설치 문제를 해결합니다. Steam은 종료할 때 자체 파일을 다시 쓰므로 먼저 Steam을 닫으세요.",
+    "nothing": "할 작업이 없습니다.",
+    "itemCount_other": "항목 {{count}}개:",
+    "deleteFailed": "{{file}}을(를) 삭제하지 못했습니다: {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "게임 파일 초기화",
+        "button": "게임 파일 초기화",
+        "description": "게임 파일을 삭제하고 Steam이 다시 다운로드하게 합니다. Mods 폴더는 유지됩니다.",
+        "confirmTitle": "게임 파일을 초기화할까요?",
+        "confirmBody": "다음 항목이 휴지통이 아닌 게임 폴더에서 완전히 삭제됩니다. Mods 폴더는 유지됩니다. 이후 Steam이 게임을 확인하고 없는 파일을 다운로드합니다.",
+        "action": "삭제 및 확인",
+        "done": "게임 파일을 삭제했습니다. Steam이 다시 다운로드하고 있습니다."
+      },
+      "ResetWorkshopMods": {
+        "label": "Workshop 모드 초기화",
+        "button": "Workshop 모드 초기화",
+        "description": "다운로드한 모든 Workshop 모드를 삭제하고 Steam이 다시 다운로드하게 합니다.",
+        "confirmTitle": "Workshop 모드를 초기화할까요?",
+        "confirmBody": "다음 Workshop 모드의 폴더가 휴지통을 거치지 않고 완전히 삭제됩니다. 이후 Steam이 게임을 확인하고 모드를 다시 다운로드하며, 구독 상태는 유지됩니다.",
+        "action": "삭제 후 다시 다운로드",
+        "done_other": "Workshop 모드 {{count}}개를 삭제했습니다. Steam이 다시 다운로드하고 있습니다."
+      },
+      "ClearDownloadCache": {
+        "label": "다운로드 캐시 지우기",
+        "button": "캐시 지우기",
+        "description": "멈춘 다운로드를 해결하기 위해 Steam의 미완료 다운로드 폴더를 삭제합니다.",
+        "confirmTitle": "Steam 다운로드 캐시를 지울까요?",
+        "confirmBody": "이 폴더가 완전히 삭제됩니다. 미완료 다운로드는 처음부터 다시 시작됩니다. 완료 후 Steam을 다시 시작하세요.",
+        "action": "폴더 삭제",
+        "done": "Steam 다운로드 캐시를 지웠습니다. Steam을 다시 시작하세요."
+      },
+      "RepairLibrary": {
+        "label": "Steam 라이브러리 복구",
+        "button": "라이브러리 복구",
+        "description": "이 라이브러리에 설치된 모든 게임의 파일을 Steam이 확인하게 합니다.",
+        "confirmTitle": "라이브러리의 모든 게임을 확인할까요?",
+        "confirmBody": "Steam이 다음 앱 ID의 게임을 차례로 확인합니다. 시간이 오래 걸릴 수 있습니다. Oxisort는 아무것도 삭제하지 않습니다.",
+        "action": "게임 확인",
+        "done_other": "Steam이 게임 {{count}}개를 확인하고 있습니다"
+      },
+      "CleanOrphanEntries": {
+        "label": "고아 Workshop 항목 정리",
+        "button": "항목 정리",
+        "description": "폴더는 사라졌지만 Steam이 계속 나열하는 Workshop 항목을 제거합니다.",
+        "confirmTitle": "고아 Workshop 항목을 제거할까요?",
+        "confirmBody": "폴더가 없으므로 다음 항목이 Steam의 appworkshop 파일에서 제거됩니다. 파일의 사본이 확장자 .backup으로 옆에 저장됩니다.",
+        "action": "항목 제거",
+        "done_other": "고아 항목 {{count}}개를 제거했습니다"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "모드 설정",
+      "description": "모드가 Config 폴더에 저장한 설정을 삭제하여 모든 모드가 기본값으로 시작하게 합니다. 게임 자체 설정과 활성 모드 목록은 유지됩니다.",
+      "button": "모드 설정 초기화",
+      "confirm": "모드 설정을 초기화할까요?"
+    },
+    "game-settings": {
+      "label": "게임 설정",
+      "description": "ModsConfig.xml, Prefs.xml, KeyPrefs.xml을 삭제하여 게임 옵션, 키 설정, 활성 모드 목록을 초기화합니다. 이후 Steam으로 게임을 한 번 실행하면 ModsConfig.xml이 다시 생성됩니다.",
+      "button": "게임 설정 초기화",
+      "confirm": "게임 설정을 초기화할까요?"
+    }
+  }
+}

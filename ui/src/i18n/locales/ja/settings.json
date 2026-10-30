@@ -1,0 +1,131 @@
+{
+  "title": "設定",
+  "description": "ゲームごとに別々に保存されます。",
+  "watchFolders": {
+    "title": "Mod フォルダー",
+    "watch": "Mod フォルダーが変更されたら再スキャンする",
+    "help": "ゲームが Mod を読み込むフォルダーと Steam の Workshop ファイルを監視し、最後の変更の 1～2 秒後に再スキャンします。リストに未保存の変更がある場合は、先に確認します。",
+    "changed": "Mod フォルダーが変更されました。",
+    "rescan": "再スキャン",
+    "failed": "Mod フォルダーを監視できませんでした：{{message}}"
+  },
+  "appUpdates": {
+    "title": "バージョン情報 / 更新",
+    "checkOnStart": "起動時に更新を確認する",
+    "checking": "確認中…",
+    "check": "更新を確認"
+  },
+  "databases": {
+    "title": "データベース",
+    "description": "Workshopデータベースは、不足しているMODの名前とWorkshopページへのリンクを提供します。RimSortのSteam Workshop Database（CC0）で、操作したときにダウンロードされます。",
+    "status": "Workshopデータベース：{{status}}",
+    "checking": "確認中…",
+    "update": "Workshopデータベースを更新",
+    "download": "Workshopデータベースをダウンロード",
+    "noVersionWarning": {
+      "status": "No Version Warningリスト：{{status}}",
+      "none": "まだダウンロードされていません",
+      "summary": "{{count}}個のMOD · 更新日：{{date}}",
+      "update": "No Version Warningリストを更新",
+      "download": "No Version Warningリストをダウンロード",
+      "updated": "No Version Warningリストを更新しました：{{count}}個のMOD。"
+    },
+    "updateOnStart": "Oxisortの起動時にデータベースを更新する",
+    "source": "{{name}}のソース",
+    "default": "デフォルトのソース",
+    "url": "カスタムURL",
+    "file": "ローカルファイル",
+    "urlLabel": "{{name}}のURL",
+    "fileLabel": "{{name}}のファイル",
+    "urlPlaceholder": "https://example.com/database.json",
+    "filePlaceholder": "ローカルファイルのパス",
+    "save": "{{name}}のソースを保存",
+    "saveShort": "保存",
+    "sourceSaved": "{{name}}のソースを保存しました",
+    "updateFailed": "{{name}}を更新できませんでした：{{error}}",
+    "names": {
+      "community_rules": "コミュニティルール",
+      "catalog": "Steam DB",
+      "replacements": "Use This Instead",
+      "no_version_warning": "No Version Warning"
+    }
+  },
+  "discard": {
+    "title": "未保存の変更を破棄しますか？",
+    "description": "アクティブなMODリストに、ゲームに保存されていない変更があります。",
+    "keep": "編集を続ける",
+    "confirm": "変更を破棄"
+  },
+  "gameFolder": {
+    "title": "ゲームフォルダー",
+    "description": "空にすると、Steamのインストールを自動で検出します。GOGなどのインストールではここで指定してください。",
+    "placeholder": "{{game}}のインストール先フォルダー",
+    "auto": "自動検出を使用",
+    "save": "フォルダーを保存"
+  },
+  "configFolder": {
+    "title": "設定フォルダー",
+    "description": "ゲームの設定とアクティブなMODリストを読み書きする場所です。空にするとゲーム標準のフォルダーを使用します。インスタンスごとに別のフォルダーを指定すると、MODリストを分けて管理できます。",
+    "placeholder": "ゲーム標準の設定フォルダー",
+    "auto": "ゲーム標準を使用",
+    "save": "設定フォルダーを保存",
+    "saved": "設定フォルダーを保存しました",
+    "cleared": "ゲーム標準の設定フォルダーを使用中"
+  },
+  "launchDialog": {
+    "title": "起動前に保存しますか？",
+    "description": "ゲームは、ここに表示されている未保存の変更ではなく、保存済みのMODリストを読み込みます。",
+    "withoutSaving": "保存せずに起動",
+    "saveAndLaunch": "保存して起動"
+  },
+  "launch": {
+    "title": "起動",
+    "viaSteam": "Steam経由で起動",
+    "argsPlaceholder": "追加の引数（例：-popupwindow）",
+    "args": "カスタム引数",
+    "argsHelp": "ゲーム自身の引数の後に追加されます。空白を含む値は引用符で囲んでください。Steamの構文も使えます：VAR=value wrapper %command% args は、指定した変数を付けてラッパー経由でゲームを実行します。ただしSteam経由で起動する場合は引数のみが使われ、macOSではラッパーは無視されます。",
+    "save": "起動オプションを保存"
+  },
+  "runningGame": {
+    "title": "{{game}}はすでに実行中です",
+    "launchAnyway": "このまま起動"
+  },
+  "steamcmd": {
+    "description": "Valveのコマンドラインツールです。Steamクライアントなしで WorkshopのMODをダウンロードできるため、Steam以外のインストール（GOG、DRMフリー）でもMODの取得と更新ができます。",
+    "checking": "確認中…",
+    "installed": "インストール済み",
+    "notInstalled": "未インストール",
+    "clearCache": "キャッシュを消去",
+    "reinstall": "SteamCMDを再インストール",
+    "install": "SteamCMDをインストール",
+    "folder": "SteamCMDフォルダー",
+    "folderHelp": "SteamCMDとそのダウンロードを保存する場所です。空にするとOxisort専用のフォルダーを使用します。",
+    "validate": "ダウンロードを検証",
+    "save": "SteamCMDオプションを保存"
+  },
+  "todds": {
+    "title": "テクスチャの最適化（todds）",
+    "description": "toddsはMODのテクスチャをDDSに変換します。DDSは読み込みが速く、ビデオメモリの使用量も少なくなります。GitHubからダウンロードされ（MPL-2.0）、別のプログラムとして実行されます。ゲーム側でDDSテクスチャを読み込むMODが必要です。",
+    "reinstall": "toddsを再インストール",
+    "install": "toddsをインストール",
+    "overwrite": "既存の.ddsテクスチャを上書き",
+    "dryRun": "ドライラン（実行内容を一覧表示するだけ）",
+    "save": "toddsオプションを保存",
+    "checking": "確認中…",
+    "notInstalled": "未インストール",
+    "installed": "インストール済み",
+    "installedVersion": "インストール済み（{{version}}）",
+    "deleteOrphans": "起動時に、ローカルおよびWorkshop MODの孤立した.ddsテクスチャ（隣に.pngがないもの）を削除する",
+    "runBeforeLaunch": "ゲームの起動前に、アクティブなMODを最適化して完了を待つ",
+    "customPreset": "デフォルトではなくカスタムプリセットで最適化する",
+    "customArgs": "カスタムtodds引数",
+    "customHelp": "toddsの引数を自由に指定します（例：-f BC7 -ss Textures -o）。処理対象のフォルダーはその後ろに追加されます。最適化したテクスチャの削除には、常に専用のプリセットが使われます。"
+  },
+  "sort": {
+    "title": "並べ替え",
+    "reviewDependencies": "並べ替えの前に不足している依存関係を確認する",
+    "reviewHelp": "並べ替えの前に、アクティブなMODの依存関係のうち、非アクティブまたは未インストールのものを一覧表示します。",
+    "useAlternatives": "代替MODを依存関係を満たすものとして扱う",
+    "alternativesHelp": "MODは、依存関係の1つを置き換える別のMODを列挙できます。これを有効にすると、そのいずれかがアクティブであれば十分とみなされます。"
+  }
+}

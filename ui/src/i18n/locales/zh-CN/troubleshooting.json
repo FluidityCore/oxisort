@@ -1,0 +1,84 @@
+{
+  "dialog": {
+    "title": "故障排除",
+    "description": "用于修复崩溃或运行异常的游戏。重置的文件会移到回收站，因此可以恢复。",
+    "noResets": "没有可重置的配置文件。",
+    "verifyFiles": "通过 Steam 验证游戏文件",
+    "openConfigFolder": "打开配置文件夹"
+  },
+  "confirm": {
+    "files_other": "这 {{count}} 个文件将被移到回收站：",
+    "moveToTrash": "移到回收站"
+  },
+  "moved_other": "已将 {{count}} 个文件移到回收站",
+  "moveFailed": "无法移动 {{file}}：{{reason}}",
+  "verifying": "Steam 正在验证游戏文件",
+  "steam": {
+    "title": "Steam 工具",
+    "description": "用于修复该游戏所在 Steam 库的下载和安装问题。请先关闭 Steam：它在退出时会重写自己的文件。",
+    "nothing": "没有需要处理的内容。",
+    "itemCount_other": "{{count}} 项：",
+    "deleteFailed": "无法删除 {{file}}：{{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "重置游戏文件",
+        "button": "重置游戏文件",
+        "description": "删除游戏文件并让 Steam 重新下载。你的 Mods 文件夹会保留。",
+        "confirmTitle": "重置游戏文件？",
+        "confirmBody": "这些项目将从游戏文件夹中永久删除，而不是移到回收站。你的 Mods 文件夹会保留。随后 Steam 会验证游戏并下载缺少的内容。",
+        "action": "删除并验证",
+        "done": "游戏文件已删除。Steam 正在重新下载。"
+      },
+      "ResetWorkshopMods": {
+        "label": "重置 Workshop 模组",
+        "button": "重置 Workshop 模组",
+        "description": "删除所有已下载的 Workshop 模组并让 Steam 重新下载。",
+        "confirmTitle": "重置 Workshop 模组？",
+        "confirmBody": "这些 Workshop 模组的文件夹将被永久删除，而不是移到回收站。随后 Steam 会验证游戏并重新下载模组；你的订阅会保留。",
+        "action": "删除并重新下载",
+        "done_other": "已删除 {{count}} 个 Workshop 模组。Steam 正在重新下载。"
+      },
+      "ClearDownloadCache": {
+        "label": "清除下载缓存",
+        "button": "清除缓存",
+        "description": "删除 Steam 存放未完成下载的文件夹，用于修复卡住的下载。",
+        "confirmTitle": "清除 Steam 的下载缓存？",
+        "confirmBody": "此文件夹将被永久删除。未完成的下载将重新开始。之后请重启 Steam。",
+        "action": "删除文件夹",
+        "done": "Steam 的下载缓存已清除。请重启 Steam。"
+      },
+      "RepairLibrary": {
+        "label": "修复 Steam 库",
+        "button": "修复库",
+        "description": "让 Steam 验证该库中已安装的每个游戏的文件。",
+        "confirmTitle": "验证库中的每个游戏？",
+        "confirmBody": "Steam 将依次验证这些 app id 对应的游戏。可能需要很长时间。Oxisort 不会删除任何内容。",
+        "action": "验证游戏",
+        "done_other": "Steam 正在验证 {{count}} 个游戏"
+      },
+      "CleanOrphanEntries": {
+        "label": "清理孤立的 Workshop 条目",
+        "button": "清理条目",
+        "description": "移除 Steam 仍列出但其文件夹已不存在的 Workshop 项目。",
+        "confirmTitle": "移除孤立的 Workshop 条目？",
+        "confirmBody": "由于这些项目的文件夹不存在，它们将从 Steam 的 appworkshop 文件中移除。该文件的副本会以扩展名 .backup 保存在其旁边。",
+        "action": "移除条目",
+        "done_other": "已移除 {{count}} 个孤立条目"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "模组设置",
+      "description": "删除模组保存在 Config 文件夹中的设置，使每个模组都恢复默认值。游戏自身的设置和你的已启用模组列表会保留。",
+      "button": "重置模组设置",
+      "confirm": "重置模组设置？"
+    },
+    "game-settings": {
+      "label": "游戏设置",
+      "description": "删除 ModsConfig.xml、Prefs.xml 和 KeyPrefs.xml，这会重置游戏选项、按键绑定和已启用模组列表。之后请通过 Steam 启动一次游戏以重新生成 ModsConfig.xml。",
+      "button": "重置游戏设置",
+      "confirm": "重置游戏设置？"
+    }
+  }
+}

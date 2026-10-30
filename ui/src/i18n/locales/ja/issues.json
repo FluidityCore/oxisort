@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "エラー{{errors}}件 · 警告{{warnings}}件",
+    "summaryUnreadable": "エラー{{errors}}件 · 警告{{warnings}}件 · 読み取り不可{{unreadable}}件",
+    "ignored": "{{count}}件を無視",
+    "activateDependencies": "依存関係を有効化",
+    "missing": "{{count}}件不足",
+    "ignore": "無視",
+    "ignoreIssue": "この問題を無視",
+    "ignoreMod": "このMODのすべての問題を無視",
+    "unreadableMods": "読み取れないMOD（{{count}}）"
+  },
+  "missingDialog": {
+    "title": "不足しているMOD",
+    "description": "アクティブリストにある、またはアクティブリストが必要としているのに、インストールされていないMODです。",
+    "nothing": "不足しているものはありません。",
+    "notInstalled": "未インストール",
+    "dependencies": "不足している依存関係",
+    "inActiveList": "アクティブリスト内",
+    "requiredBy": "{{mods}}が必要としています",
+    "download": "SteamCMDでダウンロード（{{count}}）",
+    "workshopLabel": "Workshopで{{name}}を開く",
+    "workshop": "Workshop",
+    "copyIdLabel": "ID {{id}}をコピー",
+    "copyId": "IDをコピー",
+    "searchLabel": "{{id}}を検索",
+    "search": "検索",
+    "removeLabel": "{{id}}を削除",
+    "remove": "削除",
+    "copied": "{{id}}をコピーしました",
+    "copyFailed": "クリップボードにコピーできませんでした"
+  },
+  "sortReview": {
+    "title": "不足している依存関係",
+    "description": "一部のアクティブなMODが、アクティブでないMODを必要としています。並べ替える前に対処を選んでください。",
+    "showSatisfied": "満たされた依存関係を表示",
+    "group": {
+      "inactive": "インストール済みだが非アクティブ",
+      "missing": "未インストール",
+      "satisfied": "すでにアクティブ"
+    },
+    "activate": "{{name}}を有効化",
+    "requiredBy": "{{mods}}が必要としています",
+    "workshop": "Workshop",
+    "search": "検索",
+    "download": "SteamCMD",
+    "sortWithout": "追加せずに並べ替え",
+    "addAndSort": "選択項目を追加して並べ替え"
+  }
+}

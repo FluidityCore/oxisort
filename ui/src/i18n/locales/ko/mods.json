@@ -1,0 +1,252 @@
+{
+  "officialContent": {
+    "title": "공식 콘텐츠가 없습니다",
+    "description": "다음 공식 패키지가 설치되어 있지 않아 이 목록으로는 게임이 시작되지 않을 수 있습니다: {{ids}}.",
+    "saveAnyway": "그래도 저장"
+  },
+  "deleteDialog": {
+    "title_other": "모드 {{count}}개를 삭제할까요?",
+    "description": "해당 폴더는 휴지통으로 이동되며 모드 목록을 다시 스캔합니다."
+  },
+  "dnd": {
+    "carrying": "모드 {{count}}개"
+  },
+  "unsubscribeDialog": {
+    "title_other": "모드 {{count}}개의 구독을 해제할까요?",
+    "description": "Steam이 해당 파일을 제거합니다.",
+    "confirm": "구독 해제"
+  },
+  "options": {
+    "working": "작업 중…",
+    "failed": "{{id}} 실패: {{reason}}",
+    "deleteKeepDds": {
+      "menu": ".dds 유지하고 삭제…",
+      "title_other": "텍스처를 유지하고 모드 {{count}}개를 삭제할까요?",
+      "description": "폴더에서 .dds 텍스처를 제외한 모든 항목이 휴지통으로 이동됩니다.",
+      "confirm": "삭제",
+      "done_other": ".dds 텍스처는 유지하고 모드 {{count}}개를 삭제했습니다"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "삭제 및 구독 해제…",
+      "title_other": "모드 {{count}}개를 삭제하고 구독을 해제할까요?",
+      "description": "Steam에서 구독이 해제되고 폴더는 즉시 휴지통으로 이동됩니다.",
+      "confirm": "삭제 및 구독 해제",
+      "done_other": "모드 {{count}}개를 삭제하고 구독을 해제했습니다"
+    },
+    "resubscribe": {
+      "menu": "다시 구독…",
+      "title_other": "모드 {{count}}개를 다시 구독할까요?",
+      "description": "Steam에서 구독을 해제했다가 다시 구독하여 새로 다운로드합니다. 먼저 폴더를 비우며 .dds 텍스처만 남깁니다.",
+      "confirm": "다시 구독",
+      "done_other": "모드 {{count}}개를 다시 구독했습니다. Steam이 다운로드하고 있습니다."
+    },
+    "redownload": {
+      "menu": "SteamCMD로 다시 다운로드…",
+      "title_other": "모드 {{count}}개를 SteamCMD로 다시 다운로드할까요?",
+      "description": ".dds 텍스처를 제외한 파일이 휴지통으로 이동되고 SteamCMD가 다시 다운로드합니다.",
+      "confirm": "다시 다운로드"
+    },
+    "toLocal": {
+      "menu": "로컬로 변환…",
+      "title_other": "모드 {{count}}개를 로컬로 변환할까요?",
+      "description": "폴더가 로컬 모드 폴더로 복사됩니다. 이후 Workshop 모드는 Steam에서 구독이 해제되고, SteamCMD 모드는 연결이 끊어집니다.",
+      "confirm": "변환",
+      "done_other": "모드 {{count}}개를 로컬로 변환했습니다"
+    },
+    "toWorkshop": {
+      "menu": "Workshop으로 변환…",
+      "title_other": "모드 {{count}}개를 Workshop 모드로 변환할까요?",
+      "description": "Steam에서 해당 Workshop 항목을 구독하고 다운로드합니다. 이후 로컬 사본은 휴지통으로 이동됩니다.",
+      "confirm": "변환",
+      "done_other": "모드 {{count}}개를 구독했습니다. Steam이 다운로드하고 있으며 로컬 사본은 휴지통에 있습니다."
+    },
+    "toSteamCmd": {
+      "menu": "SteamCMD로 변환…",
+      "title_other": "모드 {{count}}개를 SteamCMD 모드로 변환할까요?",
+      "description": "SteamCMD가 해당 Workshop 항목을 다운로드합니다. 각 로컬 사본은 다운로드가 연결되면 휴지통으로 이동됩니다.",
+      "confirm": "변환"
+    }
+  },
+  "divider": {
+    "newName": "새 구분선",
+    "nameLabel": "구분선 이름",
+    "expand": "{{name}} 펼치기",
+    "collapse": "{{name}} 접기",
+    "rename": "{{name}} 이름 바꾸기",
+    "delete": "{{name}} 삭제"
+  },
+  "filter": {
+    "label": "필터",
+    "errors": "오류",
+    "warnings": "경고",
+    "recent": "최근 업데이트",
+    "recentTitle": "최근 {{days}}일 이내에 업데이트됨",
+    "panel": {
+      "open": "필터 더 보기",
+      "title": "필터",
+      "type": "유형",
+      "types": {
+        "all": "전체",
+        "code": "C#",
+        "data": "XML만"
+      },
+      "tags": "태그",
+      "untagged": "태그 없음",
+      "noTagsYet": "태그가 있는 모드가 아직 없습니다.",
+      "tagMode": "태그 일치 방식",
+      "tagModes": {
+        "any": "하나라도",
+        "anyTitle": "선택한 태그 중 하나 이상이 있는 모드",
+        "all": "모두",
+        "allTitle": "선택한 태그가 모두 있는 모드"
+      },
+      "color": "색상",
+      "colorOption": "{{color}}(으)로 필터",
+      "noColor": "색상 없음",
+      "display": "필터된 모드",
+      "hide": "숨기기",
+      "dim": "흐리게",
+      "clear": "필터 지우기"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "오류 있음",
+    "hasWarnings": "경고 있음"
+  },
+  "description": {
+    "label": "설명",
+    "showMore": "더 보기",
+    "showLess": "간단히 보기"
+  },
+  "details": {
+    "empty": "모드를 선택하면 상세 정보가 표시됩니다.",
+    "preview": "{{name}} 미리보기",
+    "openFolder": "폴더 열기",
+    "requires": "필요",
+    "loadsAfter": "다음 모드 뒤에 로드",
+    "loadsBefore": "다음 모드 앞에 로드",
+    "incompatibleWith": "호환되지 않음",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "제작자: {{authors}}",
+    "size": "크기",
+    "installedTimes": "{{count}}번 설치됨",
+    "used": "사용 중",
+    "communityRules": "커뮤니티 규칙",
+    "replacement": "대체 모드",
+    "useInstead": "대신 {{name}} 사용",
+    "alreadyInstalled": "이미 설치됨",
+    "openPage": "페이지 열기"
+  },
+  "listPanel": {
+    "addDividerLabel": "구분선 추가",
+    "addDivider": "구분선",
+    "search": "검색…"
+  },
+  "menu": {
+    "copyId_other": "ID 복사",
+    "copiedId_other": "ID",
+    "copyUrl_other": "URL 복사",
+    "copiedUrls": "URL",
+    "openFolder": "폴더 열기",
+    "openWebPage": "웹 페이지 열기",
+    "editRules": "규칙 편집…",
+    "notes": "메모…",
+    "updateGit": "Git에서 업데이트",
+    "optimizeTextures": "텍스처 최적화",
+    "cleanTextures": "최적화된 텍스처 삭제…",
+    "addDividerAbove": "위에 구분선 추가",
+    "addDividerBelow": "아래에 구분선 추가",
+    "activate": "활성화",
+    "deactivate": "비활성화",
+    "unsubscribe": "구독 해제…",
+    "delete": "삭제…",
+    "options": "삭제 및 변환"
+  },
+  "notes": {
+    "title": "메모",
+    "color": "색상",
+    "colorOption": "색상 {{color}}",
+    "clear": "지우기",
+    "removeTag": "태그 {{tag}} 제거",
+    "addTag": "태그 추가…",
+    "newTag": "새 태그",
+    "comment": "코멘트",
+    "commentPlaceholder": "코멘트…",
+    "hasComment": "코멘트 있음"
+  },
+  "colors": {
+    "red": "빨강",
+    "orange": "주황",
+    "yellow": "노랑",
+    "green": "초록",
+    "blue": "파랑",
+    "purple": "보라",
+    "pink": "분홍",
+    "gray": "회색"
+  },
+  "tooltip": {
+    "version": "버전",
+    "supported": "지원 버전",
+    "path": "경로",
+    "modified": "수정일"
+  },
+  "row": {
+    "activate": "{{name}} 활성화",
+    "deactivate": "{{name}} 비활성화"
+  },
+  "sort": {
+    "label": "정렬 기준",
+    "ascending": "오름차순",
+    "descending": "내림차순",
+    "name": "이름",
+    "author": "제작자",
+    "size": "폴더 크기",
+    "modified": "수정일",
+    "version": "버전",
+    "packageId": "패키지 ID",
+    "color": "색상",
+    "tags": "태그",
+    "remoteUpdated": "Workshop 업데이트일"
+  },
+  "translations": {
+    "show": "번역 상태 표시",
+    "add": "번역 추가",
+    "installed": "번역: {{names}}"
+  },
+  "report": {
+    "header": "모드 목록: 모드 {{count}}개",
+    "notInstalled": "{{id}} (설치되지 않음)"
+  },
+  "toast": {
+    "sorted": "모드를 정렬했습니다",
+    "saved": "활성 모드 {{count}}개를 저장했습니다",
+    "missingActive": "활성 모드 {{count}}개가 설치되어 있지 않습니다: {{ids}}",
+    "view": "보기",
+    "sortAction": "정렬",
+    "activatedDependencies_other": "의존성 {{count}}개를 활성화했습니다",
+    "movedToBin": "모드 {{count}}개를 휴지통으로 이동했습니다",
+    "deleteFailed": "{{id}}을(를) 삭제하지 못했습니다: {{reason}}",
+    "unsubscribing": "Steam에서 구독 해제 중…",
+    "unsubscribed": "모드 {{count}}개의 구독을 해제했습니다. Steam이 곧 제거합니다.",
+    "unsubscribeFailed": "{{id}}의 구독을 해제하지 못했습니다: {{reason}}",
+    "noDependencies": "활성화할 비활성 의존성이 없습니다"
+  },
+  "search": {
+    "field": "검색 대상",
+    "fields": {
+      "all": "모든 필드",
+      "name": "이름",
+      "author": "제작자",
+      "packageId": "패키지 ID",
+      "workshopId": "Workshop ID",
+      "version": "버전",
+      "notes": "메모",
+      "tags": "태그"
+    }
+  },
+  "source": {
+    "official": "공식",
+    "local": "로컬",
+    "workshop": "workshop"
+  }
+}

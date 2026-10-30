@@ -1,0 +1,29 @@
+{
+  "menu": "Workshopアイテム…",
+  "title": "Workshopアイテム",
+  "description": "SteamとSteamCMDがWorkshopからインストール済みとして記録した内容です。アイテムを削除すると、Steamの場合はそのMODの購読が解除され、SteamCMDの場合はMODが削除されます。",
+  "column": {
+    "id": "Workshop ID",
+    "mod": "MOD",
+    "source": "ソース",
+    "updated": "更新日",
+    "touched": "最終変更",
+    "size": "サイズ",
+    "active": "アクティブ"
+  },
+  "search": "検索",
+  "searchColumn": "{{column}}を検索",
+  "selectAll": "表示中をすべて選択",
+  "selectRow": "アイテム{{id}}を選択",
+  "openPage": "Workshopページを開く",
+  "openPageOf": "{{id}}のWorkshopページを開く",
+  "yes": "はい",
+  "no": "いいえ",
+  "loading": ".acfファイルを読み込み中…",
+  "empty": "アイテムがありません。",
+  "count": "{{total}}件中{{shown}}件のアイテム",
+  "export": "CSVをエクスポート",
+  "exported_other": "{{count}}件のアイテムを{{path}}にエクスポートしました",
+  "unsubscribeSelected": "選択項目の購読を解除（{{count}}）",
+  "deleteSelected": "選択項目を削除（{{count}}）"
+}

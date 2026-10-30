@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "GitHub 模组",
+    "description": "从 GitHub 发布版安装的模组。",
+    "empty": "尚未从 GitHub 发布版安装任何模组。",
+    "check": "检查更新",
+    "updateSelected": "更新所选项（{{count}}）",
+    "autoUpdate": "自动更新",
+    "selectMod": "选择 {{name}}",
+    "newer": "{{tag}} 可用",
+    "upToDate": "所有 GitHub 模组均为最新版本",
+    "updates": "有 {{count}} 个 GitHub 模组可更新"
+  },
+  "release": {
+    "installTitle": "安装 GitHub 发布版",
+    "switchTitle": "更改 {{name}} 的版本",
+    "description": "选择要安装的发布版和 zip 文件。",
+    "repoLabel": "GitHub 仓库",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "查找发布版",
+    "versionLabel": "发布版",
+    "assetLabel": "Zip 文件",
+    "prerelease": "预发布",
+    "installed": "已安装",
+    "noReleases": "此仓库没有包含 zip 文件的发布版。",
+    "install": "安装",
+    "change": "更改版本"
+  },
+  "menu": {
+    "release": "GitHub 发布版",
+    "panel": "GitHub 模组…",
+    "chooseRelease": "选择发布版…"
+  },
+  "details": {
+    "from": "来自 GitHub：{{repo}} {{tag}}",
+    "changeVersion": "更改版本"
+  },
+  "installed": "已从 GitHub 安装 {{name}}",
+  "switched": "{{name}} 现为 {{tag}}",
+  "updated": "已更新：{{names}}",
+  "failed": "{{name}}：{{reason}}",
+  "autoUpdated": "已从 GitHub 更新：{{names}}"
+}

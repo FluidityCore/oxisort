@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "GitHub MOD",
+    "description": "GitHubのリリースからインストールしたMODです。",
+    "empty": "GitHubのリリースからインストールしたMODはまだありません。",
+    "check": "更新を確認",
+    "updateSelected": "選択項目を更新（{{count}}）",
+    "autoUpdate": "自動更新",
+    "selectMod": "{{name}}を選択",
+    "newer": "{{tag}}が利用可能",
+    "upToDate": "すべてのGitHub MODは最新です",
+    "updates": "{{count}}個のGitHub MODを更新できます"
+  },
+  "release": {
+    "installTitle": "GitHubのリリースをインストール",
+    "switchTitle": "{{name}}のバージョンを変更",
+    "description": "インストールするリリースとzipファイルを選択してください。",
+    "repoLabel": "GitHubリポジトリ",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "リリースを検索",
+    "versionLabel": "リリース",
+    "assetLabel": "zipファイル",
+    "prerelease": "プレリリース",
+    "installed": "インストール済み",
+    "noReleases": "このリポジトリには、zipファイル付きのリリースがありません。",
+    "install": "インストール",
+    "change": "バージョンを変更"
+  },
+  "menu": {
+    "release": "GitHubのリリース",
+    "panel": "GitHub MOD…",
+    "chooseRelease": "リリースを選択…"
+  },
+  "details": {
+    "from": "GitHubから：{{repo}} {{tag}}",
+    "changeVersion": "バージョンを変更"
+  },
+  "installed": "GitHubから{{name}}をインストールしました",
+  "switched": "{{name}}は{{tag}}になりました",
+  "updated": "更新しました：{{names}}",
+  "failed": "{{name}}：{{reason}}",
+  "autoUpdated": "GitHubから更新しました：{{names}}"
+}
