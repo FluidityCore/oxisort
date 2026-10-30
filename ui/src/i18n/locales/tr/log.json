@@ -57,5 +57,35 @@
   "compareWith": "{{file}} dosyasına göre yeni kayıtları işaretle",
   "noPrevious": "Önceki günlük yok",
   "onlyNew": "Yalnızca yeniler",
-  "new": "Yeni"
+  "new": "Yeni",
+  "known": {
+    "cross_reference": {
+      "title": "Mod başvurusu bulunamadı",
+      "hint": "Bir mod, oyunun bulamadığı içeriğe başvuruyor. Gerekli modların kurulu ve güncel olduğunu, yükleme sırasının doğru olduğunu kontrol edin."
+    },
+    "config_error": {
+      "title": "Mod tanımı hatası",
+      "hint": "Bir modda geçersiz bir tanım var; nedeni genellikle modun eski olmasıdır. Modu güncelleyin veya hatayı yazarına bildirin."
+    },
+    "wrong_folder": {
+      "title": "Dosya yanlış klasörde",
+      "hint": "Bir mod dosyası RimWorld’ün beklemediği bir klasörde. Bu genellikle zararsızdır; modun yazarına bildirin."
+    },
+    "harmony_patch": {
+      "title": "Harmony yama hatası",
+      "hint": "Bir mod oyun kodunu değiştirirken başarısız oldu; aynı özelliğe birden fazla mod yama uyguluyor olabilir. İlgili modları güncelleyin veya ayrı ayrı deneyin."
+    },
+    "missing_texture": {
+      "title": "Doku eksik",
+      "hint": "Bir mod dokusu yüklenemedi. Bu genellikle yalnızca görselleri etkiler; modu güncelleyin veya yazarına bildirin."
+    },
+    "null_reference_tick": {
+      "title": "Oyun tick’i sırasında mod hatası",
+      "hint": "Bir mod oyun çalışırken sürekli hata veriyor ve kayıt dosyasını etkileyebilir. İzde belirtilen modu kontrol edip güncelleyin veya devre dışı bırakın; kaydınızı yedekleyin."
+    },
+    "duplicate_def": {
+      "title": "Yinelenen tanım",
+      "hint": "Birden fazla mod aynı oyun öğesini tanımlıyor. İlgili modları güncelleyin veya birini devre dışı bırakıp yazarlara bildirin."
+    }
+  }
 }

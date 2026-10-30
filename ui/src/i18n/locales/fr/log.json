@@ -57,5 +57,35 @@
   "compareWith": "Marquer les nouvelles entrées par rapport à {{file}}",
   "noPrevious": "Aucun journal précédent disponible",
   "onlyNew": "Nouvelles uniquement",
-  "new": "Nouveau"
+  "new": "Nouveau",
+  "known": {
+    "cross_reference": {
+      "title": "Référence de mod manquante",
+      "hint": "Un mod fait référence à un contenu introuvable. Vérifiez que ses dépendances sont installées, à jour et dans le bon ordre."
+    },
+    "config_error": {
+      "title": "Erreur de définition de mod",
+      "hint": "Un mod contient une définition invalide, souvent parce qu’il est obsolète. Mettez-le à jour ou signalez l’erreur à son auteur."
+    },
+    "wrong_folder": {
+      "title": "Fichier dans le mauvais dossier",
+      "hint": "Un fichier du mod se trouve dans un dossier inattendu pour RimWorld. C’est généralement sans danger ; prévenez l’auteur du mod."
+    },
+    "harmony_patch": {
+      "title": "Erreur de patch Harmony",
+      "hint": "Un mod a échoué en modifiant le code du jeu, souvent parce que deux mods patchent la même fonction. Mettez-les à jour ou testez-les séparément."
+    },
+    "missing_texture": {
+      "title": "Texture manquante",
+      "hint": "Une texture du mod n’a pas pu être chargée. Cela ne touche généralement que l’affichage ; mettez le mod à jour ou prévenez son auteur."
+    },
+    "null_reference_tick": {
+      "title": "Erreur de mod à chaque tick",
+      "hint": "Un mod échoue de façon répétée pendant le jeu et peut perturber une sauvegarde. Vérifiez le mod indiqué dans la trace, mettez-le à jour ou désactivez-le et gardez une copie de la sauvegarde."
+    },
+    "duplicate_def": {
+      "title": "Définition en double",
+      "hint": "Plusieurs mods définissent le même élément du jeu. Mettez-les à jour ou désactivez-en un, puis prévenez leurs auteurs."
+    }
+  }
 }

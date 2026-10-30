@@ -57,5 +57,35 @@
   "compareWith": "Neue Einträge gegenüber {{file}} markieren",
   "noPrevious": "Kein vorheriges Protokoll verfügbar",
   "onlyNew": "Nur neue",
-  "new": "Neu"
+  "new": "Neu",
+  "known": {
+    "cross_reference": {
+      "title": "Fehlender Mod-Verweis",
+      "hint": "Ein Mod verweist auf Inhalte, die das Spiel nicht findet. Prüfe, ob die benötigten Mods installiert und aktuell sind und in der richtigen Reihenfolge geladen werden."
+    },
+    "config_error": {
+      "title": "Fehlerhafte Mod-Definition",
+      "hint": "Ein Mod enthält eine ungültige Definition, oft weil er veraltet ist. Aktualisiere ihn oder melde den Fehler dem Autor."
+    },
+    "wrong_folder": {
+      "title": "Datei im falschen Ordner",
+      "hint": "Eine Mod-Datei liegt in einem Ordner, den RimWorld nicht erwartet. Das ist meist harmlos; informiere den Mod-Autor."
+    },
+    "harmony_patch": {
+      "title": "Harmony-Patchfehler",
+      "hint": "Ein Mod ist beim Ändern des Spielcodes fehlgeschlagen, oft weil zwei Mods dieselbe Funktion patchen. Aktualisiere die Mods oder teste sie einzeln."
+    },
+    "missing_texture": {
+      "title": "Textur fehlt",
+      "hint": "Eine Mod-Textur konnte nicht geladen werden. Das betrifft meist nur die Darstellung; aktualisiere den Mod oder informiere den Autor."
+    },
+    "null_reference_tick": {
+      "title": "Mod-Fehler bei jedem Tick",
+      "hint": "Ein Mod verursacht wiederholt Fehler während des Spiels und kann einen Spielstand beeinträchtigen. Prüfe den Mod im Trace, aktualisiere oder deaktiviere ihn und sichere deinen Spielstand."
+    },
+    "duplicate_def": {
+      "title": "Doppelte Definition",
+      "hint": "Mehrere Mods definieren denselben Spielinhalt. Aktualisiere die Mods oder deaktiviere einen davon und informiere die Autoren."
+    }
+  }
 }

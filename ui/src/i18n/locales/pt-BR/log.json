@@ -57,5 +57,35 @@
   "compareWith": "Marcar novidades em relação a {{file}}",
   "noPrevious": "Nenhum registro anterior disponível",
   "onlyNew": "Somente novos",
-  "new": "Novo"
+  "new": "Novo",
+  "known": {
+    "cross_reference": {
+      "title": "Referência de mod ausente",
+      "hint": "Um mod faz referência a conteúdo que o jogo não encontra. Confira se as dependências estão instaladas, atualizadas e na ordem correta."
+    },
+    "config_error": {
+      "title": "Erro na definição de um mod",
+      "hint": "Um mod tem uma definição inválida, geralmente por estar desatualizado. Atualize-o ou informe o erro ao autor."
+    },
+    "wrong_folder": {
+      "title": "Arquivo na pasta errada",
+      "hint": "Um arquivo do mod está em uma pasta inesperada para o RimWorld. Geralmente é inofensivo; avise o autor do mod."
+    },
+    "harmony_patch": {
+      "title": "Erro de patch do Harmony",
+      "hint": "Um mod falhou ao alterar o código do jogo, muitas vezes porque dois mods aplicam patches na mesma função. Atualize os mods ou teste-os separadamente."
+    },
+    "missing_texture": {
+      "title": "Textura ausente",
+      "hint": "Não foi possível carregar uma textura do mod. Isso geralmente afeta apenas o visual; atualize o mod ou avise o autor."
+    },
+    "null_reference_tick": {
+      "title": "Erro de mod durante um tick",
+      "hint": "Um mod falha repetidamente durante o jogo e pode afetar um salvamento. Confira o mod indicado no rastreamento, atualize-o ou desative-o e mantenha uma cópia do salvamento."
+    },
+    "duplicate_def": {
+      "title": "Definição duplicada",
+      "hint": "Mais de um mod define o mesmo elemento do jogo. Atualize os mods envolvidos ou desative um deles e avise os autores."
+    }
+  }
 }
