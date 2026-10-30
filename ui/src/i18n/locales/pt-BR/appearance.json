@@ -14,7 +14,13 @@
     "blue": "Azul",
     "green": "Verde",
     "rose": "Rosa",
-    "amber": "Âmbar"
+    "amber": "Âmbar",
+    "violet": "Violeta",
+    "teal": "Azul-petróleo",
+    "orange": "Laranja",
+    "slate": "Ardósia",
+    "nord": "Nord",
+    "contrast": "Alto contraste"
   },
   "font_family": {
     "label": "Fonte",

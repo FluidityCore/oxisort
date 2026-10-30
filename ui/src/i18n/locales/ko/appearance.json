@@ -14,7 +14,13 @@
     "blue": "파랑",
     "green": "초록",
     "rose": "로즈",
-    "amber": "호박색"
+    "amber": "호박색",
+    "violet": "보라",
+    "teal": "청록",
+    "orange": "주황",
+    "slate": "슬레이트",
+    "nord": "노르드",
+    "contrast": "고대비"
   },
   "font_family": {
     "label": "글꼴",

@@ -14,7 +14,13 @@
     "blue": "Bleu",
     "green": "Vert",
     "rose": "Rose",
-    "amber": "Ambre"
+    "amber": "Ambre",
+    "violet": "Violet",
+    "teal": "Sarcelle",
+    "orange": "Orange",
+    "slate": "Ardoise",
+    "nord": "Nord",
+    "contrast": "Contraste élevé"
   },
   "font_family": {
     "label": "Police",

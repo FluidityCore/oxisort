@@ -14,7 +14,13 @@
     "blue": "藍色",
     "green": "綠色",
     "rose": "玫瑰色",
-    "amber": "琥珀色"
+    "amber": "琥珀色",
+    "violet": "紫羅蘭",
+    "teal": "青色",
+    "orange": "橙色",
+    "slate": "石板灰",
+    "nord": "Nord",
+    "contrast": "高對比"
   },
   "font_family": {
     "label": "字型",

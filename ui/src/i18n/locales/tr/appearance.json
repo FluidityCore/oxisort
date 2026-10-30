@@ -14,7 +14,13 @@
     "blue": "Mavi",
     "green": "Yeşil",
     "rose": "Gül",
-    "amber": "Kehribar"
+    "amber": "Kehribar",
+    "violet": "Mor",
+    "teal": "Deniz mavisi",
+    "orange": "Turuncu",
+    "slate": "Arduvaz",
+    "nord": "Nord",
+    "contrast": "Yüksek karşıtlık"
   },
   "font_family": {
     "label": "Yazı tipi",

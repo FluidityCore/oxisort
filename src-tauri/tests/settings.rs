@@ -253,3 +253,20 @@ fn a_partly_saved_appearance_keeps_the_defaults_for_the_rest() {
     assert_eq!(loaded.font_family, FontFamily::Default);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_newer_color_themes_load_from_their_snake_case_names() {
+    let dir = temp_config_dir("appearance-themes");
+    std::fs::create_dir_all(&dir).expect("create dir");
+    std::fs::write(
+        dir.join("app.json"),
+        r#"{ "appearance": { "color_theme": "contrast" } }"#,
+    )
+    .expect("write");
+
+    assert_eq!(
+        settings::load_app(&dir).appearance.color_theme,
+        ColorTheme::Contrast
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

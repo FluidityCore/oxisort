@@ -6,6 +6,7 @@ import {
   FONT_FAMILIES,
   FONT_SIZES,
   THEME_MODES,
+  THEME_SWATCHES,
   type Appearance,
 } from "@/lib/appearance";
 
@@ -19,25 +20,44 @@ interface ChoiceProps<T extends string> {
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** A color shown beside the select, for choices that are colors. */
+  swatch?: string;
 }
 
-function Choice<T extends string>({ field, label, options, value, onChange }: ChoiceProps<T>) {
+function Choice<T extends string>({
+  field,
+  label,
+  options,
+  value,
+  onChange,
+  swatch,
+}: ChoiceProps<T>) {
   return (
     <label className="flex flex-col gap-1 text-sm">
       {label}
-      <select
-        aria-label={label}
-        data-testid={`appearance-${field}`}
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-        className={SELECT}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value} className={OPTION}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <span className="flex items-center gap-2">
+        {swatch && (
+          <span
+            aria-hidden
+            data-testid={`appearance-${field}-swatch`}
+            className="size-4 shrink-0 rounded-full border border-border"
+            style={{ backgroundColor: swatch }}
+          />
+        )}
+        <select
+          aria-label={label}
+          data-testid={`appearance-${field}`}
+          value={value}
+          onChange={(event) => onChange(event.target.value as T)}
+          className={SELECT}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value} className={OPTION}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </span>
     </label>
   );
 }
@@ -69,6 +89,7 @@ function ThemeChoices({ appearance, change }: ChoicesProps) {
           label: t(`appearance.color_theme.${value}`),
         }))}
         value={appearance.color_theme}
+        swatch={THEME_SWATCHES[appearance.color_theme]}
         onChange={(color_theme) => void change({ color_theme })}
       />
     </>
