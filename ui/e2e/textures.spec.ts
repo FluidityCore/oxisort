@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { toddsArgs, toddsFolders } from "./todds";
-import { chooseMenuItem, modRow } from "./ui";
+import { chooseMenuItem, modRow, settingsTab } from "./ui";
 
 const LOCAL = "test.mod.a";
 
@@ -39,6 +39,7 @@ test.describe("without todds", () => {
 
   test("Settings offers to install it", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "Tools");
     const dialog = app.page.getByRole("dialog", { name: "Settings" });
     await expect(dialog.getByTestId("todds-status")).toHaveText("Not installed");
     await expect(dialog.getByRole("button", { name: "Install todds" })).toBeEnabled();
@@ -101,6 +102,7 @@ test.describe("with todds installed", () => {
 
   test("overwrite and dry run are options saved in Settings", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "Tools");
     const settings = app.page.getByRole("dialog", { name: "Settings" });
     await expect(settings.getByTestId("todds-status")).toHaveText("Installed");
     await settings.getByRole("checkbox", { name: /Overwrite existing/ }).check();
@@ -134,6 +136,7 @@ test.describe("with todds installed", () => {
 
   test("a custom preset replaces the default one when optimizing", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "Tools");
     const settings = app.page.getByRole("dialog", { name: "Settings" });
     await settings.getByRole("checkbox", { name: /custom preset/ }).check();
     await settings
@@ -153,6 +156,7 @@ test.describe("with todds installed", () => {
 
   test("a custom preset with no arguments can't be saved", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "Tools");
     const settings = app.page.getByRole("dialog", { name: "Settings" });
     await settings.getByRole("checkbox", { name: /custom preset/ }).check();
     await settings.getByRole("button", { name: "Save todds options" }).click();

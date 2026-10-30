@@ -1,5 +1,5 @@
 import { expect, test } from "./app";
-import { chooseMenuItem } from "./ui";
+import { chooseMenuItem, settingsTab } from "./ui";
 
 test.describe("a newer app release", () => {
   test.use({ releaseTag: "v9.0.0" });
@@ -19,6 +19,7 @@ test.describe("same app version", () => {
 
   test("manual check says the app is up to date", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "App");
     await app.page.getByRole("dialog").getByRole("button", { name: "Check for updates" }).click();
     await expect(app.page.getByText("Oxisort is up to date")).toBeVisible();
   });
@@ -35,6 +36,7 @@ test.describe("startup checking disabled", () => {
   test("does not request releases on startup", async ({ app }) => {
     expect(app.releasesServer?.requests()).toBe(0);
     await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "App");
     await expect(
       app.page.getByRole("checkbox", { name: "Check for updates on start" }),
     ).not.toBeChecked();

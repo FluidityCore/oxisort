@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { expect, test, type App } from "./app";
 import { WORKSHOP_UPDATED, openedUrls, readSettings, setWorkshopUpdated } from "./sandbox";
-import { chooseMenuItem, listIds, modRow } from "./ui";
+import { chooseMenuItem, listIds, modRow, settingsTab } from "./ui";
 
 const DAY = 24 * 60 * 60;
 const now = () => Math.floor(Date.now() / 1000);
@@ -23,6 +23,7 @@ function recentMark(page: Page, id: string) {
 
 async function setDays(page: Page, days: string) {
   await chooseMenuItem(page, "File", "Settings…");
+  await settingsTab(page, "Sorting");
   const dialog = page.getByRole("dialog");
   const field = dialog.getByRole("spinbutton", { name: "Days that count as recent" });
   await field.fill(days);
@@ -76,6 +77,8 @@ test("the days are a setting that the marks follow", async ({ app }) => {
   await expect(recentMark(app.page, "test.mod.workshop")).toBeVisible();
 
   await chooseMenuItem(app.page, "File", "Settings…");
+
+  await settingsTab(app.page, "Sorting");
   await expect(
     app.page.getByRole("dialog").getByRole("spinbutton", { name: "Days that count as recent" }),
   ).toHaveValue("3");

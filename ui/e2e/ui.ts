@@ -84,6 +84,14 @@ export async function chooseMenuItem(
   await (await menuItem(page, menu, ...path)).click();
 }
 
+/**
+ * Opens a tab of the open Settings dialog by its exact name. The tabs are
+ * Folders, Game, Sorting, Tools and App; Folders is the one shown first.
+ */
+export async function settingsTab(page: Page, name: string): Promise<void> {
+  await page.getByRole("dialog").getByRole("tab", { name, exact: true }).click();
+}
+
 export function issuesToggle(page: Page): Locator {
   return page.getByRole("button", { name: /errors ·/ });
 }
