@@ -42,5 +42,20 @@
     "copied": "Lignes visibles copiées dans le presse-papiers"
   },
   "view": "Affichage",
-  "actions": "Plus d'actions"
+  "actions": "Plus d'actions",
+  "groupRepeated": "Regrouper les répétitions",
+  "traceLines": "{{total}} lignes",
+  "occurrences": "{{total}} occurrences",
+  "expandAll": "Déplier toutes les traces",
+  "collapseAll": "Replier toutes les traces",
+  "errorsByMod": "Erreurs par mod",
+  "noModErrors": "Aucune erreur attribuée aux mods",
+  "showMore": "Voir plus",
+  "showLess": "Voir moins",
+  "goToMod": "Aller au mod",
+  "compare": "Comparer",
+  "compareWith": "Marquer les nouvelles entrées par rapport à {{file}}",
+  "noPrevious": "Aucun journal précédent disponible",
+  "onlyNew": "Nouvelles uniquement",
+  "new": "Nouveau"
 }

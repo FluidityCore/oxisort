@@ -42,5 +42,20 @@
     "copied": "Sichtbare Zeilen in die Zwischenablage kopiert"
   },
   "view": "Ansicht",
-  "actions": "Weitere Aktionen"
+  "actions": "Weitere Aktionen",
+  "groupRepeated": "Wiederholungen gruppieren",
+  "traceLines": "{{total}} Zeilen",
+  "occurrences": "{{total}} Vorkommen",
+  "expandAll": "Alle Stacktraces aufklappen",
+  "collapseAll": "Alle Stacktraces zuklappen",
+  "errorsByMod": "Fehler nach Mod",
+  "noModErrors": "Keine Mods zugeordneten Fehler",
+  "showMore": "Mehr anzeigen",
+  "showLess": "Weniger anzeigen",
+  "goToMod": "Zum Mod",
+  "compare": "Vergleichen",
+  "compareWith": "Neue Einträge gegenüber {{file}} markieren",
+  "noPrevious": "Kein vorheriges Protokoll verfügbar",
+  "onlyNew": "Nur neue",
+  "new": "Neu"
 }

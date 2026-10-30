@@ -42,5 +42,20 @@
     "copied": "Líneas visibles copiadas al portapapeles"
   },
   "view": "Vista",
-  "actions": "Más acciones"
+  "actions": "Más acciones",
+  "groupRepeated": "Agrupar repetidos",
+  "traceLines": "{{total}} líneas",
+  "occurrences": "{{total}} apariciones",
+  "expandAll": "Desplegar todas las trazas",
+  "collapseAll": "Plegar todas las trazas",
+  "errorsByMod": "Errores por mod",
+  "noModErrors": "Sin errores atribuidos a mods",
+  "showMore": "Ver más",
+  "showLess": "Ver menos",
+  "goToMod": "Ir al mod",
+  "compare": "Comparar",
+  "compareWith": "Marcar lo nuevo respecto a {{file}}",
+  "noPrevious": "No hay un registro anterior",
+  "onlyNew": "Solo nuevos",
+  "new": "Nuevo"
 }

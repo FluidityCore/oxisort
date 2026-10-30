@@ -42,5 +42,20 @@
     "copied": "可见行已复制到剪贴板"
   },
   "view": "视图",
-  "actions": "更多操作"
+  "actions": "更多操作",
+  "groupRepeated": "合并重复条目",
+  "traceLines": "{{total}} 行",
+  "occurrences": "出现 {{total}} 次",
+  "expandAll": "展开所有堆栈",
+  "collapseAll": "折叠所有堆栈",
+  "errorsByMod": "按模组统计错误",
+  "noModErrors": "没有归属模组的错误",
+  "showMore": "显示更多",
+  "showLess": "收起",
+  "goToMod": "前往模组",
+  "compare": "比较",
+  "compareWith": "标记相较于 {{file}} 的新条目",
+  "noPrevious": "没有先前的日志",
+  "onlyNew": "仅显示新增",
+  "new": "新增"
 }

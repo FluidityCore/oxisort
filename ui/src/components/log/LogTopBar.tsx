@@ -39,6 +39,7 @@ type LogTopBarProps = {
   hasFile: boolean;
   onOpenInEditor: () => void;
   output: LogOutput;
+  onAllTraces: (expanded: boolean) => void;
 };
 
 /** What you do with the log: search it, jump between errors, follow it, and the rest in a menu. */
@@ -94,7 +95,6 @@ function IconButton({ label, onClick, children }: IconButtonProps) {
 function LogActionsMenu(props: LogTopBarProps) {
   const { t } = useTranslation();
   const editorConfigured = useEditorConfigured();
-  const { output } = props;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -114,14 +114,28 @@ function LogActionsMenu(props: LogTopBarProps) {
             <SquarePen /> {t("editor.openInEditor")}
           </DropdownMenuItem>
         )}
-        <Separator className="my-1" />
-        <DropdownMenuItem disabled={output.empty} onSelect={() => void output.save()}>
-          <Download /> {t("log.export.save")}
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={output.empty} onSelect={() => void output.copy()}>
-          <Copy /> {t("log.export.copy")}
-        </DropdownMenuItem>
+        <LogOutputActions output={props.output} onAllTraces={props.onAllTraces} />
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function LogOutputActions({ output, onAllTraces }: Pick<LogTopBarProps, "output" | "onAllTraces">) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Separator className="my-1" />
+      <DropdownMenuItem onSelect={() => onAllTraces(true)}>{t("log.expandAll")}</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => onAllTraces(false)}>
+        {t("log.collapseAll")}
+      </DropdownMenuItem>
+      <Separator className="my-1" />
+      <DropdownMenuItem disabled={output.empty} onSelect={() => void output.save()}>
+        <Download /> {t("log.export.save")}
+      </DropdownMenuItem>
+      <DropdownMenuItem disabled={output.empty} onSelect={() => void output.copy()}>
+        <Copy /> {t("log.export.copy")}
+      </DropdownMenuItem>
+    </>
   );
 }

@@ -42,5 +42,20 @@
     "copied": "可見的行已複製到剪貼簿"
   },
   "view": "檢視",
-  "actions": "更多動作"
+  "actions": "更多動作",
+  "groupRepeated": "合併重複項目",
+  "traceLines": "{{total}} 行",
+  "occurrences": "出現 {{total}} 次",
+  "expandAll": "展開所有堆疊",
+  "collapseAll": "摺疊所有堆疊",
+  "errorsByMod": "依模組統計錯誤",
+  "noModErrors": "沒有歸屬模組的錯誤",
+  "showMore": "顯示更多",
+  "showLess": "收起",
+  "goToMod": "前往模組",
+  "compare": "比較",
+  "compareWith": "標記相較於 {{file}} 的新項目",
+  "noPrevious": "沒有先前的記錄",
+  "onlyNew": "僅顯示新增",
+  "new": "新增"
 }

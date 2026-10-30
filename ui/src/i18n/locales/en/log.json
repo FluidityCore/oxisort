@@ -42,5 +42,20 @@
     "copied": "Visible lines copied to the clipboard"
   },
   "view": "View",
-  "actions": "More actions"
+  "actions": "More actions",
+  "groupRepeated": "Group repeated entries",
+  "traceLines": "{{total}} lines",
+  "occurrences": "{{total}} occurrences",
+  "expandAll": "Expand all traces",
+  "collapseAll": "Collapse all traces",
+  "errorsByMod": "Errors by mod",
+  "noModErrors": "No errors attributed to mods",
+  "showMore": "Show more",
+  "showLess": "Show less",
+  "goToMod": "Go to mod",
+  "compare": "Compare",
+  "compareWith": "Mark new entries compared with {{file}}",
+  "noPrevious": "No previous log available",
+  "onlyNew": "Only new",
+  "new": "New"
 }
