@@ -36,10 +36,16 @@
     "importLinkHelp": "Cole o link de uma lista do Rentry ou de uma coleção do Steam Workshop, ou o ID da coleção.",
     "linkLabel": "Link da lista",
     "sharedTitle": "Compartilhada no Rentry",
-    "sharedHelp": "Guarde o código de edição se precisar editar esta lista depois.",
-    "editCode": "Código de edição:",
-    "copyUrl": "Copiar URL",
-    "open": "Abrir lista…"
+    "sharedHelp": "Sua lista está online. Qualquer pessoa com o link pode abri-la.",
+    "copyUrl": "Copiar link",
+    "open": "Abrir lista…",
+    "urlLabel": "Link",
+    "editCodeLabel": "Código de edição",
+    "copyCode": "Copiar código de edição",
+    "copyBoth": "Copiar link e código",
+    "copied": "Copiado",
+    "done": "Concluído",
+    "editCodeWarning": "O Rentry não mostrará este código de novo. Guarde-o: sem ele você não poderá editar nem excluir esta lista."
   },
   "clear": {
     "menu": "Limpar lista ativa…",

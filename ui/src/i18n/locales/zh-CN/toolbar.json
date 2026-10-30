@@ -35,11 +35,17 @@
     "importLinkTitle": "从链接导入",
     "importLinkHelp": "粘贴 Rentry 列表或 Steam Workshop 合集的链接，或合集 ID。",
     "linkLabel": "列表链接",
-    "sharedTitle": "已在 Rentry 上分享",
-    "sharedHelp": "如果之后需要编辑此列表，请保存好编辑码。",
-    "editCode": "编辑码：",
-    "copyUrl": "复制 URL",
-    "open": "打开列表…"
+    "sharedTitle": "已分享到 Rentry",
+    "sharedHelp": "列表已上线，任何拥有链接的人都能打开。",
+    "copyUrl": "复制链接",
+    "open": "打开列表…",
+    "urlLabel": "链接",
+    "editCodeLabel": "编辑代码",
+    "copyCode": "复制编辑代码",
+    "copyBoth": "复制链接和代码",
+    "copied": "已复制",
+    "done": "完成",
+    "editCodeWarning": "Rentry 不会再次显示此代码。请保存它：没有它就无法编辑或删除此列表。"
   },
   "clear": {
     "menu": "清空已启用列表…",

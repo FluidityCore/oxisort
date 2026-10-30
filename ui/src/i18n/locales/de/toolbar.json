@@ -36,10 +36,16 @@
     "importLinkHelp": "Füge den Link oder die ID einer Rentry-Liste oder einer Steam-Workshop-Kollektion ein.",
     "linkLabel": "Link der Liste",
     "sharedTitle": "Auf Rentry geteilt",
-    "sharedHelp": "Speichere den Bearbeitungscode, falls du diese Liste später bearbeiten möchtest.",
-    "editCode": "Bearbeitungscode:",
-    "copyUrl": "URL kopieren",
-    "open": "Liste öffnen…"
+    "sharedHelp": "Deine Liste ist online. Jeder mit dem Link kann sie öffnen.",
+    "copyUrl": "Link kopieren",
+    "open": "Liste öffnen…",
+    "urlLabel": "Link",
+    "editCodeLabel": "Bearbeitungscode",
+    "copyCode": "Bearbeitungscode kopieren",
+    "copyBoth": "Link und Code kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig",
+    "editCodeWarning": "Rentry zeigt diesen Code nicht noch einmal an. Speichere ihn: Ohne ihn kannst du diese Liste weder bearbeiten noch löschen."
   },
   "clear": {
     "menu": "Aktive Liste leeren…",
