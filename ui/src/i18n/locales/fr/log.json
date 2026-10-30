@@ -32,5 +32,15 @@
     "doneBody": "Le lien a été copié dans le presse-papiers. Toute personne qui l'a peut lire le journal.",
     "copy": "Copier le lien",
     "linkName": "le lien"
-  }
+  },
+  "times": "Horodatage",
+  "timesHint": "RimWorld n'écrit pas l'heure dans son journal : les lignes prennent l'heure de leur arrivée quand le direct est actif, ou celle qu'elles contiennent.",
+  "export": {
+    "save": "Enregistrer les lignes visibles…",
+    "copy": "Copier les lignes visibles",
+    "saved": "Journal enregistré dans {{path}}",
+    "copied": "Lignes visibles copiées dans le presse-papiers"
+  },
+  "view": "Affichage",
+  "actions": "Plus d'actions"
 }

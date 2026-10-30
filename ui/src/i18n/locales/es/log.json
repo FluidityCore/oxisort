@@ -32,5 +32,15 @@
     "doneBody": "El enlace se copió al portapapeles. Cualquiera que lo tenga puede leer el registro.",
     "copy": "Copiar enlace",
     "linkName": "el enlace"
-  }
+  },
+  "times": "Marcas de tiempo",
+  "timesHint": "RimWorld no escribe la hora en su registro: las líneas muestran la hora en que llegan con En vivo activado, o la que traen ellas mismas.",
+  "export": {
+    "save": "Guardar las líneas visibles…",
+    "copy": "Copiar las líneas visibles",
+    "saved": "Registro guardado en {{path}}",
+    "copied": "Líneas visibles copiadas al portapapeles"
+  },
+  "view": "Vista",
+  "actions": "Más acciones"
 }

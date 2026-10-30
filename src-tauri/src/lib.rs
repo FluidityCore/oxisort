@@ -222,6 +222,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             log_commands::watch_log,
             log_commands::stop_log_watch,
             log_commands::upload_log,
+            log_commands::export_log_lines,
             troubleshooting::list_config_resets,
             troubleshooting::reset_config,
             troubleshooting::verify_game_files,

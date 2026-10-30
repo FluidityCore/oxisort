@@ -32,5 +32,15 @@
     "doneBody": "The link was copied to the clipboard. Anyone who has it can read the log.",
     "copy": "Copy link",
     "linkName": "the link"
-  }
+  },
+  "times": "Timestamps",
+  "timesHint": "RimWorld doesn't write times in its log: lines get the time they arrive while Live is on, or the one they carry themselves.",
+  "export": {
+    "save": "Save the visible lines…",
+    "copy": "Copy the visible lines",
+    "saved": "Log saved to {{path}}",
+    "copied": "Visible lines copied to the clipboard"
+  },
+  "view": "View",
+  "actions": "More actions"
 }
