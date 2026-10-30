@@ -1,6 +1,15 @@
 {
   "title": "設定",
   "description": "每個遊戲各自儲存。",
+  "tabs": {
+    "paths": "資料夾",
+    "game": "遊戲",
+    "sorting": "排序",
+    "tools": "工具",
+    "app": "應用程式"
+  },
+  "detected": "已偵測到：{{path}}",
+  "notDetected": "未偵測到",
   "watchFolders": {
     "title": "Mod 資料夾",
     "watch": "Mod 資料夾變更時重新掃描",

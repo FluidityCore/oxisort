@@ -1,6 +1,15 @@
 {
   "title": "Ayarlar",
   "description": "Her oyun için ayrı kaydedilir.",
+  "tabs": {
+    "paths": "Klasörler",
+    "game": "Oyun",
+    "sorting": "Sıralama",
+    "tools": "Araçlar",
+    "app": "Uygulama"
+  },
+  "detected": "Algılandı: {{path}}",
+  "notDetected": "Algılanamadı",
   "watchFolders": {
     "title": "Mod klasörleri",
     "watch": "Mod klasörleri değiştiğinde yeniden tara",
