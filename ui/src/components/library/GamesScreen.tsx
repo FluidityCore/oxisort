@@ -2,26 +2,41 @@ import { FolderCog, Gamepad2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
+import { ContinueBanner, RecentInstances } from "@/components/library/HomeSections";
 import { LibraryHeader, LibrarySettings } from "@/components/library/LibraryHeader";
 import { Button } from "@/components/ui/button";
 import { useLibraryImage } from "@/hooks/useLibraryImage";
+import { useRecentInstances } from "@/hooks/useRecentInstances";
 
-type GamesScreenProps = { games: GameEntry[]; onOpen: (id: string) => void; onRefresh: () => void };
+type GamesScreenProps = {
+  games: GameEntry[];
+  onOpen: (id: string) => void;
+  /** Opens an instance straight away, and launches its game when `launch` is set. */
+  onOpenInstance: (key: string, launch?: boolean) => void;
+  onRefresh: () => void;
+};
 
-export function GamesScreen({ games, onOpen, onRefresh }: GamesScreenProps) {
+export function GamesScreen({ games, onOpen, onOpenInstance, onRefresh }: GamesScreenProps) {
   const { t } = useTranslation();
   const [configure, setConfigure] = useState<string | null>(null);
+  const [last, ...earlier] = useRecentInstances(games);
   return (
     <div className="flex h-screen flex-col bg-background">
-      <LibraryHeader onGames={onRefresh} settingsGame={games[0]?.id} onChanged={onRefresh} />
-      <main className="flex-1 overflow-auto p-6">
-        <h1 className="mb-6 text-2xl font-semibold">{t("app.library.games")}</h1>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
-          {games.map((game) => (
-            <GameCard key={game.id} game={game} onOpen={onOpen} onConfigure={setConfigure} />
-          ))}
-        </div>
-        {games.length === 0 && <p className="text-muted-foreground">{t("app.games.none")}</p>}
+      <LibraryHeader onGames={onRefresh} onChanged={onRefresh} />
+      <main className="flex flex-1 flex-col gap-8 overflow-auto p-6">
+        {last && <ContinueBanner recent={last} onOpen={onOpenInstance} />}
+        <RecentInstances recent={earlier.slice(0, 6)} onOpen={onOpenInstance} />
+        <section aria-labelledby="home-games" className="flex flex-col gap-3">
+          <h1 id="home-games" className="text-lg font-semibold">
+            {t("app.library.games")}
+          </h1>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
+            {games.map((game) => (
+              <GameCard key={game.id} game={game} onOpen={onOpen} onConfigure={setConfigure} />
+            ))}
+          </div>
+          {games.length === 0 && <p className="text-muted-foreground">{t("app.games.none")}</p>}
+        </section>
       </main>
       {configure && (
         <LibrarySettings
@@ -55,7 +70,7 @@ function GameCard({ game, onOpen, onConfigure }: CardProps) {
       <button
         aria-label={game.name}
         onClick={() => onOpen(game.id)}
-        className="relative flex min-h-44 w-full flex-col items-start justify-end gap-3 rounded-lg text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+        className="relative flex min-h-52 w-full flex-col items-start justify-end gap-3 rounded-lg text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <GameTitle name={game.name} hero={hero} logo={logo} />
         <GameStatus game={game} onArt={!!hero} />

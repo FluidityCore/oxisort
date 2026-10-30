@@ -7,7 +7,7 @@ test.describe("with a single registered game", () => {
     const navigation = app.page.getByRole("navigation", { name: "Navigation" });
     await expect(navigation.getByRole("button", { name: "RimWorld", exact: true })).toBeVisible();
     await expect(button(app.page, /^Game$/)).toHaveCount(0);
-    await navigation.getByRole("button", { name: "Oxisort", exact: true }).click();
+    await navigation.getByRole("button", { name: "Games", exact: true }).click();
     await expect(app.page.getByRole("heading", { name: "Games", exact: true })).toBeVisible();
     const card = app.page.getByRole("article", { name: "RimWorld", exact: true });
     await expect(card).toContainText("Detected");

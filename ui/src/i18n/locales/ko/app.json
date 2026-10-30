@@ -69,6 +69,8 @@
     "list": "목록",
     "startupTitle": "시작",
     "startup": "게임 화면에서 시작",
-    "startupHelp": "끄면 Oxisort가 마지막으로 사용한 인스턴스를 엽니다."
+    "startupHelp": "끄면 Oxisort가 마지막으로 사용한 인스턴스를 엽니다.",
+    "continue": "이어서 하기",
+    "recent": "최근 항목"
   }
 }

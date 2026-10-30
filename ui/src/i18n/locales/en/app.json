@@ -74,6 +74,8 @@
     "list": "List",
     "startupTitle": "Startup",
     "startup": "Start on the games screen",
-    "startupHelp": "Otherwise, Oxisort opens the last used instance."
+    "startupHelp": "Otherwise, Oxisort opens the last used instance.",
+    "continue": "Continue",
+    "recent": "Recent"
   }
 }

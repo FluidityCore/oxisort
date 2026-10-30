@@ -74,6 +74,8 @@
     "list": "Liste",
     "startupTitle": "Başlangıç",
     "startup": "Oyunlar ekranında başlat",
-    "startupHelp": "Aksi takdirde Oxisort son kullanılan örneği açar."
+    "startupHelp": "Aksi takdirde Oxisort son kullanılan örneği açar.",
+    "continue": "Devam et",
+    "recent": "Son kullanılanlar"
   }
 }
