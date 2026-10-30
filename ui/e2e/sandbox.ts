@@ -105,6 +105,9 @@ export async function createSandbox(
     "utf8",
   );
 
+  // Copying keeps the fixture's modification times on Windows, i.e. the checkout's age.
+  const library = join(root, "steam-library");
+  await setFilesTime(library, new Date());
   const old = new Date(Date.now() - OLD_MOD_AGE_DAYS * 24 * 60 * 60 * 1000);
   for (const folder of OLD_MOD_FOLDERS) {
     await setFilesTime(join(root, "steam-library", "steamapps", ...folder), old);
