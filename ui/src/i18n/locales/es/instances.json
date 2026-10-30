@@ -17,12 +17,6 @@
     "Clone": "Una copia de esta instancia",
     "CloneHelp": "Copia también sus ajustes, historial, listas, notas y reglas."
   },
-  "rename": {
-    "menu": "Renombrar…",
-    "title": "Renombrar instancia",
-    "description": "Solo cambia el nombre; no se mueve nada.",
-    "confirm": "Renombrar"
-  },
   "delete": {
     "menu": "Eliminar…",
     "title": "¿Eliminar {{name}}?",
@@ -35,8 +29,28 @@
   "backedUp": "Respaldo guardado en {{path}}",
   "restored": "Restaurada como {{name}}",
   "cover": {
-    "menu": "Portada",
     "change": "Cambiar portada",
-    "remove": "Quitar portada"
+    "remove": "Quitar portada",
+    "label": "Portada",
+    "preview": "Vista previa de la portada"
+  },
+  "actions": "Más acciones",
+  "edit": {
+    "menu": "Editar…",
+    "title": "Editar instancia",
+    "description": "Cambia el nombre y la portada. Los cambios de portada se aplican al instante."
+  },
+  "share": {
+    "label": "Compartir",
+    "copied": "Enlace copiado"
+  },
+  "reorder": {
+    "handle": "Reordenar {{name}}",
+    "list": "Orden de instancias",
+    "instructions": "Pulsa Espacio para tomar una instancia, las flechas para moverla, Espacio para soltarla o Escape para cancelar.",
+    "started": "Se tomó {{name}}.",
+    "position": "Posición {{position}} de {{count}}.",
+    "finished": "Instancia soltada.",
+    "cancelled": "Reordenación cancelada."
   }
 }

@@ -17,12 +17,6 @@
     "Clone": "이 인스턴스의 복사본",
     "CloneHelp": "설정, 기록, 목록, 메모, 규칙도 함께 복사합니다."
   },
-  "rename": {
-    "menu": "이름 바꾸기…",
-    "title": "인스턴스 이름 바꾸기",
-    "description": "이름만 바뀌며 아무것도 이동하지 않습니다.",
-    "confirm": "이름 바꾸기"
-  },
   "delete": {
     "menu": "삭제…",
     "title": "{{name}}을(를) 삭제할까요?",
@@ -35,8 +29,28 @@
   "backedUp": "백업을 {{path}}에 저장했습니다",
   "restored": "{{name}}(으)로 복원했습니다",
   "cover": {
-    "menu": "표지",
     "change": "표지 변경",
-    "remove": "표지 제거"
+    "remove": "표지 제거",
+    "label": "표지",
+    "preview": "표지 미리보기"
+  },
+  "actions": "추가 작업",
+  "edit": {
+    "menu": "편집…",
+    "title": "인스턴스 편집",
+    "description": "이름과 표지를 변경합니다. 표지 변경은 즉시 적용됩니다."
+  },
+  "share": {
+    "label": "공유",
+    "copied": "링크 복사됨"
+  },
+  "reorder": {
+    "handle": "{{name}} 순서 변경",
+    "list": "인스턴스 순서",
+    "instructions": "스페이스로 선택하고 방향키로 이동한 뒤 스페이스로 놓거나 Escape로 취소하세요.",
+    "started": "{{name}} 선택됨.",
+    "position": "{{count}}개 중 {{position}}번째.",
+    "finished": "인스턴스를 놓았습니다.",
+    "cancelled": "순서 변경이 취소되었습니다."
   }
 }

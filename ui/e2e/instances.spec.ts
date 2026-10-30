@@ -56,14 +56,15 @@ test("the Default instance is the game's own folder and can't be renamed or dele
 }) => {
   await expect(instanceButton(app)).toContainText("Default");
   await instanceButton(app).click();
-  await expect(app.page.getByRole("menuitem", { name: "Rename…" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
   await expect(app.page.getByRole("menuitem", { name: "Delete…" })).toHaveAttribute(
     "aria-disabled",
     "true",
   );
+  await app.page.getByRole("menuitem", { name: "Edit…" }).click();
+  const dialog = app.page.getByRole("dialog", { name: "Edit instance" });
+  await expect(dialog.getByRole("textbox", { name: "Instance name" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Change cover" })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
 });
 
 test("a new instance starts with the folders of the open one and its own settings", async ({
@@ -146,9 +147,9 @@ test("names are unique and renaming changes only the name", async ({ app }) => {
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
 
-  await chooseInstanceItem(app, "Rename…");
+  await chooseInstanceItem(app, "Edit…");
   await dialog.getByRole("textbox", { name: "Instance name" }).fill("Job");
-  await dialog.getByRole("button", { name: "Rename" }).click();
+  await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
   await expect(instanceButton(app)).toContainText("Job");
   const manifest = await readJson<{ name: string }>(
@@ -215,17 +216,16 @@ test("cards can rename, export and delete an instance that is not open", async (
     .getByRole("navigation")
     .getByRole("button", { name: "RimWorld", exact: true })
     .click();
-  const work = app.page.getByRole("article", { name: "Work", exact: true });
-  await work.getByRole("button", { name: "Rename…" }).click();
+  await cardAction(app, "Work", "Edit…");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Instance name" }).fill("Job");
-  await dialog.getByRole("button", { name: "Rename", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
   const job = app.page.getByRole("article", { name: "Job", exact: true });
   await expect(job).toBeVisible();
-  await job.getByRole("button", { name: "Back up…" }).click();
+  await cardAction(app, "Job", "Back up…");
   await expect(app.page.getByText(/Backup saved to/)).toBeVisible();
   expect(await exists(join(app.sandbox.root, ARCHIVE))).toBe(true);
-  await job.getByRole("button", { name: "Delete…" }).click();
+  await cardAction(app, "Job", "Delete…");
   await app.page.getByRole("alertdialog").getByRole("button", { name: "Delete instance" }).click();
   await expect(job).toHaveCount(0);
   await expect(app.page.getByRole("article", { name: "Default", exact: true })).toBeVisible();
@@ -240,13 +240,138 @@ test("duplicating a card clones its source rather than the last open instance", 
     .getByRole("navigation")
     .getByRole("button", { name: "RimWorld", exact: true })
     .click();
-  await app.page
-    .getByRole("article", { name: "Source", exact: true })
-    .getByRole("button", { name: "Duplicate" })
-    .click();
+  await cardAction(app, "Source", "Duplicate");
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Instance name" }).fill("Copy");
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await expect(instanceButton(app)).toContainText("Copy");
   expect(await readJson(join(instanceDir(app, "copy"), "notes.json"))).toEqual({ marker: true });
+});
+
+async function cardAction(app: App, instance: string, action: string): Promise<void> {
+  await app.page
+    .getByRole("article", { name: instance, exact: true })
+    .getByRole("button", { name: "More actions" })
+    .click();
+  await app.page.getByRole("menuitem", { name: action, exact: true }).click();
+}
+
+async function openLibrary(app: App): Promise<void> {
+  await app.page
+    .getByRole("navigation")
+    .getByRole("button", { name: "RimWorld", exact: true })
+    .click();
+  await expect(app.page.getByRole("heading", { name: "RimWorld instances" })).toBeVisible();
+}
+
+async function cardNames(app: App): Promise<(string | null)[]> {
+  return app.page
+    .getByRole("article")
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label")));
+}
+
+for (const layout of ["Cards", "List"]) {
+  test(`keyboard reordering in ${layout} persists in the library and instance selector`, async ({
+    app,
+  }) => {
+    await createInstance(app, "Alpha");
+    await createInstance(app, "Beta");
+    await openLibrary(app);
+    await app.page.getByRole("button", { name: layout, exact: true }).click();
+    await expect.poll(() => cardNames(app)).toEqual(["Default", "Alpha", "Beta"]);
+    await moveAlphaFirst(app);
+    await expect.poll(() => cardNames(app)).toEqual(["Alpha", "Default", "Beta"]);
+    await expect
+      .poll(() => readJson(join(app.sandbox.configDir, "rimworld", "instance-order.json")))
+      .toEqual(["rimworld@alpha", "rimworld", "rimworld@beta"]);
+    await app.page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Oxisort", exact: true })
+      .click();
+    await app.page
+      .getByRole("article", { name: "RimWorld", exact: true })
+      .getByRole("button")
+      .click();
+    await expect.poll(() => cardNames(app)).toEqual(["Alpha", "Default", "Beta"]);
+    await app.page
+      .getByRole("article", { name: "Default", exact: true })
+      .getByRole("button", { name: "Open", exact: true })
+      .click();
+    await instanceButton(app).click();
+    await expect
+      .poll(async () => (await app.page.getByRole("menuitem").allTextContents()).slice(0, 3))
+      .toEqual(["Alpha", "Default", "Beta"]);
+  });
+}
+
+async function moveAlphaFirst(app: App): Promise<void> {
+  const handle = app.page.getByRole("button", { name: "Reorder Alpha", exact: true });
+  const target = await app.page
+    .getByRole("article", { name: "Default", exact: true })
+    .boundingBox();
+  const source = await app.page.getByRole("article", { name: "Alpha", exact: true }).boundingBox();
+  if (!target || !source) throw new Error("Instance cards are not visible");
+  await handle.focus();
+  await handle.press("Space");
+  await expect(handle).toHaveAttribute("aria-pressed", "true");
+  await handle.press(
+    Math.abs(source.x - target.x) > Math.abs(source.y - target.y) ? "ArrowLeft" : "ArrowUp",
+  );
+  await expect(app.page.getByText("Position 1 of 3.", { exact: true })).toBeAttached();
+  await handle.press("Space");
+}
+
+test.describe("sharing an instance", () => {
+  test.use({ rentry: "unused" });
+  test("shares an unopened instance's saved active list and copies the link", async ({ app }) => {
+    await createInstance(app, "Work");
+    await chooseInstanceItem(app, "Default");
+    const config = join(app.sandbox.root, "work-config");
+    await mkdir(config, { recursive: true });
+    await writeFile(
+      join(config, "ModsConfig.xml"),
+      modsConfigXml(["test.mod.oddcase", "test.mod.missing"]),
+    );
+    await writeFile(
+      join(instanceDir(app, "work"), "settings.json"),
+      JSON.stringify({ game_dir: app.sandbox.gameDir, config_dir: config }),
+    );
+    await openLibrary(app);
+    await app.page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await app.page
+      .getByRole("article", { name: "Work", exact: true })
+      .getByRole("button", { name: "Share", exact: true })
+      .click();
+    const dialog = app.page.getByRole("dialog", { name: "Shared on Rentry" });
+    await expect(dialog.getByTestId("shared-rentry-url")).toHaveText("https://rentry.co/shared");
+    await expect(dialog).toContainText("edit-123");
+    await expect(app.page.getByText("Link copied", { exact: true })).toBeVisible();
+    expect(await app.page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "https://rentry.co/shared",
+    );
+    expect(app.rentryServer?.uploads).toHaveLength(1);
+    expect(app.rentryServer?.uploads[0]).toContain("{packageid: test.mod.oddcase}");
+    expect(app.rentryServer?.uploads[0]).toContain("test.mod.missing");
+    expect(app.rentryServer?.uploads[0]).not.toContain("{packageid: ludeon.rimworld}");
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(app.page.getByTestId("active-list")).toHaveCount(0);
+    await expect(app.page.getByRole("heading", { name: "RimWorld instances" })).toBeVisible();
+  });
+
+  test("an undetected instance reports an error without uploading", async ({ app }) => {
+    await createInstance(app, "Missing");
+    await chooseInstanceItem(app, "Default");
+    await writeFile(
+      join(instanceDir(app, "missing"), "settings.json"),
+      JSON.stringify({ game_dir: join(app.sandbox.root, "not-installed") }),
+    );
+    await openLibrary(app);
+    await app.page
+      .getByRole("article", { name: "Missing", exact: true })
+      .getByRole("button", { name: "Share", exact: true })
+      .click();
+    await expect(app.page.getByText(/Game not found/)).toBeVisible();
+    expect(app.rentryServer?.uploads).toHaveLength(0);
+    await expect(app.page.getByRole("dialog")).toHaveCount(0);
+  });
 });

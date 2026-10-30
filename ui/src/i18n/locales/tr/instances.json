@@ -17,12 +17,6 @@
     "Clone": "Bu örneğin kopyası",
     "CloneHelp": "Ayarlarını, geçmişini, listelerini, notlarını ve kurallarını da kopyalar."
   },
-  "rename": {
-    "menu": "Yeniden adlandır…",
-    "title": "Örneği yeniden adlandır",
-    "description": "Yalnızca ad değişir; hiçbir şey taşınmaz.",
-    "confirm": "Yeniden adlandır"
-  },
   "delete": {
     "menu": "Sil…",
     "title": "{{name}} silinsin mi?",
@@ -35,8 +29,28 @@
   "backedUp": "Yedek şuraya kaydedildi: {{path}}",
   "restored": "{{name}} olarak geri yüklendi",
   "cover": {
-    "menu": "Kapak",
     "change": "Kapağı değiştir",
-    "remove": "Kapağı kaldır"
+    "remove": "Kapağı kaldır",
+    "label": "Kapak",
+    "preview": "Kapak önizlemesi"
+  },
+  "actions": "Diğer işlemler",
+  "edit": {
+    "menu": "Düzenle…",
+    "title": "Örneği düzenle",
+    "description": "Adı ve kapağı değiştirin. Kapak değişiklikleri hemen uygulanır."
+  },
+  "share": {
+    "label": "Paylaş",
+    "copied": "Bağlantı kopyalandı"
+  },
+  "reorder": {
+    "handle": "{{name}} örneğini sırala",
+    "list": "Örnek sırası",
+    "instructions": "Örneği almak için Boşluk, taşımak için ok tuşları, bırakmak için Boşluk veya iptal etmek için Escape tuşuna basın.",
+    "started": "{{name}} alındı.",
+    "position": "{{count}} içinde {{position}}. konum.",
+    "finished": "Örnek bırakıldı.",
+    "cancelled": "Sıralama iptal edildi."
   }
 }

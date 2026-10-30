@@ -17,12 +17,6 @@
     "Clone": "Uma cópia desta instância",
     "CloneHelp": "Também copia suas configurações, histórico, listas, notas e regras."
   },
-  "rename": {
-    "menu": "Renomear…",
-    "title": "Renomear instância",
-    "description": "Só o nome muda; nada é movido.",
-    "confirm": "Renomear"
-  },
   "delete": {
     "menu": "Excluir…",
     "title": "Excluir {{name}}?",
@@ -35,8 +29,28 @@
   "backedUp": "Backup salvo em {{path}}",
   "restored": "Restaurada como {{name}}",
   "cover": {
-    "menu": "Capa",
     "change": "Alterar capa",
-    "remove": "Remover capa"
+    "remove": "Remover capa",
+    "label": "Capa",
+    "preview": "Prévia da capa"
+  },
+  "actions": "Mais ações",
+  "edit": {
+    "menu": "Editar…",
+    "title": "Editar instância",
+    "description": "Altere o nome e a capa. As alterações da capa são aplicadas imediatamente."
+  },
+  "share": {
+    "label": "Compartilhar",
+    "copied": "Link copiado"
+  },
+  "reorder": {
+    "handle": "Reordenar {{name}}",
+    "list": "Ordem das instâncias",
+    "instructions": "Pressione Espaço para pegar uma instância, as setas para movê-la, Espaço para soltá-la ou Escape para cancelar.",
+    "started": "{{name}} selecionada.",
+    "position": "Posição {{position}} de {{count}}.",
+    "finished": "Instância solta.",
+    "cancelled": "Reordenação cancelada."
   }
 }

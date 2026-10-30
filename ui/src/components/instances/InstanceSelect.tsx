@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
-import { useInstances } from "@/hooks/useInstances";
+import { useInstances, type InstancesApi } from "@/hooks/useInstances";
 
 type InstanceSelectProps = {
   /** The key of the open instance. */
@@ -25,8 +25,6 @@ export function InstanceSelect({ gameId, onSelect }: InstanceSelectProps) {
   const { t } = useTranslation();
   const instances = useInstances(gameId, onSelect);
   const [dialog, setDialog] = useState<InstanceDialog>(null);
-  const { actions, current } = instances;
-  const isDefault = current?.is_default ?? true;
   const ask = (next: InstanceDialog) => {
     instances.clearError();
     setDialog(next);
@@ -36,34 +34,11 @@ export function InstanceSelect({ gameId, onSelect }: InstanceSelectProps) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" aria-label={t("instances.label")}>
-            {current?.name ?? t("instances.default")} <ChevronDown />
+            {instances.current?.name ?? t("instances.default")} <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          {instances.instances.map((instance) => (
-            <DropdownMenuItem
-              key={instance.key}
-              onSelect={() => instance.key !== gameId && onSelect(instance.key)}
-            >
-              <Check className={instance.key === gameId ? "" : "invisible"} />
-              {instance.name}
-            </DropdownMenuItem>
-          ))}
-          <Separator className="my-1" />
-          <DropdownMenuItem onSelect={() => ask("new")}>{t("instances.new.menu")}</DropdownMenuItem>
-          <DropdownMenuItem disabled={isDefault} onSelect={() => ask("rename")}>
-            {t("instances.rename.menu")}
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled={isDefault} onSelect={() => ask("delete")}>
-            {t("instances.delete.menu")}
-          </DropdownMenuItem>
-          <Separator className="my-1" />
-          <DropdownMenuItem onSelect={() => void actions.backup()}>
-            {t("instances.backup")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void actions.restore()}>
-            {t("instances.restore")}
-          </DropdownMenuItem>
+          <InstanceOptions instances={instances} gameId={gameId} onSelect={onSelect} ask={ask} />
         </DropdownMenuContent>
       </DropdownMenu>
       <InstanceDialogs
@@ -72,6 +47,43 @@ export function InstanceSelect({ gameId, onSelect }: InstanceSelectProps) {
         open={dialog}
         onClose={() => setDialog(null)}
       />
+    </>
+  );
+}
+
+function InstanceOptions({
+  instances,
+  gameId,
+  onSelect,
+  ask,
+}: InstanceSelectProps & { instances: InstancesApi; ask: (next: InstanceDialog) => void }) {
+  const { t } = useTranslation();
+  const { actions, current } = instances;
+  const isDefault = current?.is_default ?? true;
+  return (
+    <>
+      {instances.instances.map((instance) => (
+        <DropdownMenuItem
+          key={instance.key}
+          onSelect={() => instance.key !== gameId && onSelect(instance.key)}
+        >
+          <Check className={instance.key === gameId ? "" : "invisible"} />
+          {instance.name}
+        </DropdownMenuItem>
+      ))}
+      <Separator className="my-1" />
+      <DropdownMenuItem onSelect={() => ask("new")}>{t("instances.new.menu")}</DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => ask("edit")}>{t("instances.edit.menu")}</DropdownMenuItem>
+      <DropdownMenuItem disabled={isDefault} onSelect={() => ask("delete")}>
+        {t("instances.delete.menu")}
+      </DropdownMenuItem>
+      <Separator className="my-1" />
+      <DropdownMenuItem onSelect={() => void actions.backup()}>
+        {t("instances.backup")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => void actions.restore()}>
+        {t("instances.restore")}
+      </DropdownMenuItem>
     </>
   );
 }

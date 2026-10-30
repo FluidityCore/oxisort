@@ -17,12 +17,6 @@
     "Clone": "此实例的副本",
     "CloneHelp": "同时复制其设置、历史记录、列表、备注和规则。"
   },
-  "rename": {
-    "menu": "重命名…",
-    "title": "重命名实例",
-    "description": "仅更改名称，不会移动任何内容。",
-    "confirm": "重命名"
-  },
   "delete": {
     "menu": "删除…",
     "title": "删除 {{name}}？",
@@ -35,8 +29,28 @@
   "backedUp": "备份已保存到 {{path}}",
   "restored": "已恢复为 {{name}}",
   "cover": {
-    "menu": "封面",
     "change": "更换封面",
-    "remove": "移除封面"
+    "remove": "移除封面",
+    "label": "封面",
+    "preview": "封面预览"
+  },
+  "actions": "更多操作",
+  "edit": {
+    "menu": "编辑…",
+    "title": "编辑实例",
+    "description": "更改名称和封面。封面更改会立即生效。"
+  },
+  "share": {
+    "label": "分享",
+    "copied": "链接已复制"
+  },
+  "reorder": {
+    "handle": "调整 {{name}} 的顺序",
+    "list": "实例顺序",
+    "instructions": "按空格键选取实例，使用方向键移动，再按空格键放下，或按 Escape 取消。",
+    "started": "已选取 {{name}}。",
+    "position": "第 {{position}} 项，共 {{count}} 项。",
+    "finished": "实例已放下。",
+    "cancelled": "已取消排序。"
   }
 }

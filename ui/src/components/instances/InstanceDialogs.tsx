@@ -22,9 +22,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { EditInstanceDialog } from "@/components/instances/EditInstanceDialog";
 import type { InstancesApi } from "@/hooks/useInstances";
 
-export type InstanceDialog = "new" | "clone" | "rename" | "delete" | null;
+export type InstanceDialog = "new" | "clone" | "edit" | "delete" | null;
 
 type InstanceDialogsProps = {
   gameId: string;
@@ -45,23 +46,20 @@ export function InstanceDialogs({
   const { actions, error } = instances;
   const current = instances.instances.find((item) => item.key === targetKey);
   const name = current?.name ?? "";
-  const naming = open === "new" || open === "clone" || open === "rename";
+  const naming = open === "new" || open === "clone";
   return (
     <>
       <NameDialog
         key={`${open}-${targetKey}`}
-        kind={open === "rename" ? "rename" : "new"}
         open={naming}
         cloning={open === "clone"}
-        initial={open === "rename" ? name : ""}
         error={error}
         onClose={onClose}
-        onSubmit={(value, start) =>
-          open === "rename"
-            ? actions.rename(value, targetKey)
-            : actions.create(value, seedFor(start, targetKey))
-        }
+        onSubmit={(value, start) => actions.create(value, seedFor(start, targetKey))}
       />
+      {open === "edit" && current && (
+        <EditInstanceDialog instance={current} instances={instances} onClose={onClose} />
+      )}
       <DeleteDialog
         open={open === "delete"}
         name={name}
@@ -80,9 +78,7 @@ function seedFor(start: Start, from: string): Seed {
 }
 
 type NameDialogProps = {
-  kind: "new" | "rename";
   open: boolean;
-  initial: string;
   error: string | null;
   onClose: () => void;
   /** Resolves to whether it worked; the dialog closes only then. */
@@ -90,17 +86,9 @@ type NameDialogProps = {
   cloning?: boolean;
 };
 
-function NameDialog({
-  kind,
-  open,
-  initial,
-  error,
-  onClose,
-  onSubmit,
-  cloning = false,
-}: NameDialogProps) {
+function NameDialog({ open, error, onClose, onSubmit, cloning = false }: NameDialogProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState(initial);
+  const [name, setName] = useState("");
   const [start, setStart] = useState<Start>(cloning ? "Clone" : "Empty");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -111,8 +99,8 @@ function NameDialog({
       <DialogContent>
         <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
           <DialogHeader>
-            <DialogTitle>{t(`instances.${kind}.title`)}</DialogTitle>
-            <DialogDescription>{t(`instances.${kind}.description`)}</DialogDescription>
+            <DialogTitle>{t("instances.new.title")}</DialogTitle>
+            <DialogDescription>{t("instances.new.description")}</DialogDescription>
           </DialogHeader>
           <Input
             autoFocus
@@ -121,9 +109,9 @@ function NameDialog({
             aria-label={t("instances.name")}
             aria-invalid={error !== null}
           />
-          {kind === "new" && !cloning && <StartChoice value={start} onChange={setStart} />}
+          {!cloning && <StartChoice value={start} onChange={setStart} />}
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <NameDialogFooter kind={kind} onClose={onClose} />
+          <NameDialogFooter onClose={onClose} />
         </form>
       </DialogContent>
     </Dialog>
@@ -132,14 +120,14 @@ function NameDialog({
 
 const STARTS: Start[] = ["Empty", "Paths", "Clone"];
 
-function NameDialogFooter({ kind, onClose }: Pick<NameDialogProps, "kind" | "onClose">) {
+function NameDialogFooter({ onClose }: Pick<NameDialogProps, "onClose">) {
   const { t } = useTranslation();
   return (
     <DialogFooter>
       <Button type="button" variant="outline" onClick={onClose}>
         {t("common.cancel")}
       </Button>
-      <Button type="submit">{t(`instances.${kind}.confirm`)}</Button>
+      <Button type="submit">{t("instances.new.confirm")}</Button>
     </DialogFooter>
   );
 }

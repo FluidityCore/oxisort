@@ -17,12 +17,6 @@
     "Clone": "A copy of this instance",
     "CloneHelp": "Also copies its settings, history, lists, notes and rules."
   },
-  "rename": {
-    "menu": "Rename…",
-    "title": "Rename instance",
-    "description": "Only the name changes; nothing is moved.",
-    "confirm": "Rename"
-  },
   "delete": {
     "menu": "Delete…",
     "title": "Delete {{name}}?",
@@ -35,8 +29,28 @@
   "backedUp": "Backup saved to {{path}}",
   "restored": "Restored as {{name}}",
   "cover": {
-    "menu": "Cover",
     "change": "Change cover",
-    "remove": "Remove cover"
+    "remove": "Remove cover",
+    "label": "Cover",
+    "preview": "Cover preview"
+  },
+  "actions": "More actions",
+  "edit": {
+    "menu": "Edit…",
+    "title": "Edit instance",
+    "description": "Change the name and cover. Cover changes apply immediately."
+  },
+  "share": {
+    "label": "Share",
+    "copied": "Link copied"
+  },
+  "reorder": {
+    "handle": "Reorder {{name}}",
+    "list": "Instance order",
+    "instructions": "Press Space to pick up an instance, arrow keys to move it, Space to drop, or Escape to cancel.",
+    "started": "Picked up {{name}}.",
+    "position": "Position {{position}} of {{count}}.",
+    "finished": "Instance dropped.",
+    "cancelled": "Reordering cancelled."
   }
 }
