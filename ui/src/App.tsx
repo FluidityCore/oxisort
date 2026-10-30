@@ -344,7 +344,14 @@ function ModManager({
         textures={textures}
       />
       {logOpen ? (
-        <LogView gameId={gameId} mods={state.status === "ready" ? state.mods : undefined} />
+        <LogView
+          gameId={gameId}
+          mods={state.status === "ready" ? state.mods : undefined}
+          onGoToMod={(id) => {
+            dispatch({ type: "select", id });
+            setLogOpen(false);
+          }}
+        />
       ) : (
         <Body
           gameId={gameId}
