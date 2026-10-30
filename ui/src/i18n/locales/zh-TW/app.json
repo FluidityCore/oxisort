@@ -69,6 +69,8 @@
     "list": "清單",
     "startupTitle": "啟動",
     "startup": "啟動時顯示遊戲頁面",
-    "startupHelp": "否則，Oxisort 會開啟上次使用的執行個體。"
+    "startupHelp": "否則，Oxisort 會開啟上次使用的執行個體。",
+    "continue": "繼續",
+    "recent": "最近使用"
   }
 }

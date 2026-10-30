@@ -286,7 +286,7 @@ for (const layout of ["Cards", "List"]) {
       .toEqual(["rimworld@alpha", "rimworld", "rimworld@beta"]);
     await app.page
       .getByRole("navigation")
-      .getByRole("button", { name: "Oxisort", exact: true })
+      .getByRole("button", { name: "Games", exact: true })
       .click();
     await app.page
       .getByRole("article", { name: "RimWorld", exact: true })
@@ -343,7 +343,7 @@ test.describe("sharing an instance", () => {
       .getByRole("button", { name: "Share", exact: true })
       .click();
     const dialog = app.page.getByRole("dialog", { name: "Shared on Rentry" });
-    await expect(dialog.getByTestId("shared-rentry-url")).toHaveText("https://rentry.co/shared");
+    await expect(dialog.getByTestId("shared-rentry-url")).toHaveValue("https://rentry.co/shared");
     await expect(dialog).toContainText("edit-123");
     await expect(app.page.getByText("Link copied", { exact: true })).toBeVisible();
     expect(await app.page.evaluate(() => navigator.clipboard.readText())).toBe(

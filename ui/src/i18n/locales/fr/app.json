@@ -79,6 +79,8 @@
     "list": "Liste",
     "startupTitle": "Démarrage",
     "startup": "Démarrer sur la liste des jeux",
-    "startupHelp": "Sinon, Oxisort ouvre la dernière instance utilisée."
+    "startupHelp": "Sinon, Oxisort ouvre la dernière instance utilisée.",
+    "continue": "Reprendre",
+    "recent": "Récents"
   }
 }

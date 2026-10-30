@@ -79,6 +79,8 @@
     "list": "Lista",
     "startupTitle": "Inicialização",
     "startup": "Iniciar na tela de jogos",
-    "startupHelp": "Caso contrário, o Oxisort abre a última instância utilizada."
+    "startupHelp": "Caso contrário, o Oxisort abre a última instância utilizada.",
+    "continue": "Continuar",
+    "recent": "Recentes"
   }
 }

@@ -1,4 +1,4 @@
-export type ShortcutId = "open" | "append" | "export" | "save" | "settings" | "search";
+export type ShortcutId = "open" | "append" | "export" | "save" | "settings" | "search" | "log";
 
 type Shortcut = { key: string; shift?: boolean; alt?: boolean; label: string };
 
@@ -10,6 +10,7 @@ export const SHORTCUTS: Record<ShortcutId, Shortcut> = {
   save: { key: "s", label: "Ctrl+S" },
   settings: { key: ",", label: "Ctrl+," },
   search: { key: "f", label: "Ctrl+F" },
+  log: { key: "l", label: "Ctrl+L" },
 };
 
 /** The key pressed; with Alt held (AltGr on some layouts) it comes from the physical key. */

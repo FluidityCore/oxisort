@@ -74,6 +74,8 @@
     "list": "Liste",
     "startupTitle": "Start",
     "startup": "Mit der Spieleübersicht starten",
-    "startupHelp": "Andernfalls öffnet Oxisort die zuletzt verwendete Instanz."
+    "startupHelp": "Andernfalls öffnet Oxisort die zuletzt verwendete Instanz.",
+    "continue": "Weiterspielen",
+    "recent": "Zuletzt verwendet"
   }
 }

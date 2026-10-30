@@ -79,6 +79,8 @@
     "list": "Lista",
     "startupTitle": "Inicio",
     "startup": "Iniciar en la pantalla de juegos",
-    "startupHelp": "Si se desactiva, Oxisort abre la última instancia utilizada."
+    "startupHelp": "Si se desactiva, Oxisort abre la última instancia utilizada.",
+    "continue": "Continuar",
+    "recent": "Recientes"
   }
 }
