@@ -1,29 +1,42 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
+import { isLanguage, matchLanguage, type Language } from "./languages";
 import { en } from "./locales/en";
+import { de } from "./locales/de";
 import { es } from "./locales/es";
+import { fr } from "./locales/fr";
+import { ja } from "./locales/ja";
+import { ko } from "./locales/ko";
+import { ptBR } from "./locales/pt-BR";
+import { ru } from "./locales/ru";
+import { tr } from "./locales/tr";
+import { zhCN } from "./locales/zh-CN";
+import { zhTW } from "./locales/zh-TW";
 
 export const resources = {
   en: { translation: en },
   es: { translation: es },
-};
+  de: { translation: de },
+  fr: { translation: fr },
+  "pt-BR": { translation: ptBR },
+  ru: { translation: ru },
+  "zh-CN": { translation: zhCN },
+  "zh-TW": { translation: zhTW },
+  ja: { translation: ja },
+  ko: { translation: ko },
+  tr: { translation: tr },
+} satisfies Record<Language, unknown>;
 
-export type Language = keyof typeof resources;
-
-export const LANGUAGES = Object.keys(resources) as Language[];
+export { isLanguage, LANGUAGE_NAMES, LANGUAGES, type Language } from "./languages";
 
 const DEFAULT_LANGUAGE: Language = "en";
-
-export function isLanguage(value: string | null | undefined): value is Language {
-  return LANGUAGES.some((language) => language === value);
-}
 
 /** The first of the system's preferred languages that the app is translated into. */
 export function systemLanguage(): Language {
   for (const tag of navigator.languages) {
-    const code = tag.toLowerCase().split("-")[0];
-    if (isLanguage(code)) return code;
+    const found = matchLanguage(tag);
+    if (found) return found;
   }
   return DEFAULT_LANGUAGE;
 }

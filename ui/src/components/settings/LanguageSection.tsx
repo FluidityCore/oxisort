@@ -1,14 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { useLanguage } from "@/hooks/useLanguage";
-import { LANGUAGES } from "@/i18n";
+import { LANGUAGE_NAMES, LANGUAGES } from "@/i18n";
 
 const SYSTEM = "system";
 
 const OPTION = "bg-background text-foreground";
-
-/** Each language is named in itself, so it can be found whatever the current one is. */
-const NAMES = { en: "English", es: "Español" } satisfies Record<(typeof LANGUAGES)[number], string>;
 
 /** App-wide language of the interface; applies as soon as it is picked. */
 export function LanguageSection() {
@@ -31,7 +28,7 @@ export function LanguageSection() {
         </option>
         {LANGUAGES.map((language) => (
           <option key={language} value={language} className={OPTION}>
-            {NAMES[language]}
+            {LANGUAGE_NAMES[language]}
           </option>
         ))}
       </select>
