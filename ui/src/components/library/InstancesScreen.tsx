@@ -1,0 +1,137 @@
+import { LayoutGrid, List, Plus } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { GameEntry } from "@/bindings";
+import { InstanceDialogs, type InstanceDialog } from "@/components/instances/InstanceDialogs";
+import { InstanceCard } from "@/components/library/InstanceCard";
+import { LibraryHeader } from "@/components/library/LibraryHeader";
+import { Button } from "@/components/ui/button";
+import { useInstanceLayout } from "@/hooks/useInstanceLayout";
+import { useInstances, type InstancesApi } from "@/hooks/useInstances";
+
+type ScreenProps = {
+  game: GameEntry;
+  onGames: () => void;
+  onOpen: (key: string, launch?: boolean) => void;
+  onRefresh: () => void;
+};
+type Ask = (kind: InstanceDialog, key: string) => void;
+
+export function InstancesScreen({ game, onGames, onOpen, onRefresh }: ScreenProps) {
+  const instances = useInstances(game.id, onOpen, true);
+  const layout = useInstanceLayout();
+  const [dialog, setDialog] = useState<{ kind: InstanceDialog; key: string }>({
+    kind: null,
+    key: game.id,
+  });
+  const ask: Ask = (kind, key) => {
+    instances.clearError();
+    setDialog({ kind, key });
+  };
+  const refresh = () => {
+    instances.reload();
+    onRefresh();
+  };
+  return (
+    <div className="flex h-screen flex-col bg-background">
+      <LibraryHeader game={game} settingsGame={game.id} onGames={onGames} onChanged={refresh} />
+      <InstancesContent
+        game={game}
+        instances={instances}
+        layout={layout}
+        ask={ask}
+        onOpen={onOpen}
+        showError={!dialog.kind}
+      />
+      <InstanceDialogs
+        gameId={game.id}
+        targetKey={dialog.key}
+        instances={instances}
+        open={dialog.kind}
+        onClose={() => setDialog({ ...dialog, kind: null })}
+      />
+    </div>
+  );
+}
+
+type ContentProps = {
+  game: GameEntry;
+  instances: InstancesApi;
+  layout: ReturnType<typeof useInstanceLayout>;
+  ask: Ask;
+  onOpen: ScreenProps["onOpen"];
+  showError: boolean;
+};
+
+function InstancesContent({ game, instances, layout, ask, onOpen, showError }: ContentProps) {
+  const { t } = useTranslation();
+  return (
+    <main className="flex-1 overflow-auto p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">
+          {t("app.library.instances", { game: game.name })}
+        </h1>
+        <LayoutControls {...layout} onRestore={() => void instances.actions.restore()} />
+      </div>
+      {instances.loading && <p role="status">{t("common.loading")}</p>}
+      {instances.error && showError && (
+        <p role="alert" className="text-destructive">
+          {instances.error}
+        </p>
+      )}
+      <InstanceGrid game={game} instances={instances} layout={layout} ask={ask} onOpen={onOpen} />
+    </main>
+  );
+}
+
+function LayoutControls({
+  layout,
+  change,
+  onRestore,
+}: ReturnType<typeof useInstanceLayout> & { onRestore: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap gap-1">
+      <Button variant="outline" aria-pressed={layout === "cards"} onClick={() => change("cards")}>
+        <LayoutGrid />
+        {t("app.library.cards")}
+      </Button>
+      <Button variant="outline" aria-pressed={layout === "list"} onClick={() => change("list")}>
+        <List />
+        {t("app.library.list")}
+      </Button>
+      <Button variant="outline" onClick={onRestore}>
+        {t("instances.restore")}
+      </Button>
+    </div>
+  );
+}
+
+function InstanceGrid({ game, instances, layout, ask, onOpen }: Omit<ContentProps, "showError">) {
+  const { t } = useTranslation();
+  const className =
+    layout.layout === "cards"
+      ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,380px),1fr))] gap-4"
+      : "flex flex-col gap-3";
+  return (
+    <div className={className}>
+      {instances.summaries.map((instance) => (
+        <InstanceCard
+          key={instance.key}
+          instance={instance}
+          onOpen={onOpen}
+          onDialog={ask}
+          onBackup={(key) => void instances.actions.backup(key)}
+        />
+      ))}
+      <Button
+        variant="outline"
+        className="h-auto min-h-24 border-dashed"
+        onClick={() => ask("new", game.id)}
+      >
+        <Plus />
+        {t("instances.new.title")}
+      </Button>
+    </div>
+  );
+}

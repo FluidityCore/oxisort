@@ -55,5 +55,25 @@
     "exported_other": "Exported {{count}} mods to {{path}}",
     "copied_one": "Copied {{count}} mods to the clipboard",
     "copied_other": "Copied {{count}} mods to the clipboard"
+  },
+  "library": {
+    "navigation": "Navigation",
+    "games": "Games",
+    "detected": "Detected",
+    "notDetected": "Not detected",
+    "instanceCount": "Instances: {{total}}",
+    "instances": "{{game}} instances",
+    "open": "Open",
+    "never": "Never",
+    "version": "Game version",
+    "unknown": "Unknown",
+    "activeMods": "Active mods",
+    "lastUsed": "Last used",
+    "duplicate": "Duplicate",
+    "cards": "Cards",
+    "list": "List",
+    "startupTitle": "Startup",
+    "startup": "Start on the games screen",
+    "startupHelp": "Otherwise, Oxisort opens the last used instance."
   }
 }

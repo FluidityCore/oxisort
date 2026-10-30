@@ -60,5 +60,25 @@
     "copied_one": "{{count}} mod copié dans le presse-papiers",
     "copied_many": "{{count}} de mods copiés dans le presse-papiers",
     "copied_other": "{{count}} mods copiés dans le presse-papiers"
+  },
+  "library": {
+    "navigation": "Navigation",
+    "games": "Jeux",
+    "detected": "Détecté",
+    "notDetected": "Non détecté",
+    "instanceCount": "Instances : {{total}}",
+    "instances": "Instances de {{game}}",
+    "open": "Ouvrir",
+    "never": "Jamais",
+    "version": "Version du jeu",
+    "unknown": "Inconnue",
+    "activeMods": "Mods actifs",
+    "lastUsed": "Dernière utilisation",
+    "duplicate": "Dupliquer",
+    "cards": "Cartes",
+    "list": "Liste",
+    "startupTitle": "Démarrage",
+    "startup": "Démarrer sur la liste des jeux",
+    "startupHelp": "Sinon, Oxisort ouvre la dernière instance utilisée."
   }
 }

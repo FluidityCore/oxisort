@@ -18,6 +18,7 @@ import { SortSection } from "@/components/settings/SortSection";
 import { SteamCmdSection } from "@/components/settings/SteamCmdSection";
 import { ToddsSection } from "@/components/settings/ToddsSection";
 import { WatchFoldersSection } from "@/components/settings/WatchFoldersSection";
+import { StartupSection } from "@/components/settings/StartupSection";
 import {
   Dialog,
   DialogContent,
@@ -199,6 +200,7 @@ function AppTab() {
     <>
       <AppearanceSection />
       <LanguageSection />
+      <StartupSection />
       <AppUpdatesSection />
     </>
   );

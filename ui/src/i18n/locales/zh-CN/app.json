@@ -50,5 +50,25 @@
     "appended_other": "已追加 {{count}} 个模组。保存后才会应用到游戏。",
     "exported_other": "已将 {{count}} 个模组导出到 {{path}}",
     "copied_other": "已将 {{count}} 个模组复制到剪贴板"
+  },
+  "library": {
+    "navigation": "导航",
+    "games": "游戏",
+    "detected": "已检测到",
+    "notDetected": "未检测到",
+    "instanceCount": "实例数：{{total}}",
+    "instances": "{{game}} 实例",
+    "open": "打开",
+    "never": "从未使用",
+    "version": "游戏版本",
+    "unknown": "未知",
+    "activeMods": "已启用模组",
+    "lastUsed": "上次使用",
+    "duplicate": "复制",
+    "cards": "卡片",
+    "list": "列表",
+    "startupTitle": "启动",
+    "startup": "启动时显示游戏页面",
+    "startupHelp": "否则，Oxisort 将打开上次使用的实例。"
   }
 }
