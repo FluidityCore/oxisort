@@ -1,0 +1,94 @@
+{
+  "addMod": {
+    "label": "MODを追加",
+    "zipFile": "zipファイル",
+    "zipUrl": "zipのURL",
+    "git": "Gitリポジトリ",
+    "addGit": "Gitリポジトリを追加",
+    "addZipUrl": "zipのURLを追加",
+    "urlHelp": "MODのHTTPまたはHTTPSのURLを入力してください。",
+    "urlLabel": "MODのURL",
+    "install": "インストール"
+  },
+  "folders": {
+    "label": "フォルダー",
+    "loading": "フォルダーを読み込み中…",
+    "none": "利用できるフォルダーがありません",
+    "game": "ゲームフォルダー",
+    "config": "ゲームの設定",
+    "logs": "ログ",
+    "modRoot": "MOD：{{source}}",
+    "app": "Oxisortの設定"
+  },
+  "game": {
+    "label": "ゲーム",
+    "notFound": "見つかりません"
+  },
+  "list": {
+    "import": "インポート",
+    "export": "リストをエクスポート…",
+    "history": "履歴…",
+    "append": "ファイルから追加…",
+    "copy": "リストをクリップボードにコピー",
+    "importLink": "リンクからインポート…",
+    "share": "Rentryで共有",
+    "importLinkTitle": "リンクからインポート",
+    "importLinkHelp": "RentryのリストまたはSteam Workshopコレクションのリンク、もしくはコレクションIDを貼り付けてください。",
+    "linkLabel": "リストのリンク",
+    "sharedTitle": "Rentryで共有しました",
+    "sharedHelp": "あとでこのリストを編集する場合に備えて、編集コードを保存してください。",
+    "editCode": "編集コード：",
+    "copyUrl": "URLをコピー",
+    "open": "リストを開く…"
+  },
+  "clear": {
+    "menu": "アクティブリストをクリア…",
+    "title": "アクティブリストをクリアしますか？",
+    "description": "公式コンテンツのみがアクティブのまま残ります。「復元」を使うか変更を破棄すると、リストを元に戻せます。",
+    "expansions": "拡張（DLC）も削除する",
+    "confirm": "クリア"
+  },
+  "restore": {
+    "menu": "リストを復元…",
+    "title": "アクティブリストを復元しますか？",
+    "description": "アクティブリストは、最後に読み込んだ、または保存した状態に戻ります。未保存の変更は失われます。",
+    "confirm": "復元"
+  },
+  "replacements": "置き換え",
+  "updateRules": "コミュニティルールを更新",
+  "textures": {
+    "label": "テクスチャ",
+    "optimize": "アクティブなMODを最適化",
+    "optimizeAll": "すべてのMODを最適化",
+    "clean": "アクティブなMODの最適化したテクスチャを削除…"
+  },
+  "checkUpdates": "MODの更新を確認",
+  "browseWorkshop": "Workshopを閲覧",
+  "rescan": "再スキャン",
+  "sort": "並べ替え",
+  "play": "プレイ",
+  "settings": "設定…",
+  "myRules": "マイルール",
+  "log": "ログ",
+  "troubleshooting": "トラブルシューティング",
+  "fileSearch": "ファイル内検索…",
+  "unsavedChanges": "未保存の変更",
+  "menu": {
+    "file": "ファイル",
+    "mods": "MOD",
+    "rules": "ルール",
+    "workshop": "Workshop",
+    "tools": "ツール",
+    "help": "ヘルプ"
+  },
+  "about": {
+    "menu": "Oxisortについて…",
+    "title": "Oxisortについて",
+    "description": "デスクトップ向けMODマネージャー。",
+    "version": "バージョン{{version}}",
+    "license": "GPL-3.0ライセンスで公開されているフリーソフトウェアです。"
+  },
+  "checkAppUpdate": "Oxisortの更新を確認",
+  "steamcmd": "SteamCMD",
+  "downloadList": "ダウンロードリスト（{{count}}）"
+}

@@ -1,0 +1,55 @@
+{
+  "subscribe": {
+    "title": "{{count}}個のMODを購読しますか？",
+    "description": "このページはコレクションです。Steamがすべてのアイテムをダウンロードします。",
+    "confirm": "購読",
+    "progress": "Steamで購読中…",
+    "done": "{{count}}個のMODを購読しました。Steamがダウンロード中です。",
+    "rescan": "再スキャン",
+    "failed": "{{id}}を購読できませんでした：{{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "まだダウンロードされていません。",
+    "status": "{{count}}個のMOD · 更新日：{{date}}",
+    "updated": "Workshopデータベースを更新しました：{{count}}個のMOD",
+    "needed": "Workshopデータベースが必要です。設定 > データベースでダウンロードしてください。"
+  },
+  "translations": {
+    "added_other": "{{count}}個の翻訳を追加しました",
+    "none": "追加できる翻訳はありません"
+  },
+  "blacklist": {
+    "title": "ブラックリストのMODをダウンロードしますか？",
+    "description": "Steam DBは、これらのMODの使用を推奨していません。スキップすることも、そのままダウンロードすることもできます。",
+    "list": "ブラックリストのMOD",
+    "skip": "ブラックリストをスキップ",
+    "download": "そのままダウンロード"
+  },
+  "downloads": {
+    "title": "Workshopダウンロードリスト",
+    "description": "Workshopブラウザーまたはidで追加したアイテムです。SteamまたはSteamCMDですべてダウンロードできます。",
+    "placeholder": "アイテムまたはコレクションのid、もしくはWorkshopページのURL",
+    "input": "アイテムidまたはURL",
+    "onlyMissing": "不足分のみ",
+    "add": "追加",
+    "empty": "リストは空です。Workshopブラウザーまたはidからアイテムを追加してください。",
+    "clear": "リストをクリア",
+    "remove": "{{name}}を削除",
+    "installed": "インストール済み",
+    "withSteam": "Steamでダウンロード（{{count}}）",
+    "withSteamCmd": "SteamCMDでダウンロード（{{count}}）",
+    "added_other": "{{count}}個のアイテムをダウンロードリストに追加しました",
+    "nothingNew": "追加するものはありません：{{listed}}個はリストに追加済み、{{installed}}個はインストール済みです"
+  },
+  "browser": {
+    "back": "戻る",
+    "address": "アドレス",
+    "installed": "インストール済み",
+    "added": "追加済み",
+    "addToList": "リストに追加",
+    "addAll": "すべて追加（{count}）",
+    "addMissing": "不足分を追加（{count}）",
+    "subscribe": "購読",
+    "list": "リスト：{count}"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "title": "在檔案中搜尋",
+  "description": "在模組檔案中尋找文字，不會卡住應用程式。可隨時停止。",
+  "query": "要搜尋的文字",
+  "placeholder": "文字或模式…",
+  "search": "搜尋",
+  "stop": "停止",
+  "scope": {
+    "label": "搜尋範圍",
+    "all": "所有模組",
+    "active": "已啟用的模組",
+    "inactive": "未啟用的模組",
+    "config": "遊戲設定資料夾"
+  },
+  "options": {
+    "caseSensitive": "區分大小寫",
+    "regex": "規則運算式",
+    "dataOnly": "僅限 .{{extension}} 檔案",
+    "skipTranslations": "略過翻譯",
+    "skipGit": "略過 .git",
+    "skipSource": "略過 Source",
+    "skipTextures": "略過 Textures"
+  },
+  "configFolder": "遊戲設定",
+  "searching_other": "搜尋中…目前找到 {{count}} 筆符合項目",
+  "done_other": "在已搜尋的 {{files}} 個檔案中找到 {{count}} 筆符合項目",
+  "truncated_other": "已在 {{count}} 筆符合項目時停止。請縮小搜尋範圍以查看其餘項目。",
+  "cancelled_other": "搜尋已停止，共找到 {{count}} 筆符合項目",
+  "openFile": "開啟檔案",
+  "openFolder": "在資料夾中顯示",
+  "copyPath": "複製路徑"
+}

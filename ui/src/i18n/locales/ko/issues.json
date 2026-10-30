@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "오류 {{errors}}개 · 경고 {{warnings}}개",
+    "summaryUnreadable": "오류 {{errors}}개 · 경고 {{warnings}}개 · 읽을 수 없음 {{unreadable}}개",
+    "ignored": "무시됨 {{count}}개",
+    "activateDependencies": "의존성 활성화",
+    "missing": "누락 {{count}}개",
+    "ignore": "무시",
+    "ignoreIssue": "이 문제 무시",
+    "ignoreMod": "이 모드의 모든 문제 무시",
+    "unreadableMods": "읽을 수 없는 모드 ({{count}})"
+  },
+  "missingDialog": {
+    "title": "누락된 모드",
+    "description": "활성 목록에 있거나 활성 목록에서 필요로 하지만 설치되지 않은 모드입니다.",
+    "nothing": "누락된 항목이 없습니다.",
+    "notInstalled": "설치되지 않음",
+    "dependencies": "누락된 의존성",
+    "inActiveList": "활성 목록에 있음",
+    "requiredBy": "{{mods}}에서 필요",
+    "download": "SteamCMD로 다운로드 ({{count}})",
+    "workshopLabel": "Workshop에서 {{name}} 열기",
+    "workshop": "Workshop",
+    "copyIdLabel": "ID {{id}} 복사",
+    "copyId": "ID 복사",
+    "searchLabel": "{{id}} 검색",
+    "search": "검색",
+    "removeLabel": "{{id}} 제거",
+    "remove": "제거",
+    "copied": "{{id}}을(를) 복사했습니다",
+    "copyFailed": "클립보드에 복사하지 못했습니다"
+  },
+  "sortReview": {
+    "title": "누락된 의존성",
+    "description": "일부 활성 모드가 활성화되지 않은 모드를 필요로 합니다. 정렬하기 전에 어떻게 할지 선택하세요.",
+    "showSatisfied": "충족된 의존성 표시",
+    "group": {
+      "inactive": "설치되었지만 비활성",
+      "missing": "설치되지 않음",
+      "satisfied": "이미 활성"
+    },
+    "activate": "{{name}} 활성화",
+    "requiredBy": "{{mods}}에서 필요",
+    "workshop": "Workshop",
+    "search": "검색",
+    "download": "SteamCMD",
+    "sortWithout": "추가하지 않고 정렬",
+    "addAndSort": "선택 항목을 추가하고 정렬"
+  }
+}

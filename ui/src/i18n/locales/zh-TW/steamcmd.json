@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "使用 SteamCMD 下載",
+    "done": "完成"
+  },
+  "phase": {
+    "error": "SteamCMD 無法執行：{{error}}",
+    "running": "下載中…結束後，模組會連結至遊戲的模組資料夾。",
+    "cancelled": "已取消下載。",
+    "finished": "下載完成。"
+  },
+  "state": {
+    "Pending": "等待中",
+    "Downloaded": "已下載",
+    "Failed": "失敗",
+    "Skipped": "已略過"
+  },
+  "installed": "已安裝 SteamCMD",
+  "optionsSaved": "已儲存 SteamCMD 選項",
+  "cacheCleared": "已清除 SteamCMD 快取"
+}

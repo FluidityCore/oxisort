@@ -1,0 +1,15 @@
+{
+  "title": "文本编辑器",
+  "description": "用于从菜单中打开模组文件夹和日志。留空则隐藏这些选项。",
+  "path": "编辑器程序",
+  "pathPlaceholder": "编辑器程序的路径",
+  "pick": "浏览…",
+  "args": "编辑器参数",
+  "argsHelp": "用 %path% 表示文件夹或文件所在的位置；不写则追加在末尾。",
+  "save": "保存编辑器",
+  "clear": "移除编辑器",
+  "saved": "编辑器已保存",
+  "cleared": "编辑器已移除",
+  "openInEditor": "在编辑器中打开",
+  "saveError": "无法保存编辑器"
+}

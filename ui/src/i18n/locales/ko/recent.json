@@ -1,0 +1,13 @@
+{
+  "row": {
+    "title": "최근 {{days}}일 이내에 업데이트됨",
+    "openChangelog": "최근 {{days}}일 이내에 업데이트됨 — Workshop 변경 내역 열기"
+  },
+  "counter": "최근 업데이트 {{count}}개",
+  "counterTitle": "최근 업데이트된 모드만 표시",
+  "settings": {
+    "title": "최근 업데이트된 모드",
+    "days": "최근으로 간주하는 일수",
+    "help": "Workshop에서 해당 일수 이내에 업데이트된 모드를 최근 업데이트된 모드로 간주합니다 (Workshop 시간이 없으면 파일이 변경된 경우)."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "menu": "Workshop 項目…",
+  "title": "Workshop 項目",
+  "description": "Steam 與 SteamCMD 記錄為已從 Workshop 安裝的項目。移除項目時，會取消訂閱其模組（Steam）或將其刪除（SteamCMD）。",
+  "column": {
+    "id": "Workshop ID",
+    "mod": "模組",
+    "source": "來源",
+    "updated": "更新時間",
+    "touched": "最後異動",
+    "size": "大小",
+    "active": "已啟用"
+  },
+  "search": "搜尋",
+  "searchColumn": "搜尋{{column}}",
+  "selectAll": "選取所有顯示的項目",
+  "selectRow": "選取項目 {{id}}",
+  "openPage": "開啟 Workshop 頁面",
+  "openPageOf": "開啟 {{id}} 的 Workshop 頁面",
+  "yes": "是",
+  "no": "否",
+  "loading": "正在讀取 .acf 檔案…",
+  "empty": "沒有項目。",
+  "count": "{{shown}} / {{total}} 個項目",
+  "export": "匯出 CSV",
+  "exported_other": "已匯出 {{count}} 個項目至 {{path}}",
+  "unsubscribeSelected": "取消訂閱所選項目（{{count}}）",
+  "deleteSelected": "刪除所選項目（{{count}}）"
+}

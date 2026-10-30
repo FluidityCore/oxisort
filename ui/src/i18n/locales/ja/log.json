@@ -1,0 +1,36 @@
+{
+  "refresh": "更新",
+  "file": "ログファイル",
+  "truncated": "{{megabytes}} MBのログの末尾を表示しています（高速化のため先頭は省略されています）",
+  "size": "{{megabytes}} MB",
+  "loading": "ログを読み込み中…",
+  "noFiles": "ログファイルが見つかりません。ゲームを一度起動すると作成されます。",
+  "empty": "このログは空です",
+  "filter": "表示",
+  "kind": {
+    "all": "すべての行",
+    "info": "情報",
+    "warning": "警告",
+    "error": "エラー",
+    "exception": "例外",
+    "keyConflict": "キー割り当ての競合",
+    "modProblem": "MODの問題"
+  },
+  "search": "ログを検索",
+  "mod": "MOD",
+  "allMods": "すべてのMOD",
+  "live": "ライブ",
+  "previousError": "前のエラー",
+  "nextError": "次のエラー",
+  "noMatches": "フィルターに一致する行がありません",
+  "upload": {
+    "button": "ログをアップロード",
+    "confirmTitle": "ログをPrivateBinにアップロードしますか？",
+    "confirmBody": "ログはここで暗号化され、サードパーティのサービスであるprivatebin.netに送信されます。リンクを知っている人だけが読むことができ、1週間で期限切れになります。ログにはユーザー名や使用しているMODが含まれる場合があります。",
+    "confirm": "アップロード",
+    "doneTitle": "ログをアップロードしました",
+    "doneBody": "リンクをクリップボードにコピーしました。リンクを知っている人は誰でもログを読むことができます。",
+    "copy": "リンクをコピー",
+    "linkName": "リンク"
+  }
+}

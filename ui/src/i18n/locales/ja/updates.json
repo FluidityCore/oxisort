@@ -1,0 +1,12 @@
+{
+  "dialog": {
+    "title": "更新",
+    "description": "新しいバージョンが利用できる、インストール済みのMODです。",
+    "upToDate": "すべてのMODは最新です",
+    "updateWithSteamcmd": "SteamCMDで更新"
+  },
+  "row": {
+    "dates": "インストール：{{installed}} · 最新：{{latest}}",
+    "openPage": "ページを開く"
+  }
+}

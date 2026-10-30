@@ -1,0 +1,37 @@
+{
+  "label": "实例",
+  "default": "默认",
+  "name": "实例名称",
+  "new": {
+    "menu": "新建实例…",
+    "title": "新建实例",
+    "description": "每个实例都有自己的游戏文件夹、设置、历史记录、列表和备注。",
+    "confirm": "创建"
+  },
+  "start": {
+    "title": "起始方式",
+    "Empty": "空白",
+    "EmptyHelp": "自动检测游戏文件夹。",
+    "Paths": "此实例的文件夹",
+    "PathsHelp": "使用相同的游戏和配置文件夹，但设置和历史记录是全新的。",
+    "Clone": "此实例的副本",
+    "CloneHelp": "同时复制其设置、历史记录、列表、备注和规则。"
+  },
+  "rename": {
+    "menu": "重命名…",
+    "title": "重命名实例",
+    "description": "仅更改名称，不会移动任何内容。",
+    "confirm": "重命名"
+  },
+  "delete": {
+    "menu": "删除…",
+    "title": "删除 {{name}}？",
+    "description": "其设置、历史记录和列表将被移除。游戏文件和其他实例不受影响。",
+    "confirm": "删除实例"
+  },
+  "backup": "备份…",
+  "restore": "从备份恢复…",
+  "created": "已创建 {{name}}",
+  "backedUp": "备份已保存到 {{path}}",
+  "restored": "已恢复为 {{name}}"
+}

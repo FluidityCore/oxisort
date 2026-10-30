@@ -1,0 +1,15 @@
+{
+  "title": "文字編輯器",
+  "description": "從選單中以其開啟模組資料夾與日誌。留空則隱藏這些選項。",
+  "path": "編輯器程式",
+  "pathPlaceholder": "編輯器程式的路徑",
+  "pick": "瀏覽…",
+  "args": "編輯器引數",
+  "argsHelp": "以 %path% 代表資料夾或檔案的位置；若未使用，則會加在最後。",
+  "save": "儲存編輯器",
+  "clear": "移除編輯器",
+  "saved": "已儲存編輯器",
+  "cleared": "已移除編輯器",
+  "openInEditor": "在編輯器中開啟",
+  "saveError": "無法儲存編輯器設定"
+}

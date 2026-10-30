@@ -1,0 +1,29 @@
+{
+  "menu": "Workshop 项目…",
+  "title": "Workshop 项目",
+  "description": "Steam 和 SteamCMD 记录的已从 Workshop 安装的内容。移除项目会取消订阅其模组（Steam）或将其删除（SteamCMD）。",
+  "column": {
+    "id": "Workshop ID",
+    "mod": "模组",
+    "source": "来源",
+    "updated": "更新时间",
+    "touched": "最近改动",
+    "size": "大小",
+    "active": "已启用"
+  },
+  "search": "搜索",
+  "searchColumn": "搜索{{column}}",
+  "selectAll": "全选已显示项",
+  "selectRow": "选择项目 {{id}}",
+  "openPage": "打开 Workshop 页面",
+  "openPageOf": "打开 {{id}} 的 Workshop 页面",
+  "yes": "是",
+  "no": "否",
+  "loading": "正在读取 .acf 文件…",
+  "empty": "没有项目。",
+  "count": "{{shown}} / {{total}} 个项目",
+  "export": "导出 CSV",
+  "exported_other": "已将 {{count}} 个项目导出到 {{path}}",
+  "unsubscribeSelected": "取消订阅所选项（{{count}}）",
+  "deleteSelected": "删除所选项（{{count}}）"
+}

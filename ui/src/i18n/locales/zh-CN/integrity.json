@@ -1,0 +1,38 @@
+{
+  "menu": {
+    "duplicates": "重复模组…",
+    "unreadable": "无法读取的模组…"
+  },
+  "duplicates": {
+    "title": "重复模组",
+    "description": "这些模组安装在多个文件夹中。Oxisort 会使用第一个副本；请删除不需要的副本。",
+    "none": "没有重复模组。",
+    "used": "使用中",
+    "version": "版本 {{version}}",
+    "noVersion": "无版本",
+    "modified": "修改于 {{date}}",
+    "protected": "官方和 Workshop 的副本不能在此删除。",
+    "select": "选择 {{path}}"
+  },
+  "unreadable": {
+    "title": "无法读取的模组",
+    "description": "缺少有效 About.xml 或 packageId 的文件夹。游戏无法加载它们。",
+    "none": "没有无法读取的模组。",
+    "ignore": "忽略",
+    "ignoreSelected": "忽略所选项（{{count}}）",
+    "showIgnored": "显示 {{count}} 个已忽略项",
+    "protected": "官方和 Workshop 的文件夹不能在此删除。",
+    "select": "选择 {{path}}",
+    "missingManifest": "缺少 About/About.xml"
+  },
+  "delete": {
+    "button": "删除所选项（{{count}}）",
+    "title_other": "删除 {{count}} 个文件夹？",
+    "description": "它们将被移到回收站，并重新扫描模组列表。"
+  },
+  "settings": {
+    "title": "重复和无法读取的模组",
+    "openAfterScan": "每次扫描后进行检查",
+    "help": "扫描后，如有重复或无法读取的模组，则打开相应面板。"
+  }
+}

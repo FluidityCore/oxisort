@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "置き換え",
+    "description": "コミュニティが別のMODへの置き換えを推奨している、インストール済みのMODです。",
+    "noneInstalled": "置き換えが推奨されているインストール済みMODはありません",
+    "downloadToLook": "確認するにはデータベースをダウンロードしてください",
+    "credit": "データ提供：Use This Insteadデータベース（MITライセンス）。"
+  },
+  "status": {
+    "summary": "{{count}}件 · 更新日：{{date}}",
+    "none": "データベースはまだダウンロードされていません。",
+    "update": "データベースを更新",
+    "download": "データベースをダウンロード"
+  },
+  "row": {
+    "use": "代わりに{{name}}を使用",
+    "installed": "インストール済み",
+    "openPage": "ページを開く"
+  },
+  "updated": "置き換えを更新しました：{{count}}件"
+}

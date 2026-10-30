@@ -1,0 +1,12 @@
+{
+  "dialog": {
+    "title": "업데이트",
+    "description": "더 새로운 버전이 있는 설치된 모드입니다.",
+    "upToDate": "모든 모드가 최신 버전입니다",
+    "updateWithSteamcmd": "SteamCMD로 업데이트"
+  },
+  "row": {
+    "dates": "설치 {{installed}} · 최신 {{latest}}",
+    "openPage": "페이지 열기"
+  }
+}

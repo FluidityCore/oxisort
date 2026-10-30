@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "titleClean": "删除优化后的纹理",
+    "titleOptimize": "优化纹理",
+    "dryRun": "（试运行）",
+    "done": "完成"
+  },
+  "summary": {
+    "failed": "todds 失败：{{error}}",
+    "running": "正在处理 {{mods}}…",
+    "cancelled": "已取消。",
+    "dryRunFinished": "{{mods}} 的试运行已完成。",
+    "finished": "{{mods}} 已处理完成。",
+    "mods_other": "{{count}} 个模组"
+  },
+  "clean": {
+    "title_other": "删除 {{count}} 个模组优化后的纹理？",
+    "description": "这将删除 todds 生成的 .dds 纹理。你之后可以再次优化。",
+    "confirm": "删除纹理"
+  },
+  "installed": "todds 已安装",
+  "optionsSaved": "todds 选项已保存",
+  "beforeLaunch": {
+    "failedTitle": "无法优化纹理",
+    "failedDescription": "{{error}} 游戏仍可启动，只是其纹理不会被优化。",
+    "launchAnyway": "仍然启动",
+    "cancelled": "todds 已取消"
+  },
+  "orphansDeleted_other": "已删除 {{count}} 个孤立的 .dds 纹理"
+}

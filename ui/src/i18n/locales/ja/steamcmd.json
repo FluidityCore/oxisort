@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "SteamCMDでダウンロード",
+    "done": "完了"
+  },
+  "phase": {
+    "error": "SteamCMDを実行できませんでした：{{error}}",
+    "running": "ダウンロード中… 終了すると、MODはゲームのModsフォルダーにリンクされます。",
+    "cancelled": "ダウンロードをキャンセルしました。",
+    "finished": "ダウンロードが完了しました。"
+  },
+  "state": {
+    "Pending": "待機中",
+    "Downloaded": "ダウンロード済み",
+    "Failed": "失敗",
+    "Skipped": "スキップ"
+  },
+  "installed": "SteamCMDをインストールしました",
+  "optionsSaved": "SteamCMDオプションを保存しました",
+  "cacheCleared": "SteamCMDのキャッシュを消去しました"
+}

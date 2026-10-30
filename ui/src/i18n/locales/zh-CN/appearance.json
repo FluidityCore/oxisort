@@ -1,0 +1,33 @@
+{
+  "title": "外观",
+  "description": "对整个应用立即生效。",
+  "saveError": "无法保存外观设置",
+  "theme_mode": {
+    "label": "主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "color_theme": {
+    "label": "强调色",
+    "default": "中性",
+    "blue": "蓝色",
+    "green": "绿色",
+    "rose": "玫瑰色",
+    "amber": "琥珀色"
+  },
+  "font_family": {
+    "label": "字体",
+    "default": "默认",
+    "system": "系统",
+    "serif": "衬线",
+    "mono": "等宽"
+  },
+  "font_size": {
+    "label": "字号",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "extra_large": "特大"
+  }
+}

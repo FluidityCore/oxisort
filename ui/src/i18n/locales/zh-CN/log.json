@@ -1,0 +1,36 @@
+{
+  "refresh": "刷新",
+  "file": "日志文件",
+  "truncated": "仅显示 {{megabytes}} MB 日志的末尾部分（为保持流畅，开头已被截去）",
+  "size": "{{megabytes}} MB",
+  "loading": "正在加载日志…",
+  "noFiles": "未找到日志文件。请先启动一次游戏以生成日志。",
+  "empty": "此日志为空",
+  "filter": "显示",
+  "kind": {
+    "all": "所有行",
+    "info": "信息",
+    "warning": "警告",
+    "error": "错误",
+    "exception": "异常",
+    "keyConflict": "按键绑定冲突",
+    "modProblem": "模组问题"
+  },
+  "search": "搜索日志",
+  "mod": "模组",
+  "allMods": "所有模组",
+  "live": "实时",
+  "previousError": "上一个错误",
+  "nextError": "下一个错误",
+  "noMatches": "没有符合筛选条件的行",
+  "upload": {
+    "button": "上传日志",
+    "confirmTitle": "将日志上传到 PrivateBin？",
+    "confirmBody": "日志会在本地加密后发送到第三方服务 privatebin.net。只有拥有链接的人才能阅读，并将在 1 周后过期。日志可能包含你的用户名和你使用的模组。",
+    "confirm": "上传",
+    "doneTitle": "日志已上传",
+    "doneBody": "链接已复制到剪贴板。任何拥有该链接的人都可以阅读此日志。",
+    "copy": "复制链接",
+    "linkName": "链接"
+  }
+}

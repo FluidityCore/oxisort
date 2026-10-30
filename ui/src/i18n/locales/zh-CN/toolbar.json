@@ -1,0 +1,94 @@
+{
+  "addMod": {
+    "label": "添加模组",
+    "zipFile": "Zip 文件",
+    "zipUrl": "Zip URL",
+    "git": "Git 仓库",
+    "addGit": "添加 Git 仓库",
+    "addZipUrl": "添加 zip URL",
+    "urlHelp": "输入模组的 HTTP 或 HTTPS URL。",
+    "urlLabel": "模组 URL",
+    "install": "安装"
+  },
+  "folders": {
+    "label": "文件夹",
+    "loading": "正在加载文件夹…",
+    "none": "没有可用的文件夹",
+    "game": "游戏文件夹",
+    "config": "游戏配置",
+    "logs": "日志",
+    "modRoot": "模组：{{source}}",
+    "app": "Oxisort 配置"
+  },
+  "game": {
+    "label": "游戏",
+    "notFound": "未找到"
+  },
+  "list": {
+    "import": "导入",
+    "export": "导出列表…",
+    "history": "历史记录…",
+    "append": "从文件追加…",
+    "copy": "将列表复制到剪贴板",
+    "importLink": "从链接导入…",
+    "share": "在 Rentry 上分享",
+    "importLinkTitle": "从链接导入",
+    "importLinkHelp": "粘贴 Rentry 列表或 Steam Workshop 合集的链接，或合集 ID。",
+    "linkLabel": "列表链接",
+    "sharedTitle": "已在 Rentry 上分享",
+    "sharedHelp": "如果之后需要编辑此列表，请保存好编辑码。",
+    "editCode": "编辑码：",
+    "copyUrl": "复制 URL",
+    "open": "打开列表…"
+  },
+  "clear": {
+    "menu": "清空已启用列表…",
+    "title": "清空已启用列表？",
+    "description": "只会保留官方内容的启用状态。你可以通过“恢复”或放弃更改来找回该列表。",
+    "expansions": "同时移除资料片（DLC）",
+    "confirm": "清空"
+  },
+  "restore": {
+    "menu": "恢复列表…",
+    "title": "恢复已启用列表？",
+    "description": "已启用列表将回到上次加载或保存时的状态。你对它所做的未保存更改将丢失。",
+    "confirm": "恢复"
+  },
+  "replacements": "替代模组",
+  "updateRules": "更新社区规则",
+  "textures": {
+    "label": "纹理",
+    "optimize": "优化已启用的模组",
+    "optimizeAll": "优化所有模组",
+    "clean": "删除已启用模组优化后的纹理…"
+  },
+  "checkUpdates": "检查模组更新",
+  "browseWorkshop": "浏览 Workshop",
+  "rescan": "重新扫描",
+  "sort": "排序",
+  "play": "开始游戏",
+  "settings": "设置…",
+  "myRules": "我的规则",
+  "log": "日志",
+  "troubleshooting": "故障排除",
+  "fileSearch": "在文件中搜索…",
+  "unsavedChanges": "有未保存的更改",
+  "menu": {
+    "file": "文件",
+    "mods": "模组",
+    "rules": "规则",
+    "workshop": "Workshop",
+    "tools": "工具",
+    "help": "帮助"
+  },
+  "about": {
+    "menu": "关于 Oxisort…",
+    "title": "关于 Oxisort",
+    "description": "一款桌面模组管理器。",
+    "version": "版本 {{version}}",
+    "license": "自由软件，基于 GPL-3.0 许可证发布。"
+  },
+  "checkAppUpdate": "检查 Oxisort 更新",
+  "steamcmd": "SteamCMD",
+  "downloadList": "下载列表（{{count}}）"
+}

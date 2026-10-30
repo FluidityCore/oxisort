@@ -1,0 +1,54 @@
+{
+  "body": {
+    "scanning": "MODをスキャン中…",
+    "setGameFolder": "ゲームフォルダーを設定",
+    "tryAgain": "再試行"
+  },
+  "processLog": {
+    "label": "{{program}}のログ",
+    "starting": "{{program}}を起動中…"
+  },
+  "workspace": {
+    "inactive": "非アクティブ",
+    "active": "アクティブ",
+    "newDivider": "新しい区切り線",
+    "resizeLists": "非アクティブリストとアクティブリストのサイズを変更",
+    "resizeDetails": "アクティブリストと詳細のサイズを変更"
+  },
+  "clipboard": {
+    "copied": "{{what}}をクリップボードにコピーしました",
+    "failed": "クリップボードにコピーできませんでした"
+  },
+  "games": {
+    "none": "利用できるゲームがありません。"
+  },
+  "gameFolder": {
+    "saved": "ゲームフォルダーを保存しました",
+    "auto": "自動検出を使用中"
+  },
+  "launch": {
+    "launched": "ゲームを起動しました",
+    "optionsSaved": "起動オプションを保存しました"
+  },
+  "install": {
+    "installed": "{{name}}をインストールしました"
+  },
+  "git": {
+    "updated": "Gitから更新しました"
+  },
+  "update": {
+    "available": "Oxisort {{version}}が利用可能です",
+    "openRelease": "リリースを開く",
+    "saveFailed": "更新設定を保存できませんでした",
+    "checkFailed": "更新を確認できませんでした",
+    "upToDate": "Oxisortは最新です"
+  },
+  "listFiles": {
+    "view": "表示",
+    "missing_other": "リスト内の{{count}}個のMODがインストールされていません：{{names}}",
+    "imported_other": "{{count}}個のMODをインポートしました。ゲームに反映するには保存してください。",
+    "appended_other": "{{count}}個のMODを追加しました。ゲームに反映するには保存してください。",
+    "exported_other": "{{count}}個のMODを{{path}}にエクスポートしました",
+    "copied_other": "{{count}}個のMODをクリップボードにコピーしました"
+  }
+}

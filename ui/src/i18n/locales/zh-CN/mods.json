@@ -1,0 +1,252 @@
+{
+  "officialContent": {
+    "title": "缺少官方内容",
+    "description": "游戏可能无法使用此列表启动，因为未安装以下官方包：{{ids}}。",
+    "saveAnyway": "仍然保存"
+  },
+  "deleteDialog": {
+    "title_other": "删除 {{count}} 个模组？",
+    "description": "它们的文件夹将被移到回收站，并重新扫描模组列表。"
+  },
+  "dnd": {
+    "carrying": "{{count}} 个模组"
+  },
+  "unsubscribeDialog": {
+    "title_other": "取消订阅 {{count}} 个模组？",
+    "description": "Steam 将移除它们的文件。",
+    "confirm": "取消订阅"
+  },
+  "options": {
+    "working": "处理中…",
+    "failed": "{{id}} 处理失败：{{reason}}",
+    "deleteKeepDds": {
+      "menu": "删除并保留 .dds…",
+      "title_other": "删除 {{count}} 个模组并保留其纹理？",
+      "description": "它们文件夹中除 .dds 纹理以外的所有内容都将移到回收站。",
+      "confirm": "删除",
+      "done_other": "已删除 {{count}} 个模组，并保留其 .dds 纹理"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "删除并取消订阅…",
+      "title_other": "删除并取消订阅 {{count}} 个模组？",
+      "description": "Steam 将取消订阅它们，其文件夹会立即移到回收站。",
+      "confirm": "删除并取消订阅",
+      "done_other": "已删除并取消订阅 {{count}} 个模组"
+    },
+    "resubscribe": {
+      "menu": "重新订阅…",
+      "title_other": "重新订阅 {{count}} 个模组？",
+      "description": "Steam 会先取消订阅再重新订阅，从而重新下载它们。其文件夹会先被清空，仅保留 .dds 纹理。",
+      "confirm": "重新订阅",
+      "done_other": "已重新订阅 {{count}} 个模组。Steam 正在下载。"
+    },
+    "redownload": {
+      "menu": "使用 SteamCMD 重新下载…",
+      "title_other": "使用 SteamCMD 重新下载 {{count}} 个模组？",
+      "description": "除 .dds 纹理外，它们的文件将移到回收站，并由 SteamCMD 重新下载。",
+      "confirm": "重新下载"
+    },
+    "toLocal": {
+      "menu": "转换为本地模组…",
+      "title_other": "将 {{count}} 个模组转换为本地模组？",
+      "description": "它们的文件夹将复制到本地模组文件夹。随后 Steam 会取消订阅其中的 Workshop 模组，而 SteamCMD 模组将失去关联。",
+      "confirm": "转换",
+      "done_other": "已将 {{count}} 个模组转换为本地模组"
+    },
+    "toWorkshop": {
+      "menu": "转换为 Workshop 模组…",
+      "title_other": "将 {{count}} 个模组转换为 Workshop 模组？",
+      "description": "Steam 将订阅它们的 Workshop 项目并下载。随后它们的本地副本会移到回收站。",
+      "confirm": "转换",
+      "done_other": "已订阅 {{count}} 个模组。Steam 正在下载；本地副本在回收站中。"
+    },
+    "toSteamCmd": {
+      "menu": "转换为 SteamCMD 模组…",
+      "title_other": "将 {{count}} 个模组转换为 SteamCMD 模组？",
+      "description": "SteamCMD 将下载它们的 Workshop 项目。每个本地副本在其下载完成并关联后会移到回收站。",
+      "confirm": "转换"
+    }
+  },
+  "divider": {
+    "newName": "新分隔线",
+    "nameLabel": "分隔线名称",
+    "expand": "展开 {{name}}",
+    "collapse": "折叠 {{name}}",
+    "rename": "重命名 {{name}}",
+    "delete": "删除 {{name}}"
+  },
+  "filter": {
+    "label": "筛选",
+    "errors": "错误",
+    "warnings": "警告",
+    "recent": "最近更新",
+    "recentTitle": "最近 {{days}} 天内有更新",
+    "panel": {
+      "open": "更多筛选",
+      "title": "筛选",
+      "type": "类型",
+      "types": {
+        "all": "全部",
+        "code": "C#",
+        "data": "仅 XML"
+      },
+      "tags": "标签",
+      "untagged": "无标签",
+      "noTagsYet": "还没有模组带有标签。",
+      "tagMode": "标签匹配方式",
+      "tagModes": {
+        "any": "任一",
+        "anyTitle": "至少带有所选标签之一的模组",
+        "all": "全部",
+        "allTitle": "带有所有所选标签的模组"
+      },
+      "color": "颜色",
+      "colorOption": "按{{color}}筛选",
+      "noColor": "无颜色",
+      "display": "被筛选的模组",
+      "hide": "隐藏",
+      "dim": "变暗",
+      "clear": "清除筛选"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "存在错误",
+    "hasWarnings": "存在警告"
+  },
+  "description": {
+    "label": "描述",
+    "showMore": "展开",
+    "showLess": "收起"
+  },
+  "details": {
+    "empty": "选择一个模组以查看其详情。",
+    "preview": "{{name}} 预览图",
+    "openFolder": "打开文件夹",
+    "requires": "需要",
+    "loadsAfter": "加载于其后",
+    "loadsBefore": "加载于其前",
+    "incompatibleWith": "不兼容",
+    "workshopLink": "Workshop：{{name}}",
+    "by": "作者：{{authors}}",
+    "size": "大小",
+    "installedTimes": "已安装 {{count}} 次",
+    "used": "使用中",
+    "communityRules": "社区规则",
+    "replacement": "替代模组",
+    "useInstead": "改用 {{name}}",
+    "alreadyInstalled": "已安装",
+    "openPage": "打开页面"
+  },
+  "listPanel": {
+    "addDividerLabel": "添加分隔线",
+    "addDivider": "分隔线",
+    "search": "搜索…"
+  },
+  "menu": {
+    "copyId_other": "复制 ID",
+    "copiedId_other": "ID",
+    "copyUrl_other": "复制 URL",
+    "copiedUrls": "URL",
+    "openFolder": "打开文件夹",
+    "openWebPage": "打开网页",
+    "editRules": "编辑规则…",
+    "notes": "备注…",
+    "updateGit": "从 Git 更新",
+    "optimizeTextures": "优化纹理",
+    "cleanTextures": "删除优化后的纹理…",
+    "addDividerAbove": "在上方添加分隔线",
+    "addDividerBelow": "在下方添加分隔线",
+    "activate": "启用",
+    "deactivate": "停用",
+    "unsubscribe": "取消订阅…",
+    "delete": "删除…",
+    "options": "删除和转换"
+  },
+  "notes": {
+    "title": "备注",
+    "color": "颜色",
+    "colorOption": "颜色：{{color}}",
+    "clear": "清除",
+    "removeTag": "移除标签 {{tag}}",
+    "addTag": "添加标签…",
+    "newTag": "新标签",
+    "comment": "注释",
+    "commentPlaceholder": "注释…",
+    "hasComment": "有注释"
+  },
+  "colors": {
+    "red": "红色",
+    "orange": "橙色",
+    "yellow": "黄色",
+    "green": "绿色",
+    "blue": "蓝色",
+    "purple": "紫色",
+    "pink": "粉色",
+    "gray": "灰色"
+  },
+  "tooltip": {
+    "version": "版本",
+    "supported": "支持的版本",
+    "path": "路径",
+    "modified": "修改时间"
+  },
+  "row": {
+    "activate": "启用 {{name}}",
+    "deactivate": "停用 {{name}}"
+  },
+  "sort": {
+    "label": "排序方式",
+    "ascending": "升序",
+    "descending": "降序",
+    "name": "名称",
+    "author": "作者",
+    "size": "文件夹大小",
+    "modified": "修改时间",
+    "version": "版本",
+    "packageId": "Package ID",
+    "color": "颜色",
+    "tags": "标签",
+    "remoteUpdated": "Workshop 更新时间"
+  },
+  "translations": {
+    "show": "显示翻译状态",
+    "add": "添加翻译",
+    "installed": "翻译：{{names}}"
+  },
+  "report": {
+    "header": "模组列表：{{count}} 个模组",
+    "notInstalled": "{{id}}（未安装）"
+  },
+  "toast": {
+    "sorted": "模组已排序",
+    "saved": "已保存 {{count}} 个已启用的模组",
+    "missingActive": "有 {{count}} 个已启用的模组未安装：{{ids}}",
+    "view": "查看",
+    "sortAction": "排序",
+    "activatedDependencies_other": "已启用 {{count}} 个依赖",
+    "movedToBin": "已将 {{count}} 个模组移到回收站",
+    "deleteFailed": "无法删除 {{id}}：{{reason}}",
+    "unsubscribing": "正在通过 Steam 取消订阅…",
+    "unsubscribed": "已取消订阅 {{count}} 个模组。Steam 稍后会移除它们。",
+    "unsubscribeFailed": "无法取消订阅 {{id}}：{{reason}}",
+    "noDependencies": "没有可启用的未启用依赖"
+  },
+  "search": {
+    "field": "搜索范围",
+    "fields": {
+      "all": "所有字段",
+      "name": "名称",
+      "author": "作者",
+      "packageId": "Package ID",
+      "workshopId": "Workshop ID",
+      "version": "版本",
+      "notes": "备注",
+      "tags": "标签"
+    }
+  },
+  "source": {
+    "official": "官方",
+    "local": "本地",
+    "workshop": "workshop"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "noActiveList": "ゲームはまだアクティブなMODリストを作成していません。保存すると作成されます。",
+  "gameNotFound": "ゲームが見つかりません：{{detail}}",
+  "unknownGame": "未対応のゲームです：{{detail}}",
+  "notScanned": "MODはまだスキャンされていません。",
+  "unknownMod": "MODが見つかりません：{{detail}}",
+  "unavailable": "利用できません：{{detail}}",
+  "cycle": "循環依存：{{cycles}}",
+  "alreadyRunning": "ゲームはすでに実行中です。",
+  "network": "ダウンロードに失敗しました：{{detail}}",
+  "internal": "予期しないエラー：{{detail}}",
+  "issue": {
+    "installedInactive": "インストール済みですが非アクティブ",
+    "notInstalled": "未インストール",
+    "requires": "{{mods}}が必要です（{{where}}）",
+    "incompatible": "{{mods}}と互換性がありません",
+    "duplicate_other": "{{count}}回インストールされています",
+    "unsupportedVersion": "ゲームバージョン{{versions}}への対応が宣言されていません",
+    "orderViolation": "{{mods}}の後に読み込む必要があります"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "subscribe": {
+    "title": "모드 {{count}}개를 구독할까요?",
+    "description": "이 페이지는 컬렉션입니다. Steam이 모든 항목을 다운로드합니다.",
+    "confirm": "구독",
+    "progress": "Steam에서 구독 중…",
+    "done": "모드 {{count}}개를 구독했습니다. Steam이 다운로드하고 있습니다.",
+    "rescan": "다시 스캔",
+    "failed": "{{id}}을(를) 구독하지 못했습니다: {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "아직 다운로드하지 않았습니다.",
+    "status": "모드 {{count}}개 · {{date}} 업데이트",
+    "updated": "Workshop 데이터베이스를 업데이트했습니다: 모드 {{count}}개",
+    "needed": "Workshop 데이터베이스가 필요합니다. 설정 > 데이터베이스에서 다운로드하세요."
+  },
+  "translations": {
+    "added_other": "번역 {{count}}개를 추가했습니다",
+    "none": "추가할 번역이 없습니다"
+  },
+  "blacklist": {
+    "title": "블랙리스트 모드를 다운로드할까요?",
+    "description": "Steam DB는 이 모드들을 사용하지 않도록 권고합니다. 건너뛰거나 그래도 다운로드할 수 있습니다.",
+    "list": "블랙리스트 모드",
+    "skip": "블랙리스트 건너뛰기",
+    "download": "그래도 다운로드"
+  },
+  "downloads": {
+    "title": "Workshop 다운로드 목록",
+    "description": "Workshop 브라우저나 ID로 추가한 항목입니다. Steam 또는 SteamCMD로 한꺼번에 다운로드하세요.",
+    "placeholder": "항목 또는 컬렉션 ID, 혹은 Workshop 페이지 URL",
+    "input": "항목 ID 또는 URL",
+    "onlyMissing": "누락된 것만",
+    "add": "추가",
+    "empty": "목록이 비어 있습니다. Workshop 브라우저에서 또는 ID로 항목을 추가하세요.",
+    "clear": "목록 지우기",
+    "remove": "{{name}} 제거",
+    "installed": "설치됨",
+    "withSteam": "Steam으로 다운로드 ({{count}})",
+    "withSteamCmd": "SteamCMD로 다운로드 ({{count}})",
+    "added_other": "항목 {{count}}개를 다운로드 목록에 추가했습니다",
+    "nothingNew": "추가할 새 항목이 없습니다: {{listed}}개는 이미 목록에 있고 {{installed}}개는 이미 설치되어 있습니다"
+  },
+  "browser": {
+    "back": "뒤로",
+    "address": "주소",
+    "installed": "설치됨",
+    "added": "추가됨",
+    "addToList": "목록에 추가",
+    "addAll": "모두 추가 ({count})",
+    "addMissing": "누락된 항목 추가 ({count})",
+    "subscribe": "구독",
+    "list": "목록: {count}"
+  }
+}

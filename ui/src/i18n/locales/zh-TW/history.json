@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "歷史記錄",
+    "description": "已儲存至遊戲的清單。+N / -M 表示還原該清單時，會對目前清單新增與移除的模組數量。勾選兩份清單即可比較。",
+    "empty": "尚無已儲存的清單。每次儲存都會在此新增一筆。"
+  },
+  "row": {
+    "mods": "{{count}} 個模組",
+    "difference": "差異",
+    "compare": "比較",
+    "note": "備註",
+    "notePlaceholder": "新增備註",
+    "export": "匯出",
+    "restore": "還原"
+  },
+  "compare": {
+    "label": "比較",
+    "title": "{{from}} → {{to}}",
+    "same": "這兩份清單完全相同。",
+    "installed": "在有差異的模組中，目前已安裝 {{installed}} 個，未安裝 {{uninstalled}} 個。",
+    "added": "新增（{{count}}）",
+    "removed": "移除（{{count}}）",
+    "reordered": "順序變更（{{count}}）",
+    "notInstalled": "未安裝"
+  },
+  "limit": {
+    "label": "保留的清單數",
+    "help": "較舊的清單會在下次儲存時刪除。"
+  },
+  "restored": "已還原 {{date}} 的清單。請儲存以套用至遊戲。"
+}

@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "GitHub 모드",
+    "description": "GitHub 릴리스에서 설치한 모드입니다.",
+    "empty": "아직 GitHub 릴리스에서 설치한 모드가 없습니다.",
+    "check": "업데이트 확인",
+    "updateSelected": "선택 항목 업데이트 ({{count}})",
+    "autoUpdate": "자동 업데이트",
+    "selectMod": "{{name}} 선택",
+    "newer": "{{tag}} 사용 가능",
+    "upToDate": "모든 GitHub 모드가 최신 버전입니다",
+    "updates": "GitHub 모드 {{count}}개를 업데이트할 수 있습니다"
+  },
+  "release": {
+    "installTitle": "GitHub 릴리스 설치",
+    "switchTitle": "{{name}} 버전 변경",
+    "description": "설치할 릴리스와 zip 파일을 선택하세요.",
+    "repoLabel": "GitHub 저장소",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "릴리스 찾기",
+    "versionLabel": "릴리스",
+    "assetLabel": "Zip 파일",
+    "prerelease": "프리릴리스",
+    "installed": "설치됨",
+    "noReleases": "이 저장소에는 zip 파일이 있는 릴리스가 없습니다.",
+    "install": "설치",
+    "change": "버전 변경"
+  },
+  "menu": {
+    "release": "GitHub 릴리스",
+    "panel": "GitHub 모드…",
+    "chooseRelease": "릴리스 선택…"
+  },
+  "details": {
+    "from": "GitHub에서: {{repo}} {{tag}}",
+    "changeVersion": "버전 변경"
+  },
+  "installed": "GitHub에서 {{name}}을(를) 설치했습니다",
+  "switched": "{{name}}이(가) 이제 {{tag}} 버전입니다",
+  "updated": "업데이트됨: {{names}}",
+  "failed": "{{name}}: {{reason}}",
+  "autoUpdated": "GitHub에서 업데이트됨: {{names}}"
+}

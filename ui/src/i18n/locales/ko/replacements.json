@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "대체 모드",
+    "description": "커뮤니티에서 다른 모드로 교체하기를 권장하는 설치된 모드입니다.",
+    "noneInstalled": "대체 모드가 있는 설치된 모드가 없습니다",
+    "downloadToLook": "확인하려면 데이터베이스를 다운로드하세요",
+    "credit": "Use This Instead 데이터베이스의 데이터입니다 (MIT 라이선스)."
+  },
+  "status": {
+    "summary": "항목 {{count}}개 · {{date}} 업데이트",
+    "none": "데이터베이스를 아직 다운로드하지 않았습니다.",
+    "update": "데이터베이스 업데이트",
+    "download": "데이터베이스 다운로드"
+  },
+  "row": {
+    "use": "대신 {{name}} 사용",
+    "installed": "설치됨",
+    "openPage": "페이지 열기"
+  },
+  "updated": "대체 모드를 업데이트했습니다: 항목 {{count}}개"
+}

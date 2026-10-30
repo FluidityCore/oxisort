@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "{{errors}} 个错误 · {{warnings}} 个警告",
+    "summaryUnreadable": "{{errors}} 个错误 · {{warnings}} 个警告 · {{unreadable}} 个无法读取",
+    "ignored": "{{count}} 个已忽略",
+    "activateDependencies": "启用依赖",
+    "missing": "缺少 {{count}} 个",
+    "ignore": "忽略",
+    "ignoreIssue": "忽略此问题",
+    "ignoreMod": "忽略此模组的所有问题",
+    "unreadableMods": "无法读取的模组（{{count}}）"
+  },
+  "missingDialog": {
+    "title": "缺少的模组",
+    "description": "启用列表中或被其依赖、但尚未安装的模组。",
+    "nothing": "没有缺少的模组。",
+    "notInstalled": "未安装",
+    "dependencies": "缺少的依赖",
+    "inActiveList": "在启用列表中",
+    "requiredBy": "被 {{mods}} 需要",
+    "download": "使用 SteamCMD 下载（{{count}}）",
+    "workshopLabel": "在 Workshop 上打开 {{name}}",
+    "workshop": "Workshop",
+    "copyIdLabel": "复制 ID {{id}}",
+    "copyId": "复制 ID",
+    "searchLabel": "搜索 {{id}}",
+    "search": "搜索",
+    "removeLabel": "移除 {{id}}",
+    "remove": "移除",
+    "copied": "已复制 {{id}}",
+    "copyFailed": "无法复制到剪贴板"
+  },
+  "sortReview": {
+    "title": "缺少的依赖",
+    "description": "部分已启用的模组需要尚未启用的模组。请在排序前选择处理方式。",
+    "showSatisfied": "显示已满足的依赖",
+    "group": {
+      "inactive": "已安装但未启用",
+      "missing": "未安装",
+      "satisfied": "已启用"
+    },
+    "activate": "启用 {{name}}",
+    "requiredBy": "被 {{mods}} 需要",
+    "workshop": "Workshop",
+    "search": "搜索",
+    "download": "SteamCMD",
+    "sortWithout": "不添加直接排序",
+    "addAndSort": "添加所选项并排序"
+  }
+}

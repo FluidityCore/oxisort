@@ -1,0 +1,12 @@
+{
+  "dialog": {
+    "title": "更新",
+    "description": "有較新版本可用的已安裝模組。",
+    "upToDate": "所有模組都是最新版本",
+    "updateWithSteamcmd": "使用 SteamCMD 更新"
+  },
+  "row": {
+    "dates": "已安裝 {{installed}} · 最新 {{latest}}",
+    "openPage": "開啟頁面"
+  }
+}

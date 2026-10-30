@@ -1,0 +1,94 @@
+{
+  "addMod": {
+    "label": "新增模組",
+    "zipFile": "Zip 檔案",
+    "zipUrl": "Zip URL",
+    "git": "Git 儲存庫",
+    "addGit": "新增 Git 儲存庫",
+    "addZipUrl": "新增 zip URL",
+    "urlHelp": "輸入模組的 HTTP 或 HTTPS URL。",
+    "urlLabel": "模組 URL",
+    "install": "安裝"
+  },
+  "folders": {
+    "label": "資料夾",
+    "loading": "正在載入資料夾…",
+    "none": "沒有可用的資料夾",
+    "game": "遊戲資料夾",
+    "config": "遊戲設定",
+    "logs": "日誌",
+    "modRoot": "模組：{{source}}",
+    "app": "Oxisort 設定"
+  },
+  "game": {
+    "label": "遊戲",
+    "notFound": "找不到"
+  },
+  "list": {
+    "import": "匯入",
+    "export": "匯出清單…",
+    "history": "歷史記錄…",
+    "append": "從檔案附加…",
+    "copy": "將清單複製到剪貼簿",
+    "importLink": "從連結匯入…",
+    "share": "分享到 Rentry",
+    "importLinkTitle": "從連結匯入",
+    "importLinkHelp": "貼上 Rentry 清單或 Steam Workshop 收藏集的連結，或收藏集 ID。",
+    "linkLabel": "清單連結",
+    "sharedTitle": "已分享到 Rentry",
+    "sharedHelp": "若之後需要編輯此清單，請儲存編輯碼。",
+    "editCode": "編輯碼：",
+    "copyUrl": "複製 URL",
+    "open": "開啟清單…"
+  },
+  "clear": {
+    "menu": "清空已啟用清單…",
+    "title": "要清空已啟用清單嗎？",
+    "description": "只有官方內容會保持啟用。您可以透過「還原」或捨棄變更來找回清單。",
+    "expansions": "同時移除擴充包（DLC）",
+    "confirm": "清空"
+  },
+  "restore": {
+    "menu": "還原清單…",
+    "title": "要還原已啟用清單嗎？",
+    "description": "已啟用清單會回到上次載入或儲存時的狀態。您對它所做的未儲存變更都會遺失。",
+    "confirm": "還原"
+  },
+  "replacements": "替代模組",
+  "updateRules": "更新社群規則",
+  "textures": {
+    "label": "材質",
+    "optimize": "最佳化已啟用的模組",
+    "optimizeAll": "最佳化所有模組",
+    "clean": "刪除已啟用模組的最佳化材質…"
+  },
+  "checkUpdates": "檢查模組更新",
+  "browseWorkshop": "瀏覽 Workshop",
+  "rescan": "重新掃描",
+  "sort": "排序",
+  "play": "開始遊戲",
+  "settings": "設定…",
+  "myRules": "我的規則",
+  "log": "日誌",
+  "troubleshooting": "疑難排解",
+  "fileSearch": "在檔案中搜尋…",
+  "unsavedChanges": "有未儲存的變更",
+  "menu": {
+    "file": "檔案",
+    "mods": "模組",
+    "rules": "規則",
+    "workshop": "Workshop",
+    "tools": "工具",
+    "help": "說明"
+  },
+  "about": {
+    "menu": "關於 Oxisort…",
+    "title": "關於 Oxisort",
+    "description": "桌面版模組管理工具。",
+    "version": "版本 {{version}}",
+    "license": "自由軟體，以 GPL-3.0 授權條款發布。"
+  },
+  "checkAppUpdate": "檢查 Oxisort 更新",
+  "steamcmd": "SteamCMD",
+  "downloadList": "下載清單（{{count}}）"
+}

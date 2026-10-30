@@ -1,0 +1,32 @@
+{
+  "title": "ファイル内検索",
+  "description": "アプリを止めることなく、MODのファイル内のテキストを検索します。いつでも中止できます。",
+  "query": "検索するテキスト",
+  "placeholder": "テキストまたはパターン…",
+  "search": "検索",
+  "stop": "停止",
+  "scope": {
+    "label": "検索対象",
+    "all": "すべてのMOD",
+    "active": "アクティブなMOD",
+    "inactive": "非アクティブなMOD",
+    "config": "ゲームの設定フォルダー"
+  },
+  "options": {
+    "caseSensitive": "大文字と小文字を区別",
+    "regex": "正規表現",
+    "dataOnly": ".{{extension}}ファイルのみ",
+    "skipTranslations": "翻訳を除外",
+    "skipGit": ".gitを除外",
+    "skipSource": "Sourceを除外",
+    "skipTextures": "Texturesを除外"
+  },
+  "configFolder": "ゲームの設定",
+  "searching_other": "検索中… これまでに{{count}}件一致",
+  "done_other": "{{files}}個のファイルを検索し、{{count}}件一致しました",
+  "truncated_other": "{{count}}件で打ち切りました。残りを見るには検索を絞り込んでください。",
+  "cancelled_other": "検索を中止しました（{{count}}件一致）",
+  "openFile": "ファイルを開く",
+  "openFolder": "フォルダーで表示",
+  "copyPath": "パスをコピー"
+}

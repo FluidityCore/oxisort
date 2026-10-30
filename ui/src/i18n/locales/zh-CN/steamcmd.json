@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "使用 SteamCMD 下载",
+    "done": "完成"
+  },
+  "phase": {
+    "error": "SteamCMD 无法运行：{{error}}",
+    "running": "正在下载…结束后，模组会链接到游戏的 Mods 文件夹。",
+    "cancelled": "下载已取消。",
+    "finished": "下载完成。"
+  },
+  "state": {
+    "Pending": "等待中",
+    "Downloaded": "已下载",
+    "Failed": "失败",
+    "Skipped": "已跳过"
+  },
+  "installed": "SteamCMD 已安装",
+  "optionsSaved": "SteamCMD 选项已保存",
+  "cacheCleared": "SteamCMD 缓存已清除"
+}

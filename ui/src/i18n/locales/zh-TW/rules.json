@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "規則",
+    "description": "當與社群規則衝突時，以您的規則為準。請排序以將規則套用至載入順序。",
+    "sortNow": "立即排序"
+  },
+  "modChoice": {
+    "label": "模組",
+    "rulesFor": "{{name}} 的規則",
+    "pick": "選擇要編輯的模組",
+    "editAnother": "編輯其他模組",
+    "modToEdit": "要編輯的模組"
+  },
+  "ignored": {
+    "label": "已忽略的問題",
+    "title": "已忽略的問題（{{count}}）",
+    "none": "沒有已忽略的問題。",
+    "stop": "取消忽略",
+    "stopLabel": "取消忽略 {{name}} 的{{kind}}",
+    "added": "已忽略此問題",
+    "undo": "復原"
+  },
+  "picker": {
+    "placeholder": "搜尋已安裝的模組…",
+    "results": "{{label}}的結果"
+  },
+  "editor": {
+    "you": "您",
+    "community": "社群",
+    "removeFrom": "從{{label}}移除 {{name}}",
+    "addTo": "新增至{{label}}",
+    "tier": "層級",
+    "communityTiers": "社群：{{tiers}}",
+    "communityTiersReplaced": "社群：{{tiers}}（已被您的選擇取代）",
+    "about": "About.xml",
+    "commentPlaceholder": "註解…",
+    "commentOn": "為 {{name}} 加上註解",
+    "forceTop": "強制置頂",
+    "forceBottom": "強制置底",
+    "duplicate": {
+      "User": "與您的另一條規則重複",
+      "Community": "社群已有相同規則"
+    }
+  },
+  "relation": {
+    "load_after": "在其後載入",
+    "load_before": "在其前載入",
+    "incompatible_with": "不相容於"
+  },
+  "kind": {
+    "all": "所有問題",
+    "missingDependency": "缺少相依項目",
+    "incompatible": "不相容的模組",
+    "duplicate": "重複安裝",
+    "unsupportedVersion": "不支援的遊戲版本",
+    "orderViolation": "載入順序錯誤"
+  },
+  "community": {
+    "notDownloaded": "尚未下載社群規則。",
+    "status": "社群規則：{{count}} 個模組 · 更新於 {{date}}",
+    "updated": "已更新社群規則：{{count}} 個模組"
+  },
+  "sources": {
+    "about": "顯示模組自身的規則（About.xml）",
+    "community": "顯示社群規則"
+  },
+  "files": {
+    "label": "匯入與匯出",
+    "title": "匯入與匯出",
+    "description": "將您的規則、其註解與已忽略的問題儲存為檔案。匯入時會取代您目前的內容。",
+    "export": "匯出規則…",
+    "import": "匯入規則…",
+    "exported": "規則已匯出至 {{path}}",
+    "imported": "已匯入 {{rules}} 條規則與 {{ignored}} 個已忽略的問題"
+  }
+}
