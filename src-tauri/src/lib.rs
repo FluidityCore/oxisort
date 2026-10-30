@@ -97,6 +97,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             games::selected_game,
             games::select_game,
             instance_commands::list_instances,
+            instance_commands::reorder_instances,
             instance_commands::list_instance_summaries,
             instance_commands::set_instance_cover,
             instance_commands::clear_instance_cover,

@@ -31,7 +31,7 @@ const MANIFEST: &str = "instance.json";
 const SCRATCH: &str = ".restore";
 /// Left out of clones and backups: the game's saves backups are big and belong
 /// to the installation, not to the instance's setup.
-const NOT_COPIED: &[&str] = &["backups"];
+const NOT_COPIED: &[&str] = &["backups", "instance-order.json"];
 const MAX_NAME_CHARS: usize = 40;
 const MAX_ID_CHARS: usize = 30;
 
@@ -227,7 +227,7 @@ pub fn exists(base: &Path, key: &str) -> bool {
     }
 }
 
-/// The instances of `game_id`: Default first, then the others by name.
+/// Saved order, or Default first and then by name when no order has been saved.
 pub fn list(base: &Path, game_id: &str) -> Vec<Instance> {
     let prefix = key_of(game_id, "");
     let mut others: Vec<Instance> = fs::read_dir(base)
@@ -251,7 +251,31 @@ pub fn list(base: &Path, game_id: &str) -> Vec<Instance> {
         name: DEFAULT_NAME.to_string(),
         is_default: true,
     };
-    std::iter::once(default).chain(others).collect()
+    let mut instances: Vec<_> = std::iter::once(default).chain(others).collect();
+    let path = base.join(game_id).join("instance-order.json");
+    if path.is_file() {
+        apply_order(&mut instances, &read_json::<Vec<String>>(&path));
+    }
+    instances
+}
+
+fn apply_order(instances: &mut [Instance], keys: &[String]) {
+    instances.sort_by_key(|instance| {
+        (
+            keys.iter()
+                .position(|key| key == &instance.key)
+                .unwrap_or(keys.len()),
+            instance.name.to_lowercase(),
+        )
+    });
+}
+
+/// Keeps only existing keys, once each; newly discovered instances follow by name.
+pub fn reorder(base: &Path, game_id: &str, keys: &[String]) -> Result<(), CommandError> {
+    let mut instances = list(base, game_id);
+    apply_order(&mut instances, keys);
+    let ordered: Vec<_> = instances.into_iter().map(|instance| instance.key).collect();
+    write_json(&base.join(game_id).join("instance-order.json"), &ordered)
 }
 
 /// Makes a new instance of `game_id` named `name`, started as `seed` says.
@@ -536,6 +560,81 @@ mod tests {
 
     fn make(base: &Path, name: &str) -> Instance {
         create(base, GAME, name, &Seed::Empty).unwrap()
+    }
+
+    fn listed_keys(base: &Path, game: &str) -> Vec<String> {
+        list(base, game)
+            .into_iter()
+            .map(|instance| instance.key)
+            .collect()
+    }
+
+    #[test]
+    fn no_saved_order_keeps_default_first_then_names() {
+        let base = temp("order-default");
+        let zebra = make(&base, "Zebra");
+        let alpha = make(&base, "Alpha");
+        assert_eq!(listed_keys(&base, GAME), [GAME, &alpha.key, &zebra.key]);
+    }
+
+    #[test]
+    fn saved_order_survives_renaming_and_applies_to_summaries() {
+        let base = temp("order-persist");
+        let game = crate::test_support::EXAMPLE_ID;
+        let named = create(&base, game, "Work", &Seed::Empty).unwrap();
+        reorder(&base, game, &[named.key.clone(), game.into()]).unwrap();
+        rename(&base, &named.key, "Zebra").unwrap();
+        assert_eq!(listed_keys(&base, game), [named.key.as_str(), game]);
+        let cards = summaries(&base, &crate::test_support::ExampleGame);
+        assert_eq!(cards[0].instance.key, named.key);
+        assert!(base.join(game).join("instance-order.json").is_file());
+    }
+
+    #[test]
+    fn ordering_ignores_unknown_duplicate_and_deleted_keys_and_appends_new_names() {
+        let base = temp("order-keys");
+        let zebra = make(&base, "Zebra");
+        let alpha = make(&base, "Alpha");
+        let other = create(&base, "other", "Other", &Seed::Empty).unwrap();
+        reorder(
+            &base,
+            GAME,
+            &[
+                zebra.key.clone(),
+                "missing".into(),
+                zebra.key.clone(),
+                other.key,
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            listed_keys(&base, GAME),
+            [zebra.key.as_str(), &alpha.key, GAME]
+        );
+        delete(&base, &zebra.key).unwrap();
+        let beta = make(&base, "Beta");
+        assert_eq!(
+            listed_keys(&base, GAME),
+            [alpha.key.as_str(), GAME, &beta.key]
+        );
+        assert_eq!(listed_keys(&base, "other"), ["other", "other@other"]);
+    }
+
+    #[test]
+    fn instance_order_does_not_travel_with_clones_or_backups() {
+        let base = temp("order-copy");
+        reorder(&base, GAME, &[GAME.into()]).unwrap();
+        let named = create(&base, GAME, "Copy", &Seed::Clone { from: GAME.into() }).unwrap();
+        assert!(!base.join(&named.key).join("instance-order.json").exists());
+        let archive = base.join("backup.zip");
+        backup(&base, GAME, &archive).unwrap();
+        let restored = restore(&base, &archive, |game| game == GAME).unwrap();
+        assert!(
+            !base
+                .join(&restored.key)
+                .join("instance-order.json")
+                .exists()
+        );
     }
 
     #[test]
