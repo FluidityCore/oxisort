@@ -12,6 +12,7 @@ function mod(id: string, name: string, version: string | null, authors: string[]
     name,
     version,
     description: null,
+    summary: null,
     url: null,
     preview: null,
     authors,

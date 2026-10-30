@@ -9,6 +9,7 @@ function mod(id: string, source: string, item?: string): Mod {
     name: id,
     version: null,
     description: null,
+    summary: null,
     url: null,
     preview: null,
     authors: [],

@@ -34,6 +34,29 @@ test("a mod with preview, description and web page shows them", async ({ app }) 
   await expect(panel.getByText(SIZE)).toBeVisible();
 });
 
+test("the summary shows above the description and in the row's tooltip", async ({ app }) => {
+  await addMod(app.sandbox, "summarized", {
+    name: "Summarized Mod",
+    packageId: "test.mod.summarized",
+    description:
+      "[h1]Features[/h1]\n[b]Summarized Mod[/b] adds a new trader. It also adds events.\nSecond line.",
+  });
+  await button(app.page, "Rescan").click();
+  await select(app, "inactive", "test.mod.summarized");
+  await expect(details(app).getByTestId("mod-summary")).toHaveText(
+    "Summarized Mod adds a new trader.",
+  );
+  await modRow(app.page, "inactive", "test.mod.summarized").hover();
+  await expect(app.page.getByTestId("mod-tooltip-summary")).toHaveText(
+    "Summarized Mod adds a new trader.",
+  );
+});
+
+test("a mod without a description shows no summary", async ({ app }) => {
+  await select(app, "active", "test.mod.workshop");
+  await expect(details(app).getByTestId("mod-summary")).toHaveCount(0);
+});
+
 test("game-specific fields from the mod are listed with humanized labels", async ({ app }) => {
   await select(app, "active", "test.mod.workshop");
   const panel = details(app);
