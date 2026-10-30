@@ -1,6 +1,15 @@
 {
   "title": "Paramètres",
   "description": "Enregistrés séparément pour chaque jeu.",
+  "tabs": {
+    "paths": "Dossiers",
+    "game": "Jeu",
+    "sorting": "Tri",
+    "tools": "Outils",
+    "app": "Application"
+  },
+  "detected": "Détecté : {{path}}",
+  "notDetected": "Non détecté",
   "watchFolders": {
     "title": "Dossiers de mods",
     "watch": "Analyser de nouveau quand les dossiers de mods changent",

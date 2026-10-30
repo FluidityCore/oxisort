@@ -1,6 +1,15 @@
 {
   "title": "Settings",
   "description": "Saved separately for each game.",
+  "tabs": {
+    "paths": "Folders",
+    "game": "Game",
+    "sorting": "Sorting",
+    "tools": "Tools",
+    "app": "App"
+  },
+  "detected": "Detected: {{path}}",
+  "notDetected": "Not detected",
   "watchFolders": {
     "title": "Mod folders",
     "watch": "Scan again when the mod folders change",

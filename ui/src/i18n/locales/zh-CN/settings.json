@@ -1,6 +1,15 @@
 {
   "title": "设置",
   "description": "每个游戏单独保存。",
+  "tabs": {
+    "paths": "文件夹",
+    "game": "游戏",
+    "sorting": "排序",
+    "tools": "工具",
+    "app": "应用"
+  },
+  "detected": "已检测到：{{path}}",
+  "notDetected": "未检测到",
   "watchFolders": {
     "title": "Mod 文件夹",
     "watch": "Mod 文件夹发生变化时重新扫描",

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { DetectedPath } from "@/components/settings/DetectedPath";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGameFolder } from "@/hooks/useGameFolder";
@@ -9,12 +10,20 @@ type GameFolderSectionProps = {
   gameName: string;
   /** The folder saved so far; empty means auto-detect. */
   saved: string;
+  /** The folder auto-detection finds, shown while nothing is saved. */
+  detected: string | null;
   /** Called after the setting changed, so the caller can rescan. */
   onSaved: () => void;
 };
 
 /** Lets the user point at a game folder Oxisort can't detect (e.g. GOG installs). */
-export function GameFolderSection({ gameId, gameName, saved, onSaved }: GameFolderSectionProps) {
+export function GameFolderSection({
+  gameId,
+  gameName,
+  saved,
+  detected,
+  onSaved,
+}: GameFolderSectionProps) {
   const { t } = useTranslation();
   const { folder, edit, error, apply } = useGameFolder(gameId, saved, onSaved);
   return (
@@ -23,6 +32,7 @@ export function GameFolderSection({ gameId, gameName, saved, onSaved }: GameFold
         {t("settings.gameFolder.title")}
       </h3>
       <p className="text-sm text-muted-foreground">{t("settings.gameFolder.description")}</p>
+      {saved === "" && <DetectedPath path={detected} />}
       <Input
         value={folder}
         onChange={(e) => edit(e.target.value)}
