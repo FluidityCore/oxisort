@@ -1263,6 +1263,8 @@ export type LogContent = {
 	truncated: boolean,
 	/**  Where in the file the text ends: where watching for new lines starts. */
 	offset: number,
+	/**  Original, one-based number of the first returned line. */
+	first_line: number,
 };
 
 /**  What a watch sends to the UI. */
@@ -1281,6 +1283,8 @@ export type LogFile = {
 	size: number,
 	/**  Seconds since the Unix epoch. */
 	modified: number,
+	/**  Milliseconds since the Unix epoch, for comparing against a launch time. */
+	modified_ms: number,
 };
 
 /**
