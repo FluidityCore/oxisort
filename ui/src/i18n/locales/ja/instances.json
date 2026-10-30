@@ -24,6 +24,7 @@
     "confirm": "インスタンスを削除"
   },
   "backup": "バックアップ…",
+  "settings": "設定…",
   "restore": "バックアップから復元…",
   "created": "{{name}}を作成しました",
   "backedUp": "バックアップを{{path}}に保存しました",

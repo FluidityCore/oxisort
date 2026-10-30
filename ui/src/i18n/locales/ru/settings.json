@@ -1,12 +1,18 @@
 {
   "title": "Настройки",
-  "description": "Сохраняются отдельно для каждой игры.",
+  "general": "Общие",
+  "tools": "Инструменты",
   "tabs": {
     "paths": "Папки",
     "game": "Игра",
     "sorting": "Сортировка",
-    "tools": "Инструменты",
-    "app": "Приложение"
+    "appearance": "Внешний вид",
+    "language": "Язык",
+    "behavior": "Поведение",
+    "updates": "Обновления",
+    "steamcmd": "SteamCMD",
+    "textures": "Текстуры",
+    "editor": "Внешний редактор"
   },
   "detected": "Обнаружена: {{path}}",
   "notDetected": "Не обнаружена",

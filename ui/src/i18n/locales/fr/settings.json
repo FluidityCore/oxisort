@@ -1,12 +1,18 @@
 {
   "title": "Paramètres",
-  "description": "Enregistrés séparément pour chaque jeu.",
+  "general": "Général",
+  "tools": "Outils",
   "tabs": {
     "paths": "Dossiers",
     "game": "Jeu",
     "sorting": "Tri",
-    "tools": "Outils",
-    "app": "Application"
+    "appearance": "Apparence",
+    "language": "Langue",
+    "behavior": "Comportement",
+    "updates": "Mises à jour",
+    "steamcmd": "SteamCMD",
+    "textures": "Textures",
+    "editor": "Éditeur externe"
   },
   "detected": "Détecté : {{path}}",
   "notDetected": "Non détecté",

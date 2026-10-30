@@ -24,6 +24,7 @@
     "confirm": "Delete instance"
   },
   "backup": "Back up…",
+  "settings": "Settings…",
   "restore": "Restore from backup…",
   "created": "Created {{name}}",
   "backedUp": "Backup saved to {{path}}",

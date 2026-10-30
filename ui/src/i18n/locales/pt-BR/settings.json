@@ -1,12 +1,18 @@
 {
   "title": "Configurações",
-  "description": "Salvas separadamente para cada jogo.",
+  "general": "Geral",
+  "tools": "Ferramentas",
   "tabs": {
     "paths": "Pastas",
     "game": "Jogo",
     "sorting": "Ordenação",
-    "tools": "Ferramentas",
-    "app": "Aplicativo"
+    "appearance": "Aparência",
+    "language": "Idioma",
+    "behavior": "Comportamento",
+    "updates": "Atualizações",
+    "steamcmd": "SteamCMD",
+    "textures": "Texturas",
+    "editor": "Editor externo"
   },
   "detected": "Detectada: {{path}}",
   "notDetected": "Não detectada",

@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "強調色",
     "default": "中性",
+    "oxide": "鐵鏽",
     "blue": "藍色",
     "green": "綠色",
     "rose": "玫瑰色",
@@ -20,7 +21,8 @@
     "orange": "橙色",
     "slate": "石板灰",
     "nord": "Nord",
-    "contrast": "高對比"
+    "contrast": "高對比",
+    "custom": "自訂"
   },
   "font_family": {
     "label": "字型",
@@ -35,5 +37,59 @@
     "medium": "中",
     "large": "大",
     "extra_large": "特大"
+  },
+  "custom_accent": {
+    "label": "自訂顏色"
+  },
+  "ui_scale": {
+    "label": "介面縮放",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "密度",
+    "compact": "緊湊",
+    "comfortable": "舒適",
+    "spacious": "寬鬆"
+  },
+  "corners": {
+    "label": "邊角",
+    "sharp": "直角",
+    "rounded": "圓角",
+    "round": "大圓角"
+  },
+  "game_backdrop": {
+    "label": "背景顯示遊戲美術",
+    "help": "在應用程式背後淡化顯示目前遊戲的美術圖。"
+  },
+  "reduce_motion": {
+    "label": "減少動畫",
+    "help": "關閉轉場和動畫效果。"
+  },
+  "groups": {
+    "theme": "主題與顏色",
+    "text": "文字",
+    "layout": "介面",
+    "effects": "效果",
+    "layoutHelp": "縮放會放大包含圖片在內的一切；密度會改變間距和列高。"
+  },
+  "preview": {
+    "title": "預覽",
+    "active": "已啟用",
+    "update": "更新",
+    "text": "應用程式中的一般文字是這樣的。",
+    "muted": "次要文字是這樣的。",
+    "warning": "有 3 個模組可以更新。"
+  },
+  "reset": "重設外觀",
+  "backdrop_strength": {
+    "label": "強度",
+    "subtle": "淡",
+    "medium": "中",
+    "strong": "強"
   }
 }

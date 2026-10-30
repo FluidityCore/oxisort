@@ -24,6 +24,7 @@
     "confirm": "刪除實例"
   },
   "backup": "備份…",
+  "settings": "設定…",
   "restore": "從備份還原…",
   "created": "已建立 {{name}}",
   "backedUp": "備份已儲存至 {{path}}",

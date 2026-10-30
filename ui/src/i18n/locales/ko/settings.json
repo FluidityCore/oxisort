@@ -1,12 +1,18 @@
 {
   "title": "설정",
-  "description": "게임별로 따로 저장됩니다.",
+  "general": "일반",
+  "tools": "도구",
   "tabs": {
     "paths": "폴더",
     "game": "게임",
     "sorting": "정렬",
-    "tools": "도구",
-    "app": "앱"
+    "appearance": "모양",
+    "language": "언어",
+    "behavior": "동작",
+    "updates": "업데이트",
+    "steamcmd": "SteamCMD",
+    "textures": "텍스처",
+    "editor": "외부 편집기"
   },
   "detected": "감지됨: {{path}}",
   "notDetected": "감지되지 않음",

@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "Accent color",
     "default": "Neutral",
+    "oxide": "Oxide",
     "blue": "Blue",
     "green": "Green",
     "rose": "Rose",
@@ -20,7 +21,8 @@
     "orange": "Orange",
     "slate": "Slate",
     "nord": "Nord",
-    "contrast": "High contrast"
+    "contrast": "High contrast",
+    "custom": "Custom"
   },
   "font_family": {
     "label": "Font",
@@ -35,5 +37,59 @@
     "medium": "Medium",
     "large": "Large",
     "extra_large": "Extra large"
+  },
+  "custom_accent": {
+    "label": "Custom color"
+  },
+  "ui_scale": {
+    "label": "Interface scale",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "Density",
+    "compact": "Compact",
+    "comfortable": "Comfortable",
+    "spacious": "Spacious"
+  },
+  "corners": {
+    "label": "Corners",
+    "sharp": "Sharp",
+    "rounded": "Rounded",
+    "round": "Round"
+  },
+  "game_backdrop": {
+    "label": "Game artwork in the background",
+    "help": "Shows the open game's art, faded, behind the app."
+  },
+  "reduce_motion": {
+    "label": "Reduce motion",
+    "help": "Turns off transitions and animations."
+  },
+  "groups": {
+    "theme": "Theme and color",
+    "text": "Text",
+    "layout": "Interface",
+    "effects": "Effects",
+    "layoutHelp": "Scale zooms everything, images included; density changes spacing and row height."
+  },
+  "preview": {
+    "title": "Preview",
+    "active": "Active",
+    "update": "Update",
+    "text": "This is how regular text looks in the app.",
+    "muted": "And this is secondary text.",
+    "warning": "3 mods have updates available."
+  },
+  "reset": "Reset appearance",
+  "backdrop_strength": {
+    "label": "Intensity",
+    "subtle": "Subtle",
+    "medium": "Medium",
+    "strong": "Strong"
   }
 }

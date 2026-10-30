@@ -1,12 +1,18 @@
 {
   "title": "Einstellungen",
-  "description": "Wird für jedes Spiel separat gespeichert.",
+  "general": "Allgemein",
+  "tools": "Werkzeuge",
   "tabs": {
     "paths": "Ordner",
     "game": "Spiel",
     "sorting": "Sortierung",
-    "tools": "Werkzeuge",
-    "app": "App"
+    "appearance": "Darstellung",
+    "language": "Sprache",
+    "behavior": "Verhalten",
+    "updates": "Updates",
+    "steamcmd": "SteamCMD",
+    "textures": "Texturen",
+    "editor": "Externer Editor"
   },
   "detected": "Erkannt: {{path}}",
   "notDetected": "Nicht erkannt",

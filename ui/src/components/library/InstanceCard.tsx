@@ -8,6 +8,7 @@ import {
   MoreHorizontal,
   Pencil,
   Play,
+  Settings,
   Share2,
   Trash2,
 } from "lucide-react";
@@ -24,10 +25,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLibraryImage } from "@/hooks/useLibraryImage";
 
+/** What a card can ask its screen to open: an instance dialog, or the instance's settings. */
+export type CardDialog = InstanceDialog | "settings";
+
 type CardProps = {
   instance: InstanceSummary_Serialize;
   onOpen: (key: string, launch?: boolean) => void;
-  onDialog: (kind: InstanceDialog, key: string) => void;
+  onDialog: (kind: CardDialog, key: string) => void;
   onBackup: (key: string) => void;
   onShare: (key: string) => void;
   busy: boolean;
@@ -237,6 +241,11 @@ function useInstanceActions({ instance, onDialog, onBackup }: ActionProps) {
     { icon: Pencil, label: t("instances.edit.menu"), run: () => onDialog("edit", instance.key) },
     { icon: Copy, label: t("app.library.duplicate"), run: () => onDialog("clone", instance.key) },
     { icon: Download, label: t("instances.backup"), run: () => onBackup(instance.key) },
+    {
+      icon: Settings,
+      label: t("instances.settings"),
+      run: () => onDialog("settings", instance.key),
+    },
     {
       icon: Trash2,
       label: t("instances.delete.menu"),

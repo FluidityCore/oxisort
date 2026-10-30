@@ -24,6 +24,7 @@
     "confirm": "Excluir instância"
   },
   "backup": "Fazer backup…",
+  "settings": "Configurações…",
   "restore": "Restaurar de um backup…",
   "created": "{{name}} criada",
   "backedUp": "Backup salvo em {{path}}",
