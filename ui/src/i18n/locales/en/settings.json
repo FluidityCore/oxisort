@@ -1,6 +1,14 @@
 {
   "title": "Settings",
   "description": "Saved separately for each game.",
+  "watchFolders": {
+    "title": "Mod folders",
+    "watch": "Scan again when the mod folders change",
+    "help": "Watches the folders the game loads mods from and Steam's Workshop file, and scans a second or two after the last change. If the list has unsaved changes, it asks first.",
+    "changed": "The mod folders changed.",
+    "rescan": "Rescan",
+    "failed": "Couldn't watch the mod folders: {{message}}"
+  },
   "appUpdates": {
     "title": "About / Updates",
     "checkOnStart": "Check for updates on start",

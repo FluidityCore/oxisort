@@ -1,6 +1,14 @@
 {
   "title": "Configuración",
   "description": "Se guarda por separado para cada juego.",
+  "watchFolders": {
+    "title": "Carpetas de mods",
+    "watch": "Escanear de nuevo cuando cambien las carpetas de mods",
+    "help": "Vigila las carpetas de las que el juego carga mods y el archivo de Workshop de Steam, y escanea uno o dos segundos después del último cambio. Si la lista tiene cambios sin guardar, pregunta antes.",
+    "changed": "Las carpetas de mods cambiaron.",
+    "rescan": "Reescanear",
+    "failed": "No se pudieron vigilar las carpetas de mods: {{message}}"
+  },
   "appUpdates": {
     "title": "Acerca de / Actualizaciones",
     "checkOnStart": "Buscar actualizaciones al iniciar",

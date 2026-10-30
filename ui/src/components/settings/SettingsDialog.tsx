@@ -16,6 +16,7 @@ import { IntegritySection } from "@/components/settings/IntegritySection";
 import { SortSection } from "@/components/settings/SortSection";
 import { SteamCmdSection } from "@/components/settings/SteamCmdSection";
 import { ToddsSection } from "@/components/settings/ToddsSection";
+import { WatchFoldersSection } from "@/components/settings/WatchFoldersSection";
 import {
   Dialog,
   DialogContent,
@@ -116,6 +117,7 @@ function SettingsSections({
       {game.steam && <SteamCmdSection />}
       {game.textures && <ToddsSection />}
       <DatabasesSection gameId={gameId} saved={settings} />
+      <WatchFoldersSection />
       <AppearanceSection />
       <EditorSection />
       <LanguageSection />

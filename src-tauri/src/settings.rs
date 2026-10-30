@@ -79,6 +79,8 @@ pub struct AppSettings {
     /// options. `%path%` stands for the folder or file to open; without it the
     /// path goes last.
     pub editor_args: String,
+    /// Scan again when the mod folders or the Workshop `.acf` change on disk.
+    pub watch_mod_folders: bool,
 }
 
 impl Default for AppSettings {
@@ -91,6 +93,7 @@ impl Default for AppSettings {
             appearance: Appearance::default(),
             editor_path: None,
             editor_args: String::new(),
+            watch_mod_folders: false,
         }
     }
 }

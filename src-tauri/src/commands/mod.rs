@@ -20,6 +20,7 @@ pub mod lists;
 pub mod load_times;
 pub mod logs;
 pub mod mod_actions;
+pub mod mod_watch;
 pub mod mods;
 pub mod no_version_warning;
 pub mod notes;
