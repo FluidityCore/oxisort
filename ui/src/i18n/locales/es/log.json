@@ -8,8 +8,8 @@
   "empty": "Este registro está vacío",
   "filter": "Mostrar",
   "kind": {
-    "all": "Todas las l�neas",
-    "info": "Informaci�n",
+    "all": "Todas las líneas",
+    "info": "Información",
     "warning": "Avisos",
     "error": "Errores",
     "exception": "Excepciones",
@@ -22,14 +22,14 @@
   "live": "En vivo",
   "previousError": "Error anterior",
   "nextError": "Error siguiente",
-  "noMatches": "Ninguna l�nea coincide con los filtros",
+  "noMatches": "Ninguna línea coincide con los filtros",
   "upload": {
     "button": "Subir registro",
-    "confirmTitle": "�Subir el registro a PrivateBin?",
-    "confirmBody": "El registro se cifra aqu� y se env�a a privatebin.net, un servicio de terceros. Solo quien tenga el enlace puede leerlo y caduca en 1 semana. El registro puede incluir tu nombre de usuario y los mods que usas.",
+    "confirmTitle": "¿Subir el registro a PrivateBin?",
+    "confirmBody": "El registro se cifra aquí y se envía a privatebin.net, un servicio de terceros. Solo quien tenga el enlace puede leerlo y caduca en 1 semana. El registro puede incluir tu nombre de usuario y los mods que usas.",
     "confirm": "Subir",
     "doneTitle": "Registro subido",
-    "doneBody": "El enlace se copi� al portapapeles. Cualquiera que lo tenga puede leer el registro.",
+    "doneBody": "El enlace se copió al portapapeles. Cualquiera que lo tenga puede leer el registro.",
     "copy": "Copiar enlace",
     "linkName": "el enlace"
   }
