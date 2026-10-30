@@ -33,5 +33,10 @@
   "restore": "Aus Sicherung wiederherstellen…",
   "created": "{{name}} erstellt",
   "backedUp": "Sicherung gespeichert unter {{path}}",
-  "restored": "Als {{name}} wiederhergestellt"
+  "restored": "Als {{name}} wiederhergestellt",
+  "cover": {
+    "menu": "Titelbild",
+    "change": "Titelbild ändern",
+    "remove": "Titelbild entfernen"
+  }
 }

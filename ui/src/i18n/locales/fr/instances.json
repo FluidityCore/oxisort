@@ -33,5 +33,10 @@
   "restore": "Restaurer depuis une sauvegarde…",
   "created": "{{name}} créée",
   "backedUp": "Sauvegarde enregistrée dans {{path}}",
-  "restored": "Restaurée sous le nom {{name}}"
+  "restored": "Restaurée sous le nom {{name}}",
+  "cover": {
+    "menu": "Couverture",
+    "change": "Changer la couverture",
+    "remove": "Supprimer la couverture"
+  }
 }

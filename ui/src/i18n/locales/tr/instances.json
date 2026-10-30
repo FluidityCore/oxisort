@@ -33,5 +33,10 @@
   "restore": "Yedekten geri yükle…",
   "created": "{{name}} oluşturuldu",
   "backedUp": "Yedek şuraya kaydedildi: {{path}}",
-  "restored": "{{name}} olarak geri yüklendi"
+  "restored": "{{name}} olarak geri yüklendi",
+  "cover": {
+    "menu": "Kapak",
+    "change": "Kapağı değiştir",
+    "remove": "Kapağı kaldır"
+  }
 }

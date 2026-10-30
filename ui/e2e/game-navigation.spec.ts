@@ -1,5 +1,5 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test, type App } from "./app";
 import { button, chooseMenuItem, modRow, settingsTab } from "./ui";
@@ -31,6 +31,55 @@ async function startupSetting(app: App): Promise<boolean> {
     start_on_games_screen: boolean;
   };
   return settings.start_on_games_screen;
+}
+
+async function writeImage(app: App, file: string, color = "#263e68"): Promise<Buffer> {
+  const encoded = await app.page.evaluate((fill) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 240;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = fill;
+    context.fillRect(0, 0, 800, 240);
+    context.fillStyle = "#b9ce95";
+    context.fillRect(500, 0, 300, 240);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }, color);
+  const bytes = Buffer.from(encoded, "base64");
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, bytes);
+  return bytes;
+}
+
+async function cachedArtwork(app: App): Promise<string> {
+  const cache = join(app.sandbox.root, "steam-library", "appcache", "librarycache", "294100");
+  await writeImage(app, join(cache, "hero-hash", "library_hero.jpg"));
+  await writeImage(app, join(cache, "logo-hash", "logo.png"), "#65923c");
+  return cache;
+}
+
+async function replaceCover(app: App, file: string): Promise<void> {
+  const card = app.page.getByRole("article", { name: "Default", exact: true });
+  const previous = await card.getByTestId("instance-cover").getAttribute("src");
+  const replacement = await writeImage(app, file, "#b58c2c");
+  await card.getByRole("button", { name: "Cover", exact: true }).click();
+  await app.page.getByRole("menuitem", { name: "Change cover" }).click();
+  await expect(card.getByTestId("instance-cover")).not.toHaveAttribute("src", previous ?? "");
+  await expect
+    .poll(() => readFile(join(app.sandbox.configDir, "rimworld", "cover.png")))
+    .toEqual(replacement);
+}
+
+async function expectDecoded(page: Page, testId: string): Promise<void> {
+  await expect(page.getByTestId(testId)).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .getByTestId(testId)
+        .evaluate((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
+    )
+    .toBe(true);
 }
 
 test("games, instances and mods connect through breadcrumbs", async ({ app }) => {
@@ -98,6 +147,25 @@ test("startup setting persists and opens the games screen on reload", async ({ a
 test.describe("starting in the library", () => {
   test.use({ appSettings: { start_on_games_screen: true } });
 
+  test("local Steam artwork renders and missing artwork uses the generic icon", async ({ app }) => {
+    const card = app.page.getByRole("article", { name: "RimWorld", exact: true });
+    await expect(card.getByTestId("game-placeholder")).toBeVisible();
+    await expect(card.getByTestId("game-hero")).toHaveCount(0);
+    const cache = await cachedArtwork(app);
+    await app.page.reload();
+    await expectDecoded(app.page, "game-hero");
+    await expect(card.getByRole("img", { name: "RimWorld", exact: true })).toBeVisible();
+    await expect(card.getByTestId("game-placeholder")).toHaveCount(0);
+    await captureThemes(app.page, "games-artwork");
+    await card.getByRole("button", { name: "RimWorld", exact: true }).click();
+    await expectDecoded(app.page, "instance-cover");
+    await expect(app.page.getByTestId("instance-cover")).toHaveAttribute("data-source", "game");
+    await rm(cache, { recursive: true });
+    await app.page.reload();
+    await expect(card.getByTestId("game-placeholder")).toBeVisible();
+    await expect(card.getByTestId("game-hero")).toHaveCount(0);
+  });
+
   test("Play opens and scans an instance before launching it", async ({ app }) => {
     await installFakeGame(app);
     await app.page
@@ -124,6 +192,45 @@ test.describe("starting in the library", () => {
       .click();
     await button(app.page, "List").click();
     await expect(button(app.page, "List")).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test.describe("instance cover images", () => {
+  test.use({ appSettings: { start_on_games_screen: true }, dialogFile: "selected-cover.png" });
+
+  test("uploading, replacing and removing a cover refreshes cards and list thumbnails", async ({
+    app,
+  }) => {
+    await cachedArtwork(app);
+    const selected = join(app.sandbox.root, "selected-cover.png");
+    const image = await writeImage(app, selected, "#89395e");
+    await app.page
+      .getByRole("article", { name: "RimWorld", exact: true })
+      .getByRole("button")
+      .click();
+    const card = app.page.getByRole("article", { name: "Default", exact: true });
+    await card.getByRole("button", { name: "Cover", exact: true }).click();
+    await expect(app.page.getByRole("menuitem", { name: "Remove cover" })).toHaveCount(0);
+    await app.page.getByRole("menuitem", { name: "Change cover" }).click();
+    await expect(card.getByTestId("instance-cover")).toHaveAttribute("data-source", "instance");
+    const saved = join(app.sandbox.configDir, "rimworld", "cover.png");
+    expect(await readFile(saved)).toEqual(image);
+    await expectDecoded(app.page, "instance-cover");
+    await replaceCover(app, selected);
+    await button(app.page, "List").click();
+    await expectDecoded(app.page, "instance-cover");
+    await captureThemes(app.page, "instance-cover-list");
+    await card.getByRole("button", { name: "Cover", exact: true }).click();
+    await app.page.getByRole("menuitem", { name: "Remove cover" }).click();
+    await expect(card.getByTestId("instance-cover")).toHaveAttribute("data-source", "game");
+    await expect
+      .poll(() =>
+        readFile(saved).then(
+          () => true,
+          () => false,
+        ),
+      )
+      .toBe(false);
   });
 });
 
