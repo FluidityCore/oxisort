@@ -53,6 +53,7 @@ pub struct InstanceSummary {
     pub active_mod_count: Option<u32>,
     /// Last selection, as an ISO 8601 UTC date.
     pub last_used: Option<String>,
+    pub has_cover: bool,
 }
 
 /// Reads card details without scanning mods or changing game files.
@@ -75,10 +76,86 @@ fn summary(base: &Path, adapter: &dyn GameAdapter, instance: Instance) -> Instan
     });
     InstanceSummary {
         last_used: last_used(base, &instance.key),
+        has_cover: cover_path(base, &instance.key).is_some(),
         instance,
         game_version,
         active_mod_count,
     }
+}
+
+const COVER_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
+const MAX_COVER_BYTES: u64 = 10 * 1024 * 1024;
+
+pub fn cover_path(base: &Path, key: &str) -> Option<PathBuf> {
+    COVER_EXTENSIONS
+        .iter()
+        .map(|ext| base.join(key).join(format!("cover.{ext}")))
+        .find(|path| path.is_file())
+}
+
+fn checked_instance(base: &Path, key: &str) -> Result<(), CommandError> {
+    let (game, _) = split_key(key).ok_or_else(|| CommandError::UnknownGame(key.into()))?;
+    existing_of(base, game, key).map(drop)
+}
+
+/// Copies the selected image into the instance, including Default.
+pub fn set_cover(base: &Path, key: &str, source: &Path) -> Result<(), CommandError> {
+    checked_instance(base, key)?;
+    let ext = source
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .unwrap_or_default()
+        .to_lowercase();
+    if !COVER_EXTENSIONS.contains(&ext.as_str()) {
+        return Err(CommandError::Unavailable(
+            "cover must be PNG, JPG, JPEG or WebP".into(),
+        ));
+    }
+    let bytes = cover_bytes(source)?;
+    let dir = base.join(key);
+    fs::create_dir_all(&dir).map_err(io_error(&dir))?;
+    let destination = dir.join(format!("cover.{ext}"));
+    let temporary = dir.join(".cover-upload");
+    fs::write(&temporary, bytes).map_err(io_error(&temporary))?;
+    fs::rename(&temporary, &destination).map_err(io_error(&destination))?;
+    remove_covers(base, key, Some(&destination))
+}
+
+fn cover_bytes(path: &Path) -> Result<Vec<u8>, CommandError> {
+    use std::io::Read;
+    let file = fs::File::open(path).map_err(io_error(path))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_COVER_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(io_error(path))?;
+    if bytes.len() as u64 > MAX_COVER_BYTES {
+        return Err(CommandError::Unavailable(
+            "cover image exceeds the 10 MB limit".into(),
+        ));
+    }
+    Ok(bytes)
+}
+
+pub fn read_cover(base: &Path, key: &str) -> Result<Vec<u8>, CommandError> {
+    checked_instance(base, key)?;
+    let path = cover_path(base, key)
+        .ok_or_else(|| CommandError::Unavailable("this instance has no cover".into()))?;
+    cover_bytes(&path)
+}
+
+pub fn clear_cover(base: &Path, key: &str) -> Result<(), CommandError> {
+    checked_instance(base, key)?;
+    remove_covers(base, key, None)
+}
+
+fn remove_covers(base: &Path, key: &str, keep: Option<&Path>) -> Result<(), CommandError> {
+    for ext in COVER_EXTENSIONS {
+        let path = base.join(key).join(format!("cover.{ext}"));
+        if Some(path.as_path()) != keep && path.is_file() {
+            fs::remove_file(&path).map_err(io_error(&path))?;
+        }
+    }
+    Ok(())
 }
 
 pub fn last_used(base: &Path, key: &str) -> Option<String> {
@@ -459,6 +536,78 @@ mod tests {
 
     fn make(base: &Path, name: &str) -> Instance {
         create(base, GAME, name, &Seed::Empty).unwrap()
+    }
+
+    #[test]
+    fn covers_set_replace_clear_and_report_in_summaries() {
+        let base = temp("covers");
+        let adapter = crate::test_support::ExampleGame;
+        let game = crate::test_support::EXAMPLE_ID;
+        let named = create(&base, game, "Work", &Seed::Empty).unwrap();
+        let png = base.join("selected.png");
+        let jpg = base.join("selected.JPG");
+        fs::write(&png, b"png").unwrap();
+        fs::write(&jpg, b"jpg").unwrap();
+        for key in [game, named.key.as_str()] {
+            assert!(read_cover(&base, key).is_err());
+            set_cover(&base, key, &png).unwrap();
+            assert_eq!(read_cover(&base, key).unwrap(), b"png");
+            assert!(
+                summaries(&base, &adapter)
+                    .iter()
+                    .find(|s| s.instance.key == key)
+                    .unwrap()
+                    .has_cover
+            );
+            set_cover(&base, key, &jpg).unwrap();
+            assert!(!base.join(key).join("cover.png").exists());
+            assert_eq!(read_cover(&base, key).unwrap(), b"jpg");
+            clear_cover(&base, key).unwrap();
+            clear_cover(&base, key).unwrap();
+            assert!(
+                !summaries(&base, &adapter)
+                    .iter()
+                    .find(|s| s.instance.key == key)
+                    .unwrap()
+                    .has_cover
+            );
+        }
+    }
+
+    #[test]
+    fn rejected_cover_preserves_the_previous_image() {
+        let base = temp("cover-limit");
+        let source = base.join("image.png");
+        fs::write(&source, b"original").unwrap();
+        set_cover(&base, GAME, &source).unwrap();
+        fs::File::create(&source)
+            .unwrap()
+            .set_len(MAX_COVER_BYTES + 1)
+            .unwrap();
+        assert!(
+            matches!(set_cover(&base, GAME, &source), Err(CommandError::Unavailable(message)) if message.contains("10 MB"))
+        );
+        let invalid = base.join("image.txt");
+        fs::write(&invalid, b"text").unwrap();
+        assert!(set_cover(&base, GAME, &invalid).is_err());
+        assert_eq!(read_cover(&base, GAME).unwrap(), b"original");
+        assert!(set_cover(&base, "rimworld@missing", &source).is_err());
+    }
+
+    #[test]
+    fn cover_travels_with_clone_and_backup() {
+        let base = temp("cover-copy");
+        let image = base.join("image.webp");
+        fs::write(&image, b"cover").unwrap();
+        set_cover(&base, GAME, &image).unwrap();
+        let copied = create(&base, GAME, "Copy", &Seed::Clone { from: GAME.into() }).unwrap();
+        assert_eq!(read_cover(&base, &copied.key).unwrap(), b"cover");
+        let archive = base.join("cover-backup.zip");
+        backup(&base, GAME, &archive).unwrap();
+        let restored = restore(&base, &archive, |game| game == GAME).unwrap();
+        assert_eq!(read_cover(&base, &restored.key).unwrap(), b"cover");
+        let paths = create(&base, GAME, "Paths", &Seed::Paths { from: GAME.into() }).unwrap();
+        assert_eq!(cover_path(&base, &paths.key), None);
     }
 
     #[test]

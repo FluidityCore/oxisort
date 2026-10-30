@@ -15,6 +15,50 @@ const BACKUP_FILTER: FileFilter = FileFilter {
     default_file_name: "instance-backup.zip",
 };
 
+const COVER_FILTER: FileFilter = FileFilter {
+    name: "Instance cover",
+    extensions: &["png", "jpg", "jpeg", "webp"],
+    default_file_name: "cover.png",
+};
+
+#[tauri::command]
+#[specta::specta]
+pub async fn set_instance_cover(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<bool, CommandError> {
+    game_of(&state, &game_id)?;
+    let Some(path) = ask_path(app, COVER_FILTER, Dialog::Open).await? else {
+        return Ok(false);
+    };
+    let base = state.config_dir.clone();
+    blocking(move || instances::set_cover(&base, &game_id, &path)).await?;
+    Ok(true)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn clear_instance_cover(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<(), CommandError> {
+    game_of(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    blocking(move || instances::clear_cover(&base, &game_id)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn instance_cover(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<super::details::RawBytes, CommandError> {
+    game_of(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    blocking(move || instances::read_cover(&base, &game_id).map(super::details::RawBytes)).await
+}
+
 /// The game of `key`, once it is known to be a registered one.
 fn game_of<'a>(state: &AppState, key: &'a str) -> Result<&'a str, CommandError> {
     let (game, _) =

@@ -38,6 +38,8 @@ export const commands = {
 	setHistoryLimit: (gameId: string, limit: number) => typedError<number, CommandError>(__TAURI_INVOKE("set_history_limit", { gameId, limit })),
 	/**  Every registered game, in registry order, with whether it was found. */
 	listGames: () => typedError<GameEntry[], CommandError>(__TAURI_INVOKE("list_games")),
+	/**  Reads only artwork discovered in the local Steam cache. */
+	gameArt: (gameId: string, kind: GameArtKind) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("game_art", { gameId, kind })),
 	/**  The game the user last picked, unless it is no longer registered. */
 	selectedGame: () => __TAURI_INVOKE<string | null>("selected_game"),
 	/**  Remembers `game_id` as the selected game across restarts. */
@@ -46,6 +48,9 @@ export const commands = {
 	listInstances: (gameId: string) => typedError<Instance[], CommandError>(__TAURI_INVOKE("list_instances", { gameId })),
 	/**  Card details from each instance's resolved paths; unavailable fields stay null. */
 	listInstanceSummaries: (gameId: string) => typedError<InstanceSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_instance_summaries", { gameId })),
+	setInstanceCover: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("set_instance_cover", { gameId })),
+	clearInstanceCover: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_instance_cover", { gameId })),
+	instanceCover: (gameId: string) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("instance_cover", { gameId })),
 	/**  Makes an instance of the game `game_id` names, started as `seed` says. */
 	createInstance: (gameId: string, name: string, seed: Seed) => typedError<Instance, CommandError>(__TAURI_INVOKE("create_instance", { gameId, name, seed })),
 	renameInstance: (gameId: string, name: string) => typedError<Instance, CommandError>(__TAURI_INVOKE("rename_instance", { gameId, name })),
@@ -912,6 +917,8 @@ export type FontFamily =
 
 export type FontSize = "small" | "medium" | "large" | "extra_large";
 
+export type GameArtKind = "hero" | "logo";
+
 /**  A registered game, as listed in the game selector. */
 export type GameEntry = {
 	/**  Whether the game's folders resolve, the same way a scan finds them. */
@@ -1137,6 +1144,7 @@ export type InstanceSummary_Deserialize = {
 	active_mod_count?: number | null,
 	/**  Last selection, as an ISO 8601 UTC date. */
 	last_used?: string | null,
+	has_cover: boolean,
 } & Instance;
 
 /**  Card details, read separately so the instance selector stays cheap. */
@@ -1145,6 +1153,7 @@ export type InstanceSummary_Serialize = {
 	active_mod_count: number | null,
 	/**  Last selection, as an ISO 8601 UTC date. */
 	last_used: string | null,
+	has_cover: boolean,
 } & Instance;
 
 export type Issue = {

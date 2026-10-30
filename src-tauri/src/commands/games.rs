@@ -10,6 +10,45 @@ use crate::instances;
 use crate::settings::{self, AppSettings};
 use crate::state::AppState;
 
+#[derive(Debug, Clone, Copy, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "snake_case")]
+pub enum GameArtKind {
+    Hero,
+    Logo,
+}
+
+/// Reads only artwork discovered in the local Steam cache.
+#[tauri::command]
+#[specta::specta]
+pub async fn game_art(
+    state: State<'_, AppState>,
+    game_id: String,
+    kind: GameArtKind,
+) -> Result<super::details::RawBytes, CommandError> {
+    let app_id = state
+        .adapter(&game_id)?
+        .steam_app_id()
+        .ok_or_else(|| CommandError::Unavailable("this game has no Steam artwork".into()))?;
+    tauri::async_runtime::spawn_blocking(move || read_art(app_id, kind))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+fn read_art(app_id: u32, kind: GameArtKind) -> Result<super::details::RawBytes, CommandError> {
+    use oxisort_steam::art::{ArtKind, library_art};
+    let kind = match kind {
+        GameArtKind::Hero => ArtKind::Hero,
+        GameArtKind::Logo => ArtKind::Logo,
+    };
+    let path = oxisort_steam::steam_roots()
+        .iter()
+        .find_map(|root| library_art(root, app_id, kind))
+        .ok_or_else(|| CommandError::Unavailable("no local Steam artwork".into()))?;
+    std::fs::read(path)
+        .map(super::details::RawBytes)
+        .map_err(|error| CommandError::File(error.to_string()))
+}
+
 /// A registered game, as listed in the game selector.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
 pub struct GameEntry {
