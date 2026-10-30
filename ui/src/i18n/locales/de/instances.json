@@ -24,6 +24,7 @@
     "confirm": "Instanz löschen"
   },
   "backup": "Sichern…",
+  "settings": "Einstellungen…",
   "restore": "Aus Sicherung wiederherstellen…",
   "created": "{{name}} erstellt",
   "backedUp": "Sicherung gespeichert unter {{path}}",

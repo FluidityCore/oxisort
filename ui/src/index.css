@@ -393,6 +393,103 @@
   --destructive: oklch(0.8 0.18 22);
 }
 
+/* Oxide: rust on warm iron, after the app's name. */
+:root[data-color-theme="oxide"]:not(.dark) {
+  --background: oklch(0.985 0.008 60);
+  --foreground: oklch(0.22 0.03 40);
+  --card: oklch(0.995 0.004 60);
+  --card-foreground: oklch(0.22 0.03 40);
+  --popover: oklch(0.995 0.004 60);
+  --popover-foreground: oklch(0.22 0.03 40);
+  --primary: oklch(0.55 0.16 40);
+  --primary-foreground: oklch(0.985 0.01 60);
+  --secondary: oklch(0.955 0.015 55);
+  --secondary-foreground: oklch(0.25 0.04 40);
+  --muted: oklch(0.955 0.015 55);
+  --muted-foreground: oklch(0.5 0.04 45);
+  --accent: oklch(0.93 0.03 50);
+  --accent-foreground: oklch(0.25 0.04 40);
+  --border: oklch(0.885 0.025 50);
+  --input: oklch(0.885 0.025 50);
+  --ring: oklch(0.65 0.14 42);
+  --sidebar: oklch(0.965 0.012 55);
+  --sidebar-foreground: oklch(0.22 0.03 40);
+  --sidebar-primary: oklch(0.55 0.16 40);
+  --sidebar-primary-foreground: oklch(0.985 0.01 60);
+  --sidebar-accent: oklch(0.93 0.03 50);
+  --sidebar-accent-foreground: oklch(0.25 0.04 40);
+  --sidebar-border: oklch(0.885 0.025 50);
+  --sidebar-ring: oklch(0.65 0.14 42);
+}
+.dark[data-color-theme="oxide"] {
+  --background: oklch(0.17 0.015 40);
+  --foreground: oklch(0.95 0.01 60);
+  --card: oklch(0.215 0.02 40);
+  --card-foreground: oklch(0.95 0.01 60);
+  --popover: oklch(0.215 0.02 40);
+  --popover-foreground: oklch(0.95 0.01 60);
+  --primary: oklch(0.68 0.16 45);
+  --primary-foreground: oklch(0.18 0.02 40);
+  --secondary: oklch(0.28 0.025 40);
+  --secondary-foreground: oklch(0.95 0.01 60);
+  --muted: oklch(0.28 0.025 40);
+  --muted-foreground: oklch(0.72 0.04 50);
+  --accent: oklch(0.3 0.04 42);
+  --accent-foreground: oklch(0.95 0.01 60);
+  --border: oklch(0.75 0.08 45 / 15%);
+  --input: oklch(0.75 0.08 45 / 20%);
+  --ring: oklch(0.6 0.14 42);
+  --sidebar: oklch(0.2 0.018 40);
+  --sidebar-foreground: oklch(0.95 0.01 60);
+  --sidebar-primary: oklch(0.68 0.16 45);
+  --sidebar-primary-foreground: oklch(0.18 0.02 40);
+  --sidebar-accent: oklch(0.3 0.04 42);
+  --sidebar-accent-foreground: oklch(0.95 0.01 60);
+  --sidebar-border: oklch(0.75 0.08 45 / 15%);
+  --sidebar-ring: oklch(0.6 0.14 42);
+}
+
+/* Oxide texture: rust grain, corrosion stains and a copper sheen, only with the Oxide theme. */
+:root[data-color-theme="oxide"] {
+  --oxide-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.2 0 0 0 0 0.08 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --oxide-stains:
+    radial-gradient(ellipse 60% 45% at 0% 0%, oklch(0.55 0.16 40 / 10%), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, oklch(0.5 0.14 35 / 9%), transparent 70%),
+    radial-gradient(ellipse 30% 25% at 85% 10%, oklch(0.6 0.12 55 / 6%), transparent 70%);
+  --oxide-sheen: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--primary), white 14%),
+    var(--primary) 55%,
+    color-mix(in oklch, var(--primary), black 14%)
+  );
+  scrollbar-color: color-mix(in oklch, var(--primary), transparent 45%) transparent;
+}
+.dark[data-color-theme="oxide"] {
+  --oxide-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.45 0 0 0 0 0.25 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --oxide-stains:
+    radial-gradient(ellipse 60% 45% at 0% 0%, oklch(0.6 0.16 40 / 14%), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, oklch(0.55 0.15 35 / 12%), transparent 70%),
+    radial-gradient(ellipse 30% 25% at 85% 10%, oklch(0.65 0.13 55 / 7%), transparent 70%);
+}
+:root[data-color-theme="oxide"] body,
+:root[data-color-theme="oxide"] .bg-background {
+  background-image: var(--oxide-grain), var(--oxide-stains);
+  background-attachment: fixed;
+}
+:root[data-color-theme="oxide"] .bg-card,
+:root[data-color-theme="oxide"] .bg-popover {
+  background-image: var(--oxide-grain);
+}
+:root[data-color-theme="oxide"] .bg-primary {
+  background-image: var(--oxide-sheen);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 22%),
+    0 1px 2px oklch(0.3 0.08 40 / 30%);
+}
+:root[data-color-theme="oxide"] ::selection {
+  background: color-mix(in oklch, var(--primary), transparent 65%);
+}
+
 /* Font families (`default` keeps Geist) and font sizes (every size in the app is in rem). */
 :root[data-font="system"] {
   --app-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -411,6 +508,46 @@
 }
 :root[data-font-size="extra_large"] {
   font-size: 20px;
+}
+
+/* Density scales every Tailwind spacing (padding, gap, height) through --spacing (default 0.25rem). */
+:root[data-density="compact"] {
+  --spacing: 0.21rem;
+}
+:root[data-density="spacious"] {
+  --spacing: 0.29rem;
+}
+
+/* Corners scale every radius token through --radius (default 0.625rem). */
+:root[data-corners="sharp"] {
+  --radius: 0.125rem;
+}
+:root[data-corners="round"] {
+  --radius: 1rem;
+}
+
+/* The game's artwork behind the app shows only when the appearance asks for it. */
+:root:not([data-game-backdrop="true"]) .game-backdrop {
+  display: none;
+}
+.game-backdrop {
+  opacity: 0.07;
+}
+:root[data-backdrop-strength="medium"] .game-backdrop {
+  opacity: 0.12;
+}
+:root[data-backdrop-strength="strong"] .game-backdrop {
+  opacity: 0.2;
+}
+
+/* Reduce motion turns transitions and animations into instant changes. */
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @layer base {

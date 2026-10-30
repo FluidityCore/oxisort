@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "Vurgu rengi",
     "default": "Nötr",
+    "oxide": "Pas",
     "blue": "Mavi",
     "green": "Yeşil",
     "rose": "Gül",
@@ -20,7 +21,8 @@
     "orange": "Turuncu",
     "slate": "Arduvaz",
     "nord": "Nord",
-    "contrast": "Yüksek karşıtlık"
+    "contrast": "Yüksek karşıtlık",
+    "custom": "Özel"
   },
   "font_family": {
     "label": "Yazı tipi",
@@ -35,5 +37,59 @@
     "medium": "Orta",
     "large": "Büyük",
     "extra_large": "Çok büyük"
+  },
+  "custom_accent": {
+    "label": "Özel renk"
+  },
+  "ui_scale": {
+    "label": "Arayüz ölçeği",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "Yoğunluk",
+    "compact": "Sıkı",
+    "comfortable": "Rahat",
+    "spacious": "Geniş"
+  },
+  "corners": {
+    "label": "Köşeler",
+    "sharp": "Keskin",
+    "rounded": "Yuvarlatılmış",
+    "round": "Yuvarlak"
+  },
+  "game_backdrop": {
+    "label": "Arka planda oyun görseli",
+    "help": "Açık oyunun görselini soluk şekilde uygulamanın arkasında gösterir."
+  },
+  "reduce_motion": {
+    "label": "Hareketi azalt",
+    "help": "Geçişleri ve animasyonları kapatır."
+  },
+  "groups": {
+    "theme": "Tema ve renk",
+    "text": "Metin",
+    "layout": "Arayüz",
+    "effects": "Efektler",
+    "layoutHelp": "Ölçek görseller dahil her şeyi büyütür; yoğunluk boşlukları ve satır yüksekliğini değiştirir."
+  },
+  "preview": {
+    "title": "Önizleme",
+    "active": "Etkin",
+    "update": "Güncelleme",
+    "text": "Uygulamadaki normal metin böyle görünür.",
+    "muted": "İkincil metin de böyle.",
+    "warning": "3 mod için güncelleme var."
+  },
+  "reset": "Görünümü sıfırla",
+  "backdrop_strength": {
+    "label": "Yoğunluk",
+    "subtle": "Hafif",
+    "medium": "Orta",
+    "strong": "Belirgin"
   }
 }

@@ -1,12 +1,18 @@
 {
   "title": "Ayarlar",
-  "description": "Her oyun için ayrı kaydedilir.",
+  "general": "Genel",
+  "tools": "Araçlar",
   "tabs": {
     "paths": "Klasörler",
     "game": "Oyun",
     "sorting": "Sıralama",
-    "tools": "Araçlar",
-    "app": "Uygulama"
+    "appearance": "Görünüm",
+    "language": "Dil",
+    "behavior": "Davranış",
+    "updates": "Güncellemeler",
+    "steamcmd": "SteamCMD",
+    "textures": "Dokular",
+    "editor": "Harici düzenleyici"
   },
   "detected": "Algılandı: {{path}}",
   "notDetected": "Algılanamadı",

@@ -642,16 +642,36 @@ export type Appearance = Appearance_Serialize | Appearance_Deserialize;
 export type Appearance_Deserialize = {
 	theme_mode?: ThemeMode,
 	color_theme?: ColorTheme,
+	/**  The accent of the `custom` color theme, as `#rrggbb`. */
+	custom_accent?: string,
 	font_family?: FontFamily,
 	font_size?: FontSize,
+	ui_scale?: UiScale,
+	density?: Density,
+	corners?: Corners,
+	/**  Show the open game's artwork, faded, behind the app. */
+	game_backdrop?: boolean,
+	backdrop_strength?: BackdropStrength,
+	/**  Turn off transitions and animations. */
+	reduce_motion?: boolean,
 };
 
 /**  The user's look-and-feel choices; the defaults are how the app always looked. */
 export type Appearance_Serialize = {
 	theme_mode: ThemeMode,
 	color_theme: ColorTheme,
+	/**  The accent of the `custom` color theme, as `#rrggbb`. */
+	custom_accent: string,
 	font_family: FontFamily,
 	font_size: FontSize,
+	ui_scale: UiScale,
+	density: Density,
+	corners: Corners,
+	/**  Show the open game's artwork, faded, behind the app. */
+	game_backdrop: boolean,
+	backdrop_strength: BackdropStrength,
+	/**  Turn off transitions and animations. */
+	reduce_motion: boolean,
 };
 
 /**  A downloadable file attached to a release. */
@@ -659,6 +679,9 @@ export type Asset = {
 	name: string,
 	size: number,
 };
+
+/**  How visible the game's artwork behind the app is. */
+export type BackdropStrength = "subtle" | "medium" | "strong";
 
 /**  A mod the catalog advises against downloading. */
 export type BlacklistedMod = {
@@ -690,7 +713,11 @@ export type ColorTheme =
 /**  An arctic, bluish palette. */
 "nord" | 
 /**  Maximum text contrast, for low vision. */
-"contrast";
+"contrast" | 
+/**  Rust on warm iron, after the app's name. */
+"oxide" | 
+/**  The user's own accent, kept in [`Appearance::custom_accent`]. */
+"custom";
 
 /**  Errors sent to the frontend, tagged so the UI can react to each kind. */
 export type CommandError = 
@@ -737,6 +764,9 @@ export type ConfigResetResult = {
 	failed: ResetFailure[],
 };
 
+/**  How round cards, buttons and fields are. */
+export type Corners = "sharp" | "rounded" | "round";
+
 /**  The remote databases a game can have. */
 export type Database = "community_rules" | "catalog" | "replacements" | "no_version_warning";
 
@@ -771,6 +801,9 @@ export type DeleteResult = {
 	deleted: string[],
 	failed: DeleteFailure[],
 };
+
+/**  How tight paddings, gaps and row heights are. */
+export type Density = "compact" | "comfortable" | "spacious";
 
 /**  A named separator in the active list. */
 export type Divider = Divider_Serialize | Divider_Deserialize;
@@ -1804,6 +1837,9 @@ export type TranslationPair = {
 	translation_mod_id: string,
 	target_mod_id: string,
 };
+
+/**  How much the whole window is zoomed, images and borders included. */
+export type UiScale = "p80" | "p90" | "p100" | "p110" | "p125" | "p150";
 
 /**  A Workshop mod that Steam couldn't unsubscribe from. */
 export type UnsubscribeFailure = {
