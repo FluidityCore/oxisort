@@ -41,6 +41,11 @@ function ModData({ mod, stats }: { mod: Mod; stats: FolderStats | undefined }) {
   return (
     <>
       <p className="text-sm font-semibold">{mod.name}</p>
+      {mod.summary && (
+        <p data-testid="mod-tooltip-summary" className="opacity-80">
+          {mod.summary}
+        </p>
+      )}
       {mod.authors.length > 0 && <p>{t("mods.details.by", { authors: mod.authors.join(", ") })}</p>}
       <p className="font-mono break-all">{mod.id.id}</p>
       {mod.version && <Line label={t("mods.tooltip.version")} value={mod.version} />}

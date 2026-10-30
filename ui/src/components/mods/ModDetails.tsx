@@ -102,6 +102,11 @@ export function ModDetails({
         note={note}
         onChange={(next) => onNoteChange(mod.id.id, next)}
       />
+      {mod.summary && (
+        <p data-testid="mod-summary" className="text-xs text-muted-foreground">
+          {mod.summary}
+        </p>
+      )}
       {mod.description && <ModDescription key={mod.id.id} text={mod.description} />}
       {mod.url && <WebPage url={mod.url} onOpen={() => onOpenUrl(mod.id.id)} />}
       <Button
