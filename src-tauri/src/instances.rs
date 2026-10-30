@@ -74,7 +74,7 @@ fn summary(base: &Path, adapter: &dyn GameAdapter, instance: Instance) -> Instan
             .and_then(|ids| u32::try_from(ids.len()).ok())
     });
     InstanceSummary {
-        last_used: paths.as_ref().and_then(|_| last_used(base, &instance.key)),
+        last_used: last_used(base, &instance.key),
         instance,
         game_version,
         active_mod_count,
@@ -473,7 +473,8 @@ mod tests {
         for item in listed {
             assert_eq!(item.game_version, None);
             assert_eq!(item.active_mod_count, None);
-            assert_eq!(item.last_used, None);
+            assert_eq!(item.last_used, last_used(&base, &item.instance.key));
+            assert_eq!(item.last_used.is_some(), item.instance.is_default);
         }
     }
 
