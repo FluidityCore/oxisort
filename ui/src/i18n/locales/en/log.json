@@ -57,5 +57,35 @@
   "compareWith": "Mark new entries compared with {{file}}",
   "noPrevious": "No previous log available",
   "onlyNew": "Only new",
-  "new": "New"
+  "new": "New",
+  "known": {
+    "cross_reference": {
+      "title": "Missing mod reference",
+      "hint": "A mod refers to content the game cannot find. Check that its required mods are installed, updated, and loaded in the right order."
+    },
+    "config_error": {
+      "title": "Mod definition error",
+      "hint": "A mod has an invalid definition, often because it is outdated. Update it or report the error to its author."
+    },
+    "wrong_folder": {
+      "title": "File in the wrong folder",
+      "hint": "A mod file is stored in a folder RimWorld does not expect. This is usually harmless; let the mod author know."
+    },
+    "harmony_patch": {
+      "title": "Harmony patch error",
+      "hint": "A mod failed while changing game code, often because two mods patch the same feature. Update the involved mods or test them separately."
+    },
+    "missing_texture": {
+      "title": "Missing texture",
+      "hint": "A mod texture could not be loaded. This usually affects visuals only; update the mod or report it to its author."
+    },
+    "null_reference_tick": {
+      "title": "Mod error during a game tick",
+      "hint": "A mod throws an error repeatedly while the game runs and may disrupt a save. Check the mod named in the trace, update or disable it, and keep a backup of your save."
+    },
+    "duplicate_def": {
+      "title": "Duplicate definition",
+      "hint": "More than one mod defines the same game item. Update the involved mods or disable one of them, then tell the authors."
+    }
+  }
 }

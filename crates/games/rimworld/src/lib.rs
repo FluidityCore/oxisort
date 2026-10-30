@@ -20,8 +20,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, LogRules,
-    RemoteVersion, Replacement, RuleSet, ScanReport, SearchLayout, SortRules,
+    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue,
+    LogRules, RemoteVersion, Replacement, RuleSet, ScanReport, SearchLayout, SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
@@ -67,7 +67,36 @@ impl GameAdapter for RimWorld {
     // Adapted from RimSort app/views/player_log_tab.py (GPL-3.0).
     fn log_rules(&self) -> LogRules {
         LogRules {
-            known_issues: &[],
+            known_issues: &[
+                KnownIssue {
+                    id: "cross_reference",
+                    pattern: r"could not resolve cross-reference",
+                },
+                KnownIssue {
+                    id: "config_error",
+                    pattern: r"config error in",
+                },
+                KnownIssue {
+                    id: "wrong_folder",
+                    pattern: r"is in the wrong folder",
+                },
+                KnownIssue {
+                    id: "harmony_patch",
+                    pattern: r"(harmony.*patch.*(error|exception)|(error|exception).*harmony.*patch)",
+                },
+                KnownIssue {
+                    id: "missing_texture",
+                    pattern: r"(has no texture|could not load UnityEngine\.Texture2D)",
+                },
+                KnownIssue {
+                    id: "null_reference_tick",
+                    pattern: r"(Exception ticking.*NullReferenceException|NullReferenceException.*Exception ticking)",
+                },
+                KnownIssue {
+                    id: "duplicate_def",
+                    pattern: r"duplicate def",
+                },
+            ],
             key_conflicts: &["key binding conflict"],
             mod_problems: &[
                 r"\[[^\]]+\].*(error|warning|exception)",
@@ -320,6 +349,27 @@ mod tests {
         let rules = RimWorld.log_rules();
         assert!(!rules.key_conflicts.is_empty());
         assert!(!rules.mod_problems.is_empty());
+        assert_eq!(rules.known_issues.len(), 7);
+    }
+
+    #[test]
+    fn known_issue_ids_and_patterns_are_complete() {
+        let expected_ids = [
+            "cross_reference",
+            "config_error",
+            "wrong_folder",
+            "harmony_patch",
+            "missing_texture",
+            "null_reference_tick",
+            "duplicate_def",
+        ];
+        let rules = RimWorld.log_rules();
+
+        assert_eq!(rules.known_issues.len(), expected_ids.len());
+        for (known_issue, expected_id) in rules.known_issues.iter().zip(expected_ids) {
+            assert_eq!(known_issue.id, expected_id);
+            assert!(!known_issue.pattern.is_empty());
+        }
     }
 
     #[test]
