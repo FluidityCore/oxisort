@@ -13,6 +13,7 @@ import { ToolsMenu } from "@/components/toolbar/ToolsMenu";
 import { WorkshopMenu } from "@/components/toolbar/WorkshopMenu";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
+import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GithubMods } from "@/hooks/useGithubMods";
 import type { Replacements } from "@/hooks/useReplacements";
@@ -67,13 +68,19 @@ type ToolbarProps = {
 export function Toolbar(props: ToolbarProps) {
   const { scan } = props;
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5">
-      <h1 className="font-semibold">Oxisort</h1>
-      <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
-      <InstanceSelect gameId={props.gameId} onSelect={props.onSelectGame} />
-      <ToolbarMenus {...props} />
-      {scan && <GameSummary scan={scan} />}
-      <DailyActions {...props} />
+    <header className="flex flex-col border-b">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5">
+        <h1 className="font-semibold">Oxisort</h1>
+        <ToolbarMenus {...props} />
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
+          <InstanceSelect gameId={props.gameId} onSelect={props.onSelectGame} />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/40 px-3 py-1">
+        {scan && <GameSummary scan={scan} />}
+        <DailyActions {...props} />
+      </div>
     </header>
   );
 }
@@ -145,14 +152,16 @@ function DailyActions(props: ToolbarProps) {
   const { t } = useTranslation();
   const { scan, busy } = props;
   return (
-    <div className="ml-auto flex gap-2">
+    <div className="ml-auto flex items-center gap-2">
       <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
         <RefreshCw /> {t("toolbar.rescan")}
       </Button>
+      <Separator orientation="vertical" className="h-5 self-center" />
       <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
         <ArrowDownUp /> {t("toolbar.sort")}
       </Button>
       <SaveButton canSave={!busy && scan !== null} unsaved={props.unsaved} onSave={props.onSave} />
+      <Separator orientation="vertical" className="h-5 self-center" />
       <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
         <Play /> {t("toolbar.play")}
       </Button>
@@ -160,13 +169,19 @@ function DailyActions(props: ToolbarProps) {
   );
 }
 
-/** Game version and folder of the scanned install. */
+/** Game version and folder of the scanned install; the folder shrinks first and shows in full on hover. */
 function GameSummary({ scan }: { scan: ScanResult }) {
+  const { game_version: version, paths } = scan;
   return (
-    <p className="min-w-0 flex-1 basis-40 truncate text-xs text-muted-foreground">
-      {scan.game_version ? `v${scan.game_version} · ` : ""}
-      {scan.paths.game_dir}
-    </p>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <p className="flex min-w-0 flex-1 basis-48 items-baseline gap-1.5 text-xs text-muted-foreground">
+          {version && <span className="shrink-0 font-medium text-foreground">v{version}</span>}
+          <span className="truncate">{paths.game_dir}</span>
+        </p>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xl break-all">{paths.game_dir}</TooltipContent>
+    </Tooltip>
   );
 }
 
