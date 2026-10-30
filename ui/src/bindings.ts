@@ -44,6 +44,8 @@ export const commands = {
 	selectGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("select_game", { gameId })),
 	/**  The instances of the game `game_id` names (an instance key works too). */
 	listInstances: (gameId: string) => typedError<Instance[], CommandError>(__TAURI_INVOKE("list_instances", { gameId })),
+	/**  Card details from each instance's resolved paths; unavailable fields stay null. */
+	listInstanceSummaries: (gameId: string) => typedError<InstanceSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_instance_summaries", { gameId })),
 	/**  Makes an instance of the game `game_id` names, started as `seed` says. */
 	createInstance: (gameId: string, name: string, seed: Seed) => typedError<Instance, CommandError>(__TAURI_INVOKE("create_instance", { gameId, name, seed })),
 	renameInstance: (gameId: string, name: string) => typedError<Instance, CommandError>(__TAURI_INVOKE("rename_instance", { gameId, name })),
@@ -67,6 +69,7 @@ export const commands = {
 	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
+	setStartOnGamesScreen: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_start_on_games_screen", { enabled })),
 	setCheckUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_updates_on_start", { enabled })),
 	/**  Saves the interface language; `None` (or a blank one) follows the system's. */
 	setLanguage: (language: string | null) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_language", { language })),
@@ -573,6 +576,8 @@ export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
 export type AppSettings_Deserialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game?: string | null,
+	/**  Start at the game library instead of reopening the selected instance. */
+	start_on_games_screen?: boolean,
 	check_updates_on_start?: boolean,
 	/**  Download the databases again in the background when the app starts. */
 	update_databases_on_start?: boolean,
@@ -596,6 +601,8 @@ export type AppSettings_Deserialize = {
 export type AppSettings_Serialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game: string | null,
+	/**  Start at the game library instead of reopening the selected instance. */
+	start_on_games_screen: boolean,
 	check_updates_on_start: boolean,
 	/**  Download the databases again in the background when the app starts. */
 	update_databases_on_start: boolean,
@@ -909,6 +916,8 @@ export type FontSize = "small" | "medium" | "large" | "extra_large";
 export type GameEntry = {
 	/**  Whether the game's folders resolve, the same way a scan finds them. */
 	detected: boolean,
+	/**  Includes the Default instance. */
+	instance_count: number,
 } & GameInfo;
 
 /**  Identifies a supported game, e.g. `rimworld`. */
@@ -1118,6 +1127,25 @@ export type Instance = {
 	name: string,
 	is_default: boolean,
 };
+
+/**  Card details, read separately so the instance selector stays cheap. */
+export type InstanceSummary = InstanceSummary_Serialize | InstanceSummary_Deserialize;
+
+/**  Card details, read separately so the instance selector stays cheap. */
+export type InstanceSummary_Deserialize = {
+	game_version?: string | null,
+	active_mod_count?: number | null,
+	/**  Last selection, as an ISO 8601 UTC date. */
+	last_used?: string | null,
+} & Instance;
+
+/**  Card details, read separately so the instance selector stays cheap. */
+export type InstanceSummary_Serialize = {
+	game_version: string | null,
+	active_mod_count: number | null,
+	/**  Last selection, as an ISO 8601 UTC date. */
+	last_used: string | null,
+} & Instance;
 
 export type Issue = {
 	kind: IssueKind,

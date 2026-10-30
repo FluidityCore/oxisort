@@ -15,6 +15,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use oxisort_core::GameAdapter;
 use serde::{Deserialize, Serialize};
 
 use crate::error::CommandError;
@@ -41,6 +42,59 @@ pub struct Instance {
     pub key: String,
     pub name: String,
     pub is_default: bool,
+}
+
+/// Card details, read separately so the instance selector stays cheap.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct InstanceSummary {
+    #[serde(flatten)]
+    pub instance: Instance,
+    pub game_version: Option<String>,
+    pub active_mod_count: Option<u32>,
+    /// Last selection, as an ISO 8601 UTC date.
+    pub last_used: Option<String>,
+}
+
+/// Reads card details without scanning mods or changing game files.
+pub fn summaries(base: &Path, adapter: &dyn GameAdapter) -> Vec<InstanceSummary> {
+    list(base, adapter.id().as_str())
+        .into_iter()
+        .map(|instance| summary(base, adapter, instance))
+        .collect()
+}
+
+fn summary(base: &Path, adapter: &dyn GameAdapter, instance: Instance) -> InstanceSummary {
+    let paths = settings::resolve_paths(adapter, &settings::load(base, &instance.key)).ok();
+    let game_version = paths.as_ref().and_then(|paths| adapter.game_version(paths));
+    let active_mod_count = paths.as_ref().and_then(|paths| {
+        adapter
+            .read_active(paths)
+            .ok()
+            .flatten()
+            .and_then(|ids| u32::try_from(ids.len()).ok())
+    });
+    InstanceSummary {
+        last_used: paths.as_ref().and_then(|_| last_used(base, &instance.key)),
+        instance,
+        game_version,
+        active_mod_count,
+    }
+}
+
+pub fn last_used(base: &Path, key: &str) -> Option<String> {
+    read_json(&base.join(key).join("last-used.json"))
+}
+
+/// Records selection for Default and named instances in their own folders.
+pub fn mark_used(base: &Path, key: &str) -> Result<(), CommandError> {
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    write_json(
+        &base.join(key).join("last-used.json"),
+        &crate::dates::iso_utc(seconds),
+    )
 }
 
 /// How a new instance starts.
@@ -405,6 +459,53 @@ mod tests {
 
     fn make(base: &Path, name: &str) -> Instance {
         create(base, GAME, name, &Seed::Empty).unwrap()
+    }
+
+    #[test]
+    fn unresolved_instances_remain_in_summaries_with_null_details() {
+        let base = temp("summary-unresolved");
+        let adapter = crate::test_support::ExampleGame;
+        let game = crate::test_support::EXAMPLE_ID;
+        create(&base, game, "Work", &Seed::Empty).unwrap();
+        mark_used(&base, game).unwrap();
+        let listed = summaries(&base, &adapter);
+        assert_eq!(listed.len(), 2);
+        for item in listed {
+            assert_eq!(item.game_version, None);
+            assert_eq!(item.active_mod_count, None);
+            assert_eq!(item.last_used, None);
+        }
+    }
+
+    #[test]
+    fn summaries_read_each_instances_active_list_without_changing_it() {
+        let base = temp("summary-resolved");
+        let game = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld",
+        );
+        let named = make(&base, "Work");
+        for (key, ids, count) in [(GAME, "<li>a</li>", 1), (named.key.as_str(), "", 0)] {
+            let config = base.join(key).join("config");
+            fs::create_dir_all(&config).unwrap();
+            let xml = format!("<ModsConfigData><activeMods>{ids}</activeMods></ModsConfigData>");
+            fs::write(config.join("ModsConfig.xml"), &xml).unwrap();
+            let options = GameSettings {
+                game_dir: Some(game.clone()),
+                config_dir: Some(config.clone()),
+                ..GameSettings::default()
+            };
+            settings::save(&base, key, &options).unwrap();
+            let item = summaries(&base, &oxisort_rimworld::RimWorld)
+                .into_iter()
+                .find(|item| item.instance.key == key)
+                .unwrap();
+            assert_eq!(item.game_version.as_deref(), Some("1.7"));
+            assert_eq!(item.active_mod_count, Some(count));
+            assert_eq!(
+                fs::read_to_string(config.join("ModsConfig.xml")).unwrap(),
+                xml
+            );
+        }
     }
 
     #[test]

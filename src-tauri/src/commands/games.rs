@@ -6,6 +6,7 @@ use tauri::State;
 
 use crate::commands::settings::GameInfo;
 use crate::error::CommandError;
+use crate::instances;
 use crate::settings::{self, AppSettings};
 use crate::state::AppState;
 
@@ -16,6 +17,8 @@ pub struct GameEntry {
     pub info: GameInfo,
     /// Whether the game's folders resolve, the same way a scan finds them.
     pub detected: bool,
+    /// Includes the Default instance.
+    pub instance_count: u32,
 }
 
 /// Every registered game, in registry order, with whether it was found.
@@ -51,7 +54,12 @@ pub fn select_game(state: State<'_, AppState>, game_id: String) -> Result<(), Co
 fn entry(adapter: &dyn GameAdapter, base: &Path) -> GameEntry {
     let info = GameInfo::of(adapter);
     let detected = settings::resolve_paths(adapter, &settings::load(base, &info.id)).is_ok();
-    GameEntry { info, detected }
+    let instance_count = instances::list(base, &info.id).len() as u32;
+    GameEntry {
+        info,
+        detected,
+        instance_count,
+    }
 }
 
 fn selection(state: &AppState) -> Option<String> {
@@ -62,6 +70,7 @@ fn selection(state: &AppState) -> Option<String> {
 
 fn select(state: &AppState, game_id: String) -> Result<(), CommandError> {
     state.adapter(&game_id)?;
+    instances::mark_used(&state.config_dir, &game_id)?;
     let settings = AppSettings {
         selected_game: Some(game_id),
         ..settings::load_app(&state.config_dir)
@@ -83,6 +92,40 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("oxisort-games-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
+    }
+
+    #[test]
+    fn instance_count_includes_default_and_only_the_games_instances() {
+        let dir = temp_config_dir("instance-count");
+        let state = example_state(dir.clone());
+        let adapter = state.adapters().remove(0);
+        assert_eq!(entry(adapter.as_ref(), &dir).instance_count, 1);
+        instances::create(&dir, EXAMPLE_ID, "Work", &instances::Seed::Empty).unwrap();
+        instances::create(&dir, "other", "Play", &instances::Seed::Empty).unwrap();
+        assert_eq!(entry(adapter.as_ref(), &dir).instance_count, 2);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn selecting_updates_last_use_for_default_and_named_instances() {
+        let dir = temp_config_dir("last-use");
+        let state = example_state(dir.clone());
+        let named = instances::create(&dir, EXAMPLE_ID, "Work", &instances::Seed::Empty).unwrap();
+        for key in [EXAMPLE_ID, named.key.as_str()] {
+            assert_eq!(instances::last_used(&dir, key), None);
+            select(&state, key.into()).unwrap();
+            let first = instances::last_used(&dir, key).unwrap();
+            assert!(first.ends_with('Z'));
+            settings::write_json(
+                &dir.join(key).join("last-used.json"),
+                &"1970-01-01T00:00:00Z",
+            )
+            .unwrap();
+            select(&state, key.into()).unwrap();
+            assert!(instances::last_used(&dir, key).unwrap() >= first);
+            assert_eq!(selection(&state).as_deref(), Some(key));
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
