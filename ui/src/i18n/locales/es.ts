@@ -29,7 +29,7 @@ import appearance from "./es/appearance.json";
 import editor from "./es/editor.json";
 
 /** Spanish (Latin American). Must define exactly the keys of `en`. */
-export const es = defineLocale<"one" | "other">()({
+export const es = defineLocale<"one" | "many" | "other">()({
   common,
   errors,
   fileSearch,
