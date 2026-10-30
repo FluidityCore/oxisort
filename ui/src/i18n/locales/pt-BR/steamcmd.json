@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Baixar com o SteamCMD",
+    "done": "Concluir"
+  },
+  "phase": {
+    "error": "Não foi possível executar o SteamCMD: {{error}}",
+    "running": "Baixando… Os mods são vinculados à pasta de mods do jogo quando terminar.",
+    "cancelled": "Download cancelado.",
+    "finished": "Download concluído."
+  },
+  "state": {
+    "Pending": "Aguardando",
+    "Downloaded": "Baixado",
+    "Failed": "Falhou",
+    "Skipped": "Ignorado"
+  },
+  "installed": "SteamCMD instalado",
+  "optionsSaved": "Opções do SteamCMD salvas",
+  "cacheCleared": "Cache do SteamCMD limpo"
+}

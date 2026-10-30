@@ -1,0 +1,36 @@
+{
+  "title": "In Dateien suchen",
+  "description": "Sucht Text in den Dateien deiner Mods, ohne die App zu blockieren. Du kannst die Suche jederzeit stoppen.",
+  "query": "Gesuchter Text",
+  "placeholder": "Text oder Muster…",
+  "search": "Suchen",
+  "stop": "Stoppen",
+  "scope": {
+    "label": "Wo suchen",
+    "all": "Alle Mods",
+    "active": "Aktive Mods",
+    "inactive": "Inaktive Mods",
+    "config": "Konfigurationsordner des Spiels"
+  },
+  "options": {
+    "caseSensitive": "Groß-/Kleinschreibung beachten",
+    "regex": "Regulärer Ausdruck",
+    "dataOnly": "Nur .{{extension}}-Dateien",
+    "skipTranslations": "Übersetzungen überspringen",
+    "skipGit": ".git überspringen",
+    "skipSource": "Source überspringen",
+    "skipTextures": "Textures überspringen"
+  },
+  "configFolder": "Spielkonfiguration",
+  "searching_one": "Suche läuft… bisher {{count}} Treffer",
+  "searching_other": "Suche läuft… bisher {{count}} Treffer",
+  "done_one": "{{count}} Treffer in {{files}} durchsuchten Dateien",
+  "done_other": "{{count}} Treffer in {{files}} durchsuchten Dateien",
+  "truncated_one": "Bei {{count}} Treffer gestoppt. Die Suche eingrenzen, um den Rest zu sehen.",
+  "truncated_other": "Bei {{count}} Treffern gestoppt. Die Suche eingrenzen, um den Rest zu sehen.",
+  "cancelled_one": "Suche mit {{count}} Treffer gestoppt",
+  "cancelled_other": "Suche mit {{count}} Treffern gestoppt",
+  "openFile": "Datei öffnen",
+  "openFolder": "Im Ordner anzeigen",
+  "copyPath": "Pfad kopieren"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Sicherungen der Spielstände",
+  "enable": "Spielstände beim ersten Spielstart jedes Tages sichern",
+  "saves": "Neueste zu sichernde Spielstände",
+  "keep": "Aufzubewahrende Sicherungen",
+  "openFolder": "Sicherungsordner öffnen",
+  "help": "Komprimiert die neuesten Spielstände in Saves_<date>.zip und löscht die ältesten Sicherungen über die aufzubewahrende Anzahl hinaus. Der Spielstart wartet nie darauf."
+}

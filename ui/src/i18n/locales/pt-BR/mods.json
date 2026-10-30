@@ -1,0 +1,288 @@
+{
+  "officialContent": {
+    "title": "Falta conteúdo oficial",
+    "description": "O jogo pode não iniciar com esta lista, porque estes pacotes oficiais não estão instalados: {{ids}}.",
+    "saveAnyway": "Salvar mesmo assim"
+  },
+  "deleteDialog": {
+    "title_one": "Excluir este mod?",
+    "title_many": "Excluir {{count}} de mods?",
+    "title_other": "Excluir {{count}} mods?",
+    "description": "As pastas deles são movidas para a lixeira e a lista de mods é escaneada de novo."
+  },
+  "dnd": {
+    "carrying": "{{count}} mods"
+  },
+  "unsubscribeDialog": {
+    "title_one": "Cancelar a inscrição neste mod?",
+    "title_many": "Cancelar a inscrição em {{count}} de mods?",
+    "title_other": "Cancelar a inscrição em {{count}} mods?",
+    "description": "A Steam removerá os arquivos deles.",
+    "confirm": "Cancelar inscrição"
+  },
+  "options": {
+    "working": "Processando…",
+    "failed": "Falha em {{id}}: {{reason}}",
+    "deleteKeepDds": {
+      "menu": "Excluir mantendo .dds…",
+      "title_one": "Excluir este mod mantendo suas texturas?",
+      "title_many": "Excluir {{count}} de mods mantendo suas texturas?",
+      "title_other": "Excluir {{count}} mods mantendo suas texturas?",
+      "description": "Tudo nas pastas deles, exceto as texturas .dds, é movido para a lixeira.",
+      "confirm": "Excluir",
+      "done_one": "{{count}} mod excluído, mantendo suas texturas .dds",
+      "done_many": "{{count}} de mods excluídos, mantendo suas texturas .dds",
+      "done_other": "{{count}} mods excluídos, mantendo suas texturas .dds"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "Excluir e cancelar inscrição…",
+      "title_one": "Excluir e cancelar a inscrição neste mod?",
+      "title_many": "Excluir e cancelar a inscrição em {{count}} de mods?",
+      "title_other": "Excluir e cancelar a inscrição em {{count}} mods?",
+      "description": "A Steam cancela a inscrição neles e as pastas deles são movidas para a lixeira imediatamente.",
+      "confirm": "Excluir e cancelar inscrição",
+      "done_one": "{{count}} mod excluído e inscrição cancelada",
+      "done_many": "{{count}} de mods excluídos e inscrições canceladas",
+      "done_other": "{{count}} mods excluídos e inscrições canceladas"
+    },
+    "resubscribe": {
+      "menu": "Reinscrever-se…",
+      "title_one": "Reinscrever-se neste mod?",
+      "title_many": "Reinscrever-se em {{count}} de mods?",
+      "title_other": "Reinscrever-se em {{count}} mods?",
+      "description": "A Steam cancela a inscrição e se inscreve de novo, então baixa os mods do zero. As pastas deles são esvaziadas antes, mantendo apenas as texturas .dds.",
+      "confirm": "Reinscrever-se",
+      "done_one": "Reinscrição em {{count}} mod concluída. A Steam está baixando.",
+      "done_many": "Reinscrição em {{count}} de mods concluída. A Steam está baixando.",
+      "done_other": "Reinscrição em {{count}} mods concluída. A Steam está baixando."
+    },
+    "redownload": {
+      "menu": "Baixar de novo com o SteamCMD…",
+      "title_one": "Baixar este mod de novo com o SteamCMD?",
+      "title_many": "Baixar {{count}} de mods de novo com o SteamCMD?",
+      "title_other": "Baixar {{count}} mods de novo com o SteamCMD?",
+      "description": "Os arquivos deles, exceto as texturas .dds, são movidos para a lixeira e o SteamCMD os baixa novamente.",
+      "confirm": "Baixar de novo"
+    },
+    "toLocal": {
+      "menu": "Converter em local…",
+      "title_one": "Converter este mod em local?",
+      "title_many": "Converter {{count}} de mods em locais?",
+      "title_other": "Converter {{count}} mods em locais?",
+      "description": "As pastas deles são copiadas para a pasta de mods locais. Depois, a Steam cancela a inscrição nos do Workshop, e os do SteamCMD perdem o vínculo.",
+      "confirm": "Converter",
+      "done_one": "{{count}} mod convertido em local",
+      "done_many": "{{count}} de mods convertidos em locais",
+      "done_other": "{{count}} mods convertidos em locais"
+    },
+    "toWorkshop": {
+      "menu": "Converter em Workshop…",
+      "title_one": "Converter este mod em um mod do Workshop?",
+      "title_many": "Converter {{count}} de mods em mods do Workshop?",
+      "title_other": "Converter {{count}} mods em mods do Workshop?",
+      "description": "A Steam se inscreve nos itens deles no Workshop e os baixa. Depois, as cópias locais são movidas para a lixeira.",
+      "confirm": "Converter",
+      "done_one": "Inscrição em {{count}} mod concluída. A Steam está baixando; a cópia local está na lixeira.",
+      "done_many": "Inscrição em {{count}} de mods concluída. A Steam está baixando; as cópias locais estão na lixeira.",
+      "done_other": "Inscrição em {{count}} mods concluída. A Steam está baixando; as cópias locais estão na lixeira."
+    },
+    "toSteamCmd": {
+      "menu": "Converter em SteamCMD…",
+      "title_one": "Converter este mod em um mod do SteamCMD?",
+      "title_many": "Converter {{count}} de mods em mods do SteamCMD?",
+      "title_other": "Converter {{count}} mods em mods do SteamCMD?",
+      "description": "O SteamCMD baixa os itens deles no Workshop. Cada cópia local é movida para a lixeira assim que o download é vinculado.",
+      "confirm": "Converter"
+    }
+  },
+  "divider": {
+    "newName": "Novo divisor",
+    "nameLabel": "Nome do divisor",
+    "expand": "Expandir {{name}}",
+    "collapse": "Recolher {{name}}",
+    "rename": "Renomear {{name}}",
+    "delete": "Excluir {{name}}"
+  },
+  "filter": {
+    "label": "Filtros",
+    "errors": "Erros",
+    "warnings": "Avisos",
+    "recent": "Atualizados recentemente",
+    "recentTitle": "Atualizado nos últimos {{days}} dias",
+    "panel": {
+      "open": "Mais filtros",
+      "title": "Filtros",
+      "type": "Tipo",
+      "types": {
+        "all": "Todos",
+        "code": "C#",
+        "data": "Somente XML"
+      },
+      "tags": "Etiquetas",
+      "untagged": "Sem etiquetas",
+      "noTagsYet": "Nenhum mod tem etiquetas ainda.",
+      "tagMode": "Combinar etiquetas",
+      "tagModes": {
+        "any": "Qualquer",
+        "anyTitle": "Mods com pelo menos uma das etiquetas escolhidas",
+        "all": "Todas",
+        "allTitle": "Mods com todas as etiquetas escolhidas"
+      },
+      "color": "Cor",
+      "colorOption": "Filtrar por {{color}}",
+      "noColor": "Sem cor",
+      "display": "Mods filtrados",
+      "hide": "Ocultar",
+      "dim": "Esmaecer",
+      "clear": "Limpar filtros"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "Tem erros",
+    "hasWarnings": "Tem avisos"
+  },
+  "description": {
+    "label": "Descrição",
+    "showMore": "Mostrar mais",
+    "showLess": "Mostrar menos"
+  },
+  "details": {
+    "empty": "Selecione um mod para ver os detalhes.",
+    "preview": "Prévia de {{name}}",
+    "openFolder": "Abrir pasta",
+    "requires": "Requer",
+    "loadsAfter": "Carrega depois de",
+    "loadsBefore": "Carrega antes de",
+    "incompatibleWith": "Incompatível com",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "Por {{authors}}",
+    "size": "Tamanho",
+    "installedTimes": "Instalado {{count}} vezes",
+    "used": "em uso",
+    "communityRules": "Regras da comunidade",
+    "replacement": "Substituição",
+    "useInstead": "Use {{name}} no lugar",
+    "alreadyInstalled": "Já instalado",
+    "openPage": "Abrir página"
+  },
+  "listPanel": {
+    "addDividerLabel": "Adicionar divisor",
+    "addDivider": "Divisor",
+    "search": "Pesquisar…"
+  },
+  "menu": {
+    "copyId_one": "Copiar ID",
+    "copyId_many": "Copiar IDs",
+    "copyId_other": "Copiar IDs",
+    "copiedId_one": "ID",
+    "copiedId_many": "IDs",
+    "copiedId_other": "IDs",
+    "copyUrl_one": "Copiar URL",
+    "copyUrl_many": "Copiar URLs",
+    "copyUrl_other": "Copiar URLs",
+    "copiedUrls": "URLs",
+    "openFolder": "Abrir pasta",
+    "openWebPage": "Abrir página na web",
+    "editRules": "Editar regras…",
+    "notes": "Notas…",
+    "updateGit": "Atualizar pelo Git",
+    "optimizeTextures": "Otimizar texturas",
+    "cleanTextures": "Excluir texturas otimizadas…",
+    "addDividerAbove": "Adicionar divisor acima",
+    "addDividerBelow": "Adicionar divisor abaixo",
+    "activate": "Ativar",
+    "deactivate": "Desativar",
+    "unsubscribe": "Cancelar inscrição…",
+    "delete": "Excluir…",
+    "options": "Excluir e converter"
+  },
+  "notes": {
+    "title": "Notas",
+    "color": "Cor",
+    "colorOption": "Cor {{color}}",
+    "clear": "Limpar",
+    "removeTag": "Remover a etiqueta {{tag}}",
+    "addTag": "Adicionar uma etiqueta…",
+    "newTag": "Nova etiqueta",
+    "comment": "Comentário",
+    "commentPlaceholder": "Comentário…",
+    "hasComment": "Tem um comentário"
+  },
+  "colors": {
+    "red": "vermelho",
+    "orange": "laranja",
+    "yellow": "amarelo",
+    "green": "verde",
+    "blue": "azul",
+    "purple": "roxo",
+    "pink": "rosa",
+    "gray": "cinza"
+  },
+  "tooltip": {
+    "version": "Versão",
+    "supported": "Versões suportadas",
+    "path": "Caminho",
+    "modified": "Modificado"
+  },
+  "row": {
+    "activate": "Ativar {{name}}",
+    "deactivate": "Desativar {{name}}"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "name": "Nome",
+    "author": "Autor",
+    "size": "Tamanho da pasta",
+    "modified": "Modificado",
+    "version": "Versão",
+    "packageId": "ID do pacote",
+    "color": "Cor",
+    "tags": "Etiquetas",
+    "remoteUpdated": "Atualizado no Workshop"
+  },
+  "translations": {
+    "show": "Mostrar status das traduções",
+    "add": "Adicionar traduções",
+    "installed": "Traduções: {{names}}"
+  },
+  "report": {
+    "header": "Lista de mods: {{count}} mods",
+    "notInstalled": "{{id}} (não instalado)"
+  },
+  "toast": {
+    "sorted": "Mods ordenados",
+    "saved": "{{count}} mods ativos salvos",
+    "missingActive": "{{count}} mods ativos não estão instalados: {{ids}}",
+    "view": "Ver",
+    "sortAction": "Ordenar",
+    "activatedDependencies_one": "{{count}} dependência ativada",
+    "activatedDependencies_many": "{{count}} de dependências ativadas",
+    "activatedDependencies_other": "{{count}} dependências ativadas",
+    "movedToBin": "{{count}} mods movidos para a lixeira",
+    "deleteFailed": "Não foi possível excluir {{id}}: {{reason}}",
+    "unsubscribing": "Cancelando a inscrição pela Steam…",
+    "unsubscribed": "Inscrição cancelada em {{count}} mods. A Steam os removerá em breve.",
+    "unsubscribeFailed": "Não foi possível cancelar a inscrição em {{id}}: {{reason}}",
+    "noDependencies": "Nenhuma dependência inativa para ativar"
+  },
+  "search": {
+    "field": "Pesquisar em",
+    "fields": {
+      "all": "Todos os campos",
+      "name": "Nome",
+      "author": "Autor",
+      "packageId": "ID do pacote",
+      "workshopId": "ID do Workshop",
+      "version": "Versão",
+      "notes": "Notas",
+      "tags": "Etiquetas"
+    }
+  },
+  "source": {
+    "official": "oficial",
+    "local": "local",
+    "workshop": "workshop"
+  }
+}

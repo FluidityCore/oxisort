@@ -1,0 +1,59 @@
+{
+  "body": {
+    "scanning": "Mods werden gescannt…",
+    "setGameFolder": "Spielordner festlegen",
+    "tryAgain": "Erneut versuchen"
+  },
+  "processLog": {
+    "label": "{{program}}-Log",
+    "starting": "{{program}} wird gestartet…"
+  },
+  "workspace": {
+    "inactive": "Inaktiv",
+    "active": "Aktiv",
+    "newDivider": "Neuer Trenner",
+    "resizeLists": "Größe der inaktiven und der aktiven Liste ändern",
+    "resizeDetails": "Größe der aktiven Liste und der Details ändern"
+  },
+  "clipboard": {
+    "copied": "In die Zwischenablage kopiert: {{what}}",
+    "failed": "Kopieren in die Zwischenablage fehlgeschlagen"
+  },
+  "games": {
+    "none": "Keine Spiele verfügbar."
+  },
+  "gameFolder": {
+    "saved": "Spielordner gespeichert",
+    "auto": "Automatische Erkennung wird verwendet"
+  },
+  "launch": {
+    "launched": "Spiel gestartet",
+    "optionsSaved": "Startoptionen gespeichert"
+  },
+  "install": {
+    "installed": "{{name}} installiert"
+  },
+  "git": {
+    "updated": "Von Git aktualisiert"
+  },
+  "update": {
+    "available": "Oxisort {{version}} ist verfügbar",
+    "openRelease": "Release öffnen",
+    "saveFailed": "Update-Einstellung konnte nicht gespeichert werden",
+    "checkFailed": "Suche nach Updates fehlgeschlagen",
+    "upToDate": "Oxisort ist auf dem neuesten Stand"
+  },
+  "listFiles": {
+    "view": "Anzeigen",
+    "missing_one": "{{count}} Mod in der Liste ist nicht installiert: {{names}}",
+    "missing_other": "{{count}} Mods in der Liste sind nicht installiert: {{names}}",
+    "imported_one": "{{count}} Mod importiert. Speichern, um sie auf das Spiel anzuwenden.",
+    "imported_other": "{{count}} Mods importiert. Speichern, um sie auf das Spiel anzuwenden.",
+    "appended_one": "{{count}} Mod angehängt. Speichern, um sie auf das Spiel anzuwenden.",
+    "appended_other": "{{count}} Mods angehängt. Speichern, um sie auf das Spiel anzuwenden.",
+    "exported_one": "{{count}} Mod nach {{path}} exportiert",
+    "exported_other": "{{count}} Mods nach {{path}} exportiert",
+    "copied_one": "{{count}} Mod in die Zwischenablage kopiert",
+    "copied_other": "{{count}} Mods in die Zwischenablage kopiert"
+  }
+}

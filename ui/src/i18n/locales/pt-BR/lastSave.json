@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "new": "novo",
+    "newTitle": "Ativo, mas não está no último salvamento",
+    "inSave": "no último salvamento",
+    "inSaveTitle": "Inativo, mas estava no último salvamento"
+  },
+  "counter": "{{count}} diferem do último salvamento",
+  "counterTitle": "Mostrar apenas os mods que diferem do último salvamento",
+  "settings": {
+    "title": "Último salvamento",
+    "compare": "Comparar a lista com o último salvamento",
+    "help": "Marca os mods ativos que o último salvamento não tem e os inativos que ele tem. Requer um jogo salvo."
+  },
+  "menu": {
+    "import": "Importar de um salvamento…"
+  },
+  "imported": "Mods do salvamento carregados"
+}

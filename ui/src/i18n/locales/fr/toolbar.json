@@ -1,0 +1,94 @@
+{
+  "addMod": {
+    "label": "Ajouter un mod",
+    "zipFile": "Fichier zip",
+    "zipUrl": "URL d'un zip",
+    "git": "Dépôt Git",
+    "addGit": "Ajouter un dépôt Git",
+    "addZipUrl": "Ajouter l'URL d'un zip",
+    "urlHelp": "Saisissez une URL HTTP ou HTTPS pour le mod.",
+    "urlLabel": "URL du mod",
+    "install": "Installer"
+  },
+  "folders": {
+    "label": "Dossiers",
+    "loading": "Chargement des dossiers…",
+    "none": "Aucun dossier disponible",
+    "game": "Dossier du jeu",
+    "config": "Configuration du jeu",
+    "logs": "Journaux",
+    "modRoot": "Mods : {{source}}",
+    "app": "Configuration d'Oxisort"
+  },
+  "game": {
+    "label": "Jeu",
+    "notFound": "introuvable"
+  },
+  "list": {
+    "import": "Importer",
+    "export": "Exporter la liste…",
+    "history": "Historique…",
+    "append": "Ajouter depuis un fichier…",
+    "copy": "Copier la liste dans le presse-papiers",
+    "importLink": "Importer depuis un lien…",
+    "share": "Partager sur Rentry",
+    "importLinkTitle": "Importer depuis un lien",
+    "importLinkHelp": "Collez un lien de liste Rentry ou de collection du Steam Workshop, ou un ID de collection.",
+    "linkLabel": "Lien de la liste",
+    "sharedTitle": "Partagée sur Rentry",
+    "sharedHelp": "Conservez le code de modification si vous devez modifier cette liste plus tard.",
+    "editCode": "Code de modification :",
+    "copyUrl": "Copier l'URL",
+    "open": "Ouvrir la liste…"
+  },
+  "clear": {
+    "menu": "Vider la liste active…",
+    "title": "Vider la liste active ?",
+    "description": "Seul le contenu officiel reste actif. Vous pouvez récupérer la liste avec Restaurer ou en annulant vos modifications.",
+    "expansions": "Retirer aussi les extensions (DLC)",
+    "confirm": "Vider"
+  },
+  "restore": {
+    "menu": "Restaurer la liste…",
+    "title": "Restaurer la liste active ?",
+    "description": "La liste active revient à son état lors du dernier chargement ou enregistrement. Vos modifications non enregistrées sont perdues.",
+    "confirm": "Restaurer"
+  },
+  "replacements": "Remplacements",
+  "updateRules": "Mettre à jour les règles de la communauté",
+  "textures": {
+    "label": "Textures",
+    "optimize": "Optimiser les mods actifs",
+    "optimizeAll": "Optimiser tous les mods",
+    "clean": "Supprimer les textures optimisées des mods actifs…"
+  },
+  "checkUpdates": "Rechercher les mises à jour des mods",
+  "browseWorkshop": "Parcourir le Workshop",
+  "rescan": "Réanalyser",
+  "sort": "Trier",
+  "play": "Jouer",
+  "settings": "Paramètres…",
+  "myRules": "Mes règles",
+  "log": "Journal",
+  "troubleshooting": "Dépannage",
+  "fileSearch": "Rechercher dans les fichiers…",
+  "unsavedChanges": "Modifications non enregistrées",
+  "menu": {
+    "file": "Fichier",
+    "mods": "Mods",
+    "rules": "Règles",
+    "workshop": "Workshop",
+    "tools": "Outils",
+    "help": "Aide"
+  },
+  "about": {
+    "menu": "À propos d'Oxisort…",
+    "title": "À propos d'Oxisort",
+    "description": "Un gestionnaire de mods de bureau.",
+    "version": "Version {{version}}",
+    "license": "Logiciel libre, publié sous la licence GPL-3.0."
+  },
+  "checkAppUpdate": "Rechercher les mises à jour d'Oxisort",
+  "steamcmd": "SteamCMD",
+  "downloadList": "Liste de téléchargement ({{count}})"
+}

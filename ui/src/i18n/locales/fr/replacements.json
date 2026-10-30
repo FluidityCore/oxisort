@@ -1,0 +1,21 @@
+{
+  "dialog": {
+    "title": "Remplacements",
+    "description": "Mods installés que la communauté suggère de remplacer par un autre.",
+    "noneInstalled": "Aucun mod installé n'a de remplacement",
+    "downloadToLook": "Téléchargez la base de données pour chercher",
+    "credit": "Données issues de la base Use This Instead (licence MIT)."
+  },
+  "status": {
+    "summary": "{{count}} entrées · mise à jour le {{date}}",
+    "none": "Base de données pas encore téléchargée.",
+    "update": "Mettre à jour la base de données",
+    "download": "Télécharger la base de données"
+  },
+  "row": {
+    "use": "Utiliser {{name}} à la place",
+    "installed": "Installé",
+    "openPage": "Ouvrir la page"
+  },
+  "updated": "Remplacements mis à jour : {{count}} entrées"
+}

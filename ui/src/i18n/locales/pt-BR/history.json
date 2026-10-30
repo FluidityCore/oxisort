@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "Histórico",
+    "description": "Listas salvas no jogo. +N / -M é quantos mods restaurar uma delas adiciona e remove da lista atual. Marque duas listas para compará-las.",
+    "empty": "Nenhuma lista salva ainda. Cada Salvar adiciona uma aqui."
+  },
+  "row": {
+    "mods": "{{count}} mods",
+    "difference": "Diferença",
+    "compare": "Comparar",
+    "note": "Nota",
+    "notePlaceholder": "Adicionar uma nota",
+    "export": "Exportar",
+    "restore": "Restaurar"
+  },
+  "compare": {
+    "label": "Comparação",
+    "title": "{{from}} → {{to}}",
+    "same": "Estas duas listas são idênticas.",
+    "installed": "Dos mods que diferem, {{installed}} estão instalados agora e {{uninstalled}} não.",
+    "added": "Adicionados ({{count}})",
+    "removed": "Removidos ({{count}})",
+    "reordered": "Reordenados ({{count}})",
+    "notInstalled": "não instalado"
+  },
+  "limit": {
+    "label": "Listas a manter",
+    "help": "As listas mais antigas são excluídas no próximo salvamento."
+  },
+  "restored": "Lista de {{date}} restaurada. Salve para aplicá-la ao jogo."
+}

@@ -1,0 +1,36 @@
+{
+  "dialog": {
+    "titleClean": "Supprimer les textures optimisées",
+    "titleOptimize": "Optimiser les textures",
+    "dryRun": " (simulation)",
+    "done": "Terminé"
+  },
+  "summary": {
+    "failed": "Échec de todds : {{error}}",
+    "running": "Traitement de {{mods}}…",
+    "cancelled": "Annulé.",
+    "dryRunFinished": "Simulation terminée pour {{mods}}.",
+    "finished": "Traitement de {{mods}} terminé.",
+    "mods_one": "{{count}} mod",
+    "mods_many": "{{count}} de mods",
+    "mods_other": "{{count}} mods"
+  },
+  "clean": {
+    "title_one": "Supprimer les textures optimisées de ce mod ?",
+    "title_many": "Supprimer les textures optimisées de {{count}} de mods ?",
+    "title_other": "Supprimer les textures optimisées de {{count}} mods ?",
+    "description": "Cela supprime les textures .dds créées par todds. Vous pourrez les optimiser à nouveau plus tard.",
+    "confirm": "Supprimer les textures"
+  },
+  "installed": "todds installé",
+  "optionsSaved": "Options de todds enregistrées",
+  "beforeLaunch": {
+    "failedTitle": "Les textures n'ont pas pu être optimisées",
+    "failedDescription": "{{error}} Le jeu peut tout de même démarrer ; seules ses textures ne seront pas optimisées.",
+    "launchAnyway": "Lancer quand même",
+    "cancelled": "todds a été annulé"
+  },
+  "orphansDeleted_one": "{{count}} texture .dds orpheline supprimée",
+  "orphansDeleted_many": "{{count}} de textures .dds orphelines supprimées",
+  "orphansDeleted_other": "{{count}} textures .dds orphelines supprimées"
+}

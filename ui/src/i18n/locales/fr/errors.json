@@ -1,0 +1,23 @@
+{
+  "noActiveList": "Le jeu n'a pas encore créé sa liste de mods actifs. L'enregistrement la créera.",
+  "gameNotFound": "Jeu introuvable : {{detail}}",
+  "unknownGame": "Jeu non pris en charge : {{detail}}",
+  "notScanned": "Les mods n'ont pas encore été analysés.",
+  "unknownMod": "Mod introuvable : {{detail}}",
+  "unavailable": "Indisponible : {{detail}}",
+  "cycle": "Cycles de dépendances : {{cycles}}",
+  "alreadyRunning": "Le jeu est déjà en cours d'exécution.",
+  "network": "Échec du téléchargement : {{detail}}",
+  "internal": "Erreur inattendue : {{detail}}",
+  "issue": {
+    "installedInactive": "installé mais inactif",
+    "notInstalled": "non installé",
+    "requires": "Nécessite {{mods}} ({{where}})",
+    "incompatible": "Incompatible avec {{mods}}",
+    "duplicate_one": "Installé {{count}} fois",
+    "duplicate_many": "Installé {{count}} de fois",
+    "duplicate_other": "Installé {{count}} fois",
+    "unsupportedVersion": "Ne déclare pas la prise en charge de la version du jeu {{versions}}",
+    "orderViolation": "Doit se charger après {{mods}}"
+  }
+}

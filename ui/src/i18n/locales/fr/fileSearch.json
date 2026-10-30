@@ -1,0 +1,40 @@
+{
+  "title": "Rechercher dans les fichiers",
+  "description": "Cherche du texte dans les fichiers de vos mods, sans bloquer l'application. Vous pouvez l'arrêter à tout moment.",
+  "query": "Texte à rechercher",
+  "placeholder": "Texte ou motif…",
+  "search": "Rechercher",
+  "stop": "Arrêter",
+  "scope": {
+    "label": "Où chercher",
+    "all": "Tous les mods",
+    "active": "Mods actifs",
+    "inactive": "Mods inactifs",
+    "config": "Dossier de configuration du jeu"
+  },
+  "options": {
+    "caseSensitive": "Respecter la casse",
+    "regex": "Expression régulière",
+    "dataOnly": "Fichiers .{{extension}} uniquement",
+    "skipTranslations": "Ignorer les traductions",
+    "skipGit": "Ignorer .git",
+    "skipSource": "Ignorer Source",
+    "skipTextures": "Ignorer Textures"
+  },
+  "configFolder": "Configuration du jeu",
+  "searching_one": "Recherche… {{count}} résultat pour l'instant",
+  "searching_many": "Recherche… {{count}} de résultats pour l'instant",
+  "searching_other": "Recherche… {{count}} résultats pour l'instant",
+  "done_one": "{{count}} résultat dans {{files}} fichiers analysés",
+  "done_many": "{{count}} de résultats dans {{files}} fichiers analysés",
+  "done_other": "{{count}} résultats dans {{files}} fichiers analysés",
+  "truncated_one": "Arrêt à {{count}} résultat. Affinez la recherche pour voir la suite.",
+  "truncated_many": "Arrêt à {{count}} de résultats. Affinez la recherche pour voir la suite.",
+  "truncated_other": "Arrêt à {{count}} résultats. Affinez la recherche pour voir la suite.",
+  "cancelled_one": "Recherche arrêtée avec {{count}} résultat",
+  "cancelled_many": "Recherche arrêtée avec {{count}} de résultats",
+  "cancelled_other": "Recherche arrêtée avec {{count}} résultats",
+  "openFile": "Ouvrir le fichier",
+  "openFolder": "Afficher dans le dossier",
+  "copyPath": "Copier le chemin"
+}

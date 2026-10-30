@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "Verlauf",
+    "description": "Im Spiel gespeicherte Listen. +N / -M gibt an, wie viele Mods das Wiederherstellen der aktuellen Liste hinzufügt und entfernt. Zwei Listen anhaken, um sie zu vergleichen.",
+    "empty": "Noch keine gespeicherten Listen. Jedes Speichern fügt hier eine hinzu."
+  },
+  "row": {
+    "mods": "{{count}} Mods",
+    "difference": "Unterschied",
+    "compare": "Vergleichen",
+    "note": "Notiz",
+    "notePlaceholder": "Notiz hinzufügen",
+    "export": "Exportieren",
+    "restore": "Wiederherstellen"
+  },
+  "compare": {
+    "label": "Vergleich",
+    "title": "{{from}} → {{to}}",
+    "same": "Diese beiden Listen sind identisch.",
+    "installed": "Von den abweichenden Mods sind {{installed}} jetzt installiert und {{uninstalled}} nicht.",
+    "added": "Hinzugefügt ({{count}})",
+    "removed": "Entfernt ({{count}})",
+    "reordered": "Neu angeordnet ({{count}})",
+    "notInstalled": "nicht installiert"
+  },
+  "limit": {
+    "label": "Aufzubewahrende Listen",
+    "help": "Ältere Listen werden beim nächsten Speichern gelöscht."
+  },
+  "restored": "Liste vom {{date}} wiederhergestellt. Speichern, um sie auf das Spiel anzuwenden."
+}

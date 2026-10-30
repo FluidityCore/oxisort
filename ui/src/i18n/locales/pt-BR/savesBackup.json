@@ -1,0 +1,8 @@
+{
+  "title": "Backups de salvamentos",
+  "enable": "Fazer backup dos salvamentos na primeira vez que o jogo é iniciado a cada dia",
+  "saves": "Salvamentos mais recentes a incluir no backup",
+  "keep": "Backups a manter",
+  "openFolder": "Abrir pasta de backups",
+  "help": "Compacta os salvamentos mais recentes em Saves_<date>.zip e exclui os backups mais antigos além dos que devem ser mantidos. Iniciar o jogo nunca espera por isso."
+}

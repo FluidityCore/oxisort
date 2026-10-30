@@ -1,0 +1,57 @@
+{
+  "subscribe": {
+    "title": "{{count}} Mods abonnieren?",
+    "description": "Diese Seite ist eine Kollektion. Steam lädt alle ihre Elemente herunter.",
+    "confirm": "Abonnieren",
+    "progress": "Abonnement läuft über Steam…",
+    "done": "{{count}} Mods abonniert. Steam lädt sie herunter.",
+    "rescan": "Neu scannen",
+    "failed": "{{id}} konnte nicht abonniert werden: {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "Noch nicht heruntergeladen.",
+    "status": "{{count}} Mods · aktualisiert {{date}}",
+    "updated": "Workshop-Datenbank aktualisiert: {{count}} Mods",
+    "needed": "Benötigt die Workshop-Datenbank: Lade sie unter Einstellungen > Datenbanken herunter."
+  },
+  "translations": {
+    "added_one": "{{count}} Übersetzung hinzugefügt",
+    "added_other": "{{count}} Übersetzungen hinzugefügt",
+    "none": "Keine Übersetzungen zum Hinzufügen"
+  },
+  "blacklist": {
+    "title": "Mods auf der Blacklist herunterladen?",
+    "description": "Die Steam DB rät von diesen Mods ab. Du kannst sie überspringen oder trotzdem herunterladen.",
+    "list": "Mods auf der Blacklist",
+    "skip": "Blacklist-Mods überspringen",
+    "download": "Trotzdem herunterladen"
+  },
+  "downloads": {
+    "title": "Workshop-Downloadliste",
+    "description": "Elemente, die du aus dem Workshop-Browser oder per ID hinzugefügt hast. Lade sie alle mit Steam oder SteamCMD herunter.",
+    "placeholder": "ID eines Elements oder einer Kollektion oder URL einer Workshop-Seite",
+    "input": "Element-ID oder URL",
+    "onlyMissing": "Nur fehlende",
+    "add": "Hinzufügen",
+    "empty": "Die Liste ist leer. Füge Elemente aus dem Workshop-Browser oder per ID hinzu.",
+    "clear": "Liste leeren",
+    "remove": "{{name}} entfernen",
+    "installed": "Installiert",
+    "withSteam": "Mit Steam herunterladen ({{count}})",
+    "withSteamCmd": "Mit SteamCMD herunterladen ({{count}})",
+    "added_one": "{{count}} Element zur Downloadliste hinzugefügt",
+    "added_other": "{{count}} Elemente zur Downloadliste hinzugefügt",
+    "nothingNew": "Nichts Neues hinzuzufügen: {{listed}} bereits in der Liste, {{installed}} bereits installiert"
+  },
+  "browser": {
+    "back": "Zurück",
+    "address": "Adresse",
+    "installed": "Installiert",
+    "added": "Hinzugefügt",
+    "addToList": "Zur Liste hinzufügen",
+    "addAll": "Alle hinzufügen ({count})",
+    "addMissing": "Fehlende hinzufügen ({count})",
+    "subscribe": "Abonnieren",
+    "list": "Liste: {count}"
+  }
+}

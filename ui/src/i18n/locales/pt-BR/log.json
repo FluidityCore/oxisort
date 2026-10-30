@@ -1,0 +1,36 @@
+{
+  "refresh": "Atualizar",
+  "file": "Arquivo de log",
+  "truncated": "Mostrando o final de um log de {{megabytes}} MB (o início é cortado para manter a velocidade)",
+  "size": "{{megabytes}} MB",
+  "loading": "Carregando log…",
+  "noFiles": "Nenhum arquivo de log encontrado. Inicie o jogo uma vez para criá-los.",
+  "empty": "Este log está vazio",
+  "filter": "Mostrar",
+  "kind": {
+    "all": "Todas as linhas",
+    "info": "Informações",
+    "warning": "Avisos",
+    "error": "Erros",
+    "exception": "Exceções",
+    "keyConflict": "Conflitos de atalhos de teclado",
+    "modProblem": "Problemas de mods"
+  },
+  "search": "Pesquisar no log",
+  "mod": "Mod",
+  "allMods": "Todos os mods",
+  "live": "Ao vivo",
+  "previousError": "Erro anterior",
+  "nextError": "Próximo erro",
+  "noMatches": "Nenhuma linha corresponde aos filtros",
+  "upload": {
+    "button": "Enviar log",
+    "confirmTitle": "Enviar o log para o PrivateBin?",
+    "confirmBody": "O log é criptografado aqui e enviado para privatebin.net, um serviço de terceiros. Só quem tiver o link pode lê-lo, e ele expira em 1 semana. O log pode incluir seu nome de usuário e os mods que você usa.",
+    "confirm": "Enviar",
+    "doneTitle": "Log enviado",
+    "doneBody": "O link foi copiado para a área de transferência. Qualquer pessoa que o tenha pode ler o log.",
+    "copy": "Copiar link",
+    "linkName": "o link"
+  }
+}

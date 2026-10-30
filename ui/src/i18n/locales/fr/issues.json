@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "{{errors}} erreurs · {{warnings}} avertissements",
+    "summaryUnreadable": "{{errors}} erreurs · {{warnings}} avertissements · {{unreadable}} illisibles",
+    "ignored": "{{count}} ignoré(s)",
+    "activateDependencies": "Activer les dépendances",
+    "missing": "{{count}} manquant(s)",
+    "ignore": "Ignorer",
+    "ignoreIssue": "Ignorer ce problème",
+    "ignoreMod": "Ignorer tous les problèmes de ce mod",
+    "unreadableMods": "Mods illisibles ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Mods manquants",
+    "description": "Mods de votre liste active, ou requis par celle-ci, qui ne sont pas installés.",
+    "nothing": "Rien ne manque.",
+    "notInstalled": "Non installés",
+    "dependencies": "Dépendances manquantes",
+    "inActiveList": "Dans la liste active",
+    "requiredBy": "Requis par {{mods}}",
+    "download": "Télécharger avec SteamCMD ({{count}})",
+    "workshopLabel": "Ouvrir {{name}} sur le Workshop",
+    "workshop": "Workshop",
+    "copyIdLabel": "Copier l'ID {{id}}",
+    "copyId": "Copier l'ID",
+    "searchLabel": "Rechercher {{id}}",
+    "search": "Rechercher",
+    "removeLabel": "Retirer {{id}}",
+    "remove": "Retirer",
+    "copied": "{{id}} copié",
+    "copyFailed": "Impossible de copier dans le presse-papiers"
+  },
+  "sortReview": {
+    "title": "Dépendances manquantes",
+    "description": "Certains mods actifs ont besoin de mods qui ne sont pas actifs. Choisissez quoi faire avant de trier.",
+    "showSatisfied": "Afficher les dépendances satisfaites",
+    "group": {
+      "inactive": "Installés mais inactifs",
+      "missing": "Non installés",
+      "satisfied": "Déjà actifs"
+    },
+    "activate": "Activer {{name}}",
+    "requiredBy": "Requis par {{mods}}",
+    "workshop": "Workshop",
+    "search": "Rechercher",
+    "download": "SteamCMD",
+    "sortWithout": "Trier sans ajouter",
+    "addAndSort": "Ajouter la sélection et trier"
+  }
+}

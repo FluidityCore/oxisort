@@ -1,0 +1,30 @@
+{
+  "menu": "Workshop-Elemente…",
+  "title": "Workshop-Elemente",
+  "description": "Was Steam und SteamCMD als aus dem Workshop installiert erfasst haben. Beim Entfernen eines Elements wird das Abonnement der Mod beendet (Steam) oder die Mod gelöscht (SteamCMD).",
+  "column": {
+    "id": "Workshop-ID",
+    "mod": "Mod",
+    "source": "Quelle",
+    "updated": "Aktualisiert",
+    "touched": "Berührt",
+    "size": "Größe",
+    "active": "Aktiv"
+  },
+  "search": "Suchen",
+  "searchColumn": "{{column}} durchsuchen",
+  "selectAll": "Alle angezeigten auswählen",
+  "selectRow": "Element {{id}} auswählen",
+  "openPage": "Workshop-Seite öffnen",
+  "openPageOf": "Workshop-Seite von {{id}} öffnen",
+  "yes": "Ja",
+  "no": "Nein",
+  "loading": "Die .acf-Dateien werden gelesen…",
+  "empty": "Keine Elemente.",
+  "count": "{{shown}} von {{total}} Elementen",
+  "export": "CSV exportieren",
+  "exported_one": "{{count}} Element nach {{path}} exportiert",
+  "exported_other": "{{count}} Elemente nach {{path}} exportiert",
+  "unsubscribeSelected": "Abonnement der Auswahl beenden ({{count}})",
+  "deleteSelected": "Auswahl löschen ({{count}})"
+}

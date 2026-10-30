@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "Historique",
+    "description": "Listes enregistrées dans le jeu. +N / -M indique combien de mods la restauration ajoute à la liste actuelle et en retire. Cochez deux listes pour les comparer.",
+    "empty": "Aucune liste enregistrée pour l'instant. Chaque enregistrement en ajoute une ici."
+  },
+  "row": {
+    "mods": "{{count}} mods",
+    "difference": "Différence",
+    "compare": "Comparer",
+    "note": "Note",
+    "notePlaceholder": "Ajouter une note",
+    "export": "Exporter",
+    "restore": "Restaurer"
+  },
+  "compare": {
+    "label": "Comparaison",
+    "title": "{{from}} → {{to}}",
+    "same": "Ces deux listes sont identiques.",
+    "installed": "Parmi les mods qui diffèrent, {{installed}} sont installés actuellement et {{uninstalled}} ne le sont pas.",
+    "added": "Ajoutés ({{count}})",
+    "removed": "Retirés ({{count}})",
+    "reordered": "Réordonnés ({{count}})",
+    "notInstalled": "non installé"
+  },
+  "limit": {
+    "label": "Listes à conserver",
+    "help": "Les listes les plus anciennes sont supprimées au prochain enregistrement."
+  },
+  "restored": "Liste du {{date}} restaurée. Enregistrez pour l'appliquer au jeu."
+}

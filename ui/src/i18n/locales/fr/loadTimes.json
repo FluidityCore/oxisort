@@ -1,0 +1,8 @@
+{
+  "title": "Temps de chargement : {{ms}} ms",
+  "settings": {
+    "title": "Temps de chargement",
+    "hide": "Masquer les temps de chargement des mods",
+    "help": "Chaque mod affiche le temps qu'il a mis à se charger lors du dernier démarrage du jeu, lorsque le jeu le signale."
+  }
+}

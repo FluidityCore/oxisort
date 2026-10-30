@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "new": "neu",
+    "newTitle": "Aktiv, aber nicht im letzten Speicherstand",
+    "inSave": "im letzten Speicherstand",
+    "inSaveTitle": "Inaktiv, war aber im letzten Speicherstand"
+  },
+  "counter": "{{count}} weichen vom letzten Speicherstand ab",
+  "counterTitle": "Nur Mods anzeigen, die vom letzten Speicherstand abweichen",
+  "settings": {
+    "title": "Letzter Speicherstand",
+    "compare": "Liste mit dem letzten Speicherstand vergleichen",
+    "help": "Markiert die aktiven Mods, die der letzte Speicherstand nicht enthält, und die inaktiven, die er enthält. Erfordert einen Spielstand."
+  },
+  "menu": {
+    "import": "Aus einem Spielstand importieren…"
+  },
+  "imported": "Mods des Spielstands geladen"
+}

@@ -1,0 +1,90 @@
+{
+  "dialog": {
+    "title": "Fehlerbehebung",
+    "description": "Lösungen für ein Spiel, das abstürzt oder sich fehlerhaft verhält. Zurückgesetzte Dateien landen im Papierkorb und können wiederhergestellt werden.",
+    "noResets": "Keine Konfigurationsdateien zum Zurücksetzen.",
+    "verifyFiles": "Spieldateien über Steam überprüfen",
+    "openConfigFolder": "Konfigurationsordner öffnen"
+  },
+  "confirm": {
+    "files_one": "Diese Datei wird in den Papierkorb verschoben:",
+    "files_other": "Diese {{count}} Dateien werden in den Papierkorb verschoben:",
+    "moveToTrash": "In den Papierkorb verschieben"
+  },
+  "moved_one": "{{count}} Datei in den Papierkorb verschoben",
+  "moved_other": "{{count}} Dateien in den Papierkorb verschoben",
+  "moveFailed": "{{file}} konnte nicht verschoben werden: {{reason}}",
+  "verifying": "Steam überprüft die Spieldateien",
+  "steam": {
+    "title": "Steam-Hilfsprogramme",
+    "description": "Lösungen für Downloads und Installationen in der Steam-Bibliothek, in der dieses Spiel liegt. Schließe zuerst Steam: Es schreibt seine Dateien beim Beenden neu.",
+    "nothing": "Es gibt nichts zu tun.",
+    "itemCount_one": "{{count}} Element:",
+    "itemCount_other": "{{count}} Elemente:",
+    "deleteFailed": "{{file}} konnte nicht gelöscht werden: {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "Spieldateien zurücksetzen",
+        "button": "Spieldateien zurücksetzen",
+        "description": "Löscht die Dateien des Spiels und lässt Steam sie erneut herunterladen. Dein Mods-Ordner bleibt erhalten.",
+        "confirmTitle": "Spieldateien zurücksetzen?",
+        "confirmBody": "Diese Elemente werden endgültig aus dem Ordner des Spiels gelöscht, nicht in den Papierkorb verschoben. Dein Mods-Ordner bleibt erhalten. Steam überprüft danach das Spiel und lädt Fehlendes herunter.",
+        "action": "Löschen und überprüfen",
+        "done": "Spieldateien gelöscht. Steam lädt sie erneut herunter."
+      },
+      "ResetWorkshopMods": {
+        "label": "Workshop-Mods zurücksetzen",
+        "button": "Workshop-Mods zurücksetzen",
+        "description": "Löscht jede heruntergeladene Workshop-Mod und lässt Steam sie erneut herunterladen.",
+        "confirmTitle": "Workshop-Mods zurücksetzen?",
+        "confirmBody": "Die Ordner dieser Workshop-Mods werden endgültig gelöscht, nicht in den Papierkorb verschoben. Steam überprüft danach das Spiel und lädt die Mods erneut herunter; deine Abonnements bleiben bestehen.",
+        "action": "Löschen und erneut herunterladen",
+        "done_one": "{{count}} Workshop-Mod gelöscht. Steam lädt sie erneut herunter.",
+        "done_other": "{{count}} Workshop-Mods gelöscht. Steam lädt sie erneut herunter."
+      },
+      "ClearDownloadCache": {
+        "label": "Download-Cache leeren",
+        "button": "Cache leeren",
+        "description": "Löscht den Ordner von Steam mit unfertigen Downloads, um hängende Downloads zu beheben.",
+        "confirmTitle": "Download-Cache von Steam leeren?",
+        "confirmBody": "Dieser Ordner wird endgültig gelöscht. Unfertige Downloads beginnen von vorn. Starte Steam anschließend neu.",
+        "action": "Ordner löschen",
+        "done": "Der Download-Cache von Steam wurde geleert. Starte Steam neu."
+      },
+      "RepairLibrary": {
+        "label": "Steam-Bibliothek reparieren",
+        "button": "Bibliothek reparieren",
+        "description": "Lässt Steam die Dateien jedes in dieser Bibliothek installierten Spiels überprüfen.",
+        "confirmTitle": "Jedes Spiel der Bibliothek überprüfen?",
+        "confirmBody": "Steam überprüft die Spiele mit diesen App-IDs nacheinander. Das kann sehr lange dauern. Oxisort löscht nichts.",
+        "action": "Spiele überprüfen",
+        "done_one": "Steam überprüft {{count}} Spiel",
+        "done_other": "Steam überprüft {{count}} Spiele"
+      },
+      "CleanOrphanEntries": {
+        "label": "Verwaiste Workshop-Einträge bereinigen",
+        "button": "Einträge bereinigen",
+        "description": "Entfernt die Workshop-Elemente, die Steam noch auflistet, obwohl ihr Ordner nicht mehr existiert.",
+        "confirmTitle": "Verwaiste Workshop-Einträge entfernen?",
+        "confirmBody": "Diese Elemente werden aus der appworkshop-Datei von Steam entfernt, weil ihr Ordner nicht existiert. Eine Kopie der Datei wird daneben mit der Endung .backup gespeichert.",
+        "action": "Einträge entfernen",
+        "done_one": "{{count}} verwaister Eintrag entfernt",
+        "done_other": "{{count}} verwaiste Einträge entfernt"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "Mod-Einstellungen",
+      "description": "Löscht die Einstellungen, die Mods im Config-Ordner gespeichert haben, sodass jede Mod mit ihren Standardwerten beginnt. Die eigenen Einstellungen des Spiels und deine aktive Mod-Liste bleiben erhalten.",
+      "button": "Mod-Einstellungen zurücksetzen",
+      "confirm": "Mod-Einstellungen zurücksetzen?"
+    },
+    "game-settings": {
+      "label": "Spieleinstellungen",
+      "description": "Löscht ModsConfig.xml, Prefs.xml und KeyPrefs.xml, wodurch Spieloptionen, Tastenbelegung und aktive Mod-Liste zurückgesetzt werden. Starte das Spiel danach einmal über Steam, um ModsConfig.xml neu zu erzeugen.",
+      "button": "Spieleinstellungen zurücksetzen",
+      "confirm": "Spieleinstellungen zurücksetzen?"
+    }
+  }
+}

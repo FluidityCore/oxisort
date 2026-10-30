@@ -1,0 +1,96 @@
+{
+  "dialog": {
+    "title": "Dépannage",
+    "description": "Correctifs pour un jeu qui plante ou se comporte mal. Les fichiers réinitialisés vont à la corbeille, ils peuvent donc être restaurés.",
+    "noResets": "Aucun fichier de configuration à réinitialiser.",
+    "verifyFiles": "Vérifier les fichiers du jeu via Steam",
+    "openConfigFolder": "Ouvrir le dossier de configuration"
+  },
+  "confirm": {
+    "files_one": "Ce fichier est déplacé dans la corbeille :",
+    "files_many": "Ces {{count}} de fichiers sont déplacés dans la corbeille :",
+    "files_other": "Ces {{count}} fichiers sont déplacés dans la corbeille :",
+    "moveToTrash": "Déplacer dans la corbeille"
+  },
+  "moved_one": "{{count}} fichier déplacé dans la corbeille",
+  "moved_many": "{{count}} de fichiers déplacés dans la corbeille",
+  "moved_other": "{{count}} fichiers déplacés dans la corbeille",
+  "moveFailed": "Impossible de déplacer {{file}} : {{reason}}",
+  "verifying": "Steam vérifie les fichiers du jeu",
+  "steam": {
+    "title": "Utilitaires Steam",
+    "description": "Correctifs pour les téléchargements et les installations, pour la bibliothèque Steam où se trouve ce jeu. Fermez d'abord Steam : il réécrit ses fichiers en quittant.",
+    "nothing": "Il n'y a rien à faire.",
+    "itemCount_one": "{{count}} élément :",
+    "itemCount_many": "{{count}} d'éléments :",
+    "itemCount_other": "{{count}} éléments :",
+    "deleteFailed": "Impossible de supprimer {{file}} : {{reason}}",
+    "utilities": {
+      "ResetGameFiles": {
+        "label": "Réinitialiser les fichiers du jeu",
+        "button": "Réinitialiser les fichiers du jeu",
+        "description": "Supprime les fichiers du jeu et demande à Steam de les télécharger à nouveau. Votre dossier Mods est conservé.",
+        "confirmTitle": "Réinitialiser les fichiers du jeu ?",
+        "confirmBody": "Ces éléments sont supprimés définitivement du dossier du jeu, et non déplacés dans la corbeille. Votre dossier Mods est conservé. Steam vérifie ensuite le jeu et télécharge ce qui manque.",
+        "action": "Supprimer et vérifier",
+        "done": "Fichiers du jeu supprimés. Steam les télécharge à nouveau."
+      },
+      "ResetWorkshopMods": {
+        "label": "Réinitialiser les mods du Workshop",
+        "button": "Réinitialiser les mods du Workshop",
+        "description": "Supprime tous les mods du Workshop téléchargés et demande à Steam de les télécharger à nouveau.",
+        "confirmTitle": "Réinitialiser les mods du Workshop ?",
+        "confirmBody": "Les dossiers de ces mods du Workshop sont supprimés définitivement, et non déplacés dans la corbeille. Steam vérifie ensuite le jeu et télécharge à nouveau les mods ; vous restez abonné.",
+        "action": "Supprimer et retélécharger",
+        "done_one": "{{count}} mod du Workshop supprimé. Steam le télécharge à nouveau.",
+        "done_many": "{{count}} de mods du Workshop supprimés. Steam les télécharge à nouveau.",
+        "done_other": "{{count}} mods du Workshop supprimés. Steam les télécharge à nouveau."
+      },
+      "ClearDownloadCache": {
+        "label": "Vider le cache de téléchargement",
+        "button": "Vider le cache",
+        "description": "Supprime le dossier des téléchargements inachevés de Steam, pour corriger les téléchargements bloqués.",
+        "confirmTitle": "Vider le cache de téléchargement de Steam ?",
+        "confirmBody": "Ce dossier est supprimé définitivement. Les téléchargements inachevés repartent de zéro. Redémarrez Steam ensuite.",
+        "action": "Supprimer le dossier",
+        "done": "Le cache de téléchargement de Steam est vidé. Redémarrez Steam."
+      },
+      "RepairLibrary": {
+        "label": "Réparer la bibliothèque Steam",
+        "button": "Réparer la bibliothèque",
+        "description": "Demande à Steam de vérifier les fichiers de chaque jeu installé dans cette bibliothèque.",
+        "confirmTitle": "Vérifier chaque jeu de la bibliothèque ?",
+        "confirmBody": "Steam vérifie les jeux ayant ces ID d'application, l'un après l'autre. Cela peut prendre beaucoup de temps. Oxisort ne supprime rien.",
+        "action": "Vérifier les jeux",
+        "done_one": "Steam vérifie {{count}} jeu",
+        "done_many": "Steam vérifie {{count}} de jeux",
+        "done_other": "Steam vérifie {{count}} jeux"
+      },
+      "CleanOrphanEntries": {
+        "label": "Nettoyer les entrées orphelines du Workshop",
+        "button": "Nettoyer les entrées",
+        "description": "Retire les éléments du Workshop que Steam liste encore alors que leur dossier a disparu.",
+        "confirmTitle": "Retirer les entrées orphelines du Workshop ?",
+        "confirmBody": "Ces éléments sont retirés du fichier appworkshop de Steam parce que leur dossier n'existe pas. Une copie du fichier est enregistrée à côté avec l'extension .backup.",
+        "action": "Retirer les entrées",
+        "done_one": "{{count}} entrée orpheline retirée",
+        "done_many": "{{count}} d'entrées orphelines retirées",
+        "done_other": "{{count}} entrées orphelines retirées"
+      }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "Réglages des mods",
+      "description": "Supprime les réglages enregistrés par les mods dans le dossier Config, afin que chaque mod reparte de ses valeurs par défaut. Les réglages propres au jeu et votre liste de mods actifs sont conservés.",
+      "button": "Réinitialiser les réglages des mods",
+      "confirm": "Réinitialiser les réglages des mods ?"
+    },
+    "game-settings": {
+      "label": "Réglages du jeu",
+      "description": "Supprime ModsConfig.xml, Prefs.xml et KeyPrefs.xml, ce qui réinitialise les options du jeu, les raccourcis clavier et la liste de mods actifs. Lancez ensuite le jeu une fois via Steam pour régénérer ModsConfig.xml.",
+      "button": "Réinitialiser les réglages du jeu",
+      "confirm": "Réinitialiser les réglages du jeu ?"
+    }
+  }
+}
