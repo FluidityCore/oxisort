@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use reqwest::Url;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -146,12 +146,39 @@ fn is_allowed_host(host: &str) -> bool {
     })
 }
 
+/// The words on the toolbar, in the interface's language. The script runs in
+/// remote pages and can't ask the app, so they go in with it. `add_all`,
+/// `add_missing` and `list` hold `{count}` where the number goes.
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
+pub struct ToolbarLabels {
+    pub back: String,
+    pub address: String,
+    pub installed: String,
+    pub added: String,
+    pub add_to_list: String,
+    pub add_all: String,
+    pub add_missing: String,
+    pub subscribe: String,
+    pub list: String,
+}
+
+/// The toolbar script, preceded by the labels it shows.
+fn toolbar_script(labels: &ToolbarLabels) -> Result<String, CommandError> {
+    let json =
+        serde_json::to_string(labels).map_err(|error| CommandError::Internal(error.to_string()))?;
+    Ok(format!(
+        "window.__oxisortLabels = {json};
+{TOOLBAR_SCRIPT}"
+    ))
+}
+
 /// Opens the browser window on `start_url`, or brings the open one to the front.
 pub fn open(
     app: &AppHandle,
     game_id: &str,
     title: &str,
     start_url: &str,
+    labels: &ToolbarLabels,
 ) -> Result<(), CommandError> {
     if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
         return window
@@ -161,6 +188,7 @@ pub fn open(
     let url = start_url
         .parse()
         .map_err(|_| CommandError::Internal(format!("invalid Workshop URL: {start_url}")))?;
+    let script = toolbar_script(labels)?;
     let handle = app.clone();
     let game = game_id.to_string();
     let shown_game = game_id.to_string();
@@ -169,7 +197,7 @@ pub fn open(
     WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::External(url))
         .title(title)
         .inner_size(1100.0, 800.0)
-        .initialization_script(TOOLBAR_SCRIPT)
+        .initialization_script(script)
         .on_navigation(move |url| allow_navigation(&handle, &game, &current, url))
         .on_page_load(move |window, payload| {
             if let Ok(mut page) = loading.lock() {

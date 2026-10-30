@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { isUnreadableDeletable } from "@/lib/integrity";
+import { isUnreadableDeletable, scanIssueText } from "@/lib/integrity";
 import type { GamePaths, ScanIssue } from "@/lib/types";
 
 type UnreadableModsDialogProps = {
@@ -60,7 +60,7 @@ export function UnreadableModsDialog(props: UnreadableModsDialogProps) {
               />
               <div className="min-w-0 flex-1">
                 <p className="break-all">{issue.path}</p>
-                <p className="text-muted-foreground">{issue.message}</p>
+                <p className="text-muted-foreground">{scanIssueText(issue)}</p>
               </div>
               <Button variant="ghost" size="xs" onClick={() => props.onIgnore([issue.path])}>
                 {t("integrity.unreadable.ignore")}

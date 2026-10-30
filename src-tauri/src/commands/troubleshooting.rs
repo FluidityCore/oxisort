@@ -13,8 +13,6 @@ use crate::url::open_url;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
 pub struct ConfigResetInfo {
     pub id: String,
-    pub label: String,
-    pub description: String,
     /// Names of the files that would go to the trash.
     pub files: Vec<String>,
 }
@@ -154,8 +152,6 @@ fn resets_of(
 fn info(reset: &ConfigReset) -> ConfigResetInfo {
     ConfigResetInfo {
         id: reset.id.clone(),
-        label: reset.label.clone(),
-        description: reset.description.clone(),
         files: reset.files.iter().map(|file| file_name(file)).collect(),
     }
 }
@@ -199,8 +195,6 @@ mod tests {
     fn reset(id: &str, files: &[&str]) -> ConfigReset {
         ConfigReset {
             id: id.into(),
-            label: format!("{id} label"),
-            description: format!("{id} description"),
             files: files
                 .iter()
                 .map(|file| PathBuf::from("Config").join(file))
@@ -212,7 +206,7 @@ mod tests {
     fn describes_a_group_by_file_names_not_paths() {
         let described = info(&reset("mods", &["A.xml", "B.xml"]));
         assert_eq!(described.files, ["A.xml", "B.xml"]);
-        assert_eq!(described.label, "mods label");
+        assert_eq!(described.id, "mods");
     }
 
     #[test]

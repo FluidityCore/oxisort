@@ -13,7 +13,12 @@
   "folders": {
     "label": "Carpetas",
     "loading": "Cargando carpetas…",
-    "none": "No hay carpetas disponibles"
+    "none": "No hay carpetas disponibles",
+    "game": "Carpeta del juego",
+    "config": "Configuración del juego",
+    "logs": "Registros",
+    "modRoot": "Mods: {{source}}",
+    "app": "Configuración de Oxisort"
   },
   "game": {
     "label": "Juego",

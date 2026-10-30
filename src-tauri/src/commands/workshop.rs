@@ -2,7 +2,7 @@ use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
 use crate::state::AppState;
-use crate::workshop_browser;
+use crate::workshop_browser::{self, ToolbarLabels};
 use crate::workshop_downloads;
 
 /// Opens the game's Workshop in its own window, where the user can browse and
@@ -16,6 +16,7 @@ pub async fn open_workshop_browser(
     app: AppHandle,
     state: State<'_, AppState>,
     game_id: String,
+    labels: ToolbarLabels,
 ) -> Result<(), CommandError> {
     let adapter = state.adapter(&game_id)?;
     // With no search text, the search page lists the game's whole Workshop.
@@ -23,7 +24,7 @@ pub async fn open_workshop_browser(
         .mod_search_url("")
         .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no Workshop")))?;
     let title = format!("Workshop - {}", adapter.display_name());
-    workshop_browser::open(&app, &game_id, &title, &url)
+    workshop_browser::open(&app, &game_id, &title, &url, &labels)
 }
 
 /// The items to subscribe to for a Workshop page: the children of a

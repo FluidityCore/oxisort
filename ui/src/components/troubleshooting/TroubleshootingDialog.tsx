@@ -22,6 +22,7 @@ import {
 import type { ConfigResetInfo } from "@/bindings";
 import { SteamUtilities } from "@/components/troubleshooting/SteamUtilities";
 import type { useTroubleshooting } from "@/hooks/useTroubleshooting";
+import { resetTexts } from "@/lib/configResets";
 
 type TroubleshootingDialogProps = { troubleshooting: ReturnType<typeof useTroubleshooting> };
 
@@ -66,15 +67,16 @@ export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialog
 type ResetOptionProps = { reset: ConfigResetInfo; onRequest: (reset: ConfigResetInfo) => void };
 
 function ResetOption({ reset, onRequest }: ResetOptionProps) {
-  const { t } = useTranslation();
+  useTranslation();
+  const texts = resetTexts(reset.id);
   return (
     <li className="flex items-start gap-3 text-sm">
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{reset.label}</p>
-        <p className="text-xs text-muted-foreground">{reset.description}</p>
+        <p className="font-medium">{texts.label}</p>
+        <p className="text-xs text-muted-foreground">{texts.description}</p>
       </div>
       <Button variant="outline" size="sm" onClick={() => onRequest(reset)}>
-        <Trash2 /> {t("troubleshooting.reset", { label: reset.label.toLowerCase() })}
+        <Trash2 /> {texts.button}
       </Button>
     </li>
   );
@@ -87,9 +89,7 @@ function ConfirmResetDialog({ troubleshooting }: TroubleshootingDialogProps) {
     <AlertDialog open={pending !== null} onOpenChange={(next) => !next && cancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {t("troubleshooting.confirm.title", { label: pending?.label.toLowerCase() })}
-          </AlertDialogTitle>
+          <AlertDialogTitle>{pending ? resetTexts(pending.id).confirm : ""}</AlertDialogTitle>
           <AlertDialogDescription>
             {t("troubleshooting.confirm.files", { count: pending?.files.length ?? 0 })}
           </AlertDialogDescription>

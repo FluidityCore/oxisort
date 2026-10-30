@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanReport};
+use oxisort_core::{GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport};
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -58,7 +58,7 @@ fn collect_mod_dirs(roots: &[ModRoot]) -> (Vec<(PathBuf, &str)>, Vec<ScanIssue>)
 }
 
 fn scan_mod(dir: &Path, source: &str, game_version: Option<&str>) -> Result<Mod, ScanIssue> {
-    let about_path = find_about(dir).ok_or_else(|| issue(dir, "missing About/About.xml".into()))?;
+    let about_path = find_about(dir).ok_or_else(|| missing_manifest(dir))?;
     let xml = fs::read_to_string(&about_path).map_err(|e| issue(&about_path, e.to_string()))?;
     let about = parse_about(&xml, game_version).map_err(|e| issue(&about_path, e.to_string()))?;
     Ok(to_mod(about, dir, source))
@@ -139,6 +139,15 @@ fn folder_name(dir: &Path) -> String {
 fn issue(path: &Path, message: String) -> ScanIssue {
     ScanIssue {
         path: path.to_path_buf(),
+        kind: ScanIssueKind::Failed,
         message,
+    }
+}
+
+fn missing_manifest(dir: &Path) -> ScanIssue {
+    ScanIssue {
+        path: dir.to_path_buf(),
+        kind: ScanIssueKind::MissingManifest,
+        message: "missing About/About.xml".into(),
     }
 }

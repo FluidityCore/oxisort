@@ -21,19 +21,10 @@ pub fn config_resets(config_dir: &Path) -> Vec<ConfigReset> {
     [
         ConfigReset {
             id: MOD_SETTINGS_ID.into(),
-            label: "Mod settings".into(),
-            description: "Deletes the settings mods saved in the Config folder, so every mod \
-                starts with its defaults. The game's own settings and your active mod list stay."
-                .into(),
             files: mods,
         },
         ConfigReset {
             id: GAME_SETTINGS_ID.into(),
-            label: "Game settings".into(),
-            description: "Deletes ModsConfig.xml, Prefs.xml and KeyPrefs.xml, which resets the \
-                game's options, key bindings and active mod list. Launch the game once through \
-                Steam afterwards to regenerate ModsConfig.xml."
-                .into(),
             files: game,
         },
     ]

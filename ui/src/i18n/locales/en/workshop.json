@@ -42,5 +42,16 @@
     "added_one": "Added {{count}} item to the download list",
     "added_other": "Added {{count}} items to the download list",
     "nothingNew": "Nothing new to add: {{listed}} already on the list, {{installed}} already installed"
+  },
+  "browser": {
+    "back": "Back",
+    "address": "Address",
+    "installed": "Installed",
+    "added": "Added",
+    "addToList": "Add to list",
+    "addAll": "Add all ({count})",
+    "addMissing": "Add missing ({count})",
+    "subscribe": "Subscribe",
+    "list": "List: {count}"
   }
 }

@@ -6,9 +6,7 @@
     "verifyFiles": "Verify game files through Steam",
     "openConfigFolder": "Open config folder"
   },
-  "reset": "Reset {{label}}",
   "confirm": {
-    "title": "Reset {{label}}?",
     "files_one": "This file is moved to the trash:",
     "files_other": "These {{count}} files are moved to the trash:",
     "moveToTrash": "Move to trash"
@@ -73,6 +71,20 @@
         "done_one": "{{count}} orphan entry removed",
         "done_other": "{{count}} orphan entries removed"
       }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "Mod settings",
+      "description": "Deletes the settings mods saved in the Config folder, so every mod starts with its defaults. The game's own settings and your active mod list stay.",
+      "button": "Reset mod settings",
+      "confirm": "Reset mod settings?"
+    },
+    "game-settings": {
+      "label": "Game settings",
+      "description": "Deletes ModsConfig.xml, Prefs.xml and KeyPrefs.xml, which resets the game's options, key bindings and active mod list. Launch the game once through Steam afterwards to regenerate ModsConfig.xml.",
+      "button": "Reset game settings",
+      "confirm": "Reset game settings?"
     }
   }
 }

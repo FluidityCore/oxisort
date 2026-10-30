@@ -17,6 +17,7 @@ import {
 import { useSteamCmd } from "@/hooks/useSteamCmd";
 import { useWorkshopSubscribe } from "@/hooks/useWorkshopSubscribe";
 import { describeError } from "@/lib/messages";
+import { toolbarLabels } from "@/lib/toolbarLabels";
 import type { ScanResult } from "@/lib/types";
 
 type WorkshopMenuProps = {
@@ -43,7 +44,7 @@ export function WorkshopMenu({
   const [acfOpen, setAcfOpen] = useState(false);
   const subscription = useWorkshopSubscribe(gameId, onRescan);
   const open = async () => {
-    const result = await commands.openWorkshopBrowser(gameId);
+    const result = await commands.openWorkshopBrowser(gameId, toolbarLabels());
     if (result.status === "error") toast.error(describeError(result.error));
   };
   return (

@@ -17,6 +17,7 @@ import type { DuplicateGroup } from "@/lib/integrity";
 import { describeError } from "@/lib/messages";
 import { isDeletable } from "@/lib/modActions";
 import { formatModified } from "@/lib/modDetails";
+import { sourceLabel } from "@/lib/sourceLabel";
 import type { FolderStats, Mod } from "@/lib/types";
 
 type DuplicateModsDialogProps = {
@@ -139,7 +140,7 @@ function CopyRow({ copy, used, modified, checked, onToggle }: CopyRowProps) {
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={used ? "secondary" : "outline"}>{copy.source}</Badge>
+          <Badge variant={used ? "secondary" : "outline"}>{sourceLabel(copy.source)}</Badge>
           {used && <span className="text-muted-foreground">{t("integrity.duplicates.used")}</span>}
           <span>
             {copy.version

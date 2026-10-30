@@ -261,5 +261,10 @@
       "notes": "Notes",
       "tags": "Tags"
     }
+  },
+  "source": {
+    "official": "official",
+    "local": "local",
+    "workshop": "workshop"
   }
 }

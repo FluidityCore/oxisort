@@ -1,6 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{GameAdapter, GamePaths, Issue, RuleSet, ScanIssue, ScanReport, sort, validate};
+use oxisort_core::{
+    GameAdapter, GamePaths, Issue, RuleSet, ScanIssue, ScanIssueKind, ScanReport, sort, validate,
+};
 use serde::Serialize;
 use tauri::State;
 
@@ -210,7 +212,11 @@ fn load(
 }
 
 fn issue(path: PathBuf, message: String) -> ScanIssue {
-    ScanIssue { path, message }
+    ScanIssue {
+        path,
+        kind: ScanIssueKind::Failed,
+        message,
+    }
 }
 
 fn describe(error: &CommandError) -> String {

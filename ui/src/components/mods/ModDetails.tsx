@@ -11,6 +11,7 @@ import { useModPreview } from "@/hooks/useModPreview";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
 import { extraFields, formatBytes } from "@/lib/modDetails";
+import { sourceLabel } from "@/lib/sourceLabel";
 import type {
   CommunityRulesForMod,
   Issue,
@@ -161,7 +162,7 @@ function Summary({ mod, size }: { mod: Mod; size: number | undefined }) {
         <p className="font-mono text-xs break-all text-muted-foreground">{mod.id.id}</p>
       </header>
       <div className="flex flex-wrap gap-1">
-        <Badge variant="secondary">{mod.source}</Badge>
+        <Badge variant="secondary">{sourceLabel(mod.source)}</Badge>
         {mod.version && <Badge variant="outline">v{mod.version}</Badge>}
         {mod.supported_versions.map((v) => (
           <Badge key={v} variant="outline">
@@ -215,7 +216,7 @@ function Copies({ copies }: { copies: Mod[] }) {
         {copies.map((copy, i) => (
           <li key={copy.path} className="text-xs break-all">
             <Badge variant={i === 0 ? "secondary" : "outline"}>
-              {i === 0 ? t("mods.details.used") : copy.source}
+              {i === 0 ? t("mods.details.used") : sourceLabel(copy.source)}
             </Badge>{" "}
             {copy.path}
           </li>

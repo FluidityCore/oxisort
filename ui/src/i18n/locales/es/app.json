@@ -47,13 +47,18 @@
     "view": "Ver",
     "missing_one": "{{count}} mod de la lista no está instalado: {{names}}",
     "missing_other": "{{count}} mods de la lista no están instalados: {{names}}",
+    "missing_many": "{{count}} mods de la lista no están instalados: {{names}}",
     "imported_one": "Se importó {{count}} mod. Guarda para aplicarlo al juego.",
     "imported_other": "Se importaron {{count}} mods. Guarda para aplicarlos al juego.",
+    "imported_many": "Se importaron {{count}} mods. Guarda para aplicarlos al juego.",
     "appended_one": "Se agregó {{count}} mod. Guarda para aplicarlo al juego.",
     "appended_other": "Se agregaron {{count}} mods. Guarda para aplicarlos al juego.",
+    "appended_many": "Se agregaron {{count}} mods. Guarda para aplicarlos al juego.",
     "exported_one": "Se exportó {{count}} mod a {{path}}",
     "exported_other": "Se exportaron {{count}} mods a {{path}}",
+    "exported_many": "Se exportaron {{count}} mods a {{path}}",
     "copied_one": "Se copió {{count}} mod al portapapeles",
-    "copied_other": "Se copiaron {{count}} mods al portapapeles"
+    "copied_other": "Se copiaron {{count}} mods al portapapeles",
+    "copied_many": "Se copiaron {{count}} mods al portapapeles"
   }
 }

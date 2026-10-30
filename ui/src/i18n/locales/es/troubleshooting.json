@@ -6,15 +6,15 @@
     "verifyFiles": "Verificar los archivos del juego con Steam",
     "openConfigFolder": "Abrir carpeta de configuración"
   },
-  "reset": "Restablecer {{label}}",
   "confirm": {
-    "title": "¿Restablecer {{label}}?",
     "files_one": "Este archivo se moverá a la papelera:",
     "files_other": "Estos {{count}} archivos se moverán a la papelera:",
+    "files_many": "Estos {{count}} archivos se moverán a la papelera:",
     "moveToTrash": "Mover a la papelera"
   },
   "moved_one": "Se movió {{count}} archivo a la papelera",
   "moved_other": "Se movieron {{count}} archivos a la papelera",
+  "moved_many": "Se movieron {{count}} archivos a la papelera",
   "moveFailed": "No se pudo mover {{file}}: {{reason}}",
   "verifying": "Steam está verificando los archivos del juego",
   "steam": {
@@ -23,6 +23,7 @@
     "nothing": "No hay nada que hacer.",
     "itemCount_one": "{{count}} elemento:",
     "itemCount_other": "{{count}} elementos:",
+    "itemCount_many": "{{count}} elementos:",
     "deleteFailed": "No se pudo eliminar {{file}}: {{reason}}",
     "utilities": {
       "ResetGameFiles": {
@@ -42,7 +43,8 @@
         "confirmBody": "Las carpetas de estos mods del Workshop se eliminan de forma definitiva, sin pasar por la papelera. Después Steam verifica el juego y descarga los mods otra vez; sigues suscrito.",
         "action": "Eliminar y descargar de nuevo",
         "done_one": "{{count}} mod del Workshop eliminado. Steam lo está descargando de nuevo.",
-        "done_other": "{{count}} mods del Workshop eliminados. Steam los está descargando de nuevo."
+        "done_other": "{{count}} mods del Workshop eliminados. Steam los está descargando de nuevo.",
+        "done_many": "{{count}} mods del Workshop eliminados. Steam los está descargando de nuevo."
       },
       "ClearDownloadCache": {
         "label": "Limpiar caché de descargas",
@@ -61,7 +63,8 @@
         "confirmBody": "Steam verifica los juegos con estos ids de aplicación, uno tras otro. Puede tardar bastante. Oxisort no elimina nada.",
         "action": "Verificar juegos",
         "done_one": "Steam está verificando {{count}} juego",
-        "done_other": "Steam está verificando {{count}} juegos"
+        "done_other": "Steam está verificando {{count}} juegos",
+        "done_many": "Steam está verificando {{count}} juegos"
       },
       "CleanOrphanEntries": {
         "label": "Limpiar entradas huérfanas del Workshop",
@@ -71,8 +74,23 @@
         "confirmBody": "Estos elementos se quitan del archivo appworkshop de Steam porque su carpeta no existe. Se guarda una copia del archivo a su lado con la extensión .backup.",
         "action": "Quitar entradas",
         "done_one": "{{count}} entrada huérfana quitada",
-        "done_other": "{{count}} entradas huérfanas quitadas"
+        "done_other": "{{count}} entradas huérfanas quitadas",
+        "done_many": "{{count}} entradas huérfanas quitadas"
       }
+    }
+  },
+  "resets": {
+    "mod-settings": {
+      "label": "Ajustes de los mods",
+      "description": "Elimina los ajustes que los mods guardaron en la carpeta Config, así cada mod vuelve a sus valores por defecto. Los ajustes del propio juego y tu lista de mods activos se conservan.",
+      "button": "Restablecer los ajustes de los mods",
+      "confirm": "¿Restablecer los ajustes de los mods?"
+    },
+    "game-settings": {
+      "label": "Ajustes del juego",
+      "description": "Elimina ModsConfig.xml, Prefs.xml y KeyPrefs.xml, lo que restablece las opciones del juego, los atajos de teclado y la lista de mods activos. Después, inicia el juego una vez desde Steam para que se regenere ModsConfig.xml.",
+      "button": "Restablecer los ajustes del juego",
+      "confirm": "¿Restablecer los ajustes del juego?"
     }
   }
 }
