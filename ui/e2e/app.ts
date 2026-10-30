@@ -101,6 +101,7 @@ function launch(
       ...process.env,
       OXISORT_CONFIG_DIR: sandbox.configDir,
       OXISORT_HOME: sandbox.homeDir,
+      OXISORT_STEAM_ROOT: join(sandbox.root, "steam-library"),
       OXISORT_STEAM_API_URL: steamApiUrl,
       OXISORT_STEAM_HELPER: steamHelper,
       OXISORT_OPEN_URL_LOG: sandbox.openUrlLog,

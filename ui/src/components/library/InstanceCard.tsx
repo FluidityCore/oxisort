@@ -1,38 +1,85 @@
-import { Copy, Download, Pencil, Play, Trash2 } from "lucide-react";
+import { Copy, Download, Gamepad2, Pencil, Play, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { InstanceSummary_Serialize } from "@/bindings";
 import type { InstanceDialog } from "@/components/instances/InstanceDialogs";
 import { Button } from "@/components/ui/button";
+import { InstanceCoverMenu, type CoverActions } from "@/components/library/InstanceCoverMenu";
+import { useLibraryImage } from "@/hooks/useLibraryImage";
 
-type CardProps = {
+type CardProps = CoverActions & {
   instance: InstanceSummary_Serialize;
   onOpen: (key: string, launch?: boolean) => void;
   onDialog: (kind: InstanceDialog, key: string) => void;
   onBackup: (key: string) => void;
+  hero: string | null;
+  list: boolean;
+  revision: number;
 };
 
-export function InstanceCard({ instance, ...actions }: CardProps) {
+export function InstanceCard({ instance, hero, list, revision, ...actions }: CardProps) {
   const { t } = useTranslation();
   return (
     <article
       aria-label={instance.name}
-      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-4"
+      className={`flex overflow-hidden rounded-xl border bg-card ${list ? "flex-row" : "flex-col"}`}
     >
-      <div className="min-w-0 flex-1">
-        <h2 className="text-lg font-semibold">
-          {instance.is_default ? t("instances.default") : instance.name}
-        </h2>
-        <InstanceDetails instance={instance} />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => actions.onOpen(instance.key)}>{t("app.library.open")}</Button>
-        <Button variant="outline" onClick={() => actions.onOpen(instance.key, true)}>
-          <Play />
-          {t("toolbar.play")}
-        </Button>
-        <InstanceActions instance={instance} {...actions} />
+      <InstanceArtwork instance={instance} hero={hero} list={list} revision={revision} />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-4 p-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold">
+            {instance.is_default ? t("instances.default") : instance.name}
+          </h2>
+          <InstanceDetails instance={instance} />
+        </div>
+        <InstanceButtons instance={instance} {...actions} />
       </div>
     </article>
+  );
+}
+
+function InstanceArtwork({
+  instance,
+  hero,
+  list,
+  revision,
+}: Pick<CardProps, "instance" | "hero" | "list" | "revision">) {
+  const cover = useLibraryImage(instance.key, "cover", revision, instance.has_cover).data;
+  const src = cover ?? hero;
+  return (
+    <div
+      className={`shrink-0 overflow-hidden bg-muted ${list ? "m-3 h-20 w-28 self-center rounded-md" : "h-36 w-full"}`}
+    >
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          data-testid="instance-cover"
+          data-source={cover ? "instance" : "game"}
+          className="size-full object-cover"
+        />
+      ) : (
+        <div className="flex size-full min-h-24 items-center justify-center">
+          <Gamepad2 className="size-10 text-muted-foreground" aria-hidden="true" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ActionProps = Omit<CardProps, "hero" | "list" | "revision">;
+
+function InstanceButtons({ instance, ...actions }: ActionProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button onClick={() => actions.onOpen(instance.key)}>{t("app.library.open")}</Button>
+      <Button variant="outline" onClick={() => actions.onOpen(instance.key, true)}>
+        <Play />
+        {t("toolbar.play")}
+      </Button>
+      <InstanceActions instance={instance} {...actions} />
+      <InstanceCoverMenu instanceKey={instance.key} hasCover={instance.has_cover} {...actions} />
+    </div>
   );
 }
 
@@ -60,7 +107,21 @@ function InstanceDetails({ instance }: Pick<CardProps, "instance">) {
   );
 }
 
-function InstanceActions({ instance, onDialog, onBackup }: Omit<CardProps, "onOpen">) {
+function InstanceActions(props: ActionProps) {
+  const actions = useInstanceActions(props);
+  return (
+    <div className="flex flex-wrap gap-1">
+      {actions.map(({ icon: Icon, label, run, disabled }) => (
+        <Button key={label} variant="ghost" size="sm" disabled={disabled} onClick={run}>
+          <Icon />
+          {label}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function useInstanceActions({ instance, onDialog, onBackup }: ActionProps) {
   const { t } = useTranslation();
   const actions = [
     { icon: Copy, label: t("app.library.duplicate"), run: () => onDialog("clone", instance.key) },
@@ -78,14 +139,5 @@ function InstanceActions({ instance, onDialog, onBackup }: Omit<CardProps, "onOp
       disabled: instance.is_default,
     },
   ];
-  return (
-    <div className="flex flex-wrap gap-1">
-      {actions.map(({ icon: Icon, label, run, disabled }) => (
-        <Button key={label} variant="ghost" size="sm" disabled={disabled} onClick={run}>
-          <Icon />
-          {label}
-        </Button>
-      ))}
-    </div>
-  );
+  return actions;
 }

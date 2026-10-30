@@ -33,5 +33,10 @@
   "restore": "バックアップから復元…",
   "created": "{{name}}を作成しました",
   "backedUp": "バックアップを{{path}}に保存しました",
-  "restored": "{{name}}として復元しました"
+  "restored": "{{name}}として復元しました",
+  "cover": {
+    "menu": "カバー",
+    "change": "カバーを変更",
+    "remove": "カバーを削除"
+  }
 }

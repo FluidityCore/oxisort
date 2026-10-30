@@ -33,5 +33,10 @@
   "restore": "백업에서 복원…",
   "created": "{{name}}을(를) 만들었습니다",
   "backedUp": "백업을 {{path}}에 저장했습니다",
-  "restored": "{{name}}(으)로 복원했습니다"
+  "restored": "{{name}}(으)로 복원했습니다",
+  "cover": {
+    "menu": "표지",
+    "change": "표지 변경",
+    "remove": "표지 제거"
+  }
 }
