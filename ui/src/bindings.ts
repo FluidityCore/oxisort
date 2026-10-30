@@ -82,6 +82,16 @@ export const commands = {
 	/**  Saves where a database comes from, after checking the URL or file. */
 	setDatabaseSource: (gameId: string, database: Database, source: DatabaseSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_database_source", { gameId, database, source })),
 	setUpdateDatabasesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_update_databases_on_start", { enabled })),
+	setWatchModFolders: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_watch_mod_folders", { enabled })),
+	/**
+	 *  Starts watching the mod folders the last scan of `game_id` found, and the
+	 *  Workshop `.acf` files, and returns at once. After each burst of changes
+	 *  `on_event` gets [`ModWatchEvent::Changed`]; `watch_id` (chosen by the UI)
+	 *  names the watch for [`stop_mod_watch`].
+	 */
+	startModWatch: (gameId: string, watchId: string, onEvent: Channel<ModWatchEvent>) => typedError<null, CommandError>(__TAURI_INVOKE("start_mod_watch", { gameId, watchId, onEvent })),
+	/**  Stops the watch `watch_id`. Does nothing if it already ended. */
+	stopModWatch: (watchId: string) => __TAURI_INVOKE<void>("stop_mod_watch", { watchId }),
 	/**  Saves whether sorting skips the review of the active mods' unmet dependencies. */
 	setSkipDependencyReview: (gameId: string, skip: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_skip_dependency_review", { gameId, skip })),
 	/**  Saves whether a requirement's alternatives stop counting as satisfying it. */
@@ -578,6 +588,8 @@ export type AppSettings_Deserialize = {
 	 *  path goes last.
 	 */
 	editor_args?: string,
+	/**  Scan again when the mod folders or the Workshop `.acf` change on disk. */
+	watch_mod_folders?: boolean,
 };
 
 /**  Settings that belong to the app, not to one game. */
@@ -599,6 +611,8 @@ export type AppSettings_Serialize = {
 	 *  path goes last.
 	 */
 	editor_args: string,
+	/**  Scan again when the mod folders or the Workshop `.acf` change on disk. */
+	watch_mod_folders: boolean,
 };
 
 export type AppUpdate = {
@@ -1269,6 +1283,13 @@ export type ModUpdate = {
 	remote_id: string,
 	url: string,
 };
+
+/**  What a watch sends to the UI. */
+export type ModWatchEvent = 
+/**  The mods changed on disk and have been quiet since: scan again. */
+{ kind: "Changed" } | 
+/**  The watch could not start. It ends. */
+{ kind: "Failed"; message: string };
 
 /**
  *  A mod as seen by Oxisort, independent of the game it belongs to.
