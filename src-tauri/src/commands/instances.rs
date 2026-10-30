@@ -5,7 +5,7 @@ use tauri::{AppHandle, State};
 
 use super::lists::{Dialog, ask_path};
 use crate::error::CommandError;
-use crate::instances::{self, Instance, Seed};
+use crate::instances::{self, Instance, InstanceSummary, Seed};
 use crate::settings::{self, GameSettings};
 use crate::state::AppState;
 
@@ -41,6 +41,18 @@ pub async fn list_instances(
     let game = game_of(&state, &game_id)?.to_string();
     let base = state.config_dir.clone();
     blocking(move || Ok(instances::list(&base, &game))).await
+}
+
+/// Card details from each instance's resolved paths; unavailable fields stay null.
+#[tauri::command]
+#[specta::specta]
+pub async fn list_instance_summaries(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Vec<InstanceSummary>, CommandError> {
+    let adapter = state.adapter(game_of(&state, &game_id)?)?;
+    let base = state.config_dir.clone();
+    blocking(move || Ok(instances::summaries(&base, adapter.as_ref()))).await
 }
 
 /// Makes an instance of the game `game_id` names, started as `seed` says.

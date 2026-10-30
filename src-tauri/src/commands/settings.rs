@@ -56,6 +56,18 @@ pub fn get_app_settings(state: State<'_, AppState>) -> AppSettings {
 
 #[tauri::command]
 #[specta::specta]
+pub fn set_start_on_games_screen(
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.start_on_games_screen = enabled;
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn set_check_updates_on_start(
     state: State<'_, AppState>,
     enabled: bool,

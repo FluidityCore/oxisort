@@ -270,3 +270,23 @@ fn the_newer_color_themes_load_from_their_snake_case_names() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn start_on_games_screen_round_trips_and_old_settings_default_to_false() {
+    let dir = temp_config_dir("start-on-games");
+    assert!(!settings::load_app(&dir).start_on_games_screen);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("app.json"), r#"{"watch_mod_folders":true}"#).unwrap();
+    assert!(!settings::load_app(&dir).start_on_games_screen);
+    for enabled in [true, false] {
+        let current = AppSettings {
+            start_on_games_screen: enabled,
+            ..settings::load_app(&dir)
+        };
+        settings::save_app(&dir, &current).unwrap();
+        let loaded = settings::load_app(&dir);
+        assert_eq!(loaded.start_on_games_screen, enabled);
+        assert!(loaded.watch_mod_folders);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -66,6 +66,8 @@ pub struct GameSettings {
 pub struct AppSettings {
     /// Id of the game the user last picked in the game selector.
     pub selected_game: Option<String>,
+    /// Start at the game library instead of reopening the selected instance.
+    pub start_on_games_screen: bool,
     pub check_updates_on_start: bool,
     /// Download the databases again in the background when the app starts.
     pub update_databases_on_start: bool,
@@ -87,6 +89,7 @@ impl Default for AppSettings {
     fn default() -> Self {
         Self {
             selected_game: None,
+            start_on_games_screen: false,
             check_updates_on_start: true,
             update_databases_on_start: false,
             language: None,
