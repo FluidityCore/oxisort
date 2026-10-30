@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -20,18 +20,28 @@ type ModNoteEditorProps = {
 /** Edits the color, tags and comment of one mod; every change is saved right away. */
 export function ModNoteEditor({ note = NO_NOTE, onChange }: ModNoteEditorProps) {
   const { t } = useTranslation();
+  // The note as the last edit left it: a quick second edit must build on the first, not on the
+  // note as saved so far, or it would undo it.
+  const latest = useRef(note);
+  useEffect(() => {
+    latest.current = note;
+  }, [note]);
+  const change = (patch: Partial<ModNote>) => {
+    latest.current = { ...latest.current, ...patch };
+    onChange(latest.current);
+  };
   return (
     <section
       aria-label={t("mods.notes.title")}
       className="flex flex-col gap-2 rounded-md border p-2"
     >
       <h3 className="text-xs font-medium">{t("mods.notes.title")}</h3>
-      <ColorPicker color={note.color} onPick={(color) => onChange({ ...note, color })} />
-      <Tags tags={note.tags} onChange={(tags) => onChange({ ...note, tags })} />
+      <ColorPicker color={note.color} onPick={(color) => change({ color })} />
+      <Tags tags={note.tags} onChange={(tags) => change({ tags })} />
       <Comment
         key={note.comment}
         comment={note.comment}
-        onCommit={(comment) => onChange({ ...note, comment })}
+        onCommit={(comment) => change({ comment })}
       />
     </section>
   );
