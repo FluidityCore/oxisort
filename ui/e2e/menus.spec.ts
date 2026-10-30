@@ -166,6 +166,28 @@ async function expectFits(app: App, width: number) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/** The game summary (version and folder) must not run under the daily actions. */
+async function expectSummaryClear(app: App) {
+  const { page } = app;
+  const summary = page.getByRole("banner").getByText(app.sandbox.gameDir);
+  const rescan = page
+    .getByRole("banner")
+    .getByRole("button", { name: /^(Rescan|Volver a escanear)/ });
+  const [s, r] = [await summary.boundingBox(), await rescan.boundingBox()];
+  expect(s).not.toBeNull();
+  expect(r).not.toBeNull();
+  const sameRow = Math.abs((s?.y ?? 0) - (r?.y ?? 0)) < (r?.height ?? 0);
+  if (sameRow) expect((s?.x ?? 0) + (s?.width ?? 0)).toBeLessThanOrEqual(r?.x ?? 0);
+}
+
+test("the game folder is cut to fit and shown in full on hover", async ({ app }) => {
+  const { page } = app;
+  await page.setViewportSize({ width: 800, height: 700 });
+  await expectSummaryClear(app);
+  await page.getByRole("banner").getByText(app.sandbox.gameDir).hover();
+  await expect(page.getByRole("tooltip")).toContainText(app.sandbox.gameDir);
+});
+
 test("the bar fits at 1280 px", async ({ app }) => {
   await expectFits(app, 1280);
 });
@@ -186,5 +208,6 @@ test.describe("in Spanish, whose labels are the longest", () => {
     }
     const overflow = await overflowOf(page);
     expect(overflow).toBeLessThanOrEqual(0);
+    await expectSummaryClear(app);
   });
 });
