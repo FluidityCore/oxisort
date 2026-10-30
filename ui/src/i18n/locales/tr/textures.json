@@ -1,0 +1,33 @@
+{
+  "dialog": {
+    "titleClean": "Optimize edilmiş dokuları sil",
+    "titleOptimize": "Dokuları optimize et",
+    "dryRun": " (deneme çalıştırması)",
+    "done": "Bitti"
+  },
+  "summary": {
+    "failed": "todds başarısız oldu: {{error}}",
+    "running": "{{mods}} üzerinde çalışılıyor…",
+    "cancelled": "İptal edildi.",
+    "dryRunFinished": "{{mods}} için deneme çalıştırması bitti.",
+    "finished": "{{mods}} tamamlandı.",
+    "mods_one": "{{count}} mod",
+    "mods_other": "{{count}} mod"
+  },
+  "clean": {
+    "title_one": "Bu modun optimize edilmiş dokuları silinsin mi?",
+    "title_other": "{{count}} modun optimize edilmiş dokuları silinsin mi?",
+    "description": "todds'un oluşturduğu .dds dokuları silinir. Daha sonra yeniden optimize edebilirsiniz.",
+    "confirm": "Dokuları sil"
+  },
+  "installed": "todds kuruldu",
+  "optionsSaved": "todds seçenekleri kaydedildi",
+  "beforeLaunch": {
+    "failedTitle": "Dokular optimize edilemedi",
+    "failedDescription": "{{error}} Oyun yine de başlayabilir; yalnızca dokuları optimize edilmeyecek.",
+    "launchAnyway": "Yine de başlat",
+    "cancelled": "todds iptal edildi"
+  },
+  "orphansDeleted_one": "{{count}} yetim .dds dokusu silindi",
+  "orphansDeleted_other": "{{count}} yetim .dds dokusu silindi"
+}

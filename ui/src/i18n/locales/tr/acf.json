@@ -1,0 +1,30 @@
+{
+  "menu": "Workshop öğeleri…",
+  "title": "Workshop öğeleri",
+  "description": "Steam ve SteamCMD'nin Workshop'tan kurulmuş olarak kaydettikleri. Bir öğeyi kaldırmak, modunun aboneliğini iptal eder (Steam) veya modu siler (SteamCMD).",
+  "column": {
+    "id": "Workshop kimliği",
+    "mod": "Mod",
+    "source": "Kaynak",
+    "updated": "Güncellenme",
+    "touched": "Son değişiklik",
+    "size": "Boyut",
+    "active": "Etkin"
+  },
+  "search": "Ara",
+  "searchColumn": "{{column}} içinde ara",
+  "selectAll": "Gösterilenlerin tümünü seç",
+  "selectRow": "{{id}} öğesini seç",
+  "openPage": "Workshop sayfasını aç",
+  "openPageOf": "{{id}} öğesinin Workshop sayfasını aç",
+  "yes": "Evet",
+  "no": "Hayır",
+  "loading": ".acf dosyaları okunuyor…",
+  "empty": "Öğe yok.",
+  "count": "{{total}} öğeden {{shown}} tanesi",
+  "export": "CSV olarak dışa aktar",
+  "exported_one": "{{count}} öğe şuraya aktarıldı: {{path}}",
+  "exported_other": "{{count}} öğe şuraya aktarıldı: {{path}}",
+  "unsubscribeSelected": "Seçilenlerin aboneliğini iptal et ({{count}})",
+  "deleteSelected": "Seçilenleri sil ({{count}})"
+}

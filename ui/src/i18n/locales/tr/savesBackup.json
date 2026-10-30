@@ -1,0 +1,8 @@
+{
+  "title": "Kayıt yedekleri",
+  "enable": "Oyun her gün ilk başlatıldığında kayıtları yedekle",
+  "saves": "Yedeklenecek en yeni kayıt sayısı",
+  "keep": "Saklanacak yedek sayısı",
+  "openFolder": "Yedek klasörünü aç",
+  "help": "En yeni kayıtları Saves_<date>.zip dosyasında sıkıştırır ve saklanacak sayıyı aşan en eski yedekleri siler. Oyunun başlatılması bunu hiç beklemez."
+}

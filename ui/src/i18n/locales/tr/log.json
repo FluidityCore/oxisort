@@ -1,0 +1,36 @@
+{
+  "refresh": "Yenile",
+  "file": "Günlük dosyası",
+  "truncated": "{{megabytes}} MB'lık günlüğün sonu gösteriliyor (hızlı kalması için başı kesildi)",
+  "size": "{{megabytes}} MB",
+  "loading": "Günlük yükleniyor…",
+  "noFiles": "Günlük dosyası bulunamadı. Oluşmaları için oyunu bir kez başlatın.",
+  "empty": "Bu günlük boş",
+  "filter": "Göster",
+  "kind": {
+    "all": "Tüm satırlar",
+    "info": "Bilgi",
+    "warning": "Uyarılar",
+    "error": "Hatalar",
+    "exception": "İstisnalar",
+    "keyConflict": "Tuş atama çakışmaları",
+    "modProblem": "Mod sorunları"
+  },
+  "search": "Günlükte ara",
+  "mod": "Mod",
+  "allMods": "Tüm modlar",
+  "live": "Canlı",
+  "previousError": "Önceki hata",
+  "nextError": "Sonraki hata",
+  "noMatches": "Filtrelerle eşleşen satır yok",
+  "upload": {
+    "button": "Günlüğü yükle",
+    "confirmTitle": "Günlük PrivateBin'e yüklensin mi?",
+    "confirmBody": "Günlük burada şifrelenir ve üçüncü taraf bir hizmet olan privatebin.net'e gönderilir. Yalnızca bağlantıya sahip olanlar okuyabilir ve 1 hafta sonra silinir. Günlük kullanıcı adınızı ve kullandığınız modları içerebilir.",
+    "confirm": "Yükle",
+    "doneTitle": "Günlük yüklendi",
+    "doneBody": "Bağlantı panoya kopyalandı. Bağlantıya sahip olan herkes günlüğü okuyabilir.",
+    "copy": "Bağlantıyı kopyala",
+    "linkName": "bağlantı"
+  }
+}

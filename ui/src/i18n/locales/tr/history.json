@@ -1,0 +1,31 @@
+{
+  "dialog": {
+    "title": "Geçmiş",
+    "description": "Oyuna kaydedilen listeler. +N / -M, birini geri yüklemenin geçerli listeye kaç mod ekleyip kaç mod çıkaracağını gösterir. Karşılaştırmak için iki liste işaretleyin.",
+    "empty": "Henüz kaydedilmiş liste yok. Her Kaydet işlemi buraya bir liste ekler."
+  },
+  "row": {
+    "mods": "{{count}} mod",
+    "difference": "Fark",
+    "compare": "Karşılaştır",
+    "note": "Not",
+    "notePlaceholder": "Not ekle",
+    "export": "Dışa aktar",
+    "restore": "Geri yükle"
+  },
+  "compare": {
+    "label": "Karşılaştırma",
+    "title": "{{from}} → {{to}}",
+    "same": "Bu iki liste aynı.",
+    "installed": "Farklı olan modlardan {{installed}} tanesi şu an kurulu, {{uninstalled}} tanesi kurulu değil.",
+    "added": "Eklenenler ({{count}})",
+    "removed": "Çıkarılanlar ({{count}})",
+    "reordered": "Sırası değişenler ({{count}})",
+    "notInstalled": "kurulu değil"
+  },
+  "limit": {
+    "label": "Saklanacak liste sayısı",
+    "help": "Eski listeler bir sonraki kayıtta silinir."
+  },
+  "restored": "{{date}} tarihli liste geri yüklendi. Oyuna uygulamak için kaydedin."
+}

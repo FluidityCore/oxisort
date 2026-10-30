@@ -1,0 +1,57 @@
+{
+  "subscribe": {
+    "title": "{{count}} moda abone olunsun mu?",
+    "description": "Bu sayfa bir koleksiyon. Steam tüm öğelerini indirecek.",
+    "confirm": "Abone ol",
+    "progress": "Steam üzerinden abone olunuyor…",
+    "done": "{{count}} moda abone olundu. Steam indiriyor.",
+    "rescan": "Yeniden tara",
+    "failed": "{{id}} öğesine abone olunamadı: {{reason}}"
+  },
+  "catalog": {
+    "notDownloaded": "Henüz indirilmedi.",
+    "status": "{{count}} mod · güncellenme: {{date}}",
+    "updated": "Workshop veritabanı güncellendi: {{count}} mod",
+    "needed": "Workshop veritabanı gerekiyor: Ayarlar > Veritabanları bölümünden indirin."
+  },
+  "translations": {
+    "added_one": "{{count}} çeviri eklendi",
+    "added_other": "{{count}} çeviri eklendi",
+    "none": "Eklenecek çeviri yok"
+  },
+  "blacklist": {
+    "title": "Kara listedeki modlar indirilsin mi?",
+    "description": "Steam DB bu modlara karşı uyarıyor. Bunları atlayabilir veya yine de indirebilirsiniz.",
+    "list": "Kara listedeki modlar",
+    "skip": "Kara listedekileri atla",
+    "download": "Yine de indir"
+  },
+  "downloads": {
+    "title": "Workshop indirme listesi",
+    "description": "Workshop tarayıcısından veya kimlikle eklediğiniz öğeler. Hepsini Steam veya SteamCMD ile indirin.",
+    "placeholder": "Öğe veya koleksiyon kimliği ya da Workshop sayfası URL'si",
+    "input": "Öğe kimliği veya URL",
+    "onlyMissing": "Yalnızca eksikler",
+    "add": "Ekle",
+    "empty": "Liste boş. Workshop tarayıcısından veya kimlikle öğe ekleyin.",
+    "clear": "Listeyi temizle",
+    "remove": "{{name}} öğesini kaldır",
+    "installed": "Kurulu",
+    "withSteam": "Steam ile indir ({{count}})",
+    "withSteamCmd": "SteamCMD ile indir ({{count}})",
+    "added_one": "İndirme listesine {{count}} öğe eklendi",
+    "added_other": "İndirme listesine {{count}} öğe eklendi",
+    "nothingNew": "Eklenecek yeni bir şey yok: {{listed}} zaten listede, {{installed}} zaten kurulu"
+  },
+  "browser": {
+    "back": "Geri",
+    "address": "Adres",
+    "installed": "Kurulu",
+    "added": "Eklendi",
+    "addToList": "Listeye ekle",
+    "addAll": "Tümünü ekle ({count})",
+    "addMissing": "Eksikleri ekle ({count})",
+    "subscribe": "Abone ol",
+    "list": "Liste: {count}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "row": {
+    "title": "Son {{days}} günde güncellendi",
+    "openChangelog": "Son {{days}} günde güncellendi — Workshop değişiklik günlüğünü aç"
+  },
+  "counter": "{{count}} yakın zamanda güncellenen",
+  "counterTitle": "Yalnızca yakın zamanda güncellenen modları göster",
+  "settings": {
+    "title": "Yakın zamanda güncellenen modlar",
+    "days": "Yakın sayılan gün sayısı",
+    "help": "Workshop bir modu bu kadar gün içinde güncellediyse (Workshop zamanı yoksa dosyaları değiştiyse) mod yakın zamanda güncellenmiş sayılır."
+  }
+}

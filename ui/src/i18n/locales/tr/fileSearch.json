@@ -1,0 +1,36 @@
+{
+  "title": "Dosyalarda ara",
+  "description": "Uygulamayı engellemeden modlarınızın dosyalarında metin arar. İstediğiniz zaman durdurabilirsiniz.",
+  "query": "Aranacak metin",
+  "placeholder": "Metin veya desen…",
+  "search": "Ara",
+  "stop": "Durdur",
+  "scope": {
+    "label": "Arama yeri",
+    "all": "Tüm modlar",
+    "active": "Etkin modlar",
+    "inactive": "Devre dışı modlar",
+    "config": "Oyun yapılandırma klasörü"
+  },
+  "options": {
+    "caseSensitive": "Büyük/küçük harf eşleştir",
+    "regex": "Düzenli ifade",
+    "dataOnly": "Yalnızca .{{extension}} dosyaları",
+    "skipTranslations": "Çevirileri atla",
+    "skipGit": ".git klasörünü atla",
+    "skipSource": "Source klasörünü atla",
+    "skipTextures": "Textures klasörünü atla"
+  },
+  "configFolder": "Oyun yapılandırması",
+  "searching_one": "Aranıyor… şu ana kadar {{count}} eşleşme",
+  "searching_other": "Aranıyor… şu ana kadar {{count}} eşleşme",
+  "done_one": "{{files}} dosyada {{count}} eşleşme bulundu",
+  "done_other": "{{files}} dosyada {{count}} eşleşme bulundu",
+  "truncated_one": "{{count}} eşleşmede durduruldu. Gerisini görmek için aramayı daraltın.",
+  "truncated_other": "{{count}} eşleşmede durduruldu. Gerisini görmek için aramayı daraltın.",
+  "cancelled_one": "Arama {{count}} eşleşmeyle durduruldu",
+  "cancelled_other": "Arama {{count}} eşleşmeyle durduruldu",
+  "openFile": "Dosyayı aç",
+  "openFolder": "Klasörde göster",
+  "copyPath": "Yolu kopyala"
+}

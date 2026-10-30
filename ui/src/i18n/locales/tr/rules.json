@@ -1,0 +1,76 @@
+{
+  "dialog": {
+    "title": "Kurallar",
+    "description": "Çeliştiklerinde sizin kurallarınız topluluğunkilerin önüne geçer. Yükleme sırasına uygulamak için sıralayın.",
+    "sortNow": "Şimdi sırala"
+  },
+  "modChoice": {
+    "label": "Mod",
+    "rulesFor": "{{name}} kuralları",
+    "pick": "Düzenlenecek modu seçin",
+    "editAnother": "Başka bir modu düzenle",
+    "modToEdit": "Düzenlenecek mod"
+  },
+  "ignored": {
+    "label": "Yoksayılan sorunlar",
+    "title": "Yoksayılan sorunlar ({{count}})",
+    "none": "Yoksayılan sorun yok.",
+    "stop": "Yoksaymayı bırak",
+    "stopLabel": "{{name}} için {{kind}} yoksaymayı bırak",
+    "added": "Sorun yoksayıldı",
+    "undo": "Geri al"
+  },
+  "picker": {
+    "placeholder": "Kurulu modlarda ara…",
+    "results": "{{label}} sonuçları"
+  },
+  "editor": {
+    "you": "Siz",
+    "community": "Topluluk",
+    "removeFrom": "{{name}} öğesini {{label}} içinden kaldır",
+    "addTo": "{{label}} içine ekle",
+    "tier": "Kademe",
+    "communityTiers": "Topluluk: {{tiers}}",
+    "communityTiersReplaced": "Topluluk: {{tiers}} (seçiminizle değiştirildi)",
+    "about": "About.xml",
+    "commentPlaceholder": "Yorum…",
+    "commentOn": "{{name}} hakkında yorum",
+    "forceTop": "Zorla en üste al",
+    "forceBottom": "Zorla en alta al",
+    "duplicate": {
+      "User": "Başka bir kuralınızın kopyası",
+      "Community": "Topluluk bunu zaten söylüyor"
+    }
+  },
+  "relation": {
+    "load_after": "Şundan sonra yükle",
+    "load_before": "Şundan önce yükle",
+    "incompatible_with": "Şunlarla uyumsuz"
+  },
+  "kind": {
+    "all": "Tüm sorunlar",
+    "missingDependency": "Eksik bağımlılık",
+    "incompatible": "Uyumsuz mod",
+    "duplicate": "Birden fazla kez kurulu",
+    "unsupportedVersion": "Desteklenmeyen oyun sürümü",
+    "orderViolation": "Yanlış yükleme sırası"
+  },
+  "community": {
+    "notDownloaded": "Topluluk kuralları henüz indirilmedi.",
+    "status": "Topluluk kuralları: {{count}} mod · güncellenme: {{date}}",
+    "updated": "Topluluk kuralları güncellendi: {{count}} mod"
+  },
+  "sources": {
+    "about": "Modun kendi kurallarını göster (About.xml)",
+    "community": "Topluluk kurallarını göster"
+  },
+  "files": {
+    "label": "İçe ve dışa aktar",
+    "title": "İçe ve dışa aktar",
+    "description": "Kurallarınızı, yorumlarını ve yoksayılan sorunları bir dosyaya kaydeder. İçe aktarmak mevcut olanların yerine geçer.",
+    "export": "Kuralları dışa aktar…",
+    "import": "Kuralları içe aktar…",
+    "exported": "Kurallar şuraya aktarıldı: {{path}}",
+    "imported": "{{rules}} kural ve {{ignored}} yoksayılan sorun içe aktarıldı"
+  }
+}

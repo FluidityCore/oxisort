@@ -1,0 +1,270 @@
+{
+  "officialContent": {
+    "title": "Resmi içerik eksik",
+    "description": "Şu resmi paketler kurulu olmadığı için oyun bu listeyle başlamayabilir: {{ids}}.",
+    "saveAnyway": "Yine de kaydet"
+  },
+  "deleteDialog": {
+    "title_one": "Bu mod silinsin mi?",
+    "title_other": "{{count}} mod silinsin mi?",
+    "description": "Klasörleri geri dönüşüm kutusuna taşınır ve mod listesi yeniden taranır."
+  },
+  "dnd": {
+    "carrying": "{{count}} mod"
+  },
+  "unsubscribeDialog": {
+    "title_one": "Bu modun aboneliği iptal edilsin mi?",
+    "title_other": "{{count}} modun aboneliği iptal edilsin mi?",
+    "description": "Steam dosyalarını kaldıracak.",
+    "confirm": "Aboneliği iptal et"
+  },
+  "options": {
+    "working": "Çalışıyor…",
+    "failed": "{{id}} için başarısız: {{reason}}",
+    "deleteKeepDds": {
+      "menu": ".dds dosyalarını koruyarak sil…",
+      "title_one": "Bu mod dokuları korunarak silinsin mi?",
+      "title_other": "{{count}} mod dokuları korunarak silinsin mi?",
+      "description": "Klasörlerindeki .dds dokuları dışındaki her şey geri dönüşüm kutusuna taşınır.",
+      "confirm": "Sil",
+      "done_one": "{{count}} mod silindi, .dds dokuları korundu",
+      "done_other": "{{count}} mod silindi, .dds dokuları korundu"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "Sil ve aboneliği iptal et…",
+      "title_one": "Bu mod silinsin ve aboneliği iptal edilsin mi?",
+      "title_other": "{{count}} mod silinsin ve abonelikleri iptal edilsin mi?",
+      "description": "Steam aboneliklerini iptal eder ve klasörleri hemen geri dönüşüm kutusuna taşınır.",
+      "confirm": "Sil ve aboneliği iptal et",
+      "done_one": "{{count}} mod silindi ve aboneliği iptal edildi",
+      "done_other": "{{count}} mod silindi ve abonelikleri iptal edildi"
+    },
+    "resubscribe": {
+      "menu": "Yeniden abone ol…",
+      "title_one": "Bu moda yeniden abone olunsun mu?",
+      "title_other": "{{count}} moda yeniden abone olunsun mu?",
+      "description": "Steam aboneliği iptal edip yeniden abone olur, böylece modlar baştan indirilir. Önce klasörleri temizlenir, yalnızca .dds dokuları korunur.",
+      "confirm": "Yeniden abone ol",
+      "done_one": "{{count}} moda yeniden abone olundu. Steam indiriyor.",
+      "done_other": "{{count}} moda yeniden abone olundu. Steam indiriyor."
+    },
+    "redownload": {
+      "menu": "SteamCMD ile yeniden indir…",
+      "title_one": "Bu mod SteamCMD ile yeniden indirilsin mi?",
+      "title_other": "{{count}} mod SteamCMD ile yeniden indirilsin mi?",
+      "description": "Dosyaları (.dds dokuları hariç) geri dönüşüm kutusuna taşınır ve SteamCMD bunları yeniden indirir.",
+      "confirm": "Yeniden indir"
+    },
+    "toLocal": {
+      "menu": "Yerel moda dönüştür…",
+      "title_one": "Bu mod yerel moda dönüştürülsün mü?",
+      "title_other": "{{count}} mod yerel moda dönüştürülsün mü?",
+      "description": "Klasörleri yerel mod klasörüne kopyalanır. Ardından Workshop modlarının aboneliği Steam'de iptal edilir, SteamCMD modlarının bağlantısı kalkar.",
+      "confirm": "Dönüştür",
+      "done_one": "{{count}} mod yerel moda dönüştürüldü",
+      "done_other": "{{count}} mod yerel moda dönüştürüldü"
+    },
+    "toWorkshop": {
+      "menu": "Workshop moduna dönüştür…",
+      "title_one": "Bu mod Workshop moduna dönüştürülsün mü?",
+      "title_other": "{{count}} mod Workshop moduna dönüştürülsün mü?",
+      "description": "Steam Workshop öğelerine abone olur ve bunları indirir. Ardından yerel kopyaları geri dönüşüm kutusuna taşınır.",
+      "confirm": "Dönüştür",
+      "done_one": "{{count}} moda abone olundu. Steam indiriyor; yerel kopya geri dönüşüm kutusunda.",
+      "done_other": "{{count}} moda abone olundu. Steam indiriyor; yerel kopyalar geri dönüşüm kutusunda."
+    },
+    "toSteamCmd": {
+      "menu": "SteamCMD moduna dönüştür…",
+      "title_one": "Bu mod SteamCMD moduna dönüştürülsün mü?",
+      "title_other": "{{count}} mod SteamCMD moduna dönüştürülsün mü?",
+      "description": "SteamCMD Workshop öğelerini indirir. Her yerel kopya, indirmesi bağlandıktan sonra geri dönüşüm kutusuna taşınır.",
+      "confirm": "Dönüştür"
+    }
+  },
+  "divider": {
+    "newName": "Yeni ayırıcı",
+    "nameLabel": "Ayırıcı adı",
+    "expand": "{{name}} ayırıcısını genişlet",
+    "collapse": "{{name}} ayırıcısını daralt",
+    "rename": "{{name}} ayırıcısını yeniden adlandır",
+    "delete": "{{name}} ayırıcısını sil"
+  },
+  "filter": {
+    "label": "Filtreler",
+    "errors": "Hatalar",
+    "warnings": "Uyarılar",
+    "recent": "Yakın zamanda güncellenen",
+    "recentTitle": "Son {{days}} günde güncellendi",
+    "panel": {
+      "open": "Diğer filtreler",
+      "title": "Filtreler",
+      "type": "Tür",
+      "types": {
+        "all": "Tümü",
+        "code": "C#",
+        "data": "Yalnızca XML"
+      },
+      "tags": "Etiketler",
+      "untagged": "Etiketsiz",
+      "noTagsYet": "Henüz etiketi olan mod yok.",
+      "tagMode": "Etiket eşleşmesi",
+      "tagModes": {
+        "any": "Herhangi biri",
+        "anyTitle": "Seçilen etiketlerden en az birine sahip modlar",
+        "all": "Hepsi",
+        "allTitle": "Seçilen tüm etiketlere sahip modlar"
+      },
+      "color": "Renk",
+      "colorOption": "{{color}} rengine göre filtrele",
+      "noColor": "Renksiz",
+      "display": "Filtrelenen modlar",
+      "hide": "Gizle",
+      "dim": "Soluklaştır",
+      "clear": "Filtreleri temizle"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "Hataları var",
+    "hasWarnings": "Uyarıları var"
+  },
+  "description": {
+    "label": "Açıklama",
+    "showMore": "Daha fazla göster",
+    "showLess": "Daha az göster"
+  },
+  "details": {
+    "empty": "Ayrıntılarını görmek için bir mod seçin.",
+    "preview": "{{name}} önizlemesi",
+    "openFolder": "Klasörü aç",
+    "requires": "Gerektirir",
+    "loadsAfter": "Şundan sonra yüklenir",
+    "loadsBefore": "Şundan önce yüklenir",
+    "incompatibleWith": "Şunlarla uyumsuz",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "Yazar: {{authors}}",
+    "size": "Boyut",
+    "installedTimes": "{{count}} kez kurulu",
+    "used": "kullanımda",
+    "communityRules": "Topluluk kuralları",
+    "replacement": "Yerine kullanılacak mod",
+    "useInstead": "Bunun yerine {{name}} kullanın",
+    "alreadyInstalled": "Zaten kurulu",
+    "openPage": "Sayfayı aç"
+  },
+  "listPanel": {
+    "addDividerLabel": "Ayırıcı ekle",
+    "addDivider": "Ayırıcı",
+    "search": "Ara…"
+  },
+  "menu": {
+    "copyId_one": "Kimliği kopyala",
+    "copyId_other": "Kimlikleri kopyala",
+    "copiedId_one": "kimlik",
+    "copiedId_other": "kimlikler",
+    "copyUrl_one": "URL'yi kopyala",
+    "copyUrl_other": "URL'leri kopyala",
+    "copiedUrls": "URL'ler",
+    "openFolder": "Klasörü aç",
+    "openWebPage": "Web sayfasını aç",
+    "editRules": "Kuralları düzenle…",
+    "notes": "Notlar…",
+    "updateGit": "Git'ten güncelle",
+    "optimizeTextures": "Dokuları optimize et",
+    "cleanTextures": "Optimize edilmiş dokuları sil…",
+    "addDividerAbove": "Üste ayırıcı ekle",
+    "addDividerBelow": "Alta ayırıcı ekle",
+    "activate": "Etkinleştir",
+    "deactivate": "Devre dışı bırak",
+    "unsubscribe": "Aboneliği iptal et…",
+    "delete": "Sil…",
+    "options": "Sil ve dönüştür"
+  },
+  "notes": {
+    "title": "Notlar",
+    "color": "Renk",
+    "colorOption": "{{color}} rengi",
+    "clear": "Temizle",
+    "removeTag": "{{tag}} etiketini kaldır",
+    "addTag": "Etiket ekle…",
+    "newTag": "Yeni etiket",
+    "comment": "Yorum",
+    "commentPlaceholder": "Yorum…",
+    "hasComment": "Yorumu var"
+  },
+  "colors": {
+    "red": "kırmızı",
+    "orange": "turuncu",
+    "yellow": "sarı",
+    "green": "yeşil",
+    "blue": "mavi",
+    "purple": "mor",
+    "pink": "pembe",
+    "gray": "gri"
+  },
+  "tooltip": {
+    "version": "Sürüm",
+    "supported": "Desteklenen sürümler",
+    "path": "Yol",
+    "modified": "Değiştirilme"
+  },
+  "row": {
+    "activate": "{{name}} modunu etkinleştir",
+    "deactivate": "{{name}} modunu devre dışı bırak"
+  },
+  "sort": {
+    "label": "Sıralama ölçütü",
+    "ascending": "Artan",
+    "descending": "Azalan",
+    "name": "Ad",
+    "author": "Yazar",
+    "size": "Klasör boyutu",
+    "modified": "Değiştirilme",
+    "version": "Sürüm",
+    "packageId": "Paket kimliği",
+    "color": "Renk",
+    "tags": "Etiketler",
+    "remoteUpdated": "Workshop'ta güncellenme"
+  },
+  "translations": {
+    "show": "Çeviri durumunu göster",
+    "add": "Çeviri ekle",
+    "installed": "Çeviriler: {{names}}"
+  },
+  "report": {
+    "header": "Mod listesi: {{count}} mod",
+    "notInstalled": "{{id}} (kurulu değil)"
+  },
+  "toast": {
+    "sorted": "Modlar sıralandı",
+    "saved": "{{count}} etkin mod kaydedildi",
+    "missingActive": "{{count}} etkin mod kurulu değil: {{ids}}",
+    "view": "Görüntüle",
+    "sortAction": "Sırala",
+    "activatedDependencies_one": "{{count}} bağımlılık etkinleştirildi",
+    "activatedDependencies_other": "{{count}} bağımlılık etkinleştirildi",
+    "movedToBin": "{{count}} mod geri dönüşüm kutusuna taşındı",
+    "deleteFailed": "{{id}} silinemedi: {{reason}}",
+    "unsubscribing": "Steam üzerinden abonelik iptal ediliyor…",
+    "unsubscribed": "{{count}} modun aboneliği iptal edildi. Steam bunları birazdan kaldıracak.",
+    "unsubscribeFailed": "{{id}} aboneliği iptal edilemedi: {{reason}}",
+    "noDependencies": "Etkinleştirilecek devre dışı bağımlılık yok"
+  },
+  "search": {
+    "field": "Arama alanı",
+    "fields": {
+      "all": "Tüm alanlar",
+      "name": "Ad",
+      "author": "Yazar",
+      "packageId": "Paket kimliği",
+      "workshopId": "Workshop kimliği",
+      "version": "Sürüm",
+      "notes": "Notlar",
+      "tags": "Etiketler"
+    }
+  },
+  "source": {
+    "official": "resmi",
+    "local": "yerel",
+    "workshop": "workshop"
+  }
+}

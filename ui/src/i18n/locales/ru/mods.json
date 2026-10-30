@@ -1,0 +1,306 @@
+{
+  "officialContent": {
+    "title": "Отсутствует официальный контент",
+    "description": "Игра может не запуститься с этим списком, так как не установлены эти официальные пакеты: {{ids}}.",
+    "saveAnyway": "Всё равно сохранить"
+  },
+  "deleteDialog": {
+    "title_one": "Удалить {{count}} мод?",
+    "title_few": "Удалить {{count}} мода?",
+    "title_many": "Удалить {{count}} модов?",
+    "title_other": "Удалить {{count}} мода?",
+    "description": "Их папки будут перемещены в корзину, а список модов просканирован заново."
+  },
+  "dnd": {
+    "carrying": "Модов: {{count}}"
+  },
+  "unsubscribeDialog": {
+    "title_one": "Отписаться от {{count}} мода?",
+    "title_few": "Отписаться от {{count}} модов?",
+    "title_many": "Отписаться от {{count}} модов?",
+    "title_other": "Отписаться от {{count}} мода?",
+    "description": "Steam удалит их файлы.",
+    "confirm": "Отписаться"
+  },
+  "options": {
+    "working": "Выполняется…",
+    "failed": "Не удалось для {{id}}: {{reason}}",
+    "deleteKeepDds": {
+      "menu": "Удалить, сохранив .dds…",
+      "title_one": "Удалить {{count}} мод, сохранив его текстуры?",
+      "title_few": "Удалить {{count}} мода, сохранив их текстуры?",
+      "title_many": "Удалить {{count}} модов, сохранив их текстуры?",
+      "title_other": "Удалить {{count}} мода, сохранив их текстуры?",
+      "description": "Всё в их папках, кроме текстур .dds, будет перемещено в корзину.",
+      "confirm": "Удалить",
+      "done_one": "Удалён {{count}} мод, текстуры .dds сохранены",
+      "done_few": "Удалено {{count}} мода, текстуры .dds сохранены",
+      "done_many": "Удалено {{count}} модов, текстуры .dds сохранены",
+      "done_other": "Удалено {{count}} мода, текстуры .dds сохранены"
+    },
+    "deleteAndUnsubscribe": {
+      "menu": "Удалить и отписаться…",
+      "title_one": "Удалить {{count}} мод и отписаться от него?",
+      "title_few": "Удалить {{count}} мода и отписаться от них?",
+      "title_many": "Удалить {{count}} модов и отписаться от них?",
+      "title_other": "Удалить {{count}} мода и отписаться от них?",
+      "description": "Steam отпишется от них, а их папки сразу будут перемещены в корзину.",
+      "confirm": "Удалить и отписаться",
+      "done_one": "Удалён {{count}} мод, подписка отменена",
+      "done_few": "Удалено {{count}} мода, подписка отменена",
+      "done_many": "Удалено {{count}} модов, подписка отменена",
+      "done_other": "Удалено {{count}} мода, подписка отменена"
+    },
+    "resubscribe": {
+      "menu": "Подписаться заново…",
+      "title_one": "Подписаться заново на {{count}} мод?",
+      "title_few": "Подписаться заново на {{count}} мода?",
+      "title_many": "Подписаться заново на {{count}} модов?",
+      "title_other": "Подписаться заново на {{count}} мода?",
+      "description": "Steam отпишется и подпишется снова, поэтому скачает их заново. Сначала их папки очищаются, остаются только текстуры .dds.",
+      "confirm": "Подписаться заново",
+      "done_one": "Повторная подписка на {{count}} мод. Steam скачивает его.",
+      "done_few": "Повторная подписка на {{count}} мода. Steam скачивает их.",
+      "done_many": "Повторная подписка на {{count}} модов. Steam скачивает их.",
+      "done_other": "Повторная подписка на {{count}} мода. Steam скачивает их."
+    },
+    "redownload": {
+      "menu": "Скачать заново через SteamCMD…",
+      "title_one": "Скачать {{count}} мод заново через SteamCMD?",
+      "title_few": "Скачать {{count}} мода заново через SteamCMD?",
+      "title_many": "Скачать {{count}} модов заново через SteamCMD?",
+      "title_other": "Скачать {{count}} мода заново через SteamCMD?",
+      "description": "Их файлы, кроме текстур .dds, будут перемещены в корзину, а SteamCMD скачает их снова.",
+      "confirm": "Скачать заново"
+    },
+    "toLocal": {
+      "menu": "Преобразовать в локальный…",
+      "title_one": "Преобразовать {{count}} мод в локальный?",
+      "title_few": "Преобразовать {{count}} мода в локальные?",
+      "title_many": "Преобразовать {{count}} модов в локальные?",
+      "title_other": "Преобразовать {{count}} мода в локальные?",
+      "description": "Их папки будут скопированы в папку локальных модов. Затем Steam отпишется от модов из Workshop, а моды SteamCMD потеряют привязку.",
+      "confirm": "Преобразовать",
+      "done_one": "{{count}} мод преобразован в локальный",
+      "done_few": "{{count}} мода преобразовано в локальные",
+      "done_many": "{{count}} модов преобразовано в локальные",
+      "done_other": "{{count}} мода преобразовано в локальные"
+    },
+    "toWorkshop": {
+      "menu": "Преобразовать в мод Workshop…",
+      "title_one": "Преобразовать {{count}} мод в мод Workshop?",
+      "title_few": "Преобразовать {{count}} мода в моды Workshop?",
+      "title_many": "Преобразовать {{count}} модов в моды Workshop?",
+      "title_other": "Преобразовать {{count}} мода в моды Workshop?",
+      "description": "Steam подпишется на их элементы Workshop и скачает их. Затем их локальные копии будут перемещены в корзину.",
+      "confirm": "Преобразовать",
+      "done_one": "Подписка оформлена на {{count}} мод. Steam скачивает его; локальная копия в корзине.",
+      "done_few": "Подписка оформлена на {{count}} мода. Steam скачивает их; локальные копии в корзине.",
+      "done_many": "Подписка оформлена на {{count}} модов. Steam скачивает их; локальные копии в корзине.",
+      "done_other": "Подписка оформлена на {{count}} мода. Steam скачивает их; локальные копии в корзине."
+    },
+    "toSteamCmd": {
+      "menu": "Преобразовать в мод SteamCMD…",
+      "title_one": "Преобразовать {{count}} мод в мод SteamCMD?",
+      "title_few": "Преобразовать {{count}} мода в моды SteamCMD?",
+      "title_many": "Преобразовать {{count}} модов в моды SteamCMD?",
+      "title_other": "Преобразовать {{count}} мода в моды SteamCMD?",
+      "description": "SteamCMD скачает их элементы Workshop. Каждая локальная копия перемещается в корзину после привязки скачанного.",
+      "confirm": "Преобразовать"
+    }
+  },
+  "divider": {
+    "newName": "Новый разделитель",
+    "nameLabel": "Название разделителя",
+    "expand": "Развернуть {{name}}",
+    "collapse": "Свернуть {{name}}",
+    "rename": "Переименовать {{name}}",
+    "delete": "Удалить {{name}}"
+  },
+  "filter": {
+    "label": "Фильтры",
+    "errors": "Ошибки",
+    "warnings": "Предупреждения",
+    "recent": "Недавно обновлённые",
+    "recentTitle": "Обновлены за последние {{days}} дн.",
+    "panel": {
+      "open": "Ещё фильтры",
+      "title": "Фильтры",
+      "type": "Тип",
+      "types": {
+        "all": "Все",
+        "code": "C#",
+        "data": "Только XML"
+      },
+      "tags": "Теги",
+      "untagged": "Без тегов",
+      "noTagsYet": "Ни у одного мода пока нет тегов.",
+      "tagMode": "Сопоставление тегов",
+      "tagModes": {
+        "any": "Любой",
+        "anyTitle": "Моды хотя бы с одним из выбранных тегов",
+        "all": "Все",
+        "allTitle": "Моды со всеми выбранными тегами"
+      },
+      "color": "Цвет",
+      "colorOption": "Фильтр по цвету: {{color}}",
+      "noColor": "Без цвета",
+      "display": "Отфильтрованные моды",
+      "hide": "Скрывать",
+      "dim": "Затемнять",
+      "clear": "Сбросить фильтры"
+    }
+  },
+  "issueIcon": {
+    "hasErrors": "Есть ошибки",
+    "hasWarnings": "Есть предупреждения"
+  },
+  "description": {
+    "label": "Описание",
+    "showMore": "Показать больше",
+    "showLess": "Показать меньше"
+  },
+  "details": {
+    "empty": "Выберите мод, чтобы увидеть сведения о нём.",
+    "preview": "Превью {{name}}",
+    "openFolder": "Открыть папку",
+    "requires": "Требует",
+    "loadsAfter": "Загружается после",
+    "loadsBefore": "Загружается перед",
+    "incompatibleWith": "Несовместим с",
+    "workshopLink": "Workshop: {{name}}",
+    "by": "Автор: {{authors}}",
+    "size": "Размер",
+    "installedTimes": "Установлено копий: {{count}}",
+    "used": "используется",
+    "communityRules": "Правила сообщества",
+    "replacement": "Замена",
+    "useInstead": "Используйте {{name}}",
+    "alreadyInstalled": "Уже установлен",
+    "openPage": "Открыть страницу"
+  },
+  "listPanel": {
+    "addDividerLabel": "Добавить разделитель",
+    "addDivider": "Разделитель",
+    "search": "Поиск…"
+  },
+  "menu": {
+    "copyId_one": "Копировать ID",
+    "copyId_few": "Копировать ID",
+    "copyId_many": "Копировать ID",
+    "copyId_other": "Копировать ID",
+    "copiedId_one": "ID",
+    "copiedId_few": "ID",
+    "copiedId_many": "ID",
+    "copiedId_other": "ID",
+    "copyUrl_one": "Копировать URL",
+    "copyUrl_few": "Копировать URL",
+    "copyUrl_many": "Копировать URL",
+    "copyUrl_other": "Копировать URL",
+    "copiedUrls": "URL",
+    "openFolder": "Открыть папку",
+    "openWebPage": "Открыть веб-страницу",
+    "editRules": "Изменить правила…",
+    "notes": "Заметки…",
+    "updateGit": "Обновить из Git",
+    "optimizeTextures": "Оптимизировать текстуры",
+    "cleanTextures": "Удалить оптимизированные текстуры…",
+    "addDividerAbove": "Добавить разделитель выше",
+    "addDividerBelow": "Добавить разделитель ниже",
+    "activate": "Активировать",
+    "deactivate": "Деактивировать",
+    "unsubscribe": "Отписаться…",
+    "delete": "Удалить…",
+    "options": "Удаление и преобразование"
+  },
+  "notes": {
+    "title": "Заметки",
+    "color": "Цвет",
+    "colorOption": "Цвет: {{color}}",
+    "clear": "Очистить",
+    "removeTag": "Убрать тег {{tag}}",
+    "addTag": "Добавить тег…",
+    "newTag": "Новый тег",
+    "comment": "Комментарий",
+    "commentPlaceholder": "Комментарий…",
+    "hasComment": "Есть комментарий"
+  },
+  "colors": {
+    "red": "красный",
+    "orange": "оранжевый",
+    "yellow": "жёлтый",
+    "green": "зелёный",
+    "blue": "синий",
+    "purple": "фиолетовый",
+    "pink": "розовый",
+    "gray": "серый"
+  },
+  "tooltip": {
+    "version": "Версия",
+    "supported": "Поддерживаемые версии",
+    "path": "Путь",
+    "modified": "Изменён"
+  },
+  "row": {
+    "activate": "Активировать {{name}}",
+    "deactivate": "Деактивировать {{name}}"
+  },
+  "sort": {
+    "label": "Сортировать по",
+    "ascending": "По возрастанию",
+    "descending": "По убыванию",
+    "name": "Названию",
+    "author": "Автору",
+    "size": "Размеру папки",
+    "modified": "Дате изменения",
+    "version": "Версии",
+    "packageId": "Package ID",
+    "color": "Цвету",
+    "tags": "Тегам",
+    "remoteUpdated": "Дате обновления в Workshop"
+  },
+  "translations": {
+    "show": "Показывать статус перевода",
+    "add": "Добавить переводы",
+    "installed": "Переводы: {{names}}"
+  },
+  "report": {
+    "header": "Список модов: {{count}}",
+    "notInstalled": "{{id}} (не установлен)"
+  },
+  "toast": {
+    "sorted": "Моды отсортированы",
+    "saved": "Сохранено активных модов: {{count}}",
+    "missingActive": "Не установлено активных модов: {{count}} ({{ids}})",
+    "view": "Показать",
+    "sortAction": "Сортировать",
+    "activatedDependencies_one": "Активирована {{count}} зависимость",
+    "activatedDependencies_few": "Активировано {{count}} зависимости",
+    "activatedDependencies_many": "Активировано {{count}} зависимостей",
+    "activatedDependencies_other": "Активировано {{count}} зависимости",
+    "movedToBin": "В корзину перемещено модов: {{count}}",
+    "deleteFailed": "Не удалось удалить {{id}}: {{reason}}",
+    "unsubscribing": "Отписка через Steam…",
+    "unsubscribed": "Отписка выполнена, модов: {{count}}. Steam вскоре удалит их.",
+    "unsubscribeFailed": "Не удалось отписаться от {{id}}: {{reason}}",
+    "noDependencies": "Нет неактивных зависимостей для активации"
+  },
+  "search": {
+    "field": "Искать в",
+    "fields": {
+      "all": "Все поля",
+      "name": "Название",
+      "author": "Автор",
+      "packageId": "Package ID",
+      "workshopId": "ID в Workshop",
+      "version": "Версия",
+      "notes": "Заметки",
+      "tags": "Теги"
+    }
+  },
+  "source": {
+    "official": "официальный",
+    "local": "локальный",
+    "workshop": "workshop"
+  }
+}

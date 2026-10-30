@@ -1,0 +1,32 @@
+{
+  "menu": "Элементы Workshop…",
+  "title": "Элементы Workshop",
+  "description": "Что Steam и SteamCMD записали как установленное из Workshop. Удаление элемента отписывает от мода (Steam) или удаляет его (SteamCMD).",
+  "column": {
+    "id": "ID в Workshop",
+    "mod": "Мод",
+    "source": "Источник",
+    "updated": "Обновлён",
+    "touched": "Изменён",
+    "size": "Размер",
+    "active": "Активен"
+  },
+  "search": "Поиск",
+  "searchColumn": "Поиск: {{column}}",
+  "selectAll": "Выбрать все показанные",
+  "selectRow": "Выбрать элемент {{id}}",
+  "openPage": "Открыть страницу Workshop",
+  "openPageOf": "Открыть страницу Workshop для {{id}}",
+  "yes": "Да",
+  "no": "Нет",
+  "loading": "Чтение файлов .acf…",
+  "empty": "Нет элементов.",
+  "count": "{{shown}} из {{total}} элементов",
+  "export": "Экспорт в CSV",
+  "exported_one": "Экспортирован {{count}} элемент в {{path}}",
+  "exported_few": "Экспортировано {{count}} элемента в {{path}}",
+  "exported_many": "Экспортировано {{count}} элементов в {{path}}",
+  "exported_other": "Экспортировано {{count}} элемента в {{path}}",
+  "unsubscribeSelected": "Отписаться от выбранных ({{count}})",
+  "deleteSelected": "Удалить выбранные ({{count}})"
+}

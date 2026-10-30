@@ -1,0 +1,43 @@
+{
+  "panel": {
+    "title": "Моды с GitHub",
+    "description": "Моды, установленные из релизов GitHub.",
+    "empty": "Ни один мод ещё не установлен из релиза GitHub.",
+    "check": "Проверить обновления",
+    "updateSelected": "Обновить выбранные ({{count}})",
+    "autoUpdate": "Автообновление",
+    "selectMod": "Выбрать {{name}}",
+    "newer": "Доступна версия {{tag}}",
+    "upToDate": "Все моды с GitHub обновлены",
+    "updates": "Можно обновить модов с GitHub: {{count}}"
+  },
+  "release": {
+    "installTitle": "Установить релиз с GitHub",
+    "switchTitle": "Сменить версию мода {{name}}",
+    "description": "Выберите релиз и zip-файл для установки.",
+    "repoLabel": "Репозиторий GitHub",
+    "repoPlaceholder": "https://github.com/owner/repository",
+    "find": "Найти релизы",
+    "versionLabel": "Релиз",
+    "assetLabel": "Zip-файл",
+    "prerelease": "пререлиз",
+    "installed": "установлен",
+    "noReleases": "В этом репозитории нет релиза с zip-файлом.",
+    "install": "Установить",
+    "change": "Сменить версию"
+  },
+  "menu": {
+    "release": "Релиз GitHub",
+    "panel": "Моды с GitHub…",
+    "chooseRelease": "Выбрать релиз…"
+  },
+  "details": {
+    "from": "С GitHub: {{repo}} {{tag}}",
+    "changeVersion": "Сменить версию"
+  },
+  "installed": "Мод {{name}} установлен с GitHub",
+  "switched": "Мод {{name}} теперь на версии {{tag}}",
+  "updated": "Обновлено: {{names}}",
+  "failed": "{{name}}: {{reason}}",
+  "autoUpdated": "Обновлено с GitHub: {{names}}"
+}

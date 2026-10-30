@@ -1,0 +1,59 @@
+{
+  "body": {
+    "scanning": "Modlar taranıyor…",
+    "setGameFolder": "Oyun klasörünü ayarla",
+    "tryAgain": "Tekrar dene"
+  },
+  "processLog": {
+    "label": "{{program}} günlüğü",
+    "starting": "{{program}} başlatılıyor…"
+  },
+  "workspace": {
+    "inactive": "Devre dışı",
+    "active": "Etkin",
+    "newDivider": "Yeni ayırıcı",
+    "resizeLists": "Devre dışı ve etkin listelerin boyutunu ayarla",
+    "resizeDetails": "Etkin liste ile ayrıntıların boyutunu ayarla"
+  },
+  "clipboard": {
+    "copied": "{{what}} panoya kopyalandı",
+    "failed": "Panoya kopyalanamadı"
+  },
+  "games": {
+    "none": "Kullanılabilir oyun yok."
+  },
+  "gameFolder": {
+    "saved": "Oyun klasörü kaydedildi",
+    "auto": "Otomatik algılama kullanılıyor"
+  },
+  "launch": {
+    "launched": "Oyun başlatıldı",
+    "optionsSaved": "Başlatma seçenekleri kaydedildi"
+  },
+  "install": {
+    "installed": "{{name}} kuruldu"
+  },
+  "git": {
+    "updated": "Git'ten güncellendi"
+  },
+  "update": {
+    "available": "Oxisort {{version}} sürümü yayınlandı",
+    "openRelease": "Sürümü aç",
+    "saveFailed": "Güncelleme ayarı kaydedilemedi",
+    "checkFailed": "Güncellemeler denetlenemedi",
+    "upToDate": "Oxisort güncel"
+  },
+  "listFiles": {
+    "view": "Görüntüle",
+    "missing_one": "Listedeki {{count}} mod kurulu değil: {{names}}",
+    "missing_other": "Listedeki {{count}} mod kurulu değil: {{names}}",
+    "imported_one": "{{count}} mod içe aktarıldı. Oyuna uygulamak için kaydedin.",
+    "imported_other": "{{count}} mod içe aktarıldı. Oyuna uygulamak için kaydedin.",
+    "appended_one": "{{count}} mod eklendi. Oyuna uygulamak için kaydedin.",
+    "appended_other": "{{count}} mod eklendi. Oyuna uygulamak için kaydedin.",
+    "exported_one": "{{count}} mod şuraya aktarıldı: {{path}}",
+    "exported_other": "{{count}} mod şuraya aktarıldı: {{path}}",
+    "copied_one": "{{count}} mod panoya kopyalandı",
+    "copied_other": "{{count}} mod panoya kopyalandı"
+  }
+}

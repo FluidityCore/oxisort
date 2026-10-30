@@ -1,0 +1,39 @@
+{
+  "dialog": {
+    "titleClean": "Удаление оптимизированных текстур",
+    "titleOptimize": "Оптимизация текстур",
+    "dryRun": " (пробный запуск)",
+    "done": "Готово"
+  },
+  "summary": {
+    "failed": "Ошибка todds: {{error}}",
+    "running": "Обработка: {{mods}}…",
+    "cancelled": "Отменено.",
+    "dryRunFinished": "Пробный запуск завершён: {{mods}}.",
+    "finished": "Завершено: {{mods}}.",
+    "mods_one": "{{count}} мод",
+    "mods_few": "{{count}} мода",
+    "mods_many": "{{count}} модов",
+    "mods_other": "{{count}} мода"
+  },
+  "clean": {
+    "title_one": "Удалить оптимизированные текстуры {{count}} мода?",
+    "title_few": "Удалить оптимизированные текстуры {{count}} модов?",
+    "title_many": "Удалить оптимизированные текстуры {{count}} модов?",
+    "title_other": "Удалить оптимизированные текстуры {{count}} мода?",
+    "description": "Будут удалены текстуры .dds, созданные todds. Позже их можно оптимизировать снова.",
+    "confirm": "Удалить текстуры"
+  },
+  "installed": "todds установлен",
+  "optionsSaved": "Параметры todds сохранены",
+  "beforeLaunch": {
+    "failedTitle": "Не удалось оптимизировать текстуры",
+    "failedDescription": "{{error}} Игра всё равно может запуститься; просто её текстуры не будут оптимизированы.",
+    "launchAnyway": "Всё равно запустить",
+    "cancelled": "todds был отменён"
+  },
+  "orphansDeleted_one": "Удалена {{count}} лишняя текстура .dds",
+  "orphansDeleted_few": "Удалено {{count}} лишние текстуры .dds",
+  "orphansDeleted_many": "Удалено {{count}} лишних текстур .dds",
+  "orphansDeleted_other": "Удалено {{count}} лишней текстуры .dds"
+}

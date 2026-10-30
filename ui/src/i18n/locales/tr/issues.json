@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "summary": "{{errors}} hata · {{warnings}} uyarı",
+    "summaryUnreadable": "{{errors}} hata · {{warnings}} uyarı · {{unreadable}} okunamayan",
+    "ignored": "{{count}} yoksayıldı",
+    "activateDependencies": "Bağımlılıkları etkinleştir",
+    "missing": "{{count}} eksik",
+    "ignore": "Yoksay",
+    "ignoreIssue": "Bu sorunu yoksay",
+    "ignoreMod": "Bu modun tüm sorunlarını yoksay",
+    "unreadableMods": "Okunamayan modlar ({{count}})"
+  },
+  "missingDialog": {
+    "title": "Eksik modlar",
+    "description": "Etkin listenizdeki veya etkin listenin gerektirdiği, kurulu olmayan modlar.",
+    "nothing": "Eksik bir şey yok.",
+    "notInstalled": "Kurulu değil",
+    "dependencies": "Eksik bağımlılıklar",
+    "inActiveList": "Etkin listede",
+    "requiredBy": "Gerektiren: {{mods}}",
+    "download": "SteamCMD ile indir ({{count}})",
+    "workshopLabel": "{{name}} modunu Workshop'ta aç",
+    "workshop": "Workshop",
+    "copyIdLabel": "{{id}} kimliğini kopyala",
+    "copyId": "Kimliği kopyala",
+    "searchLabel": "{{id}} için ara",
+    "search": "Ara",
+    "removeLabel": "{{id}} öğesini kaldır",
+    "remove": "Kaldır",
+    "copied": "{{id}} kopyalandı",
+    "copyFailed": "Panoya kopyalanamadı"
+  },
+  "sortReview": {
+    "title": "Eksik bağımlılıklar",
+    "description": "Bazı etkin modlar, etkin olmayan modlara ihtiyaç duyuyor. Sıralamadan önce ne yapılacağını seçin.",
+    "showSatisfied": "Karşılanan bağımlılıkları göster",
+    "group": {
+      "inactive": "Kurulu ama devre dışı",
+      "missing": "Kurulu değil",
+      "satisfied": "Zaten etkin"
+    },
+    "activate": "{{name}} modunu etkinleştir",
+    "requiredBy": "Gerektiren: {{mods}}",
+    "workshop": "Workshop",
+    "search": "Ara",
+    "download": "SteamCMD",
+    "sortWithout": "Eklemeden sırala",
+    "addAndSort": "Seçilenleri ekle ve sırala"
+  }
+}
