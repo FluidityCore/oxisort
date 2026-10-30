@@ -105,3 +105,18 @@ for (const language of languages()) {
     }
   });
 }
+
+test("no message holds the replacement character a broken encoding leaves behind", () => {
+  const broken: string[] = [];
+  const languages = readdirSync(LOCALES, { withFileTypes: true }).filter((entry) =>
+    entry.isDirectory(),
+  );
+  for (const { name: language } of languages) {
+    for (const file of namespaces(language)) {
+      flatten(read(language, file)).forEach((text, path) => {
+        if (text.includes("�")) broken.push(`${language}/${file}: ${path}`);
+      });
+    }
+  }
+  expect(broken).toEqual([]);
+});
