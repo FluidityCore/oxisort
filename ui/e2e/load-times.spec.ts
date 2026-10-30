@@ -1,11 +1,12 @@
 import { expect, test } from "./app";
 import { readSettings, writeStartupImpact } from "./sandbox";
-import { chooseMenuItem, modRow } from "./ui";
+import { chooseMenuItem, modRow, settingsTab } from "./ui";
 
 const TIMES = { "ludeon.rimworld": 420, "test.mod.a": 2300.4, "test.mod.workshop": 7000 };
 
 async function toggleHidden(page: import("@playwright/test").Page) {
   await chooseMenuItem(page, "File", "Settings…");
+  await settingsTab(page, "Game");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("checkbox", { name: "Hide the mods' load times" }).click();
   await page.keyboard.press("Escape");

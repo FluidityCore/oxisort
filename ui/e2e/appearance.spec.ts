@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./app";
-import { chooseMenuItem } from "./ui";
+import { chooseMenuItem, settingsTab } from "./ui";
 
 interface SavedAppearance {
   theme_mode: string;
@@ -19,6 +19,7 @@ async function savedAppearance(configDir: string): Promise<SavedAppearance> {
 
 async function openSettings(page: Page) {
   await chooseMenuItem(page, "File", "Settings…");
+  await settingsTab(page, "App");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Appearance" })).toBeVisible();
   return dialog;

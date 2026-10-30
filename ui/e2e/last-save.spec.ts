@@ -1,6 +1,6 @@
 import { expect, test } from "./app";
 import { readSettings, writeSave } from "./sandbox";
-import { chooseMenuItem, listIds, modRow } from "./ui";
+import { chooseMenuItem, listIds, modRow, settingsTab } from "./ui";
 
 const SAVES = "home/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Saves";
 
@@ -11,6 +11,7 @@ const SAVED_IDS = ["ludeon.rimworld", "test.mod.a", "test.mod.oddcase", "test.mo
 
 async function toggleComparison(page: import("@playwright/test").Page) {
   await chooseMenuItem(page, "File", "Settings…");
+  await settingsTab(page, "Game");
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("checkbox", { name: "Compare the list with the latest save" }).click();
   await page.keyboard.press("Escape");
