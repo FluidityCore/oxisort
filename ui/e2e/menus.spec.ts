@@ -13,8 +13,12 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
       "Export list…",
       "Import from link…",
       "Share on Rentry",
+      "Share list (with tags)",
       "Copy list to clipboard",
       "History…",
+      "Export mods as JSON…",
+      "Export mods as Markdown…",
+      "Import notes from JSON…",
       "Folders",
       "Settings…",
     ],
@@ -36,9 +40,15 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
   { menu: "Rules", items: ["My rules", /^Update community rules/] },
   {
     menu: "Workshop",
-    items: ["Browse Workshop", /^Download list \(\d+\)$/, "Workshop items…", "SteamCMD"],
+    items: [
+      "Browse Workshop",
+      "Export as Steam collection",
+      /^Download list \(\d+\)$/,
+      "Workshop items…",
+      "SteamCMD",
+    ],
   },
-  { menu: "Tools", items: ["Textures", "Search in files…", "Log", "Troubleshooting"] },
+  { menu: "Tools", items: ["Textures", "Search in files…", "View log", "Troubleshooting"] },
   { menu: "Help", items: ["Check for Oxisort updates", "About Oxisort…"] },
 ];
 
@@ -98,19 +108,18 @@ test("the arrow keys move between the menus", async ({ app }) => {
   await expect(menuBarItem(page, "Mods")).toBeFocused();
 });
 
-test("the Log item is checked while the log is shown", async ({ app }) => {
+test("the View log item opens the Log tab and the Mods tab comes back", async ({ app }) => {
   const { page } = app;
-  const log = () => menuItem(page, "Tools", "Log");
-  await expect(await log()).toHaveAttribute("aria-checked", "false");
-  await page.keyboard.press("Escape");
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  await expect(tab("Mods")).toHaveAttribute("aria-selected", "true");
 
-  await chooseMenuItem(page, "Tools", "Log");
+  await chooseMenuItem(page, "Tools", "View log");
   await expect(page.getByTestId("log-view")).toBeVisible();
-  const checked = await log();
-  await expect(checked).toHaveAttribute("aria-checked", "true");
-  await checked.click();
+  await expect(tab("Log")).toHaveAttribute("aria-selected", "true");
 
+  await tab("Mods").click();
   await expect(page.getByTestId("log-view")).toHaveCount(0);
+  await expect(tab("Mods")).toHaveAttribute("aria-selected", "true");
 });
 
 test("My rules opens the rules editor", async ({ app }) => {
