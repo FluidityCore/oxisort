@@ -23,9 +23,9 @@ import type { ToddsRun } from "@/hooks/useToddsRun";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import type { ScanResult } from "@/lib/types";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
+import type { ModExchangeProps } from "@/hooks/useModExchange";
 
-type ToolbarProps = {
-  gameId: string;
+type ToolbarProps = ModExchangeProps & {
   activeIds: string[];
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
@@ -101,6 +101,8 @@ function ToolbarMenus(props: ToolbarProps) {
     <Menubar>
       <FileMenu
         gameId={props.gameId}
+        active={props.active}
+        onNoteApplied={props.onNoteApplied}
         disabled={disabled}
         onImport={props.onImport}
         onImportSave={props.onImportSave}
