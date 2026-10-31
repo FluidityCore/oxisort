@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{GameId, Mod, RuleSet, SortRules};
+use crate::{GameId, Issue, Mod, RuleSet, SortRules};
 
 /// A folder that contains one mod per subfolder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -21,6 +21,16 @@ pub struct GamePaths {
     /// Folder holding the game's config (e.g. the active mod list). It may
     /// not exist yet if the game was never launched.
     pub config_dir: Option<PathBuf>,
+}
+
+/// How an adapter links a private data folder to configuration and launch options.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstanceData {
+    pub config_dir: PathBuf,
+    /// Arguments passed to the game, each as one word (without shell quoting).
+    pub launch_args: Vec<String>,
+    /// Relative config file names that can seed a new instance from existing config.
+    pub seed_files: Vec<PathBuf>,
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
@@ -172,6 +182,15 @@ pub trait GameAdapter: Send + Sync {
         None
     }
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
+    /// Private data support, or `None` if this game cannot isolate its data.
+    /// Describes paths and arguments only; it must not create files.
+    fn instance_data(&self, _data_dir: &Path) -> Option<InstanceData> {
+        None
+    }
+    /// Game-specific version checks beyond the generic declared-version validator.
+    fn additional_version_issues(&self, _active: &[Mod], _version: &str) -> Vec<Issue> {
+        Vec::new()
+    }
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
@@ -278,3 +297,7 @@ pub trait GameAdapter: Send + Sync {
     /// A mod list file with `ids` in load order, readable by [`Self::parse_mod_list`].
     fn export_mod_list(&self, ids: &[String], game_version: Option<&str>) -> String;
 }
+
+#[cfg(test)]
+#[path = "adapter_tests.rs"]
+mod tests;
