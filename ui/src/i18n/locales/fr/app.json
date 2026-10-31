@@ -82,5 +82,13 @@
     "startupHelp": "Sinon, Oxisort ouvre la dernière instance utilisée.",
     "continue": "Reprendre",
     "recent": "Récents"
+  },
+  "crash": {
+    "title": "Un problème est survenu en affichant cette vue",
+    "description": "Le reste d'Oxisort fonctionne toujours. Réessaie ; si cela se reproduit, copie les détails et signale-le.",
+    "retry": "Réessayer",
+    "copy": "Copier les détails",
+    "copied": "Détails copiés dans le presse-papiers",
+    "toast": "Erreur à l'affichage d'une vue : {{message}}"
   }
 }
