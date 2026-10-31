@@ -382,7 +382,7 @@ function ModManager({
         launching={launch.launching}
         onLaunch={launch.request}
         logOpen={logOpen}
-        onToggleLog={() => setLogOpen((open) => !open)}
+        onLogOpenChange={setLogOpen}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
         onFileSearch={() => fileSearch.setOpen(true)}
         onActivateDependencies={() => void activateDependencies()}
