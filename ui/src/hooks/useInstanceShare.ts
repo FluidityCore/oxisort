@@ -6,7 +6,7 @@ import { describeError } from "@/lib/messages";
 import { buildListReport } from "@/lib/modListReport";
 import { indexMods, missingActive } from "@/state/modListReducer";
 
-async function shareInstance(key: string): Promise<SharedList | null> {
+async function shareInstance(key: string, includeComments?: boolean): Promise<SharedList | null> {
   const scan = await commands.scanMods(key);
   if (scan.status === "error") {
     toast.error(describeError(scan.error));
@@ -15,7 +15,10 @@ async function shareInstance(key: string): Promise<SharedList | null> {
   const { mods } = indexMods(scan.data.report.mods);
   const active = scan.data.active?.filter((id) => id in mods) ?? Object.keys(mods);
   const report = buildListReport(active, missingActive(scan.data), mods);
-  const result = await commands.shareRentryList(report);
+  const result =
+    includeComments === undefined
+      ? await commands.shareRentryList(report)
+      : await commands.shareAnnotatedList(key, scan.data.active ?? active, includeComments);
   if (result.status === "error") {
     toast.error(describeError(result.error));
     return null;
@@ -31,5 +34,8 @@ async function shareInstance(key: string): Promise<SharedList | null> {
 
 /** Scans the requested instance without navigating away from the library. */
 export function useInstanceShare() {
-  return useShareLinkActions(shareInstance);
+  return useShareLinkActions(
+    (key: string) => shareInstance(key),
+    (comments: boolean, key: string) => shareInstance(key, comments),
+  );
 }

@@ -33,7 +33,7 @@
     "importLink": "Bağlantıdan içe aktar…",
     "share": "Rentry'de paylaş",
     "importLinkTitle": "Bağlantıdan içe aktar",
-    "importLinkHelp": "Bir Rentry listesi veya Steam Workshop koleksiyonu bağlantısını ya da koleksiyon kimliğini yapıştırın.",
+    "importLinkHelp": "Bir Rentry veya PrivateBin liste bağlantısı ya da Steam Workshop koleksiyon bağlantısı veya kimliği yapıştırın.",
     "linkLabel": "Liste bağlantısı",
     "sharedTitle": "Rentry'de paylaşıldı",
     "sharedHelp": "Listen artık çevrimiçi. Bağlantıya sahip herkes açabilir.",
@@ -45,7 +45,12 @@
     "copyBoth": "Bağlantıyı ve kodu kopyala",
     "copied": "Kopyalandı",
     "done": "Tamam",
-    "editCodeWarning": "Rentry bu kodu bir daha göstermeyecek. Sakla: o olmadan bu listeyi düzenleyemez veya silemezsin."
+    "editCodeWarning": "Rentry bu kodu bir daha göstermeyecek. Sakla: o olmadan bu listeyi düzenleyemez veya silemezsin.",
+    "shareTagged": "Listeyi paylaş (etiketlerle)",
+    "includeComments": "Yorumları dahil et",
+    "privateTitle": "PrivateBin üzerinde paylaşıldı",
+    "privateHelp": "Yüklemeden önce şifrelenir. Tam bağlantıya sahip herkes bir hafta boyunca açabilir. Bağlantıda # sonrasındaki anahtarı koruyun.",
+    "noteConflicts": "Bazı modların kişisel notları farklı. Kendi notlarınız korundu."
   },
   "clear": {
     "menu": "Etkin listeyi temizle…",

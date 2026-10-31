@@ -33,7 +33,7 @@
     "importLink": "Importar desde enlace…",
     "share": "Compartir en Rentry",
     "importLinkTitle": "Importar desde enlace",
-    "importLinkHelp": "Pega el enlace o el ID de una lista de Rentry o de una colección del Workshop.",
+    "importLinkHelp": "Pega un enlace de lista de Rentry o PrivateBin, o el enlace o ID de una colección de Steam Workshop.",
     "linkLabel": "Enlace de la lista",
     "sharedTitle": "Compartido en Rentry",
     "sharedHelp": "Tu lista ya está en línea. Cualquiera con el enlace puede abrirla.",
@@ -45,7 +45,12 @@
     "copyBoth": "Copiar enlace y código",
     "copied": "Copiado",
     "done": "Listo",
-    "editCodeWarning": "Rentry no vuelve a mostrar este código. Guárdalo: sin él no podrás editar ni borrar esta lista."
+    "editCodeWarning": "Rentry no vuelve a mostrar este código. Guárdalo: sin él no podrás editar ni borrar esta lista.",
+    "shareTagged": "Compartir lista (con etiquetas)",
+    "includeComments": "Incluir comentarios",
+    "privateTitle": "Compartido en PrivateBin",
+    "privateHelp": "Se cifra antes de subir. Cualquiera con el enlace completo puede abrirlo durante una semana. Conserva la clave tras # en el enlace.",
+    "noteConflicts": "Algunos mods tienen notas propias distintas. Se conservaron tus notas."
   },
   "clear": {
     "menu": "Vaciar lista activa…",
