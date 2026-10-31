@@ -92,6 +92,12 @@ export async function settingsTab(page: Page, name: string): Promise<void> {
   await page.getByRole("dialog").getByRole("tab", { name, exact: true }).click();
 }
 
+/** Switches to the Log tab and waits for the log view. */
+export async function openLogTab(page: Page): Promise<void> {
+  await page.getByRole("tab", { name: "Log", exact: true }).click();
+  await expect(page.getByTestId("log-view")).toBeVisible();
+}
+
 export function issuesToggle(page: Page): Locator {
   return page.getByRole("button", { name: /errors ·/ });
 }
