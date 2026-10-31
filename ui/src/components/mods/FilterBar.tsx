@@ -73,7 +73,7 @@ function VersionFilter({
       }
     >
       <Tags className="text-warning" aria-hidden="true" />
-      <span>{t("instances.separate.unsupported")}</span>
+      <span className="sr-only">{t("instances.separate.unsupported")}</span>
       <span>{count}</span>
     </Toggle>
   );
@@ -97,7 +97,7 @@ function RecentFilter({
         onClick={() => onChange({ ...filter, recent: !filter.recent })}
       >
         <CalendarClock aria-hidden="true" />
-        <span className="sr-only sm:not-sr-only">{t("mods.filter.recent")}</span>
+        <span className="sr-only">{t("mods.filter.recent")}</span>
       </Toggle>
     </div>
   );
@@ -226,7 +226,7 @@ function IssueToggle({
         aria-hidden="true"
         className={kind === "errors" ? "text-destructive" : "text-warning"}
       />
-      <span className="sr-only sm:not-sr-only">{t(`mods.filter.${kind}`)}</span>
+      <span className="sr-only">{t(`mods.filter.${kind}`)}</span>
       <span aria-label={t("mods.filter.issueCount", { total: count })}>{count}</span>
     </Toggle>
   );
