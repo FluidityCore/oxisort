@@ -342,6 +342,7 @@ test.describe("sharing an instance", () => {
       .getByRole("article", { name: "Work", exact: true })
       .getByRole("button", { name: "Share", exact: true })
       .click();
+    await app.page.getByRole("menuitem", { name: "Share on Rentry", exact: true }).click();
     const dialog = app.page.getByRole("dialog", { name: "Shared on Rentry" });
     await expect(dialog.getByTestId("shared-rentry-url")).toHaveValue("https://rentry.co/shared");
     await expect(dialog).toContainText("edit-123");

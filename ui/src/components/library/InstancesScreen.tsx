@@ -137,6 +137,7 @@ function InstanceGrid(props: GridProps) {
             {...props}
             busy={busy || sharing.busy}
             onShare={(key) => void sharing.share(key)}
+            onShareAnnotated={(key) => sharing.prepareShare(key)}
           />
         )}
       </InstanceOrdering>
@@ -145,15 +146,14 @@ function InstanceGrid(props: GridProps) {
   );
 }
 
-function InstanceCards({
-  game,
-  instances,
-  layout,
-  ask,
-  onOpen,
-  busy,
-  onShare,
-}: GridProps & { busy: boolean; onShare: (key: string) => void }) {
+type CardsProps = GridProps & {
+  busy: boolean;
+  onShare: (key: string) => void;
+  onShareAnnotated: (key: string) => void;
+};
+
+function InstanceCards(props: CardsProps) {
+  const { game, instances, layout, ask, onOpen, busy, onShare, onShareAnnotated } = props;
   const hero = useLibraryImage(game.id, "hero").data;
   const className =
     layout.layout === "cards"
@@ -172,6 +172,7 @@ function InstanceCards({
           onDialog={ask}
           onBackup={(key) => void instances.actions.backup(key)}
           onShare={onShare}
+          onShareAnnotated={onShareAnnotated}
           busy={busy}
         />
       ))}

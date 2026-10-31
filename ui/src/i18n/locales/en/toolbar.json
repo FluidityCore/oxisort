@@ -33,7 +33,7 @@
     "importLink": "Import from link…",
     "share": "Share on Rentry",
     "importLinkTitle": "Import from link",
-    "importLinkHelp": "Paste a Rentry list or Steam Workshop collection link or collection ID.",
+    "importLinkHelp": "Paste a Rentry or PrivateBin list link, or a Steam Workshop collection link or ID.",
     "linkLabel": "List link",
     "sharedTitle": "Shared on Rentry",
     "sharedHelp": "Your list is online. Anyone with the link can open it.",
@@ -45,7 +45,12 @@
     "copyBoth": "Copy link and code",
     "copied": "Copied",
     "done": "Done",
-    "editCodeWarning": "Rentry won't show this code again. Save it: without it you can't edit or delete this list."
+    "editCodeWarning": "Rentry won't show this code again. Save it: without it you can't edit or delete this list.",
+    "shareTagged": "Share list (with tags)",
+    "includeComments": "Include comments",
+    "privateTitle": "Shared on PrivateBin",
+    "privateHelp": "Encrypted before uploading. Anyone with the complete link can open it for one week. Keep the key after # in the link.",
+    "noteConflicts": "Some mods have different personal notes. Your notes were kept."
   },
   "clear": {
     "menu": "Clear active list…",

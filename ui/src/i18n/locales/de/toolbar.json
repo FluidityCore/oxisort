@@ -33,7 +33,7 @@
     "importLink": "Aus Link importieren…",
     "share": "Auf Rentry teilen",
     "importLinkTitle": "Aus Link importieren",
-    "importLinkHelp": "Füge den Link oder die ID einer Rentry-Liste oder einer Steam-Workshop-Kollektion ein.",
+    "importLinkHelp": "Füge einen Rentry- oder PrivateBin-Listenlink oder einen Link bzw. eine ID einer Steam-Workshop-Sammlung ein.",
     "linkLabel": "Link der Liste",
     "sharedTitle": "Auf Rentry geteilt",
     "sharedHelp": "Deine Liste ist online. Jeder mit dem Link kann sie öffnen.",
@@ -45,7 +45,12 @@
     "copyBoth": "Link und Code kopieren",
     "copied": "Kopiert",
     "done": "Fertig",
-    "editCodeWarning": "Rentry zeigt diesen Code nicht noch einmal an. Speichere ihn: Ohne ihn kannst du diese Liste weder bearbeiten noch löschen."
+    "editCodeWarning": "Rentry zeigt diesen Code nicht noch einmal an. Speichere ihn: Ohne ihn kannst du diese Liste weder bearbeiten noch löschen.",
+    "shareTagged": "Liste teilen (mit Tags)",
+    "includeComments": "Kommentare einschließen",
+    "privateTitle": "Auf PrivateBin geteilt",
+    "privateHelp": "Vor dem Hochladen verschlüsselt. Jeder mit dem vollständigen Link kann ihn eine Woche lang öffnen. Behalte den Schlüssel nach # im Link.",
+    "noteConflicts": "Einige Mods haben abweichende eigene Notizen. Deine Notizen wurden beibehalten."
   },
   "clear": {
     "menu": "Aktive Liste leeren…",

@@ -33,7 +33,7 @@
     "importLink": "リンクからインポート…",
     "share": "Rentryで共有",
     "importLinkTitle": "リンクからインポート",
-    "importLinkHelp": "RentryのリストまたはSteam Workshopコレクションのリンク、もしくはコレクションIDを貼り付けてください。",
+    "importLinkHelp": "RentryまたはPrivateBinのリストのリンク、またはSteam WorkshopコレクションのリンクかIDを貼り付けてください。",
     "linkLabel": "リストのリンク",
     "sharedTitle": "Rentry で共有しました",
     "sharedHelp": "リストを公開しました。リンクを知っている人なら誰でも開けます。",
@@ -45,7 +45,12 @@
     "copyBoth": "リンクとコードをコピー",
     "copied": "コピーしました",
     "done": "完了",
-    "editCodeWarning": "Rentry はこのコードを再表示しません。保存してください。コードがないとこのリストを編集・削除できません。"
+    "editCodeWarning": "Rentry はこのコードを再表示しません。保存してください。コードがないとこのリストを編集・削除できません。",
+    "shareTagged": "リストを共有（タグ付き）",
+    "includeComments": "コメントを含める",
+    "privateTitle": "PrivateBinで共有しました",
+    "privateHelp": "アップロード前に暗号化されます。完全なリンクを持つ人は1週間アクセスできます。リンクの # 以降の鍵を残してください。",
+    "noteConflicts": "一部のModには異なる個人メモがあります。自分のメモを保持しました。"
   },
   "clear": {
     "menu": "アクティブリストをクリア…",

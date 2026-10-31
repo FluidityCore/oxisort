@@ -33,7 +33,7 @@
     "importLink": "링크에서 가져오기…",
     "share": "Rentry에 공유",
     "importLinkTitle": "링크에서 가져오기",
-    "importLinkHelp": "Rentry 목록 또는 Steam Workshop 컬렉션 링크나 컬렉션 ID를 붙여넣으세요.",
+    "importLinkHelp": "Rentry 또는 PrivateBin 목록 링크나 Steam Workshop 컬렉션 링크 또는 ID를 붙여넣으세요.",
     "linkLabel": "목록 링크",
     "sharedTitle": "Rentry에 공유됨",
     "sharedHelp": "목록이 온라인에 게시되었습니다. 링크가 있는 누구나 열 수 있습니다.",
@@ -45,7 +45,12 @@
     "copyBoth": "링크와 코드 복사",
     "copied": "복사됨",
     "done": "완료",
-    "editCodeWarning": "Rentry는 이 코드를 다시 보여 주지 않습니다. 저장해 두세요. 코드가 없으면 이 목록을 수정하거나 삭제할 수 없습니다."
+    "editCodeWarning": "Rentry는 이 코드를 다시 보여 주지 않습니다. 저장해 두세요. 코드가 없으면 이 목록을 수정하거나 삭제할 수 없습니다.",
+    "shareTagged": "목록 공유 (태그 포함)",
+    "includeComments": "댓글 포함",
+    "privateTitle": "PrivateBin에 공유됨",
+    "privateHelp": "업로드 전에 암호화됩니다. 전체 링크가 있으면 누구나 일주일 동안 열 수 있습니다. 링크의 # 뒤에 있는 키를 유지하세요.",
+    "noteConflicts": "일부 모드의 개인 메모가 다릅니다. 기존 메모를 유지했습니다."
   },
   "clear": {
     "menu": "활성 목록 비우기…",

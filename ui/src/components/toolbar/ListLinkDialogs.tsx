@@ -13,10 +13,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type LinkActionsProps = {
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
+  onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
 };
 
 /** The state of importing a list from a link and of sharing it. */
@@ -24,7 +26,7 @@ export function useLinkActions(props: LinkActionsProps) {
   const [importOpen, setImportOpen] = useState(false);
   const [link, setLink] = useState("");
   const [importing, setImporting] = useState(false);
-  const sharing = useShareLinkActions(props.onShareRentry);
+  const sharing = useShareLinkActions(props.onShareRentry, props.onShareAnnotated);
   const importLink = async () => {
     setImporting(true);
     try {
@@ -47,14 +49,15 @@ export function useLinkActions(props: LinkActionsProps) {
 /** Shared feedback for uploading a list from the File menu or an instance. */
 export function useShareLinkActions<Args extends unknown[]>(
   onShare: (...args: Args) => Promise<SharedList | null>,
+  onTaggedShare: (includeComments: boolean, ...args: Args) => Promise<SharedList | null>,
 ) {
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState<SharedList | null>(null);
   const [busy, setBusy] = useState(false);
-  const share = async (...args: Args) => {
+  const publish = async (action: () => Promise<SharedList | null>) => {
     setBusy(true);
     try {
-      const result = await onShare(...args);
+      const result = await action();
       if (result) {
         setShared(result);
         setShareOpen(true);
@@ -63,7 +66,35 @@ export function useShareLinkActions<Args extends unknown[]>(
       setBusy(false);
     }
   };
-  return { shareOpen, setShareOpen, shared, busy, share };
+  const share = (...args: Args) => publish(() => onShare(...args));
+  const tagged = useTaggedShare((comments, ...args: Args) =>
+    publish(() => onTaggedShare(comments, ...args)),
+  );
+  return { shareOpen, setShareOpen, shared, busy, share, ...tagged };
+}
+
+function useTaggedShare<Args extends unknown[]>(
+  publish: (comments: boolean, ...args: Args) => Promise<void>,
+) {
+  const [pending, setPending] = useState<Args | null>(null);
+  const [includeComments, setIncludeComments] = useState(false);
+  const prepareShare = (...args: Args) => {
+    setIncludeComments(false);
+    setPending(args);
+  };
+  const confirm = async () => {
+    if (!pending) return;
+    await publish(includeComments, ...pending);
+    setPending(null);
+  };
+  const tagged = {
+    open: pending !== null,
+    close: () => setPending(null),
+    includeComments,
+    setIncludeComments,
+    confirm,
+  };
+  return { prepareShare, tagged };
 }
 
 /** Both dialogs live outside the File menu, which closes on selection. */
@@ -77,6 +108,7 @@ export function LinkDialogs({ actions }: { actions: LinkActions }) {
 }
 
 export type LinkActions = ReturnType<typeof useLinkActions>;
+type ShareActions = Pick<LinkActions, "shared" | "shareOpen" | "setShareOpen" | "tagged" | "busy">;
 
 function ImportLinkDialog({ actions }: { actions: LinkActions }) {
   const { t } = useTranslation();
@@ -110,33 +142,69 @@ function ImportLinkDialog({ actions }: { actions: LinkActions }) {
   );
 }
 
-export function SharedLinkDialog({
-  actions,
-}: {
-  actions: Pick<LinkActions, "shared" | "shareOpen" | "setShareOpen">;
-}) {
+export function SharedLinkDialog({ actions }: { actions: ShareActions }) {
   const { t } = useTranslation();
   const { shared } = actions;
   return (
-    <Dialog open={actions.shareOpen} onOpenChange={actions.setShareOpen}>
+    <>
+      <ShareOptionsDialog actions={actions.tagged} busy={actions.busy} />
+      <Dialog open={actions.shareOpen} onOpenChange={actions.setShareOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CircleCheck className="size-5 text-primary" aria-hidden="true" />
+              {t(shared?.edit_code ? "toolbar.list.sharedTitle" : "toolbar.list.privateTitle")}
+            </DialogTitle>
+            <DialogDescription>
+              {t(shared?.edit_code ? "toolbar.list.sharedHelp" : "toolbar.list.privateHelp")}
+            </DialogDescription>
+          </DialogHeader>
+          {shared && <SharedListFields shared={shared} />}
+          <ShareFooter actions={actions} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function ShareFooter({ actions }: { actions: ShareActions }) {
+  const { t } = useTranslation();
+  const { shared } = actions;
+  return (
+    <DialogFooter>
+      {shared?.edit_code && (
+        <CopyButton
+          variant="outline"
+          text={`${shared.url}\n${t("toolbar.list.editCodeLabel")}: ${shared.edit_code}`}
+          label={t("toolbar.list.copyBoth")}
+        />
+      )}
+      <Button onClick={() => actions.setShareOpen(false)}>{t("toolbar.list.done")}</Button>
+    </DialogFooter>
+  );
+}
+
+function ShareOptionsDialog({ actions, busy }: { actions: LinkActions["tagged"]; busy: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Dialog open={actions.open} onOpenChange={(open) => !open && !busy && actions.close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CircleCheck className="size-5 text-primary" aria-hidden="true" />
-            {t("toolbar.list.sharedTitle")}
-          </DialogTitle>
-          <DialogDescription>{t("toolbar.list.sharedHelp")}</DialogDescription>
+          <DialogTitle>{t("toolbar.list.shareTagged")}</DialogTitle>
+          <DialogDescription>{t("toolbar.list.privateHelp")}</DialogDescription>
         </DialogHeader>
-        {shared && <SharedListFields shared={shared} />}
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={actions.includeComments}
+            disabled={busy}
+            onCheckedChange={(checked) => actions.setIncludeComments(checked === true)}
+          />
+          {t("toolbar.list.includeComments")}
+        </label>
         <DialogFooter>
-          {shared && (
-            <CopyButton
-              variant="outline"
-              text={`${shared.url}\n${t("toolbar.list.editCodeLabel")}: ${shared.edit_code}`}
-              label={t("toolbar.list.copyBoth")}
-            />
-          )}
-          <Button onClick={() => actions.setShareOpen(false)}>{t("toolbar.list.done")}</Button>
+          <Button disabled={busy} onClick={() => void actions.confirm()}>
+            {t("toolbar.list.shareTagged")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -153,15 +221,19 @@ function SharedListFields({ shared }: { shared: SharedList }) {
         copyLabel={t("toolbar.list.copyUrl")}
         testId="shared-rentry-url"
       />
-      <CopyField
-        label={t("toolbar.list.editCodeLabel")}
-        value={shared.edit_code}
-        copyLabel={t("toolbar.list.copyCode")}
-      />
-      <p className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-xs">
-        <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
-        {t("toolbar.list.editCodeWarning")}
-      </p>
+      {shared.edit_code && (
+        <>
+          <CopyField
+            label={t("toolbar.list.editCodeLabel")}
+            value={shared.edit_code}
+            copyLabel={t("toolbar.list.copyCode")}
+          />
+          <p className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-xs">
+            <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
+            {t("toolbar.list.editCodeWarning")}
+          </p>
+        </>
+      )}
     </div>
   );
 }

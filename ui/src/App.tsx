@@ -374,6 +374,7 @@ function ModManager({
         onHistory={() => history.setOpen(true)}
         onImportLink={(link) => files.importLink(link)}
         onShareRentry={() => files.shareRentry()}
+        onShareAnnotated={files.shareAnnotated}
         checkingUpdates={updates.checking}
         onCheckUpdates={() => void updates.check()}
         launching={launch.launching}
