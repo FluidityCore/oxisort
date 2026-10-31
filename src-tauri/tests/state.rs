@@ -21,7 +21,10 @@ fn copy(id: &str, source: &str, requires: &[&str]) -> Mod {
         path: PathBuf::from(source).join(id),
         source: source.into(),
         supported_versions: Vec::new(),
-        requires: requires.iter().map(|r| r.to_string()).collect(),
+        requires: requires
+            .iter()
+            .map(|r| oxisort_core::Dependency::required(*r))
+            .collect(),
         alternatives: Default::default(),
         load_after: Vec::new(),
         load_before: Vec::new(),
@@ -53,7 +56,10 @@ fn select_uses_the_first_copy_of_a_duplicated_id() {
     let selected = game_with_duplicate().select(&["test.mod.a".into(), "test.mod.b".into()]);
     assert_eq!(selected.len(), 2);
     assert_eq!(selected[0].source, "local");
-    assert_eq!(selected[0].requires, ["test.mod.b"]);
+    assert_eq!(
+        selected[0].requires,
+        [oxisort_core::Dependency::required("test.mod.b")]
+    );
 }
 
 #[test]

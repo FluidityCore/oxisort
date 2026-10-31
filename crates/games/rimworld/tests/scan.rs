@@ -80,7 +80,10 @@ fn fills_mod_fields_and_applies_game_version() {
     let a = find(&report, "test.mod.a");
     assert_eq!(a.name, "Test Mod A");
     assert_eq!(a.source, "local");
-    assert_eq!(a.requires, ["test.mod.workshop"]);
+    assert_eq!(
+        a.requires,
+        [oxisort_core::Dependency::required("test.mod.workshop")]
+    );
     // Version.txt says 1.7, so loadAfterByVersion/v1.7 replaces loadAfter.
     assert_eq!(a.load_after, ["test.mod.workshop"]);
     assert_eq!(a.extra["package_id"], "Test.Mod.A");

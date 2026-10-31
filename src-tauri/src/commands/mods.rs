@@ -1,7 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    GameAdapter, GamePaths, Issue, RuleSet, ScanIssue, ScanIssueKind, ScanReport, sort, validate,
+    GameAdapter, GamePaths, Issue, RuleSet, ScanIssue, ScanIssueKind, ScanReport, sort,
+    validate_with_versions,
 };
 use serde::Serialize;
 use tauri::State;
@@ -88,12 +89,14 @@ pub fn validate_mods(
     active_ids: Vec<String>,
 ) -> Result<Vec<Issue>, CommandError> {
     let use_alternatives = use_alternatives(&state, &game_id);
+    let adapter = state.adapter(&game_id)?;
     let issues = state.with_game(&game_id, |game| {
-        validate(
+        validate_with_versions(
             &game.select_with_rules(&active_ids),
             &game.mods,
             game.version.as_deref(),
             use_alternatives,
+            &|installed, required| adapter.compare_versions(installed, required),
         )
     })?;
     let ignored = ignored_issues::load(&state.config_dir, &game_id);

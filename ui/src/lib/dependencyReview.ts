@@ -11,14 +11,17 @@ export type DependencyRow = { id: string; status: DependencyStatus; requiredBy: 
 function requiredBy(id: string, sources: string[], mods: ModsById): string[] {
   return sources.flatMap((source) => {
     const found = mods[source];
-    return found?.requires.includes(id) ? [found.name] : [];
+    return found?.requires.some((dep) => !dep.optional && dep.id === id) ? [found.name] : [];
   });
 }
 
 /** The ids the active mods require that are active too. */
 function satisfiedIds(active: string[], mods: ModsById): string[] {
   const current = new Set(active);
-  const ids = active.flatMap((id) => mods[id]?.requires ?? []).filter((id) => current.has(id));
+  const ids = active
+    .flatMap((id) => mods[id]?.requires ?? [])
+    .filter((dep) => !dep.optional && current.has(dep.id))
+    .map((dep) => dep.id);
   return [...new Set(ids)];
 }
 

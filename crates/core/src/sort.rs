@@ -205,6 +205,17 @@ mod tests {
     }
 
     #[test]
+    fn optional_dependencies_only_order_mods_that_are_present() {
+        let optional = crate::Dependency {
+            optional: true,
+            ..crate::Dependency::required("b")
+        };
+        let mods = [test_mod("a").dependency(optional), test_mod("b")];
+        assert_eq!(ids(&sort(&mods, &single_tier()).unwrap()), ["b", "a"]);
+        assert_eq!(ids(&sort(&mods[..1], &single_tier()).unwrap()), ["a"]);
+    }
+
+    #[test]
     fn load_before_moves_a_mod_up() {
         let mods = [test_mod("a"), test_mod("b").load_before("a")];
         assert_eq!(

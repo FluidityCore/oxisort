@@ -242,6 +242,11 @@ pub trait GameAdapter: Send + Sync {
         HashMap::new()
     }
     fn sort_rules(&self) -> SortRules;
+    /// Compare mod versions using this game's syntax. `None` means unknown or
+    /// unsupported; core never guesses an ordering for free-form versions.
+    fn compare_versions(&self, _installed: &str, _required: &str) -> Option<std::cmp::Ordering> {
+        None
+    }
     /// Installed game version, used to check mods' supported versions.
     fn game_version(&self, paths: &GamePaths) -> Option<String>;
     /// The game's active mod ids in load order, or `None` if the game hasn't

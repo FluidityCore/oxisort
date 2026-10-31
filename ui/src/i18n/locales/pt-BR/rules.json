@@ -53,7 +53,8 @@
     "incompatible": "Mod incompatível",
     "duplicate": "Instalado mais de uma vez",
     "unsupportedVersion": "Versão do jogo não suportada",
-    "orderViolation": "Ordem de carregamento incorreta"
+    "orderViolation": "Ordem de carregamento incorreta",
+    "dependencyVersion": "Versão de dependência insuficiente"
   },
   "community": {
     "notDownloaded": "Regras da comunidade ainda não baixadas.",

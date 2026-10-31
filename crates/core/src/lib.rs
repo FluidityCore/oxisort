@@ -23,8 +23,8 @@ pub use adapter::{
 };
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};
-pub use model::Mod;
+pub use model::{Dependency, Mod};
 pub use rules::{ExtraRelations, RuleSet};
 pub use sort::{Pull, SortError, SortRules, Tier, sort};
 pub use summary::summarize;
-pub use validate::{Issue, IssueKind, Severity, validate};
+pub use validate::{Issue, IssueKind, Severity, validate, validate_with_versions};

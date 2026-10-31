@@ -53,7 +53,8 @@
     "incompatible": "不兼容的模组",
     "duplicate": "重复安装",
     "unsupportedVersion": "不支持的游戏版本",
-    "orderViolation": "加载顺序错误"
+    "orderViolation": "加载顺序错误",
+    "dependencyVersion": "依赖版本过低"
   },
   "community": {
     "notDownloaded": "尚未下载社区规则。",
