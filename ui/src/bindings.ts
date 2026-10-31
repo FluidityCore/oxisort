@@ -240,6 +240,9 @@ export const commands = {
 	 *  command runs on the main thread and deadlocks the new webview (it stays blank).
 	 */
 	openWorkshopBrowser: (gameId: string, labels: ToolbarLabels) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_browser", { gameId, labels })),
+	collectionSelection: (gameId: string, activeIds: string[]) => typedError<Selection, CommandError>(__TAURI_INVOKE("collection_selection", { gameId, activeIds })),
+	savedWorkshopCollection: (gameId: string) => typedError<CollectionDetails_Serialize | null, CommandError>(__TAURI_INVOKE("saved_workshop_collection", { gameId })),
+	exportWorkshopCollection: (gameId: string, activeIds: string[], details: CollectionDetails_Deserialize) => typedError<CollectionOutcome_Serialize, CommandError>(__TAURI_INVOKE("export_workshop_collection", { gameId, activeIds, details })),
 	/**
 	 *  The items to subscribe to for a Workshop page: the children of a
 	 *  collection, or the item itself.
@@ -713,6 +716,36 @@ export type CatalogStatus = {
 	mod_count: number,
 };
 
+export type CollectionDetails = CollectionDetails_Serialize | CollectionDetails_Deserialize;
+
+export type CollectionDetails_Deserialize = {
+	title: string,
+	description: string,
+	visibility: Visibility,
+	collection_id?: string | null,
+};
+
+export type CollectionDetails_Serialize = {
+	title: string,
+	description: string,
+	visibility: Visibility,
+	collection_id: string | null,
+};
+
+export type CollectionOutcome = CollectionOutcome_Serialize | CollectionOutcome_Deserialize;
+
+export type CollectionOutcome_Deserialize = {
+	collection_id: string,
+	error?: string | null,
+	needs_legal_agreement: boolean,
+};
+
+export type CollectionOutcome_Serialize = {
+	collection_id: string,
+	error: string | null,
+	needs_legal_agreement: boolean,
+};
+
 export type ColorTheme = 
 /**  The neutral palette the app ships with. */
 "default" | "blue" | "green" | "rose" | "amber" | "violet" | "teal" | "orange" | 
@@ -729,6 +762,8 @@ export type ColorTheme =
 
 /**  Errors sent to the frontend, tagged so the UI can react to each kind. */
 export type CommandError = 
+/**  Steamworks could not connect to the Steam client for collection export. */
+{ kind: "SteamNotRunning" } | 
 /**  No adapter is registered for this game id. */
 { kind: "UnknownGame"; detail: string } | 
 /**  The game's installation couldn't be found. */
@@ -1674,6 +1709,12 @@ export type Seed =
 /**  Everything of the instance with this key: settings, history, lists… */
 { kind: "Clone"; from: string };
 
+export type Selection = {
+	items: string[],
+	/**  Display names, including unavailable ids, in their active order. */
+	excluded: string[],
+};
+
 export type Severity = "Error" | "Warning";
 
 export type SharedList = {
@@ -1956,6 +1997,8 @@ export type UserRules_Serialize = {
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
+
+export type Visibility = "public" | "friends_only" | "private";
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {
