@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./app";
-import { chooseMenuItem, settingsTab } from "./ui";
+import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 interface SavedAppearance {
   theme_mode: string;
@@ -19,10 +19,26 @@ async function savedAppearance(configDir: string): Promise<SavedAppearance> {
 
 async function openSettings(page: Page) {
   await chooseMenuItem(page, "File", "Settings…");
-  await settingsTab(page, "App");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Appearance" })).toBeVisible();
+  await settingsTab(page, "Appearance");
+  const dialog = settingsDialog(page);
+  await expect(dialog.getByRole("heading", { name: "Appearance" }).first()).toBeVisible();
   return dialog;
+}
+
+/** Picks a choice of a row of buttons (theme, font) or of the accent dots. */
+async function choose(dialog: Locator, group: string, option: string) {
+  await dialog
+    .getByRole("radiogroup", { name: group, exact: true })
+    .getByRole("radio", { name: option })
+    .click();
+}
+
+/** Moves the font size slider a number of steps with the keyboard, which applies on key release. */
+async function stepFontSize(dialog: Locator, steps: number) {
+  const slider = dialog.getByRole("slider", { name: "Font size" });
+  await slider.focus();
+  const key = steps > 0 ? "ArrowRight" : "ArrowLeft";
+  for (let step = 0; step < Math.abs(steps); step++) await slider.press(key);
 }
 
 function rootStyle(page: Page, property: string) {
@@ -37,9 +53,9 @@ test("light and dark apply at once and are saved", async ({ app }) => {
   const dialog = await openSettings(page);
   const html = page.locator("html");
 
-  await dialog.getByRole("combobox", { name: "Theme" }).selectOption({ label: "Dark" });
+  await choose(dialog, "Theme", "Dark");
   await expect(html).toHaveClass(/\bdark\b/);
-  await dialog.getByRole("combobox", { name: "Theme" }).selectOption({ label: "Light" });
+  await choose(dialog, "Theme", "Light");
   await expect(html).not.toHaveClass(/\bdark\b/);
 
   expect((await savedAppearance(app.sandbox.configDir)).theme_mode).toBe("light");
@@ -50,7 +66,7 @@ test("an accent color changes the theme tokens", async ({ app }) => {
   const dialog = await openSettings(page);
   const before = await rootStyle(page, "--primary");
 
-  await dialog.getByRole("combobox", { name: "Accent color" }).selectOption({ label: "Rose" });
+  await choose(dialog, "Accent color", "Rose");
 
   await expect(page.locator("html")).toHaveAttribute("data-color-theme", "rose");
   expect(await rootStyle(page, "--primary")).not.toBe(before);
@@ -60,15 +76,17 @@ test("an accent color changes the theme tokens", async ({ app }) => {
 test("a theme with its own surfaces restyles the background and is saved", async ({ app }) => {
   const { page } = app;
   const dialog = await openSettings(page);
-  await dialog.getByRole("combobox", { name: "Theme" }).selectOption({ label: "Dark" });
+  await choose(dialog, "Theme", "Dark");
   const before = await rootStyle(page, "--background");
 
-  await dialog.getByRole("combobox", { name: "Accent color" }).selectOption({ label: "Nord" });
+  await choose(dialog, "Accent color", "Nord");
 
   await expect(page.locator("html")).toHaveAttribute("data-color-theme", "nord");
   expect(await rootStyle(page, "--background")).not.toBe(before);
   expect(await rootStyle(page, "--background")).toBe("#2e3440");
-  await expect(dialog.getByTestId("appearance-color_theme-swatch")).toBeVisible();
+  await expect(
+    dialog.getByRole("radiogroup", { name: "Accent color" }).getByRole("radio", { name: "Nord" }),
+  ).toHaveAttribute("aria-checked", "true");
   expect((await savedAppearance(app.sandbox.configDir)).color_theme).toBe("nord");
 });
 
@@ -77,11 +95,9 @@ test("the font size and the font family apply at once", async ({ app }) => {
   const dialog = await openSettings(page);
   const html = page.locator("html");
 
-  await dialog.getByRole("combobox", { name: "Font size" }).selectOption({ label: "Large" });
+  await stepFontSize(dialog, 1);
   await expect(html).toHaveCSS("font-size", "18px");
-  await dialog
-    .getByRole("combobox", { name: "Font", exact: true })
-    .selectOption({ label: "Monospace" });
+  await choose(dialog, "Font", "Monospace");
   await expect(html).toHaveCSS("font-family", /monospace/);
 
   const saved = await savedAppearance(app.sandbox.configDir);
@@ -92,9 +108,9 @@ test("the font size and the font family apply at once", async ({ app }) => {
 test("the choices are remembered after a reload", async ({ app }) => {
   const { page } = app;
   const dialog = await openSettings(page);
-  await dialog.getByRole("combobox", { name: "Theme" }).selectOption({ label: "Dark" });
-  await dialog.getByRole("combobox", { name: "Accent color" }).selectOption({ label: "Green" });
-  await dialog.getByRole("combobox", { name: "Font size" }).selectOption({ label: "Small" });
+  await choose(dialog, "Theme", "Dark");
+  await choose(dialog, "Accent color", "Green");
+  await stepFontSize(dialog, -1);
   await expect(page.locator("html")).toHaveCSS("font-size", "14px");
 
   await page.reload();
@@ -121,7 +137,14 @@ test.describe("with a saved appearance", () => {
     await expect(html).not.toHaveClass(/\bdark\b/);
 
     const dialog = await openSettings(page);
-    await expect(dialog.getByRole("combobox", { name: "Accent color" })).toHaveValue("amber");
-    await expect(dialog.getByRole("combobox", { name: "Font size" })).toHaveValue("extra_large");
+    await expect(
+      dialog
+        .getByRole("radiogroup", { name: "Accent color" })
+        .getByRole("radio", { name: "Amber" }),
+    ).toHaveAttribute("aria-checked", "true");
+    await expect(dialog.getByRole("slider", { name: "Font size" })).toHaveAttribute(
+      "aria-valuetext",
+      "Extra large",
+    );
   });
 });
