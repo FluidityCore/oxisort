@@ -48,9 +48,6 @@ pub async fn import_rentry_list(
         let result = shared_lists::import(&text, adapter.as_ref(), &current, |id| {
             installed.contains(id)
         })?;
-        if result.notes != current {
-            list_notes::save(&base, &game_id, &result.notes)?;
-        }
         Ok(result)
     })
     .await

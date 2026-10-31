@@ -49,8 +49,7 @@
     "shareTagged": "Liste teilen (mit Tags)",
     "includeComments": "Kommentare einschließen",
     "privateTitle": "Auf PrivateBin geteilt",
-    "privateHelp": "Vor dem Hochladen verschlüsselt. Jeder mit dem vollständigen Link kann ihn eine Woche lang öffnen. Behalte den Schlüssel nach # im Link.",
-    "noteConflicts": "Einige Mods haben abweichende eigene Notizen. Deine Notizen wurden beibehalten."
+    "privateHelp": "Vor dem Hochladen verschlüsselt. Jeder mit dem vollständigen Link kann ihn eine Woche lang öffnen. Behalte den Schlüssel nach # im Link."
   },
   "clear": {
     "menu": "Aktive Liste leeren…",
@@ -119,5 +118,20 @@
     "exported": "Mods nach {{path}} exportiert",
     "invalid": "Ungültiges Notizen-JSON: {{detail}}",
     "stale": "Die Notizen haben sich seit der Vorschau geändert. Öffne die Datei erneut, um die aktuellen Änderungen zu prüfen."
+  },
+  "noteReview": {
+    "title": "Geteilte Notizen prüfen",
+    "help": "Bei einigen Mods gibt es bereits eigene Notizen. Wähle für jeden, was bleibt. Nichts ändert sich, bevor du übernimmst; Liste und Reihenfolge sind bereits importiert.",
+    "unionHelp": "Zusammenführen behält deine Farbe, verbindet beide Kommentare und kombiniert die Tags.",
+    "use_mine": "Meine behalten",
+    "use_shared": "Geteilte verwenden",
+    "use_union": "Beide zusammenführen",
+    "mine": "Meine",
+    "shared": "Geteilt",
+    "empty": "Keine",
+    "resultComment": "Resultierender Kommentar",
+    "keep": "Behalten",
+    "add": "Hinzufügen",
+    "remove": "Entfernen"
   }
 }

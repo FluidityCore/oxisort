@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { commands, type ImportedList, type SharedList } from "@/bindings";
 import { describeError } from "@/lib/messages";
 import { buildListReport } from "@/lib/modListReport";
+import { useSharedNotes, type SharedNotes } from "@/hooks/useSharedNotes";
 import { appendable, listToSave } from "@/state/modListReducer";
 import type { ModListAction, ReadyState } from "@/state/modListReducer";
 
@@ -20,6 +21,7 @@ type ListContext = {
   ready: ReadyState | null;
   dispatch: Dispatch<ModListAction>;
   onShowMissing: () => void;
+  sharedNotes: SharedNotes;
 };
 
 /** Imports, appends, exports and copies the active list as a mod list file or report. */
@@ -29,8 +31,10 @@ export function useModListFiles(
   dispatch: Dispatch<ModListAction>,
   onShowMissing: () => void,
 ) {
-  const context = { gameId, ready, dispatch, onShowMissing };
+  const sharedNotes = useSharedNotes(gameId, dispatch);
+  const context = { gameId, ready, dispatch, onShowMissing, sharedNotes };
   return {
+    sharedNotes,
     importList: () => importFile(context, commands.importModList),
     importSave: () => importFile(context, commands.importSaveList),
     importLink: (link: string) => importLink(context, link),
@@ -58,6 +62,7 @@ async function importFile(context: ListContext, read: typeof commands.importModL
 }
 
 async function importLink(context: ListContext, link: string): Promise<boolean> {
+  if (!context.ready) return false;
   const trimmed = link.trim();
   if (/^(\d+|https:\/\/steamcommunity\.com\/)/i.test(trimmed)) {
     const result = await commands.importWorkshopCollection(context.gameId, trimmed);
@@ -74,10 +79,7 @@ async function importLink(context: ListContext, link: string): Promise<boolean> 
     return false;
   }
   applyImport(context, result.data.list);
-  for (const [id, note] of Object.entries(result.data.notes.mods)) {
-    context.dispatch({ type: "setNote", id, note });
-  }
-  if (result.data.conflicts.length) toast.warning(t("toolbar.list.noteConflicts"));
+  await context.sharedNotes.stage(result.data, context.ready.notes);
   return true;
 }
 

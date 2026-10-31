@@ -49,8 +49,7 @@
     "shareTagged": "Compartilhar lista (com etiquetas)",
     "includeComments": "Incluir comentários",
     "privateTitle": "Compartilhado no PrivateBin",
-    "privateHelp": "Criptografado antes do envio. Qualquer pessoa com o link completo pode abri-lo por uma semana. Mantenha a chave após # no link.",
-    "noteConflicts": "Alguns mods têm notas pessoais diferentes. Suas notas foram mantidas."
+    "privateHelp": "Criptografado antes do envio. Qualquer pessoa com o link completo pode abri-lo por uma semana. Mantenha a chave após # no link."
   },
   "clear": {
     "menu": "Limpar lista ativa…",
@@ -119,5 +118,20 @@
     "exported": "Mods exportados para {{path}}",
     "invalid": "JSON de notas inválido: {{detail}}",
     "stale": "As notas mudaram desde esta prévia. Abra o arquivo novamente para revisar as alterações atuais."
+  },
+  "noteReview": {
+    "title": "Revisar notas compartilhadas",
+    "help": "Alguns mods já têm notas suas. Escolha o que manter em cada um. Nada muda até você aplicar; a lista e a ordem já foram importadas.",
+    "unionHelp": "Unir mantém a sua cor, junta os dois comentários e combina as tags.",
+    "use_mine": "Manter as minhas",
+    "use_shared": "Usar as compartilhadas",
+    "use_union": "Unir ambas",
+    "mine": "Minhas",
+    "shared": "Compartilhadas",
+    "empty": "Nenhuma",
+    "resultComment": "Comentário resultante",
+    "keep": "Manter",
+    "add": "Adicionar",
+    "remove": "Remover"
   }
 }
