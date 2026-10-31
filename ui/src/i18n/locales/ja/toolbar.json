@@ -97,5 +97,22 @@
   },
   "checkAppUpdate": "Oxisortの更新を確認",
   "steamcmd": "SteamCMD",
-  "downloadList": "ダウンロードリスト（{{count}}）"
+  "downloadList": "ダウンロードリスト（{{count}}）",
+  "exchange": {
+    "json": "MOD を JSON でエクスポート…",
+    "markdown": "MOD を Markdown でエクスポート…",
+    "import": "JSON からメモをインポート…",
+    "help": "適用前に変更を確認してください。タグ、色、コメントのみが変更され、有効なリストと順序は維持されます。",
+    "affected": "対象 MOD：{{count}}",
+    "unknown": "不明な MOD ID：{{ids}}。変更は適用されません。",
+    "added": "追加するタグ：{{tags}}",
+    "removed": "削除するタグ：{{tags}}",
+    "before": "変更前",
+    "after": "変更後",
+    "apply": "メモを適用",
+    "applied": "メモをインポートしました",
+    "exported": "MOD を {{path}} にエクスポートしました",
+    "invalid": "無効なメモ JSON：{{detail}}",
+    "stale": "プレビュー後にメモが変更されました。ファイルを開き直して最新の変更を確認してください。"
+  }
 }
