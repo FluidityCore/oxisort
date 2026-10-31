@@ -78,7 +78,7 @@ export function Toolbar(props: ToolbarProps) {
       <TitleBarMenus>
         <ToolbarMenus {...props} />
       </TitleBarMenus>
-      <div className="flex items-center gap-x-4 bg-muted/40 px-3 py-1.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 bg-muted/40 px-3 py-1.5">
         <Breadcrumbs
           game={props.games.find((game) => game.id === gameOf(props.gameId))}
           gameId={props.gameId}
