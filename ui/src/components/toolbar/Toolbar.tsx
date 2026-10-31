@@ -1,4 +1,4 @@
-import { ArrowDownUp, Play, RefreshCw, Save, ScrollText } from "lucide-react";
+import { ArrowDownUp, LayoutList, Play, RefreshCw, Save, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
@@ -15,6 +15,7 @@ import { WorkshopMenu } from "@/components/toolbar/WorkshopMenu";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GithubMods } from "@/hooks/useGithubMods";
 import type { Replacements } from "@/hooks/useReplacements";
@@ -86,6 +87,7 @@ export function Toolbar(props: ToolbarProps) {
         {scan && <GameSummary scan={scan} />}
         <DailyActions {...props} />
       </div>
+      <ViewTabs logOpen={props.logOpen} onToggleLog={props.onToggleLog} />
     </header>
   );
 }
@@ -143,8 +145,7 @@ function ToolbarMenus(props: ToolbarProps) {
       <ToolsMenu
         disabled={disabled}
         textures={props.textures}
-        logOpen={props.logOpen}
-        onToggleLog={props.onToggleLog}
+        onOpenLog={() => !props.logOpen && props.onToggleLog()}
         onTroubleshooting={props.onTroubleshooting}
         onFileSearch={props.onFileSearch}
       />
@@ -158,7 +159,6 @@ function DailyActions(props: ToolbarProps) {
   const { scan, busy } = props;
   return (
     <div className="ml-auto flex shrink-0 items-center gap-2">
-      <LogButton open={props.logOpen} onToggle={props.onToggleLog} />
       <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
         <RefreshCw /> {t("toolbar.rescan")}
       </Button>
@@ -175,26 +175,29 @@ function DailyActions(props: ToolbarProps) {
   );
 }
 
-/** Shows the game's log in place of the mod lists, and back; pressed while the log is open. */
-function LogButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+/** The two views of the open instance; Ctrl+L switches between them too. */
+function ViewTabs({ logOpen, onToggleLog }: Pick<ToolbarProps, "logOpen" | "onToggleLog">) {
   const { t } = useTranslation();
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant={open ? "secondary" : "ghost"}
-          size="sm"
-          aria-pressed={open}
+    <Tabs
+      value={logOpen ? "log" : "mods"}
+      onValueChange={(view) => (view === "log") !== logOpen && onToggleLog()}
+      className="gap-0 border-t px-3"
+    >
+      <TabsList variant="line" className="h-9">
+        <TabsTrigger value="mods" className="px-3">
+          <LayoutList /> {t("toolbar.menu.mods")}
+        </TabsTrigger>
+        <TabsTrigger
+          value="log"
+          className="px-3"
+          title={`${t("toolbar.log")} (${SHORTCUTS.log.label})`}
           aria-keyshortcuts="Control+L"
-          onClick={onToggle}
         >
           <ScrollText /> {t("toolbar.log")}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>
-        {t("toolbar.log")} ({SHORTCUTS.log.label})
-      </TooltipContent>
-    </Tooltip>
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
   );
 }
 
