@@ -44,15 +44,18 @@ test("export, edit and confirm imports notes without changing the active list", 
   const context = await exportJson(app);
   expect(context.instructions).toContain("edit only tags");
   expect(context.mods.map((mod) => mod.id)).toContain("test.mod.oddcase");
-  const target = context.mods.find((mod) => mod.id === MOD);
-  if (!target) throw new Error(`Export is missing ${MOD}`);
-  Object.assign(target, {
-    tags: ["reviewed"],
-    color: "green",
-    comment: "Checked",
-    active: false,
-    position: 999,
-  });
+  // Every scanned copy is exported, and copies sharing an id must carry the same note.
+  const copies = context.mods.filter((mod) => mod.id === MOD);
+  expect(copies.length).toBeGreaterThan(0);
+  for (const copy of copies) {
+    Object.assign(copy, {
+      tags: ["reviewed"],
+      color: "green",
+      comment: "Checked",
+      active: false,
+      position: 999,
+    });
+  }
   await importJson(app, context);
   const dialog = app.page.getByTestId("notes-import-preview");
   await expect(dialog.getByText("Added tags: reviewed")).toBeVisible();
