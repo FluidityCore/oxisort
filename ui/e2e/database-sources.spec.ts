@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, test, type App } from "./app";
 import { startCatalogServer, type Catalog } from "./catalog-server";
 import { readSettings } from "./sandbox";
-import { chooseMenuItem, settingsTab } from "./ui";
+import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 const DEFAULT_CATALOG: Catalog = {
   version: 1,
@@ -26,7 +26,7 @@ test.use({ catalog: DEFAULT_CATALOG });
 async function openSettings(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  return app.page.getByRole("dialog", { name: "Settings" });
+  return settingsDialog(app.page);
 }
 
 async function saveSource(app: App, database: string, kind: "url" | "file", value: string) {

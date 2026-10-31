@@ -5,7 +5,7 @@ import { expect, test, type App } from "./app";
 import type { Catalog } from "./catalog-server";
 import { missingDialog, openMissingDialog } from "./missing";
 import { openedUrls } from "./sandbox";
-import { button, chooseMenuItem, issuesToggle, settingsTab } from "./ui";
+import { button, chooseMenuItem, issuesToggle, settingsDialog, settingsTab } from "./ui";
 
 const steamPage = (id: string) => `https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`;
 
@@ -24,7 +24,7 @@ test.use({ catalog: CATALOG });
 async function openSettings(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const dialog = app.page.getByRole("dialog", { name: "Settings" });
+  const dialog = settingsDialog(app.page);
   await expect(dialog).toBeVisible();
   return dialog;
 }

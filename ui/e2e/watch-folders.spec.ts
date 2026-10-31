@@ -1,6 +1,6 @@
 import { expect, test, type App } from "./app";
 import { addMod } from "./sandbox";
-import { chooseMenuItem, modRow } from "./ui";
+import { chooseMenuItem, modRow, settingsDialog, settingsTab } from "./ui";
 
 const NEW_MOD = "test.mod.watched";
 
@@ -41,7 +41,8 @@ test.describe("watching turned on", () => {
 
 test("watching is off by default and turned on in Settings", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  const dialog = app.page.getByRole("dialog");
+  await settingsTab(app.page, "Behavior");
+  const dialog = settingsDialog(app.page);
   const checkbox = dialog.getByRole("checkbox", {
     name: "Scan again when the mod folders change",
   });
