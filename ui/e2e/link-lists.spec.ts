@@ -47,6 +47,6 @@ test("shares the report on Rentry and shows the URL and edit code", async ({ app
   await chooseMenuItem(app.page, "File", "Share on Rentry");
   const dialog = app.page.getByRole("dialog", { name: "Shared on Rentry" });
   await expect(dialog.getByTestId("shared-rentry-url")).toHaveValue("https://rentry.co/shared");
-  await expect(dialog.getByText("Edit code: edit-123")).toBeVisible();
+  await expect(dialog.getByRole("textbox", { name: "Edit code" })).toHaveValue("edit-123");
   expect(app.rentryServer?.uploads[0]).toContain("{packageid: ludeon.rimworld}");
 });
