@@ -34,6 +34,7 @@ pub mod replacements;
 pub mod running;
 pub mod saves;
 pub mod saves_backup;
+pub mod separate_version;
 pub mod settings;
 pub mod single_instance;
 pub mod state;
@@ -103,6 +104,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             instance_commands::clear_instance_cover,
             instance_commands::instance_cover,
             instance_commands::create_instance,
+            instance_commands::separate_instance,
+            instance_commands::pick_instance_game_dir,
             instance_commands::rename_instance,
             instance_commands::delete_instance,
             instance_commands::backup_instance,

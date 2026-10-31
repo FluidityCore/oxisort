@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{GameAdapter, GamePaths};
+use oxisort_core::{GameAdapter, GamePaths, ModRoot};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +17,10 @@ use crate::error::CommandError;
 pub struct GameSettings {
     /// Game folder chosen by the user; `None` means auto-detect.
     pub game_dir: Option<PathBuf>,
+    /// Data owned by this instance; forces a direct launch of its own installation.
+    pub private_data_dir: Option<PathBuf>,
+    /// External mod folders retained when a game installation is copied elsewhere.
+    pub extra_mod_roots: Vec<ModRoot>,
     /// Start the game through Steam instead of running its executable.
     pub launch_via_steam: bool,
     /// Extra launch arguments as the user typed them, split like a shell would
@@ -139,6 +143,22 @@ pub fn resolve_paths(
     };
     if let Some(config_dir) = &settings.config_dir {
         paths.config_dir = Some(config_dir.clone());
+    }
+    if let Some(data) = settings
+        .private_data_dir
+        .as_deref()
+        .and_then(|dir| adapter.instance_data(dir))
+    {
+        paths.config_dir = Some(data.config_dir);
+    }
+    for root in &settings.extra_mod_roots {
+        if !paths
+            .mod_roots
+            .iter()
+            .any(|existing| existing.path == root.path)
+        {
+            paths.mod_roots.push(root.clone());
+        }
     }
     Ok(paths)
 }

@@ -24,13 +24,17 @@ pub fn launch_game(
     game_id: String,
 ) -> Result<(), CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
     let options = settings::load(&state.config_dir, &game_id);
+    let paths = settings::resolve_paths(adapter.as_ref(), &options)?;
     let active = adapter.read_active(&paths)?.unwrap_or_default();
-    let mut launch = parse_launch(&options.launch_args);
+    let mut launch = parse_launch(&crate::separate_version::launch_options(
+        adapter.as_ref(),
+        &options,
+        &options.launch_args,
+    ));
     let mut args = adapter.launch_args(&paths, &active);
     args.append(&mut launch.args);
-    let launched = if options.launch_via_steam {
+    let launched = if via_steam(&options) {
         launch_via_steam(&app, adapter.as_ref(), &args)
     } else {
         launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args, &launch)
@@ -47,6 +51,10 @@ pub fn launch_game(
         saves_backup::start(job);
     }
     launched
+}
+
+fn via_steam(options: &settings::GameSettings) -> bool {
+    options.launch_via_steam && options.private_data_dir.is_none()
 }
 
 fn launch_directly(
@@ -138,6 +146,59 @@ mod tests {
 
     fn args_of(command: &Command) -> Vec<&OsStr> {
         command.get_args().collect()
+    }
+
+    #[test]
+    fn private_data_always_launches_directly_even_if_old_settings_request_steam() {
+        let options = settings::GameSettings {
+            launch_via_steam: true,
+            private_data_dir: Some("private".into()),
+            ..settings::GameSettings::default()
+        };
+        assert!(!via_steam(&options));
+    }
+
+    fn fake_game(base: &Path) {
+        let name = if cfg!(windows) {
+            "RimWorldWin64.exe"
+        } else if cfg!(target_os = "macos") {
+            "RimWorldMac.app"
+        } else {
+            "RimWorldLinux"
+        };
+        let shell = if cfg!(windows) {
+            std::env::var_os("COMSPEC").unwrap()
+        } else {
+            "/bin/sh".into()
+        };
+        std::fs::copy(shell, base.join(name)).unwrap();
+    }
+
+    #[test]
+    fn a_fake_executable_receives_environment_and_private_data_arguments() {
+        let base = std::env::temp_dir().join(format!("oxisort-fake-launch-{}", std::process::id()));
+        std::fs::create_dir_all(&base).unwrap();
+        fake_game(&base);
+        let adapter = oxisort_rimworld::RimWorld;
+        let paths = oxisort_rimworld::paths_for_game(base.clone(), None);
+        let program = adapter.executable(&paths).unwrap();
+        let managed = adapter
+            .instance_data(&base.join("own data"))
+            .unwrap()
+            .launch_args;
+        let text = if cfg!(windows) {
+            r#"OXISORT_TEST=fixture %command% /d /c echo %OXISORT_TEST%"#
+        } else {
+            r#"OXISORT_TEST=fixture %command% -c 'printf "%s %s" "$OXISORT_TEST" "$1"' fake"#
+        };
+        let launch = crate::launch_options::with_managed_args(text, &managed);
+        let mut command = launch_command(&program, &launch.args, false, &launch);
+        let output = command.current_dir(&base).output().unwrap();
+        assert!(output.status.success());
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(stdout.contains("fixture"), "{stdout}");
+        assert!(stdout.contains(&managed[0]), "{stdout}");
+        std::fs::remove_dir_all(base).unwrap();
     }
 
     #[test]
