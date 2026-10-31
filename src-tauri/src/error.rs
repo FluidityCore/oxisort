@@ -5,6 +5,8 @@ use serde::Serialize;
 #[derive(Debug, Serialize, specta::Type)]
 #[serde(tag = "kind", content = "detail")]
 pub enum CommandError {
+    /// Steamworks could not connect to the Steam client for collection export.
+    SteamNotRunning,
     /// No adapter is registered for this game id.
     UnknownGame(String),
     /// The game's installation couldn't be found.

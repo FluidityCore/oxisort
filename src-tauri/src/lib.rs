@@ -51,6 +51,7 @@ pub mod user_rules;
 pub mod window_state;
 pub mod workshop_acf;
 pub mod workshop_browser;
+pub mod workshop_collection;
 pub mod workshop_downloads;
 
 use tauri::Manager;
@@ -168,6 +169,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             unsubscribe::unsubscribe_mods,
             subscribe::subscribe_mods,
             workshop::open_workshop_browser,
+            workshop::collection_selection,
+            workshop::saved_workshop_collection,
+            workshop::export_workshop_collection,
             workshop::workshop_item_ids,
             workshop_acf_commands::list_workshop_acf,
             workshop_acf_commands::export_workshop_acf,

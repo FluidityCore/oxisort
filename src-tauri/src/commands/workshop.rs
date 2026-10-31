@@ -2,8 +2,50 @@ use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
 use crate::state::AppState;
+use crate::steam_helper::CollectionOutcome;
 use crate::workshop_browser::{self, ToolbarLabels};
+use crate::workshop_collection::{self, CollectionDetails, Selection};
 use crate::workshop_downloads;
+
+#[tauri::command]
+#[specta::specta]
+pub fn collection_selection(
+    state: State<'_, AppState>,
+    game_id: String,
+    active_ids: Vec<String>,
+) -> Result<Selection, CommandError> {
+    state.with_game(&game_id, |game| {
+        workshop_collection::select(&game.mods, &active_ids)
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn saved_workshop_collection(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<CollectionDetails>, CommandError> {
+    state.adapter(&game_id)?;
+    Ok(workshop_collection::saved(&state.config_dir, &game_id))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn export_workshop_collection(
+    state: State<'_, AppState>,
+    game_id: String,
+    active_ids: Vec<String>,
+    details: CollectionDetails,
+) -> Result<CollectionOutcome, CommandError> {
+    let app = state
+        .adapter(&game_id)?
+        .steam_app_id()
+        .ok_or_else(|| CommandError::Unavailable("This game has no Steam Workshop".into()))?;
+    let selection = state.with_game(&game_id, |game| {
+        workshop_collection::select(&game.mods, &active_ids)
+    })?;
+    workshop_collection::export(&state.config_dir, &game_id, app, details, selection).await
+}
 
 /// Opens the game's Workshop in its own window, where the user can browse and
 /// subscribe, or brings the open one to the front.
