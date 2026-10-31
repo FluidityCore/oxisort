@@ -85,5 +85,11 @@
     "copy": "Ayrıntıları kopyala",
     "copied": "Ayrıntılar panoya kopyalandı",
     "toast": "Bir görünüm gösterilirken hata: {{message}}"
+  },
+  "window": {
+    "minimize": "Simge durumuna küçült",
+    "maximize": "Ekranı kapla",
+    "restore": "Geri yükle",
+    "close": "Kapat"
   }
 }

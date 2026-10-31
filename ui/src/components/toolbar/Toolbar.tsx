@@ -5,6 +5,7 @@ import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { FileMenu } from "@/components/toolbar/FileMenu";
 import { Breadcrumbs } from "@/components/library/Breadcrumbs";
+import { TitleBarMenus } from "@/components/window/WindowFrame";
 import { gameOf } from "@/lib/games";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
@@ -71,10 +72,10 @@ export function Toolbar(props: ToolbarProps) {
   const { scan } = props;
   return (
     <header className="flex flex-col border-b">
-      <div className="flex items-center px-2 py-1">
+      <TitleBarMenus>
         <ToolbarMenus {...props} />
-      </div>
-      <div className="flex items-center gap-x-4 border-t bg-muted/40 px-3 py-1.5">
+      </TitleBarMenus>
+      <div className="flex items-center gap-x-4 bg-muted/40 px-3 py-1.5">
         <Breadcrumbs
           game={props.games.find((game) => game.id === gameOf(props.gameId))}
           gameId={props.gameId}

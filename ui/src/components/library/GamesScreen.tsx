@@ -21,7 +21,7 @@ export function GamesScreen({ games, onOpen, onOpenInstance, onRefresh }: GamesS
   const [configure, setConfigure] = useState<string | null>(null);
   const [last, ...earlier] = useRecentInstances(games);
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex min-h-0 flex-1 flex-col bg-background">
       <LibraryHeader onGames={onRefresh} onChanged={onRefresh} />
       <main className="flex flex-1 flex-col gap-8 overflow-auto p-6">
         {last && <ContinueBanner recent={last} onOpen={onOpenInstance} />}
