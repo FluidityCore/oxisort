@@ -91,6 +91,11 @@
   },
   "filter": {
     "label": "Filtreler",
+    "sources": "Kaynaklar",
+    "problems": "Sorunlar",
+    "recentGroup": "Yakın zamanda",
+    "clearAll": "Filtreleri temizle",
+    "issueCount": "{{total}} sorun",
     "errors": "Hatalar",
     "warnings": "Uyarılar",
     "recent": "Yakın zamanda güncellenen",
@@ -263,8 +268,8 @@
     }
   },
   "source": {
-    "official": "resmi",
-    "local": "yerel",
-    "workshop": "workshop"
+    "official": "Resmî",
+    "local": "Yerel",
+    "workshop": "Workshop"
   }
 }

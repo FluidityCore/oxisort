@@ -77,6 +77,11 @@
   },
   "filter": {
     "label": "필터",
+    "sources": "출처",
+    "problems": "문제",
+    "recentGroup": "최근",
+    "clearAll": "필터 지우기",
+    "issueCount": "문제 {{total}}개",
     "errors": "오류",
     "warnings": "경고",
     "recent": "최근 업데이트",
@@ -247,6 +252,6 @@
   "source": {
     "official": "공식",
     "local": "로컬",
-    "workshop": "workshop"
+    "workshop": "Workshop"
   }
 }
