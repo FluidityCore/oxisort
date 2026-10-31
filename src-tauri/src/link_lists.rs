@@ -71,6 +71,15 @@ pub fn read_rentry(link: &str) -> Result<String, CommandError> {
     remote_db::download_text(&rentry_raw_url(link)?, TIMEOUT)
 }
 
+pub fn read_link(link: &str) -> Result<String, CommandError> {
+    let url = Url::parse(link).map_err(|_| CommandError::Unavailable("Invalid list URL".into()))?;
+    if matches!(url.host_str(), Some("rentry.co" | "rentry.org")) {
+        read_rentry(link)
+    } else {
+        crate::privatebin::read(link)
+    }
+}
+
 fn csrf_cookie(headers: &reqwest::header::HeaderMap) -> Option<String> {
     headers
         .get_all(SET_COOKIE)

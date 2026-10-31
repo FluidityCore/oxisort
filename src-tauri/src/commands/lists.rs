@@ -8,7 +8,9 @@ use tauri_plugin_dialog::DialogExt;
 use crate::error::CommandError;
 use crate::link_lists::{self, SharedList};
 use crate::mod_lists::{self, ImportedList};
+use crate::shared_lists::LinkedList;
 use crate::state::AppState;
+use crate::{list_notes, privatebin, shared_lists};
 
 /// End-to-end tests set this to skip the native dialog; unset in normal use.
 const DIALOG_PATH_ENV: &str = "OXISORT_DIALOG_PATH";
@@ -29,24 +31,61 @@ pub async fn import_mod_list(
     mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
 }
 
-/// Downloads a Rentry list and uses the same installed/missing split as file imports.
+/// Reads legacy reports and versioned lists from Rentry or PrivateBin.
 #[tauri::command]
 #[specta::specta]
 pub async fn import_rentry_list(
     state: State<'_, AppState>,
     game_id: String,
     link: String,
-) -> Result<ImportedList, CommandError> {
+) -> Result<LinkedList, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
-    let text = tauri::async_runtime::spawn_blocking(move || link_lists::read_rentry(&link))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
-    let (active, missing) = adapter
-        .parse_mod_list(&text)?
-        .into_iter()
-        .partition(|id| installed.contains(id));
-    Ok(ImportedList { active, missing })
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let text = link_lists::read_link(&link)?;
+        let current = list_notes::load(&base, &game_id);
+        let result = shared_lists::import(&text, adapter.as_ref(), &current, |id| {
+            installed.contains(id)
+        })?;
+        if result.notes != current {
+            list_notes::save(&base, &game_id, &result.notes)?;
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Shares the unsaved order with annotations, encrypted before upload.
+#[tauri::command]
+#[specta::specta]
+pub async fn share_annotated_list(
+    state: State<'_, AppState>,
+    game_id: String,
+    active: Vec<String>,
+    include_comments: bool,
+) -> Result<SharedList, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let mods = state.with_game(&game_id, |game| game.mods.clone())?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let notes = list_notes::load(&base, &game_id);
+        let text = shared_lists::export(
+            adapter.id().as_str(),
+            &active,
+            &mods,
+            &notes,
+            include_comments,
+        )?;
+        let url = privatebin::upload(&privatebin::server(), &text)?;
+        Ok(SharedList {
+            url,
+            edit_code: String::new(),
+        })
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
 }
 
 /// Imports Steam collection children by installed Workshop metadata and catalog ids.

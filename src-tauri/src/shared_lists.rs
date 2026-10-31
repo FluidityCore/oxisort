@@ -1,0 +1,168 @@
+//! Versioned, game-neutral lists and conservative annotation merging.
+use std::collections::HashSet;
+
+use oxisort_core::{GameAdapter, Mod};
+use serde::{Deserialize, Serialize};
+
+use crate::error::CommandError;
+use crate::list_notes::{self, ListNotes, ModNote};
+use crate::mod_exchange::{self, NotePatch};
+use crate::mod_lists::ImportedList;
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SharedDocument {
+    pub version: u32,
+    pub game_id: String,
+    pub mods: Vec<SharedMod>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SharedMod {
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub workshop_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<SharedNote>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SharedNote {
+    pub tags: Vec<String>,
+    pub color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub comment: Option<String>,
+}
+
+/// Kept intact for the conflict reviewer; importing never overwrites these notes.
+#[derive(Debug, Serialize, specta::Type)]
+pub struct NoteConflict {
+    pub id: String,
+    pub before: ModNote,
+    pub after: ModNote,
+}
+
+#[derive(Debug, Serialize, specta::Type)]
+pub struct LinkedList {
+    pub list: ImportedList,
+    pub notes: ListNotes,
+    pub conflicts: Vec<NoteConflict>,
+}
+
+pub fn export(
+    game_id: &str,
+    active: &[String],
+    mods: &[Mod],
+    notes: &ListNotes,
+    include_comments: bool,
+) -> Result<String, CommandError> {
+    let mods = active
+        .iter()
+        .map(|id| {
+            let found = mods.iter().find(|found| &found.id.id == id);
+            SharedMod {
+                id: id.clone(),
+                name: found.map_or_else(|| id.clone(), |found| found.name.clone()),
+                source: found.map_or_else(String::new, |found| found.source.clone()),
+                workshop_id: found
+                    .and_then(|found| found.extra.get("workshop_id"))
+                    .and_then(|value| value.as_str())
+                    .map(str::to_owned),
+                note: notes.mods.get(id).map(|note| SharedNote {
+                    tags: note.tags.clone(),
+                    color: note.color.clone(),
+                    comment: include_comments.then(|| note.comment.clone()),
+                }),
+            }
+        })
+        .collect();
+    serde_json::to_string(&SharedDocument {
+        version: 1,
+        game_id: game_id.into(),
+        mods,
+    })
+    .map_err(|error| CommandError::Internal(error.to_string()))
+}
+
+pub fn import(
+    text: &str,
+    adapter: &dyn GameAdapter,
+    current: &ListNotes,
+    is_installed: impl Fn(&str) -> bool,
+) -> Result<LinkedList, CommandError> {
+    let mut result = LinkedList {
+        list: ImportedList {
+            active: vec![],
+            missing: vec![],
+        },
+        notes: current.clone(),
+        conflicts: vec![],
+    };
+    let ids = if text.trim_start().starts_with('{') {
+        let document = parse(text, adapter.id().as_str())?;
+        merge(&document, &mut result)?;
+        document.mods.into_iter().map(|found| found.id).collect()
+    } else {
+        adapter.parse_mod_list(text)?
+    };
+    let mut seen = HashSet::new();
+    let ids = ids.into_iter().filter(|id| seen.insert(id.clone()));
+    (result.list.active, result.list.missing) = ids.partition(|id| is_installed(id));
+    Ok(result)
+}
+
+pub fn parse(text: &str, game_id: &str) -> Result<SharedDocument, CommandError> {
+    let document: SharedDocument = serde_json::from_str(text)
+        .map_err(|error| CommandError::InvalidNotes(error.to_string()))?;
+    if document.version != 1 || document.game_id != game_id {
+        return Err(CommandError::Unavailable(
+            "Unsupported list version or game".into(),
+        ));
+    }
+    let mut ids = HashSet::new();
+    if document
+        .mods
+        .iter()
+        .any(|found| found.id.trim().is_empty() || !ids.insert(&found.id))
+    {
+        return Err(CommandError::InvalidNotes(
+            "Empty or duplicate mod id".into(),
+        ));
+    }
+    Ok(document)
+}
+
+fn merge(document: &SharedDocument, result: &mut LinkedList) -> Result<(), CommandError> {
+    for found in &document.mods {
+        let Some(note) = &found.note else { continue };
+        let before = result
+            .notes
+            .mods
+            .get(&found.id)
+            .cloned()
+            .unwrap_or_default();
+        let patch = NotePatch {
+            id: found.id.clone(),
+            tags: Some(note.tags.clone()),
+            color: Some(note.color.clone()),
+            comment: note.comment.clone(),
+        };
+        let after = mod_exchange::merge_note(&before, &patch)?;
+        if before == after {
+            continue;
+        }
+        if before != ModNote::default() {
+            result.conflicts.push(NoteConflict {
+                id: found.id.clone(),
+                before,
+                after,
+            });
+        } else {
+            list_notes::set_note(&mut result.notes, &found.id, after);
+        }
+    }
+    Ok(())
+}

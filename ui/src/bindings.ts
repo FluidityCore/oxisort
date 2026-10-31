@@ -352,12 +352,14 @@ export const commands = {
 	applyModNotes: (gameId: string, pending: PendingNotes_Deserialize) => typedError<ListNotes_Serialize, CommandError>(__TAURI_INVOKE("apply_mod_notes", { gameId, pending })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
-	/**  Downloads a Rentry list and uses the same installed/missing split as file imports. */
-	importRentryList: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_rentry_list", { gameId, link })),
+	/**  Reads legacy reports and versioned lists from Rentry or PrivateBin. */
+	importRentryList: (gameId: string, link: string) => typedError<LinkedList_Serialize, CommandError>(__TAURI_INVOKE("import_rentry_list", { gameId, link })),
 	/**  Imports Steam collection children by installed Workshop metadata and catalog ids. */
 	importWorkshopCollection: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_workshop_collection", { gameId, link })),
 	/**  Publishes the report currently shown in the UI. */
 	shareRentryList: (text: string) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_rentry_list", { text })),
+	/**  Shares the unsaved order with annotations, encrypted before upload. */
+	shareAnnotatedList: (gameId: string, active: string[], includeComments: boolean) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_annotated_list", { gameId, active, includeComments })),
 	/**
 	 *  Asks where to save and writes `ids` as a mod list file. Returns the file's
 	 *  path, or `None` if the user cancelled.
@@ -1327,6 +1329,20 @@ export type KnownIssue = {
 	pattern: string,
 };
 
+export type LinkedList = LinkedList_Serialize | LinkedList_Deserialize;
+
+export type LinkedList_Deserialize = {
+	list: ImportedList,
+	notes: ListNotes_Deserialize,
+	conflicts: NoteConflict_Deserialize[],
+};
+
+export type LinkedList_Serialize = {
+	list: ImportedList,
+	notes: ListNotes_Serialize,
+	conflicts: NoteConflict_Serialize[],
+};
+
 export type ListNotes = ListNotes_Serialize | ListNotes_Deserialize;
 
 export type ListNotes_Deserialize = {
@@ -1552,6 +1568,23 @@ export type NoteChange_Serialize = {
 	after: ModNote_Serialize,
 	added_tags: string[],
 	removed_tags: string[],
+};
+
+/**  Kept intact for the conflict reviewer; importing never overwrites these notes. */
+export type NoteConflict = NoteConflict_Serialize | NoteConflict_Deserialize;
+
+/**  Kept intact for the conflict reviewer; importing never overwrites these notes. */
+export type NoteConflict_Deserialize = {
+	id: string,
+	before: ModNote_Deserialize,
+	after: ModNote_Deserialize,
+};
+
+/**  Kept intact for the conflict reviewer; importing never overwrites these notes. */
+export type NoteConflict_Serialize = {
+	id: string,
+	before: ModNote_Serialize,
+	after: ModNote_Serialize,
 };
 
 export type NotePreview = NotePreview_Serialize | NotePreview_Deserialize;
