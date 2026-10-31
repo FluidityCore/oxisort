@@ -12,6 +12,10 @@ export function describeError(error: CommandError): string {
   switch (error.kind) {
     case "SteamNotRunning":
       return t("workshop.export.steamNotRunning");
+    case "InvalidNotes":
+      return t("toolbar.exchange.invalid", { detail: error.detail });
+    case "NotesChanged":
+      return t("toolbar.exchange.stale");
     case "GameNotFound":
       return t("errors.gameNotFound", { detail: error.detail });
     case "UnknownGame":

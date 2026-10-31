@@ -349,6 +349,8 @@ function ModManager({
       <Toolbar
         gameId={gameId}
         activeIds={state.status === "ready" ? state.active : NO_ACTIVE}
+        active={state.status === "ready" ? state.active : NO_ACTIVE}
+        onNoteApplied={(id, note) => dispatch({ type: "setNote", id, note })}
         games={games}
         onSelectGame={(next) => discard.guard(() => onSelectGame(next))}
         onGames={() => discard.guard(onGames)}

@@ -97,5 +97,22 @@
   },
   "checkAppUpdate": "檢查 Oxisort 更新",
   "steamcmd": "SteamCMD",
-  "downloadList": "下載清單（{{count}}）"
+  "downloadList": "下載清單（{{count}}）",
+  "exchange": {
+    "json": "將模組匯出為 JSON…",
+    "markdown": "將模組匯出為 Markdown…",
+    "import": "從 JSON 匯入筆記…",
+    "help": "套用前請檢查變更。僅修改標籤、顏色和評論；啟用清單及其順序保持不變。",
+    "affected": "受影響模組：{{count}}",
+    "unknown": "未知模組 ID：{{ids}}。不會套用任何變更。",
+    "added": "新增標籤：{{tags}}",
+    "removed": "移除標籤：{{tags}}",
+    "before": "變更前",
+    "after": "變更後",
+    "apply": "套用筆記",
+    "applied": "筆記已匯入",
+    "exported": "模組已匯出至 {{path}}",
+    "invalid": "筆記 JSON 無效：{{detail}}",
+    "stale": "筆記在預覽後已變更。請重新開啟檔案以檢查最新變更。"
+  }
 }

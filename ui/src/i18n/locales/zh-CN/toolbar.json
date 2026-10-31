@@ -97,5 +97,22 @@
   },
   "checkAppUpdate": "检查 Oxisort 更新",
   "steamcmd": "SteamCMD",
-  "downloadList": "下载列表（{{count}}）"
+  "downloadList": "下载列表（{{count}}）",
+  "exchange": {
+    "json": "将模组导出为 JSON…",
+    "markdown": "将模组导出为 Markdown…",
+    "import": "从 JSON 导入笔记…",
+    "help": "应用前请检查更改。仅修改标签、颜色和评论；启用列表及其顺序保持不变。",
+    "affected": "受影响模组：{{count}}",
+    "unknown": "未知模组 ID：{{ids}}。不会应用任何更改。",
+    "added": "新增标签：{{tags}}",
+    "removed": "移除标签：{{tags}}",
+    "before": "更改前",
+    "after": "更改后",
+    "apply": "应用笔记",
+    "applied": "笔记已导入",
+    "exported": "模组已导出至 {{path}}",
+    "invalid": "笔记 JSON 无效：{{detail}}",
+    "stale": "笔记在预览后已更改。请重新打开文件以检查最新更改。"
+  }
 }

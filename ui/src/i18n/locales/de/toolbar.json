@@ -97,5 +97,22 @@
   },
   "checkAppUpdate": "Nach Oxisort-Updates suchen",
   "steamcmd": "SteamCMD",
-  "downloadList": "Downloadliste ({{count}})"
+  "downloadList": "Downloadliste ({{count}})",
+  "exchange": {
+    "json": "Mods als JSON exportieren…",
+    "markdown": "Mods als Markdown exportieren…",
+    "import": "Notizen aus JSON importieren…",
+    "help": "Änderungen vor dem Anwenden prüfen. Nur Tags, Farben und Kommentare ändern sich; aktive Liste und Reihenfolge bleiben erhalten.",
+    "affected": "{{count}} betroffene Mods",
+    "unknown": "Unbekannte Mod-IDs: {{ids}}. Es werden keine Änderungen angewendet.",
+    "added": "Hinzugefügte Tags: {{tags}}",
+    "removed": "Entfernte Tags: {{tags}}",
+    "before": "Vorher",
+    "after": "Nachher",
+    "apply": "Notizen anwenden",
+    "applied": "Notizen importiert",
+    "exported": "Mods nach {{path}} exportiert",
+    "invalid": "Ungültiges Notizen-JSON: {{detail}}",
+    "stale": "Die Notizen haben sich seit der Vorschau geändert. Öffne die Datei erneut, um die aktuellen Änderungen zu prüfen."
+  }
 }

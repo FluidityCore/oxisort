@@ -97,5 +97,22 @@
   },
   "checkAppUpdate": "Oxisort güncellemelerini denetle",
   "steamcmd": "SteamCMD",
-  "downloadList": "İndirme listesi ({{count}})"
+  "downloadList": "İndirme listesi ({{count}})",
+  "exchange": {
+    "json": "Modları JSON olarak dışa aktar…",
+    "markdown": "Modları Markdown olarak dışa aktar…",
+    "import": "JSON dosyasından notları içe aktar…",
+    "help": "Uygulamadan önce değişiklikleri inceleyin. Yalnızca etiketler, renkler ve yorumlar değişir; etkin liste ve sırası korunur.",
+    "affected": "{{count}} etkilenen mod",
+    "unknown": "Bilinmeyen mod kimlikleri: {{ids}}. Hiçbir değişiklik uygulanmayacak.",
+    "added": "Eklenen etiketler: {{tags}}",
+    "removed": "Kaldırılan etiketler: {{tags}}",
+    "before": "Önce",
+    "after": "Sonra",
+    "apply": "Notları uygula",
+    "applied": "Notlar içe aktarıldı",
+    "exported": "Modlar {{path}} konumuna aktarıldı",
+    "invalid": "Geçersiz not JSON dosyası: {{detail}}",
+    "stale": "Notlar bu önizlemeden sonra değişti. Güncel değişiklikleri incelemek için dosyayı tekrar açın."
+  }
 }

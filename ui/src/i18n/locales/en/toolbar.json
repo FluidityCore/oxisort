@@ -97,5 +97,22 @@
   },
   "checkAppUpdate": "Check for Oxisort updates",
   "steamcmd": "SteamCMD",
-  "downloadList": "Download list ({{count}})"
+  "downloadList": "Download list ({{count}})",
+  "exchange": {
+    "json": "Export mods as JSON…",
+    "markdown": "Export mods as Markdown…",
+    "import": "Import notes from JSON…",
+    "help": "Review changes before applying. Only tags, colors and comments change; the active list and its order are preserved.",
+    "affected": "{{count}} affected mods",
+    "unknown": "Unknown mod ids: {{ids}}. Nothing will be applied.",
+    "added": "Added tags: {{tags}}",
+    "removed": "Removed tags: {{tags}}",
+    "before": "Before",
+    "after": "After",
+    "apply": "Apply notes",
+    "applied": "Notes imported",
+    "exported": "Mods exported to {{path}}",
+    "invalid": "Invalid notes JSON: {{detail}}",
+    "stale": "Notes changed since this preview. Open the file again to review the latest changes."
+  }
 }
