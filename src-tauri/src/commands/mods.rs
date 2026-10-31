@@ -91,13 +91,18 @@ pub fn validate_mods(
     let use_alternatives = use_alternatives(&state, &game_id);
     let adapter = state.adapter(&game_id)?;
     let issues = state.with_game(&game_id, |game| {
-        validate_with_versions(
-            &game.select_with_rules(&active_ids),
+        let active = game.select_with_rules(&active_ids);
+        let mut issues = validate_with_versions(
+            &active,
             &game.mods,
             game.version.as_deref(),
             use_alternatives,
             &|installed, required| adapter.compare_versions(installed, required),
-        )
+        );
+        if let Some(version) = &game.version {
+            issues.extend(adapter.additional_version_issues(&active, version));
+        }
+        issues
     })?;
     let ignored = ignored_issues::load(&state.config_dir, &game_id);
     let issues = ignored_issues::without_ignored(issues, &ignored);

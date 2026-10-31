@@ -19,6 +19,7 @@ pub struct GameInfo {
     pub steam: bool,
     /// Whether the game's textures can be optimized.
     pub textures: bool,
+    pub private_data: bool,
 }
 
 impl GameInfo {
@@ -28,6 +29,9 @@ impl GameInfo {
             name: adapter.display_name().to_string(),
             steam: adapter.steam_app_id().is_some(),
             textures: adapter.texture_folder().is_some(),
+            private_data: adapter
+                .instance_data(std::path::Path::new("data"))
+                .is_some(),
         }
     }
 }
@@ -173,8 +177,10 @@ pub fn set_launch_options(
         )));
     }
     let mut current = settings::load(&state.config_dir, &game_id);
-    current.launch_via_steam = launch_via_steam;
-    current.launch_args = launch_args.trim().to_string();
+    current.launch_via_steam = launch_via_steam && current.private_data_dir.is_none();
+    current.launch_args =
+        crate::separate_version::launch_options(adapter.as_ref(), &current, &launch_args);
+
     settings::save(&state.config_dir, &game_id, &current)?;
     Ok(current)
 }

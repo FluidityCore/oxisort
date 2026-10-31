@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 
 use oxisort_core::FileFilter;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_dialog::DialogExt;
 
 use super::lists::{Dialog, ask_path};
 use crate::error::CommandError;
@@ -120,9 +121,55 @@ pub async fn create_instance(
     name: String,
     seed: Seed,
 ) -> Result<Instance, CommandError> {
-    let game = game_of(&state, &game_id)?.to_string();
+    let adapter = state.adapter(game_of(&state, &game_id)?)?;
     let base = state.config_dir.clone();
-    blocking(move || instances::create(&base, &game, &name, &seed)).await
+    blocking(move || crate::separate_version::create(&base, adapter.as_ref(), &name, &seed)).await
+}
+
+/// Converts an existing instance to a separate installation with its own data.
+#[tauri::command]
+#[specta::specta]
+pub async fn separate_instance(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    game_dir: String,
+    copy_config: bool,
+) -> Result<(), CommandError> {
+    let adapter = state.adapter(game_of(&state, &game_id)?)?;
+    let base = state.config_dir.clone();
+    let key = game_id.clone();
+    blocking(move || {
+        crate::separate_version::configure(
+            &base,
+            adapter.as_ref(),
+            &key,
+            &key,
+            &PathBuf::from(game_dir),
+            copy_config,
+        )
+    })
+    .await?;
+    state.forget(&game_id)?;
+    app.emit("instance-paths-changed", &game_id)
+        .map_err(|error| CommandError::Internal(error.to_string()))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn pick_instance_game_dir(app: AppHandle) -> Result<Option<String>, CommandError> {
+    blocking(move || {
+        if let Some(path) = std::env::var_os("OXISORT_DIALOG_PATH").filter(|p| !p.is_empty()) {
+            return Ok(Some(path.to_string_lossy().into_owned()));
+        }
+        Ok(app
+            .dialog()
+            .file()
+            .blocking_pick_folder()
+            .and_then(|file| file.into_path().ok())
+            .map(|path| path.display().to_string()))
+    })
+    .await
 }
 
 #[tauri::command]
@@ -186,9 +233,16 @@ pub async fn restore_instance(
     let base = state.config_dir.clone();
     let adapters = state.adapters();
     let restored = blocking(move || {
-        instances::restore(&base, &archive, |game| {
+        let restored = instances::restore(&base, &archive, |game| {
             adapters.iter().any(|adapter| adapter.id().as_str() == game)
-        })
+        })?;
+        if let Some(adapter) = adapters.iter().find(|adapter| {
+            instances::split_key(&restored.key)
+                .is_some_and(|(game, _)| game == adapter.id().as_str())
+        }) {
+            crate::separate_version::rebind(&base, adapter.as_ref(), &restored.key)?;
+        }
+        Ok(restored)
     })
     .await?;
     Ok(Some(restored))
@@ -204,6 +258,11 @@ pub fn set_config_dir(
 ) -> Result<GameSettings, CommandError> {
     state.adapter(&game_id)?;
     let mut current = settings::load(&state.config_dir, &game_id);
+    if current.private_data_dir.is_some() {
+        return Err(CommandError::Unavailable(
+            "this instance manages its config folder".into(),
+        ));
+    }
     current.config_dir = config_dir
         .map(|dir| PathBuf::from(dir.trim()))
         .filter(|dir| !dir.as_os_str().is_empty());

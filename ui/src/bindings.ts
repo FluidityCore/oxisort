@@ -54,6 +54,9 @@ export const commands = {
 	instanceCover: (gameId: string) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("instance_cover", { gameId })),
 	/**  Makes an instance of the game `game_id` names, started as `seed` says. */
 	createInstance: (gameId: string, name: string, seed: Seed) => typedError<Instance, CommandError>(__TAURI_INVOKE("create_instance", { gameId, name, seed })),
+	/**  Converts an existing instance to a separate installation with its own data. */
+	separateInstance: (gameId: string, gameDir: string, copyConfig: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("separate_instance", { gameId, gameDir, copyConfig })),
+	pickInstanceGameDir: () => typedError<string | null, CommandError>(__TAURI_INVOKE("pick_instance_game_dir")),
 	renameInstance: (gameId: string, name: string) => typedError<Instance, CommandError>(__TAURI_INVOKE("rename_instance", { gameId, name })),
 	/**
 	 *  Deletes the instance `game_id` with its settings, history and lists. The
@@ -1004,6 +1007,7 @@ export type GameInfo = {
 	steam: boolean,
 	/**  Whether the game's textures can be optimized. */
 	textures: boolean,
+	private_data: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -1036,6 +1040,10 @@ export type GameSettings = GameSettings_Serialize | GameSettings_Deserialize;
 export type GameSettings_Deserialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir?: string | null,
+	/**  Data owned by this instance; forces a direct launch of its own installation. */
+	private_data_dir?: string | null,
+	/**  External mod folders retained when a game installation is copied elsewhere. */
+	extra_mod_roots?: ModRoot[],
 	/**  Start the game through Steam instead of running its executable. */
 	launch_via_steam?: boolean,
 	/**
@@ -1090,6 +1098,10 @@ export type GameSettings_Deserialize = {
 export type GameSettings_Serialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir: string | null,
+	/**  Data owned by this instance; forces a direct launch of its own installation. */
+	private_data_dir: string | null,
+	/**  External mod folders retained when a game installation is copied elsewhere. */
+	extra_mod_roots: ModRoot[],
 	/**  Start the game through Steam instead of running its executable. */
 	launch_via_steam: boolean,
 	/**
@@ -1655,6 +1667,8 @@ export type SearchSummary = {
 export type Seed = 
 /**  Nothing is set: the game is auto-detected. */
 { kind: "Empty" } | 
+/**  A separate installation with data owned by the new instance. */
+{ kind: "Separate"; from: string; game_dir: string; copy_config: boolean } | 
 /**  The game and config folders of the instance with this key. */
 { kind: "Paths"; from: string } | 
 /**  Everything of the instance with this key: settings, history, lists… */
