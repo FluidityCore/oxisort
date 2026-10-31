@@ -61,45 +61,51 @@ struct Request {
 }
 
 /// Answers one request with `reply` and returns what it received.
-fn fake_server(reply: &'static str) -> (String, JoinHandle<Request>) {
+fn fake_server(reply: &str) -> (String, JoinHandle<Request>) {
+    let reply = reply.to_owned();
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
     let url = format!("http://{}", listener.local_addr().expect("address"));
     let handle = thread::spawn(move || {
         let (mut stream, _) = listener.accept().expect("accept");
-        let mut data = Vec::new();
-        let mut buf = [0u8; 4096];
-        let (head, length) = loop {
-            let read = stream.read(&mut buf).expect("read");
-            data.extend_from_slice(&buf[..read]);
-            let text = String::from_utf8_lossy(&data).into_owned();
-            if let Some((head, _)) = text.split_once("\r\n\r\n") {
-                let length = head
-                    .lines()
-                    .find_map(|line| {
-                        line.to_ascii_lowercase()
-                            .strip_prefix("content-length:")
-                            .map(|v| v.trim().parse::<usize>().expect("length"))
-                    })
-                    .unwrap_or(0);
-                break (head.to_string(), length);
-            }
-        };
-        let start = head.len() + 4;
-        while data.len() < start + length {
-            let read = stream.read(&mut buf).expect("read body");
-            data.extend_from_slice(&buf[..read]);
-        }
+        let request = read_request(&mut stream);
         let response = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
             reply.len()
         );
         stream.write_all(response.as_bytes()).expect("respond");
-        Request {
-            head,
-            body: String::from_utf8_lossy(&data[start..start + length]).into_owned(),
-        }
+        request
     });
     (url, handle)
+}
+
+fn read_request(stream: &mut std::net::TcpStream) -> Request {
+    let mut data = Vec::new();
+    let mut buf = [0u8; 4096];
+    let (head, length) = loop {
+        let read = stream.read(&mut buf).expect("read");
+        data.extend_from_slice(&buf[..read]);
+        let text = String::from_utf8_lossy(&data).into_owned();
+        if let Some((head, _)) = text.split_once("\r\n\r\n") {
+            let length = head
+                .lines()
+                .find_map(|line| {
+                    line.to_ascii_lowercase()
+                        .strip_prefix("content-length:")
+                        .map(|v| v.trim().parse::<usize>().expect("length"))
+                })
+                .unwrap_or(0);
+            break (head.to_string(), length);
+        }
+    };
+    let start = head.len() + 4;
+    while data.len() < start + length {
+        let read = stream.read(&mut buf).expect("read body");
+        data.extend_from_slice(&buf[..read]);
+    }
+    Request {
+        head,
+        body: String::from_utf8_lossy(&data[start..start + length]).into_owned(),
+    }
 }
 
 #[test]
@@ -170,4 +176,53 @@ fn the_link_joins_server_id_and_key() {
         paste_url("https://privatebin.net/", "id", "key"),
         "https://privatebin.net/?id#key"
     );
+}
+
+#[test]
+fn production_reader_opens_legacy_and_versioned_text_and_refuses_wrong_keys() {
+    for text in [
+        "A mod {packageid: example.mod}",
+        r#"{"version":1,"mods":[]}"#,
+    ] {
+        let paste = encrypt(text).unwrap();
+        let master = bs58::decode(&paste.key).into_vec().unwrap();
+        assert_eq!(read::open(&paste.body, &master).unwrap(), text);
+        assert!(read::open(&paste.body, &[0; 32]).is_err());
+    }
+}
+
+#[test]
+fn reader_refuses_malformed_and_unsupported_encryption_without_panicking() {
+    let paste = encrypt("list").unwrap();
+    let master = bs58::decode(&paste.key).into_vec().unwrap();
+    let mut body: Value = serde_json::from_str(&paste.body).unwrap();
+    body["adata"][0][0] = json!("YQ==");
+    assert!(read::open(&body.to_string(), &master).is_err());
+    body["adata"][0][2] = json!(4_000_000_000u64);
+    assert!(read::open(&body.to_string(), &master).is_err());
+    assert!(read::open("{}", &master).is_err());
+    assert!(read::open("not JSON", &master).is_err());
+}
+
+#[test]
+fn reader_fetches_encrypted_list_without_sending_the_key() {
+    let paste = encrypt("Legacy {packageid: test.mod}").unwrap();
+    let (server, request) = fake_server(&paste.body);
+    let url = paste_url(&server, "abc123", &paste.key);
+    assert_eq!(
+        read::read_from(&url, &server).unwrap(),
+        "Legacy {packageid: test.mod}"
+    );
+    let request = request.join().unwrap();
+    assert!(request.head.starts_with("GET /?abc123 HTTP/1.1"));
+    assert!(
+        request
+            .head
+            .to_lowercase()
+            .contains("x-requested-with: jsonhttprequest")
+    );
+    assert!(!request.head.contains(&paste.key));
+    assert!(!request.body.contains(&paste.key));
+    assert!(read::read_from(&url, "https://other.test").is_err());
+    assert!(read::read_from(&format!("{server}/?abc123#wrong"), &server).is_err());
 }

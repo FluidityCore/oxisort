@@ -37,6 +37,7 @@ pub mod saves;
 pub mod saves_backup;
 pub mod separate_version;
 pub mod settings;
+pub mod shared_lists;
 pub mod single_instance;
 pub mod state;
 pub mod steam_helper;
@@ -209,6 +210,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             lists::import_rentry_list,
             lists::import_workshop_collection,
             lists::share_rentry_list,
+            lists::share_annotated_list,
             lists::export_mod_list,
             recent_updates::set_recent_update_days,
             recent_updates::open_workshop_changelog,
