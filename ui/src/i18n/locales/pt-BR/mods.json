@@ -105,6 +105,11 @@
   },
   "filter": {
     "label": "Filtros",
+    "sources": "Origens",
+    "problems": "Problemas",
+    "recentGroup": "Recentes",
+    "clearAll": "Limpar filtros",
+    "issueCount": "{{total}} problemas",
     "errors": "Erros",
     "warnings": "Avisos",
     "recent": "Atualizados recentemente",
@@ -281,8 +286,8 @@
     }
   },
   "source": {
-    "official": "oficial",
-    "local": "local",
-    "workshop": "workshop"
+    "official": "Oficial",
+    "local": "Local",
+    "workshop": "Workshop"
   }
 }
