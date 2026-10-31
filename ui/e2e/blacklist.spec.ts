@@ -5,7 +5,7 @@ import { expect, test, type App } from "./app";
 import type { Catalog } from "./catalog-server";
 import { missingDialog, openMissingDialog } from "./missing";
 import { steamCmdScript, type SteamCmdItem } from "./steamcmd";
-import { chooseMenuItem, settingsTab } from "./ui";
+import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 const CATALOG: Catalog = {
   version: 1,
@@ -39,7 +39,7 @@ async function exists(path: string): Promise<boolean> {
 async function askToDownloadMissing(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const settings = app.page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsDialog(app.page);
   await settings.getByRole("button", { name: "Download Workshop database" }).click();
   await expect(app.page.getByText("Workshop database updated: 2 mods")).toBeVisible();
   await app.page.keyboard.press("Escape");

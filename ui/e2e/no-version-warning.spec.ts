@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, addMod, modsConfigXml } from "./sandbox";
-import { button, chooseMenuItem, issuesToggle, settingsTab } from "./ui";
+import { button, chooseMenuItem, issuesToggle, settingsDialog, settingsTab } from "./ui";
 
 const WARNING = "Doesn't declare support for game version";
 
@@ -38,7 +38,7 @@ async function withOutdatedMods(app: App) {
 async function downloadList(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const dialog = app.page.getByRole("dialog", { name: "Settings" });
+  const dialog = settingsDialog(app.page);
   const status = dialog.getByTestId("no-version-warning-status");
   await expect(status).toContainText("not downloaded yet");
   await dialog.getByRole("button", { name: "Download No Version Warning list" }).click();
