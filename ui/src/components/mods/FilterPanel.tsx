@@ -36,9 +36,9 @@ export function FilterPanel({ tags, filter, onChange }: FilterPanelProps) {
           variant={active > 0 ? "secondary" : "ghost"}
           size="xs"
           aria-label={t("mods.filter.panel.open")}
+          title={t("mods.filter.panel.open")}
         >
           <SlidersHorizontal />
-          <span className="hidden sm:inline">{t("mods.filter.panel.open")}</span>
           {active > 0 && <span data-testid="panel-filter-count">({active})</span>}
         </Button>
       </PopoverTrigger>
