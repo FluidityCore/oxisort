@@ -53,5 +53,15 @@
     "position": "{{count}} içinde {{position}}. konum.",
     "finished": "Örnek bırakıldı.",
     "cancelled": "Sıralama iptal edildi."
+  },
+  "separate": {
+    "label": "Ayrı oyun sürümü",
+    "help": "Oyunun bir kopyasını seçin. Bu örnek kendi ayarlarını ve kayıtlarını kullanır ve bu kopyayı doğrudan başlatır.",
+    "folder": "Oyun kopyasının klasörü",
+    "browse": "Gözat…",
+    "copy": "Geçerli mod listesini ve tercihleri kopyala",
+    "managed": "Bu yapılandırma klasörü örneğin kendi oyun verilerine bağlıdır.",
+    "unsupported": "Desteklenmeyen sürüm",
+    "deleteData": "Kendi oyun verileri olan bir örneği silmek, kayıtlı oyunlarını da siler."
   }
 }

@@ -53,5 +53,15 @@
     "position": "Posición {{position}} de {{count}}.",
     "finished": "Instancia soltada.",
     "cancelled": "Reordenación cancelada."
+  },
+  "separate": {
+    "label": "Versión aparte del juego",
+    "help": "Elige una copia del juego. Esta instancia tendrá configuración y partidas propias y ejecutará esa copia directamente.",
+    "folder": "Carpeta de la copia del juego",
+    "browse": "Examinar…",
+    "copy": "Copiar la lista de mods y las preferencias actuales",
+    "managed": "Esta carpeta de configuración está enlazada a los datos propios de la instancia.",
+    "unsupported": "Versión no compatible",
+    "deleteData": "Eliminar una instancia con datos propios también elimina las partidas guardadas en ella."
   }
 }

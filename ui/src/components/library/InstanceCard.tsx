@@ -93,6 +93,7 @@ function InstanceHeading({ instance }: Pick<CardProps, "instance">) {
   return (
     <h2 className="min-w-0 truncate text-lg font-semibold">
       {instance.is_default ? t("instances.default") : instance.name}
+      {instance.game_version && ` · ${instance.game_version}`}
     </h2>
   );
 }

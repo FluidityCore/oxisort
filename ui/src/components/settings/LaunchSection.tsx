@@ -7,16 +7,17 @@ import { Input } from "@/components/ui/input";
 import { useLaunchOptions } from "@/hooks/useLaunchOptions";
 
 type LaunchSectionProps = {
+  gameId: string;
   game: GameInfo;
   saved: GameSettings_Serialize;
   onSaved: () => void;
 };
 
 /** How Play starts the game: through Steam (when the game is on Steam) and extra arguments. */
-export function LaunchSection({ game, saved, onSaved }: LaunchSectionProps) {
+export function LaunchSection({ gameId, game, saved, onSaved }: LaunchSectionProps) {
   const { t } = useTranslation();
   const { viaSteam, setViaSteam, args, setArgs, error, save } = useLaunchOptions(
-    game.id,
+    gameId,
     saved,
     onSaved,
   );
@@ -25,7 +26,7 @@ export function LaunchSection({ game, saved, onSaved }: LaunchSectionProps) {
       <h3 id="settings-launch" className="text-sm font-medium">
         {t("settings.launch.title")}
       </h3>
-      {game.steam && (
+      {game.steam && !saved.private_data_dir && (
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={viaSteam} onCheckedChange={(next) => setViaSteam(next === true)} />
           {t("settings.launch.viaSteam")}

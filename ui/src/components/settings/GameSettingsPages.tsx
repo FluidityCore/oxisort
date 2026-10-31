@@ -74,6 +74,7 @@ function PathsPage({ gameId, settings, game, paths, onClose, onFolderChanged }: 
         gameId={gameId}
         saved={settings.config_dir ?? ""}
         detected={paths?.config_dir ?? null}
+        managed={!!settings.private_data_dir}
         onSaved={onSaved}
       />
     </>
@@ -83,7 +84,7 @@ function PathsPage({ gameId, settings, game, paths, onClose, onFolderChanged }: 
 function GamePage({ gameId, settings, game, onClose, onCompareSaveChanged }: PageProps) {
   return (
     <>
-      <LaunchSection game={game} saved={settings} onSaved={onClose} />
+      <LaunchSection gameId={gameId} game={game} saved={settings} onSaved={onClose} />
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
       <LoadTimesSection gameId={gameId} saved={settings} />
       <SavesBackupSection gameId={gameId} saved={settings} />
