@@ -300,7 +300,7 @@ for (const layout of ["Cards", "List"]) {
     await instanceButton(app).click();
     await expect
       .poll(async () => (await app.page.getByRole("menuitem").allTextContents()).slice(0, 3))
-      .toEqual(["Alpha", "Default", "Beta"]);
+      .toEqual(["Alpha · 1.7", "Default · 1.7", "Beta · 1.7"]);
   });
 }
 
@@ -345,7 +345,7 @@ test.describe("sharing an instance", () => {
     await app.page.getByRole("menuitem", { name: "Share on Rentry", exact: true }).click();
     const dialog = app.page.getByRole("dialog", { name: "Shared on Rentry" });
     await expect(dialog.getByTestId("shared-rentry-url")).toHaveValue("https://rentry.co/shared");
-    await expect(dialog).toContainText("edit-123");
+    await expect(dialog.getByRole("textbox", { name: "Edit code" })).toHaveValue("edit-123");
     await expect(app.page.getByText("Link copied", { exact: true })).toBeVisible();
     expect(await app.page.evaluate(() => navigator.clipboard.readText())).toBe(
       "https://rentry.co/shared",
@@ -371,6 +371,7 @@ test.describe("sharing an instance", () => {
       .getByRole("article", { name: "Missing", exact: true })
       .getByRole("button", { name: "Share", exact: true })
       .click();
+    await app.page.getByRole("menuitem", { name: "Share on Rentry", exact: true }).click();
     await expect(app.page.getByText(/Game not found/)).toBeVisible();
     expect(app.rentryServer?.uploads).toHaveLength(0);
     await expect(app.page.getByRole("dialog")).toHaveCount(0);
