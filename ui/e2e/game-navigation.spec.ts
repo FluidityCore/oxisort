@@ -122,7 +122,7 @@ test("games, instances and mods connect through breadcrumbs", async ({ app }) =>
 test("leaving mods through either breadcrumb guards unsaved changes", async ({ app }) => {
   const page = app.page;
   await modRow(page, "inactive", "test.mod.oddcase").dblclick();
-  for (const name of ["RimWorld", "Oxisort"]) {
+  for (const name of ["RimWorld", "Games"]) {
     await page.getByRole("navigation").getByRole("button", { name, exact: true }).click();
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("Discard unsaved changes?");
@@ -136,7 +136,7 @@ test("leaving mods through either breadcrumb guards unsaved changes", async ({ a
 
 test("startup setting persists and opens the games screen on reload", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "App");
+  await settingsTab(app.page, "Behavior");
   const checkbox = app.page.getByRole("checkbox", { name: "Start on the games screen" });
   await checkbox.click();
   await expect(checkbox).toBeChecked();
@@ -144,7 +144,7 @@ test("startup setting persists and opens the games screen on reload", async ({ a
   await app.page.reload();
   await expect(app.page.getByRole("heading", { name: "Games", exact: true })).toBeVisible();
   await app.page.getByRole("banner").getByRole("button", { name: "Settings", exact: true }).click();
-  await settingsTab(app.page, "App");
+  await settingsTab(app.page, "Behavior");
   await expect(checkbox).toBeChecked();
   await checkbox.click();
   await expect(checkbox).not.toBeChecked();
