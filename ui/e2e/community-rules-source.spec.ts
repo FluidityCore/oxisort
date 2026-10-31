@@ -5,14 +5,14 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { readSettings } from "./sandbox";
-import { chooseMenuItem, settingsTab } from "./ui";
+import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 const RULES = JSON.stringify({ rules: { "test.mod.a": { loadTop: { value: true } } } });
 
 async function saveSource(app: App, kind: "url" | "file", value: string): Promise<void> {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const dialog = app.page.getByRole("dialog", { name: "Settings" });
+  const dialog = settingsDialog(app.page);
   await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption(kind);
   const field = kind === "url" ? "Community rules URL" : "Community rules file";
   await dialog.getByRole("textbox", { name: field }).fill(value);
@@ -54,7 +54,7 @@ test("a custom URL is used when updating rules", async ({ app }) => {
 test("an invalid URL shows an inline error", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const dialog = app.page.getByRole("dialog", { name: "Settings" });
+  const dialog = settingsDialog(app.page);
   await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption("url");
   await dialog.getByRole("textbox", { name: "Community rules URL" }).fill("file:///rules.json");
   await dialog.getByRole("button", { name: "Save Community rules source" }).click();

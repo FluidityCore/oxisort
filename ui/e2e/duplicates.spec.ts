@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { addMod, readSettings } from "./sandbox";
-import { button, chooseMenuItem, settingsTab } from "./ui";
+import { button, chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 const DUPLICATE = "test.mod.dupe";
 
@@ -52,7 +52,7 @@ test("the duplicates panel lists every copy and deleting one leaves a single cop
 test("a duplicate panel opens by itself after a scan when the setting is on", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const settings = app.page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsDialog(app.page);
   const review = settings.getByRole("checkbox", { name: "Review them after each scan" });
   await review.click();
   await expect(review).toBeChecked();
