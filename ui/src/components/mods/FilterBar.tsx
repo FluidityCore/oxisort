@@ -5,6 +5,7 @@ import {
   HardDrive,
   OctagonX,
   TriangleAlert,
+  Tags,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -45,10 +46,36 @@ export function FilterBar({ sources, tags, issues, filter, recentDays, onChange 
     >
       <SourceFilters sources={sources} filter={filter} onChange={onChange} />
       <IssueFilters counts={counts} filter={filter} onChange={onChange} />
+      <VersionFilter issues={issues} filter={filter} onChange={onChange} />
       <RecentFilter filter={filter} recentDays={recentDays} onChange={onChange} />
       <AdvancedFilter tags={tags} filter={filter} onChange={onChange} />
       <ClearFilters filter={filter} onChange={onChange} />
     </div>
+  );
+}
+
+function VersionFilter({
+  issues,
+  filter,
+  onChange,
+}: Pick<FilterBarProps, "issues" | "filter" | "onChange">) {
+  const { t } = useTranslation();
+  const count = Object.values(issues).filter((list) =>
+    list.some((issue) => issue.kind === "UnsupportedVersion"),
+  ).length;
+  if (!count && filter.issues !== "versions") return null;
+  return (
+    <Toggle
+      on={filter.issues === "versions"}
+      title={t("instances.separate.unsupported")}
+      onClick={() =>
+        onChange({ ...filter, issues: filter.issues === "versions" ? "all" : "versions" })
+      }
+    >
+      <Tags className="text-warning" aria-hidden="true" />
+      <span>{t("instances.separate.unsupported")}</span>
+      <span>{count}</span>
+    </Toggle>
   );
 }
 

@@ -53,5 +53,15 @@
     "position": "Position {{position}} sur {{count}}.",
     "finished": "Instance déposée.",
     "cancelled": "Réorganisation annulée."
+  },
+  "separate": {
+    "label": "Version distincte du jeu",
+    "help": "Choisissez une copie du jeu. Cette instance aura ses propres réglages et sauvegardes et lancera directement cette copie.",
+    "folder": "Dossier de la copie du jeu",
+    "browse": "Parcourir…",
+    "copy": "Copier la liste de mods et les préférences actuelles",
+    "managed": "Ce dossier de configuration est lié aux données propres à cette instance.",
+    "unsupported": "Version non prise en charge",
+    "deleteData": "Supprimer une instance avec ses propres données supprime aussi ses sauvegardes de jeu."
   }
 }

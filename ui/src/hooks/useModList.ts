@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { t } from "i18next";
+import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
@@ -36,6 +37,8 @@ export function useModList(gameId: string, onShowMissing: () => void) {
   useEffect(() => {
     void scan();
   }, [scan]);
+
+  useInstancePathChanges(gameId, scan);
 
   const active = state.status === "ready" ? state.active : null;
   // A toast's "Sort" action outlives the render that created it.
@@ -94,4 +97,15 @@ function notifyLoaded(scan: ScanResult, onShowMissing: () => void) {
       { action: { label: t("mods.toast.view"), onClick: onShowMissing } },
     );
   }
+}
+
+function useInstancePathChanges(gameId: string, scan: () => Promise<void>) {
+  useEffect(() => {
+    const subscription = listen<string>("instance-paths-changed", (event) => {
+      if (event.payload === gameId) void scan();
+    });
+    return () => {
+      void subscription.then((stop) => stop());
+    };
+  }, [gameId, scan]);
 }

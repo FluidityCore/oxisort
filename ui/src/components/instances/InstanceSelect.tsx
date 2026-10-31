@@ -23,7 +23,7 @@ type InstanceSelectProps = {
 /** Picks the instance of the game to work in, and creates, renames, deletes, backs up and restores them. */
 export function InstanceSelect({ gameId, onSelect }: InstanceSelectProps) {
   const { t } = useTranslation();
-  const instances = useInstances(gameId, onSelect);
+  const instances = useInstances(gameId, onSelect, true);
   const [dialog, setDialog] = useState<InstanceDialog>(null);
   const ask = (next: InstanceDialog) => {
     instances.clearError();
@@ -34,7 +34,8 @@ export function InstanceSelect({ gameId, onSelect }: InstanceSelectProps) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" aria-label={t("instances.label")}>
-            {instances.current?.name ?? t("instances.default")} <ChevronDown />
+            {instances.current?.name ?? t("instances.default")}
+            {versionLabel(instances, gameId)} <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -69,6 +70,7 @@ function InstanceOptions({
         >
           <Check className={instance.key === gameId ? "" : "invisible"} />
           {instance.name}
+          {versionLabel(instances, instance.key)}
         </DropdownMenuItem>
       ))}
       <Separator className="my-1" />
@@ -86,4 +88,9 @@ function InstanceOptions({
       </DropdownMenuItem>
     </>
   );
+}
+
+function versionLabel(instances: InstancesApi, key: string): string {
+  const version = instances.summaries.find((instance) => instance.key === key)?.game_version;
+  return version ? ` · ${version}` : "";
 }

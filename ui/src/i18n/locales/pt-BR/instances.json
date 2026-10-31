@@ -53,5 +53,15 @@
     "position": "Posição {{position}} de {{count}}.",
     "finished": "Instância solta.",
     "cancelled": "Reordenação cancelada."
+  },
+  "separate": {
+    "label": "Versão separada do jogo",
+    "help": "Escolha uma cópia do jogo. Esta instância terá configurações e jogos salvos próprios e executará essa cópia diretamente.",
+    "folder": "Pasta da cópia do jogo",
+    "browse": "Procurar…",
+    "copy": "Copiar a lista de mods e as preferências atuais",
+    "managed": "Esta pasta de configuração está vinculada aos dados próprios da instância.",
+    "unsupported": "Versão incompatível",
+    "deleteData": "Excluir uma instância com dados próprios também exclui seus jogos salvos."
   }
 }
