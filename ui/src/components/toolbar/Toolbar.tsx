@@ -56,7 +56,7 @@ type ToolbarProps = ModExchangeProps & {
   launching: boolean;
   onLaunch: () => void;
   logOpen: boolean;
-  onToggleLog: () => void;
+  onLogOpenChange: (open: boolean) => void;
   onTroubleshooting: () => void;
   onFileSearch: () => void;
   onActivateDependencies: () => void;
@@ -89,7 +89,7 @@ export function Toolbar(props: ToolbarProps) {
         {scan && <GameSummary scan={scan} />}
         <DailyActions {...props} />
       </div>
-      <ViewTabs logOpen={props.logOpen} onToggleLog={props.onToggleLog} />
+      <ViewTabs logOpen={props.logOpen} onLogOpenChange={props.onLogOpenChange} />
     </header>
   );
 }
@@ -151,7 +151,7 @@ function ToolbarMenus(props: ToolbarProps) {
       <ToolsMenu
         disabled={disabled}
         textures={props.textures}
-        onOpenLog={() => !props.logOpen && props.onToggleLog()}
+        onOpenLog={() => props.onLogOpenChange(true)}
         onTroubleshooting={props.onTroubleshooting}
         onFileSearch={props.onFileSearch}
       />
@@ -182,12 +182,12 @@ function DailyActions(props: ToolbarProps) {
 }
 
 /** The two views of the open instance; Ctrl+L switches between them too. */
-function ViewTabs({ logOpen, onToggleLog }: Pick<ToolbarProps, "logOpen" | "onToggleLog">) {
+function ViewTabs({ logOpen, onLogOpenChange }: Pick<ToolbarProps, "logOpen" | "onLogOpenChange">) {
   const { t } = useTranslation();
   return (
     <Tabs
       value={logOpen ? "log" : "mods"}
-      onValueChange={(view) => (view === "log") !== logOpen && onToggleLog()}
+      onValueChange={(view) => onLogOpenChange(view === "log")}
       className="gap-0 border-t px-3"
     >
       <TabsList variant="line" className="h-9">
