@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
 
+import { ViewErrorBoundary } from "@/components/ViewErrorBoundary";
 import { Workspace } from "@/components/Workspace";
 import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
@@ -74,7 +75,9 @@ export function App() {
   useStartupAppUpdate();
   return (
     <TooltipProvider>
-      <GameScreen />
+      <ViewErrorBoundary>
+        <GameScreen />
+      </ViewErrorBoundary>
       <BlacklistDialog />
       <Toaster />
     </TooltipProvider>
@@ -349,39 +352,41 @@ function ModManager({
         github={github}
         textures={textures}
       />
-      {logOpen ? (
-        <LogView
-          key={logTarget?.at ?? gameId}
-          initialFile={logTarget?.name}
-          gameId={gameId}
-          mods={state.status === "ready" ? state.mods : undefined}
-          onGoToMod={(id) => {
-            dispatch({ type: "select", id });
-            setLogOpen(false);
-          }}
-        />
-      ) : (
-        <Body
-          gameId={gameId}
-          state={state}
-          dispatch={dispatch}
-          onRescan={scan}
-          onSettings={() => setSettingsOpen(true)}
-          missingOpen={missingOpen}
-          onMissingOpenChange={setMissingOpen}
-          onModsRemoved={rescan}
-          unreadable={integrity.unreadable}
-          onActivateDependencies={() => void activateDependencies()}
-          replacements={replacements}
-          github={github}
-          userRules={userRules}
-          steamcmd={steamcmd}
-          textures={textures}
-          lastSave={lastSave.ids}
-          recentDays={recentDays.days}
-          updates={updates.updates}
-        />
-      )}
+      <ViewErrorBoundary resetKeys={[logOpen, gameId]}>
+        {logOpen ? (
+          <LogView
+            key={logTarget?.at ?? gameId}
+            initialFile={logTarget?.name}
+            gameId={gameId}
+            mods={state.status === "ready" ? state.mods : undefined}
+            onGoToMod={(id) => {
+              dispatch({ type: "select", id });
+              setLogOpen(false);
+            }}
+          />
+        ) : (
+          <Body
+            gameId={gameId}
+            state={state}
+            dispatch={dispatch}
+            onRescan={scan}
+            onSettings={() => setSettingsOpen(true)}
+            missingOpen={missingOpen}
+            onMissingOpenChange={setMissingOpen}
+            onModsRemoved={rescan}
+            unreadable={integrity.unreadable}
+            onActivateDependencies={() => void activateDependencies()}
+            replacements={replacements}
+            github={github}
+            userRules={userRules}
+            steamcmd={steamcmd}
+            textures={textures}
+            lastSave={lastSave.ids}
+            recentDays={recentDays.days}
+            updates={updates.updates}
+          />
+        )}
+      </ViewErrorBoundary>
       <SettingsDialog
         gameId={gameId}
         paths={state.status === "ready" ? state.scan.paths : null}

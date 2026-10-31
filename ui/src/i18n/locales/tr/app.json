@@ -77,5 +77,13 @@
     "startupHelp": "Aksi takdirde Oxisort son kullanılan örneği açar.",
     "continue": "Devam et",
     "recent": "Son kullanılanlar"
+  },
+  "crash": {
+    "title": "Bu görünüm gösterilirken bir sorun oluştu",
+    "description": "Oxisort'un geri kalanı çalışmaya devam ediyor. Tekrar dene; yine olursa ayrıntıları kopyalayıp bildir.",
+    "retry": "Tekrar dene",
+    "copy": "Ayrıntıları kopyala",
+    "copied": "Ayrıntılar panoya kopyalandı",
+    "toast": "Bir görünüm gösterilirken hata: {{message}}"
   }
 }

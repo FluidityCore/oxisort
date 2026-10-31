@@ -77,5 +77,13 @@
     "startupHelp": "Otherwise, Oxisort opens the last used instance.",
     "continue": "Continue",
     "recent": "Recent"
+  },
+  "crash": {
+    "title": "Something went wrong showing this view",
+    "description": "The rest of Oxisort keeps working. Try again; if it happens again, copy the details and report it.",
+    "retry": "Try again",
+    "copy": "Copy details",
+    "copied": "Details copied to the clipboard",
+    "toast": "Error showing a view: {{message}}"
   }
 }
