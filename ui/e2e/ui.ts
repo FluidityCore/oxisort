@@ -84,11 +84,12 @@ export async function chooseMenuItem(
   await (await menuItem(page, menu, ...path)).click();
 }
 
-/** The Settings dialog; its accessible name is the page it shows, so it is found by its sidebar. */
+/**
+ * The Settings dialog; its accessible name is the page it shows, so it is found by its sidebar,
+ * the only navigation in a dialog, which works in every language.
+ */
 export function settingsDialog(page: Page): Locator {
-  return page
-    .getByRole("dialog")
-    .filter({ has: page.getByRole("navigation", { name: "Settings" }) });
+  return page.getByRole("dialog").filter({ has: page.getByRole("navigation") });
 }
 
 const GAME_PAGES = ["Folders", "Game", "Sorting"];
@@ -100,7 +101,7 @@ const GAME_PAGES = ["Folders", "Game", "Sorting"];
  * the sidebar lists under each game, so those are RimWorld's.
  */
 export async function settingsTab(page: Page, name: string): Promise<void> {
-  const nav = settingsDialog(page).getByRole("navigation", { name: "Settings" });
+  const nav = settingsDialog(page).getByRole("navigation");
   const rimworld = nav
     .locator(":scope > div")
     .filter({ has: page.getByRole("heading", { name: "RimWorld", exact: true }) });
