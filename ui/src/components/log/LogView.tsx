@@ -160,6 +160,9 @@ function LogBody({ view, output }: { view: View; output: LogOutput }) {
   return <VirtualLog view={view} times={output.times} />;
 }
 
+/** Virtuoso reads its components from this object, so wrapped lines pass an empty one, never undefined. */
+const WRAPPED = {};
+
 const UNWRAPPED = {
   List: forwardRef<HTMLDivElement, ListProps>(function WideLogList({ style, children }, ref) {
     return (
@@ -175,11 +178,13 @@ function VirtualLog({ view, times }: { view: View; times: boolean }) {
   return (
     <div className="flex min-h-0 flex-1">
       <Virtuoso
+        // Virtuoso can't swap its components while mounted, so each wrap mode gets its own list.
+        key={view.preferences.wrap.value ? "wrapped" : "unwrapped"}
         ref={list}
         className="min-w-0 flex-1"
         data={view.rows}
         context={view.currentEntryId}
-        components={view.preferences.wrap.value ? undefined : UNWRAPPED}
+        components={view.preferences.wrap.value ? WRAPPED : UNWRAPPED}
         followOutput={view.live ? "auto" : false}
         computeItemKey={(_, row) => row.key}
         itemContent={(_, row, selected) => (
