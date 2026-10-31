@@ -5,6 +5,7 @@ mod assemblies;
 mod catalog;
 mod community;
 mod config_resets;
+mod instance_data;
 mod modlist;
 mod modsconfig;
 mod no_version_warning;
@@ -20,8 +21,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue,
-    LogRules, RemoteVersion, Replacement, RuleSet, ScanReport, SearchLayout, SortRules,
+    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
+    InstanceData, Issue, KnownIssue, LogRules, Mod, RemoteVersion, Replacement, RuleSet,
+    ScanReport, SearchLayout, SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
@@ -57,6 +59,14 @@ impl GameAdapter for RimWorld {
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
+    }
+
+    fn instance_data(&self, data_dir: &Path) -> Option<InstanceData> {
+        Some(instance_data::layout(data_dir))
+    }
+
+    fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {
+        instance_data::undeclared_versions(active, version)
     }
 
     // Adapted from RimSort app/views/main_content_panel.py (GPL-3.0).
