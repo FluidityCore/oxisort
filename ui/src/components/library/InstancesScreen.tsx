@@ -8,6 +8,7 @@ import { SharedLinkDialog } from "@/components/toolbar/ListLinkDialogs";
 import { useInstanceShare } from "@/hooks/useInstanceShare";
 import { InstanceCard, type CardDialog } from "@/components/library/InstanceCard";
 import { LibraryHeader, LibrarySettings } from "@/components/library/LibraryHeader";
+import { useWindowTitle } from "@/components/window/WindowFrame";
 import { Button } from "@/components/ui/button";
 import { useInstanceLayout } from "@/hooks/useInstanceLayout";
 import { useInstances, type InstancesApi } from "@/hooks/useInstances";
@@ -23,6 +24,7 @@ type Ask = (kind: CardDialog, key: string) => void;
 
 export function InstancesScreen({ game, onGames, onOpen, onRefresh }: ScreenProps) {
   const instances = useInstances(game.id, onOpen, true);
+  useWindowTitle(game.name);
   const layout = useInstanceLayout();
   const [dialog, setDialog] = useState<{ kind: CardDialog; key: string }>({
     kind: null,
@@ -37,7 +39,7 @@ export function InstancesScreen({ game, onGames, onOpen, onRefresh }: ScreenProp
     onRefresh();
   };
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex min-h-0 flex-1 flex-col bg-background">
       <LibraryHeader game={game} settingsGame={game.id} onGames={onGames} onChanged={refresh} />
       <InstancesContent
         game={game}

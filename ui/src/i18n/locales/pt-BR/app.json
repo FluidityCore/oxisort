@@ -90,5 +90,11 @@
     "copy": "Copiar detalhes",
     "copied": "Detalhes copiados para a área de transferência",
     "toast": "Erro ao mostrar uma tela: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Fechar"
   }
 }

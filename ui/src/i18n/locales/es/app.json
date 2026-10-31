@@ -90,5 +90,11 @@
     "copy": "Copiar detalle",
     "copied": "Detalle copiado al portapapeles",
     "toast": "Error al mostrar una vista: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Cerrar"
   }
 }

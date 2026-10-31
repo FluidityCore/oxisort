@@ -85,5 +85,11 @@
     "copy": "Copy details",
     "copied": "Details copied to the clipboard",
     "toast": "Error showing a view: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
   }
 }

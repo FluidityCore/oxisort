@@ -80,5 +80,11 @@
     "copy": "詳細をコピー",
     "copied": "詳細をクリップボードにコピーしました",
     "toast": "画面の表示中にエラー: {{message}}"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "元に戻す",
+    "close": "閉じる"
   }
 }

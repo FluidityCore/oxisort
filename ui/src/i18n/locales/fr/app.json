@@ -90,5 +90,11 @@
     "copy": "Copier les détails",
     "copied": "Détails copiés dans le presse-papiers",
     "toast": "Erreur à l'affichage d'une vue : {{message}}"
+  },
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "restore": "Restaurer",
+    "close": "Fermer"
   }
 }
