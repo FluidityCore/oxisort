@@ -185,7 +185,12 @@ function ViewTabs({ logOpen, onToggleLog }: Pick<ToolbarProps, "logOpen" | "onTo
       className="gap-0 border-t px-3"
     >
       <TabsList variant="line" className="h-9">
-        <TabsTrigger value="mods" className="px-3">
+        <TabsTrigger
+          value="mods"
+          className="px-3"
+          title={`${t("toolbar.menu.mods")} (${SHORTCUTS.log.label})`}
+          aria-keyshortcuts="Control+L"
+        >
           <LayoutList /> {t("toolbar.menu.mods")}
         </TabsTrigger>
         <TabsTrigger
