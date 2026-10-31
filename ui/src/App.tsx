@@ -1,4 +1,4 @@
-import { useCallback, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -66,7 +66,8 @@ import { useRecentDays } from "@/hooks/useRecentDays";
 import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
-import { focusSearch } from "@/lib/listFocus";
+import { focusSearch, isTypingTarget, overlayOpen } from "@/lib/listFocus";
+import { logEscapeAction } from "@/lib/viewNavigation";
 import type { ModUpdate, ScanIssue } from "@/lib/types";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
@@ -307,6 +308,41 @@ function ModManager({
     search: focusSearch,
     log: () => setLogOpen((open) => !open),
   });
+  useEffect(() => {
+    if (!logOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat) return;
+      const target = event.target;
+      const field = isTypingTarget(target) ? target : null;
+      const text =
+        field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
+          ? field.value
+          : field instanceof HTMLElement && field.isContentEditable
+            ? (field.textContent ?? "")
+            : "";
+      const action = logEscapeAction(overlayOpen(), text.length > 0);
+      if (action === "ignore") return;
+      if (action === "clear-field" && field instanceof HTMLElement) {
+        event.preventDefault();
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          const setter = Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(field),
+            "value",
+          )?.set;
+          setter?.call(field, "");
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        } else if (field.isContentEditable) {
+          field.textContent = "";
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        field.blur();
+        return;
+      }
+      setLogOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [logOpen]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

@@ -1,0 +1,10 @@
+export type EscapeAction = "ignore" | "clear-field" | "return-to-mods";
+
+/** Chooses how Escape leaves a secondary view without interrupting overlays or text editing. */
+export function logEscapeAction(
+  overlayIsOpen: boolean,
+  textFieldHasContent: boolean,
+): EscapeAction {
+  if (overlayIsOpen) return "ignore";
+  return textFieldHasContent ? "clear-field" : "return-to-mods";
+}
