@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { EDITOR_SCRIPT, FAKE_EDITOR, editorArgs } from "./editor";
-import { chooseMenuItem, modRow, settingsTab } from "./ui";
+import { chooseMenuItem, modRow, openLogTab, settingsTab } from "./ui";
 
 const LOCAL = "test.mod.a";
 
@@ -15,8 +15,7 @@ async function openMenu(app: App) {
 }
 
 async function openLog(app: App) {
-  await chooseMenuItem(app.page, "Tools", "Log");
-  await expect(app.page.getByTestId("log-view")).toBeVisible();
+  await openLogTab(app.page);
   await expect(app.page.getByLabel("Log file")).toHaveValue("Player.log");
 }
 
