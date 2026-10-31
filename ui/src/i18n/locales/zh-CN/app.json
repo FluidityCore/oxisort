@@ -80,5 +80,11 @@
     "copy": "复制详情",
     "copied": "详情已复制到剪贴板",
     "toast": "显示视图时出错：{{message}}"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "还原",
+    "close": "关闭"
   }
 }

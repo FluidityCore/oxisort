@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 
 import { ViewErrorBoundary } from "@/components/ViewErrorBoundary";
+import { useWindowTitle, WindowFrame } from "@/components/window/WindowFrame";
+import { useInstanceTitle } from "@/hooks/useInstanceTitle";
 import { Workspace } from "@/components/Workspace";
 import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
@@ -75,9 +77,11 @@ export function App() {
   useStartupAppUpdate();
   return (
     <TooltipProvider>
-      <ViewErrorBoundary>
-        <GameScreen />
-      </ViewErrorBoundary>
+      <WindowFrame>
+        <ViewErrorBoundary>
+          <GameScreen />
+        </ViewErrorBoundary>
+      </WindowFrame>
       <BlacklistDialog />
       <Toaster />
     </TooltipProvider>
@@ -146,7 +150,7 @@ function LibraryScreens({ state, select, browse, refresh }: LibraryProps) {
 function GameScreenStatus({ message }: { message?: string }) {
   const { t } = useTranslation();
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Centered>
         {message ?? (
           <>
@@ -285,6 +289,7 @@ function ModManager({
     setLogOpen(true);
   });
   const listReady = state.status === "ready";
+  useWindowTitle(useInstanceTitle(gameId, true));
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
   const importList = () => discard.guard(() => void files.importList());
@@ -304,7 +309,7 @@ function ModManager({
   });
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Toolbar
         gameId={gameId}
         games={games}

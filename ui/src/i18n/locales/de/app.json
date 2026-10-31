@@ -85,5 +85,11 @@
     "copy": "Details kopieren",
     "copied": "Details in die Zwischenablage kopiert",
     "toast": "Fehler beim Anzeigen einer Ansicht: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "restore": "Wiederherstellen",
+    "close": "Schließen"
   }
 }

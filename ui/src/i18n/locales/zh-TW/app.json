@@ -80,5 +80,11 @@
     "copy": "複製詳細資料",
     "copied": "詳細資料已複製到剪貼簿",
     "toast": "顯示畫面時發生錯誤：{{message}}"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "還原",
+    "close": "關閉"
   }
 }
