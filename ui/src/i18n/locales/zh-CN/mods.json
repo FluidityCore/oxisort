@@ -77,6 +77,11 @@
   },
   "filter": {
     "label": "筛选",
+    "sources": "来源",
+    "problems": "问题",
+    "recentGroup": "最近",
+    "clearAll": "清除筛选",
+    "issueCount": "{{total}} 个问题",
     "errors": "错误",
     "warnings": "警告",
     "recent": "最近更新",
@@ -247,6 +252,6 @@
   "source": {
     "official": "官方",
     "local": "本地",
-    "workshop": "workshop"
+    "workshop": "Workshop"
   }
 }

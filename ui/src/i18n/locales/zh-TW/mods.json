@@ -77,6 +77,11 @@
   },
   "filter": {
     "label": "篩選",
+    "sources": "來源",
+    "problems": "問題",
+    "recentGroup": "最近",
+    "clearAll": "清除篩選",
+    "issueCount": "{{total}} 個問題",
     "errors": "錯誤",
     "warnings": "警告",
     "recent": "最近更新",
@@ -247,6 +252,6 @@
   "source": {
     "official": "官方",
     "local": "本機",
-    "workshop": "workshop"
+    "workshop": "Workshop"
   }
 }

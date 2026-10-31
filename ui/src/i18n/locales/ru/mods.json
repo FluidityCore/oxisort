@@ -119,6 +119,11 @@
   },
   "filter": {
     "label": "Фильтры",
+    "sources": "Источники",
+    "problems": "Проблемы",
+    "recentGroup": "Недавние",
+    "clearAll": "Очистить фильтры",
+    "issueCount": "Проблем: {{total}}",
     "errors": "Ошибки",
     "warnings": "Предупреждения",
     "recent": "Недавно обновлённые",
@@ -299,8 +304,8 @@
     }
   },
   "source": {
-    "official": "официальный",
-    "local": "локальный",
-    "workshop": "workshop"
+    "official": "Официальный",
+    "local": "Локальный",
+    "workshop": "Workshop"
   }
 }

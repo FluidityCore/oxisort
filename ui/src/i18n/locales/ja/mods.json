@@ -77,6 +77,11 @@
   },
   "filter": {
     "label": "フィルター",
+    "sources": "ソース",
+    "problems": "問題",
+    "recentGroup": "最近",
+    "clearAll": "フィルターをクリア",
+    "issueCount": "{{total}} 件",
     "errors": "エラー",
     "warnings": "警告",
     "recent": "最近更新",
@@ -247,6 +252,6 @@
   "source": {
     "official": "公式",
     "local": "ローカル",
-    "workshop": "workshop"
+    "workshop": "Workshop"
   }
 }
