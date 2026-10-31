@@ -23,6 +23,7 @@ pub mod list_notes;
 pub mod log_watch;
 pub mod logs;
 pub mod mod_actions;
+pub mod mod_exchange;
 pub mod mod_install;
 pub mod mod_lists;
 pub mod mod_watch;
@@ -201,6 +202,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             notes::get_list_notes,
             notes::save_dividers,
             notes::save_mod_note,
+            notes::export_mod_context,
+            notes::preview_mod_notes,
+            notes::apply_mod_notes,
             lists::import_mod_list,
             lists::import_rentry_list,
             lists::import_workshop_collection,

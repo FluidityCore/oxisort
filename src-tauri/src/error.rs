@@ -7,6 +7,10 @@ use serde::Serialize;
 pub enum CommandError {
     /// Steamworks could not connect to the Steam client for collection export.
     SteamNotRunning,
+    /// A notes exchange file could not be parsed or validated.
+    InvalidNotes(String),
+    /// Notes changed since the import preview was shown.
+    NotesChanged,
     /// No adapter is registered for this game id.
     UnknownGame(String),
     /// The game's installation couldn't be found.
