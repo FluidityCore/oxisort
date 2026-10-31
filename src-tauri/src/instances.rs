@@ -180,6 +180,12 @@ pub fn mark_used(base: &Path, key: &str) -> Result<(), CommandError> {
 pub enum Seed {
     /// Nothing is set: the game is auto-detected.
     Empty,
+    /// A separate installation with data owned by the new instance.
+    Separate {
+        from: String,
+        game_dir: PathBuf,
+        copy_config: bool,
+    },
     /// The game and config folders of the instance with this key.
     Paths { from: String },
     /// Everything of the instance with this key: settings, history, lists…
@@ -307,6 +313,9 @@ pub fn create(
 fn fill(base: &Path, game_id: &str, key: &str, seed: &Seed) -> Result<(), CommandError> {
     match seed {
         Seed::Empty => Ok(()),
+        Seed::Separate { .. } => Err(CommandError::Unavailable(
+            "use the adapter to create a separate instance".into(),
+        )),
         Seed::Paths { from } => {
             let source = settings::load(base, existing_of(base, game_id, from)?);
             let paths = GameSettings {

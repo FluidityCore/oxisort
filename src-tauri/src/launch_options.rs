@@ -102,16 +102,52 @@ pub fn steam_url(app_id: u32, args: &[String]) -> String {
     )
 }
 
-/// Joins arguments into one command line, quoting those that contain spaces.
+/// Joins arguments using the quoting syntax accepted by `split_args`.
 fn join_args(args: &[String]) -> String {
-    let quoted = args.iter().map(|arg| {
-        if arg.chars().any(char::is_whitespace) {
-            format!("\"{arg}\"")
-        } else {
-            arg.clone()
-        }
+    args.iter()
+        .map(|arg| quote_arg(arg))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn quote_arg(arg: &str) -> String {
+    if arg.is_empty()
+        || arg
+            .chars()
+            .any(|c| c.is_whitespace() || c == '\'' || c == '"')
+    {
+        format!("\"{}\"", arg.replace('"', "\"'\"'\""))
+    } else {
+        arg.to_string()
+    }
+}
+
+/// Replaces managed key=value arguments while retaining the user's environment and wrapper.
+pub fn with_managed_args(text: &str, managed: &[String]) -> LaunchCommand {
+    let mut launch = parse_launch(text);
+    launch.args.retain(|arg| {
+        !managed.iter().any(|owned| match owned.split_once('=') {
+            Some((key, _)) => arg.split_once('=').is_some_and(|(name, _)| name == key),
+            None => arg == owned,
+        })
     });
-    quoted.collect::<Vec<_>>().join(" ")
+    launch.args.extend_from_slice(managed);
+    launch
+}
+
+/// Serializes parsed launch options, including the environment and optional wrapper.
+pub fn format_launch(launch: &LaunchCommand) -> String {
+    let mut words: Vec<_> = launch
+        .env
+        .iter()
+        .map(|(name, value)| format!("{name}={value}"))
+        .collect();
+    words.extend(launch.wrapper.iter().cloned());
+    if !words.is_empty() {
+        words.push(PLACEHOLDER.to_string());
+    }
+    words.extend(launch.args.iter().cloned());
+    join_args(&words)
 }
 
 fn percent_encode(text: &str) -> String {
@@ -132,6 +168,20 @@ mod tests {
 
     fn strings(items: &[&str]) -> Vec<String> {
         items.iter().map(|item| item.to_string()).collect()
+    }
+
+    #[test]
+    fn formatting_launch_options_preserves_quotes_empty_words_and_the_environment() {
+        let launch = LaunchCommand {
+            env: vec![("MESSAGE".into(), "he said \"it's ready\"".into())],
+            wrapper: vec!["wrapper with spaces".into(), "".into()],
+            args: vec![
+                "".into(),
+                "-folder=C:\\Data's folder".into(),
+                "a\"b'c".into(),
+            ],
+        };
+        assert_eq!(parse_launch(&format_launch(&launch)), launch);
     }
 
     #[test]
