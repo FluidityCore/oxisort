@@ -10,6 +10,8 @@ export function noActiveList(): string {
 
 export function describeError(error: CommandError): string {
   switch (error.kind) {
+    case "SteamNotRunning":
+      return t("workshop.export.steamNotRunning");
     case "GameNotFound":
       return t("errors.gameNotFound", { detail: error.detail });
     case "UnknownGame":

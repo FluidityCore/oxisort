@@ -55,5 +55,25 @@
     "addMissing": "Ajouter les manquants ({count})",
     "subscribe": "S'abonner",
     "list": "Liste : {count}"
+  },
+  "export": {
+    "menu": "Exporter en collection Steam",
+    "description": "Publie les mods Workshop actifs dans leur ordre de chargement. Steam doit être ouvert avec une session connectée.",
+    "title": "Titre",
+    "body": "Description",
+    "visibility": "Visibilité",
+    "public": "Publique",
+    "friends_only": "Amis uniquement",
+    "private": "Privée",
+    "update": "Mettre à jour la collection précédente ({{id}})",
+    "confirm": "Exporter la collection",
+    "progress": "Exportation…",
+    "count": "{{count}} mods Workshop dans l’ordre de chargement",
+    "empty": "Aucun mod Workshop à exporter.",
+    "excluded": "Exclus : {{count}} mods locaux, officiels, indisponibles ou GitHub",
+    "done": "Collection exportée",
+    "failed": "Impossible de terminer la collection {{id}} : {{reason}}. Réessayez de la mettre à jour.",
+    "legal": "Acceptez l’accord Workshop sur la page de la collection si Steam le demande.",
+    "steamNotRunning": "Steam est fermé. Ouvrez Steam, connectez-vous et réessayez."
   }
 }

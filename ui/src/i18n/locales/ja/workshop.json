@@ -51,5 +51,25 @@
     "addMissing": "不足分を追加（{count}）",
     "subscribe": "購読",
     "list": "リスト：{count}"
+  },
+  "export": {
+    "menu": "Steam コレクションとしてエクスポート",
+    "description": "有効な Workshop MOD を読み込み順に公開します。Steam を起動してログインしてください。",
+    "title": "タイトル",
+    "body": "説明",
+    "visibility": "公開範囲",
+    "public": "公開",
+    "friends_only": "フレンドのみ",
+    "private": "非公開",
+    "update": "以前のコレクションを更新 ({{id}})",
+    "confirm": "コレクションをエクスポート",
+    "progress": "エクスポート中…",
+    "count": "読み込み順の Workshop MOD: {{count}} 件",
+    "empty": "エクスポートできる Workshop MOD がありません。",
+    "excluded": "除外: ローカル・公式・利用不可・GitHub の MOD {{count}} 件",
+    "done": "コレクションをエクスポートしました",
+    "failed": "コレクション {{id}} を完了できませんでした: {{reason}}。更新を再試行してください。",
+    "legal": "Steam から求められた場合は、コレクションページで Workshop 利用規約に同意してください。",
+    "steamNotRunning": "Steam が起動していません。Steam を起動してログインし、再試行してください。"
   }
 }
