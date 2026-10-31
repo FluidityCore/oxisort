@@ -93,12 +93,13 @@ pub fn apply_mod_notes(
 ) -> Result<ListNotes, CommandError> {
     state.adapter(&game_id)?;
     let imported = mod_exchange::parse(&pending.text)?;
-    let notes = list_notes::load(&state.config_dir, &game_id);
-    let merged = state.with_game(&game_id, |game| {
-        mod_exchange::apply(&imported, &pending.preview, &game.mods, &notes)
-    })??;
-    list_notes::save(&state.config_dir, &game_id, &merged)?;
-    Ok(merged)
+    list_notes::update(&state.config_dir, &game_id, |notes| {
+        let merged = state.with_game(&game_id, |game| {
+            mod_exchange::apply(&imported, &pending.preview, &game.mods, notes)
+        })??;
+        *notes = merged.clone();
+        Ok(merged)
+    })
 }
 
 /// The dividers and mod notes saved for `game_id`.
