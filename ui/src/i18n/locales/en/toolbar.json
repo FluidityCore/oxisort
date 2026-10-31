@@ -49,8 +49,7 @@
     "shareTagged": "Share list (with tags)",
     "includeComments": "Include comments",
     "privateTitle": "Shared on PrivateBin",
-    "privateHelp": "Encrypted before uploading. Anyone with the complete link can open it for one week. Keep the key after # in the link.",
-    "noteConflicts": "Some mods have different personal notes. Your notes were kept."
+    "privateHelp": "Encrypted before uploading. Anyone with the complete link can open it for one week. Keep the key after # in the link."
   },
   "clear": {
     "menu": "Clear active list…",
@@ -119,5 +118,20 @@
     "exported": "Mods exported to {{path}}",
     "invalid": "Invalid notes JSON: {{detail}}",
     "stale": "Notes changed since this preview. Open the file again to review the latest changes."
+  },
+  "noteReview": {
+    "title": "Review shared notes",
+    "help": "Some mods already have your own notes. Pick what to keep for each one. Nothing changes until you apply; the list and its order are already imported.",
+    "unionHelp": "Merge keeps your color, joins both comments and combines the tags.",
+    "use_mine": "Keep mine",
+    "use_shared": "Use shared",
+    "use_union": "Merge both",
+    "mine": "Mine",
+    "shared": "Shared",
+    "empty": "None",
+    "resultComment": "Resulting comment",
+    "keep": "Keep",
+    "add": "Add",
+    "remove": "Remove"
   }
 }

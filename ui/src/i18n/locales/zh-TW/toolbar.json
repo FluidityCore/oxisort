@@ -49,8 +49,7 @@
     "shareTagged": "分享清單（含標籤）",
     "includeComments": "包含評論",
     "privateTitle": "已分享到 PrivateBin",
-    "privateHelp": "上傳前加密。持有完整連結的任何人都可以在一週內開啟。請保留連結中 # 後面的金鑰。",
-    "noteConflicts": "部分模組有不同的個人備註。已保留你的備註。"
+    "privateHelp": "上傳前加密。持有完整連結的任何人都可以在一週內開啟。請保留連結中 # 後面的金鑰。"
   },
   "clear": {
     "menu": "清空已啟用清單…",
@@ -119,5 +118,20 @@
     "exported": "模組已匯出至 {{path}}",
     "invalid": "筆記 JSON 無效：{{detail}}",
     "stale": "筆記在預覽後已變更。請重新開啟檔案以檢查最新變更。"
+  },
+  "noteReview": {
+    "title": "檢查共享的備註",
+    "help": "部分模組已有你自己的備註。請為每個模組選擇要保留的內容。在你套用之前不會有任何變更；清單及其順序已匯入。",
+    "unionHelp": "合併會保留你的顏色，合併兩則留言，並合併標籤。",
+    "use_mine": "保留我的",
+    "use_shared": "使用共享的",
+    "use_union": "合併兩者",
+    "mine": "我的",
+    "shared": "共享的",
+    "empty": "無",
+    "resultComment": "最終留言",
+    "keep": "保留",
+    "add": "新增",
+    "remove": "移除"
   }
 }

@@ -49,8 +49,7 @@
     "shareTagged": "Listeyi paylaş (etiketlerle)",
     "includeComments": "Yorumları dahil et",
     "privateTitle": "PrivateBin üzerinde paylaşıldı",
-    "privateHelp": "Yüklemeden önce şifrelenir. Tam bağlantıya sahip herkes bir hafta boyunca açabilir. Bağlantıda # sonrasındaki anahtarı koruyun.",
-    "noteConflicts": "Bazı modların kişisel notları farklı. Kendi notlarınız korundu."
+    "privateHelp": "Yüklemeden önce şifrelenir. Tam bağlantıya sahip herkes bir hafta boyunca açabilir. Bağlantıda # sonrasındaki anahtarı koruyun."
   },
   "clear": {
     "menu": "Etkin listeyi temizle…",
@@ -119,5 +118,20 @@
     "exported": "Modlar {{path}} konumuna aktarıldı",
     "invalid": "Geçersiz not JSON dosyası: {{detail}}",
     "stale": "Notlar bu önizlemeden sonra değişti. Güncel değişiklikleri incelemek için dosyayı tekrar açın."
+  },
+  "noteReview": {
+    "title": "Paylaşılan notları incele",
+    "help": "Bazı modların zaten kendi notların var. Her biri için neyin kalacağını seç. Uygulayana kadar hiçbir şey değişmez; liste ve sırası zaten içe aktarıldı.",
+    "unionHelp": "Birleştirme rengini korur, iki yorumu birleştirir ve etiketleri birleştirir.",
+    "use_mine": "Benimkileri koru",
+    "use_shared": "Paylaşılanları kullan",
+    "use_union": "İkisini birleştir",
+    "mine": "Benim",
+    "shared": "Paylaşılan",
+    "empty": "Yok",
+    "resultComment": "Sonuç yorumu",
+    "keep": "Koru",
+    "add": "Ekle",
+    "remove": "Kaldır"
   }
 }
