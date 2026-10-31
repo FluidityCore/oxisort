@@ -1,5 +1,6 @@
 [package]
 name = "oxisort"
+default-run = "oxisort"
 description = "Oxisort desktop app"
 version.workspace = true
 edition.workspace = true
@@ -39,3 +40,8 @@ bs58 = "0.5.1"
 sha2 = "0.10.9"
 getrandom = "0.4"
 notify = "8.2.1"
+rmcp = { version = "3.8.0", default-features = false, features = ["server", "transport-io"] }
+tokio = { version = "1", features = ["rt-multi-thread", "io-std"] }
+
+[dev-dependencies]
+rmcp = { version = "3.8.0", default-features = false, features = ["client"] }

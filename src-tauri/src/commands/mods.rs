@@ -73,9 +73,17 @@ pub fn sort_mods(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<Vec<String>, CommandError> {
-    let base = state.adapter(&game_id)?.sort_rules();
-    let (active, rules) = state.with_game(&game_id, |game| {
-        (game.select_with_rules(&active_ids), game.sort_rules(base))
+    sort_order(&state, &game_id, &active_ids)
+}
+
+pub(crate) fn sort_order(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+) -> Result<Vec<String>, CommandError> {
+    let base = state.adapter(game_id)?.sort_rules();
+    let (active, rules) = state.with_game(game_id, |game| {
+        (game.select_with_rules(active_ids), game.sort_rules(base))
     })?;
     let order = sort(&active, &rules)?;
     Ok(order.into_iter().map(|id| id.id).collect())
@@ -88,10 +96,18 @@ pub fn validate_mods(
     game_id: String,
     active_ids: Vec<String>,
 ) -> Result<Vec<Issue>, CommandError> {
-    let use_alternatives = use_alternatives(&state, &game_id);
-    let adapter = state.adapter(&game_id)?;
-    let issues = state.with_game(&game_id, |game| {
-        let active = game.select_with_rules(&active_ids);
+    validate_order(&state, &game_id, &active_ids)
+}
+
+pub(crate) fn validate_order(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+) -> Result<Vec<Issue>, CommandError> {
+    let use_alternatives = use_alternatives(state, game_id);
+    let adapter = state.adapter(game_id)?;
+    let issues = state.with_game(game_id, |game| {
+        let active = game.select_with_rules(active_ids);
         let mut issues = validate_with_versions(
             &active,
             &game.mods,
@@ -104,9 +120,9 @@ pub fn validate_mods(
         }
         issues
     })?;
-    let ignored = ignored_issues::load(&state.config_dir, &game_id);
+    let ignored = ignored_issues::load(&state.config_dir, game_id);
     let issues = ignored_issues::without_ignored(issues, &ignored);
-    Ok(without_listed_versions(&state, &game_id, issues))
+    Ok(without_listed_versions(state, game_id, issues))
 }
 
 /// `issues` without the version warnings the downloaded No Version Warning
@@ -160,6 +176,24 @@ fn write_active_list(
     game_id: &str,
     active_ids: &[String],
 ) -> Result<(), CommandError> {
+    let paths = state.with_game(game_id, |game| game.paths.clone())?;
+    let _lock = active_lock(&paths)?;
+    write_active_unlocked(state, game_id, active_ids)
+}
+
+pub(crate) fn active_lock(paths: &GamePaths) -> Result<std::fs::File, CommandError> {
+    let dir = paths
+        .config_dir
+        .as_ref()
+        .ok_or_else(|| CommandError::Unavailable("no game config directory".into()))?;
+    crate::file_lock::exclusive(&dir.join(".oxisort-active.lock"))
+}
+
+pub(crate) fn write_active_unlocked(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+) -> Result<(), CommandError> {
     let adapter = state.adapter(game_id)?;
     let (paths, version) =
         state.with_game(game_id, |game| (game.paths.clone(), game.version.clone()))?;
@@ -179,7 +213,7 @@ fn write_active_list(
 }
 
 /// Uses the user's game folder when set, otherwise auto-detects.
-fn load(
+pub(crate) fn load(
     adapter: &dyn GameAdapter,
     game_settings: &settings::GameSettings,
     base: &Path,
