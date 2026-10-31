@@ -53,5 +53,15 @@
     "position": "Position {{position}} of {{count}}.",
     "finished": "Instance dropped.",
     "cancelled": "Reordering cancelled."
+  },
+  "separate": {
+    "label": "Separate game version",
+    "help": "Choose a game copy. This instance will use its own configuration and saves, and launch that copy directly.",
+    "folder": "Game copy folder",
+    "browse": "Browse…",
+    "copy": "Copy the current mod list and preferences",
+    "managed": "This configuration folder is linked to the instance’s private game data.",
+    "unsupported": "Unsupported version",
+    "deleteData": "Deleting an instance with private game data also deletes its saved games."
   }
 }

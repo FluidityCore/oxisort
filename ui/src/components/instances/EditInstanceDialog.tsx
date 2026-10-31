@@ -2,6 +2,8 @@ import { Gamepad2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Instance } from "@/bindings";
+import { SeparateVersionFields } from "@/components/instances/SeparateVersionFields";
+import { useSeparateVersion } from "@/hooks/useSeparateVersion";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,17 +19,30 @@ import { useLibraryImage } from "@/hooks/useLibraryImage";
 
 type EditProps = { instance: Instance; instances: InstancesApi; onClose: () => void };
 
-export function EditInstanceDialog({ instance, instances, onClose }: EditProps) {
-  const { t } = useTranslation();
+function useInstanceEdit({ instance, instances, onClose }: EditProps) {
   const [name, setName] = useState(instance.name);
   const [saving, setSaving] = useState(false);
+  const version = useSeparateVersion(instance.key, true);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     const unchanged = instance.is_default || name.trim() === instance.name;
-    if (unchanged || (await instances.actions.rename(name, instance.key))) onClose();
+    const linked =
+      !version.needsLink ||
+      (await instances.actions.separate(instance.key, version.gameDir.trim(), version.copyConfig));
+    if (linked && (unchanged || (await instances.actions.rename(name, instance.key)))) onClose();
     setSaving(false);
   };
+  return { name, setName, saving, version, submit };
+}
+
+export function EditInstanceDialog({ instance, instances, onClose }: EditProps) {
+  const { t } = useTranslation();
+  const { name, setName, saving, version, submit } = useInstanceEdit({
+    instance,
+    instances,
+    onClose,
+  });
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -44,6 +59,7 @@ export function EditInstanceDialog({ instance, instances, onClose }: EditProps) 
             error={instances.error}
           />
           <InstanceCoverEditor instance={instance} instances={instances} />
+          <SeparateVersionFields editor={version} />
           {instances.error && (
             <p role="alert" className="text-sm text-destructive">
               {instances.error}

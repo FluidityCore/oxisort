@@ -82,6 +82,12 @@ function editingActions({ gameId, onSwitch, reload, attempt }: ActionsContext) {
   return { create, rename, remove };
 }
 
+function versionActions({ reload, attempt }: ActionsContext) {
+  const separate = (key: string, folder: string, copyConfig: boolean) =>
+    attempt(() => commands.separateInstance(key, folder, copyConfig), reload);
+  return { separate };
+}
+
 function archiveActions({ gameId, onSwitch, attempt }: ActionsContext) {
   const backup = (key = gameId) =>
     attempt(
@@ -124,7 +130,12 @@ export function useInstances(gameId: string, onSwitch: (key: string) => void, de
     ...data,
     current: data.instances.find((instance) => instance.key === gameId),
     clearError: () => setError(null),
-    actions: { ...editingActions(context), ...archiveActions(context), ...coverActions(context) },
+    actions: {
+      ...editingActions(context),
+      ...versionActions(context),
+      ...archiveActions(context),
+      ...coverActions(context),
+    },
   };
 }
 

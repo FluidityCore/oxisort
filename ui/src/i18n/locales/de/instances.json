@@ -53,5 +53,15 @@
     "position": "Position {{position}} von {{count}}.",
     "finished": "Instanz abgelegt.",
     "cancelled": "Neuordnung abgebrochen."
+  },
+  "separate": {
+    "label": "Separate Spielversion",
+    "help": "Wähle eine Spielkopie. Diese Instanz verwendet eigene Einstellungen und Spielstände und startet diese Kopie direkt.",
+    "folder": "Ordner der Spielkopie",
+    "browse": "Durchsuchen…",
+    "copy": "Aktuelle Modliste und Einstellungen kopieren",
+    "managed": "Dieser Konfigurationsordner ist mit den eigenen Spieldaten der Instanz verknüpft.",
+    "unsupported": "Nicht unterstützte Version",
+    "deleteData": "Beim Löschen einer Instanz mit eigenen Spieldaten werden auch ihre Spielstände gelöscht."
   }
 }
