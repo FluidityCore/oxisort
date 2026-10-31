@@ -810,6 +810,33 @@ export type DeleteResult = {
 /**  How tight paddings, gaps and row heights are. */
 export type Density = "compact" | "comfortable" | "spacious";
 
+/**  A dependency on another mod of the same game. */
+export type Dependency = Dependency_Serialize | Dependency_Deserialize;
+
+/**  A dependency on another mod of the same game. */
+export type Dependency_Deserialize = {
+	id: string,
+	/**
+	 *  An absent or inactive optional dependency does not need activating.
+	 *  When active, it still loads first and must meet `required_version`.
+	 */
+	optional?: boolean,
+	/**  Minimum mod version, interpreted only by the game's version comparator. */
+	required_version?: string | null,
+};
+
+/**  A dependency on another mod of the same game. */
+export type Dependency_Serialize = {
+	id: string,
+	/**
+	 *  An absent or inactive optional dependency does not need activating.
+	 *  When active, it still loads first and must meet `required_version`.
+	 */
+	optional: boolean,
+	/**  Minimum mod version, interpreted only by the game's version comparator. */
+	required_version: string | null,
+};
+
 /**  A named separator in the active list. */
 export type Divider = Divider_Serialize | Divider_Deserialize;
 
@@ -1209,6 +1236,8 @@ export type IssueKind =
 } } | "Incompatible" | 
 /**  The same id is installed more than once; `related` holds the paths. */
 "Duplicate" | "UnsupportedVersion" | 
+/**  `related` holds the dependency id, required version and active version. */
+"DependencyVersion" | 
 /**  The mod is placed before a mod it must load after (or vice versa). */
 "OrderViolation";
 
@@ -1404,7 +1433,7 @@ export type Mod_Deserialize = {
 	/**  Label of the mod root it came from (see [`crate::ModRoot`]). */
 	source: string,
 	supported_versions: string[],
-	requires: string[],
+	requires: Dependency_Deserialize[],
 	/**  Required id -> ids of other mods that satisfy that requirement too. */
 	alternatives?: { [key in string]: string[] },
 	load_after: string[],
@@ -1437,7 +1466,7 @@ export type Mod_Serialize = {
 	/**  Label of the mod root it came from (see [`crate::ModRoot`]). */
 	source: string,
 	supported_versions: string[],
-	requires: string[],
+	requires: Dependency_Serialize[],
 	/**  Required id -> ids of other mods that satisfy that requirement too. */
 	alternatives: { [key in string]: string[] },
 	load_after: string[],

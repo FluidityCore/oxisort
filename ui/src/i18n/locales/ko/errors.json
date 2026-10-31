@@ -16,6 +16,7 @@
     "incompatible": "{{mods}}와(과) 호환되지 않음",
     "duplicate_other": "{{count}}번 설치됨",
     "unsupportedVersion": "게임 버전 {{versions}} 지원이 선언되지 않았습니다",
-    "orderViolation": "{{mods}} 뒤에 로드되어야 합니다"
+    "orderViolation": "{{mods}} 뒤에 로드되어야 합니다",
+    "dependencyVersion": "{{mods}} 버전 {{required}} 이상 필요 (활성 버전: {{actual}})"
   }
 }

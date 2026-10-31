@@ -17,6 +17,7 @@
     "duplicate_one": "{{count}} kez kurulu",
     "duplicate_other": "{{count}} kez kurulu",
     "unsupportedVersion": "{{versions}} oyun sürümünü desteklediğini belirtmiyor",
-    "orderViolation": "Şundan sonra yüklenmeli: {{mods}}"
+    "orderViolation": "Şundan sonra yüklenmeli: {{mods}}",
+    "dependencyVersion": "{{mods}} için {{required}} veya daha yeni bir sürüm gerekli (etkin: {{actual}})"
   }
 }

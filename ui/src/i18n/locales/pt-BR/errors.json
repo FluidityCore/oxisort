@@ -18,6 +18,7 @@
     "duplicate_many": "Instalado {{count}} de vezes",
     "duplicate_other": "Instalado {{count}} vezes",
     "unsupportedVersion": "Não declara suporte à versão do jogo {{versions}}",
-    "orderViolation": "Deve carregar depois de {{mods}}"
+    "orderViolation": "Deve carregar depois de {{mods}}",
+    "dependencyVersion": "Requer {{mods}} na versão {{required}} ou posterior (ativa: {{actual}})"
   }
 }

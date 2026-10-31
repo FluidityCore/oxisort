@@ -19,6 +19,7 @@
     "duplicate_many": "Установлен {{count}} раз",
     "duplicate_other": "Установлен {{count}} раза",
     "unsupportedVersion": "Не заявляет поддержку версии игры: {{versions}}",
-    "orderViolation": "Должен загружаться после: {{mods}}"
+    "orderViolation": "Должен загружаться после: {{mods}}",
+    "dependencyVersion": "Требуется {{mods}} версии {{required}} или новее (активная: {{actual}})"
   }
 }

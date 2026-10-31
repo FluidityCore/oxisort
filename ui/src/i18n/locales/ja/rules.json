@@ -53,7 +53,8 @@
     "incompatible": "互換性のないMOD",
     "duplicate": "複数回インストール",
     "unsupportedVersion": "未対応のゲームバージョン",
-    "orderViolation": "読み込み順の誤り"
+    "orderViolation": "読み込み順の誤り",
+    "dependencyVersion": "依存MODのバージョン不足"
   },
   "community": {
     "notDownloaded": "コミュニティルールはまだダウンロードされていません。",

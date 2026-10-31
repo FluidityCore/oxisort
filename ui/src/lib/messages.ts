@@ -56,6 +56,12 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
       return t("errors.issue.duplicate", { count: issue.related.length });
     case "UnsupportedVersion":
       return t("errors.issue.unsupportedVersion", { versions: issue.related.join(", ") });
+    case "DependencyVersion":
+      return t("errors.issue.dependencyVersion", {
+        mods: names(issue.related.slice(0, 1), mods, catalog),
+        required: issue.related[1],
+        actual: issue.related[2],
+      });
     case "OrderViolation":
       return t("errors.issue.orderViolation", { mods: related });
   }
