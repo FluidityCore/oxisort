@@ -82,5 +82,13 @@
     "startupHelp": "Caso contrário, o Oxisort abre a última instância utilizada.",
     "continue": "Continuar",
     "recent": "Recentes"
+  },
+  "crash": {
+    "title": "Algo deu errado ao mostrar esta tela",
+    "description": "O resto do Oxisort continua funcionando. Tente de novo; se acontecer outra vez, copie os detalhes e reporte.",
+    "retry": "Tentar de novo",
+    "copy": "Copiar detalhes",
+    "copied": "Detalhes copiados para a área de transferência",
+    "toast": "Erro ao mostrar uma tela: {{message}}"
   }
 }

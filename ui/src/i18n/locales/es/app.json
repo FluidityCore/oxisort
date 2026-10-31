@@ -82,5 +82,13 @@
     "startupHelp": "Si se desactiva, Oxisort abre la última instancia utilizada.",
     "continue": "Continuar",
     "recent": "Recientes"
+  },
+  "crash": {
+    "title": "Algo falló al mostrar esta vista",
+    "description": "El resto de Oxisort sigue funcionando. Reintenta; si se repite, copia el detalle y repórtalo.",
+    "retry": "Reintentar",
+    "copy": "Copiar detalle",
+    "copied": "Detalle copiado al portapapeles",
+    "toast": "Error al mostrar una vista: {{message}}"
   }
 }

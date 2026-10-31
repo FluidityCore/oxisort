@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GamePaths_Serialize } from "@/bindings";
+import { ViewErrorBoundary } from "@/components/ViewErrorBoundary";
 import { AppSettingsPages } from "@/components/settings/AppSettingsPages";
 import {
   GameSettingsPages,
@@ -41,7 +42,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="grid h-[min(860px,calc(100vh-4rem))] w-[min(1200px,calc(100vw-4rem))] max-w-none grid-cols-[15rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-none">
-        <SettingsBody {...props} />
+        <ViewErrorBoundary>
+          <SettingsBody {...props} />
+        </ViewErrorBoundary>
       </DialogContent>
     </Dialog>
   );

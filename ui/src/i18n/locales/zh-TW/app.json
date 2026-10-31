@@ -72,5 +72,13 @@
     "startupHelp": "否則，Oxisort 會開啟上次使用的執行個體。",
     "continue": "繼續",
     "recent": "最近使用"
+  },
+  "crash": {
+    "title": "顯示此畫面時發生錯誤",
+    "description": "Oxisort 的其他部分仍可正常使用。請重試；如果再次發生，請複製詳細資料並回報。",
+    "retry": "重試",
+    "copy": "複製詳細資料",
+    "copied": "詳細資料已複製到剪貼簿",
+    "toast": "顯示畫面時發生錯誤：{{message}}"
   }
 }
