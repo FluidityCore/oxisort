@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport, summarize,
+    Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport, summarize,
 };
 use rayon::prelude::*;
 use serde_json::json;
@@ -87,7 +87,11 @@ fn to_mod(about: About, dir: &Path, source: &str) -> Mod {
         path: dir.to_path_buf(),
         source: source.into(),
         supported_versions: about.supported_versions,
-        requires: about.requires,
+        requires: about
+            .requires
+            .into_iter()
+            .map(Dependency::required)
+            .collect(),
         alternatives: about.alternatives,
         load_after: about.load_after,
         load_before: about.load_before,
