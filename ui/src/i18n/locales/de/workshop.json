@@ -53,5 +53,25 @@
     "addMissing": "Fehlende hinzufügen ({count})",
     "subscribe": "Abonnieren",
     "list": "Liste: {count}"
+  },
+  "export": {
+    "menu": "Als Steam-Kollektion exportieren",
+    "description": "Veröffentlicht aktive Workshop-Mods in Ladereihenfolge. Steam muss laufen und angemeldet sein.",
+    "title": "Titel",
+    "body": "Beschreibung",
+    "visibility": "Sichtbarkeit",
+    "public": "Öffentlich",
+    "friends_only": "Nur Freunde",
+    "private": "Privat",
+    "update": "Vorherige Kollektion aktualisieren ({{id}})",
+    "confirm": "Kollektion exportieren",
+    "progress": "Wird exportiert…",
+    "count": "{{count}} Workshop-Mods in Ladereihenfolge",
+    "empty": "Keine Workshop-Mods zum Exportieren vorhanden.",
+    "excluded": "Ausgeschlossen: {{count}} lokale, offizielle, nicht verfügbare oder GitHub-Mods",
+    "done": "Kollektion exportiert",
+    "failed": "Kollektion {{id}} konnte nicht fertiggestellt werden: {{reason}}. Erneut aktualisieren.",
+    "legal": "Akzeptiere die Workshop-Vereinbarung auf der Kollektionsseite, falls Steam dazu auffordert.",
+    "steamNotRunning": "Steam läuft nicht. Starte Steam, melde dich an und versuche es erneut."
   }
 }
