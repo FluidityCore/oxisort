@@ -49,8 +49,7 @@
     "shareTagged": "分享列表（含标签）",
     "includeComments": "包含评论",
     "privateTitle": "已分享到 PrivateBin",
-    "privateHelp": "上传前加密。持有完整链接的任何人都可以在一周内打开。请保留链接中 # 后面的密钥。",
-    "noteConflicts": "部分模组有不同的个人备注。已保留你的备注。"
+    "privateHelp": "上传前加密。持有完整链接的任何人都可以在一周内打开。请保留链接中 # 后面的密钥。"
   },
   "clear": {
     "menu": "清空已启用列表…",
@@ -119,5 +118,20 @@
     "exported": "模组已导出至 {{path}}",
     "invalid": "笔记 JSON 无效：{{detail}}",
     "stale": "笔记在预览后已更改。请重新打开文件以检查最新更改。"
+  },
+  "noteReview": {
+    "title": "检查共享的备注",
+    "help": "部分模组已有你自己的备注。请为每个模组选择保留的内容。在你应用之前不会有任何更改；列表及其顺序已导入。",
+    "unionHelp": "合并会保留你的颜色，合并两条评论，并合并标签。",
+    "use_mine": "保留我的",
+    "use_shared": "使用共享的",
+    "use_union": "合并两者",
+    "mine": "我的",
+    "shared": "共享的",
+    "empty": "无",
+    "resultComment": "最终评论",
+    "keep": "保留",
+    "add": "添加",
+    "remove": "移除"
   }
 }

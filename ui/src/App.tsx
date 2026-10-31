@@ -48,6 +48,7 @@ import { useLaunchLogNotice } from "@/hooks/useLaunchLogNotice";
 import { useModList } from "@/hooks/useModList";
 import { foldersChanged, modRootsKey, useModFolderWatch } from "@/hooks/useModFolderWatch";
 import { useModListFiles } from "@/hooks/useModListFiles";
+import { SharedNotesDialog } from "@/components/mods/SharedNotesDialog";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
 import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
@@ -68,7 +69,7 @@ import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { focusSearch, isTypingTarget, overlayOpen } from "@/lib/listFocus";
 import { logEscapeAction } from "@/lib/viewNavigation";
-import type { ModUpdate, ScanIssue } from "@/lib/types";
+import type { ModUpdate, ModsById, ScanIssue } from "@/lib/types";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
@@ -164,6 +165,7 @@ function GameScreenStatus({ message }: { message?: string }) {
 }
 
 const NO_ACTIVE: string[] = [];
+const NO_MODS: ModsById = {};
 
 /** Every hook the mod manager screen needs, wired together. */
 function useModManager(gameId: string, onShowMissing: () => void) {
@@ -432,6 +434,10 @@ function ModManager({
           />
         )}
       </ViewErrorBoundary>
+      <SharedNotesDialog
+        review={files.sharedNotes}
+        mods={state.status === "ready" ? state.mods : NO_MODS}
+      />
       <SettingsDialog
         gameId={gameId}
         paths={state.status === "ready" ? state.scan.paths : null}
