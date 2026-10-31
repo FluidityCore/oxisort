@@ -33,7 +33,7 @@
     "importLink": "從連結匯入…",
     "share": "分享到 Rentry",
     "importLinkTitle": "從連結匯入",
-    "importLinkHelp": "貼上 Rentry 清單或 Steam Workshop 收藏集的連結，或收藏集 ID。",
+    "importLinkHelp": "貼上 Rentry 或 PrivateBin 清單連結，或 Steam 工作坊合集連結或 ID。",
     "linkLabel": "清單連結",
     "sharedTitle": "已分享到 Rentry",
     "sharedHelp": "清單已上線，任何擁有連結的人都能開啟。",
@@ -45,7 +45,12 @@
     "copyBoth": "複製連結和代碼",
     "copied": "已複製",
     "done": "完成",
-    "editCodeWarning": "Rentry 不會再次顯示此代碼。請保存它：沒有它就無法編輯或刪除此清單。"
+    "editCodeWarning": "Rentry 不會再次顯示此代碼。請保存它：沒有它就無法編輯或刪除此清單。",
+    "shareTagged": "分享清單（含標籤）",
+    "includeComments": "包含評論",
+    "privateTitle": "已分享到 PrivateBin",
+    "privateHelp": "上傳前加密。持有完整連結的任何人都可以在一週內開啟。請保留連結中 # 後面的金鑰。",
+    "noteConflicts": "部分模組有不同的個人備註。已保留你的備註。"
   },
   "clear": {
     "menu": "清空已啟用清單…",

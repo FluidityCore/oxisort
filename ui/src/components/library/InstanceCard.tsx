@@ -34,6 +34,7 @@ type CardProps = {
   onDialog: (kind: CardDialog, key: string) => void;
   onBackup: (key: string) => void;
   onShare: (key: string) => void;
+  onShareAnnotated: (key: string) => void;
   busy: boolean;
   hero: string | null;
   list: boolean;
@@ -175,16 +176,39 @@ function InstanceButtons({ instance, list, ...actions }: ActionProps & Pick<Card
         <Play />
         <span className={list ? "@max-2xl:sr-only" : undefined}>{t("toolbar.play")}</span>
       </Button>
-      <Button
-        variant="outline"
-        disabled={actions.busy}
-        onClick={() => actions.onShare(instance.key)}
-      >
-        <Share2 />
-        <span className={list ? "@max-2xl:sr-only" : undefined}>{t("instances.share.label")}</span>
-      </Button>
+      <InstanceShareButton instance={instance} list={list} {...actions} />
       <InstanceActions instance={instance} {...actions} />
     </div>
+  );
+}
+
+function InstanceShareButton({
+  instance,
+  list,
+  onShare,
+  onShareAnnotated,
+  busy,
+}: ActionProps & Pick<CardProps, "list">) {
+  const { t } = useTranslation();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={busy}>
+          <Share2 />
+          <span className={list ? "@max-2xl:sr-only" : undefined}>
+            {t("instances.share.label")}
+          </span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onSelect={() => onShare(instance.key)}>
+          {t("toolbar.list.share")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onShareAnnotated(instance.key)}>
+          {t("toolbar.list.shareTagged")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
