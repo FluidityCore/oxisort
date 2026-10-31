@@ -84,12 +84,28 @@ export async function chooseMenuItem(
   await (await menuItem(page, menu, ...path)).click();
 }
 
+/** The Settings dialog; its accessible name is the page it shows, so it is found by its sidebar. */
+export function settingsDialog(page: Page): Locator {
+  return page
+    .getByRole("dialog")
+    .filter({ has: page.getByRole("navigation", { name: "Settings" }) });
+}
+
+const GAME_PAGES = ["Folders", "Game", "Sorting"];
+
 /**
- * Opens a tab of the open Settings dialog by its exact name. The tabs are
- * Folders, Game, Sorting, Tools and App; Folders is the one shown first.
+ * Opens a page of the open Settings dialog from its sidebar, by its exact name.
+ * The pages are Appearance, Language, Behavior and Updates (General); SteamCMD,
+ * Textures and External editor (Tools); and Folders, Game and Sorting, which
+ * the sidebar lists under each game, so those are RimWorld's.
  */
 export async function settingsTab(page: Page, name: string): Promise<void> {
-  await page.getByRole("dialog").getByRole("tab", { name, exact: true }).click();
+  const nav = settingsDialog(page).getByRole("navigation", { name: "Settings" });
+  const rimworld = nav
+    .locator(":scope > div")
+    .filter({ has: page.getByRole("heading", { name: "RimWorld", exact: true }) });
+  const scope = GAME_PAGES.includes(name) ? rimworld : nav;
+  await scope.getByRole("button", { name, exact: true }).click();
 }
 
 /** Switches to the Log tab and waits for the log view. */
