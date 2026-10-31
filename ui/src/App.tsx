@@ -348,6 +348,7 @@ function ModManager({
     <div className="flex min-h-0 flex-1 flex-col">
       <Toolbar
         gameId={gameId}
+        activeIds={state.status === "ready" ? state.active : NO_ACTIVE}
         games={games}
         onSelectGame={(next) => discard.guard(() => onSelectGame(next))}
         onGames={() => discard.guard(onGames)}

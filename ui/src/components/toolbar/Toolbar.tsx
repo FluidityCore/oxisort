@@ -26,6 +26,7 @@ import type { IntegrityPanel } from "@/hooks/useIntegrity";
 
 type ToolbarProps = {
   gameId: string;
+  activeIds: string[];
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
   onGames: () => void;
@@ -137,6 +138,7 @@ function ToolbarMenus(props: ToolbarProps) {
       />
       <WorkshopMenu
         gameId={props.gameId}
+        activeIds={props.activeIds}
         steamCmdSupported={props.steamCmdSupported}
         downloadList={props.downloadList}
         scan={scan}

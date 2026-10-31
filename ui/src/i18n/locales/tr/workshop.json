@@ -53,5 +53,25 @@
     "addMissing": "Eksikleri ekle ({count})",
     "subscribe": "Abone ol",
     "list": "Liste: {count}"
+  },
+  "export": {
+    "menu": "Steam koleksiyonu olarak dışa aktar",
+    "description": "Etkin Atölye modlarını yükleme sırasıyla yayımlar. Steam açık ve oturum açılmış olmalıdır.",
+    "title": "Başlık",
+    "body": "Açıklama",
+    "visibility": "Görünürlük",
+    "public": "Herkese açık",
+    "friends_only": "Yalnızca arkadaşlar",
+    "private": "Özel",
+    "update": "Önceki koleksiyonu güncelle ({{id}})",
+    "confirm": "Koleksiyonu dışa aktar",
+    "progress": "Dışa aktarılıyor…",
+    "count": "Yükleme sırasıyla {{count}} Atölye modu",
+    "empty": "Dışa aktarılacak Atölye modu yok.",
+    "excluded": "Hariç: {{count}} yerel, resmî, kullanılamayan veya GitHub modu",
+    "done": "Koleksiyon dışa aktarıldı",
+    "failed": "{{id}} koleksiyonu tamamlanamadı: {{reason}}. Güncellemeyi yeniden deneyin.",
+    "legal": "Steam isterse koleksiyon sayfasında Atölye yasal sözleşmesini kabul edin.",
+    "steamNotRunning": "Steam çalışmıyor. Steam’i başlatın, oturum açın ve yeniden deneyin."
   }
 }
