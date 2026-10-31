@@ -344,6 +344,12 @@ export const commands = {
 	 *  returns what was kept.
 	 */
 	saveModNote: (gameId: string, modId: string, note: ModNote_Deserialize) => typedError<ModNote_Serialize, CommandError>(__TAURI_INVOKE("save_mod_note", { gameId, modId, note })),
+	/**  Exports all scanned mods with the current, possibly unsaved, active order. */
+	exportModContext: (gameId: string, active: string[], format: ContextFormat) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_context", { gameId, active, format })),
+	/**  Reads and validates without writing; unknown ids remain visible in the preview. */
+	previewModNotes: (gameId: string) => typedError<PendingNotes_Serialize | null, CommandError>(__TAURI_INVOKE("preview_mod_notes", { gameId })),
+	/**  Revalidates the confirmed preview and saves the complete set in one operation. */
+	applyModNotes: (gameId: string, pending: PendingNotes_Deserialize) => typedError<ListNotes_Serialize, CommandError>(__TAURI_INVOKE("apply_mod_notes", { gameId, pending })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
 	/**  Downloads a Rentry list and uses the same installed/missing split as file imports. */
@@ -764,6 +770,10 @@ export type ColorTheme =
 export type CommandError = 
 /**  Steamworks could not connect to the Steam client for collection export. */
 { kind: "SteamNotRunning" } | 
+/**  A notes exchange file could not be parsed or validated. */
+{ kind: "InvalidNotes"; detail: string } | 
+/**  Notes changed since the import preview was shown. */
+{ kind: "NotesChanged" } | 
 /**  No adapter is registered for this game id. */
 { kind: "UnknownGame"; detail: string } | 
 /**  The game's installation couldn't be found. */
@@ -806,6 +816,8 @@ export type ConfigResetResult = {
 	moved: string[],
 	failed: ResetFailure[],
 };
+
+export type ContextFormat = "json" | "markdown";
 
 /**  How round cards, buttons and fields are. */
 export type Corners = "sharp" | "rounded" | "round";
@@ -1522,6 +1534,38 @@ export type Mod_Serialize = {
 	extra: Value,
 };
 
+export type NoteChange = NoteChange_Serialize | NoteChange_Deserialize;
+
+export type NoteChange_Deserialize = {
+	id: string,
+	name: string,
+	before: ModNote_Deserialize,
+	after: ModNote_Deserialize,
+	added_tags: string[],
+	removed_tags: string[],
+};
+
+export type NoteChange_Serialize = {
+	id: string,
+	name: string,
+	before: ModNote_Serialize,
+	after: ModNote_Serialize,
+	added_tags: string[],
+	removed_tags: string[],
+};
+
+export type NotePreview = NotePreview_Serialize | NotePreview_Deserialize;
+
+export type NotePreview_Deserialize = {
+	changes: NoteChange_Deserialize[],
+	unknown_ids: string[],
+};
+
+export type NotePreview_Serialize = {
+	changes: NoteChange_Serialize[],
+	unknown_ids: string[],
+};
+
 /**  Content that ships with the game itself (the base game, its expansions). */
 export type OfficialContent = {
 	/**  Game-specific mod identifier. */
@@ -1530,6 +1574,18 @@ export type OfficialContent = {
 	required: boolean,
 	/**  Found in the game's own content folder. */
 	installed: boolean,
+};
+
+export type PendingNotes = PendingNotes_Serialize | PendingNotes_Deserialize;
+
+export type PendingNotes_Deserialize = {
+	text: string,
+	preview: NotePreview_Deserialize,
+};
+
+export type PendingNotes_Serialize = {
+	text: string,
+	preview: NotePreview_Serialize,
 };
 
 /**  Where a background program run (a SteamCMD download, todds…) is at. */

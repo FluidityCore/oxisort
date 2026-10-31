@@ -58,8 +58,12 @@ pub fn load(base: &Path, game_id: &str) -> ListNotes {
     read_json(&notes_path(base, game_id))
 }
 
-fn save(base: &Path, game_id: &str, notes: &ListNotes) -> Result<(), CommandError> {
-    write_json(&notes_path(base, game_id), notes)
+pub fn save(base: &Path, game_id: &str, notes: &ListNotes) -> Result<(), CommandError> {
+    let path = notes_path(base, game_id);
+    let temporary = path.with_extension("json.tmp");
+    write_json(&temporary, notes)?;
+    std::fs::rename(&temporary, &path)
+        .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))
 }
 
 /// Replaces the dividers, keeping the mod notes.
@@ -89,17 +93,13 @@ pub fn save_mod_note(
 ) -> Result<ModNote, CommandError> {
     let note = normalize(note)?;
     let mut notes = load(base, game_id);
-    if note.is_empty() {
-        notes.mods.remove(mod_id);
-    } else {
-        notes.mods.insert(mod_id.to_string(), note.clone());
-    }
+    set_note(&mut notes, mod_id, note.clone());
     save(base, game_id, &notes)?;
     Ok(note)
 }
 
 /// Trims the tags and drops empty and repeated ones; refuses unknown colors.
-fn normalize(note: ModNote) -> Result<ModNote, CommandError> {
+pub fn normalize(note: ModNote) -> Result<ModNote, CommandError> {
     if let Some(color) = &note.color
         && !COLORS.contains(&color.as_str())
     {
@@ -112,6 +112,15 @@ fn normalize(note: ModNote) -> Result<ModNote, CommandError> {
         }
     }
     Ok(ModNote { tags, ..note })
+}
+
+/// Updates an already validated note in memory, using the same empty-note rule.
+pub fn set_note(notes: &mut ListNotes, mod_id: &str, note: ModNote) {
+    if note.is_empty() {
+        notes.mods.remove(mod_id);
+    } else {
+        notes.mods.insert(mod_id.to_string(), note);
+    }
 }
 
 #[cfg(test)]
