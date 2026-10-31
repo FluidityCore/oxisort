@@ -39,6 +39,7 @@ export function useModList(gameId: string, onShowMissing: () => void) {
   }, [scan]);
 
   useInstancePathChanges(gameId, scan);
+  useExternalNotes(gameId, state, dispatch);
 
   const active = state.status === "ready" ? state.active : null;
   // A toast's "Sort" action outlives the render that created it.
@@ -108,4 +109,38 @@ function useInstancePathChanges(gameId: string, scan: () => Promise<void>) {
       void subscription.then((stop) => stop());
     };
   }, [gameId, scan]);
+}
+
+/** Reloads persisted notes on focus without touching unsaved list changes. */
+function useExternalNotes(
+  gameId: string,
+  state: ReturnType<typeof modListReducer>,
+  dispatch: React.Dispatch<Parameters<typeof modListReducer>[1]>,
+) {
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
+  useEffect(() => {
+    let disposed = false;
+    const refresh = async () => {
+      const before = latest.current;
+      if (before.status !== "ready") return;
+      const result = await commands.getListNotes(gameId);
+      const current = latest.current;
+      if (disposed || result.status !== "ok" || current.status !== "ready") return;
+      if (current.notes !== before.notes) return;
+      const ids = new Set([...Object.keys(before.notes), ...Object.keys(result.data.mods)]);
+      for (const id of ids) {
+        const note = result.data.mods[id] ?? { color: null, tags: [], comment: "" };
+        dispatch({ type: "setNote", id, note });
+      }
+    };
+    const onFocus = () => void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      disposed = true;
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [gameId, dispatch]);
 }
