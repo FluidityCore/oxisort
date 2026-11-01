@@ -27,7 +27,8 @@ test("choosing the Workshop copy persists and saves the game's duplicate id", as
   await chooseMenuItem(app.page, "Mods", /^Duplicate mods…/);
   const group = groupOf(app, "test.mod.a");
   const workshop = group.getByRole("radio", { name: /1000000002/ });
-  await workshop.check();
+  // The radio follows the copy the backend reports, so it flips after a round trip.
+  await workshop.click();
   await expect(workshop).toBeChecked();
   await expect(group.getByTestId("duplicate-copy").first()).toContainText("Workshop");
   await app.page.keyboard.press("Escape");
@@ -38,7 +39,9 @@ test("choosing the Workshop copy persists and saves the game's duplicate id", as
   await button(app.page, "Rescan").click();
   await chooseMenuItem(app.page, "Mods", /^Duplicate mods…/);
   await expect(group.getByRole("radio", { name: /1000000002/ })).toBeChecked();
-  await group.getByRole("radio", { name: /test-mod-a/ }).check();
+  const local = group.getByRole("radio", { name: /test-mod-a/ });
+  await local.click();
+  await expect(local).toBeChecked();
   await app.page.keyboard.press("Escape");
   await button(app.page, "Save").click();
   await expect
