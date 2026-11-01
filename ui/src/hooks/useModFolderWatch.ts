@@ -39,9 +39,11 @@ export function useWatchModFoldersSetting() {
   return { watching, setWatching };
 }
 
-/** The mod folders of a scan as one string, to tell when they differ from the ones watched. */
+/** Includes the excluded config folder so path changes rebuild the watch targets. */
 export function modRootsKey(scan: ScanResult | null): string | null {
-  return scan ? JSON.stringify(scan.paths.mod_roots.map((root) => root.path)) : null;
+  return scan
+    ? JSON.stringify([scan.paths.mod_roots.map((root) => root.path), scan.paths.config_dir])
+    : null;
 }
 
 /**

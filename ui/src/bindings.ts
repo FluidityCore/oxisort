@@ -25,6 +25,8 @@ export const commands = {
 	 *  else: dividers and notes live in Oxisort's own config.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
+	/**  Returns the migration notice once per instance, after a successful scan. */
+	takeActiveListNotice: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("take_active_list_notice", { gameId })),
 	/**  The lists saved so far, newest first. */
 	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
 	/**  Sets the note of one saved list (by its `id`); a blank note clears it. */
@@ -1133,8 +1135,8 @@ export type GameSettings_Deserialize = {
 	backup_saves_keep?: number | null,
 	/**
 	 *  Folder holding the game's config (e.g. its active mod list) instead of
-	 *  the one the game uses by default; `None` keeps the default. Lets each
-	 *  instance have its own.
+	 *  the one the game uses by default; `None` keeps the default. Active
+	 *  lists remain independent even when instances share this folder.
 	 */
 	config_dir?: string | null,
 	/**
@@ -1191,8 +1193,8 @@ export type GameSettings_Serialize = {
 	backup_saves_keep: number | null,
 	/**
 	 *  Folder holding the game's config (e.g. its active mod list) instead of
-	 *  the one the game uses by default; `None` keeps the default. Lets each
-	 *  instance have its own.
+	 *  the one the game uses by default; `None` keeps the default. Active
+	 *  lists remain independent even when instances share this folder.
 	 */
 	config_dir: string | null,
 	/**
@@ -1702,7 +1704,7 @@ export type ScanResult_Deserialize = {
 	game_version?: string | null,
 	report: ScanReport_Deserialize,
 	/**
-	 *  The game's own active list in load order, or `None` if it doesn't
+	 *  This instance's active list in load order, or `None` if it doesn't
 	 *  exist yet (saving creates it).
 	 */
 	active?: string[] | null,
@@ -1715,7 +1717,7 @@ export type ScanResult_Serialize = {
 	game_version: string | null,
 	report: ScanReport_Serialize,
 	/**
-	 *  The game's own active list in load order, or `None` if it doesn't
+	 *  This instance's active list in load order, or `None` if it doesn't
 	 *  exist yet (saving creates it).
 	 */
 	active: string[] | null,

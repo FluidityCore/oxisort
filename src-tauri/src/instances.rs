@@ -67,19 +67,27 @@ pub fn summaries(base: &Path, adapter: &dyn GameAdapter) -> Vec<InstanceSummary>
 fn summary(base: &Path, adapter: &dyn GameAdapter, instance: Instance) -> InstanceSummary {
     let paths = settings::resolve_paths(adapter, &settings::load(base, &instance.key)).ok();
     let game_version = paths.as_ref().and_then(|paths| adapter.game_version(paths));
-    let active_mod_count = paths.as_ref().and_then(|paths| {
-        adapter
-            .read_active(paths)
-            .ok()
-            .flatten()
-            .and_then(|ids| u32::try_from(ids.len()).ok())
-    });
+    let active_mod_count = summary_active(base, adapter, &instance.key, paths.as_ref())
+        .and_then(|ids| u32::try_from(ids.len()).ok());
     InstanceSummary {
         last_used: last_used(base, &instance.key),
         has_cover: cover_path(base, &instance.key).is_some(),
         instance,
         game_version,
         active_mod_count,
+    }
+}
+
+fn summary_active(
+    base: &Path,
+    adapter: &dyn GameAdapter,
+    key: &str,
+    paths: Option<&oxisort_core::GamePaths>,
+) -> Option<Vec<String>> {
+    match crate::active_list::saved(base, key) {
+        Ok(Some(own)) => own.ids,
+        Ok(None) => paths.and_then(|paths| adapter.read_active(paths).ok().flatten()),
+        Err(_) => None,
     }
 }
 
@@ -323,7 +331,8 @@ fn fill(base: &Path, game_id: &str, key: &str, seed: &Seed) -> Result<(), Comman
                 config_dir: source.config_dir,
                 ..GameSettings::default()
             };
-            settings::save(base, key, &paths)
+            settings::save(base, key, &paths)?;
+            crate::active_list::seed(base, from, key)
         }
         Seed::Clone { from } => copy_dir(
             &base.join(existing_of(base, game_id, from)?),

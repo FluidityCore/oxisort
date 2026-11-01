@@ -1,4 +1,5 @@
 {
+  "independentList": "Cette instance possède désormais sa propre liste de mods. Sa liste actuelle est conservée ; les modifications des autres instances ne la changent pas.",
   "label": "Instance",
   "default": "Par défaut",
   "name": "Nom de l'instance",
