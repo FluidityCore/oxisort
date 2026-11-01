@@ -142,8 +142,9 @@ pub async fn create_instance_from_list(
     from: String,
     origin: ListOrigin,
 ) -> Result<Option<Instance>, CommandError> {
-    let adapter = state.adapter(game_of(&state, &game_id)?)?;
-    if game_of(&state, &from)? != game_id || !instances::exists(&state.config_dir, &from) {
+    let game = game_of(&state, &game_id)?;
+    let adapter = state.adapter(game)?;
+    if game_of(&state, &from)? != game || !instances::exists(&state.config_dir, &from) {
         return Err(CommandError::UnknownGame(from));
     }
     let (paths, installed) = source_mods(&state, adapter.clone(), &from).await?;
