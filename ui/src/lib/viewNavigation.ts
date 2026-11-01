@@ -1,5 +1,5 @@
 /** The main views of an open instance, one tab each. */
-export type MainView = "mods" | "log" | "files" | "workshop";
+export type MainView = "mods" | "log" | "files" | "workshop" | "patches";
 
 export type EscapeAction = "ignore" | "clear-field" | "return-to-mods";
 

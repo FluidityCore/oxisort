@@ -138,6 +138,7 @@
   },
   "views": {
     "files": "Fichiers",
-    "workshop": "Workshop"
+    "workshop": "Workshop",
+    "patches": "Patchs"
   }
 }

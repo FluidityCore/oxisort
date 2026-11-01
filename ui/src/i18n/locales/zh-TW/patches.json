@@ -1,0 +1,82 @@
+{
+  "title": "修補",
+  "new": "新增修補",
+  "none": "還沒有修補。",
+  "folder": "修補模組：{{folder}}",
+  "notSupported": "Oxisort 尚不支援此遊戲的修補格式。",
+  "loading": "載入中…",
+  "introTitle": "不修改模組也能修補",
+  "intro": "修補透過本實例中由 Oxisort 維護的修補模組來修改其他模組的定義（數值、物品、配方……）。被修改的模組本身永遠不會被編輯，因此工作坊更新不會抹掉你的修改；目標模組未啟用時，修補會被略過。",
+  "introUpdates": "被修改的模組更新後，它的修補會被標記為待檢查，並重新驗證路徑。",
+  "name": "名稱",
+  "namePlaceholder": "例如：更便宜的左輪",
+  "targets": "被修改的模組",
+  "targetsHelp": "修補會修改這些模組，在它們之後載入；如果都未啟用則不起作用。",
+  "targetSearch": "依名稱或 id 新增模組",
+  "removeTarget": "移除 {{name}}",
+  "operations": "操作",
+  "operationsHelp": "PatchOperation 項目（<li Class=\"PatchOperation…\">）。可以在這裡撰寫，透過 MCP 伺服器請助手產生，或在下方建立。",
+  "validate": "檢查路徑",
+  "check": {
+    "matches_other": "找到 {{count}} 個節點",
+    "noMatch": "什麼也沒找到",
+    "unsupported": "此處無法檢查（{{detail}}）",
+    "invalid": "無效：{{detail}}"
+  },
+  "save": "儲存修補",
+  "delete": "刪除修補",
+  "deleteConfirmTitle": "刪除此修補？",
+  "deleteConfirmBody": "「{{title}}」將從修補模組中移除。此操作無法復原。",
+  "saved": "修補「{{title}}」已儲存",
+  "deleted": "修補已刪除",
+  "activated": "修補模組已加入啟用清單。請儲存清單，遊戲才會載入它。",
+  "state": {
+    "ok": "正常",
+    "review": "待檢查",
+    "broken": "失效",
+    "missingTargets": "缺少模組"
+  },
+  "status": {
+    "review": {
+      "title": "被修改的模組有變化",
+      "body": "自從撰寫或上次檢查此修補後，它已更新（或檔案有變化）。請確認修補仍符合預期，然後標記為已檢查。"
+    },
+    "broken": {
+      "title": "某個路徑找不到內容",
+      "body": "至少有一個操作指向被修改模組中已不存在的內容，通常發生在更新之後。請修正路徑後重新儲存。"
+    },
+    "missingTargets": {
+      "title": "被修改的模組未安裝",
+      "body": "此修補修改的模組都未安裝，遊戲會略過它。"
+    }
+  },
+  "markReviewed": "標記為已檢查",
+  "changedVersion": "{{name}}：{{then}} → {{now}}",
+  "changedFiles": "{{name}}：檔案有變化",
+  "assistant": "建立操作",
+  "assistantHelp": "選擇被修改模組的一個定義，點擊要修改的節點並選擇操作：Oxisort 會幫你寫好 XPath。",
+  "assistantNeedsTarget": "請先新增一個被修改的模組。",
+  "chooseMod": "被修改的模組",
+  "noDefs": "此模組沒有宣告任何定義。",
+  "searchDefs_other": "在 {{count}} 個定義中搜尋",
+  "chooseNode": "點擊要修改的節點：",
+  "chosenPath": "路徑：",
+  "operationKind": "操作",
+  "kinds": {
+    "replace": "取代節點",
+    "add": "在節點內新增",
+    "remove": "移除節點",
+    "attributeSet": "設定屬性"
+  },
+  "kindHelp": {
+    "replace": "節點會被取代為該值，值必須是完整的新節點（例如 <MarketValue>300</MarketValue>）。",
+    "add": "該值會新增到節點內部、現有子節點之後。",
+    "remove": "移除該節點及其所有內容。",
+    "attributeSet": "將節點的該屬性設定為此值。"
+  },
+  "attribute": "屬性",
+  "value": "值",
+  "addOperation": "新增到修補",
+  "notice_other": "有 {{count}} 個修補因模組變化需要檢查",
+  "openPatches": "檢查"
+}
