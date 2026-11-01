@@ -1,4 +1,14 @@
-import { ArrowDownUp, LayoutList, Play, RefreshCw, Save, ScrollText } from "lucide-react";
+import {
+  ArrowDownUp,
+  FileSearch,
+  LayoutList,
+  Package,
+  Play,
+  RefreshCw,
+  Save,
+  ScrollText,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
@@ -7,6 +17,7 @@ import { FileMenu } from "@/components/toolbar/FileMenu";
 import { Breadcrumbs } from "@/components/library/Breadcrumbs";
 import { TitleBarMenus } from "@/components/window/WindowFrame";
 import { gameOf } from "@/lib/games";
+import type { MainView } from "@/lib/viewNavigation";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
 import { RulesMenu } from "@/components/toolbar/RulesMenu";
@@ -55,10 +66,9 @@ type ToolbarProps = ModExchangeProps & {
   onCheckUpdates: () => void;
   launching: boolean;
   onLaunch: () => void;
-  logOpen: boolean;
-  onLogOpenChange: (open: boolean) => void;
+  view: MainView;
+  onViewChange: (view: MainView) => void;
   onTroubleshooting: () => void;
-  onFileSearch: () => void;
   onActivateDependencies: () => void;
   integrity: { duplicates: number; unreadable: number; onOpen: (panel: IntegrityPanel) => void };
   onClear: (removeExpansions: boolean) => void;
@@ -89,7 +99,7 @@ export function Toolbar(props: ToolbarProps) {
         {scan && <GameSummary scan={scan} />}
         <DailyActions {...props} />
       </div>
-      <ViewTabs logOpen={props.logOpen} onLogOpenChange={props.onLogOpenChange} />
+      <ViewTabs view={props.view} onViewChange={props.onViewChange} />
     </header>
   );
 }
@@ -147,13 +157,14 @@ function ToolbarMenus(props: ToolbarProps) {
         downloadList={props.downloadList}
         scan={scan}
         onRescan={props.onRescan}
+        onWorkshopItems={() => props.onViewChange("workshop")}
       />
       <ToolsMenu
         disabled={disabled}
         textures={props.textures}
-        onOpenLog={() => props.onLogOpenChange(true)}
+        onOpenLog={() => props.onViewChange("log")}
         onTroubleshooting={props.onTroubleshooting}
-        onFileSearch={props.onFileSearch}
+        onFileSearch={() => props.onViewChange("files")}
       />
       <HelpMenu />
     </Menubar>
@@ -181,35 +192,37 @@ function DailyActions(props: ToolbarProps) {
   );
 }
 
-/** The two views of the open instance; Ctrl+L switches between them too. */
-function ViewTabs({ logOpen, onLogOpenChange }: Pick<ToolbarProps, "logOpen" | "onLogOpenChange">) {
+const VIEWS = [
+  { view: "mods", label: "toolbar.menu.mods", icon: LayoutList },
+  { view: "log", label: "toolbar.log", icon: ScrollText },
+  { view: "files", label: "toolbar.views.files", icon: FileSearch },
+  { view: "workshop", label: "toolbar.views.workshop", icon: Package },
+] as const satisfies readonly { view: MainView; label: string; icon: LucideIcon }[];
+
+/** The main views of the open instance; Ctrl+L switches between Mods and Log too. */
+function ViewTabs({ view, onViewChange }: Pick<ToolbarProps, "view" | "onViewChange">) {
   const { t } = useTranslation();
   return (
     <Tabs
-      value={logOpen ? "log" : "mods"}
-      onValueChange={(view) => onLogOpenChange(view === "log")}
+      value={view}
+      onValueChange={(next) => onViewChange(next as MainView)}
       className="gap-0 border-t px-3"
     >
       <TabsList variant="line" className="h-9">
-        <TabsTrigger
-          value="mods"
-          className="px-3"
-          title={`${t("toolbar.menu.mods")} (${SHORTCUTS.log.label})`}
-          aria-keyshortcuts="Control+L"
-        >
-          <LayoutList /> {t("toolbar.menu.mods")}
-        </TabsTrigger>
-        <TabsTrigger
-          value="log"
-          className="px-3"
-          title={`${t("toolbar.log")} (${SHORTCUTS.log.label})`}
-          aria-keyshortcuts="Control+L"
-        >
-          <ScrollText /> {t("toolbar.log")}
-        </TabsTrigger>
+        {VIEWS.map(({ view: value, label, icon: Icon }) => (
+          <TabsTrigger key={value} value={value} className="px-3" {...shortcutOf(value, t(label))}>
+            <Icon /> {t(label)}
+          </TabsTrigger>
+        ))}
       </TabsList>
     </Tabs>
   );
+}
+
+/** Mods and Log share Ctrl+L, which the tab's tooltip names. */
+function shortcutOf(view: MainView, label: string) {
+  if (view !== "mods" && view !== "log") return {};
+  return { title: `${label} (${SHORTCUTS.log.label})`, "aria-keyshortcuts": "Control+L" };
 }
 
 /** Game version and folder of the scanned install; the folder shrinks first and shows in full on hover. */

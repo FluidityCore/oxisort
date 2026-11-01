@@ -15,7 +15,7 @@ export function AcfTable({ acf, format }: AcfTableProps) {
   const allSelected =
     acf.visible.length > 0 && acf.visible.every((entry) => acf.selected.has(rowKey(entry)));
   return (
-    <div className="max-h-[55vh] overflow-auto rounded-md border">
+    <div className="min-h-0 flex-1 overflow-auto rounded-md border">
       <table className="w-full text-left text-sm" data-testid="acf-table">
         <thead className="sticky top-0 z-10 bg-background">
           <tr>

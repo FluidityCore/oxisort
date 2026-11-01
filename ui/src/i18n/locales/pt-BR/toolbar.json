@@ -133,5 +133,9 @@
     "keep": "Manter",
     "add": "Adicionar",
     "remove": "Remover"
+  },
+  "views": {
+    "files": "Arquivos",
+    "workshop": "Workshop"
   }
 }

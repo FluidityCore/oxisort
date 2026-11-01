@@ -12,9 +12,9 @@ type FileSearchResultsProps = { search: FileSearch; mods: ModsById };
 export function FileSearchResults({ search, mods }: FileSearchResultsProps) {
   const { hits } = search;
   return (
-    <div className="flex min-h-0 flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <SearchStatus search={search} />
-      <div className="h-80 rounded-md border" data-testid="search-results">
+      <div className="min-h-40 flex-1 rounded-md border" data-testid="search-results">
         <Virtuoso
           data={hits}
           computeItemKey={(index, hit) => `${index}:${hit.mod_id}:${hit.file}:${hit.line}`}

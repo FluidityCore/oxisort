@@ -133,5 +133,9 @@
     "keep": "Koru",
     "add": "Ekle",
     "remove": "Kaldır"
+  },
+  "views": {
+    "files": "Dosyalar",
+    "workshop": "Atölye"
   }
 }

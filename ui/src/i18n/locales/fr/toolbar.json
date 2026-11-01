@@ -133,5 +133,9 @@
     "keep": "Garder",
     "add": "Ajouter",
     "remove": "Retirer"
+  },
+  "views": {
+    "files": "Fichiers",
+    "workshop": "Workshop"
   }
 }

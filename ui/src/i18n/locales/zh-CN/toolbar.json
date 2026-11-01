@@ -133,5 +133,9 @@
     "keep": "保留",
     "add": "添加",
     "remove": "移除"
+  },
+  "views": {
+    "files": "文件",
+    "workshop": "创意工坊"
   }
 }
