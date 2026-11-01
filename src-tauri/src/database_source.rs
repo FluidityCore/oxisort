@@ -179,7 +179,12 @@ pub fn update_cached<T>(
 ) -> Result<T, CommandError> {
     let source = settings::load(base, game_id).source(database).clone();
     let bytes = read(database, &source, game_id, adapter)?;
-    let parsed = parse(&bytes)?;
+    let parsed = parse(&bytes).inspect_err(|error| {
+        log::warn!(
+            "{game_id}: the downloaded {} can't be read: {error}",
+            database.label()
+        );
+    })?;
     remote_db::write_cache(base, game_id, database.file_name(), &bytes)?;
     Ok(parsed)
 }

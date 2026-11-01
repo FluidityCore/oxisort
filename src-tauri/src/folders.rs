@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use oxisort_core::GamePaths;
 use serde::{Deserialize, Serialize};
 
+use crate::diagnostic_log;
 use crate::error::CommandError;
 use crate::state::AppState;
 
@@ -14,7 +15,11 @@ pub enum FolderId {
     Game,
     Config,
     Logs,
-    ModRoot { label: String },
+    /// Oxisort's own log files.
+    AppLogs,
+    ModRoot {
+        label: String,
+    },
     App,
 }
 
@@ -44,6 +49,7 @@ fn resolve(paths: Option<&GamePaths>, logs: Option<&Path>, app: &Path) -> Vec<(F
         }));
     }
     folders.push(entry(FolderId::App, app));
+    folders.push(entry(FolderId::AppLogs, &diagnostic_log::logs_dir(app)));
     folders
 }
 
@@ -112,6 +118,7 @@ mod tests {
                     Path::new("mods")
                 ),
                 (FolderId::App, Path::new("app")),
+                (FolderId::AppLogs, Path::new("app").join("logs").as_path()),
             ]
         );
     }
@@ -124,16 +131,18 @@ mod tests {
             mod_roots: vec![],
         };
         let folders = resolve(Some(&paths), None, Path::new("app"));
-        assert_eq!(folders.len(), 2);
+        assert_eq!(folders.len(), 3);
         assert_eq!(folders[0].0.id, FolderId::Game);
         assert_eq!(folders[1].0.id, FolderId::App);
+        assert_eq!(folders[2].0.id, FolderId::AppLogs);
     }
 
     #[test]
-    fn app_folder_is_available_before_scanning() {
+    fn app_folders_are_available_before_scanning() {
         let folders = resolve(None, None, Path::new("app"));
-        assert_eq!(folders.len(), 1);
+        assert_eq!(folders.len(), 2);
         assert_eq!(folders[0].0.id, FolderId::App);
+        assert_eq!(folders[1].0.id, FolderId::AppLogs);
     }
 
     #[test]
@@ -174,7 +183,9 @@ mod tests {
             path(&state, EXAMPLE_ID, &FolderId::Game),
             Err(CommandError::File(_))
         ));
-        assert_eq!(list(&state, EXAMPLE_ID).unwrap().len(), 1);
+        let listed = list(&state, EXAMPLE_ID).unwrap();
+        assert!(listed.iter().any(|folder| folder.id == FolderId::App));
+        assert!(!listed.iter().any(|folder| folder.id == FolderId::Game));
     }
 
     #[test]

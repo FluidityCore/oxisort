@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use oxisort_core::GameAdapter;
 use serde::Serialize;
@@ -6,6 +6,7 @@ use tauri::State;
 
 use crate::appearance::Appearance;
 use crate::database_source::{self, Database, DatabaseSource};
+use crate::diagnostic_log;
 use crate::error::CommandError;
 use crate::settings::{self, AppSettings, GameSettings};
 use crate::state::AppState;
@@ -103,6 +104,25 @@ pub fn set_watch_mod_folders(
     let mut current = settings::load_app(&state.config_dir);
     current.watch_mod_folders = enabled;
     settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
+/// Turns the diagnostic log on or off. It applies at once, with no restart.
+#[tauri::command]
+#[specta::specta]
+pub fn set_diagnostic_log(
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<AppSettings, CommandError> {
+    save_diagnostic_log(&state.config_dir, enabled)
+}
+
+fn save_diagnostic_log(base: &Path, enabled: bool) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(base);
+    current.diagnostic_log = enabled;
+    settings::save_app(base, &current)?;
+    diagnostic_log::apply(enabled);
+    log::debug!("diagnostic log {}", if enabled { "on" } else { "off" });
     Ok(current)
 }
 
@@ -230,4 +250,31 @@ pub fn set_database_source(
     current.set_source(database, source);
     settings::save(&state.config_dir, &game_id, &current)?;
     Ok(current)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::{capture_logs, logged};
+
+    #[test]
+    fn the_diagnostic_log_setting_is_saved_and_moves_the_level_at_once() {
+        capture_logs();
+        let dir = std::env::temp_dir().join(format!("oxisort-diagnostic-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(!settings::load_app(&dir).diagnostic_log);
+
+        let saved = save_diagnostic_log(&dir, true).unwrap();
+        assert!(saved.diagnostic_log && settings::load_app(&dir).diagnostic_log);
+        log::debug!("detail with the option on");
+        assert!(logged(log::Level::Debug, &["detail with the option on"]));
+
+        let saved = save_diagnostic_log(&dir, false).unwrap();
+        assert!(!saved.diagnostic_log && !settings::load_app(&dir).diagnostic_log);
+        log::debug!("detail with the option off");
+        log::warn!("warning with the option off");
+        assert!(!logged(log::Level::Debug, &["detail with the option off"]));
+        assert!(logged(log::Level::Warn, &["warning with the option off"]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

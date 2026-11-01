@@ -23,10 +23,11 @@ test("folders menu lists the sandbox's known folders and supports the keyboard",
     "Mods: Local",
     "Mods: Workshop",
     "Oxisort config",
+    "Oxisort logs",
   ]) {
     await expect(menu.getByRole("menuitem", { name: label, exact: true })).toBeVisible();
   }
-  await expect(menu.getByRole("menuitem")).toHaveCount(7);
+  await expect(menu.getByRole("menuitem")).toHaveCount(8);
   await menu.press("ArrowDown");
   await expect(menu.getByRole("menuitem", { name: "Game folder", exact: true })).toBeFocused();
   await app.page.keyboard.press("ArrowDown");
@@ -46,8 +47,8 @@ test("reopening the menu omits a known folder removed from disk", async ({ app }
   const menu = app.page.getByRole("menu", { name: "Folders", exact: true });
   await expect(menu.getByRole("menuitem", { name: "Mods: Local" })).toHaveCount(0);
   await expect(menu.getByRole("menuitem", { name: "Game config" })).toHaveCount(0);
-  await expect(menu.getByRole("menuitem", { name: "Logs" })).toBeVisible();
-  await expect(menu.getByRole("menuitem")).toHaveCount(5);
+  await expect(menu.getByRole("menuitem", { name: "Logs", exact: true })).toBeVisible();
+  await expect(menu.getByRole("menuitem")).toHaveCount(6);
 });
 
 test("a folder removed while the menu is open reports a file error", async ({ app }) => {

@@ -14,6 +14,12 @@
   },
   "detected": "Algılandı: {{path}}",
   "notDetected": "Algılanamadı",
+  "diagnosticLog": {
+    "title": "Tanılama günlüğü",
+    "enable": "Tanılama günlüğü",
+    "help": "Hata ayıklama ayrıntılarını Oxisort'un kendi günlük dosyasına yazar. Uyarılar ve hatalar her zaman kaydedilir. Hemen uygulanır; bir sorunu yeniden oluşturmadan önce açın ve dosyayı Dosya → Klasörler → Oxisort günlükleri üzerinden paylaşın.",
+    "failed": "Tanılama günlüğü değiştirilemedi: {{message}}"
+  },
   "watchFolders": {
     "title": "Mod klasörleri",
     "watch": "Mod klasörleri değiştiğinde yeniden tara",

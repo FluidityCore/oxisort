@@ -116,6 +116,12 @@ impl DownloadJob {
     }
 
     pub(crate) fn mark(&self, id: &str, state: ItemState, detail: Option<String>) {
+        if state == ItemState::Failed {
+            log::warn!(
+                "SteamCMD item {id} failed: {}",
+                detail.as_deref().unwrap_or("no reason given")
+            );
+        }
         let mut status = self.lock();
         if let Some(found) = status.items.iter_mut().find(|found| found.id == id) {
             *found = item(id, state, detail);
@@ -134,6 +140,9 @@ impl DownloadJob {
     /// Ends the download: items SteamCMD never reported on didn't make it.
     fn finish(&self, error: Option<String>) {
         let cancelled = self.cancelled();
+        if let Some(error) = &error {
+            log::error!("SteamCMD download stopped: {error}");
+        }
         let reason = error
             .clone()
             .unwrap_or_else(|| "SteamCMD didn't report on it".into());
@@ -209,6 +218,12 @@ fn run_batch(job: &DownloadJob, plan: &Plan, batch: &[String]) -> Result<(), Str
         .and_then(|()| fs::write(&script_path, text))
         .map_err(|error| format!("{}: {error}", script_path.display()))?;
     job.log(format!("Downloading {} item(s)…", batch.len()));
+    log::debug!(
+        "running {} for {} item(s): {}",
+        plan.program.display(),
+        batch.len(),
+        batch.join(", ")
+    );
     let mut command = Command::new(&plan.program);
     command
         .arg("+runscript")
@@ -231,6 +246,7 @@ fn run_batch(job: &DownloadJob, plan: &Plan, batch: &[String]) -> Result<(), Str
 }
 
 fn handle_line(job: &DownloadJob, line: String) {
+    log::debug!("steamcmd: {line}");
     if let Some(report) = script::parse_line(&line) {
         match report.outcome {
             Outcome::Downloaded => job.mark(&report.id, ItemState::Downloaded, None),
@@ -331,6 +347,20 @@ mod tests {
         );
         assert_eq!(status.phase, Phase::Finished);
         assert_eq!(status.log.len(), 3);
+    }
+
+    #[test]
+    fn steamcmd_failures_reach_the_log_with_the_item_and_reason() {
+        crate::test_support::capture_logs();
+        let job = started(&["777001", "777002"]);
+        handle_line(&job, "ERROR! Download item 777001 failed (Timeout).".into());
+        job.finish(Some("steamcmd.exe: not found".into()));
+        let warned = |parts: &[&str]| crate::test_support::logged(log::Level::Warn, parts);
+        assert!(warned(&["SteamCMD item 777001 failed", "Timeout"]));
+        assert!(crate::test_support::logged(
+            log::Level::Error,
+            &["SteamCMD download stopped", "steamcmd.exe: not found"]
+        ));
     }
 
     #[test]

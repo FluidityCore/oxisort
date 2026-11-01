@@ -89,6 +89,7 @@ fn request_with_agent(
     timeout: Duration,
     agent: &str,
 ) -> Result<reqwest::blocking::Response, CommandError> {
+    log::debug!("requesting {url} (timeout {}s)", timeout.as_secs());
     reqwest::blocking::Client::builder()
         .timeout(timeout)
         .user_agent(agent)
@@ -101,6 +102,7 @@ fn request_with_agent(
 }
 
 fn network_error(url: &str, error: reqwest::Error) -> CommandError {
+    log::warn!("download failed: {url}: {error}");
     CommandError::Network(format!("{url}: {error}"))
 }
 
@@ -124,8 +126,10 @@ pub fn write_cache(
     bytes: &[u8],
 ) -> Result<(), CommandError> {
     let path = cache_path(base, game_id, file_name);
-    let file_error =
-        |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
+    let file_error = |error: std::io::Error| {
+        log::warn!("couldn't cache {}: {error}", path.display());
+        CommandError::File(format!("{}: {error}", path.display()))
+    };
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir).map_err(file_error)?;
     }

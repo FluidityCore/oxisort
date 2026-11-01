@@ -36,7 +36,7 @@ impl RunningGame {
                 history.finish();
             }
             if let Err(error) = history.save(dir) {
-                eprintln!("play history: {error:?}");
+                log::warn!("play history: {error:?}");
             }
         }
         alive == Some(true)
@@ -63,7 +63,7 @@ impl RunningGames {
                 }
             });
         if let Err(error) = started {
-            eprintln!("game monitor: {error}");
+            log::error!("game monitor: {error}");
         }
         running
     }
@@ -113,7 +113,7 @@ impl RunningGames {
             let mut history = Playtime::load(&dir);
             history.begin(playtime::now());
             if let Err(error) = history.save(&dir) {
-                eprintln!("play history: {error:?}");
+                log::warn!("play history: {error:?}");
             }
             (dir, history)
         });
@@ -142,7 +142,7 @@ impl RunningGames {
                 }
             });
         if let Err(error) = started {
-            eprintln!("Steam game monitor: {error}");
+            log::error!("Steam game monitor: {error}");
         }
     }
 }
