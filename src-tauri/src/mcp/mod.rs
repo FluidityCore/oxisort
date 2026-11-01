@@ -1,5 +1,6 @@
 //! Local MCP server. Draft load orders are private to this connection.
 mod notes;
+mod patches;
 mod protocol;
 mod schema;
 mod search;

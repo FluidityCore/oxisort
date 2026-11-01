@@ -24,6 +24,7 @@ pub mod mod_watch;
 pub mod mods;
 pub mod no_version_warning;
 pub mod notes;
+pub mod patches;
 pub mod recent_updates;
 pub mod replacements;
 pub mod saves;

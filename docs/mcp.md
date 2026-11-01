@@ -90,6 +90,13 @@ los ids de mods como cadenas opacas. No modifica la selección de la app.
 | `sort` | — | Ordena el borrador con las reglas del adapter, las comunitarias ya descargadas y las del usuario. No descarga bases de datos. |
 | `validate` | — | Problemas de dependencias y versiones, con las mismas preferencias y exclusiones que la app. |
 | `save` | — | **Única herramienta que escribe la lista del juego**; también registra el historial habitual. |
+| `list_patches` | — | Parches de la instancia con su estado: `ok`, `review` (un mod parcheado cambió desde que se escribió o revisó), `broken` (un XPath no encuentra nada) o `missingTargets`. Incluye el id y la carpeta del mod de parches. |
+| `list_defs` | `mod_id` | Definiciones (tipo y nombre) que declara un mod, para elegir qué parchear. |
+| `get_def` | `mod_id`, `kind`, `name` | XML de una definición tal como la escribió su mod. |
+| `validate_xpath` | `xpath`, `targets` | Cuántos nodos encuentra un XPath en las definiciones de los mods objetivo, o si no encuentra nada, usa sintaxis no comprobable o es inválido. |
+| `write_patch` | `targets`, `operations`, `title?`, `patch_id?` | Crea (sin `patch_id`) o reemplaza un parche en el mod de parches de la instancia. `operations` son elementos `<li Class="PatchOperation…">`; Oxisort los envuelve en `PatchOperationFindMod` y hace que el mod de parches cargue después de sus objetivos. Solo escribe dentro del mod de parches; si es nuevo, actívalo con `set_active` y `save`. |
+| `delete_patch` | `patch_id` | Borra un parche del mod de parches. |
+| `review_patch` | `patch_id` | Marca un parche como revisado tras una actualización de sus objetivos. |
 
 Ejemplo de llamada a `set_mod_note`:
 

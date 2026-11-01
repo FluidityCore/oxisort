@@ -32,6 +32,7 @@ pub mod mod_copies;
 pub mod mod_exchange;
 pub mod mod_install;
 pub mod mod_lists;
+pub mod mod_patches;
 pub mod mod_watch;
 pub mod no_version_warning;
 pub mod playtime;
@@ -74,6 +75,7 @@ use crate::commands::load_times as load_time_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::mod_watch as mod_watch_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
+use crate::commands::patches as patch_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::workshop_downloads as workshop_download_commands;
 use crate::commands::{
@@ -169,6 +171,14 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             integrity::delete_mod_folders,
             integrity::copy_stats,
             integrity::choose_mod_copy,
+            patch_commands::patch_overview,
+            patch_commands::read_patch,
+            patch_commands::save_patch,
+            patch_commands::delete_patch,
+            patch_commands::mark_patch_reviewed,
+            patch_commands::list_mod_defs,
+            patch_commands::read_mod_def,
+            patch_commands::check_patch_path,
             integrity::set_review_integrity_after_scan,
             integrity::set_ignored_unreadable,
             install::install_zip_file,
