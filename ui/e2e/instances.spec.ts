@@ -44,6 +44,11 @@ async function readJson<T>(path: string): Promise<T> {
   return JSON.parse(await readFile(path, "utf8")) as T;
 }
 
+/** The mod ids the game's own ModsConfig.xml lists as active. */
+async function gameActiveIds(app: App): Promise<string[]> {
+  return activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"));
+}
+
 async function exists(path: string): Promise<boolean> {
   return access(path).then(
     () => true,
@@ -148,22 +153,33 @@ test("instances sharing game folders preserve independent active lists and order
   await chooseInstanceItem(app, "Default");
   await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
   await button(app.page, "Save").click();
-  expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(INITIAL_ACTIVE);
+  await expect.poll(() => gameActiveIds(app)).toEqual(INITIAL_ACTIVE);
   await chooseInstanceItem(app, "Work");
   await expect.poll(() => listIds(app.page, "active")).toEqual(work);
   await button(app.page, "Save").click();
-  expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(work);
+  await expect.poll(() => gameActiveIds(app)).toEqual(work);
   await chooseInstanceItem(app, "Default");
   await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
 });
 
-test("migration keeps the current list and shows the independence notice once per instance", async ({
+test("migration keeps the current list and announces the independent list once, only when folders are shared", async ({
   app,
 }) => {
   const notice = app.page.getByText(/This instance now has its own mod list/);
+  const marker = (dir: string) => join(dir, "independent-list-notice");
+  const defaultDir = join(app.sandbox.configDir, "rimworld");
+  await expect.poll(() => exists(join(defaultDir, "active-list.json"))).toBe(true);
+  expect(await readJson(join(defaultDir, "active-list.json"))).toEqual({ ids: INITIAL_ACTIVE });
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
+  await expect(notice).toHaveCount(0);
+  expect(await exists(marker(defaultDir))).toBe(false);
+
+  await createInstance(app, "Work");
   await expect(notice).toBeVisible();
-  const saved = join(app.sandbox.configDir, "rimworld", "active-list.json");
-  expect(await readJson(saved)).toEqual({ ids: INITIAL_ACTIVE });
+  await expect.poll(() => exists(marker(instanceDir(app, "work")))).toBe(true);
+  await chooseInstanceItem(app, "Default");
+  await expect.poll(() => exists(marker(defaultDir))).toBe(true);
+
   await app.page.reload();
   await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
   await expect(notice).toHaveCount(0);
@@ -361,9 +377,14 @@ test("playing the fake game accumulates sessions for its instance and updates Co
   for (let session = 0; session < 2; session++) {
     await button(app.page, "Play").click();
     await expect(app.page.getByText("Game launched")).toBeVisible();
-    await expect.poll(async () => (await readJson<PlayHistory>(historyPath)).session).toBeNull();
+    // The previous session is already closed, so wait for this one to end and be added.
+    await expect
+      .poll(async () => {
+        const found = await readJson<PlayHistory>(historyPath);
+        return found.session === null ? found.played_seconds : -1;
+      })
+      .toBeGreaterThan(previous);
     const history = await readJson<PlayHistory>(historyPath);
-    expect(history.played_seconds).toBeGreaterThan(previous);
     expect(history.last_played).not.toBeNull();
     previous = history.played_seconds;
   }
@@ -581,17 +602,20 @@ test.describe("an instance made from a list", () => {
     await createFromList(app, "Broken", /Shared link/, "not a link");
     const dialog = app.page.getByRole("dialog");
     await expect(dialog.getByText(/Invalid list URL/)).toBeVisible();
-    await expect(instanceButton(app)).toContainText("Default");
     expect(await exists(instanceDir(app, "broken"))).toBe(false);
     await dialog.getByRole("button", { name: "Cancel" }).click();
+    // The open dialog hides the navigation from the accessibility tree.
+    await expect(instanceButton(app)).toContainText("Default");
     await instanceButton(app).click();
     await expect(app.page.getByRole("menuitem", { name: "Broken" })).toHaveCount(0);
   });
 
   test("an inaccessible collection leaves no instance either", async ({ app }) => {
     await createFromList(app, "No collection", /Steam Workshop collection/, "123456");
-    await expect(app.page.getByRole("dialog").getByText(/collection unavailable/i)).toBeVisible();
+    const dialog = app.page.getByRole("dialog");
+    await expect(dialog.getByText(/collection unavailable/i)).toBeVisible();
     expect(await exists(instanceDir(app, "no-collection"))).toBe(false);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(instanceButton(app)).toContainText("Default");
   });
 });
