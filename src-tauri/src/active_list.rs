@@ -6,7 +6,8 @@ use oxisort_core::{AdapterError, GameAdapter, GamePaths};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::error::CommandError;
-use crate::settings::write_json;
+use crate::instances;
+use crate::settings::{self, write_json};
 
 const LIST: &str = "active-list.json";
 const RECEIPT: &str = ".oxisort-active.json";
@@ -260,6 +261,24 @@ pub(crate) fn seed(base: &Path, from: &str, key: &str) -> Result<(), CommandErro
         store(base, key, own.ids)?;
     }
     Ok(())
+}
+
+/// Whether another instance of the same game keeps its list in `key`'s game config folder.
+pub(crate) fn shares_config(base: &Path, adapter: &dyn GameAdapter, key: &str) -> bool {
+    let Some((game_id, _)) = instances::split_key(key) else {
+        return false;
+    };
+    let config_of = |instance: &str| {
+        settings::resolve_paths(adapter, &settings::load(base, instance))
+            .ok()
+            .and_then(|paths| paths.config_dir)
+    };
+    let Some(own) = config_of(key) else {
+        return false;
+    };
+    instances::list(base, game_id)
+        .iter()
+        .any(|other| other.key != key && config_of(&other.key).as_ref() == Some(&own))
 }
 
 /// Separate marker so acknowledging a notice cannot race with an active save.
