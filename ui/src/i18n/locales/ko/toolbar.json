@@ -138,6 +138,7 @@
   },
   "views": {
     "files": "파일",
-    "workshop": "창작마당"
+    "workshop": "창작마당",
+    "patches": "패치"
   }
 }

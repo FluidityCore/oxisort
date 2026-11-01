@@ -27,6 +27,7 @@ import github from "./de/github.json";
 import instances from "./de/instances.json";
 import appearance from "./de/appearance.json";
 import editor from "./de/editor.json";
+import patches from "./de/patches.json";
 
 /** German. Must define exactly the keys of `en`. */
 export const de = defineLocale<"one" | "other">()({
@@ -58,4 +59,5 @@ export const de = defineLocale<"one" | "other">()({
   instances,
   appearance,
   editor,
+  patches,
 });

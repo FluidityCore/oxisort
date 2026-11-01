@@ -138,6 +138,7 @@
   },
   "views": {
     "files": "文件",
-    "workshop": "创意工坊"
+    "workshop": "创意工坊",
+    "patches": "补丁"
   }
 }
