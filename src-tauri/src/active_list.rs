@@ -250,6 +250,11 @@ fn hash(ids: &Option<Vec<String>>) -> String {
     format!("{hash:016x}")
 }
 
+/// Gives `key` its own list, as saving one would.
+pub(crate) fn assign(base: &Path, key: &str, ids: Vec<String>) -> Result<(), CommandError> {
+    store(base, key, Some(ids))
+}
+
 pub(crate) fn seed(base: &Path, from: &str, key: &str) -> Result<(), CommandError> {
     if let Some(own) = saved(base, from)? {
         store(base, key, own.ids)?;

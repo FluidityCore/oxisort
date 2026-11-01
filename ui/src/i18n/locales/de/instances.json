@@ -16,7 +16,23 @@
     "Paths": "Die Ordner dieser Instanz",
     "PathsHelp": "Dieselben Spiel- und Konfigurationsordner, aber mit neuen Einstellungen und neuem Verlauf.",
     "Clone": "Eine Kopie dieser Instanz",
-    "CloneHelp": "Kopiert auch Einstellungen, Verlauf, Listen, Notizen und Regeln."
+    "CloneHelp": "Kopiert auch Einstellungen, Verlauf, Listen, Notizen und Regeln.",
+    "List": "Eine Liste…",
+    "ListHelp": "Dieselben Ordner, mit der Modliste aus einem Link, einer Sammlung, einer Datei oder einem Spielstand."
+  },
+  "fromList": {
+    "source": "Listenquelle",
+    "Link": "Geteilter Link (Rentry oder PrivateBin)",
+    "Collection": "Steam-Workshop-Sammlung",
+    "File": "Listendatei",
+    "Save": "Spielstand",
+    "LinkLabel": "Listen-Link",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "Sammlungs-URL oder -ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Die Datei wählst du beim Erstellen der Instanz aus.",
+    "imported": "Liste importiert – installiert: {{active}}, fehlend: {{missing}}.",
+    "missing": "Fehlende Mods"
   },
   "delete": {
     "menu": "Löschen…",

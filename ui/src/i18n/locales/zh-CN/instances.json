@@ -16,7 +16,23 @@
     "Paths": "此实例的文件夹",
     "PathsHelp": "使用相同的游戏和配置文件夹，但设置和历史记录是全新的。",
     "Clone": "此实例的副本",
-    "CloneHelp": "同时复制其设置、历史记录、列表、备注和规则。"
+    "CloneHelp": "同时复制其设置、历史记录、列表、备注和规则。",
+    "List": "列表…",
+    "ListHelp": "使用相同的文件夹，并从链接、合集、文件或存档导入模组列表。"
+  },
+  "fromList": {
+    "source": "列表来源",
+    "Link": "分享链接（Rentry 或 PrivateBin）",
+    "Collection": "Steam 创意工坊合集",
+    "File": "列表文件",
+    "Save": "存档",
+    "LinkLabel": "列表链接",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "合集网址或 ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "创建实例时再选择文件。",
+    "imported": "列表已导入 — 已安装：{{active}}，缺失：{{missing}}。",
+    "missing": "缺失的模组"
   },
   "delete": {
     "menu": "删除…",

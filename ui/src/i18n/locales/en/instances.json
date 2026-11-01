@@ -16,7 +16,23 @@
     "Paths": "The folders of this instance",
     "PathsHelp": "The same game and config folders, with fresh settings and history.",
     "Clone": "A copy of this instance",
-    "CloneHelp": "Also copies its settings, history, lists, notes and rules."
+    "CloneHelp": "Also copies its settings, history, lists, notes and rules.",
+    "List": "A list…",
+    "ListHelp": "The same folders, with the mod list from a link, a collection, a file or a saved game."
+  },
+  "fromList": {
+    "source": "List source",
+    "Link": "Shared link (Rentry or PrivateBin)",
+    "Collection": "Steam Workshop collection",
+    "File": "List file",
+    "Save": "Saved game",
+    "LinkLabel": "List link",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "Collection URL or id",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "You will choose the file when you create the instance.",
+    "imported": "List imported — installed: {{active}}, missing: {{missing}}.",
+    "missing": "Missing mods"
   },
   "delete": {
     "menu": "Delete…",

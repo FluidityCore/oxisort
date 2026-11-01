@@ -61,6 +61,14 @@ export const commands = {
 	instanceCover: (gameId: string) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("instance_cover", { gameId })),
 	/**  Makes an instance of the game `game_id` names, started as `seed` says. */
 	createInstance: (gameId: string, name: string, seed: Seed) => typedError<Instance, CommandError>(__TAURI_INVOKE("create_instance", { gameId, name, seed })),
+	/**
+	 *  Makes an instance of the game `game_id` names with the folders of `from` and
+	 *  the list `origin` names as its own. A file or saved game is asked for first;
+	 *  `None` if the user cancelled. If the list can't be read, nothing is created.
+	 */
+	createInstanceFromList: (gameId: string, name: string, from: string, origin: ListOrigin) => typedError<Instance | null, CommandError>(__TAURI_INVOKE("create_instance_from_list", { gameId, name, from, origin })),
+	/**  What the instance `game_id` imported from a list still has to review, once. */
+	takePendingImport: (gameId: string) => typedError<PendingImport_Serialize | null, CommandError>(__TAURI_INVOKE("take_pending_import", { gameId })),
 	/**  Converts an existing instance to a separate installation with its own data. */
 	separateInstance: (gameId: string, gameDir: string, copyConfig: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("separate_instance", { gameId, gameDir, copyConfig })),
 	pickInstanceGameDir: () => typedError<string | null, CommandError>(__TAURI_INVOKE("pick_instance_game_dir")),
@@ -1379,6 +1387,17 @@ export type ListNotes_Serialize = {
 	mods: { [key in string]: ModNote_Serialize },
 };
 
+/**  Where a new instance's list comes from, as the dialog asks for it. */
+export type ListOrigin = 
+/**  A Rentry or PrivateBin link. */
+{ kind: "Link"; link: string } | 
+/**  A Steam Workshop collection, by URL or id. */
+{ kind: "Collection"; link: string } | 
+/**  A mod list file the user picks. */
+{ kind: "File" } | 
+/**  A saved game the user picks. */
+{ kind: "Save" };
+
 export type LogContent = {
 	text: string,
 	/**  Size of the whole file in bytes. */
@@ -1627,6 +1646,25 @@ export type OfficialContent = {
 	required: boolean,
 	/**  Found in the game's own content folder. */
 	installed: boolean,
+};
+
+/**  What the imported list left to review when its instance is first opened. */
+export type PendingImport = PendingImport_Serialize | PendingImport_Deserialize;
+
+/**  What the imported list left to review when its instance is first opened. */
+export type PendingImport_Deserialize = {
+	active_count: number,
+	missing_count: number,
+	notes: ListNotes_Deserialize,
+	conflicts: NoteConflict_Deserialize[],
+};
+
+/**  What the imported list left to review when its instance is first opened. */
+export type PendingImport_Serialize = {
+	active_count: number,
+	missing_count: number,
+	notes: ListNotes_Serialize,
+	conflicts: NoteConflict_Serialize[],
 };
 
 export type PendingNotes = PendingNotes_Serialize | PendingNotes_Deserialize;

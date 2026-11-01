@@ -26,7 +26,10 @@ export function useSharedNotes(gameId: string, dispatch: Dispatch<ModListAction>
       setBusy(false);
     }
   };
-  const stage = async (data: LinkedList_Serialize, mine: NotesById) => {
+  const stage = async (
+    data: Pick<LinkedList_Serialize, "notes" | "conflicts">,
+    mine: NotesById,
+  ) => {
     const shared = { ...data.notes.mods };
     const before = { ...mine };
     for (const conflict of data.conflicts) {

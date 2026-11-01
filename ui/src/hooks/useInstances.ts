@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { t } from "i18next";
 import { toast } from "sonner";
-import { commands, type Instance, type InstanceSummary_Serialize, type Seed } from "@/bindings";
+import {
+  commands,
+  type Instance,
+  type InstanceSummary_Serialize,
+  type ListOrigin,
+  type Seed,
+} from "@/bindings";
 import { gameOf } from "@/lib/games";
 import { describeError } from "@/lib/messages";
 import type { CommandError } from "@/lib/types";
@@ -74,6 +80,20 @@ function editingActions({ gameId, onSwitch, reload, attempt }: ActionsContext) {
         onSwitch(made.key);
       },
     );
+  /** Like `create`, with the list `origin` as the new instance's own; a cancelled file dialog creates none. */
+  const createFromList = async (name: string, from: string, origin: ListOrigin) => {
+    let created = false;
+    await attempt(
+      () => commands.createInstanceFromList(gameId, name, from, origin),
+      (made) => {
+        if (!made) return;
+        created = true;
+        toast.success(t("instances.created", { name: made.name }));
+        onSwitch(made.key);
+      },
+    );
+    return created;
+  };
   const rename = (name: string, key = gameId) =>
     attempt(() => commands.renameInstance(key, name), reload);
   const remove = (key = gameId) =>
@@ -81,7 +101,7 @@ function editingActions({ gameId, onSwitch, reload, attempt }: ActionsContext) {
       () => commands.deleteInstance(key),
       () => (key === gameId ? onSwitch(gameOf(gameId)) : reload()),
     );
-  return { create, rename, remove };
+  return { create, createFromList, rename, remove };
 }
 
 function versionActions({ reload, attempt }: ActionsContext) {
