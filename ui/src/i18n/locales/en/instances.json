@@ -64,5 +64,18 @@
     "managed": "This configuration folder is linked to the instance’s private game data.",
     "unsupported": "Unsupported version",
     "deleteData": "Deleting an instance with private game data also deletes its saved games."
+  },
+  "search": "Search instances",
+  "noResults": "No matching instances",
+  "neverPlayed": "Never played",
+  "played": "Played {{when}} · {{duration}}",
+  "order": {
+    "label": "Sort instances",
+    "manual": "Manual",
+    "name": "Name",
+    "lastPlayed": "Last played",
+    "mods": "Number of mods",
+    "version": "Game version",
+    "manualHelp": "Choose Manual and clear the search to reorder instances."
   }
 }

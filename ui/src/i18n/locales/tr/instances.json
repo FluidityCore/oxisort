@@ -64,5 +64,18 @@
     "managed": "Bu yapılandırma klasörü örneğin kendi oyun verilerine bağlıdır.",
     "unsupported": "Desteklenmeyen sürüm",
     "deleteData": "Kendi oyun verileri olan bir örneği silmek, kayıtlı oyunlarını da siler."
+  },
+  "search": "Örnekleri ara",
+  "noResults": "Eşleşen örnek yok",
+  "neverPlayed": "Hiç oynanmadı",
+  "played": "Son oynama: {{when}} · {{duration}}",
+  "order": {
+    "label": "Örnekleri sırala",
+    "manual": "Elle",
+    "name": "Ad",
+    "lastPlayed": "Son oynama",
+    "mods": "Mod sayısı",
+    "version": "Oyun sürümü",
+    "manualHelp": "Örnekleri yeniden sıralamak için Elle seçeneğini seçin ve aramayı temizleyin."
   }
 }

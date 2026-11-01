@@ -64,5 +64,18 @@
     "managed": "此設定資料夾已連結到實例的獨立遊戲資料。",
     "unsupported": "不支援的版本",
     "deleteData": "刪除擁有獨立遊戲資料的實例也會刪除其中的遊戲存檔。"
+  },
+  "search": "搜尋實例",
+  "noResults": "沒有符合的實例",
+  "neverPlayed": "從未遊玩",
+  "played": "上次遊玩：{{when}} · {{duration}}",
+  "order": {
+    "label": "實例排序",
+    "manual": "手動",
+    "name": "名稱",
+    "lastPlayed": "上次遊玩",
+    "mods": "模組數量",
+    "version": "遊戲版本",
+    "manualHelp": "選擇手動並清空搜尋，即可調整實例順序。"
   }
 }

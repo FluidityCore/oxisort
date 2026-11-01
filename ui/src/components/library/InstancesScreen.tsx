@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 import { InstanceDialogs } from "@/components/instances/InstanceDialogs";
+import { InstanceViewControls } from "@/components/library/InstanceViewControls";
+import { useInstanceView } from "@/hooks/useInstanceView";
 import { InstanceOrdering } from "@/components/library/InstanceOrdering";
 import { SharedLinkDialog } from "@/components/toolbar/ListLinkDialogs";
 import { useInstanceShare } from "@/hooks/useInstanceShare";
@@ -80,6 +82,7 @@ type ContentProps = {
 
 function InstancesContent({ game, instances, layout, ask, onOpen, showError }: ContentProps) {
   const { t } = useTranslation();
+  const view = useInstanceView(game.id, instances.summaries);
   return (
     <main className="flex-1 overflow-auto p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -88,13 +91,21 @@ function InstancesContent({ game, instances, layout, ask, onOpen, showError }: C
         </h1>
         <LayoutControls {...layout} onRestore={() => void instances.actions.restore()} />
       </div>
+      <InstanceViewControls {...view} />
       {instances.loading && <p role="status">{t("common.loading")}</p>}
       {instances.error && showError && (
         <p role="alert" className="text-destructive">
           {instances.error}
         </p>
       )}
-      <InstanceGrid game={game} instances={instances} layout={layout} ask={ask} onOpen={onOpen} />
+      <InstanceGrid
+        game={game}
+        instances={{ ...instances, summaries: view.visible }}
+        layout={layout}
+        ask={ask}
+        onOpen={onOpen}
+        reorderable={view.reorderable}
+      />
     </main>
   );
 }
@@ -122,7 +133,7 @@ function LayoutControls({
   );
 }
 
-type GridProps = Omit<ContentProps, "showError">;
+type GridProps = Omit<ContentProps, "showError"> & { reorderable: boolean };
 
 function InstanceGrid(props: GridProps) {
   const sharing = useInstanceShare();
@@ -131,6 +142,7 @@ function InstanceGrid(props: GridProps) {
       <InstanceOrdering
         instances={props.instances.summaries}
         onReorder={props.instances.actions.reorder}
+        disabled={!props.reorderable}
       >
         {(busy) => (
           <InstanceCards
@@ -174,6 +186,7 @@ function InstanceCards(props: CardsProps) {
           onShare={onShare}
           onShareAnnotated={onShareAnnotated}
           busy={busy}
+          reorderable={props.reorderable}
         />
       ))}
       <NewInstanceButton onClick={() => ask("new", game.id)} />

@@ -64,5 +64,18 @@
     "managed": "Dieser Konfigurationsordner ist mit den eigenen Spieldaten der Instanz verknüpft.",
     "unsupported": "Nicht unterstützte Version",
     "deleteData": "Beim Löschen einer Instanz mit eigenen Spieldaten werden auch ihre Spielstände gelöscht."
+  },
+  "search": "Instanzen suchen",
+  "noResults": "Keine passenden Instanzen",
+  "neverPlayed": "Noch nie gespielt",
+  "played": "Gespielt: {{when}} · {{duration}}",
+  "order": {
+    "label": "Instanzen sortieren",
+    "manual": "Manuell",
+    "name": "Name",
+    "lastPlayed": "Zuletzt gespielt",
+    "mods": "Anzahl der Mods",
+    "version": "Spielversion",
+    "manualHelp": "Wähle Manuell und leere die Suche, um Instanzen zu verschieben."
   }
 }

@@ -35,7 +35,9 @@ function useInstanceData(gameId: string, details: boolean) {
       if (details) setSummaries(result.data as InstanceSummary_Serialize[]);
     };
     void load();
+    const timer = details ? setInterval(() => void load(), 5_000) : undefined;
     return () => {
+      if (timer !== undefined) clearInterval(timer);
       cancelled = true;
     };
   }, [gameId, version, details]);
