@@ -154,6 +154,7 @@ impl AppState {
     }
 
     fn build(config_dir: PathBuf, registered: Vec<Arc<dyn GameAdapter>>) -> Self {
+        let running = RunningGames::new(&config_dir);
         let game_ids = registered
             .iter()
             .map(|adapter| adapter.id().as_str().to_string())
@@ -171,7 +172,7 @@ impl AppState {
             stats: Mutex::new(HashMap::new()),
             catalogs: Mutex::new(HashMap::new()),
             config_dir,
-            running: RunningGames::default(),
+            running,
             steamcmd: Arc::new(DownloadJob::default()),
             todds: Arc::new(ToddsJob::default()),
             file_searches: Arc::new(FileSearches::default()),

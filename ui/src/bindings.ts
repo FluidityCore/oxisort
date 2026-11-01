@@ -1274,6 +1274,8 @@ export type InstanceSummary_Deserialize = {
 	active_mod_count?: number | null,
 	/**  Last selection, as an ISO 8601 UTC date. */
 	last_used?: string | null,
+	last_played?: string | null,
+	played_seconds: number,
 	has_cover: boolean,
 } & Instance;
 
@@ -1283,6 +1285,8 @@ export type InstanceSummary_Serialize = {
 	active_mod_count: number | null,
 	/**  Last selection, as an ISO 8601 UTC date. */
 	last_used: string | null,
+	last_played: string | null,
+	played_seconds: number,
 	has_cover: boolean,
 } & Instance;
 
