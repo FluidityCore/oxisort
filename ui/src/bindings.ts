@@ -95,6 +95,7 @@ export const commands = {
 	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
 	setStartOnGamesScreen: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_start_on_games_screen", { enabled })),
 	setCheckUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_updates_on_start", { enabled })),
+	setCheckModUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_mod_updates_on_start", { enabled })),
 	/**  Saves the interface language; `None` (or a blank one) follows the system's. */
 	setLanguage: (language: string | null) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_language", { language })),
 	/**  Saves how the app looks (theme, colors, font and font size). */
@@ -444,10 +445,19 @@ export const commands = {
 	/**  Whether the game's executable or Oxisort's own launched child is alive. */
 	isGameRunning: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("is_game_running", { gameId })),
 	/**
-	 *  Asks the remote catalog about every installed mod that comes from it and
-	 *  returns the ones with a newer version. Needs a scanned game.
+	 *  Asks every source of updates (the remote catalog for the mods that come
+	 *  from it, and the GitHub repositories of the mods installed from there) about
+	 *  the installed mods, and returns the ones with a newer version. Needs a
+	 *  scanned game.
 	 */
-	checkModUpdates: (gameId: string) => typedError<ModUpdate[], CommandError>(__TAURI_INVOKE("check_mod_updates", { gameId })),
+	checkModUpdates: (gameId: string) => typedError<AvailableUpdates_Serialize, CommandError>(__TAURI_INVOKE("check_mod_updates", { gameId })),
+	/**
+	 *  Updates the GitHub mods to their latest release and downloads the newer
+	 *  Workshop items, with SteamCMD when it is installed and through Steam if not.
+	 *  A SteamCMD download goes on in the background: follow it with
+	 *  `steamcmd_download_status`.
+	 */
+	updateAllMods: (gameId: string, githubIds: string[], workshopIds: string[]) => typedError<UpdateAllReport_Serialize, CommandError>(__TAURI_INVOKE("update_all_mods", { gameId, githubIds, workshopIds })),
 	/**  Opens the page of a mod listed by the last [`check_mod_updates`]. */
 	openUpdatePage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_update_page", { gameId, modId })),
 	/**  The game's log files, newest first. */
@@ -627,6 +637,8 @@ export type AppSettings_Deserialize = {
 	/**  Start at the game library instead of reopening the selected instance. */
 	start_on_games_screen?: boolean,
 	check_updates_on_start?: boolean,
+	/**  Look for newer versions of the installed mods when a game's list loads. */
+	check_mod_updates_on_start?: boolean,
 	/**  Download the databases again in the background when the app starts. */
 	update_databases_on_start?: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
@@ -654,6 +666,8 @@ export type AppSettings_Serialize = {
 	/**  Start at the game library instead of reopening the selected instance. */
 	start_on_games_screen: boolean,
 	check_updates_on_start: boolean,
+	/**  Look for newer versions of the installed mods when a game's list loads. */
+	check_mod_updates_on_start: boolean,
 	/**  Download the databases again in the background when the app starts. */
 	update_databases_on_start: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
@@ -724,6 +738,25 @@ export type Appearance_Serialize = {
 export type Asset = {
 	name: string,
 	size: number,
+};
+
+/**  The mods that have an update. */
+export type AvailableUpdates = AvailableUpdates_Serialize | AvailableUpdates_Deserialize;
+
+/**  The mods that have an update. */
+export type AvailableUpdates_Deserialize = {
+	workshop: ModUpdate[],
+	github: GithubUpdate[],
+	/**  Why GitHub couldn't be asked, when the Workshop could. */
+	github_error?: string | null,
+};
+
+/**  The mods that have an update. */
+export type AvailableUpdates_Serialize = {
+	workshop: ModUpdate[],
+	github: GithubUpdate[],
+	/**  Why GitHub couldn't be asked, when the Workshop could. */
+	github_error: string | null,
 };
 
 /**  How visible the game's artwork behind the app is. */
@@ -1260,6 +1293,10 @@ export type GithubReleases = {
 /**  A newer release of an installed mod. */
 export type GithubUpdate = {
 	mod_id: string,
+	name: string,
+	/**  The release installed now. */
+	installed: string,
+	/**  The newer release. */
 	tag: string,
 };
 
@@ -2112,6 +2149,18 @@ export type UnsubscribeResult = {
 	failed: UnsubscribeFailure[],
 };
 
+export type UpdateAllReport = UpdateAllReport_Serialize | UpdateAllReport_Deserialize;
+
+export type UpdateAllReport_Deserialize = {
+	github: UpdateReport,
+	workshop: WorkshopUpdate_Deserialize,
+};
+
+export type UpdateAllReport_Serialize = {
+	github: UpdateReport,
+	workshop: WorkshopUpdate_Serialize,
+};
+
 /**  A mod an update failed for. */
 export type UpdateFailure = {
 	name: string,
@@ -2159,6 +2208,31 @@ export type UserRules_Serialize = {
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
 
 export type Visibility = "public" | "friends_only" | "private";
+
+/**  What downloads a Workshop update. */
+export type WorkshopRoute = 
+/**  A background download the caller follows with the SteamCMD status. */
+"SteamCmd" | 
+/**  Steam downloads the items itself, in the background. */
+"Steam";
+
+export type WorkshopUpdate = WorkshopUpdate_Serialize | WorkshopUpdate_Deserialize;
+
+export type WorkshopUpdate_Deserialize = {
+	/**  `None` when there was nothing to update. */
+	route?: WorkshopRoute | null,
+	/**  Ids whose download was started. */
+	started: string[],
+	failed: SubscribeFailure[],
+};
+
+export type WorkshopUpdate_Serialize = {
+	/**  `None` when there was nothing to update. */
+	route: WorkshopRoute | null,
+	/**  Ids whose download was started. */
+	started: string[],
+	failed: SubscribeFailure[],
+};
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

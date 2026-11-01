@@ -20,6 +20,10 @@
     "help": "Writes debug detail to Oxisort's own log file. Warnings and errors are always logged. It applies at once; turn it on before reproducing a problem and share the file from File → Folders → Oxisort logs.",
     "failed": "Couldn't change the diagnostic log: {{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Check for mod updates when Oxisort starts",
+    "checkOnStartHelp": "Looks for newer versions of the installed mods (Workshop and GitHub) once the list loads, and tells you if there are any."
+  },
   "watchFolders": {
     "title": "Mod folders",
     "watch": "Scan again when the mod folders change",

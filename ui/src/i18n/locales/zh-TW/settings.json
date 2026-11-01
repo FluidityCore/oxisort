@@ -20,6 +20,10 @@
     "help": "將除錯詳細資訊寫入 Oxisort 自己的日誌檔。警告和錯誤一律會記錄。設定會立即生效；重現問題前請先開啟，並透過「檔案 → 資料夾 → Oxisort 日誌」分享該檔案。",
     "failed": "無法變更診斷日誌：{{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Oxisort 啟動時檢查模組更新",
+    "checkOnStartHelp": "清單載入後，檢查已安裝模組（Workshop 和 GitHub）是否有新版本，有則提醒。"
+  },
   "watchFolders": {
     "title": "Mod 資料夾",
     "watch": "Mod 資料夾變更時重新掃描",

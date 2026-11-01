@@ -74,6 +74,7 @@
     "clean": "Etkin modların optimize edilmiş dokularını sil…"
   },
   "checkUpdates": "Mod güncellemelerini denetle",
+  "updateAll": "Tüm modları güncelle",
   "browseWorkshop": "Workshop'a göz at",
   "rescan": "Yeniden tara",
   "sort": "Sırala",

@@ -74,6 +74,7 @@
     "clean": "Delete optimized textures of active mods…"
   },
   "checkUpdates": "Check for mod updates",
+  "updateAll": "Update all mods",
   "browseWorkshop": "Browse Workshop",
   "rescan": "Rescan",
   "sort": "Sort",

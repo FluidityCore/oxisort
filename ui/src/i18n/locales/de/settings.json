@@ -20,6 +20,10 @@
     "help": "Schreibt Debug-Details in die eigene Protokolldatei von Oxisort. Warnungen und Fehler werden immer protokolliert. Die Einstellung gilt sofort; aktiviere sie, bevor du ein Problem nachstellst, und teile die Datei über Datei → Ordner → Oxisort-Protokolle.",
     "failed": "Das Diagnoseprotokoll konnte nicht geändert werden: {{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Beim Start von Oxisort nach Mod-Updates suchen",
+    "checkOnStartHelp": "Sucht nach dem Laden der Liste nach neueren Versionen der installierten Mods (Workshop und GitHub) und meldet, wenn es welche gibt."
+  },
   "watchFolders": {
     "title": "Mod-Ordner",
     "watch": "Erneut scannen, wenn sich die Mod-Ordner ändern",

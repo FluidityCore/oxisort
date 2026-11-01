@@ -74,6 +74,7 @@
     "clean": "Excluir texturas otimizadas dos mods ativos…"
   },
   "checkUpdates": "Verificar atualizações dos mods",
+  "updateAll": "Atualizar todos os mods",
   "browseWorkshop": "Navegar pelo Workshop",
   "rescan": "Reescanear",
   "sort": "Ordenar",

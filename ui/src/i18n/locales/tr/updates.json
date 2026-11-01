@@ -3,10 +3,24 @@
     "title": "Güncellemeler",
     "description": "Daha yeni sürümü bulunan kurulu modlar.",
     "upToDate": "Tüm modlar güncel",
-    "updateWithSteamcmd": "SteamCMD ile güncelle"
+    "updateWithSteamcmd": "SteamCMD ile güncelle",
+    "updateAll": "Tümünü güncelle ({{count}})"
   },
   "row": {
     "dates": "Kurulum: {{installed}} · Son sürüm: {{latest}}",
-    "openPage": "Sayfayı aç"
+    "openPage": "Sayfayı aç",
+    "release": "Yüklü {{installed}} · En son {{latest}}"
+  },
+  "startup": {
+    "found": "{{count}} mod için güncelleme var.",
+    "view": "Göster"
+  },
+  "githubFailed": "GitHub güncellemeleri denetlenemedi: {{reason}}",
+  "all": {
+    "progress": "Modlar güncelleniyor…",
+    "done": "{{count}} mod güncellendi: {{names}}",
+    "requested": "Steam {{count}} modu indiriyor.",
+    "failed": "{{name}} güncellenemedi: {{reason}}",
+    "unfinished": "İndirme bu moda gelmeden bitti."
   }
 }

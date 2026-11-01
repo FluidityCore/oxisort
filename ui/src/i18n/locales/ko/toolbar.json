@@ -74,6 +74,7 @@
     "clean": "활성 모드의 최적화된 텍스처 삭제…"
   },
   "checkUpdates": "모드 업데이트 확인",
+  "updateAll": "모든 모드 업데이트",
   "browseWorkshop": "Workshop 찾아보기",
   "rescan": "다시 스캔",
   "sort": "정렬",

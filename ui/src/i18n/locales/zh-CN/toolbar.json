@@ -74,6 +74,7 @@
     "clean": "删除已启用模组优化后的纹理…"
   },
   "checkUpdates": "检查模组更新",
+  "updateAll": "更新所有模组",
   "browseWorkshop": "浏览 Workshop",
   "rescan": "重新扫描",
   "sort": "排序",

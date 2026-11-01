@@ -29,6 +29,8 @@ type ModsMenuProps = {
   github: GithubMods;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
+  updatingAll: boolean;
+  onUpdateAll: () => void;
   onActivateDependencies: () => void;
   integrity: { duplicates: number; unreadable: number; onOpen: (panel: IntegrityPanel) => void };
   clearRestore: ClearRestoreProps;
@@ -63,6 +65,10 @@ export function ModsMenu(props: ModsMenuProps) {
           <MenubarItem disabled={disabled || props.checkingUpdates} onSelect={props.onCheckUpdates}>
             {props.checkingUpdates && <LoaderCircle className="animate-spin" />}
             {t("toolbar.checkUpdates")}
+          </MenubarItem>
+          <MenubarItem disabled={disabled || props.updatingAll} onSelect={props.onUpdateAll}>
+            {props.updatingAll && <LoaderCircle className="animate-spin" />}
+            {t("toolbar.updateAll")}
           </MenubarItem>
           <MenubarItem disabled={disabled} onSelect={props.onActivateDependencies}>
             {t("issues.panel.activateDependencies")}

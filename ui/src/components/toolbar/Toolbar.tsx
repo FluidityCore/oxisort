@@ -64,6 +64,8 @@ type ToolbarProps = ModExchangeProps & {
   onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
+  updatingAll: boolean;
+  onUpdateAll: () => void;
   launching: boolean;
   onLaunch: () => void;
   view: MainView;
@@ -134,6 +136,8 @@ function ToolbarMenus(props: ToolbarProps) {
         github={props.github}
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
+        updatingAll={props.updatingAll}
+        onUpdateAll={props.onUpdateAll}
         onActivateDependencies={props.onActivateDependencies}
         integrity={props.integrity}
         clearRestore={{
