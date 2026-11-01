@@ -111,5 +111,12 @@
   "clearSimilar": "Retirer le filtre des entrées similaires",
   "wrapLines": "Renvoyer les lignes longues à la ligne",
   "closedErrors": "Le jeu s’est fermé avec {{total}} erreurs",
-  "viewLog": "Voir le journal"
+  "viewLog": "Voir le journal",
+  "suspect": "Suspect",
+  "updatedAfterSave": "Mis à jour après la dernière sauvegarde",
+  "openChangelog": "Ouvrir le journal des modifications",
+  "openWorkshop": "Ouvrir la page du Workshop",
+  "updatedAgo_one": "Mis à jour il y a {{count}} jour",
+  "updatedAgo_many": "Mis à jour il y a {{count}} jours",
+  "updatedAgo_other": "Mis à jour il y a {{count}} jours"
 }

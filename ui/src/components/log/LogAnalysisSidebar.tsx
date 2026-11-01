@@ -4,14 +4,16 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { useLogComparison } from "@/hooks/useLogComparison";
-import type { ModErrors } from "@/lib/logAttribution";
+import type { UpdatedModErrors } from "@/lib/logAttribution";
 import { cn } from "@/lib/utils";
 
 export type ModErrorsProps = {
-  errors: ModErrors[];
+  errors: UpdatedModErrors[];
   selected: string;
   onMod: (id: string) => void;
   onGoToMod?: (id: string) => void;
+  onChangelog?: (id: string) => void;
+  onWorkshop?: (id: string) => void;
 };
 
 export function ModErrorsPanel(props: ModErrorsProps) {
@@ -35,10 +37,19 @@ export function ModErrorsPanel(props: ModErrorsProps) {
   );
 }
 
-function ModError({ mod, selected, onMod, onGoToMod }: ModErrorsProps & { mod: ModErrors }) {
-  const { t } = useTranslation();
+type ModErrorProps = ModErrorsProps & { mod: UpdatedModErrors };
+
+function ModError(props: ModErrorProps) {
+  const { mod, selected, onMod } = props;
   return (
-    <div className="flex min-w-0 flex-col">
+    <div
+      data-testid="log-mod-error"
+      data-suspect={mod.update ? "true" : undefined}
+      className={cn(
+        "flex min-w-0 flex-col",
+        mod.update && "rounded border border-warning/50 bg-warning/10",
+      )}
+    >
       <button
         type="button"
         aria-pressed={selected === mod.id}
@@ -51,7 +62,40 @@ function ModError({ mod, selected, onMod, onGoToMod }: ModErrorsProps & { mod: M
         <span className="truncate">{mod.name}</span>
         <span className="text-xs text-destructive tabular-nums">{mod.errors}</span>
       </button>
-      {selected === mod.id && mod.installed && onGoToMod && (
+      <ModUpdateInfo mod={mod} />
+      <ModErrorActions {...props} />
+    </div>
+  );
+}
+
+function ModUpdateInfo({ mod }: { mod: UpdatedModErrors }) {
+  const { t } = useTranslation();
+  if (!mod.update) return null;
+  return (
+    <div className="px-2 py-1 text-xs text-warning">
+      <p className="font-semibold">{t("log.suspect")}</p>
+      <p>{t("log.updatedAgo", { count: mod.update.daysAgo })}</p>
+      {mod.update.afterLastSave && <p>{t("log.updatedAfterSave")}</p>}
+    </div>
+  );
+}
+
+function ModErrorActions({ mod, selected, onGoToMod, onChangelog, onWorkshop }: ModErrorProps) {
+  const { t } = useTranslation();
+  if (!mod.installed || (!mod.update && selected !== mod.id)) return null;
+  return (
+    <div className="flex flex-col items-start [&>button]:h-auto [&>button]:max-w-full [&>button]:text-left [&>button]:whitespace-normal">
+      {mod.update?.workshop && onChangelog && (
+        <Button size="sm" variant="ghost" onClick={() => onChangelog(mod.id)}>
+          {t("log.openChangelog")}
+        </Button>
+      )}
+      {mod.update?.workshop && onWorkshop && (
+        <Button size="sm" variant="ghost" onClick={() => onWorkshop(mod.id)}>
+          {t("log.openWorkshop")}
+        </Button>
+      )}
+      {onGoToMod && (
         <Button size="sm" variant="ghost" onClick={() => onGoToMod(mod.id)}>
           {t("log.goToMod")}
         </Button>

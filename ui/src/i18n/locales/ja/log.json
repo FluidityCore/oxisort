@@ -111,5 +111,10 @@
   "clearSimilar": "類似項目のフィルターを解除",
   "wrapLines": "長い行を折り返す",
   "closedErrors": "ゲーム終了時のエラー：{{total}}件",
-  "viewLog": "ログを表示"
+  "viewLog": "ログを表示",
+  "suspect": "疑わしいMOD",
+  "updatedAfterSave": "最後のセーブ後に更新",
+  "openChangelog": "変更履歴を開く",
+  "openWorkshop": "Workshopページを開く",
+  "updatedAgo_other": "{{count}}日前に更新"
 }

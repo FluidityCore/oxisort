@@ -111,5 +111,10 @@
   "clearSimilar": "清除類似項目篩選",
   "wrapLines": "長行自動換行",
   "closedErrors": "遊戲已關閉，出現 {{total}} 個錯誤",
-  "viewLog": "檢視記錄"
+  "viewLog": "檢視記錄",
+  "suspect": "可疑模組",
+  "updatedAfterSave": "在最後一次存檔後更新",
+  "openChangelog": "開啟更新日誌",
+  "openWorkshop": "開啟 Workshop 頁面",
+  "updatedAgo_other": "{{count}} 天前更新"
 }

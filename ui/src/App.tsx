@@ -58,6 +58,7 @@ import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useFileSearch } from "@/hooks/useFileSearch";
+import { useFolderStats } from "@/hooks/useFolderStats";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
 import { useSortReview } from "@/hooks/useSortReview";
@@ -178,6 +179,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   useStartupDatabaseUpdate(gameId, list.state.status !== "loading", rescan);
   const officialContent = useOfficialContentCheck(list.state, list.save);
   const ready = list.state.status === "ready" ? list.state : null;
+  useFolderStats(gameId, ready?.scan ?? null, list.dispatch);
   useModFolderWatch(gameId, modRootsKey(ready?.scan ?? null), () =>
     foldersChanged({
       loading: list.state.status === "loading",
@@ -423,6 +425,11 @@ function ModManager({
             initialFile={logTarget?.name}
             gameId={gameId}
             mods={state.status === "ready" ? state.mods : undefined}
+            updateSources={{
+              stats: state.status === "ready" ? state.stats : null,
+              days: recentDays.days,
+              updates: updates.updates,
+            }}
             onGoToMod={(id) => {
               dispatch({ type: "select", id });
               changeView("mods");

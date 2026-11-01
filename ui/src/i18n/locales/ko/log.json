@@ -111,5 +111,10 @@
   "clearSimilar": "유사 항목 필터 해제",
   "wrapLines": "긴 줄 자동 줄바꿈",
   "closedErrors": "게임 종료 시 오류 {{total}}개 발생",
-  "viewLog": "로그 보기"
+  "viewLog": "로그 보기",
+  "suspect": "의심되는 모드",
+  "updatedAfterSave": "마지막 저장 이후 업데이트됨",
+  "openChangelog": "변경 내역 열기",
+  "openWorkshop": "Workshop 페이지 열기",
+  "updatedAgo_other": "{{count}}일 전에 업데이트됨"
 }

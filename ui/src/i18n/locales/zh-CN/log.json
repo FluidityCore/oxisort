@@ -111,5 +111,10 @@
   "clearSimilar": "清除类似条目筛选",
   "wrapLines": "长行自动换行",
   "closedErrors": "游戏已关闭，出现 {{total}} 个错误",
-  "viewLog": "查看日志"
+  "viewLog": "查看日志",
+  "suspect": "可疑模组",
+  "updatedAfterSave": "在最后一次存档后更新",
+  "openChangelog": "打开更新日志",
+  "openWorkshop": "打开 Workshop 页面",
+  "updatedAgo_other": "{{count}} 天前更新"
 }
