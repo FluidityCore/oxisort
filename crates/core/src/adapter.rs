@@ -268,6 +268,19 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Installed game version, used to check mods' supported versions.
     fn game_version(&self, paths: &GamePaths) -> Option<String>;
+    /// Converts an external list entry to the installed mod's stable identifier.
+    fn canonical_mod_id(&self, id: &str) -> String {
+        id.to_string()
+    }
+    /// The installed copy requested by an external list entry, if it names one.
+    fn preferred_mod_copy(&self, _id: &str, _mods: &[Mod]) -> Option<PathBuf> {
+        None
+    }
+    /// Serializes a list using the first (selected) installed copy of each mod.
+    /// Unknown ids are retained so saving does not discard missing mods.
+    fn mod_list_ids(&self, ids: &[String], _mods: &[Mod]) -> Vec<String> {
+        ids.to_vec()
+    }
     /// The game's active mod ids in load order, or `None` if the game hasn't
     /// written its active list yet.
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError>;
