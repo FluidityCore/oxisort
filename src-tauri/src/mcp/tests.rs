@@ -119,6 +119,27 @@ fn all_tools_use_fixtures_and_only_save_writes_the_game_file() {
     fixture.call("reorder", json!({"ids": [B, A]}));
     assert_eq!(fixture.call("sort", json!({}))["active"], json!([A, B]));
     fixture.call("search_files", json!({"query": "Fixture"}));
+    fixture.call("list_defs", json!({"mod_id": A}));
+    fixture.call(
+        "validate_xpath",
+        json!({"xpath": "Defs/ThingDef", "targets": [A]}),
+    );
+    let operations =
+        r#"<li Class="PatchOperationAdd"><xpath>Defs</xpath><value><ThingDef/></value></li>"#;
+    let written = fixture.call(
+        "write_patch",
+        json!({"title": "Fix", "targets": [A], "operations": operations}),
+    );
+    assert_eq!(written["saved"]["created"], true);
+    assert_eq!(
+        fixture.call("list_patches", json!({}))["patches"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    fixture.call("review_patch", json!({"patch_id": "fix"}));
+    fixture.call("delete_patch", json!({"patch_id": "fix"}));
     assert_eq!(fs::read(&fixture.active).unwrap(), original);
     assert_eq!(fixture.call("save", json!({}))["saved"], true);
     assert_ne!(fs::read(&fixture.active).unwrap(), original);
@@ -444,7 +465,7 @@ fn mcp_client_discovers_and_calls_tools_over_the_protocol() {
         let client = ().serve(client_io).await.unwrap();
         let service = serving.await.unwrap();
         let tools = client.list_all_tools().await.unwrap();
-        assert_eq!(tools.len(), 10);
+        assert_eq!(tools.len(), 17);
         let request = CallToolRequestParams::new("list_mods")
             .with_arguments(json!({"game_id": GAME}).as_object().unwrap().clone());
         let result = client.call_tool(request).await.unwrap();

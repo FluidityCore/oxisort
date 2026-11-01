@@ -68,6 +68,9 @@ impl Session {
                 &self.drafts[key].active,
             )? })),
             "save" => self.save(key),
+            name if super::patches::TOOLS.contains(&name) => {
+                super::patches::execute(&self.state, key, name, args)
+            }
             _ => Err(invalid(format!("unknown tool: {name}"))),
         }
     }
