@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { InstancePlaytime } from "@/components/library/InstancePlaytime";
 import { useLibraryImage } from "@/hooks/useLibraryImage";
 
 /** What a card can ask its screen to open: an instance dialog, or the instance's settings. */
@@ -36,13 +37,21 @@ type CardProps = {
   onShare: (key: string) => void;
   onShareAnnotated: (key: string) => void;
   busy: boolean;
+  reorderable: boolean;
   hero: string | null;
   list: boolean;
   revision: number;
 };
 
-export function InstanceCard({ instance, hero, list, revision, ...actions }: CardProps) {
-  const sortable = useSortable({ id: instance.key, disabled: actions.busy });
+export function InstanceCard({
+  instance,
+  hero,
+  list,
+  revision,
+  reorderable,
+  ...actions
+}: CardProps) {
+  const sortable = useSortable({ id: instance.key, disabled: actions.busy || !reorderable });
   const { setNodeRef, transform, transition, isDragging } = sortable;
   return (
     <article
@@ -60,7 +69,13 @@ export function InstanceCard({ instance, hero, list, revision, ...actions }: Car
         instance={instance}
         list={list}
         {...actions}
-        handle={<InstanceDragHandle instance={instance} busy={actions.busy} {...sortable} />}
+        handle={
+          <InstanceDragHandle
+            instance={instance}
+            busy={actions.busy || !reorderable}
+            {...sortable}
+          />
+        }
       />
     </article>
   );
@@ -160,7 +175,7 @@ function InstanceArtwork({
   );
 }
 
-type ActionProps = Omit<CardProps, "hero" | "list" | "revision">;
+type ActionProps = Omit<CardProps, "hero" | "list" | "revision" | "reorderable">;
 
 function InstanceButtons({ instance, list, ...actions }: ActionProps & Pick<CardProps, "list">) {
   const { t } = useTranslation();
@@ -213,11 +228,7 @@ function InstanceShareButton({
 }
 
 function InstanceDetails({ instance, list }: Pick<CardProps, "instance" | "list">) {
-  const { t, i18n } = useTranslation();
-  const used =
-    instance.last_used === null
-      ? t("app.library.never")
-      : new Date(instance.last_used).toLocaleString(i18n.language);
+  const { t } = useTranslation();
   return (
     <dl
       className={`mt-1 text-xs text-muted-foreground [&>div]:gap-1 [&>div]:whitespace-nowrap [&>div+div]:before:mr-1 [&>div+div]:before:content-['·'] ${list ? "truncate [&>div]:inline" : "flex flex-wrap gap-x-2 gap-y-1 [&>div]:inline-flex"}`}
@@ -231,8 +242,10 @@ function InstanceDetails({ instance, list }: Pick<CardProps, "instance" | "list"
         <dd className="inline">{instance.active_mod_count ?? t("app.library.unknown")}</dd>
       </div>
       <div>
-        <dt className="inline">{t("app.library.lastUsed")}: </dt>
-        <dd className="inline">{used}</dd>
+        <dt className="sr-only">{t("instances.order.lastPlayed")}</dt>
+        <dd className="inline">
+          <InstancePlaytime instance={instance} />
+        </dd>
       </div>
     </dl>
   );
