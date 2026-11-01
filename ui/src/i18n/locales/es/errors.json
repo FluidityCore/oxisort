@@ -7,6 +7,7 @@
   "unavailable": "No disponible: {{detail}}",
   "cycle": "Ciclos de dependencias: {{cycles}}",
   "alreadyRunning": "El juego ya se está ejecutando.",
+  "damagedGameFile": "{{path}} está dañado y no se puede leer: {{detail}}",
   "network": "Falló la descarga: {{detail}}",
   "internal": "Error inesperado: {{detail}}",
   "issue": {

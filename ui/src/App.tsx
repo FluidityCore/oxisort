@@ -10,7 +10,9 @@ import { useInstanceTitle } from "@/hooks/useInstanceTitle";
 import { Workspace } from "@/components/Workspace";
 import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
+import { DamagedFileDialog } from "@/components/mods/DamagedFileDialog";
 import { MissingOfficialDialog } from "@/components/mods/MissingOfficialDialog";
+import { RunningSaveDialog } from "@/components/mods/RunningSaveDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog, ToddsFailedDialog } from "@/components/settings/RunningGameDialog";
@@ -52,6 +54,7 @@ import { useModListFiles } from "@/hooks/useModListFiles";
 import { SharedNotesDialog } from "@/components/mods/SharedNotesDialog";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
+import { useRunningSaveGuard } from "@/hooks/useRunningSaveGuard";
 import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import { useWorkshopDownloads } from "@/hooks/useWorkshopDownloads";
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
@@ -177,7 +180,8 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
   useStartupDatabaseUpdate(gameId, list.state.status !== "loading", rescan);
-  const officialContent = useOfficialContentCheck(list.state, list.save);
+  const runningSave = useRunningSaveGuard(gameId, list.save);
+  const officialContent = useOfficialContentCheck(list.state, runningSave.request);
   const ready = list.state.status === "ready" ? list.state : null;
   useFolderStats(gameId, ready?.scan ?? null, list.dispatch);
   useModFolderWatch(gameId, modRootsKey(ready?.scan ?? null), () =>
@@ -221,6 +225,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     rules,
     launch,
     officialContent,
+    runningSave,
     files,
     history,
     updates,
@@ -272,6 +277,10 @@ function ModManager({
     rules,
     launch,
     officialContent,
+    runningSave,
+    damaged,
+    regenerate,
+    dismissDamaged,
     files,
     history,
     updates,
@@ -518,6 +527,8 @@ function ModManager({
       <TroubleshootingDialog troubleshooting={troubleshooting} />
       <DiscardChangesDialog discard={discard} />
       <MissingOfficialDialog check={officialContent} />
+      <RunningSaveDialog guard={runningSave} />
+      <DamagedFileDialog save={{ damaged, regenerate, dismissDamaged }} />
       <LaunchDialog launch={launch} />
       <RunningGameDialog launch={launch} />
       <ToddsFailedDialog launch={launch} />

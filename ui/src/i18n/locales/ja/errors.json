@@ -7,6 +7,7 @@
   "unavailable": "利用できません：{{detail}}",
   "cycle": "循環依存：{{cycles}}",
   "alreadyRunning": "ゲームはすでに実行中です。",
+  "damagedGameFile": "{{path}} が破損していて読み込めません: {{detail}}",
   "network": "ダウンロードに失敗しました：{{detail}}",
   "internal": "予期しないエラー：{{detail}}",
   "issue": {

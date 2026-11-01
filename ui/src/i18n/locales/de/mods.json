@@ -4,6 +4,16 @@
     "description": "Das Spiel startet mit dieser Liste möglicherweise nicht, da diese offiziellen Pakete nicht installiert sind: {{ids}}.",
     "saveAnyway": "Trotzdem speichern"
   },
+  "runningSave": {
+    "title": "{{game}} läuft",
+    "description": "{{game}} schreibt die Liste der aktiven Mods beim Beenden neu, daher wird die jetzt gespeicherte Liste überschrieben. Beende zuerst das Spiel oder speichere trotzdem.",
+    "saveAnyway": "Trotzdem speichern"
+  },
+  "damagedFile": {
+    "title": "Die Modliste-Datei des Spiels ist beschädigt",
+    "description": "{{path}} kann nicht gelesen werden ({{detail}}), daher lässt sich die Liste nicht darin speichern. Mit der aktuellen Liste neu erstellen? Eine Kopie der beschädigten Datei mit Zeitstempel bleibt daneben erhalten.",
+    "regenerate": "Neu erstellen und speichern"
+  },
   "deleteDialog": {
     "title_one": "Diese Mod löschen?",
     "title_other": "{{count}} Mods löschen?",

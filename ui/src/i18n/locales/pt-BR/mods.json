@@ -4,6 +4,16 @@
     "description": "O jogo pode não iniciar com esta lista, porque estes pacotes oficiais não estão instalados: {{ids}}.",
     "saveAnyway": "Salvar mesmo assim"
   },
+  "runningSave": {
+    "title": "{{game}} está em execução",
+    "description": "{{game}} reescreve a lista de mods ativos ao fechar, então a lista que você salvar agora será sobrescrita. Feche o jogo primeiro ou salve mesmo assim.",
+    "saveAnyway": "Salvar mesmo assim"
+  },
+  "damagedFile": {
+    "title": "O arquivo da lista de mods do jogo está danificado",
+    "description": "{{path}} não pode ser lido ({{detail}}), então a lista não pode ser salva nele. Regenerá-lo com a lista atual? Uma cópia com data e hora do arquivo danificado é mantida ao lado.",
+    "regenerate": "Regenerar e salvar"
+  },
   "deleteDialog": {
     "title_one": "Excluir este mod?",
     "title_many": "Excluir {{count}} de mods?",

@@ -4,6 +4,16 @@
     "description": "遊戲可能無法使用此清單啟動，因為未安裝這些官方套件：{{ids}}。",
     "saveAnyway": "仍要儲存"
   },
+  "runningSave": {
+    "title": "{{game}} 正在執行",
+    "description": "{{game}} 關閉時會重寫已啟用的模組清單，因此你現在儲存的清單將被覆寫。請先關閉遊戲，或仍然儲存。",
+    "saveAnyway": "仍然儲存"
+  },
+  "damagedFile": {
+    "title": "遊戲的模組清單檔案已損壞",
+    "description": "無法讀取 {{path}}（{{detail}}），因此無法將清單儲存到其中。要用目前的清單重新產生嗎？損壞的檔案會以帶時間戳記的副本保留在旁邊。",
+    "regenerate": "重新產生並儲存"
+  },
   "deleteDialog": {
     "title_other": "要刪除 {{count}} 個模組嗎？",
     "description": "這些模組的資料夾會移至資源回收筒，並重新掃描模組清單。"

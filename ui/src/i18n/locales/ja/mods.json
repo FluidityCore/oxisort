@@ -4,6 +4,16 @@
     "description": "次の公式パッケージがインストールされていないため、このリストではゲームが起動しない可能性があります：{{ids}}。",
     "saveAnyway": "このまま保存"
   },
+  "runningSave": {
+    "title": "{{game}} が起動中です",
+    "description": "{{game}} は終了時に有効なMODリストを書き換えるため、今保存したリストは上書きされます。先にゲームを終了するか、このまま保存してください。",
+    "saveAnyway": "このまま保存"
+  },
+  "damagedFile": {
+    "title": "ゲームのMODリストファイルが破損しています",
+    "description": "{{path}} を読み込めない（{{detail}}）ため、リストを保存できません。現在のリストから再生成しますか？破損したファイルのタイムスタンプ付きコピーが隣に残ります。",
+    "regenerate": "再生成して保存"
+  },
   "deleteDialog": {
     "title_other": "{{count}}個のMODを削除しますか？",
     "description": "MODのフォルダーはゴミ箱に移動され、MODリストが再スキャンされます。"
