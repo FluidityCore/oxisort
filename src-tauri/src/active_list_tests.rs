@@ -1,4 +1,5 @@
 use super::*;
+use crate::settings::GameSettings;
 use oxisort_rimworld::RimWorld;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -323,4 +324,31 @@ fn regenerating_a_healthy_file_makes_no_extra_backup_of_the_damaged_kind() {
         Some(strings(&["z"]))
     );
     assert!(fixture.backups().is_empty());
+}
+
+#[test]
+fn only_instances_that_share_the_game_config_folder_have_a_list_to_announce() {
+    let fixture = Fixture::new();
+    let game = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld");
+    let shared = GameSettings {
+        game_dir: Some(game),
+        config_dir: fixture.paths.config_dir.clone(),
+        ..GameSettings::default()
+    };
+    settings::save(&fixture.base, FIRST, &shared).unwrap();
+    assert!(!shares_config(&fixture.base, &RimWorld, FIRST));
+
+    let seed = instances::Seed::Paths { from: FIRST.into() };
+    let other = instances::create(&fixture.base, FIRST, "Other", &seed).unwrap();
+    assert!(shares_config(&fixture.base, &RimWorld, FIRST));
+    assert!(shares_config(&fixture.base, &RimWorld, &other.key));
+
+    let own = GameSettings {
+        config_dir: Some(fixture.root.join("own-config")),
+        ..shared
+    };
+    settings::save(&fixture.base, &other.key, &own).unwrap();
+    assert!(!shares_config(&fixture.base, &RimWorld, FIRST));
+    assert!(!shares_config(&fixture.base, &RimWorld, &other.key));
 }
