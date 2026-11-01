@@ -191,6 +191,7 @@ export const commands = {
 	 *  scanned mod's folder are left out, so the UI can't have others measured.
 	 */
 	copyStats: (gameId: string, paths: string[]) => typedError<{ [key in string]: FolderStats_Serialize }, CommandError>(__TAURI_INVOKE("copy_stats", { gameId, paths })),
+	chooseModCopy: (gameId: string, modId: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("choose_mod_copy", { gameId, modId, path })),
 	/**  Saves whether the panels open by themselves after a scan that finds something to review. */
 	setReviewIntegrityAfterScan: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_review_integrity_after_scan", { gameId, enabled })),
 	/**  Saves the folders of unreadable mods the user doesn't want to be told about. */

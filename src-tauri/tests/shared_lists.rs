@@ -32,7 +32,7 @@ fn notes() -> ListNotes {
 
 fn export(comments: bool) -> String {
     shared_lists::export(
-        "rimworld",
+        &RimWorld,
         &["b".into(), "a".into()],
         &[installed("a"), installed("b")],
         &notes(),
@@ -95,6 +95,24 @@ fn legacy_reports_and_versioned_lists_without_notes_still_import() {
     let modern = shared_lists::import(text, &RimWorld, &notes(), |_| true).unwrap();
     assert_eq!(modern.list, legacy.list);
     assert_eq!(modern.notes, notes());
+}
+
+#[test]
+fn shared_copy_selectors_resolve_before_missing_mods_and_annotation_merging() {
+    let xml = "<ModsConfigData><activeMods><li>A_STEAM</li></activeMods></ModsConfigData>";
+    let report = "Workshop copy {packageid: a_steam}";
+    let json = r#"{"version":1,"game_id":"rimworld","mods":[{"id":"a_steam","note":{"tags":["qol"],"color":"blue"}}]}"#;
+    for text in [xml, report, json] {
+        let result =
+            shared_lists::import(text, &RimWorld, &ListNotes::default(), |id| id == "a").unwrap();
+        assert_eq!(result.list.active, ["a"]);
+        assert!(result.list.missing.is_empty());
+        assert_eq!(result.list.copy_ids, ["a_steam"]);
+        if text == json {
+            assert_eq!(result.notes.mods["a"].tags, ["qol"]);
+            assert!(!result.notes.mods.contains_key("a_steam"));
+        }
+    }
 }
 
 #[test]

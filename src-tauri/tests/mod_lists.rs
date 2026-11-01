@@ -28,6 +28,7 @@ fn an_exported_list_imports_back_and_reports_missing_mods() {
         ImportedList {
             active: ids(&["ludeon.rimworld", "test.mod.a"]),
             missing: ids(&["test.mod.gone"]),
+            copy_ids: exported.clone(),
         }
     );
     let _ = std::fs::remove_dir_all(path.parent().expect("parent"));
@@ -40,4 +41,15 @@ fn a_file_without_a_mod_list_is_an_error() {
     assert!(mod_lists::import(&path, &RimWorld, |_| true).is_err());
     assert!(mod_lists::import(&path.with_file_name("missing.xml"), &RimWorld, |_| true).is_err());
     let _ = std::fs::remove_dir_all(path.parent().expect("parent"));
+}
+
+#[test]
+fn imported_copy_selectors_are_normalized_before_checking_installed_mods() {
+    let path = temp_file("copy-selector");
+    std::fs::write(&path, "<ModsConfigData><activeMods><li>Test.Mod.A_STEAM</li><li>test.mod.a</li></activeMods></ModsConfigData>").unwrap();
+    let imported = mod_lists::import(&path, &RimWorld, |id| id == "test.mod.a").unwrap();
+    assert_eq!(imported.active, ["test.mod.a"]);
+    assert!(imported.missing.is_empty());
+    assert_eq!(imported.copy_ids[0], "test.mod.a_steam");
+    std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
 }

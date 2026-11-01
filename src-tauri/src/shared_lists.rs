@@ -53,18 +53,20 @@ pub struct LinkedList {
 }
 
 pub fn export(
-    game_id: &str,
+    adapter: &dyn GameAdapter,
     active: &[String],
     mods: &[Mod],
     notes: &ListNotes,
     include_comments: bool,
 ) -> Result<String, CommandError> {
+    let external_ids = adapter.mod_list_ids(active, mods);
     let mods = active
         .iter()
-        .map(|id| {
+        .zip(external_ids)
+        .map(|(id, external)| {
             let found = mods.iter().find(|found| &found.id.id == id);
             SharedMod {
-                id: id.clone(),
+                id: external,
                 name: found.map_or_else(|| id.clone(), |found| found.name.clone()),
                 source: found.map_or_else(String::new, |found| found.source.clone()),
                 workshop_id: found
@@ -81,7 +83,7 @@ pub fn export(
         .collect();
     serde_json::to_string(&SharedDocument {
         version: 1,
-        game_id: game_id.into(),
+        game_id: adapter.id().as_str().into(),
         mods,
     })
     .map_err(|error| CommandError::Internal(error.to_string()))
@@ -97,20 +99,23 @@ pub fn import(
         list: ImportedList {
             active: vec![],
             missing: vec![],
+            copy_ids: vec![],
         },
         notes: current.clone(),
         conflicts: vec![],
     };
     let ids = if text.trim_start().starts_with('{') {
-        let document = parse(text, adapter.id().as_str())?;
+        let mut document = parse(text, adapter.id().as_str())?;
+        let ids = document.mods.iter().map(|found| found.id.clone()).collect();
+        for found in &mut document.mods {
+            found.id = adapter.canonical_mod_id(&found.id);
+        }
         merge(&document, &mut result)?;
-        document.mods.into_iter().map(|found| found.id).collect()
+        ids
     } else {
         adapter.parse_mod_list(text)?
     };
-    let mut seen = HashSet::new();
-    let ids = ids.into_iter().filter(|id| seen.insert(id.clone()));
-    (result.list.active, result.list.missing) = ids.partition(|id| is_installed(id));
+    result.list = crate::mod_lists::resolve(ids, adapter, is_installed);
     Ok(result)
 }
 

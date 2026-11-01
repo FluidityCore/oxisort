@@ -63,13 +63,22 @@ pub(crate) fn load_unlocked(
     adapter: &dyn GameAdapter,
     paths: &GamePaths,
 ) -> Result<Option<Vec<String>>, CommandError> {
+    Ok(load_entries_unlocked(base, key, adapter, paths)?.map(|ids| canonical_ids(adapter, &ids)))
+}
+
+pub(crate) fn canonical_ids(adapter: &dyn GameAdapter, ids: &[String]) -> Vec<String> {
+    ids.iter().map(|id| adapter.canonical_mod_id(id)).collect()
+}
+
+/// Keep copy selectors on disk while exposing stable ids to UI and MCP.
+fn load_entries_unlocked(
+    base: &Path,
+    key: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+) -> Result<Option<Vec<String>>, CommandError> {
     let own = saved(base, key)?;
-    let receipt = paths
-        .config_dir
-        .as_ref()
-        .map(|dir| read_optional::<Receipt>(&dir.join(RECEIPT)))
-        .transpose()?
-        .flatten();
+    let receipt = publication(paths)?;
     let authored = receipt
         .as_ref()
         .is_some_and(|receipt| receipt.instance == key && receipt.owner == base);
@@ -82,13 +91,25 @@ pub(crate) fn load_unlocked(
             .as_ref()
             .is_some_and(|receipt| receipt.hash != hash(&game));
     if own.is_none() || external {
-        store(base, key, game.clone())?;
+        let entries = game
+            .as_ref()
+            .map(|ids| adapter.mod_list_ids(ids, &adapter.scan_mods(paths).mods));
+        store(base, key, entries.clone())?;
         if external {
             record(base, key, paths, &game)?;
         }
-        return Ok(game);
+        return Ok(entries);
     }
     Ok(own.and_then(|own| own.ids))
+}
+
+fn publication(paths: &GamePaths) -> Result<Option<Receipt>, CommandError> {
+    Ok(paths
+        .config_dir
+        .as_ref()
+        .map(|dir| read_optional::<Receipt>(&dir.join(RECEIPT)))
+        .transpose()?
+        .flatten())
 }
 
 fn store(base: &Path, key: &str, ids: Option<Vec<String>>) -> Result<(), CommandError> {
@@ -116,11 +137,18 @@ pub(crate) fn synchronize(
     paths: &GamePaths,
 ) -> Result<Vec<String>, CommandError> {
     let _lock = lock(paths)?;
-    let active = load_unlocked(base, key, adapter, paths)?.unwrap_or_default();
-    if adapter.read_active(paths)?.as_deref() != Some(active.as_slice()) {
-        write_unlocked(base, key, adapter, paths, &active)?;
+    let active = load_entries_unlocked(base, key, adapter, paths)?.unwrap_or_default();
+    let mut mods = adapter.scan_mods(paths).mods;
+    let published = adapter
+        .read_active(paths)?
+        .map(|ids| adapter.mod_list_ids(&ids, &mods));
+    crate::mod_copies::apply_entries(adapter, &active, &mut mods);
+    crate::mod_copies::apply_saved(base, key, &mut mods);
+    let external = adapter.mod_list_ids(&canonical_ids(adapter, &active), &mods);
+    if published.as_deref() != Some(external.as_slice()) {
+        write_unlocked(base, key, adapter, paths, &external)?;
     }
-    Ok(active)
+    Ok(external)
 }
 
 fn record(

@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use oxisort_core::{AdapterError, GamePaths};
 use roxmltree::{Document, Node};
 
-use crate::{official, paths};
+use crate::{mod_ids, official, paths};
 
 const FILE_NAME: &str = "ModsConfig.xml";
 /// Timestamped backups kept next to the file; older ones are deleted.
@@ -23,6 +23,16 @@ pub(crate) const BASE_GAME_ID: &str = "ludeon.rimworld";
 
 /// Active package ids, lowercased, in load order.
 pub fn parse_active(xml: &str) -> Result<Vec<String>, String> {
+    let mut seen = std::collections::HashSet::new();
+    Ok(parse_entries(xml)?
+        .iter()
+        .map(|id| mod_ids::canonical(id))
+        .filter(|id| seen.insert(id.clone()))
+        .collect())
+}
+
+/// External entries retain copy selectors until the installed copies are resolved.
+pub(crate) fn parse_entries(xml: &str) -> Result<Vec<String>, String> {
     let doc = Document::parse(xml.trim_start_matches('\u{feff}')).map_err(|e| e.to_string())?;
     Ok(active_node(&doc).map(list_ids).unwrap_or_default())
 }
@@ -149,6 +159,17 @@ fn escape(text: &str) -> String {
 }
 
 pub fn read(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
+    read_with(paths, parse_active)
+}
+
+pub(crate) fn read_entries(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
+    read_with(paths, parse_entries)
+}
+
+fn read_with(
+    paths: &GamePaths,
+    parse: fn(&str) -> Result<Vec<String>, String>,
+) -> Result<Option<Vec<String>>, AdapterError> {
     let Some(path) = file_path(paths) else {
         return Ok(None);
     };
@@ -157,7 +178,7 @@ pub fn read(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(io_error(&path, error)),
     };
-    parse_active(&xml)
+    parse(&xml)
         .map(Some)
         .map_err(|message| malformed(&path, message))
 }
