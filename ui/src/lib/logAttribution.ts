@@ -1,7 +1,29 @@
 import type { LogEntry } from "./logEntries";
+import type { StatsById } from "./modSort";
+import { errorUpdate, type ErrorUpdate } from "./recentUpdates";
 
 export type LogMod = { id: string; name: string };
 export type ModErrors = LogMod & { errors: number; installed: boolean };
+export type UpdatedModErrors = ModErrors & { update?: ErrorUpdate };
+
+/** Suspects first, preserving attribution order within each group without mutating the input. */
+export function prioritizeUpdatedErrors(
+  errors: readonly ModErrors[],
+  stats: StatsById | null,
+  days: number,
+  lastSave: number | null,
+  now: number,
+): UpdatedModErrors[] {
+  return errors
+    .map((mod) => ({
+      ...mod,
+      update:
+        mod.installed && mod.errors > 0
+          ? errorUpdate(stats?.[mod.id], days, lastSave, now)
+          : undefined,
+    }))
+    .sort((a, b) => Number(!!b.update) - Number(!!a.update));
+}
 type ModIndex = { aliases: Map<string, LogMod[]>; pattern: RegExp | null };
 
 function aliasesFor(mod: LogMod): string[] {

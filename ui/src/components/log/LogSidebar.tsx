@@ -2,10 +2,14 @@ import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { LogFile } from "@/bindings";
-import { LogComparison, LogToggle, ModErrorsPanel } from "@/components/log/LogAnalysisSidebar";
+import {
+  LogComparison,
+  LogToggle,
+  ModErrorsPanel,
+  type ModErrorsProps,
+} from "@/components/log/LogAnalysisSidebar";
 import type { useLogComparison } from "@/hooks/useLogComparison";
 import type { useLogView } from "@/hooks/useLogView";
-import type { ModErrors } from "@/lib/logAttribution";
 import { LOG_KINDS, type LogKind, type LogStats } from "@/lib/logLines";
 import type { ModsById } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -28,7 +32,9 @@ type LogSidebarProps = {
   onTimes: () => void;
   grouped: boolean;
   onGrouped: () => void;
-  errors: ModErrors[];
+  errors: ModErrorsProps["errors"];
+  onChangelog?: (id: string) => void;
+  onWorkshop?: (id: string) => void;
   comparison: ReturnType<typeof useLogComparison>;
   onGoToMod?: (id: string) => void;
   comfort: Pick<ReturnType<typeof useLogView>, "preferences" | "filter">;
@@ -93,6 +99,8 @@ function ModControls(props: LogSidebarProps) {
           selected={props.modId}
           onMod={props.onMod}
           onGoToMod={props.onGoToMod}
+          onChangelog={props.onChangelog}
+          onWorkshop={props.onWorkshop}
         />
       </Group>
       <Group title={t("log.mod")}>

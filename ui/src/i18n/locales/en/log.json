@@ -111,5 +111,11 @@
   "clearSimilar": "Clear similar entries filter",
   "wrapLines": "Wrap long lines",
   "closedErrors": "The game closed with {{total}} errors",
-  "viewLog": "View log"
+  "viewLog": "View log",
+  "suspect": "Suspect",
+  "updatedAfterSave": "Updated after the last save",
+  "openChangelog": "Open changelog",
+  "openWorkshop": "Open Workshop page",
+  "updatedAgo_one": "Updated {{count}} day ago",
+  "updatedAgo_other": "Updated {{count}} days ago"
 }

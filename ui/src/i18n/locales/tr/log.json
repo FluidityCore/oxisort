@@ -111,5 +111,11 @@
   "clearSimilar": "Benzer girdi filtresini kaldır",
   "wrapLines": "Uzun satırları kaydır",
   "closedErrors": "Oyun {{total}} hata ile kapandı",
-  "viewLog": "Günlüğü görüntüle"
+  "viewLog": "Günlüğü görüntüle",
+  "suspect": "Şüpheli",
+  "updatedAfterSave": "Son kayıttan sonra güncellendi",
+  "openChangelog": "Değişiklik günlüğünü aç",
+  "openWorkshop": "Workshop sayfasını aç",
+  "updatedAgo_one": "{{count}} gün önce güncellendi",
+  "updatedAgo_other": "{{count}} gün önce güncellendi"
 }

@@ -111,5 +111,11 @@
   "clearSimilar": "Ähnlichkeitsfilter entfernen",
   "wrapLines": "Lange Zeilen umbrechen",
   "closedErrors": "Das Spiel wurde mit {{total}} Fehlern beendet",
-  "viewLog": "Protokoll anzeigen"
+  "viewLog": "Protokoll anzeigen",
+  "suspect": "Verdächtig",
+  "updatedAfterSave": "Nach dem letzten Spielstand aktualisiert",
+  "openChangelog": "Änderungsprotokoll öffnen",
+  "openWorkshop": "Workshop-Seite öffnen",
+  "updatedAgo_one": "Vor {{count}} Tag aktualisiert",
+  "updatedAgo_other": "Vor {{count}} Tagen aktualisiert"
 }

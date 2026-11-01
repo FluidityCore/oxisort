@@ -15,21 +15,32 @@ import { useOpenInEditor } from "@/hooks/useExternalEditor";
 import { useLogOutput, type LogOutput } from "@/hooks/useLogOutput";
 import { useLogUpload } from "@/hooks/useLogUpload";
 import { useLogView } from "@/hooks/useLogView";
+import { useLogModUpdates, type LogUpdateSources } from "@/hooks/useLogModUpdates";
 import { useLogShortcuts } from "@/hooks/useLogShortcuts";
 import type { ModsById } from "@/lib/types";
+import { RECENT_DAYS } from "@/lib/recentUpdates";
 
 const NO_MODS: ModsById = {};
+const NO_UPDATES: LogUpdateSources = { stats: null, days: RECENT_DAYS, updates: [] };
 type View = ReturnType<typeof useLogView>;
 type LogViewProps = {
   gameId: string;
   mods?: ModsById;
   onGoToMod?: (id: string) => void;
   initialFile?: string;
+  updateSources?: LogUpdateSources;
 };
 
 /** The virtualized log with its file, filters, diagnosis and actions. */
-export function LogView({ gameId, mods = NO_MODS, onGoToMod, initialFile }: LogViewProps) {
+export function LogView({
+  gameId,
+  mods = NO_MODS,
+  onGoToMod,
+  initialFile,
+  updateSources = NO_UPDATES,
+}: LogViewProps) {
   const view = useLogView(gameId, mods, initialFile);
+  const updates = useLogModUpdates(gameId, view.errors, updateSources);
   const [goOpen, setGoOpen] = useState(false);
   useLogShortcuts(view, () => setGoOpen(true));
   const upload = useLogUpload(gameId, view.name);
@@ -38,7 +49,7 @@ export function LogView({ gameId, mods = NO_MODS, onGoToMod, initialFile }: LogV
   const openInEditor = () => view.name && void editor.openLog(view.name);
   return (
     <main className="flex min-h-0 flex-1" data-testid="log-view">
-      <Sidebar view={view} mods={mods} output={output} onGoToMod={onGoToMod} />
+      <Sidebar view={view} mods={mods} output={output} onGoToMod={onGoToMod} updates={updates} />
       <LogMain
         view={view}
         output={output}
@@ -52,17 +63,15 @@ export function LogView({ gameId, mods = NO_MODS, onGoToMod, initialFile }: LogV
   );
 }
 
-function Sidebar({
-  view,
-  mods,
-  output,
-  onGoToMod,
-}: {
+type SidebarProps = {
   view: View;
   mods: ModsById;
   output: LogOutput;
   onGoToMod?: (id: string) => void;
-}) {
+  updates: ReturnType<typeof useLogModUpdates>;
+};
+
+function Sidebar({ view, mods, output, onGoToMod, updates }: SidebarProps) {
   const { filter } = view;
   return (
     <LogSidebar
@@ -80,7 +89,7 @@ function Sidebar({
       onTimes={output.toggleTimes}
       grouped={view.grouped}
       onGrouped={view.toggleGrouped}
-      errors={view.errors}
+      {...updates}
       comparison={view.comparison}
       onGoToMod={onGoToMod}
       comfort={view}
