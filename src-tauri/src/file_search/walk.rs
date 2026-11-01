@@ -13,7 +13,7 @@ use regex::Regex;
 use super::{Filters, SearchHit, SearchSummary};
 
 /// The search stops after this many hits; the UI says so.
-const MAX_HITS: u32 = 5000;
+pub const MAX_HITS: u32 = 5000;
 /// Bigger files are left out: they are data dumps, not something to read.
 const MAX_FILE_BYTES: u64 = 5 * 1024 * 1024;
 /// A file with a NUL byte this early is binary.

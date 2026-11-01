@@ -118,6 +118,7 @@ fn all_tools_use_fixtures_and_only_save_writes_the_game_file() {
     fixture.call("set_active", json!({"ids": [A], "active": true}));
     fixture.call("reorder", json!({"ids": [B, A]}));
     assert_eq!(fixture.call("sort", json!({}))["active"], json!([A, B]));
+    fixture.call("search_files", json!({"query": "Fixture"}));
     assert_eq!(fs::read(&fixture.active).unwrap(), original);
     assert_eq!(fixture.call("save", json!({}))["saved"], true);
     assert_ne!(fs::read(&fixture.active).unwrap(), original);
@@ -386,6 +387,10 @@ fn missing_active_ids_can_be_removed_and_a_missing_game_file_is_only_created_by_
     fs::remove_file(&fixture.active).unwrap();
     fixture.call("list_mods", json!({"refresh": true}));
     fixture.call("set_active", json!({"ids": [A], "active": true}));
+    fixture.call(
+        "search_files",
+        json!({"query": "Fixture", "scope": "config"}),
+    );
     assert!(!fixture.active.exists());
     fixture.call("save", json!({}));
     assert!(fixture.active.exists());
@@ -402,7 +407,7 @@ fn mcp_client_discovers_and_calls_tools_over_the_protocol() {
         let client = ().serve(client_io).await.unwrap();
         let service = serving.await.unwrap();
         let tools = client.list_all_tools().await.unwrap();
-        assert_eq!(tools.len(), 9);
+        assert_eq!(tools.len(), 10);
         let request = CallToolRequestParams::new("list_mods")
             .with_arguments(json!({"game_id": GAME}).as_object().unwrap().clone());
         let result = client.call_tool(request).await.unwrap();
@@ -424,4 +429,281 @@ fn mcp_client_discovers_and_calls_tools_over_the_protocol() {
         list_notes::load(&fixture.config, GAME).mods[A].tags,
         ["wire"]
     );
+}
+
+fn search_fixture() -> Fixture {
+    let fixture = Fixture::new();
+    write_search_file(
+        &fixture,
+        "game/Mods/A/Defs/search.xml",
+        "Gun_Revolver\nneedle.a\nGUN_REVOLVER",
+    );
+    write_search_file(
+        &fixture,
+        "game/Mods/B/Defs/search.xml",
+        "Gun_Revolver\nneedle.b",
+    );
+    write_search_file(&fixture, "game-config/settings.xml", "Gun_Revolver");
+    fixture
+}
+
+fn write_search_file(fixture: &Fixture, file: &str, text: &str) {
+    let path = fixture.root.join(file);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, text).unwrap();
+}
+
+fn assert_disk_path(actual: &Value, expected: PathBuf) {
+    assert_eq!(Path::new(actual.as_str().unwrap()), expected);
+}
+
+#[test]
+fn mod_contexts_include_the_scanned_disk_paths() {
+    let fixture = Fixture::new();
+    let listing = fixture.call("list_mods", json!({}));
+    for (id, folder) in [
+        (A, "Mods/A"),
+        (B, "Mods/B"),
+        ("ludeon.rimworld", "Data/Core"),
+    ] {
+        let expected = fixture.root.join("game").join(folder);
+        let listed = listing["mods"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|found| found["id"] == id)
+            .unwrap();
+        let detail = fixture.call("get_mod", json!({"id": id}));
+        assert_disk_path(&listed["path"], expected.clone());
+        assert_disk_path(&detail["mod"]["path"], expected.clone());
+        assert_disk_path(&detail["details"]["path"], expected);
+    }
+}
+
+#[test]
+fn search_text_is_literal_and_returns_mod_file_line_and_preview() {
+    let fixture = search_fixture();
+    let result = fixture.call("search_files", json!({"query": "needle."}));
+    assert_eq!(result["total"], 2);
+    let hit = &result["hits"][0];
+    assert_eq!(hit["mod_id"], A);
+    assert_eq!(hit["mod_name"], format!("Test {A}"));
+    assert_eq!(hit["file"], "Defs/search.xml");
+    assert_eq!(hit["line"], 2);
+    assert_eq!(hit["preview"], "needle.a");
+    assert_disk_path(
+        &hit["path"],
+        fixture.root.join("game/Mods/A/Defs/search.xml"),
+    );
+    assert_eq!(
+        fixture.call("search_files", json!({"query": "needleX"}))["total"],
+        0
+    );
+    assert_eq!(
+        fixture.call("search_files", json!({"query": "gun_revolver"}))["total"],
+        3
+    );
+    assert_eq!(
+        fixture.call(
+            "search_files",
+            json!({
+                "query": "GUN_REVOLVER", "case_sensitive": true,
+            })
+        )["total"],
+        1
+    );
+}
+
+#[test]
+fn search_regex_matches_patterns_and_reports_invalid_expressions() {
+    let fixture = search_fixture();
+    let result = fixture.call(
+        "search_files",
+        json!({"query": r"^needle\.[ab]$", "regex": true}),
+    );
+    assert_eq!(result["total"], 2);
+    let error = fixture
+        .server
+        .execute(
+            "search_files",
+            json!({
+                "game_id": GAME, "query": "(", "regex": true,
+            }),
+        )
+        .unwrap_err();
+    assert!(format!("{error:?}").contains("Invalid regular expression"));
+    assert!(
+        fixture
+            .server
+            .execute(
+                "search_files",
+                json!({
+                    "game_id": GAME, "query": "",
+                })
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn search_scopes_follow_the_connections_draft_and_separate_game_config() {
+    let fixture = search_fixture();
+    let original = fs::read(&fixture.active).unwrap();
+    for (scope, total) in [("all", 3), ("active", 1), ("inactive", 2), ("config", 1)] {
+        let result = fixture.call(
+            "search_files",
+            json!({"query": "Gun_Revolver", "scope": scope}),
+        );
+        assert_eq!(result["total"], total, "scope: {scope}");
+        if scope == "config" {
+            assert!(result["hits"][0]["mod_id"].is_null());
+            assert!(result["hits"][0]["mod_name"].is_null());
+            assert_disk_path(
+                &result["hits"][0]["path"],
+                fixture.root.join("game-config/settings.xml"),
+            );
+        }
+    }
+    fixture.call("set_active", json!({"ids": [A], "active": true}));
+    fixture.call("set_active", json!({"ids": [B], "active": false}));
+    assert_eq!(
+        fixture.call(
+            "search_files",
+            json!({"query": "Gun_Revolver", "scope": "active"})
+        )["total"],
+        2
+    );
+    assert_eq!(
+        fixture.call(
+            "search_files",
+            json!({"query": "Gun_Revolver", "scope": "inactive"})
+        )["total"],
+        1
+    );
+    assert_eq!(fs::read(&fixture.active).unwrap(), original);
+}
+
+#[test]
+fn search_schema_declares_read_only_and_requires_a_query() {
+    let tools = super::schema::tools();
+    let search = tools
+        .iter()
+        .find(|tool| tool.name == "search_files")
+        .unwrap();
+    let annotations = search.annotations.as_ref().unwrap();
+    assert_eq!(annotations.read_only_hint, Some(true));
+    assert_eq!(annotations.destructive_hint, Some(false));
+    assert_eq!(search.input_schema["required"], json!(["game_id", "query"]));
+}
+
+fn filtered_search_fixture() -> Fixture {
+    let fixture = Fixture::new();
+    for file in [
+        "Defs/search.xml",
+        "Languages/English/search.xml",
+        ".git/config",
+        "Source/search.cs",
+        "Textures/search.txt",
+        "notes.txt",
+    ] {
+        write_search_file(&fixture, &format!("game/Mods/A/{file}"), "filtered-marker");
+    }
+    fixture
+}
+
+#[test]
+fn search_reuses_every_app_file_filter() {
+    let fixture = filtered_search_fixture();
+    assert_eq!(
+        fixture.call("search_files", json!({"query": "filtered-marker"}))["total"],
+        6
+    );
+    assert_eq!(
+        fixture.call(
+            "search_files",
+            json!({"query": "filtered-marker", "data_files_only": true})
+        )["total"],
+        2
+    );
+    for flag in [
+        "skip_translations",
+        "skip_git",
+        "skip_source",
+        "skip_textures",
+    ] {
+        let mut args = json!({"query": "filtered-marker"});
+        args[flag] = json!(true);
+        assert_eq!(
+            fixture.call("search_files", args)["total"],
+            5,
+            "filter: {flag}"
+        );
+    }
+    let result = fixture.call(
+        "search_files",
+        json!({
+            "query": "filtered-marker", "data_files_only": true, "skip_translations": true,
+            "skip_git": true, "skip_source": true, "skip_textures": true,
+        }),
+    );
+    assert_eq!(result["total"], 1);
+    assert_eq!(result["hits"][0]["file"], "Defs/search.xml");
+}
+
+#[test]
+fn search_pages_are_stable_and_stop_after_the_last_match() {
+    let fixture = search_fixture();
+    let all = fixture.call("search_files", json!({"query": "Gun_Revolver"}));
+    for offset in 0..3 {
+        let result = fixture.call(
+            "search_files",
+            json!({"query": "Gun_Revolver", "offset": offset, "limit": 1}),
+        );
+        assert_eq!(result["hits"], json!([all["hits"][offset]]));
+        assert_eq!(result["total"], 3);
+        assert_eq!(
+            result["next_offset"],
+            if offset < 2 {
+                json!(offset + 1)
+            } else {
+                Value::Null
+            }
+        );
+        assert_eq!(result["truncated"], false);
+    }
+    let empty = fixture.call(
+        "search_files",
+        json!({"query": "Gun_Revolver", "offset": usize::MAX}),
+    );
+    assert_eq!(empty["hits"], json!([]));
+    assert!(empty["next_offset"].is_null());
+}
+
+#[test]
+fn search_caps_pages_and_reports_the_engines_result_limit() {
+    let fixture = Fixture::new();
+    let cap = crate::file_search::MAX_HITS as usize;
+    write_search_file(
+        &fixture,
+        "game/Mods/A/Defs/limit.xml",
+        &"limit-marker\n".repeat(cap + 1),
+    );
+    let first = fixture.call("search_files", json!({"query": "limit-marker"}));
+    assert_eq!(first["hits"].as_array().unwrap().len(), 50);
+    assert_eq!(first["total"], cap);
+    assert_eq!(first["result_limit"], cap);
+    assert_eq!(first["truncated"], true);
+    let wide = fixture.call(
+        "search_files",
+        json!({"query": "limit-marker", "limit": 10000}),
+    );
+    assert_eq!(wide["hits"].as_array().unwrap().len(), 200);
+    let last = fixture.call(
+        "search_files",
+        json!({"query": "limit-marker", "offset": cap - 1}),
+    );
+    assert_eq!(last["hits"].as_array().unwrap().len(), 1);
+    assert_eq!(last["hits"][0]["line"], cap);
+    assert!(last["next_offset"].is_null());
+    assert_eq!(last["truncated"], true);
 }

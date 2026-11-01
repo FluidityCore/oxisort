@@ -3,6 +3,8 @@
 //! kind; every path searched comes from the backend's own scan.
 
 mod jobs;
+mod page;
+mod roots;
 mod walk;
 
 use oxisort_core::SearchLayout;
@@ -10,7 +12,9 @@ use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
 
 pub use jobs::FileSearches;
-pub use walk::{Root, search};
+pub use page::{SearchPage, search_page};
+pub use roots::resolve_roots;
+pub use walk::{MAX_HITS, Root, search};
 
 use crate::error::CommandError;
 

@@ -54,6 +54,9 @@ impl Session {
         match name {
             "list_mods" => self.list(key, decode(args)?),
             "get_mod" => self.get(key, &decode::<Id>(args)?.id),
+            "search_files" => {
+                super::search::execute(&self.state, key, &self.drafts[key].active, args)
+            }
             "set_mod_note" => super::notes::set(&self.state, key, args),
             "bulk_tag" => super::notes::bulk(&self.state, key, args),
             "set_active" => self.set_active(key, decode(args)?),
@@ -129,18 +132,29 @@ impl Session {
             .take(limit)
             .collect();
         let next = filter.offset.saturating_add(context.mods.len());
-        Ok(
-            json!({ "game_id": key, "mods": context.mods, "total": total,
-            "next_offset": (next < total).then_some(next), "instructions": context.instructions }),
-        )
+        let mods = self.state.with_game(key, |game| {
+            context
+                .mods
+                .iter()
+                .map(|found| context_mod(found, game))
+                .collect::<Vec<_>>()
+        })?;
+        Ok(json!({ "game_id": key, "mods": mods, "total": total,
+            "next_offset": (next < total).then_some(next), "instructions": context.instructions }))
     }
 
     fn get(&self, key: &str, id: &str) -> Result<Value, CommandError> {
         self.require_ids(key, &[id.to_string()])?;
         let notes = list_notes::load(&self.state.config_dir, key);
         self.state.with_game(key, |game| {
-            let context = mod_exchange::context(key, &game.select(&[id.into()]), &self.drafts[key].active, &notes);
-            json!({ "game_id": key, "mod": context.mods.first(), "details": game.select(&[id.into()]).first() })
+            let context = mod_exchange::context(
+                key,
+                &game.select(&[id.into()]),
+                &self.drafts[key].active,
+                &notes,
+            );
+            let found = context.mods.first().map(|found| context_mod(found, game));
+            json!({ "game_id": key, "mod": found, "details": game.select(&[id.into()]).first() })
         })
     }
 
@@ -205,6 +219,12 @@ impl Session {
         draft.baseline = Some(draft.active.clone());
         Ok(json!({ "active": draft.active, "saved": true }))
     }
+}
+
+fn context_mod(found: &mod_exchange::ContextMod, game: &LoadedGame) -> Value {
+    let mut value = json!(found);
+    value["path"] = json!(game.mod_folder(&found.id));
+    value
 }
 
 fn matches_filter(found: &mod_exchange::ContextMod, filter: &Filter) -> bool {
