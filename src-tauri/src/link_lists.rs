@@ -1,9 +1,11 @@
 //! Remote mod lists hosted by Rentry or Steam Workshop.
 
 use std::collections::HashMap;
+use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
-use oxisort_core::RemoteVersion;
+use oxisort_core::{GameAdapter, GamePaths, RemoteVersion};
 use reqwest::Url;
 use reqwest::header::{COOKIE, REFERER, SET_COOKIE};
 use serde::{Deserialize, Serialize};
@@ -246,6 +248,31 @@ pub fn fetch_collection(link: &str) -> Result<Vec<String>, CommandError> {
         .and_then(reqwest::blocking::Response::text)
         .map_err(|error| CommandError::Network(error.to_string()))?;
     collection_children(&text)
+}
+
+/// Reads the Workshop collection at `link` and maps it onto the installed mods.
+/// `cached` is the catalog already in memory; without it the saved one is used.
+pub fn read_collection(
+    link: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    base: &Path,
+    key: &str,
+    cached: Option<Arc<Catalog>>,
+    is_installed: impl Fn(&str) -> bool,
+) -> Result<ImportedList, CommandError> {
+    let children = fetch_collection(link)?;
+    let remote = adapter.installed_remote_versions(paths)?;
+    let catalog = match cached {
+        Some(found) => Some(found),
+        None => crate::catalog::load(base, key, adapter)?.map(Arc::new),
+    };
+    Ok(map_collection(
+        &children,
+        &remote,
+        catalog.as_deref(),
+        is_installed,
+    ))
 }
 
 pub fn map_collection(

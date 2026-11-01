@@ -64,6 +64,7 @@ import { useFileSearch } from "@/hooks/useFileSearch";
 import { useFolderStats } from "@/hooks/useFolderStats";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
+import { usePendingImport } from "@/hooks/usePendingImport";
 import { useSortReview } from "@/hooks/useSortReview";
 import { useIntegrity } from "@/hooks/useIntegrity";
 import { useLastSave } from "@/hooks/useLastSave";
@@ -213,6 +214,11 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     () => void list.sort(),
   );
   const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
+  usePendingImport(gameId, ready, {
+    notes: files.sharedNotes,
+    onShowMissing,
+    onSort: () => void sortReview.request(),
+  });
   const integrity = useIntegrity(gameId, ready);
   const lastSave = useLastSave(gameId, ready?.scan ?? null);
   useReloadLoadTimes(ready?.scan ?? null);

@@ -16,7 +16,23 @@
     "Paths": "此實例的資料夾",
     "PathsHelp": "使用相同的遊戲與設定資料夾，但設定與歷史記錄全新開始。",
     "Clone": "此實例的副本",
-    "CloneHelp": "同時複製其設定、歷史記錄、清單、備註與規則。"
+    "CloneHelp": "同時複製其設定、歷史記錄、清單、備註與規則。",
+    "List": "清單…",
+    "ListHelp": "使用相同的資料夾，並從連結、合輯、檔案或存檔匯入模組清單。"
+  },
+  "fromList": {
+    "source": "清單來源",
+    "Link": "分享連結（Rentry 或 PrivateBin）",
+    "Collection": "Steam 工作坊合輯",
+    "File": "清單檔案",
+    "Save": "存檔",
+    "LinkLabel": "清單連結",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "合輯網址或 ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "建立實例時再選擇檔案。",
+    "imported": "清單已匯入 — 已安裝：{{active}}，缺少：{{missing}}。",
+    "missing": "缺少的模組"
   },
   "delete": {
     "menu": "刪除…",

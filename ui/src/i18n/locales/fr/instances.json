@@ -16,7 +16,23 @@
     "Paths": "Les dossiers de cette instance",
     "PathsHelp": "Les mêmes dossiers de jeu et de configuration, avec des réglages et un historique vierges.",
     "Clone": "Une copie de cette instance",
-    "CloneHelp": "Copie aussi ses réglages, son historique, ses listes, ses notes et ses règles."
+    "CloneHelp": "Copie aussi ses réglages, son historique, ses listes, ses notes et ses règles.",
+    "List": "Une liste…",
+    "ListHelp": "Les mêmes dossiers, avec la liste de mods d’un lien, d’une collection, d’un fichier ou d’une sauvegarde."
+  },
+  "fromList": {
+    "source": "Source de la liste",
+    "Link": "Lien partagé (Rentry ou PrivateBin)",
+    "Collection": "Collection du Workshop Steam",
+    "File": "Fichier de liste",
+    "Save": "Partie sauvegardée",
+    "LinkLabel": "Lien de la liste",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "URL ou identifiant de la collection",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Vous choisirez le fichier à la création de l’instance.",
+    "imported": "Liste importée — installés : {{active}}, manquants : {{missing}}.",
+    "missing": "Mods manquants"
   },
   "delete": {
     "menu": "Supprimer…",

@@ -31,7 +31,12 @@ const MANIFEST: &str = "instance.json";
 const SCRATCH: &str = ".restore";
 /// Left out of clones and backups: the game's saves backups are big and belong
 /// to the installation, not to the instance's setup.
-const NOT_COPIED: &[&str] = &["backups", "instance-order.json", ".playtime.json"];
+const NOT_COPIED: &[&str] = &[
+    "backups",
+    "instance-order.json",
+    ".playtime.json",
+    crate::instance_import::PENDING,
+];
 const MAX_NAME_CHARS: usize = 40;
 const MAX_ID_CHARS: usize = 30;
 

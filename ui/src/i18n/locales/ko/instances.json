@@ -16,7 +16,23 @@
     "Paths": "이 인스턴스의 폴더",
     "PathsHelp": "같은 게임 폴더와 설정 폴더를 사용하되, 설정과 기록은 새로 시작합니다.",
     "Clone": "이 인스턴스의 복사본",
-    "CloneHelp": "설정, 기록, 목록, 메모, 규칙도 함께 복사합니다."
+    "CloneHelp": "설정, 기록, 목록, 메모, 규칙도 함께 복사합니다.",
+    "List": "목록에서…",
+    "ListHelp": "같은 폴더를 사용하고, 링크·컬렉션·파일·저장 게임의 모드 목록을 가져옵니다."
+  },
+  "fromList": {
+    "source": "목록 출처",
+    "Link": "공유 링크 (Rentry 또는 PrivateBin)",
+    "Collection": "Steam 창작마당 컬렉션",
+    "File": "목록 파일",
+    "Save": "저장 게임",
+    "LinkLabel": "목록 링크",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "컬렉션 URL 또는 ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "인스턴스를 만들 때 파일을 선택합니다.",
+    "imported": "목록을 가져왔습니다 — 설치됨: {{active}}, 누락: {{missing}}.",
+    "missing": "누락된 모드"
   },
   "delete": {
     "menu": "삭제…",

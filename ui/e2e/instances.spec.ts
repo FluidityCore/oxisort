@@ -496,3 +496,102 @@ test.describe("sharing an instance", () => {
     await expect(app.page.getByRole("dialog")).toHaveCount(0);
   });
 });
+
+const LIST_LINK =
+  "# RimWorld mod list\n1. Core {packageid: ludeon.rimworld}\n2. Gone {packageid: test.mod.gone}";
+
+/** Fills the New instance dialog to start from a list, and presses Create. */
+async function createFromList(app: App, name: string, source: RegExp, text?: string) {
+  await chooseInstanceItem(app, "New instance…");
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill(name);
+  await dialog.getByRole("radio", { name: /A list…/ }).check();
+  await dialog.getByRole("radio", { name: source }).check();
+  if (text !== undefined)
+    await dialog.getByRole("textbox", { name: /^(List link|Collection)/ }).fill(text);
+  await dialog.getByRole("button", { name: "Create" }).click();
+}
+
+async function ownList(app: App, id: string): Promise<string[]> {
+  const saved = await readJson<{ ids: string[] }>(join(instanceDir(app, id), "active-list.json"));
+  return saved.ids;
+}
+
+test.describe("an instance made from a list", () => {
+  test.use({
+    rentry: LIST_LINK,
+    collections: [{ id: "9000", children: ["4001", "4002"] }],
+    dialogFile: "list.xml",
+  });
+
+  test("a shared link becomes its list and offers the missing mods and sorting", async ({
+    app,
+  }) => {
+    await createFromList(app, "From link", /Shared link/, "https://rentry.co/example");
+    await expect(instanceButton(app)).toContainText("From link");
+    await expect.poll(() => listIds(app.page, "active")).toEqual(["ludeon.rimworld"]);
+    await expect(app.page.getByText("List imported — installed: 1, missing: 1.")).toBeVisible();
+    const toast = app.page.locator("[data-sonner-toast]", { hasText: "List imported" });
+    await expect(toast.getByRole("button", { name: "Missing mods" })).toBeVisible();
+    await expect(toast.getByRole("button", { name: "Sort", exact: true })).toBeVisible();
+    expect(await ownList(app, "from-link")).toEqual(["ludeon.rimworld", "test.mod.gone"]);
+    await chooseInstanceItem(app, "Default");
+    await expect.poll(() => listIds(app.page, "active")).not.toEqual(["ludeon.rimworld"]);
+  });
+
+  test("a Workshop collection maps its items through the catalog", async ({ app }) => {
+    const dir = join(app.sandbox.configDir, "rimworld");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, "catalog.json"),
+      JSON.stringify({
+        version: 1,
+        database: {
+          "4001": { name: "Odd Case", packageId: "test.mod.oddcase" },
+          "4002": { name: "Gone", packageId: "test.mod.gone" },
+        },
+      }),
+    );
+    await createFromList(app, "From collection", /Steam Workshop collection/, "9000");
+    await expect(instanceButton(app)).toContainText("From collection");
+    await expect.poll(() => listIds(app.page, "active")).toEqual(["test.mod.oddcase"]);
+    expect(await ownList(app, "from-collection")).toEqual(["test.mod.oddcase", "test.mod.gone"]);
+  });
+
+  test("a list file and a saved game are read from the picked path", async ({ app }) => {
+    const path = join(app.sandbox.root, "list.xml");
+    await writeFile(path, modsConfigXml(["ludeon.rimworld", "test.mod.oddcase"]), "utf8");
+    await createFromList(app, "From file", /List file/);
+    await expect(instanceButton(app)).toContainText("From file");
+    await expect
+      .poll(() => listIds(app.page, "active"))
+      .toEqual(["ludeon.rimworld", "test.mod.oddcase"]);
+
+    const save =
+      "<savegame><meta><modIds><li>test.mod.oddcase</li><li>ludeon.rimworld</li></modIds></meta></savegame>";
+    await writeFile(path, save, "utf8");
+    await createFromList(app, "From save", /Saved game/);
+    await expect(instanceButton(app)).toContainText("From save");
+    await expect
+      .poll(() => listIds(app.page, "active"))
+      .toEqual(["test.mod.oddcase", "ludeon.rimworld"]);
+  });
+
+  test("a link that can't be read reports the error and leaves no instance", async ({ app }) => {
+    await createFromList(app, "Broken", /Shared link/, "not a link");
+    const dialog = app.page.getByRole("dialog");
+    await expect(dialog.getByText(/Invalid list URL/)).toBeVisible();
+    await expect(instanceButton(app)).toContainText("Default");
+    expect(await exists(instanceDir(app, "broken"))).toBe(false);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await instanceButton(app).click();
+    await expect(app.page.getByRole("menuitem", { name: "Broken" })).toHaveCount(0);
+  });
+
+  test("an inaccessible collection leaves no instance either", async ({ app }) => {
+    await createFromList(app, "No collection", /Steam Workshop collection/, "123456");
+    await expect(app.page.getByRole("dialog").getByText(/collection unavailable/i)).toBeVisible();
+    expect(await exists(instanceDir(app, "no-collection"))).toBe(false);
+    await expect(instanceButton(app)).toContainText("Default");
+  });
+});

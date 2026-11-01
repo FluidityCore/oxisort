@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { instanceSeed } from "./instanceSeed";
+import { instanceSeed, listOrigin } from "./instanceSeed";
 
 const separate = { enabled: false, gameDir: "  /games/old version  ", copyConfig: true };
 
@@ -24,4 +24,16 @@ test("ordinary starts keep their original meaning", () => {
     kind: "Paths",
     from: "example@source",
   });
+});
+
+test("typed list origins need text and picked ones never do", () => {
+  expect(listOrigin("Link", "  https://rentry.co/abc ")).toEqual({
+    kind: "Link",
+    link: "https://rentry.co/abc",
+  });
+  expect(listOrigin("Collection", "9000")).toEqual({ kind: "Collection", link: "9000" });
+  expect(listOrigin("Link", "   ")).toBeNull();
+  expect(listOrigin("Collection", "")).toBeNull();
+  expect(listOrigin("File", "ignored")).toEqual({ kind: "File" });
+  expect(listOrigin("Save", "")).toEqual({ kind: "Save" });
 });

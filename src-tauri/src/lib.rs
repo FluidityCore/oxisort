@@ -18,6 +18,7 @@ pub mod github_mods;
 pub mod github_releases;
 pub mod history;
 pub mod ignored_issues;
+pub mod instance_import;
 pub mod instances;
 pub mod launch_options;
 pub mod link_lists;
@@ -114,6 +115,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             instance_commands::clear_instance_cover,
             instance_commands::instance_cover,
             instance_commands::create_instance,
+            instance_commands::create_instance_from_list,
+            instance_commands::take_pending_import,
             instance_commands::separate_instance,
             instance_commands::pick_instance_game_dir,
             instance_commands::rename_instance,
