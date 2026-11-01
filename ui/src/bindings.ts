@@ -30,7 +30,10 @@ export const commands = {
 	 *  backup and created again. The UI calls it only after the user agreed.
 	 */
 	regenerateActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("regenerate_active", { gameId, activeIds })),
-	/**  Returns the migration notice once per instance, after a successful scan. */
+	/**
+	 *  Returns the migration notice once per instance, after a successful scan, only
+	 *  while another instance of the game shares the game's config folder.
+	 */
 	takeActiveListNotice: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("take_active_list_notice", { gameId })),
 	/**  The lists saved so far, newest first. */
 	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
