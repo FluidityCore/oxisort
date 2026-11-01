@@ -2,7 +2,10 @@
   "dialog": {
     "title": "故障排除",
     "description": "用于修复崩溃或运行异常的游戏。重置的文件会移到回收站，因此可以恢复。",
+    "configTitle": "游戏配置",
     "noResets": "没有可重置的配置文件。",
+    "verifyLabel": "验证游戏文件",
+    "verifyDescription": "Steam 会检查游戏文件，并下载缺失或损坏的文件。不会删除任何内容。",
     "verifyFiles": "通过 Steam 验证游戏文件",
     "openConfigFolder": "打开配置文件夹"
   },

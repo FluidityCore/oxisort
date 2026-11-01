@@ -2,7 +2,10 @@
   "dialog": {
     "title": "Troubleshooting",
     "description": "Fixes for a game that crashes or misbehaves. Reset files go to the trash, so they can be restored.",
+    "configTitle": "Game configuration",
     "noResets": "No config files to reset.",
+    "verifyLabel": "Verify game files",
+    "verifyDescription": "Steam checks the game's files and downloads any that are missing or damaged. Nothing is deleted.",
     "verifyFiles": "Verify game files through Steam",
     "openConfigFolder": "Open config folder"
   },
