@@ -2797,11 +2797,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxisort-gog"
+version = "0.1.0"
+dependencies = [
+ "winreg",
+]
+
+[[package]]
 name = "oxisort-rimworld"
 version = "0.1.0"
 dependencies = [
  "flate2",
  "oxisort-core",
+ "oxisort-gog",
  "oxisort-steam",
  "rayon",
  "roxmltree",
