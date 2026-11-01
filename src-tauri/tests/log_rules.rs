@@ -4,7 +4,7 @@ use oxisort_core::GameAdapter;
 use oxisort_rimworld::RimWorld;
 use regex::RegexBuilder;
 
-const SAMPLES: [(&str, &str); 7] = [
+const SAMPLES: [(&str, &str); 8] = [
     (
         "cross_reference",
         "Could not resolve cross-reference: No Verse.ThingDef named MissingWeapon found to give to Verse.RecipeDef Make_MissingWeapon",
@@ -32,6 +32,10 @@ const SAMPLES: [(&str, &str); 7] = [
     (
         "duplicate_def",
         "Duplicate def: TestWeapon. The same defName is used by more than one def.",
+    ),
+    (
+        "patch_failed",
+        "[Oxisort patches (default)] Patch operation Verse.PatchOperationReplace(Defs/ThingDef[defName=\"Gun_Test\"]/statBases/Mass) failed",
     ),
 ];
 
