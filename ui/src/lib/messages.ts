@@ -32,6 +32,8 @@ export function describeError(error: CommandError): string {
       });
     case "File":
       return error.detail;
+    case "DamagedGameFile":
+      return t("errors.damagedGameFile", { path: error.detail.path, detail: error.detail.message });
     case "AlreadyRunning":
       return t("errors.alreadyRunning");
     case "Network":

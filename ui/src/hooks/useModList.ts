@@ -4,15 +4,11 @@ import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
+import { useSaveList } from "@/hooks/useSaveList";
 import { describeError, noActiveList } from "@/lib/messages";
 import { loadSort } from "@/lib/sortPreference";
 import type { Mod, ScanResult } from "@/lib/types";
-import {
-  initialModListState,
-  listToSave,
-  missingActive,
-  modListReducer,
-} from "@/state/modListReducer";
+import { initialModListState, missingActive, modListReducer } from "@/state/modListReducer";
 
 /** Scans a game's mods and keeps the active/inactive lists. */
 export function useModList(gameId: string, onShowMissing: () => void) {
@@ -65,27 +61,9 @@ export function useModList(gameId: string, onShowMissing: () => void) {
     [gameId],
   );
 
-  /**
-   * Writes the active list to the game (mod ids only) and the dividers to Oxisort's
-   * config. Resolves to whether it was saved.
-   */
-  const save = useCallback(async () => {
-    if (state.status !== "ready") return false;
-    const ids = listToSave(state);
-    const result = await commands.saveActive(gameId, ids);
-    if (result.status === "error") {
-      toast.error(describeError(result.error));
-      return false;
-    }
-    const kept = await commands.saveDividers(gameId, state.dividers);
-    if (kept.status === "error") toast.error(describeError(kept.error));
-    const dividers = kept.status === "ok" ? state.dividers : state.savedDividers;
-    dispatch({ type: "saved", ids, dividers });
-    toast.success(t("mods.toast.saved", { count: state.active.length }));
-    return true;
-  }, [gameId, state]);
+  const saving = useSaveList(gameId, state, dispatch);
 
-  return { state, dispatch, scan, sort, save };
+  return { state, dispatch, scan, sort, ...saving };
 }
 
 async function notifyIndependentList(gameId: string): Promise<void> {

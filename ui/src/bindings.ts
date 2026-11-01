@@ -25,6 +25,11 @@ export const commands = {
 	 *  else: dividers and notes live in Oxisort's own config.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
+	/**
+	 *  Saves like `save_active`, but a game file that can't be parsed is kept as a
+	 *  backup and created again. The UI calls it only after the user agreed.
+	 */
+	regenerateActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("regenerate_active", { gameId, activeIds })),
 	/**  Returns the migration notice once per instance, after a successful scan. */
 	takeActiveListNotice: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("take_active_list_notice", { gameId })),
 	/**  The lists saved so far, newest first. */
@@ -793,6 +798,14 @@ export type CommandError =
 { kind: "Cycle"; detail: string[][] } | 
 /**  Reading or writing a game file failed. */
 { kind: "File"; detail: string } | 
+/**
+ *  A game file Oxisort writes can't be parsed, so the list can't be saved into it.
+ *  The user may choose to regenerate it from the current list.
+ */
+{ kind: "DamagedGameFile"; detail: {
+	path: string,
+	message: string,
+} } | 
 /**  The copy of this game (by id) that Oxisort started is still running. */
 { kind: "AlreadyRunning"; detail: string } | 
 /**  A download failed (no connection, timeout, HTTP error…). */

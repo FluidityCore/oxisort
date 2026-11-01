@@ -7,6 +7,7 @@
   "unavailable": "Kullanılamıyor: {{detail}}",
   "cycle": "Bağımlılık döngüleri: {{cycles}}",
   "alreadyRunning": "Oyun zaten çalışıyor.",
+  "damagedGameFile": "{{path}} bozuk ve okunamıyor: {{detail}}",
   "network": "İndirme başarısız: {{detail}}",
   "internal": "Beklenmeyen hata: {{detail}}",
   "issue": {
