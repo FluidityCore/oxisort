@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "Duplicate mods",
-    "description": "These mods are installed in more than one folder. Oxisort uses the first copy; delete the ones you don't want.",
+    "description": "Choose which copy to use, or delete unwanted copies.",
     "none": "No duplicate mods.",
     "used": "In use",
     "version": "Version {{version}}",
     "noVersion": "No version",
     "modified": "Modified {{date}}",
     "protected": "Official and Workshop copies can't be deleted here.",
-    "select": "Select {{path}}"
+    "select": "Select {{path}}",
+    "use": "Use {{path}}"
   },
   "unreadable": {
     "title": "Unreadable mods",
