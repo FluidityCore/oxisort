@@ -14,6 +14,12 @@
   },
   "detected": "Erkannt: {{path}}",
   "notDetected": "Nicht erkannt",
+  "diagnosticLog": {
+    "title": "Diagnoseprotokoll",
+    "enable": "Diagnoseprotokoll",
+    "help": "Schreibt Debug-Details in die eigene Protokolldatei von Oxisort. Warnungen und Fehler werden immer protokolliert. Die Einstellung gilt sofort; aktiviere sie, bevor du ein Problem nachstellst, und teile die Datei über Datei → Ordner → Oxisort-Protokolle.",
+    "failed": "Das Diagnoseprotokoll konnte nicht geändert werden: {{message}}"
+  },
   "watchFolders": {
     "title": "Mod-Ordner",
     "watch": "Erneut scannen, wenn sich die Mod-Ordner ändern",

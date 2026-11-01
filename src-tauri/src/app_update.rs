@@ -43,6 +43,7 @@ fn release_api_url() -> Result<String, CommandError> {
 }
 
 fn unavailable(detail: &str) -> CommandError {
+    log::warn!("update check failed: {detail}");
     CommandError::Network(format!("Couldn't check for updates: {detail}"))
 }
 

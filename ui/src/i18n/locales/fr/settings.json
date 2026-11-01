@@ -14,6 +14,12 @@
   },
   "detected": "Détecté : {{path}}",
   "notDetected": "Non détecté",
+  "diagnosticLog": {
+    "title": "Journal de diagnostic",
+    "enable": "Journal de diagnostic",
+    "help": "Écrit les détails de débogage dans le fichier journal propre à Oxisort. Les avertissements et les erreurs sont toujours enregistrés. Le réglage s'applique tout de suite ; activez-le avant de reproduire un problème et partagez le fichier via Fichier → Dossiers → Journaux d'Oxisort.",
+    "failed": "Impossible de modifier le journal de diagnostic : {{message}}"
+  },
   "watchFolders": {
     "title": "Dossiers de mods",
     "watch": "Analyser de nouveau quand les dossiers de mods changent",

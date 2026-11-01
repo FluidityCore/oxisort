@@ -79,7 +79,7 @@ pub fn recover(base: &Path) {
         if history.session.is_some() {
             history.finish();
             if let Err(error) = history.save(&dir) {
-                eprintln!("play history recovery: {error:?}");
+                log::warn!("play history recovery: {error:?}");
             }
         }
     }

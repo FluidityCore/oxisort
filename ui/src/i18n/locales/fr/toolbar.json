@@ -17,6 +17,7 @@
     "game": "Dossier du jeu",
     "config": "Configuration du jeu",
     "logs": "Journaux",
+    "appLogs": "Journaux d'Oxisort",
     "modRoot": "Mods : {{source}}",
     "app": "Configuration d'Oxisort"
   },

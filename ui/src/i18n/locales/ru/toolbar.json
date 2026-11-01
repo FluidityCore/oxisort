@@ -17,6 +17,7 @@
     "game": "Папка игры",
     "config": "Конфигурация игры",
     "logs": "Журналы",
+    "appLogs": "Журналы Oxisort",
     "modRoot": "Моды: {{source}}",
     "app": "Конфигурация Oxisort"
   },

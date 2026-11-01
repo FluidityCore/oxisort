@@ -93,10 +93,13 @@ fn collect(results: Vec<(Database, Update)>) -> Outcome {
                 outcome.report.updated.push(database);
                 outcome.catalog = outcome.catalog.or(catalog);
             }
-            Err(error) => outcome
-                .report
-                .failed
-                .push(DatabaseFailure { database, error }),
+            Err(error) => {
+                log::warn!("{} update failed: {error:?}", database.label());
+                outcome
+                    .report
+                    .failed
+                    .push(DatabaseFailure { database, error });
+            }
         }
     }
     outcome

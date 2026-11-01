@@ -12,6 +12,8 @@ export function folderLabel(id: FolderId): string {
       return t("toolbar.folders.config");
     case "Logs":
       return t("toolbar.folders.logs");
+    case "AppLogs":
+      return t("toolbar.folders.appLogs");
     case "ModRoot":
       return t("toolbar.folders.modRoot", { source: sourceLabel(id.label) });
     case "App":

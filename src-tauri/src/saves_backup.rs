@@ -99,7 +99,7 @@ fn expired(ordered: &[PathBuf], keep: usize) -> &[PathBuf] {
 fn prune(dir: &Path, keep: usize) {
     for path in expired(&backups(dir), keep) {
         if let Err(error) = fs::remove_file(path) {
-            eprintln!("saves backup: can't delete {}: {error}", path.display());
+            log::warn!("saves backup: can't delete {}: {error}", path.display());
         }
     }
 }
@@ -171,11 +171,11 @@ pub fn start(job: BackupJob) {
         .name("saves-backup".into())
         .spawn(move || {
             if let Err(error) = run(&job, &today()) {
-                eprintln!("saves backup failed: {error:?}");
+                log::error!("saves backup failed: {error:?}");
             }
         });
     if let Err(error) = spawned {
-        eprintln!("saves backup can't start: {error}");
+        log::error!("saves backup can't start: {error}");
     }
 }
 

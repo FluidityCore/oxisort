@@ -14,6 +14,12 @@
   },
   "detected": "Detectada: {{path}}",
   "notDetected": "Não detectada",
+  "diagnosticLog": {
+    "title": "Registro de diagnóstico",
+    "enable": "Registro de diagnóstico",
+    "help": "Grava os detalhes de depuração no arquivo de registro próprio do Oxisort. Avisos e erros são sempre registrados. Vale na hora; ative antes de reproduzir um problema e compartilhe o arquivo em Arquivo → Pastas → Registros do Oxisort.",
+    "failed": "Não foi possível alterar o registro de diagnóstico: {{message}}"
+  },
   "watchFolders": {
     "title": "Pastas de mods",
     "watch": "Escanear novamente quando as pastas de mods mudarem",

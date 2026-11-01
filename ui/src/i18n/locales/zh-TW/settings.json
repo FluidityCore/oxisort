@@ -14,6 +14,12 @@
   },
   "detected": "已偵測到：{{path}}",
   "notDetected": "未偵測到",
+  "diagnosticLog": {
+    "title": "診斷日誌",
+    "enable": "啟用診斷日誌",
+    "help": "將除錯詳細資訊寫入 Oxisort 自己的日誌檔。警告和錯誤一律會記錄。設定會立即生效；重現問題前請先開啟，並透過「檔案 → 資料夾 → Oxisort 日誌」分享該檔案。",
+    "failed": "無法變更診斷日誌：{{message}}"
+  },
   "watchFolders": {
     "title": "Mod 資料夾",
     "watch": "Mod 資料夾變更時重新掃描",

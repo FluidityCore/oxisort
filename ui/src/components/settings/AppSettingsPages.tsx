@@ -1,5 +1,6 @@
 import { AppUpdatesSection } from "@/components/settings/AppUpdatesSection";
 import { AppearanceSections } from "@/components/settings/AppearanceSection";
+import { DiagnosticLogSection } from "@/components/settings/DiagnosticLogSection";
 import { EditorSection } from "@/components/settings/EditorSection";
 import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { StartupSection } from "@/components/settings/StartupSection";
@@ -20,6 +21,7 @@ export function AppSettingsPages({ tab }: { tab: AppTab | null }) {
         <WatchFoldersSection />
         <AppUpdatesSection />
         <EditorSection />
+        <DiagnosticLogSection />
       </SettingsPanel>
       <SettingsPanel active={tab === "steamcmd"}>
         <SteamCmdSection />

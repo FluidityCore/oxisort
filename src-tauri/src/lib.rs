@@ -7,6 +7,7 @@ pub mod community_rules;
 pub mod database_source;
 pub mod database_update;
 pub mod dates;
+pub mod diagnostic_log;
 pub mod error;
 pub mod external_editor;
 mod file_lock;
@@ -139,6 +140,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_database_source,
             settings_commands::set_update_databases_on_start,
             settings_commands::set_watch_mod_folders,
+            settings_commands::set_diagnostic_log,
             mod_watch_commands::start_mod_watch,
             mod_watch_commands::stop_mod_watch,
             settings_commands::set_skip_dependency_review,
@@ -306,6 +308,8 @@ pub fn run() {
                 Some(dir) if !dir.is_empty() => dir.into(),
                 _ => app.path().app_config_dir()?,
             };
+            let diagnostic = settings::load_app(&config_dir).diagnostic_log;
+            diagnostic_log::start(app.handle(), &config_dir, diagnostic);
             app.manage(AppState::new(config_dir));
             if window_state::enabled() {
                 window_state::maximize_on_first_run(app)?;
@@ -314,6 +318,7 @@ pub fn run() {
         })
         .run(tauri::generate_context!());
     if let Err(error) = result {
+        log::error!("error while running oxisort: {error}");
         eprintln!("error while running oxisort: {error}");
         std::process::exit(1);
     }

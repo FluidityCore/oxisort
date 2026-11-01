@@ -14,6 +14,12 @@
   },
   "detected": "감지됨: {{path}}",
   "notDetected": "감지되지 않음",
+  "diagnosticLog": {
+    "title": "진단 로그",
+    "enable": "진단 로그 사용",
+    "help": "Oxisort 자체 로그 파일에 디버그 정보를 기록합니다. 경고와 오류는 항상 기록됩니다. 즉시 적용되며, 문제를 재현하기 전에 켜고 파일 → 폴더 → Oxisort 로그에서 파일을 공유하세요.",
+    "failed": "진단 로그를 변경하지 못했습니다: {{message}}"
+  },
   "watchFolders": {
     "title": "모드 폴더",
     "watch": "모드 폴더가 바뀌면 다시 검색",

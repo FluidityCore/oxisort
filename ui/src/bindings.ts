@@ -110,6 +110,8 @@ export const commands = {
 	setDatabaseSource: (gameId: string, database: Database, source: DatabaseSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_database_source", { gameId, database, source })),
 	setUpdateDatabasesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_update_databases_on_start", { enabled })),
 	setWatchModFolders: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_watch_mod_folders", { enabled })),
+	/**  Turns the diagnostic log on or off. It applies at once, with no restart. */
+	setDiagnosticLog: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_diagnostic_log", { enabled })),
 	/**
 	 *  Starts watching the mod folders the last scan of `game_id` found, and the
 	 *  Workshop `.acf` files, and returns at once. After each burst of changes
@@ -636,6 +638,8 @@ export type AppSettings_Deserialize = {
 	editor_args?: string,
 	/**  Scan again when the mod folders or the Workshop `.acf` change on disk. */
 	watch_mod_folders?: boolean,
+	/**  Log debug detail to Oxisort's log file, not only warnings and errors. */
+	diagnostic_log?: boolean,
 };
 
 /**  Settings that belong to the app, not to one game. */
@@ -661,6 +665,8 @@ export type AppSettings_Serialize = {
 	editor_args: string,
 	/**  Scan again when the mod folders or the Workshop `.acf` change on disk. */
 	watch_mod_folders: boolean,
+	/**  Log debug detail to Oxisort's log file, not only warnings and errors. */
+	diagnostic_log: boolean,
 };
 
 export type AppUpdate = {
@@ -1014,7 +1020,9 @@ export type Folder = {
 	id: FolderId,
 };
 
-export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
+export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | 
+/**  Oxisort's own log files. */
+{ kind: "AppLogs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
 
 /**  What one walk over a mod's folder finds. */
 export type FolderStats = FolderStats_Serialize | FolderStats_Deserialize;
