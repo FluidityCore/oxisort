@@ -108,6 +108,10 @@ impl GameAdapter for RimWorld {
                     id: "duplicate_def",
                     pattern: r"duplicate def",
                 },
+                KnownIssue {
+                    id: "patch_failed",
+                    pattern: r"patch operation .* failed",
+                },
             ],
             key_conflicts: &["key binding conflict"],
             mod_problems: &[
@@ -389,6 +393,7 @@ mod tests {
             "missing_texture",
             "null_reference_tick",
             "duplicate_def",
+            "patch_failed",
         ];
         let rules = RimWorld.log_rules();
 
