@@ -380,7 +380,7 @@ mod tests {
         let rules = RimWorld.log_rules();
         assert!(!rules.key_conflicts.is_empty());
         assert!(!rules.mod_problems.is_empty());
-        assert_eq!(rules.known_issues.len(), 7);
+        assert_eq!(rules.known_issues.len(), 8);
     }
 
     #[test]
