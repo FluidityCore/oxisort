@@ -133,5 +133,9 @@
     "keep": "Keep",
     "add": "Add",
     "remove": "Remove"
+  },
+  "views": {
+    "files": "Files",
+    "workshop": "Workshop"
   }
 }

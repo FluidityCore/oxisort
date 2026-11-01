@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
-import { AcfDialog } from "@/components/workshop/AcfDialog";
 import { ExportCollectionDialog } from "@/components/workshop/ExportCollectionDialog";
 import { SubscribeCollectionDialog } from "@/components/workshop/SubscribeCollectionDialog";
 import {
@@ -29,6 +28,8 @@ type WorkshopMenuProps = {
   downloadList: { count: number; onOpen: () => void };
   scan: ScanResult | null;
   onRescan: () => void;
+  /** Opens the Workshop tab, which lists what Steam and SteamCMD installed. */
+  onWorkshopItems: () => void;
 };
 
 /**
@@ -36,15 +37,14 @@ type WorkshopMenuProps = {
  * sends back (the toolbar is always mounted, so it can listen for them).
  */
 export function WorkshopMenu(props: WorkshopMenuProps) {
-  const { gameId, activeIds, scan, onRescan } = props;
-  const [acfOpen, setAcfOpen] = useState(false);
+  const { gameId, activeIds, onRescan } = props;
   const [exportOpen, setExportOpen] = useState(false);
   const subscription = useWorkshopSubscribe(gameId, onRescan);
   return (
     <>
       <WorkshopActions
         {...props}
-        onAcf={() => setAcfOpen(true)}
+        onAcf={props.onWorkshopItems}
         onExport={() => setExportOpen(true)}
       />
       <SubscribeCollectionDialog subscription={subscription} />
@@ -56,13 +56,6 @@ export function WorkshopMenu(props: WorkshopMenuProps) {
           onClose={() => setExportOpen(false)}
         />
       )}
-      <AcfDialog
-        gameId={gameId}
-        scan={scan}
-        open={acfOpen}
-        onOpenChange={setAcfOpen}
-        onRescan={onRescan}
-      />
     </>
   );
 }
