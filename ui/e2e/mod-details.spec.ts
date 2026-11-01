@@ -1,5 +1,5 @@
 import { expect, test, type App } from "./app";
-import { addMod } from "./sandbox";
+import { addMod, openedUrls } from "./sandbox";
 import { button, modRow } from "./ui";
 
 const SIZE = /^Size:\s*\d+(\.\d)? (B|KB|MB)$/;
@@ -22,7 +22,7 @@ test("a mod with preview, description and web page shows them", async ({ app }) 
     .poll(() => preview.evaluate((img) => (img as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
 
-  // Rich text tags are gone, line breaks stay.
+  // Rich text tags are formatting, not text; line breaks stay.
   const description = panel.getByTestId("mod-description");
   await expect(description).toHaveText("Test Mod A adds fake things.\nSecond line.");
   await expect(description).toHaveCSS("white-space", "pre-wrap");
@@ -32,6 +32,28 @@ test("a mod with preview, description and web page shows them", async ({ app }) 
     panel.getByRole("button", { name: "https://example.test/test-mod-a" }),
   ).toBeVisible();
   await expect(panel.getByText(SIZE)).toBeVisible();
+});
+
+test("a description keeps its formatting and its web links open in the browser", async ({
+  app,
+}) => {
+  await addMod(app.sandbox, "formatted", {
+    name: "Formatted Mod",
+    packageId: "test.mod.formatted",
+    description:
+      "&lt;b&gt;Bold&lt;/b&gt; and [i]italic[/i]\n[url=https://example.test/docs]Docs[/url] " +
+      "[url=javascript:alert(1)]Unsafe[/url] and &lt;script&gt;x&lt;/script&gt;\n" +
+      "[list][*]One[*]Two[/list]",
+  });
+  await button(app.page, "Rescan").click();
+  await select(app, "inactive", "test.mod.formatted");
+  const description = details(app).getByTestId("mod-description");
+  await expect(description.locator("span.font-bold")).toHaveText("Bold");
+  await expect(description.locator("li")).toHaveText(["One", "Two"]);
+  await expect(description).toContainText("<script>x</script>");
+  await expect(description.getByRole("link")).toHaveCount(1);
+  await description.getByRole("link", { name: "Docs" }).click();
+  await expect.poll(() => openedUrls(app.sandbox)).toEqual(["https://example.test/docs"]);
 });
 
 test("the summary shows above the description and in the row's tooltip", async ({ app }) => {
