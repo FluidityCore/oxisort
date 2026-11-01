@@ -51,3 +51,41 @@ fn a_game_that_exited_can_be_launched_again() {
         .start("game", short_lived)
         .expect("relaunch after exit");
 }
+
+#[test]
+fn monitored_process_closes_its_session_without_a_frontend_poll() {
+    let base = std::env::temp_dir().join(format!("oxisort-running-{}", std::process::id()));
+    let running = RunningGames::new(&base);
+    running
+        .start_tracked(&base, "example@played", short_lived)
+        .expect("launch");
+    let path = base.join("example@played/playtime.json");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    loop {
+        let text = std::fs::read_to_string(&path).expect("play history");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("valid history");
+        if value["session"].is_null() {
+            assert!(value["last_played"].is_string());
+            assert!(!base.join("example/playtime.json").exists());
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "monitor did not close session"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    drop(running);
+    std::fs::remove_dir_all(base).expect("clean up");
+}
+
+#[test]
+fn a_failed_spawn_never_records_a_play_session() {
+    let base = std::env::temp_dir().join(format!("oxisort-running-failed-{}", std::process::id()));
+    let running = RunningGames::new(&base);
+    let result = running.start_tracked(&base, "example", || {
+        Err(CommandError::File("spawn failed".into()))
+    });
+    assert!(result.is_err());
+    assert!(!base.join("example/playtime.json").exists());
+}
