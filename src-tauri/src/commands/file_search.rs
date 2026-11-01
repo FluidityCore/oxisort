@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::thread;
@@ -9,10 +8,10 @@ use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
 use crate::file_search::{
-    Filters, Root, SearchEvent, SearchOptions, SearchScope, build_matcher, search,
+    Filters, SearchEvent, SearchOptions, SearchScope, build_matcher, resolve_roots, search,
 };
 use crate::folders::{self, FolderId};
-use crate::state::{AppState, LoadedGame};
+use crate::state::AppState;
 use crate::url;
 
 /// What the search dialog can offer for a game.
@@ -79,36 +78,6 @@ pub fn start_file_search(
 #[specta::specta]
 pub fn cancel_file_search(state: State<'_, AppState>, search_id: String) {
     state.file_searches.cancel(&search_id);
-}
-
-fn resolve_roots(
-    state: &AppState,
-    game_id: &str,
-    scope: &SearchScope,
-) -> Result<Vec<Root>, CommandError> {
-    match scope {
-        SearchScope::Config => Ok(vec![Root {
-            mod_id: None,
-            folder: folders::path(state, game_id, &FolderId::Config)?,
-        }]),
-        SearchScope::Mods { mod_ids } => state.with_game(game_id, |game| mod_roots(game, mod_ids)),
-    }
-}
-
-/// The folder of each scanned mod in `ids`, once each (the first copy scanned,
-/// as everywhere else). Ids that aren't scanned mods are skipped.
-fn mod_roots(game: &LoadedGame, ids: &[String]) -> Vec<Root> {
-    let mut seen = HashSet::new();
-    ids.iter()
-        .filter(|id| seen.insert(id.as_str()))
-        .filter_map(|id| {
-            let folder = game.mod_folder(id).filter(|folder| folder.is_dir())?;
-            Some(Root {
-                mod_id: Some(id.clone()),
-                folder,
-            })
-        })
-        .collect()
 }
 
 /// Opens a file the search found, with the system's default program.

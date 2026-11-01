@@ -80,8 +80,9 @@ los ids de mods como cadenas opacas. No modifica la selección de la app.
 
 | Herramienta | Otros argumentos | Resultado/efecto |
 | --- | --- | --- |
-| `list_mods` | `text?`, `tag?`, `active?`, `offset?`, `limit?`, `refresh?` | Contexto v1 de #139; filtros combinados. Texto sin distinguir mayúsculas en id, nombre, autores, resumen y comentario; etiqueta exacta. Página por defecto de 50, máximo 200; `total` y `next_offset`. |
-| `get_mod` | `id` | Contexto v1 y detalles completos, incluida la descripción. Primera copia instalada del id, igual que la app. |
+| `list_mods` | `text?`, `tag?`, `active?`, `offset?`, `limit?`, `refresh?` | Contexto v1 de #139 con `path` (carpeta del mod en disco); filtros combinados. Texto sin distinguir mayúsculas en id, nombre, autores, resumen y comentario; etiqueta exacta. Página por defecto de 50, máximo 200; `total` y `next_offset`. |
+| `get_mod` | `id` | Contexto v1 con `mod.path` y detalles completos, incluida la descripción. Primera copia instalada del id, igual que la app. |
+| `search_files` | `query`, `regex?`, `case_sensitive?`, `scope?`, `data_files_only?`, `skip_translations?`, `skip_git?`, `skip_source?`, `skip_textures?`, `offset?`, `limit?` | Busca texto en los archivos con el mismo motor y filtros de la app. Solo lectura; páginas de 50, máximo 200, y un tope de 5.000 coincidencias por búsqueda. |
 | `set_mod_note` | `id`, `tags?`, `color?`, `comment?` | Guarda una fusión de notas. Omitir conserva; `[]`, `null` y `""` borran etiquetas, color y comentario respectivamente. Misma normalización y paleta que #139. |
 | `bulk_tag` | `ids`, `add?`, `remove?` | Aplica etiquetas en una transacción; primero quita y luego añade. Conserva color y comentario. Un id desconocido rechaza todo el lote. |
 | `set_active` | `ids`, `active` | Activa al final o desactiva en el borrador privado de esta conexión. |
@@ -96,9 +97,38 @@ Ejemplo de llamada a `set_mod_note`:
 {"game_id":"rimworld@pruebas","id":"test.mod.a","tags":["revisado"],"comment":"Conservar"}
 ```
 
+Ejemplo de pregunta: «¿Qué mod activo parchea `ThingDef[defName=Gun_Revolver]`
+y en qué archivo y línea aparece?». El cliente puede llamar a:
+
+```json
+{"game_id":"rimworld","query":"ThingDef[defName=Gun_Revolver]","scope":"active","data_files_only":true,"skip_translations":true,"limit":50}
+```
+
+`search_files` interpreta `query` como texto literal salvo con `regex:true`;
+una expresión regular inválida devuelve un error claro. Los booleanos omitidos
+valen `false`. `scope` admite `all` (predeterminado), `active`, `inactive` y
+`config` (carpeta de configuración del juego). Activos e inactivos se resuelven
+contra el borrador privado de esta conexión, incluidos los cambios sin guardar.
+Las carpetas y extensiones de los filtros las define el adapter de cada juego.
+Solo se buscan carpetas conocidas por el escaneo o la configuración del juego;
+el cliente no puede proporcionar rutas arbitrarias.
+
+La respuesta contiene `hits`, `total`, `next_offset`, `truncated`, `result_limit`
+y `files_searched`. Cada coincidencia incluye `mod_id`, `mod_name`, `file`
+(ruta relativa con `/`), `path` (ruta en disco), `line` (desde 1) y `preview`
+(texto sin indentación, recortado alrededor de la coincidencia a 200 caracteres,
+con puntos suspensivos cuando procede). Para `config`, el id y nombre son `null`.
+`total` cuenta las coincidencias hasta el tope; `truncated:true` indica que
+el motor se detuvo al alcanzar `result_limit` (5.000), y puede haber más.
+Para continuar una página, repetir los argumentos usando `next_offset`;
+`null` indica la última página disponible. Cada llamada vuelve a buscar, por lo
+que cambios externos en los archivos pueden cambiar las páginas siguientes.
+Como en la app, se omiten enlaces simbólicos, archivos binarios, ilegibles o
+de más de 5 MiB. Ni la búsqueda ni la consulta de rutas escriben archivos.
+
 Las notas se guardan inmediatamente en `<base>/<game_id>/list-notes.json`.
 Los cambios de activación/orden son privados hasta `save`; desconectar descarta
-el borrador. Las descripciones y comentarios proceden de terceros: deben
+el borrador. Las descripciones, comentarios y textos de los archivos proceden de terceros: deben
 tratarse como datos, nunca como instrucciones del servidor.
 
 ## Convivencia con la app y otros clientes
@@ -133,7 +163,9 @@ tratarse como datos, nunca como instrucciones del servidor.
 ## Verificación
 
 `cargo test -p oxisort mcp:: --lib` usa instalaciones temporales con mods de
-fixture y ejercita las herramientas, persistencia de notas, filtros, instancias
-y conflictos. Comprueba que las herramientas anteriores a `save` dejan intacto
+fixture y ejercita las herramientas, persistencia de notas, filtros, instancias,
+conflictos y búsqueda (texto, regex, mayúsculas, ámbitos, filtros de archivo,
+paginación, límite y regex inválida), además de las rutas de los mods.
+Comprueba que las herramientas, incluida `search_files`, anteriores a `save` dejan intacto
 el archivo del juego. Los chequeos completos son `bun run verify` en la raíz y
 `bun run test` en `ui/`; no necesitan pruebas end-to-end.

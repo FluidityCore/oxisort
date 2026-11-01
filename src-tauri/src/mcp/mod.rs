@@ -2,6 +2,7 @@
 mod notes;
 mod protocol;
 mod schema;
+mod search;
 mod session;
 #[cfg(test)]
 mod tests;
