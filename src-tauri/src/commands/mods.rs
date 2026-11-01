@@ -22,7 +22,7 @@ pub struct ScanResult {
     pub paths: GamePaths,
     pub game_version: Option<String>,
     pub report: ScanReport,
-    /// The game's own active list in load order, or `None` if it doesn't
+    /// This instance's active list in load order, or `None` if it doesn't
     /// exist yet (saving creates it).
     pub active: Option<Vec<String>>,
     /// Downloaded community rules, limited to the installed mods.
@@ -171,6 +171,20 @@ pub fn save_active(
     write_active_list(&state, &game_id, &active_ids)
 }
 
+/// Returns the migration notice once per instance, after a successful scan.
+#[tauri::command]
+#[specta::specta]
+pub async fn take_active_list_notice(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<bool, CommandError> {
+    state.adapter(&game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || crate::active_list::take_notice(&base, &game_id))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
 fn write_active_list(
     state: &AppState,
     game_id: &str,
@@ -182,11 +196,7 @@ fn write_active_list(
 }
 
 pub(crate) fn active_lock(paths: &GamePaths) -> Result<std::fs::File, CommandError> {
-    let dir = paths
-        .config_dir
-        .as_ref()
-        .ok_or_else(|| CommandError::Unavailable("no game config directory".into()))?;
-    crate::file_lock::exclusive(&dir.join(".oxisort-active.lock"))
+    crate::active_list::lock(paths)
 }
 
 pub(crate) fn write_active_unlocked(
@@ -197,7 +207,13 @@ pub(crate) fn write_active_unlocked(
     let adapter = state.adapter(game_id)?;
     let (paths, version) =
         state.with_game(game_id, |game| (game.paths.clone(), game.version.clone()))?;
-    adapter.write_active(&paths, active_ids)?;
+    crate::active_list::write_unlocked(
+        &state.config_dir,
+        game_id,
+        adapter.as_ref(),
+        &paths,
+        active_ids,
+    )?;
     // The game's file is already written: a history failure must not fail the save.
     let keep = history_commands::history_limit(&state.config_dir, game_id) as usize;
     if let Err(error) = history::record(
@@ -223,13 +239,7 @@ pub(crate) fn load(
     let mut report = adapter.scan_mods(&paths);
     let game_version = adapter.game_version(&paths);
     // Broken optional files shouldn't hide the mods: report them and go on.
-    let active = adapter.read_active(&paths).unwrap_or_else(|error| {
-        report.issues.push(issue(
-            paths.config_dir.clone().unwrap_or_default(),
-            error.to_string(),
-        ));
-        None
-    });
+    let active = load_active(base, game_id, adapter, &paths, &mut report);
     let rules = community_rules::load(base, game_id, adapter).unwrap_or_else(|error| {
         report
             .issues
@@ -251,6 +261,25 @@ pub(crate) fn load(
     let user = user_rules::load(base, game_id);
     let effective = user_rules::effective(rules.map(|(rules, _)| rules), &user);
     Ok((result, effective))
+}
+
+fn load_active(
+    base: &Path,
+    game_id: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    report: &mut ScanReport,
+) -> Option<Vec<String>> {
+    crate::active_list::load(base, game_id, adapter, paths).unwrap_or_else(|error| {
+        report.issues.push(issue(
+            paths.config_dir.clone().unwrap_or_default(),
+            format!("{error:?}"),
+        ));
+        crate::active_list::saved(base, game_id)
+            .ok()
+            .flatten()
+            .and_then(|own| own.ids)
+    })
 }
 
 fn issue(path: PathBuf, message: String) -> ScanIssue {

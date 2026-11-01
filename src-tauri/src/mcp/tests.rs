@@ -172,6 +172,8 @@ fn notes_merge_external_edits_and_preserve_dividers() {
 #[test]
 fn stale_save_conflicts_and_explicit_refresh_discards_the_draft() {
     let fixture = Fixture::new();
+    // Publish first: external changes belong only to the last writing instance.
+    fixture.call("save", json!({}));
     fixture.call("set_active", json!({"ids": [A], "active": true}));
     fs::write(&fixture.active, xml(&[A])).unwrap();
     let external = fs::read(&fixture.active).unwrap();
@@ -249,6 +251,36 @@ fn two_sessions_do_not_overwrite_each_others_saved_order() {
     );
     fixture.call("save", json!({}));
     assert!(other.execute("save", json!({"game_id": GAME})).is_err());
+}
+
+#[test]
+fn instances_sharing_paths_can_save_independent_mcp_drafts() {
+    let fixture = Fixture::new();
+    let instance = crate::instances::create(
+        &fixture.config,
+        GAME,
+        "Other",
+        &crate::instances::Seed::Paths { from: GAME.into() },
+    )
+    .unwrap();
+    fixture.call("set_active", json!({"ids": [A], "active": true}));
+    fixture
+        .server
+        .execute(
+            "set_active",
+            json!({
+                "game_id": instance.key, "ids": [B], "active": false,
+            }),
+        )
+        .unwrap();
+    fixture.call("save", json!({}));
+    let other = fixture
+        .server
+        .execute("save", json!({"game_id": instance.key}))
+        .unwrap();
+    assert_eq!(other["active"], json!([]));
+    assert_eq!(fixture.call("save", json!({}))["active"], json!([B, A]));
+    assert!(crate::active_list::take_notice(&fixture.config, GAME).unwrap());
 }
 
 #[test]

@@ -1,4 +1,5 @@
 {
+  "independentList": "Diese Instanz hat jetzt eine eigene Modliste. Die bisherige Liste bleibt erhalten; Änderungen anderer Instanzen wirken sich nicht darauf aus.",
   "label": "Instanz",
   "default": "Standard",
   "name": "Name der Instanz",

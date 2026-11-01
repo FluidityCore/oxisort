@@ -82,7 +82,8 @@ impl Session {
         }
         let (scan, rules) = mods::load(adapter.as_ref(), &configured, &self.state.config_dir, key)?;
         // An unreadable active list must fail, rather than become an empty baseline.
-        let baseline = adapter.read_active(&scan.paths)?;
+        let baseline =
+            crate::active_list::load(&self.state.config_dir, key, adapter.as_ref(), &scan.paths)?;
         if !keep {
             self.drafts.insert(
                 key.into(),
@@ -190,7 +191,14 @@ impl Session {
         let adapter = self.state.adapter(key)?;
         let configured = settings::load(&self.state.config_dir, key);
         let paths = settings::resolve_paths(adapter.as_ref(), &configured)?;
-        if paths != draft.paths || adapter.read_active(&paths)? != draft.baseline {
+        if paths != draft.paths
+            || crate::active_list::load_unlocked(
+                &self.state.config_dir,
+                key,
+                adapter.as_ref(),
+                &paths,
+            )? != draft.baseline
+        {
             return Err(conflict());
         }
         mods::write_active_unlocked(&self.state, key, &draft.active)?;

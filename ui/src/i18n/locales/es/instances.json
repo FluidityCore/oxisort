@@ -1,4 +1,5 @@
 {
+  "independentList": "Esta instancia ahora tiene su propia lista de mods. Se conservó su lista actual; cambiar otra instancia no la modificará.",
   "label": "Instancia",
   "default": "Predeterminada",
   "name": "Nombre de la instancia",

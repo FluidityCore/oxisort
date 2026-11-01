@@ -3,8 +3,8 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { INITIAL_ACTIVE, modsConfigXml } from "./sandbox";
-import { chooseMenuItem, listIds } from "./ui";
+import { INITIAL_ACTIVE, activeIds, modsConfigXml } from "./sandbox";
+import { button, chooseMenuItem, listIds, modRow } from "./ui";
 
 /** Where the Back up and Restore dialogs "pick" the file. */
 const ARCHIVE = "instance-backup.zip";
@@ -114,7 +114,7 @@ test("cloning copies the settings and the files of the instance, but not the sav
   expect(await exists(join(main, "backups", "Saves.zip"))).toBe(true);
 });
 
-test("each instance reads its own config folder and switching rescans with it", async ({ app }) => {
+test("changing the config folder keeps the instance's saved list", async ({ app }) => {
   const altConfig = join(app.sandbox.root, "alt-config");
   await mkdir(altConfig, { recursive: true });
   await writeFile(join(altConfig, "ModsConfig.xml"), modsConfigXml(["ludeon.rimworld"]), "utf8");
@@ -127,14 +127,46 @@ test("each instance reads its own config folder and switching rescans with it", 
   await section.getByRole("button", { name: "Save config folder" }).click();
   await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect.poll(() => listIds(app.page, "active")).toEqual(["ludeon.rimworld"]);
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
 
   await chooseInstanceItem(app, "Default");
   await expect(instanceButton(app)).toContainText("Default");
   await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
 
   await chooseInstanceItem(app, "Alt");
-  await expect.poll(() => listIds(app.page, "active")).toEqual(["ludeon.rimworld"]);
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
+});
+
+test("instances sharing game folders preserve independent active lists and order", async ({
+  app,
+}) => {
+  await createInstance(app, "Work");
+  await modRow(app.page, "inactive", "test.mod.oddcase").dblclick();
+  await button(app.page, "Save").click();
+  const work = [...INITIAL_ACTIVE, "test.mod.oddcase"];
+  await expect.poll(() => listIds(app.page, "active")).toEqual(work);
+  await chooseInstanceItem(app, "Default");
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
+  await button(app.page, "Save").click();
+  expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(INITIAL_ACTIVE);
+  await chooseInstanceItem(app, "Work");
+  await expect.poll(() => listIds(app.page, "active")).toEqual(work);
+  await button(app.page, "Save").click();
+  expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(work);
+  await chooseInstanceItem(app, "Default");
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
+});
+
+test("migration keeps the current list and shows the independence notice once per instance", async ({
+  app,
+}) => {
+  const notice = app.page.getByText(/This instance now has its own mod list/);
+  await expect(notice).toBeVisible();
+  const saved = join(app.sandbox.configDir, "rimworld", "active-list.json");
+  expect(await readJson(saved)).toEqual({ ids: INITIAL_ACTIVE });
+  await app.page.reload();
+  await expect.poll(() => listIds(app.page, "active")).toEqual(INITIAL_ACTIVE);
+  await expect(notice).toHaveCount(0);
 });
 
 test("names are unique and renaming changes only the name", async ({ app }) => {
@@ -336,6 +368,10 @@ test.describe("sharing an instance", () => {
     await writeFile(
       join(instanceDir(app, "work"), "settings.json"),
       JSON.stringify({ game_dir: app.sandbox.gameDir, config_dir: config }),
+    );
+    await writeFile(
+      join(instanceDir(app, "work"), "active-list.json"),
+      JSON.stringify({ ids: ["test.mod.oddcase", "test.mod.missing"] }),
     );
     await openLibrary(app);
     await app.page.context().grantPermissions(["clipboard-read", "clipboard-write"]);

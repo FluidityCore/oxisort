@@ -29,6 +29,7 @@ export function useModList(gameId: string, onShowMissing: () => void) {
       const kept = notes.status === "ok" ? notes.data : { dividers: [], mods: {} };
       dispatch({ type: "loaded", scan: result.data, sort: loadSort(), notes: kept });
       notifyLoaded(result.data, onShowMissing);
+      void notifyIndependentList(gameId);
     } else {
       dispatch({ type: "failed", message: describeError(result.error) });
     }
@@ -84,6 +85,13 @@ export function useModList(gameId: string, onShowMissing: () => void) {
   }, [gameId, state]);
 
   return { state, dispatch, scan, sort, save };
+}
+
+async function notifyIndependentList(gameId: string): Promise<void> {
+  const result = await commands.takeActiveListNotice(gameId);
+  if (result.status === "ok" && result.data) {
+    toast.info(t("instances.independentList"), { duration: 10000 });
+  }
 }
 
 function notifyLoaded(scan: ScanResult, onShowMissing: () => void) {

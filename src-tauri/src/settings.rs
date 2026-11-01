@@ -56,8 +56,8 @@ pub struct GameSettings {
     /// How many backups are kept; `None` keeps the default.
     pub backup_saves_keep: Option<u32>,
     /// Folder holding the game's config (e.g. its active mod list) instead of
-    /// the one the game uses by default; `None` keeps the default. Lets each
-    /// instance have its own.
+    /// the one the game uses by default; `None` keeps the default. Active
+    /// lists remain independent even when instances share this folder.
     pub config_dir: Option<PathBuf>,
     /// Leave the mods' load times out of the list. Off by default, so they
     /// show when the game reports them.
