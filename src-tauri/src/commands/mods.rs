@@ -190,8 +190,8 @@ pub async fn take_active_list_notice(
         }
         crate::active_list::take_notice(&base, &game_id)
     })
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))?
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
 }
 
 fn write_active_list(
