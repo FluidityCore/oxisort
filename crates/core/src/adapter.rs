@@ -281,6 +281,11 @@ pub trait GameAdapter: Send + Sync {
     fn mod_list_ids(&self, ids: &[String], _mods: &[Mod]) -> Vec<String> {
         ids.to_vec()
     }
+    /// The game's patch format, for patches over other mods kept in the
+    /// user's own patch mod; `None` when the game has none.
+    fn patches(&self) -> Option<&dyn crate::PatchFormat> {
+        None
+    }
     /// The game's active mod ids in load order, or `None` if the game hasn't
     /// written its active list yet.
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError>;
