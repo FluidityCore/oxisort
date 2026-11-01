@@ -20,3 +20,12 @@ export function useOpenModUrl(gameId: string) {
     });
   };
 }
+
+/** Opens a link from a description in the system browser; the backend allows only http(s). */
+export function useOpenWebUrl() {
+  return (url: string) => {
+    void commands.openWebUrl(url).then((result) => {
+      if (result.status === "error") toast.error(describeError(result.error));
+    });
+  };
+}

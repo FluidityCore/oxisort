@@ -154,6 +154,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,
+            files::open_web_url,
             deletion::delete_mods,
             mod_action_commands::delete_mods_keep_dds,
             mod_action_commands::delete_and_unsubscribe_mods,
