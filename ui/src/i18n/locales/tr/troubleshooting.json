@@ -2,7 +2,10 @@
   "dialog": {
     "title": "Sorun giderme",
     "description": "Çöken veya hatalı çalışan bir oyun için çözümler. Sıfırlanan dosyalar çöp kutusuna gider, böylece geri yüklenebilir.",
+    "configTitle": "Oyun yapılandırması",
     "noResets": "Sıfırlanacak yapılandırma dosyası yok.",
+    "verifyLabel": "Oyun dosyalarını doğrula",
+    "verifyDescription": "Steam oyunun dosyalarını denetler ve eksik ya da bozuk olanları indirir. Hiçbir şey silinmez.",
     "verifyFiles": "Oyun dosyalarını Steam üzerinden doğrula",
     "openConfigFolder": "Yapılandırma klasörünü aç"
   },

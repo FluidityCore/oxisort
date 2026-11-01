@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -12,6 +13,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { SteamUtility } from "@/bindings";
+import {
+  TroubleshootingRow,
+  TroubleshootingSection,
+} from "@/components/troubleshooting/TroubleshootingRow";
 import type { useSteamUtilities } from "@/hooks/useSteamUtilities";
 
 type SteamUtilitiesProps = { steam: ReturnType<typeof useSteamUtilities> };
@@ -24,32 +29,43 @@ const UTILITIES: SteamUtility[] = [
   "CleanOrphanEntries",
 ];
 
+/** Fixes that delete for good and make Steam download it all again, so they stand out. */
+const PERMANENT: SteamUtility[] = ["ResetGameFiles", "ResetWorkshopMods"];
+
 /** The fixes that delete files or ask Steam to verify and download again; each one confirms first. */
 export function SteamUtilities({ steam }: SteamUtilitiesProps) {
   const { t } = useTranslation();
   return (
-    <section className="flex flex-col gap-3 border-t pt-4">
-      <div>
-        <h3 className="text-sm font-semibold">{t("troubleshooting.steam.title")}</h3>
-        <p className="text-xs text-muted-foreground">{t("troubleshooting.steam.description")}</p>
-      </div>
-      <ul className="flex flex-col gap-3">
+    <>
+      <TroubleshootingSection
+        id="troubleshooting-steam"
+        title={t("troubleshooting.steam.title")}
+        description={
+          <p className="flex max-w-[60ch] items-start gap-2 text-sm text-muted-foreground">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+            {t("troubleshooting.steam.description")}
+          </p>
+        }
+      >
         {UTILITIES.map((utility) => (
-          <li key={utility} className="flex items-start gap-3 text-sm">
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">{t(`troubleshooting.steam.utilities.${utility}.label`)}</p>
-              <p className="text-xs text-muted-foreground">
-                {t(`troubleshooting.steam.utilities.${utility}.description`)}
-              </p>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => steam.request(utility)}>
-              {t(`troubleshooting.steam.utilities.${utility}.button`)}
-            </Button>
-          </li>
+          <TroubleshootingRow
+            key={utility}
+            label={t(`troubleshooting.steam.utilities.${utility}.label`)}
+            description={t(`troubleshooting.steam.utilities.${utility}.description`)}
+            action={
+              <Button
+                variant={PERMANENT.includes(utility) ? "destructive" : "outline"}
+                size="sm"
+                onClick={() => steam.request(utility)}
+              >
+                {t(`troubleshooting.steam.utilities.${utility}.button`)}
+              </Button>
+            }
+          />
         ))}
-      </ul>
+      </TroubleshootingSection>
       <ConfirmUtilityDialog steam={steam} />
-    </section>
+    </>
   );
 }
 

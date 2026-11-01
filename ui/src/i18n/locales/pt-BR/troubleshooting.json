@@ -2,7 +2,10 @@
   "dialog": {
     "title": "Solução de problemas",
     "description": "Correções para um jogo que trava ou se comporta mal. Os arquivos redefinidos vão para a lixeira, então podem ser restaurados.",
+    "configTitle": "Configuração do jogo",
     "noResets": "Nenhum arquivo de configuração para redefinir.",
+    "verifyLabel": "Verificar arquivos do jogo",
+    "verifyDescription": "A Steam verifica os arquivos do jogo e baixa os que faltam ou estão danificados. Nada é apagado.",
     "verifyFiles": "Verificar arquivos do jogo pela Steam",
     "openConfigFolder": "Abrir pasta de configuração"
   },
