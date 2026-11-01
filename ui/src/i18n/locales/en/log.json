@@ -86,6 +86,10 @@
     "duplicate_def": {
       "title": "Duplicate definition",
       "hint": "More than one mod defines the same game item. Update the involved mods or disable one of them, then tell the authors."
+    },
+    "patch_failed": {
+      "title": "Patch failed",
+      "hint": "A patch (an XML PatchOperation) didn't find what it changes, usually because the patched mod was updated. If it's one of your Oxisort patches, open Patches to review it; otherwise tell the patch's author."
     }
   },
   "minimap": "Log minimap",

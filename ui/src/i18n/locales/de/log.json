@@ -86,6 +86,10 @@
     "duplicate_def": {
       "title": "Doppelte Definition",
       "hint": "Mehrere Mods definieren denselben Spielinhalt. Aktualisiere die Mods oder deaktiviere einen davon und informiere die Autoren."
+    },
+    "patch_failed": {
+      "title": "Patch fehlgeschlagen",
+      "hint": "Ein Patch (eine XML-PatchOperation) hat nicht gefunden, was er ändert – meist weil der gepatchte Mod aktualisiert wurde. Ist es einer deiner Oxisort-Patches, öffne Patches, um ihn zu prüfen; sonst gib dem Autor Bescheid."
     }
   },
   "minimap": "Protokollübersicht",

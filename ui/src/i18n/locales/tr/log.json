@@ -86,6 +86,10 @@
     "duplicate_def": {
       "title": "Yinelenen tanım",
       "hint": "Birden fazla mod aynı oyun öğesini tanımlıyor. İlgili modları güncelleyin veya birini devre dışı bırakıp yazarlara bildirin."
+    },
+    "patch_failed": {
+      "title": "Yama başarısız",
+      "hint": "Bir yama (XML PatchOperation) değiştireceği şeyi bulamadı; genellikle yamalanan mod güncellendiği için. Oxisort yamalarından biriyse Yamalar'ı açıp gözden geçir; değilse yazarına bildir."
     }
   },
   "minimap": "Günlük mini haritası",
