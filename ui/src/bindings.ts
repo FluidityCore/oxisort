@@ -151,6 +151,11 @@ export const commands = {
 	 */
 	openModUrl: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_url", { gameId, modId })),
 	/**
+	 *  Opens a link found in text the app only displays, such as a mod's
+	 *  description. Only web pages, like [`open_mod_url`].
+	 */
+	openWebUrl: (url: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_web_url", { url })),
+	/**
 	 *  Moves the folders of scanned local mods to the recycle bin. Nothing is
 	 *  deleted if any id isn't scanned or comes from a protected source.
 	 */

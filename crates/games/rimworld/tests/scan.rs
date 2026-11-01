@@ -124,8 +124,8 @@ fn reads_description_url_and_preview() {
     assert_eq!(
         a.description.as_deref(),
         Some(
-            "Test Mod A adds fake things.
-Second line."
+            "<b>Test Mod A</b> adds fake things.
+<color=#ff0000>Second</color> line."
         )
     );
     assert_eq!(a.summary.as_deref(), Some("Test Mod A adds fake things."));

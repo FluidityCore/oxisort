@@ -3,10 +3,9 @@
 //! `*ByVersion` handling and `alternativePackageIds` adapted from RimSort
 //! app/models/metadata/metadata_factory.py (GPL-3.0). `descriptionsByVersion`
 //! is adapted from RimSort app/views/mod_info_panel.py (GPL-3.0), except that
-//! a matching version wins over `<description>` here, as in the game. Rich
-//! text tags in the description are handled after RimSort
-//! app/views/description_widget.py (GPL-3.0), which converts them to HTML where
-//! Oxisort drops them.
+//! a matching version wins over `<description>` here, as in the game. The
+//! description keeps its rich text and BBCode tags as written; the UI turns
+//! them into formatting and links.
 
 use std::collections::HashMap;
 
@@ -164,51 +163,16 @@ fn trimmed_text(node: Node) -> Option<String> {
 }
 
 /// All the text under `<description>`, tags included when they are written
-/// as child elements instead of escaped text, with the rich text tags removed.
+/// as child elements instead of escaped text. Rich text and BBCode tags stay
+/// in the text for the UI to format.
 fn description_text(node: Node) -> Option<String> {
     let raw: String = node
         .descendants()
         .filter(Node::is_text)
         .filter_map(|n| n.text())
         .collect();
-    let plain = strip_rich_text(&raw);
-    let plain = plain.trim();
-    (!plain.is_empty()).then(|| plain.to_string())
-}
-
-/// Tags Unity's rich text supports and mod authors use in descriptions.
-const RICH_TEXT_TAGS: [&str; 6] = ["b", "i", "color", "size", "material", "quad"];
-
-/// Removes `<b>`, `<i>`, `<color=…>`, `<size=…>` and their closing tags, keeping
-/// the text between them. Any other `<` is kept as written.
-fn strip_rich_text(text: &str) -> String {
-    let mut plain = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(start) = rest.find('<') {
-        plain.push_str(&rest[..start]);
-        let after = &rest[start..];
-        match after
-            .find('>')
-            .filter(|&end| is_rich_text_tag(&after[1..end]))
-        {
-            Some(end) => rest = &after[end + 1..],
-            None => {
-                plain.push('<');
-                rest = &after[1..];
-            }
-        }
-    }
-    plain.push_str(rest);
-    plain
-}
-
-/// `inner` is what sits between `<` and `>`: `b`, `/b`, `color=#fff`…
-fn is_rich_text_tag(inner: &str) -> bool {
-    let name = inner.trim_start_matches('/');
-    let name = name.split('=').next().unwrap_or_default().trim();
-    RICH_TEXT_TAGS
-        .iter()
-        .any(|tag| name.eq_ignore_ascii_case(tag))
+    let text = raw.trim();
+    (!text.is_empty()).then(|| text.to_string())
 }
 
 fn lowercase(ids: Vec<String>) -> Vec<String> {
@@ -321,7 +285,7 @@ mod tests {
             description(Some("1.7.4985 rev1269")).as_deref(),
             Some("New text")
         );
-        assert_eq!(description(Some("1.6")).as_deref(), Some("Old text"));
+        assert_eq!(description(Some("1.6")).as_deref(), Some("Old <b>text</b>"));
         assert_eq!(description(Some("1.8")).as_deref(), Some("Base"));
         assert_eq!(description(Some("1.5")).as_deref(), Some("Base"));
         assert_eq!(description(None).as_deref(), Some("Base"));
@@ -344,7 +308,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_description_and_url_without_rich_text_tags() {
+    fn reads_description_keeping_rich_text_tags_and_the_url() {
         let xml = concat!(
             "<ModMetaData><packageId>a.b</packageId>",
             "<url> https://example.test/a </url>",
@@ -356,7 +320,7 @@ mod tests {
         assert_eq!(about.url.as_deref(), Some("https://example.test/a"));
         assert_eq!(
             about.description.as_deref(),
-            Some("Bold and red\nbig it 1 < 2")
+            Some("<b>Bold</b> and <color=#ff0000>red</color>\n<size=20>big</size> <i>it</i> 1 < 2")
         );
     }
 
@@ -367,7 +331,7 @@ mod tests {
             "<description>Hello <b>world</b><![CDATA[<i>!</i>]]></description></ModMetaData>"
         );
         let about = parse_about(xml, None).expect("valid");
-        assert_eq!(about.description.as_deref(), Some("Hello world!"));
+        assert_eq!(about.description.as_deref(), Some("Hello world<i>!</i>"));
     }
 
     #[test]
