@@ -6,9 +6,9 @@
   "pick": "Parcourir…",
   "args": "Arguments de l'éditeur",
   "argsHelp": "Utilisez %path% à l'endroit où placer le dossier ou le fichier ; sans cela, il est ajouté à la fin.",
-  "save": "Enregistrer l'éditeur",
   "clear": "Retirer l'éditeur",
-  "saved": "Éditeur enregistré",
+  "clearConfirmTitle": "Retirer l'éditeur ?",
+  "clearConfirmBody": "Les dossiers de mods et les journaux ne proposeront plus de s'y ouvrir. Vous pouvez le reconfigurer à tout moment.",
   "cleared": "Éditeur retiré",
   "openInEditor": "Ouvrir dans l'éditeur",
   "saveError": "Impossible d'enregistrer l'éditeur"

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import { SettingToggle } from "@/components/settings/SettingToggle";
 import { commands, type GameSettings_Serialize } from "@/bindings";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useSavedToggle } from "@/hooks/useSavedToggle";
 
 type LastSaveSectionProps = {
@@ -25,11 +25,12 @@ export function LastSaveSection({ gameId, saved, onChanged }: LastSaveSectionPro
       <h3 id="settings-last-save" className="text-sm font-medium">
         {t("lastSave.settings.title")}
       </h3>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={compare} onCheckedChange={(next) => void change(next === true)} />
-        {t("lastSave.settings.compare")}
-      </label>
-      <p className="text-sm text-muted-foreground">{t("lastSave.settings.help")}</p>
+      <SettingToggle
+        label={t("lastSave.settings.compare")}
+        help={t("lastSave.settings.help")}
+        checked={compare}
+        onChange={(next) => void change(next)}
+      />
     </section>
   );
 }

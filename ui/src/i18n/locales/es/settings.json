@@ -7,12 +7,10 @@
     "game": "Juego",
     "sorting": "Orden",
     "appearance": "Apariencia",
-    "language": "Idioma",
-    "behavior": "Comportamiento",
-    "updates": "Actualizaciones",
+    "behavior": "Aplicación",
     "steamcmd": "SteamCMD",
     "textures": "Texturas",
-    "editor": "Editor externo"
+    "databases": "Bases de datos"
   },
   "detected": "Detectada: {{path}}",
   "notDetected": "No detectada",
@@ -25,8 +23,9 @@
     "failed": "No se pudieron vigilar las carpetas de mods: {{message}}"
   },
   "appUpdates": {
-    "title": "Acerca de / Actualizaciones",
+    "title": "Versión",
     "checkOnStart": "Buscar actualizaciones al iniciar",
+    "checkOnStartHelp": "Busca una versión más nueva de Oxisort cada vez que se abre y te avisa si la hay.",
     "checking": "Buscando…",
     "check": "Buscar actualizaciones"
   },
@@ -46,6 +45,7 @@
       "updated": "Lista No Version Warning actualizada: {{count}} mods."
     },
     "updateOnStart": "Actualizar las bases de datos al iniciar Oxisort",
+    "updateOnStartHelp": "Vuelve a descargar las bases de datos en segundo plano, para que los nombres y las reglas estén al día.",
     "source": "Origen de {{name}}",
     "default": "Origen predeterminado",
     "url": "URL personalizada",
@@ -63,6 +63,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "Reglas de orden de carga compartidas por la comunidad.",
+      "catalog": "Nombres y enlaces del Workshop de los mods que no están instalados.",
+      "replacements": "Reemplazos actualizados para mods desactualizados o abandonados.",
+      "no_version_warning": "Mods que se sabe que funcionan en cualquier versión del juego."
     }
   },
   "discard": {
@@ -98,8 +104,8 @@
     "viaSteam": "Iniciar a través de Steam",
     "argsPlaceholder": "Argumentos adicionales, p. ej. -popupwindow",
     "args": "Argumentos personalizados",
-    "argsHelp": "Se agregan después de los argumentos propios del juego. Usa comillas en los valores con espacios. También sirve la sintaxis de Steam: VAR=valor wrapper %command% args ejecuta el juego con ese wrapper y esas variables, salvo al lanzar por Steam, que solo recibe los argumentos (y macOS ignora los wrappers).",
-    "save": "Guardar opciones de inicio"
+    "argsHelp": "Se añaden después de los argumentos propios del juego. Pon comillas en los valores con espacios.",
+    "argsAdvanced": "También vale la sintaxis de Steam: VAR=valor wrapper %command% argumentos ejecuta el juego a través del wrapper con esas variables. Al iniciar a través de Steam solo se usan los argumentos, y macOS ignora los wrappers."
   },
   "runningGame": {
     "title": "{{game}} ya se está ejecutando",
@@ -111,12 +117,13 @@
     "installed": "Instalado",
     "notInstalled": "No instalado",
     "clearCache": "Borrar caché",
+    "clearCacheConfirmTitle": "¿Borrar la caché de SteamCMD?",
+    "clearCacheConfirmBody": "Elimina los archivos que SteamCMD guarda de descargas anteriores. Los mods ya descargados se quedan; la próxima descarga puede tardar más.",
     "reinstall": "Reinstalar SteamCMD",
     "install": "Instalar SteamCMD",
     "folder": "Carpeta de SteamCMD",
     "folderHelp": "Donde se guardan SteamCMD y sus descargas. Déjalo vacío para usar la carpeta propia de Oxisort.",
-    "validate": "Validar descargas",
-    "save": "Guardar opciones de SteamCMD"
+    "validate": "Validar descargas"
   },
   "todds": {
     "title": "Optimización de texturas (todds)",
@@ -125,7 +132,6 @@
     "install": "Instalar todds",
     "overwrite": "Sobrescribir texturas .dds existentes",
     "dryRun": "Simulación (solo lista lo que se haría)",
-    "save": "Guardar opciones de todds",
     "checking": "Comprobando…",
     "notInstalled": "No instalado",
     "installed": "Instalado",
@@ -142,5 +148,6 @@
     "reviewHelp": "Al ordenar se listan primero las dependencias de los mods activos que están inactivas o sin instalar.",
     "useAlternatives": "Aceptar mods alternativos como dependencia satisfecha",
     "alternativesHelp": "Un mod puede listar otros mods que reemplazan una de sus dependencias. Con esto activado, basta con tener cualquiera de ellos activo."
-  }
+  },
+  "advanced": "Avanzado"
 }

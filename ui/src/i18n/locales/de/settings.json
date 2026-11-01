@@ -7,12 +7,10 @@
     "game": "Spiel",
     "sorting": "Sortierung",
     "appearance": "Darstellung",
-    "language": "Sprache",
-    "behavior": "Verhalten",
-    "updates": "Updates",
+    "behavior": "Anwendung",
     "steamcmd": "SteamCMD",
     "textures": "Texturen",
-    "editor": "Externer Editor"
+    "databases": "Datenbanken"
   },
   "detected": "Erkannt: {{path}}",
   "notDetected": "Nicht erkannt",
@@ -25,8 +23,9 @@
     "failed": "Die Mod-Ordner konnten nicht überwacht werden: {{message}}"
   },
   "appUpdates": {
-    "title": "Info / Updates",
+    "title": "Version",
     "checkOnStart": "Beim Start nach Updates suchen",
+    "checkOnStartHelp": "Sucht bei jedem Start nach einer neueren Oxisort-Version und meldet sich, wenn es eine gibt.",
     "checking": "Wird geprüft…",
     "check": "Nach Updates suchen"
   },
@@ -46,6 +45,7 @@
       "updated": "No-Version-Warning-Liste aktualisiert: {{count}} Mods."
     },
     "updateOnStart": "Datenbanken beim Start von Oxisort aktualisieren",
+    "updateOnStartHelp": "Lädt die Datenbanken im Hintergrund neu herunter, damit Mod-Namen und Regeln aktuell bleiben.",
     "source": "Quelle für {{name}}",
     "default": "Standardquelle",
     "url": "Eigene URL",
@@ -63,6 +63,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "Von der Community geteilte Regeln für die Ladereihenfolge.",
+      "catalog": "Namen und Workshop-Links für Mods, die nicht installiert sind.",
+      "replacements": "Aktuelle Ersatz-Mods für veraltete oder aufgegebene Mods.",
+      "no_version_warning": "Mods, die bekanntermaßen mit jeder Spielversion funktionieren."
     }
   },
   "discard": {
@@ -98,8 +104,8 @@
     "viaSteam": "Über Steam starten",
     "argsPlaceholder": "Zusätzliche Argumente, z. B. -popupwindow",
     "args": "Eigene Argumente",
-    "argsHelp": "Werden nach den eigenen Argumenten des Spiels angehängt. Werte mit Leerzeichen in Anführungszeichen setzen. Auch die Syntax von Steam funktioniert: VAR=value wrapper %command% args startet das Spiel über den Wrapper mit diesen Variablen, außer beim Start über Steam, das nur die Argumente übernimmt (und macOS ignoriert Wrapper).",
-    "save": "Startoptionen speichern"
+    "argsHelp": "Werden nach den eigenen Argumenten des Spiels angehängt. Setze Werte mit Leerzeichen in Anführungszeichen.",
+    "argsAdvanced": "Auch die Steam-Syntax funktioniert: VAR=Wert wrapper %command% Argumente startet das Spiel über den Wrapper mit diesen Variablen. Beim Start über Steam werden nur die Argumente übernommen, und macOS ignoriert Wrapper."
   },
   "runningGame": {
     "title": "{{game}} läuft bereits",
@@ -111,12 +117,13 @@
     "installed": "Installiert",
     "notInstalled": "Nicht installiert",
     "clearCache": "Cache leeren",
+    "clearCacheConfirmTitle": "SteamCMD-Cache leeren?",
+    "clearCacheConfirmBody": "Löscht die Dateien, die SteamCMD von früheren Downloads aufbewahrt. Bereits heruntergeladene Mods bleiben; der nächste Download kann länger dauern.",
     "reinstall": "SteamCMD neu installieren",
     "install": "SteamCMD installieren",
     "folder": "SteamCMD-Ordner",
     "folderHelp": "Hier werden SteamCMD und seine Downloads abgelegt. Leer lassen, um den eigenen Ordner von Oxisort zu verwenden.",
-    "validate": "Downloads validieren",
-    "save": "SteamCMD-Optionen speichern"
+    "validate": "Downloads validieren"
   },
   "todds": {
     "title": "Texturoptimierung (todds)",
@@ -125,7 +132,6 @@
     "install": "todds installieren",
     "overwrite": "Vorhandene .dds-Texturen überschreiben",
     "dryRun": "Testlauf (nur auflisten, was getan würde)",
-    "save": "todds-Optionen speichern",
     "checking": "Wird geprüft…",
     "notInstalled": "Nicht installiert",
     "installed": "Installiert",
@@ -142,5 +148,6 @@
     "reviewHelp": "Beim Sortieren werden zuerst die Abhängigkeiten der aktiven Mods aufgelistet, die inaktiv oder nicht installiert sind.",
     "useAlternatives": "Alternative Mods als Erfüllung einer Abhängigkeit akzeptieren",
     "alternativesHelp": "Eine Mod kann andere Mods nennen, die eine ihrer Abhängigkeiten ersetzen. Ist dies aktiviert, genügt es, wenn eine davon aktiv ist."
-  }
+  },
+  "advanced": "Erweitert"
 }

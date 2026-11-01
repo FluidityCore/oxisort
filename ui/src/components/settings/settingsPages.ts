@@ -1,6 +1,6 @@
-export const GENERAL_TABS = ["appearance", "language", "behavior", "updates"] as const;
-export const TOOL_TABS = ["steamcmd", "textures", "editor"] as const;
-export const GAME_TABS = ["paths", "game", "sorting"] as const;
+export const GENERAL_TABS = ["appearance", "behavior"] as const;
+export const TOOL_TABS = ["steamcmd", "textures"] as const;
+export const GAME_TABS = ["paths", "game", "sorting", "databases"] as const;
 
 export type AppTab = (typeof GENERAL_TABS)[number] | (typeof TOOL_TABS)[number];
 export type GameTab = (typeof GAME_TABS)[number];

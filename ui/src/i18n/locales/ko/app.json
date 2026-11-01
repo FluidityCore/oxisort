@@ -27,8 +27,7 @@
     "auto": "자동 감지를 사용합니다"
   },
   "launch": {
-    "launched": "게임을 실행했습니다",
-    "optionsSaved": "실행 옵션을 저장했습니다"
+    "launched": "게임을 실행했습니다"
   },
   "install": {
     "installed": "{{name}}을(를) 설치했습니다"
@@ -67,7 +66,7 @@
     "duplicate": "복제",
     "cards": "카드",
     "list": "목록",
-    "startupTitle": "시작",
+    "startupTitle": "Oxisort를 열 때",
     "startup": "게임 화면에서 시작",
     "startupHelp": "끄면 Oxisort가 마지막으로 사용한 인스턴스를 엽니다.",
     "continue": "이어서 하기",

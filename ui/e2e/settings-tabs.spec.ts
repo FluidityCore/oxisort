@@ -3,15 +3,13 @@ import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 const PAGES = [
   "Appearance",
-  "Language",
-  "Behavior",
-  "Updates",
+  "Application",
   "SteamCMD",
   "Textures",
-  "External editor",
   "Folders",
   "Game",
   "Sorting",
+  "Databases",
 ];
 
 test("the settings are grouped in sidebar pages and each one shows only its own sections", async ({
@@ -21,9 +19,9 @@ test("the settings are grouped in sidebar pages and each one shows only its own 
   const dialog = settingsDialog(app.page);
   const sidebar = dialog.getByRole("navigation", { name: "Settings" });
   await expect(sidebar.getByRole("button")).toHaveText([
-    ...PAGES.slice(0, 7),
+    ...PAGES.slice(0, 4),
     "Default",
-    ...PAGES.slice(7),
+    ...PAGES.slice(4),
   ]);
   await expect(sidebar.getByRole("button", { name: "Folders" })).toHaveAttribute(
     "aria-current",
@@ -40,14 +38,14 @@ test("the settings are grouped in sidebar pages and each one shows only its own 
   await expect(dialog.getByRole("heading", { name: "Texture optimization (todds)" })).toBeVisible();
   await expect(dialog.getByRole("checkbox", { name: "Launch through Steam" })).toHaveCount(0);
 
-  await settingsTab(app.page, "Language");
+  await settingsTab(app.page, "Appearance");
   await expect(dialog.getByRole("combobox", { name: "Language" })).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Texture optimization (todds)" })).toHaveCount(
     0,
   );
 
-  await settingsTab(app.page, "Appearance");
-  await expect(dialog.getByRole("heading", { name: "Appearance" }).first()).toBeVisible();
+  await settingsTab(app.page, "Application");
+  await expect(dialog.getByRole("checkbox", { name: /Scan again/ })).toBeVisible();
   await expect(dialog.getByRole("combobox", { name: "Language" })).toHaveCount(0);
 });
 

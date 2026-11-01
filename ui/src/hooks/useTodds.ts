@@ -30,28 +30,36 @@ export function useTodds() {
     };
   }, []);
 
-  /** Runs a command that returns todds' new state, reporting its error. */
+  /** Runs a command that returns todds' new state, reporting its error, and its success if named. */
   const apply = async (
     run: () => ReturnType<typeof commands.installTodds>,
-    done: string,
-  ): Promise<void> => {
+    done?: string,
+  ): Promise<boolean> => {
     setBusy(true);
     const result = await run();
     setBusy(false);
     if (result.status === "error") {
       toast.error(describeError(result.error));
-      return;
+      return false;
     }
     show(result.data);
-    toast.success(done);
+    if (done) toast.success(done);
+    return true;
   };
 
-  const install = () => apply(() => commands.installTodds(), t("textures.installed"));
-  const change = (patch: Partial<ToddsSettings>) =>
+  const install = async () => {
+    await apply(() => commands.installTodds(), t("textures.installed"));
+  };
+  /** Changes the options on screen only, for typing; `save` keeps them. */
+  const edit = (patch: Partial<ToddsSettings>) =>
     setOptions((current) => current && { ...current, ...patch });
-  const save = async () => {
-    if (options) await apply(() => commands.setToddsOptions(options), t("textures.optionsSaved"));
+  /** Keeps the options on screen, with this change on top. */
+  const save = async (patch: Partial<ToddsSettings> = {}) => {
+    if (!options) return;
+    const next = { ...options, ...patch };
+    setOptions(next);
+    if (!(await apply(() => commands.setToddsOptions(next)))) setOptions(options);
   };
 
-  return { info, options, change, busy, install, save };
+  return { info, options, edit, busy, install, save };
 }

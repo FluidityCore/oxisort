@@ -28,10 +28,10 @@ export function useSteamCmd() {
     };
   }, []);
 
-  /** Runs a command that returns SteamCMD's new state, reporting its error. */
+  /** Runs a command that returns SteamCMD's new state, reporting its error, and its success if named. */
   const apply = async (
     run: () => ReturnType<typeof commands.installSteamcmd>,
-    done: string,
+    done?: string,
   ): Promise<void> => {
     setBusy(true);
     const result = await run();
@@ -41,12 +41,15 @@ export function useSteamCmd() {
       return;
     }
     show(result.data);
-    toast.success(done);
+    if (done) toast.success(done);
   };
 
   const install = () => apply(() => commands.installSteamcmd(), t("steamcmd.installed"));
-  const save = (next: string | null) =>
-    apply(() => commands.setSteamcmdOptions(next, validate), t("steamcmd.optionsSaved"));
+  /** Keeps the folder typed and the validate option, with this choice on top. */
+  const save = (nextValidate = validate) => {
+    setValidate(nextValidate);
+    return apply(() => commands.setSteamcmdOptions(folder.trim() || null, nextValidate));
+  };
 
   const clearCache = async () => {
     setBusy(true);
@@ -56,5 +59,5 @@ export function useSteamCmd() {
     else toast.success(t("steamcmd.cacheCleared"));
   };
 
-  return { info, folder, setFolder, validate, setValidate, busy, install, save, clearCache };
+  return { info, folder, setFolder, validate, busy, install, save, clearCache };
 }

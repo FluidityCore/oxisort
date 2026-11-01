@@ -40,8 +40,7 @@
     "upToDate": "Oxisort 已是最新版本"
   },
   "launch": {
-    "launched": "已啟動遊戲",
-    "optionsSaved": "已儲存啟動選項"
+    "launched": "已啟動遊戲"
   },
   "listFiles": {
     "view": "檢視",
@@ -67,7 +66,7 @@
     "duplicate": "複製",
     "cards": "卡片",
     "list": "清單",
-    "startupTitle": "啟動",
+    "startupTitle": "開啟 Oxisort 時",
     "startup": "啟動時顯示遊戲頁面",
     "startupHelp": "否則，Oxisort 會開啟上次使用的執行個體。",
     "continue": "繼續",

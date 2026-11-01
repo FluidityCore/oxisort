@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import { SettingToggle } from "@/components/settings/SettingToggle";
 import { commands, type GameSettings_Serialize } from "@/bindings";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useSavedToggle } from "@/hooks/useSavedToggle";
 
 type SortSectionProps = { gameId: string; saved: GameSettings_Serialize };
@@ -22,19 +22,18 @@ export function SortSection({ gameId, saved }: SortSectionProps) {
       <h3 id="settings-sort" className="text-sm font-medium">
         {t("settings.sort.title")}
       </h3>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={review} onCheckedChange={(next) => void changeReview(next === true)} />
-        {t("settings.sort.reviewDependencies")}
-      </label>
-      <p className="text-sm text-muted-foreground">{t("settings.sort.reviewHelp")}</p>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox
-          checked={alternatives}
-          onCheckedChange={(next) => void changeAlternatives(next === true)}
-        />
-        {t("settings.sort.useAlternatives")}
-      </label>
-      <p className="text-sm text-muted-foreground">{t("settings.sort.alternativesHelp")}</p>
+      <SettingToggle
+        label={t("settings.sort.reviewDependencies")}
+        help={t("settings.sort.reviewHelp")}
+        checked={review}
+        onChange={(next) => void changeReview(next)}
+      />
+      <SettingToggle
+        label={t("settings.sort.useAlternatives")}
+        help={t("settings.sort.alternativesHelp")}
+        checked={alternatives}
+        onChange={(next) => void changeAlternatives(next)}
+      />
     </section>
   );
 }

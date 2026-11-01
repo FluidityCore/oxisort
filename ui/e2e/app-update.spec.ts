@@ -19,7 +19,7 @@ test.describe("same app version", () => {
 
   test("manual check says the app is up to date", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Updates");
+    await settingsTab(app.page, "Application");
     await settingsDialog(app.page).getByRole("button", { name: "Check for updates" }).click();
     await expect(app.page.getByText("Oxisort is up to date")).toBeVisible();
   });
@@ -36,7 +36,7 @@ test.describe("startup checking disabled", () => {
   test("does not request releases on startup", async ({ app }) => {
     expect(app.releasesServer?.requests()).toBe(0);
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Updates");
+    await settingsTab(app.page, "Application");
     await expect(
       app.page.getByRole("checkbox", { name: "Check for updates on start" }),
     ).not.toBeChecked();

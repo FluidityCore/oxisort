@@ -1,6 +1,6 @@
 {
   "title": "言語",
   "description": "アプリ全体にすぐ反映されます。",
-  "system": "システム",
+  "systemOption": "システム（現在は{{language}}）",
   "saveError": "言語を保存できませんでした"
 }

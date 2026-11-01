@@ -17,7 +17,6 @@ import { useGameSettings } from "@/hooks/useGameSettings";
 export type GameSettingsCallbacks = {
   /** The folders the open instance uses now; null for any other instance. */
   paths: GamePaths_Serialize | null;
-  onClose: () => void;
   onFolderChanged: () => void;
   onCompareSaveChanged: (enabled: boolean) => void;
   onRecentDaysChanged: (days: number) => void;
@@ -47,6 +46,9 @@ export function GameSettingsPages({ tab, ...props }: GameSettingsPagesProps) {
       <SettingsPanel active={tab === "sorting"}>
         <SortingPage {...saved} />
       </SettingsPanel>
+      <SettingsPanel active={tab === "databases"}>
+        <DatabasesSection gameId={saved.gameId} saved={saved.settings} />
+      </SettingsPanel>
     </>
   );
 }
@@ -56,11 +58,8 @@ type PageProps = Omit<GameSettingsPagesProps, "tab"> & {
   game: GameInfo;
 };
 
-function PathsPage({ gameId, settings, game, paths, onClose, onFolderChanged }: PageProps) {
-  const onSaved = () => {
-    onClose();
-    onFolderChanged();
-  };
+/** Saving a folder keeps the dialog open; the list rescans behind it. */
+function PathsPage({ gameId, settings, game, paths, onFolderChanged: onSaved }: PageProps) {
   return (
     <>
       <GameFolderSection
@@ -81,10 +80,10 @@ function PathsPage({ gameId, settings, game, paths, onClose, onFolderChanged }: 
   );
 }
 
-function GamePage({ gameId, settings, game, onClose, onCompareSaveChanged }: PageProps) {
+function GamePage({ gameId, settings, game, onCompareSaveChanged }: PageProps) {
   return (
     <>
-      <LaunchSection gameId={gameId} game={game} saved={settings} onSaved={onClose} />
+      <LaunchSection gameId={gameId} game={game} saved={settings} />
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
       <LoadTimesSection gameId={gameId} saved={settings} />
       <SavesBackupSection gameId={gameId} saved={settings} />
@@ -98,7 +97,6 @@ function SortingPage({ gameId, settings, onRecentDaysChanged }: PageProps) {
       <SortSection gameId={gameId} saved={settings} />
       <IntegritySection gameId={gameId} saved={settings} />
       <RecentUpdatesSection gameId={gameId} saved={settings} onChanged={onRecentDaysChanged} />
-      <DatabasesSection gameId={gameId} saved={settings} />
     </>
   );
 }

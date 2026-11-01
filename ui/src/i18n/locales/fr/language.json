@@ -1,6 +1,6 @@
 {
   "title": "Langue",
   "description": "S'applique à toute l'application, immédiatement.",
-  "system": "Système",
+  "systemOption": "Système (actuellement {{language}})",
   "saveError": "Impossible d'enregistrer la langue"
 }

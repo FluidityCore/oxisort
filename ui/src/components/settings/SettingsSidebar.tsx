@@ -1,16 +1,14 @@
 import {
+  AppWindow,
   Check,
   ChevronDown,
-  Code,
+  Database,
   Download,
   FolderCog,
   Gamepad2,
   Image,
-  Languages,
   ListOrdered,
   Palette,
-  RefreshCw,
-  SlidersHorizontal,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,15 +33,13 @@ import { gameOf } from "@/lib/games";
 
 const ICONS: Record<AppTab | GameTab, ComponentType> = {
   appearance: Palette,
-  language: Languages,
-  behavior: SlidersHorizontal,
-  updates: RefreshCw,
+  behavior: AppWindow,
   steamcmd: Download,
   textures: Image,
-  editor: Code,
   paths: FolderCog,
   game: Gamepad2,
   sorting: ListOrdered,
+  databases: Database,
 };
 
 type GameGroup = { game: GameEntry; instances: Instance[] };
@@ -153,7 +149,7 @@ function GameSidebarGroup({ group, page, contextKey, onNavigate }: GameGroupProp
 function SidebarGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <h3 className="truncate px-2 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 className="truncate px-2 pb-1 text-[0.8125rem] font-semibold text-muted-foreground">
         {title}
       </h3>
       {children}

@@ -7,12 +7,10 @@
     "game": "Oyun",
     "sorting": "Sıralama",
     "appearance": "Görünüm",
-    "language": "Dil",
-    "behavior": "Davranış",
-    "updates": "Güncellemeler",
+    "behavior": "Uygulama",
     "steamcmd": "SteamCMD",
     "textures": "Dokular",
-    "editor": "Harici düzenleyici"
+    "databases": "Veritabanları"
   },
   "detected": "Algılandı: {{path}}",
   "notDetected": "Algılanamadı",
@@ -25,8 +23,9 @@
     "failed": "Mod klasörleri izlenemedi: {{message}}"
   },
   "appUpdates": {
-    "title": "Hakkında / Güncellemeler",
+    "title": "Sürüm",
     "checkOnStart": "Başlangıçta güncellemeleri denetle",
+    "checkOnStartHelp": "Her açılışta Oxisort'un daha yeni bir sürümünü arar ve varsa sana haber verir.",
     "checking": "Denetleniyor…",
     "check": "Güncellemeleri denetle"
   },
@@ -46,6 +45,7 @@
       "updated": "No Version Warning listesi güncellendi: {{count}} mod."
     },
     "updateOnStart": "Oxisort başlarken veritabanlarını güncelle",
+    "updateOnStartHelp": "Veritabanlarını arka planda yeniden indirir; böylece mod adları ve kurallar güncel kalır.",
     "source": "{{name}} kaynağı",
     "default": "Varsayılan kaynak",
     "url": "Özel URL",
@@ -63,6 +63,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "Topluluğun paylaştığı yükleme sırası kuralları.",
+      "catalog": "Kurulu olmayan modların adları ve Atölye bağlantıları.",
+      "replacements": "Eski veya terk edilmiş modlar için güncel alternatifler.",
+      "no_version_warning": "Her oyun sürümünde çalıştığı bilinen modlar."
     }
   },
   "discard": {
@@ -98,8 +104,8 @@
     "viaSteam": "Steam üzerinden başlat",
     "argsPlaceholder": "Ek bağımsız değişkenler, ör. -popupwindow",
     "args": "Özel bağımsız değişkenler",
-    "argsHelp": "Oyunun kendi bağımsız değişkenlerinden sonra eklenir. Boşluk içeren değerleri tırnak içine alın. Steam'in söz dizimi de çalışır: VAR=value wrapper %command% args oyunu bu değişkenlerle sarmalayıcı üzerinden çalıştırır; Steam üzerinden başlatırken yalnızca bağımsız değişkenler alınır (macOS ise sarmalayıcıları yok sayar).",
-    "save": "Başlatma seçeneklerini kaydet"
+    "argsHelp": "Oyunun kendi argümanlarından sonra eklenir. Boşluk içeren değerleri tırnak içine al.",
+    "argsAdvanced": "Steam söz dizimi de çalışır: VAR=değer wrapper %command% argümanlar oyunu bu değişkenlerle sarmalayıcı üzerinden başlatır. Steam üzerinden başlatırken yalnızca argümanlar kullanılır ve macOS sarmalayıcıları yok sayar."
   },
   "runningGame": {
     "title": "{{game}} zaten çalışıyor",
@@ -111,12 +117,13 @@
     "installed": "Kurulu",
     "notInstalled": "Kurulu değil",
     "clearCache": "Önbelleği temizle",
+    "clearCacheConfirmTitle": "SteamCMD önbelleği temizlensin mi?",
+    "clearCacheConfirmBody": "SteamCMD'nin önceki indirmelerden sakladığı dosyaları siler. İndirilmiş modlar kalır; sonraki indirme daha uzun sürebilir.",
     "reinstall": "SteamCMD'yi yeniden kur",
     "install": "SteamCMD'yi kur",
     "folder": "SteamCMD klasörü",
     "folderHelp": "SteamCMD'nin ve indirmelerinin tutulduğu yer. Oxisort'un kendi klasörünü kullanmak için boş bırakın.",
-    "validate": "İndirmeleri doğrula",
-    "save": "SteamCMD seçeneklerini kaydet"
+    "validate": "İndirmeleri doğrula"
   },
   "todds": {
     "title": "Doku optimizasyonu (todds)",
@@ -125,7 +132,6 @@
     "install": "todds'u kur",
     "overwrite": "Mevcut .dds dokularının üzerine yaz",
     "dryRun": "Deneme çalıştırması (yalnızca yapılacakları listele)",
-    "save": "todds seçeneklerini kaydet",
     "checking": "Denetleniyor…",
     "notInstalled": "Kurulu değil",
     "installed": "Kurulu",
@@ -142,5 +148,6 @@
     "reviewHelp": "Sıralama önce etkin modların devre dışı veya kurulu olmayan bağımlılıklarını listeler.",
     "useAlternatives": "Alternatif modları bağımlılığı karşılıyor say",
     "alternativesHelp": "Bir mod, bağımlılıklarından birinin yerini alan diğer modları listeleyebilir. Bu açıkken bunlardan herhangi birinin etkin olması yeterlidir."
-  }
+  },
+  "advanced": "Gelişmiş"
 }
