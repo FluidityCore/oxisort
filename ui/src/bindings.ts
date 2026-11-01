@@ -216,6 +216,14 @@ export const commands = {
 	 */
 	copyStats: (gameId: string, paths: string[]) => typedError<{ [key in string]: FolderStats_Serialize }, CommandError>(__TAURI_INVOKE("copy_stats", { gameId, paths })),
 	chooseModCopy: (gameId: string, modId: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("choose_mod_copy", { gameId, modId, path })),
+	patchOverview: (gameId: string) => typedError<PatchOverview_Serialize, CommandError>(__TAURI_INVOKE("patch_overview", { gameId })),
+	readPatch: (gameId: string, id: string) => typedError<PatchDraft_Serialize, CommandError>(__TAURI_INVOKE("read_patch", { gameId, id })),
+	savePatch: (gameId: string, draft: PatchDraft_Deserialize) => typedError<SavedPatch_Serialize, CommandError>(__TAURI_INVOKE("save_patch", { gameId, draft })),
+	deletePatch: (gameId: string, id: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_patch", { gameId, id })),
+	markPatchReviewed: (gameId: string, id: string) => typedError<null, CommandError>(__TAURI_INVOKE("mark_patch_reviewed", { gameId, id })),
+	listModDefs: (gameId: string, modId: string) => typedError<DefEntry[], CommandError>(__TAURI_INVOKE("list_mod_defs", { gameId, modId })),
+	readModDef: (gameId: string, modId: string, kind: string, name: string) => typedError<string, CommandError>(__TAURI_INVOKE("read_mod_def", { gameId, modId, kind, name })),
+	checkPatchPath: (gameId: string, path: string, targets: string[]) => typedError<PathCheck, CommandError>(__TAURI_INVOKE("check_patch_path", { gameId, path, targets })),
 	/**  Saves whether the panels open by themselves after a scan that finds something to review. */
 	setReviewIntegrityAfterScan: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_review_integrity_after_scan", { gameId, enabled })),
 	/**  Saves the folders of unreadable mods the user doesn't want to be told about. */
@@ -916,6 +924,15 @@ export type DatabaseSource = { kind: "default" } | { kind: "url"; value: string 
 export type DatabasesUpdate = {
 	updated: Database[],
 	failed: DatabaseFailure[],
+};
+
+/**  A definition a mod declares, which a patch can target. */
+export type DefEntry = {
+	/**  The definition's type, e.g. a game's kind of item or recipe. */
+	kind: string,
+	name: string,
+	/**  File that declares it, relative to the mod's folder. */
+	file: string,
 };
 
 /**  A mod whose folder couldn't be moved to the recycle bin. */
@@ -1701,6 +1718,114 @@ export type OfficialContent = {
 	installed: boolean,
 };
 
+/**  A patch to create (no id) or replace (its id). */
+export type PatchDraft = PatchDraft_Serialize | PatchDraft_Deserialize;
+
+/**  A patch to create (no id) or replace (its id). */
+export type PatchDraft_Deserialize = {
+	id?: string | null,
+	title: string,
+	targets: string[],
+	operations: string,
+};
+
+/**  A patch to create (no id) or replace (its id). */
+export type PatchDraft_Serialize = {
+	id: string | null,
+	title: string,
+	targets: string[],
+	operations: string,
+};
+
+export type PatchInfo = PatchInfo_Serialize | PatchInfo_Deserialize;
+
+export type PatchInfo_Deserialize = {
+	id: string,
+	title: string,
+	targets: PatchTarget_Deserialize[],
+	state: PatchState,
+	/**  Paths that find nothing or can't be evaluated. */
+	problems: PatchProblem[],
+	file: string,
+};
+
+export type PatchInfo_Serialize = {
+	id: string,
+	title: string,
+	targets: PatchTarget_Serialize[],
+	state: PatchState,
+	/**  Paths that find nothing or can't be evaluated. */
+	problems: PatchProblem[],
+	file: string,
+};
+
+export type PatchOverview = PatchOverview_Serialize | PatchOverview_Deserialize;
+
+export type PatchOverview_Deserialize = {
+	/**  The game has a patch format. */
+	supported: boolean,
+	patchModId?: string | null,
+	folder?: string | null,
+	patches: PatchInfo_Deserialize[],
+};
+
+export type PatchOverview_Serialize = {
+	/**  The game has a patch format. */
+	supported: boolean,
+	patchModId: string | null,
+	folder: string | null,
+	patches: PatchInfo_Serialize[],
+};
+
+export type PatchProblem = {
+	path: string,
+	check: PathCheck,
+};
+
+/**  How a patch stands against the mods it targets now. */
+export type PatchState = "ok" | 
+/**  A targeted mod changed since the patch was written or last reviewed. */
+"review" | 
+/**  One of its paths finds nothing (or can't be read) in the targeted mods. */
+"broken" | 
+/**  None of the targeted mods is installed. */
+"missingTargets";
+
+export type PatchTarget = PatchTarget_Serialize | PatchTarget_Deserialize;
+
+export type PatchTarget_Deserialize = {
+	modId: string,
+	name: string,
+	installed: boolean,
+	/**  The mod changed since the patch was written or last reviewed. */
+	changed: boolean,
+	/**  Version recorded then, and the installed one now. */
+	versionThen?: string | null,
+	versionNow?: string | null,
+};
+
+export type PatchTarget_Serialize = {
+	modId: string,
+	name: string,
+	installed: boolean,
+	/**  The mod changed since the patch was written or last reviewed. */
+	changed: boolean,
+	/**  Version recorded then, and the installed one now. */
+	versionThen: string | null,
+	versionNow: string | null,
+};
+
+/**  How a path into the definitions fares against the targeted mods. */
+export type PathCheck = 
+/**  It finds this many nodes. */
+{ kind: "Matches"; detail: number } | 
+/**  It is valid but finds nothing. */
+{ kind: "NoMatch" } | 
+/**  It uses syntax the checker doesn't evaluate; the game may still accept it. */
+{ kind: "Unsupported"; detail: string } | 
+/**  It can't be parsed. */
+{ kind: "Invalid"; detail: string };
+
 /**  What the imported list left to review when its instance is first opened. */
 export type PendingImport = PendingImport_Serialize | PendingImport_Deserialize;
 
@@ -1766,6 +1891,22 @@ export type RuleSet = {
 	relations: { [key in string]: ExtraRelations },
 	/**  Extra tier members by tier name (see [`crate::Tier::name`]). */
 	tier_members: { [key in string]: string[] },
+};
+
+export type SavedPatch = SavedPatch_Serialize | SavedPatch_Deserialize;
+
+export type SavedPatch_Deserialize = {
+	patch: PatchInfo_Deserialize,
+	patchModId: string,
+	/**  The patch mod didn't exist before, so it isn't in any list yet. */
+	created: boolean,
+};
+
+export type SavedPatch_Serialize = {
+	patch: PatchInfo_Serialize,
+	patchModId: string,
+	/**  The patch mod didn't exist before, so it isn't in any list yet. */
+	created: boolean,
 };
 
 /**  What changed after saving rules. */
