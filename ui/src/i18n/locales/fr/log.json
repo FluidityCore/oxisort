@@ -86,6 +86,10 @@
     "duplicate_def": {
       "title": "Définition en double",
       "hint": "Plusieurs mods définissent le même élément du jeu. Mettez-les à jour ou désactivez-en un, puis prévenez leurs auteurs."
+    },
+    "patch_failed": {
+      "title": "Patch en échec",
+      "hint": "Un patch (PatchOperation XML) n'a pas trouvé ce qu'il modifie, souvent parce que le mod patché a été mis à jour. Si c'est l'un de vos patchs Oxisort, ouvrez Patchs pour le revoir ; sinon, prévenez son auteur."
     }
   },
   "minimap": "Minicarte du journal",
