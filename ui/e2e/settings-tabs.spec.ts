@@ -97,6 +97,8 @@ test("a saved game folder shows no detected one, and going back to auto-detect d
     dialog.getByRole("region", { name: "Game folder" }).getByTestId("detected-path"),
   ).toHaveCount(0);
   await dialog.getByRole("button", { name: "Use auto-detection" }).click();
+  // Saving doesn't close the dialog.
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
   await chooseMenuItem(app.page, "File", "Settings…");

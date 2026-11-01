@@ -134,7 +134,7 @@ test.describe("update all with SteamCMD installed", () => {
       .and(app.page.locator(`[data-item-id="${WORKSHOP_ITEM}"]`));
     await expect(download).toHaveAttribute("data-state", "Downloaded");
     expect(await steamCmdScript(app.sandbox)).toContain(
-      `workshop_download_item 294100 ${WORKSHOP_ITEM}`,
+      `workshop_download_item 294100 ${WORKSHOP_ITEM} validate`,
     );
     await expect(app.page.getByText("Updated 2 mods: GH Mod 1.0, Test Workshop Mod")).toBeVisible();
     await expect(githubRow(app)).toContainText("GH Mod 2.0");
