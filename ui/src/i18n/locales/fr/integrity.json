@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "Mods en double",
-    "description": "Ces mods sont installés dans plusieurs dossiers. Oxisort utilise la première copie ; supprimez celles dont vous ne voulez pas.",
+    "description": "Choisissez la copie à utiliser ou supprimez les copies indésirables.",
     "none": "Aucun mod en double.",
     "used": "Utilisé",
     "version": "Version {{version}}",
     "noVersion": "Sans version",
     "modified": "Modifié le {{date}}",
     "protected": "Les copies officielles et du Workshop ne peuvent pas être supprimées ici.",
-    "select": "Sélectionner {{path}}"
+    "select": "Sélectionner {{path}}",
+    "use": "Utiliser {{path}}"
   },
   "unreadable": {
     "title": "Mods illisibles",

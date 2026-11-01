@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "重复模组",
-    "description": "这些模组安装在多个文件夹中。Oxisort 会使用第一个副本；请删除不需要的副本。",
+    "description": "选择要使用的副本，或删除不需要的副本。",
     "none": "没有重复模组。",
     "used": "使用中",
     "version": "版本 {{version}}",
     "noVersion": "无版本",
     "modified": "修改于 {{date}}",
     "protected": "官方和 Workshop 的副本不能在此删除。",
-    "select": "选择 {{path}}"
+    "select": "选择 {{path}}",
+    "use": "使用 {{path}}"
   },
   "unreadable": {
     "title": "无法读取的模组",

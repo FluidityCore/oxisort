@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import { describeError, noActiveList } from "@/lib/messages";
 import { loadSort } from "@/lib/sortPreference";
-import type { ScanResult } from "@/lib/types";
+import type { Mod, ScanResult } from "@/lib/types";
 import {
   initialModListState,
   listToSave,
@@ -41,6 +41,7 @@ export function useModList(gameId: string, onShowMissing: () => void) {
 
   useInstancePathChanges(gameId, scan);
   useExternalNotes(gameId, state, dispatch);
+  useCopyChanges(gameId, dispatch);
 
   const active = state.status === "ready" ? state.active : null;
   // A toast's "Sort" action outlives the render that created it.
@@ -92,6 +93,23 @@ async function notifyIndependentList(gameId: string): Promise<void> {
   if (result.status === "ok" && result.data) {
     toast.info(t("instances.independentList"), { duration: 10000 });
   }
+}
+
+function useCopyChanges(
+  gameId: string,
+  dispatch: React.Dispatch<Parameters<typeof modListReducer>[1]>,
+) {
+  useEffect(() => {
+    const subscription = listen<[string, Mod[]]>(
+      "mod-copies-changed",
+      ({ payload: [key, mods] }) => {
+        if (key === gameId) dispatch({ type: "copies", mods });
+      },
+    );
+    return () => {
+      void subscription.then((stop) => stop());
+    };
+  }, [gameId, dispatch]);
 }
 
 function notifyLoaded(scan: ScanResult, onShowMissing: () => void) {

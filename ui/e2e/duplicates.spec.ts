@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -22,6 +22,29 @@ function modsFolder(app: App, folder: string): string {
 function groupOf(app: App, id: string) {
   return app.page.locator(`[data-testid="duplicate-group"][data-mod-id="${id}"]`);
 }
+
+test("choosing the Workshop copy persists and saves the game's duplicate id", async ({ app }) => {
+  await chooseMenuItem(app.page, "Mods", /^Duplicate mods…/);
+  const group = groupOf(app, "test.mod.a");
+  const workshop = group.getByRole("radio", { name: /1000000002/ });
+  await workshop.check();
+  await expect(workshop).toBeChecked();
+  await expect(group.getByTestId("duplicate-copy").first()).toContainText("Workshop");
+  await app.page.keyboard.press("Escape");
+  await button(app.page, "Save").click();
+  await expect
+    .poll(() => readFile(app.sandbox.modsConfigPath, "utf8"))
+    .toContain("<li>test.mod.a_steam</li>");
+  await button(app.page, "Rescan").click();
+  await chooseMenuItem(app.page, "Mods", /^Duplicate mods…/);
+  await expect(group.getByRole("radio", { name: /1000000002/ })).toBeChecked();
+  await group.getByRole("radio", { name: /test-mod-a/ }).check();
+  await app.page.keyboard.press("Escape");
+  await button(app.page, "Save").click();
+  await expect
+    .poll(() => readFile(app.sandbox.modsConfigPath, "utf8"))
+    .not.toContain("test.mod.a_steam");
+});
 
 test("the duplicates panel lists every copy and deleting one leaves a single copy", async ({
   app,

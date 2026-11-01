@@ -27,6 +27,8 @@ export type ReadyState = {
   mods: ModsById;
   /** Every installed copy, only for ids installed more than once. */
   copies: Record<string, Mod[]>;
+  /** A selected active copy has changed since the list was saved. */
+  copiesChanged: boolean;
   active: string[];
   /** Kept ordered by `inactiveSort`, also as mods move in and out. */
   inactive: string[];
@@ -61,6 +63,7 @@ export type ModListAction =
   | { type: "loading" }
   | { type: "loaded"; scan: ScanResult; sort: InactiveSort; notes: ListNotes }
   | { type: "failed"; message: string }
+  | { type: "copies"; mods: Mod[] }
   | { type: "activate"; id: string }
   | { type: "deactivate"; id: string }
   /** Appends installed mods to the end of the active list, keeping inactive sorted. */
@@ -306,6 +309,7 @@ function loaded(scan: ScanResult, sort: InactiveSort, notes: ListNotes): ReadySt
     scan,
     mods,
     copies,
+    copiesChanged: false,
     active,
     inactive,
     inactiveSort: sort,
@@ -348,7 +352,23 @@ export function hasUnsavedChanges(state: ModListState): boolean {
   const { saved } = state;
   const current = listToSave(state);
   const listChanged = saved.length !== current.length || saved.some((id, i) => id !== current[i]);
-  return listChanged || !sameDividers(state.dividers, state.savedDividers);
+  return listChanged || state.copiesChanged || !sameDividers(state.dividers, state.savedDividers);
+}
+
+function withCopies(state: ReadyState, scanned: Mod[]): ReadyState {
+  const indexed = indexMods(scanned);
+  const changed = state.active.some((id) => state.mods[id]?.path !== indexed.mods[id]?.path);
+  const scan = { ...state.scan, report: { ...state.scan.report, mods: scanned } };
+  const next = {
+    ...state,
+    ...indexed,
+    // Consumers keyed by the active list must revalidate the selected copies.
+    active: [...state.active],
+    scan,
+    stats: null,
+    copiesChanged: state.copiesChanged || changed,
+  };
+  return { ...next, inactive: sortInactive(next, state.inactive) };
 }
 
 function withStats(state: ReadyState, stats: StatsById): ReadyState {
@@ -363,6 +383,8 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
   if (state.status !== "ready") return state;
 
   switch (action.type) {
+    case "copies":
+      return withCopies(state, action.mods);
     case "activate":
       return move(state, action.id, "active");
     case "deactivate":
@@ -401,7 +423,7 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
     case "append":
       return appendActive(state, action.active, action.missing);
     case "saved":
-      return { ...state, saved: action.ids, savedDividers: action.dividers };
+      return { ...state, saved: action.ids, savedDividers: action.dividers, copiesChanged: false };
     case "clear":
       return clear(state, action.removeExpansions);
     case "restore":

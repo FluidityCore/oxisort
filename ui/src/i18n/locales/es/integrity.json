@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "Mods duplicados",
-    "description": "Estos mods están instalados en más de una carpeta. Oxisort usa la primera copia; elimina las que no quieras.",
+    "description": "Elige qué copia usar o elimina las copias que no quieras.",
     "none": "No hay mods duplicados.",
     "used": "En uso",
     "version": "Versión {{version}}",
     "noVersion": "Sin versión",
     "modified": "Modificado {{date}}",
     "protected": "Las copias oficiales y de Workshop no se pueden eliminar desde aquí.",
-    "select": "Seleccionar {{path}}"
+    "select": "Seleccionar {{path}}",
+    "use": "Usar {{path}}"
   },
   "unreadable": {
     "title": "Mods ilegibles",
