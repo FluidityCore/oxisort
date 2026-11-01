@@ -52,7 +52,7 @@ fn collect_mod_dirs(roots: &[ModRoot]) -> (Vec<(PathBuf, &str)>, Vec<ScanIssue>)
                 let mut found: Vec<PathBuf> = entries
                     .flatten()
                     .map(|entry| entry.path())
-                    .filter(|path| path.is_dir())
+                    .filter(|path| path.is_dir() && !is_scenario(path))
                     .collect();
                 found.sort();
                 dirs.extend(found.into_iter().map(|dir| (dir, root.label.as_str())));
@@ -61,6 +61,22 @@ fn collect_mod_dirs(roots: &[ModRoot]) -> (Vec<(PathBuf, &str)>, Vec<ScanIssue>)
         }
     }
     (dirs, issues)
+}
+
+/// A Workshop scenario: a `.rsc` file and no `About/About.xml`. It isn't a
+/// mod, so it is neither scanned nor reported as unreadable.
+/// Adapted from RimSort app/models/metadata/metadata_factory.py (GPL-3.0).
+fn is_scenario(dir: &Path) -> bool {
+    find_about(dir).is_none()
+        && fs::read_dir(dir).is_ok_and(|entries| {
+            entries.flatten().any(|entry| {
+                let path = entry.path();
+                path.is_file()
+                    && path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("rsc"))
+            })
+        })
 }
 
 fn scan_mod(dir: &Path, source: &str, game_version: Option<&str>) -> Result<Mod, ScanIssue> {
@@ -160,5 +176,49 @@ fn missing_manifest(dir: &Path) -> ScanIssue {
         path: dir.to_path_buf(),
         kind: ScanIssueKind::MissingManifest,
         message: "missing About/About.xml".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TempDir;
+
+    fn root_of(tmp: &TempDir) -> GamePaths {
+        GamePaths {
+            game_dir: tmp.path().to_path_buf(),
+            mod_roots: vec![ModRoot {
+                label: "workshop".into(),
+                path: tmp.path().join("workshop"),
+            }],
+            config_dir: None,
+        }
+    }
+
+    #[test]
+    fn workshop_scenario_with_only_an_rsc_is_ignored() {
+        let tmp = TempDir::new("scanner-scenario");
+        tmp.write("workshop/111/Scenario.rsc", "<savedScenario/>");
+        tmp.write("workshop/222/Upper.RSC", "<savedScenario/>");
+        tmp.write("workshop/333/readme.txt", "no manifest, no scenario");
+
+        let report = scan(&root_of(&tmp), None);
+        assert!(report.mods.is_empty());
+        let reported: Vec<String> = report.issues.iter().map(|i| folder_name(&i.path)).collect();
+        assert_eq!(reported, ["333"]);
+    }
+
+    #[test]
+    fn a_mod_with_an_rsc_and_an_about_is_still_scanned() {
+        let tmp = TempDir::new("scanner-mod-with-rsc");
+        tmp.write(
+            "workshop/444/About/About.xml",
+            "<ModMetaData><packageId>a.b</packageId><name>M</name></ModMetaData>",
+        );
+        tmp.write("workshop/444/Scenario.rsc", "<savedScenario/>");
+
+        let report = scan(&root_of(&tmp), None);
+        assert_eq!(report.mods.len(), 1);
+        assert!(report.issues.is_empty());
     }
 }

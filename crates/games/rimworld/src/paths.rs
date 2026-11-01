@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{AdapterError, GamePaths, ModRoot};
 
+use oxisort_gog::{GogRegistry, SystemRegistry, install_dirs};
 use oxisort_steam::{find_game, home, libraries, steam_roots, workshop_dir};
 
 /// RimWorld's Steam app id, also the Workshop content folder name.
@@ -17,22 +18,35 @@ const GAME_FOLDER: &str = "RimWorld";
 /// Label of the mod root holding the base game and its expansions.
 pub(crate) const OFFICIAL_SOURCE: &str = "official";
 
-/// Executable names, in the order they're tried.
+/// Executable names, in the order they're tried: the RimWorld 1.7 name
+/// first, the pre-1.7 names only as a fallback for old installs.
 /// Adapted from RimSort app/services/game_layout_service.py (GPL-3.0).
 #[cfg(windows)]
-const EXECUTABLES: [&str; 3] = ["RimWorldWin64.exe", "RimWorldWin.exe", "RimWorld.exe"];
+const EXECUTABLES: [&str; 3] = ["RimWorld.exe", "RimWorldWin64.exe", "RimWorldWin.exe"];
 #[cfg(target_os = "macos")]
-const EXECUTABLES: [&str; 2] = ["RimWorldMac.app", "RimWorld.app"];
+const EXECUTABLES: [&str; 2] = ["RimWorld.app", "RimWorldMac.app"];
 #[cfg(not(any(windows, target_os = "macos")))]
-const EXECUTABLES: [&str; 3] = ["RimWorldLinux", "RimWorldLinux64", "RimWorld"];
+const EXECUTABLES: [&str; 3] = ["RimWorld", "RimWorldLinux", "RimWorldLinux64"];
 
-/// Detects a Steam install of RimWorld on this machine.
+/// Detects RimWorld on this machine: a Steam install if there is one,
+/// otherwise a GOG Galaxy one.
 pub fn detect() -> Result<GamePaths, AdapterError> {
     let roots = steam_roots();
-    let libraries = roots.iter().flat_map(|root| libraries(root));
-    let game_dir = find_game(libraries, GAME_FOLDER).ok_or_else(|| {
-        AdapterError::GameNotFound("RimWorld was not found in any Steam library".into())
-    })?;
+    let steam_libraries = roots.iter().flat_map(|root| libraries(root));
+    detect_with(steam_libraries, &SystemRegistry)
+}
+
+fn detect_with(
+    steam_libraries: impl IntoIterator<Item = PathBuf>,
+    gog: &dyn GogRegistry,
+) -> Result<GamePaths, AdapterError> {
+    let game_dir = find_game(steam_libraries, GAME_FOLDER)
+        .or_else(|| install_dirs(gog, is_rimworld).into_iter().next())
+        .ok_or_else(|| {
+            AdapterError::GameNotFound(
+                "RimWorld was not found in any Steam library or GOG Galaxy install".into(),
+            )
+        })?;
     Ok(paths_for_game(game_dir, config_dir()))
 }
 
@@ -125,6 +139,8 @@ fn config_dir() -> Option<PathBuf> {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+    use oxisort_gog::GogEntry;
+    use std::fs;
 
     #[test]
     fn executable_is_found_only_when_installed() {
@@ -135,11 +151,89 @@ mod tests {
             executable(tmp.path()),
             Some(tmp.path().join(EXECUTABLES[1]))
         );
-        tmp.write(EXECUTABLES[0], "");
+    }
+
+    #[test]
+    fn new_executable_wins_over_the_old_one() {
+        let tmp = TempDir::new("paths-executable-order");
+        for name in EXECUTABLES {
+            tmp.write(name, "");
+        }
         assert_eq!(
             executable(tmp.path()),
             Some(tmp.path().join(EXECUTABLES[0]))
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_prefers_rimworld_exe_over_win64() {
+        let tmp = TempDir::new("paths-executable-win");
+        tmp.write("RimWorldWin64.exe", "");
+        assert_eq!(
+            executable(tmp.path()),
+            Some(tmp.path().join("RimWorldWin64.exe"))
+        );
+        tmp.write("RimWorld.exe", "");
+        assert_eq!(
+            executable(tmp.path()),
+            Some(tmp.path().join("RimWorld.exe"))
+        );
+    }
+
+    struct FakeGog(Vec<GogEntry>);
+
+    impl GogRegistry for FakeGog {
+        fn entries(&self) -> Vec<GogEntry> {
+            self.0.clone()
+        }
+    }
+
+    fn gog_game(tmp: &TempDir) -> FakeGog {
+        tmp.write("GOG/RimWorld/Data/Core/About/About.xml", "<ModMetaData/>");
+        FakeGog(vec![
+            GogEntry {
+                path: Some(tmp.path().join("GOG/Other")),
+                exe: None,
+            },
+            GogEntry {
+                path: Some(tmp.path().join("GOG/RimWorld")),
+                exe: None,
+            },
+        ])
+    }
+
+    #[test]
+    fn gog_install_is_detected_when_it_looks_like_rimworld() {
+        let tmp = TempDir::new("paths-gog");
+        let registry = gog_game(&tmp);
+        let found = install_dirs(&registry, is_rimworld);
+        assert_eq!(found, [tmp.path().join("GOG/RimWorld")]);
+    }
+
+    #[test]
+    fn gog_is_used_only_when_steam_has_no_rimworld() {
+        let tmp = TempDir::new("paths-gog-fallback");
+        let registry = gog_game(&tmp);
+        let gog_dir = tmp.path().join("GOG/RimWorld");
+
+        let paths = detect_with(Vec::new(), &registry).expect("gog install");
+        assert_eq!(paths.game_dir, gog_dir);
+
+        let library = tmp.path().join("steam");
+        let steam_dir = library.join("steamapps/common/RimWorld");
+        fs::create_dir_all(&steam_dir).expect("create steam game");
+        let paths = detect_with([library], &registry).expect("steam install");
+        assert_eq!(paths.game_dir, steam_dir);
+    }
+
+    #[test]
+    fn detection_fails_without_steam_or_gog() {
+        let registry = FakeGog(Vec::new());
+        assert!(matches!(
+            detect_with(Vec::new(), &registry),
+            Err(AdapterError::GameNotFound(_))
+        ));
     }
 
     #[test]

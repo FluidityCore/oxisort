@@ -1,0 +1,10 @@
+[package]
+name = "oxisort-gog"
+description = "GOG Galaxy installation detection for Oxisort"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[target."cfg(windows)".dependencies]
+winreg = "0.56.0"

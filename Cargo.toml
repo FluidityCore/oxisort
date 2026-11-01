@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/core",
     "crates/games/rimworld",
+    "crates/platforms/gog",
     "crates/platforms/steam",
     "crates/tools/steam-helper",
     "src-tauri",
@@ -16,6 +17,7 @@ repository = "https://github.com/FluidityCore/oxisort"
 
 [workspace.dependencies]
 oxisort-core = { path = "crates/core" }
+oxisort-gog = { path = "crates/platforms/gog" }
 oxisort-rimworld = { path = "crates/games/rimworld" }
 oxisort-steam = { path = "crates/platforms/steam" }
 # specta 2 is still a release candidate: keep it pinned together with
