@@ -7,12 +7,10 @@
     "game": "遊戲",
     "sorting": "排序",
     "appearance": "外觀",
-    "language": "語言",
-    "behavior": "行為",
-    "updates": "更新",
+    "behavior": "應用程式",
     "steamcmd": "SteamCMD",
     "textures": "材質",
-    "editor": "外部編輯器"
+    "databases": "資料庫"
   },
   "detected": "已偵測到：{{path}}",
   "notDetected": "未偵測到",
@@ -25,8 +23,9 @@
     "failed": "無法監看 Mod 資料夾：{{message}}"
   },
   "appUpdates": {
-    "title": "關於 / 更新",
+    "title": "版本",
     "checkOnStart": "啟動時檢查更新",
+    "checkOnStartHelp": "每次啟動時檢查是否有更新版本的 Oxisort，有則提醒你。",
     "checking": "檢查中…",
     "check": "檢查更新"
   },
@@ -46,6 +45,7 @@
       "updated": "已更新 No Version Warning 清單：{{count}} 個模組。"
     },
     "updateOnStart": "Oxisort 啟動時更新資料庫",
+    "updateOnStartHelp": "在背景重新下載資料庫，讓模組名稱和規則保持最新。",
     "source": "{{name}}來源",
     "default": "預設來源",
     "url": "自訂 URL",
@@ -63,6 +63,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "社群共享的載入順序規則。",
+      "catalog": "未安裝模組的名稱和工作坊連結。",
+      "replacements": "過時或已停更模組的最新替代品。",
+      "no_version_warning": "已知適用於任何遊戲版本的模組。"
     }
   },
   "discard": {
@@ -98,8 +104,8 @@
     "viaSteam": "透過 Steam 啟動",
     "argsPlaceholder": "額外引數，例如 -popupwindow",
     "args": "自訂引數",
-    "argsHelp": "加在遊戲本身的引數之後。含空格的值請加上引號。也支援 Steam 的語法：VAR=value wrapper %command% args 會透過包裝程式並帶入這些變數來執行遊戲；但透過 Steam 啟動時只會採用引數，且 macOS 會忽略包裝程式。",
-    "save": "儲存啟動選項"
+    "argsHelp": "加在遊戲本身參數之後。包含空格的值請加引號。",
+    "argsAdvanced": "也支援 Steam 的語法：VAR=值 wrapper %command% 參數 會透過該包裝程式並帶上這些變數啟動遊戲。透過 Steam 啟動時只使用參數，macOS 會忽略包裝程式。"
   },
   "runningGame": {
     "title": "{{game}} 已在執行中",
@@ -111,12 +117,13 @@
     "installed": "已安裝",
     "notInstalled": "未安裝",
     "clearCache": "清除快取",
+    "clearCacheConfirmTitle": "清除 SteamCMD 快取？",
+    "clearCacheConfirmBody": "刪除 SteamCMD 保留的先前下載檔案。已下載的模組會保留；下一次下載可能更慢。",
     "reinstall": "重新安裝 SteamCMD",
     "install": "安裝 SteamCMD",
     "folder": "SteamCMD 資料夾",
     "folderHelp": "存放 SteamCMD 及其下載內容的位置。留空則使用 Oxisort 自己的資料夾。",
-    "validate": "驗證下載內容",
-    "save": "儲存 SteamCMD 選項"
+    "validate": "驗證下載內容"
   },
   "todds": {
     "title": "材質最佳化（todds）",
@@ -125,7 +132,6 @@
     "install": "安裝 todds",
     "overwrite": "覆寫現有的 .dds 材質",
     "dryRun": "試執行（僅列出將執行的動作）",
-    "save": "儲存 todds 選項",
     "checking": "檢查中…",
     "notInstalled": "未安裝",
     "installed": "已安裝",
@@ -142,5 +148,6 @@
     "reviewHelp": "排序前會先列出已啟用模組中未啟用或未安裝的相依項目。",
     "useAlternatives": "接受替代模組以滿足相依項目",
     "alternativesHelp": "模組可以列出能取代其某個相依項目的其他模組。開啟後，只要其中任一個已啟用就足夠。"
-  }
+  },
+  "advanced": "進階"
 }

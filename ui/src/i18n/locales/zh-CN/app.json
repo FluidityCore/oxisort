@@ -27,8 +27,7 @@
     "auto": "正在使用自动检测"
   },
   "launch": {
-    "launched": "游戏已启动",
-    "optionsSaved": "启动选项已保存"
+    "launched": "游戏已启动"
   },
   "install": {
     "installed": "已安装 {{name}}"
@@ -67,7 +66,7 @@
     "duplicate": "复制",
     "cards": "卡片",
     "list": "列表",
-    "startupTitle": "启动",
+    "startupTitle": "打开 Oxisort 时",
     "startup": "启动时显示游戏页面",
     "startupHelp": "否则，Oxisort 将打开上次使用的实例。",
     "continue": "继续",

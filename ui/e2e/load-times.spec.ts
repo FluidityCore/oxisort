@@ -8,7 +8,7 @@ async function toggleHidden(page: import("@playwright/test").Page) {
   await chooseMenuItem(page, "File", "Settings…");
   await settingsTab(page, "Game");
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("checkbox", { name: "Hide the mods' load times" }).click();
+  await dialog.getByRole("checkbox", { name: "Show each mod's load time" }).click();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 }

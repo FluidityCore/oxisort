@@ -92,13 +92,13 @@ export function settingsDialog(page: Page): Locator {
   return page.getByRole("dialog").filter({ has: page.getByRole("navigation") });
 }
 
-const GAME_PAGES = ["Folders", "Game", "Sorting"];
+const GAME_PAGES = ["Folders", "Game", "Sorting", "Databases"];
 
 /**
  * Opens a page of the open Settings dialog from its sidebar, by its exact name.
- * The pages are Appearance, Language, Behavior and Updates (General); SteamCMD,
- * Textures and External editor (Tools); and Folders, Game and Sorting, which
- * the sidebar lists under each game, so those are RimWorld's.
+ * The pages are Appearance and Application (General); SteamCMD and
+ * Textures (Tools); and Folders, Game, Sorting and Databases,
+ * which the sidebar lists under each game, so those are RimWorld's.
  */
 export async function settingsTab(page: Page, name: string): Promise<void> {
   const nav = settingsDialog(page).getByRole("navigation");
@@ -107,6 +107,12 @@ export async function settingsTab(page: Page, name: string): Promise<void> {
     .filter({ has: page.getByRole("heading", { name: "RimWorld", exact: true }) });
   const scope = GAME_PAGES.includes(name) ? rimworld : nav;
   await scope.getByRole("button", { name, exact: true }).click();
+}
+
+/** Picks an option of a shadcn select (a combobox button with a listbox), by its exact text. */
+export async function chooseOption(select: Locator, option: string): Promise<void> {
+  await select.click();
+  await select.page().getByRole("option", { name: option, exact: true }).click();
 }
 
 /** Switches to the Log tab and waits for the log view. */

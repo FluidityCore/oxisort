@@ -23,7 +23,7 @@ test.use({ catalog: CATALOG });
 
 async function openSettings(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
+  await settingsTab(app.page, "Databases");
   const dialog = settingsDialog(app.page);
   await expect(dialog).toBeVisible();
   return dialog;

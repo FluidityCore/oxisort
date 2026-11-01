@@ -1,6 +1,6 @@
 {
   "title": "Sprache",
   "description": "Gilt sofort für die ganze App.",
-  "system": "System",
+  "systemOption": "System (derzeit {{language}})",
   "saveError": "Sprache konnte nicht gespeichert werden"
 }

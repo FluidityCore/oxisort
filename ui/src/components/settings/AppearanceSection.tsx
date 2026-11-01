@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 
 import { AccentPicker } from "@/components/settings/AccentPicker";
 import { AppearancePreview } from "@/components/settings/AppearancePreview";
+import { LanguagePicker } from "@/components/settings/LanguagePicker";
 import { Segmented, StepSlider } from "@/components/settings/appearanceControls";
+import { SettingToggle } from "@/components/settings/SettingToggle";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useAppearance } from "@/hooks/useAppearance";
 import {
   BACKDROP_STRENGTHS,
@@ -41,7 +42,14 @@ export function AppearanceSections() {
       >
         <AppearancePreview />
       </AppearanceCard>
-      <hr className="col-span-full border-border" />
+      <AppearanceCard
+        id="language"
+        title={t("language.title")}
+        help={t("language.description")}
+        wide
+      >
+        <LanguagePicker />
+      </AppearanceCard>
       <AppearanceCard id="theme" title={t("appearance.groups.theme")}>
         <ThemeChoices {...choices} />
       </AppearanceCard>
@@ -221,8 +229,8 @@ function EffectChoices({ appearance, change }: ChoicesProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <Toggle
-          field="game_backdrop"
+        <SettingToggle
+          testId="appearance-game_backdrop"
           label={t("appearance.game_backdrop.label")}
           help={t("appearance.game_backdrop.help")}
           checked={appearance.game_backdrop}
@@ -241,38 +249,13 @@ function EffectChoices({ appearance, change }: ChoicesProps) {
           />
         )}
       </div>
-      <Toggle
-        field="reduce_motion"
+      <SettingToggle
+        testId="appearance-reduce_motion"
         label={t("appearance.reduce_motion.label")}
         help={t("appearance.reduce_motion.help")}
         checked={appearance.reduce_motion}
         onChange={(reduce_motion) => void change({ reduce_motion })}
       />
     </div>
-  );
-}
-
-type ToggleProps = {
-  field: string;
-  label: string;
-  help: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-};
-
-function Toggle({ field, label, help, checked, onChange }: ToggleProps) {
-  return (
-    <label className="flex items-start gap-2 text-sm">
-      <Checkbox
-        className="mt-0.5"
-        data-testid={`appearance-${field}`}
-        checked={checked}
-        onCheckedChange={(next) => onChange(next === true)}
-      />
-      <span className="flex flex-col gap-0.5">
-        {label}
-        <span className="text-muted-foreground">{help}</span>
-      </span>
-    </label>
   );
 }

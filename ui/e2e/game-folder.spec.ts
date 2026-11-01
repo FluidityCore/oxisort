@@ -27,7 +27,8 @@ test("a valid folder is saved and rescanned", async ({ app }) => {
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Game folder" }).fill(other);
   await dialog.getByRole("button", { name: "Save folder" }).click();
-
+  await expect(app.page.getByText(/Game folder saved|Using auto-detection/)).toBeVisible();
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(app.page.getByRole("banner")).toContainText(other);
   expect((await readSettings(app.sandbox)).game_dir).toBe(other);
@@ -40,7 +41,8 @@ test("Use auto-detection clears the saved folder", async ({ app }) => {
     app.sandbox.gameDir,
   );
   await dialog.getByRole("button", { name: "Use auto-detection" }).click();
-
+  await expect(app.page.getByText(/Game folder saved|Using auto-detection/)).toBeVisible();
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect.poll(async () => (await readSettings(app.sandbox)).game_dir).toBeNull();
 });

@@ -23,7 +23,6 @@
     "confirm": "Excluir texturas"
   },
   "installed": "todds instalado",
-  "optionsSaved": "Opções do todds salvas",
   "beforeLaunch": {
     "failedTitle": "Não foi possível otimizar as texturas",
     "failedDescription": "{{error}} O jogo ainda pode iniciar; só as texturas dele não serão otimizadas.",

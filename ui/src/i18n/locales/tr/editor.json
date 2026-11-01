@@ -6,9 +6,9 @@
   "pick": "Gözat…",
   "args": "Düzenleyici bağımsız değişkenleri",
   "argsHelp": "Klasörün veya dosyanın geleceği yere %path% yazın; yazılmazsa en sona eklenir.",
-  "save": "Düzenleyiciyi kaydet",
   "clear": "Düzenleyiciyi kaldır",
-  "saved": "Düzenleyici kaydedildi",
+  "clearConfirmTitle": "Düzenleyici kaldırılsın mı?",
+  "clearConfirmBody": "Mod klasörleri ve günlükler artık onda açılmayı önermeyecek. İstediğin zaman yeniden ayarlayabilirsin.",
   "cleared": "Düzenleyici kaldırıldı",
   "openInEditor": "Düzenleyicide aç",
   "saveError": "Düzenleyici kaydedilemedi"

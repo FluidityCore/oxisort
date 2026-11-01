@@ -9,7 +9,7 @@ import {
   type GameSettingsCallbacks,
 } from "@/components/settings/GameSettingsPages";
 import { SettingsSidebar } from "@/components/settings/SettingsSidebar";
-import type { SettingsPage } from "@/components/settings/settingsPages";
+import { GENERAL_TABS, type SettingsPage } from "@/components/settings/settingsPages";
 import {
   Dialog,
   DialogContent,
@@ -40,7 +40,7 @@ const startPage = (gameId?: string): SettingsPage =>
 /** App-wide and per-instance settings in one place, picked from a sidebar. */
 export function SettingsDialog(props: SettingsDialogProps) {
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+    <Dialog open={props.open} onOpenChange={(open) => closeAfterBlur(open, props.onOpenChange)}>
       <DialogContent className="grid h-[min(860px,calc(100vh-4rem))] w-[min(1200px,calc(100vw-4rem))] max-w-none grid-cols-[15rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-none">
         <ViewErrorBoundary>
           <SettingsBody {...props} />
@@ -48,6 +48,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
       </DialogContent>
     </Dialog>
   );
+}
+
+/**
+ * Fields save when they lose focus, and closing unmounts them without a blur, so the focused field
+ * is blurred first and its last edit is kept.
+ */
+function closeAfterBlur(open: boolean, onOpenChange: (open: boolean) => void) {
+  if (!open && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  onOpenChange(open);
 }
 
 /** Mounted only while the dialog is open, so it always starts on the page of where it opened. */
@@ -62,7 +71,7 @@ function SettingsBody(props: SettingsDialogProps) {
   return (
     <>
       <SettingsSidebar page={page} contextKey={gameId ?? null} onNavigate={navigate} />
-      <div className="flex min-h-0 flex-col gap-4 px-8 py-6">
+      <div className="flex min-h-0 flex-col gap-6 px-8 py-6">
         <PageHeader page={page} />
         <div className="@container min-h-0 flex-1 overflow-y-auto pr-1">
           <AppSettingsPages tab={page.kind === "app" ? page.tab : null} />
@@ -84,29 +93,32 @@ const ignore = () => {};
 
 /** Only the instance the dialog was opened from has a screen to tell about its changes. */
 function callbacksFor(key: string, props: SettingsDialogProps): GameSettingsCallbacks {
-  const onClose = () => props.onOpenChange(false);
   if (key !== props.gameId)
     return {
       paths: null,
-      onClose,
       onFolderChanged: ignore,
       onCompareSaveChanged: ignore,
       onRecentDaysChanged: ignore,
     };
   const { paths, onFolderChanged, onCompareSaveChanged, onRecentDaysChanged } = props;
-  return { paths, onClose, onFolderChanged, onCompareSaveChanged, onRecentDaysChanged };
+  return { paths, onFolderChanged, onCompareSaveChanged, onRecentDaysChanged };
 }
 
+/** The page title, and under it the instance a game page edits; app pages need no scope line. */
 function PageHeader({ page }: { page: SettingsPage }) {
   const { t } = useTranslation();
   const instance = useInstanceTitle(page.kind === "game" ? page.key : "", page.kind === "game");
-  const scope = page.kind === "app" ? t("settings.general") : instance;
+  const scope = page.kind === "game" ? instance : t(`settings.${groupOf(page.tab)}`);
   return (
-    <DialogHeader className="gap-1 border-b pb-4">
-      <DialogDescription className="text-xs font-medium tracking-wide uppercase">
+    <DialogHeader className="gap-1">
+      <DialogTitle className="text-xl font-semibold">{t(`settings.tabs.${page.tab}`)}</DialogTitle>
+      <DialogDescription className={page.kind === "game" ? "text-sm" : "sr-only"}>
         {scope ?? " "}
       </DialogDescription>
-      <DialogTitle className="text-xl">{t(`settings.tabs.${page.tab}`)}</DialogTitle>
     </DialogHeader>
   );
+}
+
+function groupOf(tab: string): "general" | "tools" {
+  return GENERAL_TABS.some((general) => general === tab) ? "general" : "tools";
 }

@@ -38,7 +38,7 @@ async function exists(path: string): Promise<boolean> {
 /** Loads the catalog, then asks the missing-mods dialog to download both missing mods. */
 async function askToDownloadMissing(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
+  await settingsTab(app.page, "Databases");
   const settings = settingsDialog(app.page);
   await settings.getByRole("button", { name: "Download Workshop database" }).click();
   await expect(app.page.getByText("Workshop database updated: 2 mods")).toBeVisible();

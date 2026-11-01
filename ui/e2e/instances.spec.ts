@@ -125,6 +125,7 @@ test("each instance reads its own config folder and switching rescans with it", 
   const section = dialog.getByRole("region", { name: "Config folder" });
   await section.getByRole("textbox", { name: "Config folder" }).fill(altConfig);
   await section.getByRole("button", { name: "Save config folder" }).click();
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect.poll(() => listIds(app.page, "active")).toEqual(["ludeon.rimworld"]);
 

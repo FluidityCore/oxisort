@@ -27,8 +27,7 @@
     "auto": "Usando detecção automática"
   },
   "launch": {
-    "launched": "Jogo iniciado",
-    "optionsSaved": "Opções de inicialização salvas"
+    "launched": "Jogo iniciado"
   },
   "install": {
     "installed": "{{name}} instalado"
@@ -77,7 +76,7 @@
     "duplicate": "Duplicar",
     "cards": "Cartões",
     "list": "Lista",
-    "startupTitle": "Inicialização",
+    "startupTitle": "Ao abrir o Oxisort",
     "startup": "Iniciar na tela de jogos",
     "startupHelp": "Caso contrário, o Oxisort abre a última instância utilizada.",
     "continue": "Continuar",

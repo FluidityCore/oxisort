@@ -65,17 +65,21 @@ export function useEditorSettings() {
   const pick = async () => {
     const result = await commands.pickEditorProgram();
     if (result.status === "error") toast.error(describeError(result.error));
-    else if (result.data !== null) setPath(result.data);
+    else if (result.data !== null) {
+      setPath(result.data);
+      await save(result.data);
+    }
   };
 
-  const save = async (nextPath: string | null) => {
+  /** Keeps the editor typed; only removing it is announced, since every other save is silent. */
+  const save = async (nextPath: string | null = path.trim() || null) => {
     const result = await commands.setExternalEditor(nextPath, args);
     if (result.status === "error") {
       toast.error(describeError(result.error));
       return;
     }
     show(result.data);
-    toast.success(t(nextPath === null ? "editor.cleared" : "editor.saved"));
+    if (nextPath === null) toast.success(t("editor.cleared"));
   };
 
   return { path, setPath, args, setArgs, ready, pick, save };

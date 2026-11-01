@@ -136,7 +136,7 @@ test("leaving mods through either breadcrumb guards unsaved changes", async ({ a
 
 test("startup setting persists and opens the games screen on reload", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Behavior");
+  await settingsTab(app.page, "Application");
   const checkbox = app.page.getByRole("checkbox", { name: "Start on the games screen" });
   await checkbox.click();
   await expect(checkbox).toBeChecked();
@@ -144,7 +144,7 @@ test("startup setting persists and opens the games screen on reload", async ({ a
   await app.page.reload();
   await expect(app.page.getByRole("heading", { name: "Games", exact: true })).toBeVisible();
   await app.page.getByRole("banner").getByRole("button", { name: "Settings", exact: true }).click();
-  await settingsTab(app.page, "Behavior");
+  await settingsTab(app.page, "Application");
   await expect(checkbox).toBeChecked();
   await checkbox.click();
   await expect(checkbox).not.toBeChecked();
@@ -264,6 +264,7 @@ test("an undetected game without a saved selection starts in games and can be co
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Game folder", exact: true }).fill(app.sandbox.gameDir);
   await dialog.getByRole("button", { name: "Save folder", exact: true }).click();
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(card).toContainText("Detected");
 });

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import { SettingToggle } from "@/components/settings/SettingToggle";
 import { commands, type GameSettings_Serialize } from "@/bindings";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useLoadTimes } from "@/hooks/useLoadTimes";
 import { useSavedToggle } from "@/hooks/useSavedToggle";
 
@@ -22,11 +22,12 @@ export function LoadTimesSection({ gameId, saved }: LoadTimesSectionProps) {
       <h3 id="settings-load-times" className="text-sm font-medium">
         {t("loadTimes.settings.title")}
       </h3>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={hide} onCheckedChange={(next) => void change(next === true)} />
-        {t("loadTimes.settings.hide")}
-      </label>
-      <p className="text-sm text-muted-foreground">{t("loadTimes.settings.help")}</p>
+      <SettingToggle
+        label={t("loadTimes.settings.show")}
+        help={t("loadTimes.settings.help")}
+        checked={!hide}
+        onChange={(show) => void change(!show)}
+      />
     </section>
   );
 }

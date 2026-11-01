@@ -27,8 +27,7 @@
     "auto": "Otomatik algılama kullanılıyor"
   },
   "launch": {
-    "launched": "Oyun başlatıldı",
-    "optionsSaved": "Başlatma seçenekleri kaydedildi"
+    "launched": "Oyun başlatıldı"
   },
   "install": {
     "installed": "{{name}} kuruldu"
@@ -72,7 +71,7 @@
     "duplicate": "Çoğalt",
     "cards": "Kartlar",
     "list": "Liste",
-    "startupTitle": "Başlangıç",
+    "startupTitle": "Oxisort açılırken",
     "startup": "Oyunlar ekranında başlat",
     "startupHelp": "Aksi takdirde Oxisort son kullanılan örneği açar.",
     "continue": "Devam et",

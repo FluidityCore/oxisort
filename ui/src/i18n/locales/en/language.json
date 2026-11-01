@@ -1,6 +1,6 @@
 {
   "title": "Language",
   "description": "Applies to the whole app, right away.",
-  "system": "System",
+  "systemOption": "System (now {{language}})",
   "saveError": "Couldn't save the language"
 }

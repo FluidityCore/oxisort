@@ -36,7 +36,7 @@ function item(app: App, id: string) {
 
 async function downloadCatalog(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
+  await settingsTab(app.page, "Databases");
   const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Download Workshop database" }).click();
   await expect(app.page.getByText("Workshop database updated: 2 mods")).toBeVisible();
@@ -95,9 +95,9 @@ test.describe("with SteamCMD installed", () => {
     await settingsTab(app.page, "SteamCMD");
     const dialog = settingsDialog(app.page);
     await expect(dialog.getByTestId("steamcmd-status")).toHaveText("Installed");
-    await dialog.getByRole("checkbox", { name: "Validate downloads" }).click();
-    await dialog.getByRole("button", { name: "Save SteamCMD options" }).click();
-    await expect(app.page.getByText("SteamCMD options saved")).toBeVisible();
+    const validate = dialog.getByRole("checkbox", { name: "Validate downloads" });
+    await validate.click();
+    await expect(validate).toBeChecked();
     await app.page.keyboard.press("Escape");
 
     await downloadMissing(app);

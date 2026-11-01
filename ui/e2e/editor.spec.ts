@@ -22,17 +22,16 @@ async function openLog(app: App) {
 /** Sets the editor up in Settings with the picked program and these arguments. */
 async function setUpEditor(app: App, args: string) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "External editor");
+  await settingsTab(app.page, "Application");
   const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Browse…" }).click();
   await expect(dialog.getByLabel("Editor program")).toHaveValue(
     join(app.sandbox.root, EDITOR_SCRIPT),
   );
   await dialog.getByLabel("Editor arguments").fill(args);
-  await dialog.getByRole("button", { name: "Save editor" }).click();
-  await expect(app.page.getByText("Editor saved")).toBeVisible();
   await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect.poll(async () => (await savedEditor(app)).editor_args).toBe(args);
 }
 
 async function savedEditor(app: App): Promise<{ editor_path: string | null; editor_args: string }> {
@@ -83,9 +82,13 @@ test("removing the editor hides the option again", async ({ app }) => {
 
   await chooseMenuItem(app.page, "File", "Settings…");
 
-  await settingsTab(app.page, "External editor");
+  await settingsTab(app.page, "Application");
   const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Remove editor" }).click();
+  await app.page
+    .getByRole("alertdialog", { name: "Remove the editor?" })
+    .getByRole("button", { name: "Remove editor" })
+    .click();
   await expect(app.page.getByText("Editor removed")).toBeVisible();
   await app.page.keyboard.press("Escape");
   expect((await savedEditor(app)).editor_path).toBeNull();
