@@ -14,7 +14,7 @@ use crate::about::{About, parse_about};
 use crate::assemblies::has_code;
 use crate::game_id;
 use crate::modsconfig::EXPANSION_PREFIX;
-use crate::official;
+use crate::{mod_ids, modsconfig, official};
 
 pub fn scan(paths: &GamePaths, game_version: Option<&str>) -> ScanReport {
     let (dirs, mut issues) = collect_mod_dirs(&paths.mod_roots);
@@ -29,6 +29,10 @@ pub fn scan(paths: &GamePaths, game_version: Option<&str>) -> ScanReport {
             Ok(found) => mods.push(found),
             Err(issue) => issues.push(issue),
         }
+    }
+    mod_ids::annotate(&mut mods);
+    if let Ok(Some(ids)) = modsconfig::read_entries(paths) {
+        mod_ids::prioritize(&mut mods, &ids);
     }
     ScanReport {
         official: official::content(&mods),

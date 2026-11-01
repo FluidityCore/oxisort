@@ -59,7 +59,13 @@ pub fn latest_save_mods(
     };
     let text = fs::read_to_string(&path)
         .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))?;
-    Ok(Some(adapter.parse_mod_list(&text)?))
+    Ok(Some(
+        adapter
+            .parse_mod_list(&text)?
+            .iter()
+            .map(|id| adapter.canonical_mod_id(id))
+            .collect(),
+    ))
 }
 
 #[cfg(test)]

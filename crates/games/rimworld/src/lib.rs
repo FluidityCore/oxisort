@@ -6,6 +6,7 @@ mod catalog;
 mod community;
 mod config_resets;
 mod instance_data;
+mod mod_ids;
 mod modlist;
 mod modsconfig;
 mod no_version_warning;
@@ -176,6 +177,18 @@ impl GameAdapter for RimWorld {
 
     fn game_version(&self, paths: &GamePaths) -> Option<String> {
         game_version(&paths.game_dir)
+    }
+
+    fn canonical_mod_id(&self, id: &str) -> String {
+        mod_ids::canonical(id)
+    }
+
+    fn preferred_mod_copy(&self, id: &str, mods: &[Mod]) -> Option<PathBuf> {
+        mod_ids::preferred(id, mods)
+    }
+
+    fn mod_list_ids(&self, ids: &[String], mods: &[Mod]) -> Vec<String> {
+        mod_ids::encode(ids, mods)
     }
 
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {

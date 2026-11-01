@@ -285,6 +285,43 @@ fn instances_sharing_paths_can_save_independent_mcp_drafts() {
 }
 
 #[test]
+fn workshop_copy_ids_stay_canonical_in_mcp_drafts_and_serialized_in_saved_lists() {
+    let fixture = Fixture::new();
+    let mut options = settings::load(&fixture.config, GAME);
+    options.game_dir =
+        Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld",
+        ));
+    settings::save(&fixture.config, GAME, &options).unwrap();
+    fs::write(&fixture.active, xml(&["test.mod.a_steam"])).unwrap();
+    let listed = fixture.call("list_mods", json!({"active": true}));
+    assert_eq!(listed["mods"][0]["id"], A);
+    assert!(
+        listed["mods"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|found| found["id"] == A)
+    );
+    assert_eq!(
+        fixture.call("get_mod", json!({"id": A}))["details"]["source"],
+        "workshop"
+    );
+    for _ in 0..2 {
+        assert_eq!(fixture.call("save", json!({}))["active"], json!([A]));
+        assert!(
+            fs::read_to_string(&fixture.active)
+                .unwrap()
+                .contains("<li>test.mod.a_steam</li>")
+        );
+        let own = crate::active_list::saved(&fixture.config, GAME)
+            .unwrap()
+            .unwrap();
+        assert_eq!(own.ids, Some(vec!["test.mod.a_steam".into()]));
+    }
+}
+
+#[test]
 fn corrupted_notes_are_not_overwritten() {
     let fixture = Fixture::new();
     let path = fixture.config.join(GAME).join("list-notes.json");

@@ -13,9 +13,9 @@ use crate::error::CommandError;
 use crate::history;
 use crate::ignored_issues;
 use crate::no_version_warning;
-use crate::settings;
 use crate::state::{AppState, LoadedGame};
 use crate::user_rules;
+use crate::{mod_copies, settings};
 
 #[derive(Debug, Serialize, specta::Type)]
 pub struct ScanResult {
@@ -205,14 +205,19 @@ pub(crate) fn write_active_unlocked(
     active_ids: &[String],
 ) -> Result<(), CommandError> {
     let adapter = state.adapter(game_id)?;
-    let (paths, version) =
-        state.with_game(game_id, |game| (game.paths.clone(), game.version.clone()))?;
+    let (paths, version, external_ids) = state.with_game(game_id, |game| {
+        (
+            game.paths.clone(),
+            game.version.clone(),
+            adapter.mod_list_ids(active_ids, &game.mods),
+        )
+    })?;
     crate::active_list::write_unlocked(
         &state.config_dir,
         game_id,
         adapter.as_ref(),
         &paths,
-        active_ids,
+        &external_ids,
     )?;
     // The game's file is already written: a history failure must not fail the save.
     let keep = history_commands::history_limit(&state.config_dir, game_id) as usize;
@@ -270,7 +275,7 @@ fn load_active(
     paths: &GamePaths,
     report: &mut ScanReport,
 ) -> Option<Vec<String>> {
-    crate::active_list::load(base, game_id, adapter, paths).unwrap_or_else(|error| {
+    let active = crate::active_list::load(base, game_id, adapter, paths).unwrap_or_else(|error| {
         report.issues.push(issue(
             paths.config_dir.clone().unwrap_or_default(),
             format!("{error:?}"),
@@ -279,7 +284,15 @@ fn load_active(
             .ok()
             .flatten()
             .and_then(|own| own.ids)
-    })
+            .map(|ids| crate::active_list::canonical_ids(adapter, &ids))
+    });
+    if let Ok(Some(own)) = crate::active_list::saved(base, game_id)
+        && let Some(ids) = own.ids
+    {
+        mod_copies::apply_entries(adapter, &ids, &mut report.mods);
+    }
+    mod_copies::apply_saved(base, game_id, &mut report.mods);
+    active
 }
 
 fn issue(path: PathBuf, message: String) -> ScanIssue {
@@ -368,5 +381,97 @@ mod tests {
 
         assert_eq!(adapter.read_active(&paths).unwrap(), Some(ids));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn chosen_copy_controls_sorting_and_validation() {
+        let (state, _) = duplicate_state("rules");
+        let active = vec![
+            "ludeon.rimworld".into(),
+            "test.mod.a".into(),
+            "test.mod.workshop".into(),
+        ];
+        assert_eq!(
+            sort_order(&state, GAME, &active).unwrap(),
+            ["ludeon.rimworld", "test.mod.workshop", "test.mod.a"]
+        );
+        choose_fixture_copy(&state, "workshop");
+        assert_eq!(sort_order(&state, GAME, &active).unwrap(), active);
+        assert!(
+            !validate_order(&state, GAME, &["test.mod.a".into()])
+                .unwrap()
+                .iter()
+                .any(|issue| matches!(
+                    issue.kind,
+                    oxisort_core::IssueKind::MissingDependency { .. }
+                ))
+        );
+        fs::remove_dir_all(state.config_dir.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn saving_uses_the_game_id_of_the_chosen_copy() {
+        let (state, paths) = duplicate_state("save");
+        let ids = vec!["test.mod.a".into()];
+        let config = paths.config_dir.as_ref().unwrap().join("ModsConfig.xml");
+        for (source, expected) in [("workshop", "test.mod.a_steam"), ("local", "test.mod.a")] {
+            choose_fixture_copy(&state, source);
+            write_active_list(&state, GAME, &ids).unwrap();
+            assert!(
+                fs::read_to_string(&config)
+                    .unwrap()
+                    .contains(&format!("<li>{expected}</li>"))
+            );
+            assert_eq!(
+                state.adapter(GAME).unwrap().read_active(&paths).unwrap(),
+                Some(ids.clone())
+            );
+        }
+        fs::remove_dir_all(state.config_dir.parent().unwrap()).unwrap();
+    }
+
+    fn choose_fixture_copy(state: &AppState, source: &str) {
+        let path = state
+            .with_game(GAME, |game| {
+                game.mods
+                    .iter()
+                    .find(|found| found.id.id == "test.mod.a" && found.source == source)
+                    .unwrap()
+                    .path
+                    .clone()
+            })
+            .unwrap();
+        mod_copies::choose(state, GAME, "test.mod.a", &path).unwrap();
+    }
+
+    fn duplicate_state(name: &str) -> (AppState, GamePaths) {
+        let base =
+            std::env::temp_dir().join(format!("oxisort-save-copies-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let game_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld",
+        );
+        let game_settings = settings::GameSettings {
+            game_dir: Some(game_dir),
+            config_dir: Some(base.join("Config")),
+            ..settings::GameSettings::default()
+        };
+        let state = AppState::new(base.join("oxisort"));
+        let adapter = state.adapter(GAME).unwrap();
+        let (result, rules) =
+            load(adapter.as_ref(), &game_settings, &state.config_dir, GAME).unwrap();
+        let paths = result.paths.clone();
+        state
+            .store(
+                GAME,
+                LoadedGame {
+                    paths: paths.clone(),
+                    mods: result.report.mods,
+                    version: result.game_version,
+                    rules,
+                },
+            )
+            .unwrap();
+        (state, paths)
     }
 }

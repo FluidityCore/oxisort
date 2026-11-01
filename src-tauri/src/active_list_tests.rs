@@ -34,6 +34,15 @@ impl Fixture {
         RimWorld.write_active(&self.paths, &strings(ids)).unwrap();
     }
 
+    fn duplicates() -> Self {
+        let mut fixture = Self::new();
+        let game = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld",
+        );
+        fixture.paths = oxisort_rimworld::paths_for_game(game, fixture.paths.config_dir.clone());
+        fixture
+    }
+
     fn load(&self, key: &str) -> Option<Vec<String>> {
         load(&self.base, key, &RimWorld, &self.paths).unwrap()
     }
@@ -161,4 +170,61 @@ fn the_hash_distinguishes_absence_empty_lists_order_and_id_boundaries() {
         hash(&Some(strings(&["a", "bc"]))),
         hash(&Some(strings(&["ab", "c"])))
     );
+}
+
+#[test]
+fn instance_orders_keep_copy_selectors_but_load_canonical_ids() {
+    let fixture = Fixture::duplicates();
+    fixture.external(&["test.mod.a_steam"]);
+    assert_eq!(fixture.load(FIRST), Some(strings(&["test.mod.a"])));
+    assert_eq!(
+        saved(&fixture.base, FIRST).unwrap().unwrap().ids,
+        Some(strings(&["test.mod.a_steam"]))
+    );
+    fixture.save(SECOND, &["test.mod.a"]);
+    for (key, external) in [
+        (FIRST, "test.mod.a_steam"),
+        (SECOND, "test.mod.a"),
+        (FIRST, "test.mod.a_steam"),
+    ] {
+        let launched = synchronize(&fixture.base, key, &RimWorld, &fixture.paths).unwrap();
+        assert_eq!(launched, strings(&[external]));
+        assert_eq!(fixture.load(key), Some(strings(&["test.mod.a"])));
+        let xml = fs::read_to_string(
+            fixture
+                .paths
+                .config_dir
+                .as_ref()
+                .unwrap()
+                .join("ModsConfig.xml"),
+        )
+        .unwrap();
+        assert!(xml.contains(&format!("<li>{external}</li>")));
+    }
+}
+
+#[test]
+fn launching_publishes_a_new_copy_even_when_the_canonical_order_is_unchanged() {
+    let fixture = Fixture::duplicates();
+    fixture.external(&["test.mod.a"]);
+    fixture.load(FIRST);
+    let mods = RimWorld.scan_mods(&fixture.paths).mods;
+    for (source, external) in [("workshop", "test.mod.a_steam"), ("local", "test.mod.a")] {
+        let selected = mods
+            .iter()
+            .find(|found| found.id.id == "test.mod.a" && found.source == source)
+            .unwrap();
+        write_json(
+            &fixture.base.join(FIRST).join("mod-copies.json"),
+            &std::collections::HashMap::from([("test.mod.a", &selected.path)]),
+        )
+        .unwrap();
+        let launched = synchronize(&fixture.base, FIRST, &RimWorld, &fixture.paths).unwrap();
+        assert_eq!(launched, strings(&[external]));
+        let actual = RimWorld.mod_list_ids(
+            &strings(&["test.mod.a"]),
+            &RimWorld.scan_mods(&fixture.paths).mods,
+        );
+        assert_eq!(actual, launched);
+    }
 }
