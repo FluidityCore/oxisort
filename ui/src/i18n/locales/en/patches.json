@@ -1,0 +1,85 @@
+{
+  "title": "Patches",
+  "new": "New patch",
+  "none": "No patches yet.",
+  "folder": "Patch mod: {{folder}}",
+  "notSupported": "This game has no patch format in Oxisort.",
+  "loading": "Loading…",
+  "introTitle": "Patch mods without editing them",
+  "intro": "Patches change other mods' definitions (values, items, recipes…) from a patch mod of this instance that Oxisort keeps for you. The patched mods are never edited, so Workshop updates don't wipe your changes, and each patch is skipped when its mods aren't active.",
+  "introUpdates": "When a patched mod is updated, its patches are marked for review and their paths are checked again.",
+  "name": "Name",
+  "namePlaceholder": "e.g. Cheaper revolver",
+  "targets": "Patched mods",
+  "targetsHelp": "The patch changes these mods, loads after them and does nothing if none of them is active.",
+  "targetSearch": "Add a mod by name or id",
+  "removeTarget": "Remove {{name}}",
+  "operations": "Operations",
+  "operationsHelp": "PatchOperation items (<li Class=\"PatchOperation…\">). Write them here, ask an assistant through the MCP server, or build them below.",
+  "validate": "Check paths",
+  "check": {
+    "matches_one": "finds {{count}} node",
+    "matches_other": "finds {{count}} nodes",
+    "noMatch": "finds nothing",
+    "unsupported": "can't be checked here ({{detail}})",
+    "invalid": "invalid: {{detail}}"
+  },
+  "save": "Save patch",
+  "delete": "Delete patch",
+  "deleteConfirmTitle": "Delete this patch?",
+  "deleteConfirmBody": "\"{{title}}\" is removed from the patch mod. This can't be undone.",
+  "saved": "Patch \"{{title}}\" saved",
+  "deleted": "Patch deleted",
+  "activated": "The patch mod was added to the active list. Save the list so the game loads it.",
+  "state": {
+    "ok": "OK",
+    "review": "Review",
+    "broken": "Broken",
+    "missingTargets": "No mods"
+  },
+  "status": {
+    "review": {
+      "title": "A patched mod changed",
+      "body": "It was updated (or its files changed) since this patch was written or last reviewed. Check that the patch still does what you want, then mark it reviewed."
+    },
+    "broken": {
+      "title": "A path finds nothing",
+      "body": "At least one operation points to something the patched mods no longer have, often after an update. Fix its path and save again."
+    },
+    "missingTargets": {
+      "title": "The patched mods aren't installed",
+      "body": "None of the mods this patch changes is installed, so the game skips it."
+    }
+  },
+  "markReviewed": "Mark as reviewed",
+  "changedVersion": "{{name}}: {{then}} → {{now}}",
+  "changedFiles": "{{name}}: its files changed",
+  "assistant": "Build an operation",
+  "assistantHelp": "Pick a definition of a patched mod, click the node to change and choose what to do: Oxisort writes the XPath for you.",
+  "assistantNeedsTarget": "Add a patched mod first.",
+  "chooseMod": "Patched mod",
+  "noDefs": "This mod declares no definitions.",
+  "searchDefs_one": "Search {{count}} definition",
+  "searchDefs_other": "Search {{count}} definitions",
+  "chooseNode": "Click the node to change:",
+  "chosenPath": "Path:",
+  "operationKind": "Operation",
+  "kinds": {
+    "replace": "Replace the node",
+    "add": "Add inside the node",
+    "remove": "Remove the node",
+    "attributeSet": "Set an attribute"
+  },
+  "kindHelp": {
+    "replace": "The node is replaced by the value, which must be the whole new node (e.g. <MarketValue>300</MarketValue>).",
+    "add": "The value is added inside the node, after its current children.",
+    "remove": "The node and everything inside it is removed.",
+    "attributeSet": "Sets the attribute on the node to the value."
+  },
+  "attribute": "Attribute",
+  "value": "Value",
+  "addOperation": "Add to the patch",
+  "notice_one": "{{count}} patch needs review after a mod changed",
+  "notice_other": "{{count}} patches need review after mods changed",
+  "openPatches": "Review"
+}

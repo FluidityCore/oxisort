@@ -138,6 +138,7 @@
   },
   "views": {
     "files": "檔案",
-    "workshop": "工作坊"
+    "workshop": "工作坊",
+    "patches": "修補"
   }
 }

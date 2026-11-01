@@ -1,0 +1,88 @@
+{
+  "title": "Patches",
+  "new": "Novo patch",
+  "none": "Ainda não há patches.",
+  "folder": "Mod de patches: {{folder}}",
+  "notSupported": "O Oxisort não tem formato de patch para este jogo.",
+  "loading": "Carregando…",
+  "introTitle": "Alterar mods sem editá-los",
+  "intro": "Os patches alteram as definições de outros mods (valores, itens, receitas…) a partir de um mod de patches desta instância que o Oxisort mantém para você. Os mods alterados nunca são editados, então as atualizações do Workshop não apagam suas mudanças, e cada patch é ignorado se seus mods não estiverem ativos.",
+  "introUpdates": "Quando um mod alterado é atualizado, seus patches ficam marcados para revisão e seus caminhos são verificados de novo.",
+  "name": "Nome",
+  "namePlaceholder": "ex.: Revólver mais barato",
+  "targets": "Mods alterados",
+  "targetsHelp": "O patch altera estes mods, carrega depois deles e não faz nada se nenhum estiver ativo.",
+  "targetSearch": "Adicionar um mod por nome ou id",
+  "removeTarget": "Remover {{name}}",
+  "operations": "Operações",
+  "operationsHelp": "Itens PatchOperation (<li Class=\"PatchOperation…\">). Escreva-os aqui, peça a um assistente pelo servidor MCP ou monte-os abaixo.",
+  "validate": "Verificar caminhos",
+  "check": {
+    "matches_one": "encontra {{count}} nó",
+    "matches_many": "encontra {{count}} nós",
+    "matches_other": "encontra {{count}} nós",
+    "noMatch": "não encontra nada",
+    "unsupported": "não dá para verificar aqui ({{detail}})",
+    "invalid": "inválido: {{detail}}"
+  },
+  "save": "Salvar patch",
+  "delete": "Excluir patch",
+  "deleteConfirmTitle": "Excluir este patch?",
+  "deleteConfirmBody": "“{{title}}” é removido do mod de patches. Isso não pode ser desfeito.",
+  "saved": "Patch “{{title}}” salvo",
+  "deleted": "Patch excluído",
+  "activated": "O mod de patches foi adicionado à lista ativa. Salve a lista para o jogo carregá-lo.",
+  "state": {
+    "ok": "OK",
+    "review": "Revisar",
+    "broken": "Quebrado",
+    "missingTargets": "Sem mods"
+  },
+  "status": {
+    "review": {
+      "title": "Um mod alterado mudou",
+      "body": "Ele foi atualizado (ou seus arquivos mudaram) desde que este patch foi escrito ou revisado. Verifique se o patch ainda faz o que você quer e marque-o como revisado."
+    },
+    "broken": {
+      "title": "Um caminho não encontra nada",
+      "body": "Pelo menos uma operação aponta para algo que os mods alterados não têm mais, geralmente após uma atualização. Corrija o caminho e salve de novo."
+    },
+    "missingTargets": {
+      "title": "Os mods alterados não estão instalados",
+      "body": "Nenhum dos mods que este patch altera está instalado, então o jogo o ignora."
+    }
+  },
+  "markReviewed": "Marcar como revisado",
+  "changedVersion": "{{name}}: {{then}} → {{now}}",
+  "changedFiles": "{{name}}: seus arquivos mudaram",
+  "assistant": "Montar uma operação",
+  "assistantHelp": "Escolha uma definição de um mod alterado, clique no nó a mudar e escolha o que fazer: o Oxisort escreve o XPath para você.",
+  "assistantNeedsTarget": "Adicione primeiro um mod alterado.",
+  "chooseMod": "Mod alterado",
+  "noDefs": "Este mod não declara definições.",
+  "searchDefs_one": "Buscar em {{count}} definição",
+  "searchDefs_many": "Buscar em {{count}} definições",
+  "searchDefs_other": "Buscar em {{count}} definições",
+  "chooseNode": "Clique no nó a mudar:",
+  "chosenPath": "Caminho:",
+  "operationKind": "Operação",
+  "kinds": {
+    "replace": "Substituir o nó",
+    "add": "Adicionar dentro do nó",
+    "remove": "Remover o nó",
+    "attributeSet": "Definir um atributo"
+  },
+  "kindHelp": {
+    "replace": "O nó é substituído pelo valor, que deve ser o novo nó inteiro (ex.: <MarketValue>300</MarketValue>).",
+    "add": "O valor é adicionado dentro do nó, depois dos filhos atuais.",
+    "remove": "O nó e tudo o que há dentro dele é removido.",
+    "attributeSet": "Define o atributo do nó com o valor."
+  },
+  "attribute": "Atributo",
+  "value": "Valor",
+  "addOperation": "Adicionar ao patch",
+  "notice_one": "{{count}} patch precisa de revisão porque um mod mudou",
+  "notice_many": "{{count}} patches precisam de revisão porque mods mudaram",
+  "notice_other": "{{count}} patches precisam de revisão porque mods mudaram",
+  "openPatches": "Revisar"
+}

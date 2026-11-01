@@ -27,6 +27,7 @@ import github from "./tr/github.json";
 import instances from "./tr/instances.json";
 import appearance from "./tr/appearance.json";
 import editor from "./tr/editor.json";
+import patches from "./tr/patches.json";
 
 /** Turkish. Must define exactly the keys of `en`. */
 export const tr = defineLocale<"one" | "other">()({
@@ -58,4 +59,5 @@ export const tr = defineLocale<"one" | "other">()({
   instances,
   appearance,
   editor,
+  patches,
 });

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import type { GameEntry } from "@/bindings";
 
@@ -20,6 +22,7 @@ import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { RulesDialog } from "@/components/rules/RulesDialog";
+import { PatchesView } from "@/components/patches/PatchesView";
 import { FileSearchView } from "@/components/search/FileSearchView";
 import { AcfView } from "@/components/workshop/AcfView";
 import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
@@ -33,6 +36,7 @@ import { GithubModsDialog } from "@/components/github/GithubModsDialog";
 import { GithubReleaseDialog } from "@/components/github/GithubReleaseDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
+import { usePatchReviewNotice, usePatches } from "@/hooks/usePatches";
 import { BlacklistDialog } from "@/components/workshop/BlacklistDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
@@ -315,6 +319,18 @@ function ModManager({
     setView(next);
     fileSearch.setOpen(next === "files");
   }
+  // A new patch mod isn't in any list: rescan (asking before dropping unsaved changes) and activate it.
+  const patches = usePatches(gameId, (id) =>
+    discard.guard(() => {
+      void scan().then(() => {
+        dispatch({ type: "activate", id });
+        toast.info(i18n.t("patches.activated"));
+      });
+    }),
+  );
+  usePatchReviewNotice(patches, state.status === "ready" ? state.scan : null, () =>
+    changeView("patches"),
+  );
   useWindowTitle(useInstanceTitle(gameId, true));
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
@@ -425,7 +441,9 @@ function ModManager({
         textures={textures}
       />
       <ViewErrorBoundary resetKeys={[view, gameId]}>
-        {view === "files" ? (
+        {view === "patches" ? (
+          <PatchesView patches={patches} mods={state.status === "ready" ? state.mods : NO_MODS} />
+        ) : view === "files" ? (
           <FileSearchView
             search={fileSearch}
             mods={state.status === "ready" ? state.mods : NO_MODS}

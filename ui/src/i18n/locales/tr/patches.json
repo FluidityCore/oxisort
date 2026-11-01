@@ -1,0 +1,85 @@
+{
+  "title": "Yamalar",
+  "new": "Yeni yama",
+  "none": "Henüz yama yok.",
+  "folder": "Yama modu: {{folder}}",
+  "notSupported": "Oxisort'ta bu oyun için yama biçimi yok.",
+  "loading": "Yükleniyor…",
+  "introTitle": "Modları düzenlemeden yamala",
+  "intro": "Yamalar, Oxisort'un senin için tuttuğu bu örneğe ait bir yama modundan diğer modların tanımlarını (değerler, eşyalar, tarifler…) değiştirir. Yamalanan modlar asla düzenlenmez; böylece Atölye güncellemeleri değişikliklerini silmez ve modları etkin değilse yama atlanır.",
+  "introUpdates": "Yamalanan bir mod güncellendiğinde yamaları gözden geçirilmek üzere işaretlenir ve yolları yeniden denetlenir.",
+  "name": "Ad",
+  "namePlaceholder": "ör. Daha ucuz tabanca",
+  "targets": "Yamalanan modlar",
+  "targetsHelp": "Yama bu modları değiştirir, onlardan sonra yüklenir ve hiçbiri etkin değilse bir şey yapmaz.",
+  "targetSearch": "Ad veya id ile mod ekle",
+  "removeTarget": "{{name}} kaldır",
+  "operations": "İşlemler",
+  "operationsHelp": "PatchOperation öğeleri (<li Class=\"PatchOperation…\">). Buraya yaz, MCP sunucusu üzerinden bir asistana yazdır ya da aşağıda oluştur.",
+  "validate": "Yolları denetle",
+  "check": {
+    "matches_one": "{{count}} düğüm buluyor",
+    "matches_other": "{{count}} düğüm buluyor",
+    "noMatch": "hiçbir şey bulmuyor",
+    "unsupported": "burada denetlenemiyor ({{detail}})",
+    "invalid": "geçersiz: {{detail}}"
+  },
+  "save": "Yamayı kaydet",
+  "delete": "Yamayı sil",
+  "deleteConfirmTitle": "Bu yama silinsin mi?",
+  "deleteConfirmBody": "\"{{title}}\" yama modundan kaldırılır. Bu geri alınamaz.",
+  "saved": "\"{{title}}\" yaması kaydedildi",
+  "deleted": "Yama silindi",
+  "activated": "Yama modu etkin listeye eklendi. Oyunun yüklemesi için listeyi kaydet.",
+  "state": {
+    "ok": "Tamam",
+    "review": "Gözden geçir",
+    "broken": "Bozuk",
+    "missingTargets": "Mod yok"
+  },
+  "status": {
+    "review": {
+      "title": "Yamalanan bir mod değişti",
+      "body": "Bu yama yazıldığından ya da son gözden geçirildiğinden beri güncellendi (veya dosyaları değişti). Yamanın hâlâ istediğin şeyi yaptığını kontrol et ve gözden geçirildi olarak işaretle."
+    },
+    "broken": {
+      "title": "Bir yol hiçbir şey bulmuyor",
+      "body": "En az bir işlem, yamalanan modlarda artık olmayan bir şeyi gösteriyor; genellikle bir güncellemeden sonra olur. Yolu düzeltip yeniden kaydet."
+    },
+    "missingTargets": {
+      "title": "Yamalanan modlar kurulu değil",
+      "body": "Bu yamanın değiştirdiği modların hiçbiri kurulu değil, bu yüzden oyun onu atlıyor."
+    }
+  },
+  "markReviewed": "Gözden geçirildi olarak işaretle",
+  "changedVersion": "{{name}}: {{then}} → {{now}}",
+  "changedFiles": "{{name}}: dosyaları değişti",
+  "assistant": "İşlem oluştur",
+  "assistantHelp": "Yamalanan bir modun tanımını seç, değiştirilecek düğüme tıkla ve ne yapılacağını seç: XPath'i Oxisort senin için yazar.",
+  "assistantNeedsTarget": "Önce yamalanan bir mod ekle.",
+  "chooseMod": "Yamalanan mod",
+  "noDefs": "Bu mod hiçbir tanım bildirmiyor.",
+  "searchDefs_one": "{{count}} tanımda ara",
+  "searchDefs_other": "{{count}} tanımda ara",
+  "chooseNode": "Değiştirilecek düğüme tıkla:",
+  "chosenPath": "Yol:",
+  "operationKind": "İşlem",
+  "kinds": {
+    "replace": "Düğümü değiştir",
+    "add": "Düğümün içine ekle",
+    "remove": "Düğümü kaldır",
+    "attributeSet": "Öznitelik ayarla"
+  },
+  "kindHelp": {
+    "replace": "Düğüm değerle değiştirilir; değer yeni düğümün tamamı olmalıdır (ör. <MarketValue>300</MarketValue>).",
+    "add": "Değer düğümün içine, mevcut alt öğelerinden sonra eklenir.",
+    "remove": "Düğüm ve içindeki her şey kaldırılır.",
+    "attributeSet": "Düğümün özniteliğini değere ayarlar."
+  },
+  "attribute": "Öznitelik",
+  "value": "Değer",
+  "addOperation": "Yamaya ekle",
+  "notice_one": "Bir mod değiştiği için {{count}} yamanın gözden geçirilmesi gerekiyor",
+  "notice_other": "Modlar değiştiği için {{count}} yamanın gözden geçirilmesi gerekiyor",
+  "openPatches": "Gözden geçir"
+}

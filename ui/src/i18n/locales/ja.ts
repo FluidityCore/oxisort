@@ -27,6 +27,7 @@ import github from "./ja/github.json";
 import instances from "./ja/instances.json";
 import appearance from "./ja/appearance.json";
 import editor from "./ja/editor.json";
+import patches from "./ja/patches.json";
 
 /** Japanese. Must define exactly the keys of `en`. */
 export const ja = defineLocale<"other">()({
@@ -58,4 +59,5 @@ export const ja = defineLocale<"other">()({
   instances,
   appearance,
   editor,
+  patches,
 });

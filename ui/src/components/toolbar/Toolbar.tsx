@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Save,
   ScrollText,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -201,6 +202,7 @@ const VIEWS = [
   { view: "log", label: "toolbar.log", icon: ScrollText },
   { view: "files", label: "toolbar.views.files", icon: FileSearch },
   { view: "workshop", label: "toolbar.views.workshop", icon: Package },
+  { view: "patches", label: "toolbar.views.patches", icon: Wrench },
 ] as const satisfies readonly { view: MainView; label: string; icon: LucideIcon }[];
 
 /** The main views of the open instance; Ctrl+L switches between Mods and Log too. */
