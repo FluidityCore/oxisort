@@ -31,7 +31,7 @@ const MANIFEST: &str = "instance.json";
 const SCRATCH: &str = ".restore";
 /// Left out of clones and backups: the game's saves backups are big and belong
 /// to the installation, not to the instance's setup.
-const NOT_COPIED: &[&str] = &["backups", "instance-order.json"];
+const NOT_COPIED: &[&str] = &["backups", "instance-order.json", ".playtime.json"];
 const MAX_NAME_CHARS: usize = 40;
 const MAX_ID_CHARS: usize = 30;
 
@@ -53,6 +53,8 @@ pub struct InstanceSummary {
     pub active_mod_count: Option<u32>,
     /// Last selection, as an ISO 8601 UTC date.
     pub last_used: Option<String>,
+    pub last_played: Option<String>,
+    pub played_seconds: u64,
     pub has_cover: bool,
 }
 
@@ -65,12 +67,15 @@ pub fn summaries(base: &Path, adapter: &dyn GameAdapter) -> Vec<InstanceSummary>
 }
 
 fn summary(base: &Path, adapter: &dyn GameAdapter, instance: Instance) -> InstanceSummary {
+    let history = crate::playtime::Playtime::load(&base.join(&instance.key));
     let paths = settings::resolve_paths(adapter, &settings::load(base, &instance.key)).ok();
     let game_version = paths.as_ref().and_then(|paths| adapter.game_version(paths));
     let active_mod_count = summary_active(base, adapter, &instance.key, paths.as_ref())
         .and_then(|ids| u32::try_from(ids.len()).ok());
     InstanceSummary {
         last_used: last_used(base, &instance.key),
+        played_seconds: history.total_seconds(),
+        last_played: history.last_played,
         has_cover: cover_path(base, &instance.key).is_some(),
         instance,
         game_version,
@@ -593,6 +598,28 @@ mod tests {
         let zebra = make(&base, "Zebra");
         let alpha = make(&base, "Alpha");
         assert_eq!(listed_keys(&base, GAME), [GAME, &alpha.key, &zebra.key]);
+    }
+
+    #[test]
+    fn play_history_travels_with_clones_and_backups_but_selection_is_independent() {
+        let base = temp("play-history-copy");
+        let mut history = crate::playtime::Playtime::default();
+        history.begin(100);
+        history.observe(145);
+        history.save(&base.join(GAME)).unwrap();
+        mark_used(&base, GAME).unwrap();
+        let named = create(&base, GAME, "Copy", &Seed::Clone { from: GAME.into() }).unwrap();
+        let archive = base.join("backup.zip");
+        backup(&base, GAME, &archive).unwrap();
+        let restored = restore(&base, &archive, |game| game == GAME).unwrap();
+        for key in [GAME, &named.key, &restored.key] {
+            let history = crate::playtime::Playtime::load(&base.join(key));
+            assert_eq!(history.total_seconds(), 45);
+            assert_eq!(history.last_played, Some(crate::dates::iso_utc(100)));
+        }
+        let cards = summaries(&base, &oxisort_rimworld::RimWorld);
+        assert!(cards.iter().all(|card| card.played_seconds == 45));
+        assert!(cards.iter().all(|card| card.last_played != card.last_used));
     }
 
     #[test]

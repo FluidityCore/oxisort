@@ -30,7 +30,7 @@ pub fn launch_game(
         crate::active_list::synchronize(&state.config_dir, &game_id, adapter.as_ref(), &paths)?;
     let (args, launch) = launch_arguments(adapter.as_ref(), &options, &paths, &active);
     let launched = if via_steam(&options) {
-        launch_via_steam(&app, adapter.as_ref(), &args)
+        launch_via_steam(&app, &state, &game_id, adapter.as_ref(), &paths, &args)
     } else {
         launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args, &launch)
     };
@@ -84,7 +84,7 @@ fn launch_directly(
     })?;
     // The game logs to its own files; its console output would otherwise
     // stream into Oxisort's and keep its handles open.
-    state.running.start(game_id, || {
+    state.running.start_tracked(&state.config_dir, game_id, || {
         let mut command = launch_command(&program, args, cfg!(target_os = "macos"), launch);
         let started = command
             .current_dir(&paths.game_dir)
@@ -102,13 +102,22 @@ fn launch_directly(
 /// Steam starts the game, so there's no child process to track.
 fn launch_via_steam(
     app: &AppHandle,
+    state: &AppState,
+    game_id: &str,
     adapter: &dyn GameAdapter,
+    paths: &GamePaths,
     args: &[String],
 ) -> Result<(), CommandError> {
     let app_id = adapter.steam_app_id().ok_or_else(|| {
         CommandError::Unavailable(format!("{} isn't on Steam", adapter.display_name()))
     })?;
-    open_url(app, &steam_url(app_id, args))
+    open_url(app, &steam_url(app_id, args))?;
+    if let Some(program) = adapter.executable(paths) {
+        state
+            .running
+            .watch_external(state.config_dir.clone(), game_id.into(), program);
+    }
+    Ok(())
 }
 
 /// The game's command with the user's variables, and behind their wrapper
@@ -137,7 +146,7 @@ fn launch_command(
 fn command_for(program: &Path, game_args: &[String], macos: bool) -> Command {
     if macos && program.extension().is_some_and(|ext| ext == "app") {
         let mut open = Command::new("open");
-        open.arg(program);
+        open.arg("-W").arg(program);
         if !game_args.is_empty() {
             open.arg("--args").args(game_args);
         }
@@ -231,13 +240,13 @@ mod tests {
         let args = vec!["-modlist".to_string()];
         let command = command_for(Path::new("Game.app"), &args, true);
         assert_eq!(command.get_program(), "open");
-        assert_eq!(args_of(&command), ["Game.app", "--args", "-modlist"]);
+        assert_eq!(args_of(&command), ["-W", "Game.app", "--args", "-modlist"]);
     }
 
     #[test]
     fn app_bundles_without_args_skip_args_flag() {
         let command = command_for(Path::new("Game.app"), &[], true);
-        assert_eq!(args_of(&command), ["Game.app"]);
+        assert_eq!(args_of(&command), ["-W", "Game.app"]);
     }
 
     fn launch(env: &[(&str, &str)], wrapper: &[&str]) -> LaunchCommand {
@@ -286,7 +295,7 @@ mod tests {
             &launch(&[("A", "1")], &["gamemoderun"]),
         );
         assert_eq!(command.get_program(), "open");
-        assert_eq!(args_of(&command), ["Game.app"]);
+        assert_eq!(args_of(&command), ["-W", "Game.app"]);
         assert_eq!(command.get_envs().count(), 1);
     }
 

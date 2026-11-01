@@ -32,6 +32,7 @@ pub mod mod_install;
 pub mod mod_lists;
 pub mod mod_watch;
 pub mod no_version_warning;
+pub mod playtime;
 pub mod privatebin;
 pub mod process;
 pub mod remote_db;
