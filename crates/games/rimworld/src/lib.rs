@@ -11,6 +11,7 @@ mod modlist;
 mod modsconfig;
 mod no_version_warning;
 mod official;
+mod patches;
 mod paths;
 mod replacements;
 mod rules;
@@ -189,6 +190,9 @@ impl GameAdapter for RimWorld {
 
     fn mod_list_ids(&self, ids: &[String], mods: &[Mod]) -> Vec<String> {
         mod_ids::encode(ids, mods)
+    }
+    fn patches(&self) -> Option<&dyn oxisort_core::PatchFormat> {
+        Some(&patches::RimWorldPatches)
     }
 
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
