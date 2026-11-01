@@ -17,6 +17,7 @@
     "game": "Oyun klasörü",
     "config": "Oyun yapılandırması",
     "logs": "Günlükler",
+    "appLogs": "Oxisort günlükleri",
     "modRoot": "Modlar: {{source}}",
     "app": "Oxisort yapılandırması"
   },

@@ -17,6 +17,7 @@
     "game": "게임 폴더",
     "config": "게임 설정",
     "logs": "로그",
+    "appLogs": "Oxisort 로그",
     "modRoot": "모드: {{source}}",
     "app": "Oxisort 설정"
   },

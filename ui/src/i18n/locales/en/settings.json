@@ -14,6 +14,12 @@
   },
   "detected": "Detected: {{path}}",
   "notDetected": "Not detected",
+  "diagnosticLog": {
+    "title": "Diagnostic log",
+    "enable": "Diagnostic log",
+    "help": "Writes debug detail to Oxisort's own log file. Warnings and errors are always logged. It applies at once; turn it on before reproducing a problem and share the file from File → Folders → Oxisort logs.",
+    "failed": "Couldn't change the diagnostic log: {{message}}"
+  },
   "watchFolders": {
     "title": "Mod folders",
     "watch": "Scan again when the mod folders change",

@@ -17,6 +17,7 @@
     "game": "遊戲資料夾",
     "config": "遊戲設定",
     "logs": "日誌",
+    "appLogs": "Oxisort 日誌",
     "modRoot": "模組：{{source}}",
     "app": "Oxisort 設定"
   },

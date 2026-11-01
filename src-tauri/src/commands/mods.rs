@@ -54,7 +54,10 @@ pub async fn scan_mods(
         load(adapter.as_ref(), &game_settings, &base, &id)
     })
     .await
-    .map_err(|error| CommandError::Internal(error.to_string()))??;
+    .map_err(|error| {
+        log::error!("{game_id}: the scan task failed: {error}");
+        CommandError::Internal(error.to_string())
+    })??;
     let game = LoadedGame {
         paths: result.paths.clone(),
         mods: result.report.mods.clone(),
@@ -253,7 +256,15 @@ fn publish_active(
         adapter.as_ref(),
         &paths,
         &external_ids,
-    )?;
+    )
+    .inspect_err(|error| {
+        log::error!(
+            "{game_id}: couldn't save {} active mod(s) into {:?}: {error:?}",
+            external_ids.len(),
+            paths.config_dir
+        );
+    })?;
+    log::debug!("{game_id}: saved {} active mod(s)", external_ids.len());
     // The game's file is already written: a history failure must not fail the save.
     let keep = history_commands::history_limit(&state.config_dir, game_id) as usize;
     if let Err(error) = history::record(
@@ -263,7 +274,7 @@ fn publish_active(
         active_ids,
         keep,
     ) {
-        eprintln!("failed to record the mod list history: {error:?}");
+        log::warn!("{game_id}: couldn't record the mod list history: {error:?}");
     }
     Ok(())
 }
@@ -275,12 +286,17 @@ pub(crate) fn load(
     base: &Path,
     game_id: &str,
 ) -> Result<(ScanResult, Option<RuleSet>), CommandError> {
-    let paths = settings::resolve_paths(adapter, game_settings)?;
+    let paths = settings::resolve_paths(adapter, game_settings).inspect_err(|error| {
+        log::error!("{game_id}: couldn't find the game to scan: {error:?}");
+    })?;
+    log::debug!("{game_id}: scanning {paths:?}");
     let mut report = adapter.scan_mods(&paths);
+    log_scan_issues(game_id, &report);
     let game_version = adapter.game_version(&paths);
     // Broken optional files shouldn't hide the mods: report them and go on.
     let active = load_active(base, game_id, adapter, &paths, &mut report);
     let rules = community_rules::load(base, game_id, adapter).unwrap_or_else(|error| {
+        log::warn!("{game_id}: couldn't read the community rules: {error:?}");
         report
             .issues
             .push(issue(base.join(game_id), describe(&error)));
@@ -311,6 +327,7 @@ fn load_active(
     report: &mut ScanReport,
 ) -> Option<Vec<String>> {
     let active = crate::active_list::load(base, game_id, adapter, paths).unwrap_or_else(|error| {
+        log::warn!("{game_id}: couldn't read the active mod list: {error:?}");
         report.issues.push(issue(
             paths.config_dir.clone().unwrap_or_default(),
             format!("{error:?}"),
@@ -328,6 +345,19 @@ fn load_active(
     }
     mod_copies::apply_saved(base, game_id, &mut report.mods);
     active
+}
+
+/// Writes what the scan couldn't read, so a user report shows which folders failed.
+fn log_scan_issues(game_id: &str, report: &ScanReport) {
+    for found in &report.issues {
+        log::warn!(
+            "{game_id}: scan issue ({:?}) at {}: {}",
+            found.kind,
+            found.path.display(),
+            found.message
+        );
+    }
+    log::debug!("{game_id}: scanned {} mod(s)", report.mods.len());
 }
 
 fn issue(path: PathBuf, message: String) -> ScanIssue {
@@ -351,6 +381,28 @@ mod tests {
 
     const GAME: &str = "rimworld";
     const MODS_CONFIG: &str = "<ModsConfigData>\n  <version>1.5</version>\n  <activeMods>\n    <li>a</li>\n  </activeMods>\n</ModsConfigData>\n";
+
+    #[test]
+    fn a_scan_that_cannot_find_the_game_is_logged_with_its_folder() {
+        crate::test_support::capture_logs();
+        let missing = std::env::temp_dir().join("oxisort-no-such-game-folder");
+        let game_settings = settings::GameSettings {
+            game_dir: Some(missing),
+            ..settings::GameSettings::default()
+        };
+        let state = AppState::new(std::env::temp_dir().join("oxisort-scan-log"));
+        let adapter = state.adapter(GAME).unwrap();
+        let result = load(adapter.as_ref(), &game_settings, &state.config_dir, GAME);
+        assert!(result.is_err());
+        assert!(crate::test_support::logged(
+            log::Level::Error,
+            &[
+                GAME,
+                "couldn't find the game to scan",
+                "oxisort-no-such-game-folder"
+            ]
+        ));
+    }
 
     #[test]
     fn saving_the_list_writes_only_mod_ids_never_the_dividers() {

@@ -17,6 +17,7 @@
     "game": "Spielordner",
     "config": "Spielkonfiguration",
     "logs": "Logs",
+    "appLogs": "Oxisort-Protokolle",
     "modRoot": "Mods: {{source}}",
     "app": "Oxisort-Konfiguration"
   },

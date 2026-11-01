@@ -17,6 +17,7 @@
     "game": "Pasta do jogo",
     "config": "Configuração do jogo",
     "logs": "Logs",
+    "appLogs": "Registros do Oxisort",
     "modRoot": "Mods: {{source}}",
     "app": "Configuração do Oxisort"
   },

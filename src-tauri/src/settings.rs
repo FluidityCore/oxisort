@@ -87,6 +87,8 @@ pub struct AppSettings {
     pub editor_args: String,
     /// Scan again when the mod folders or the Workshop `.acf` change on disk.
     pub watch_mod_folders: bool,
+    /// Log debug detail to Oxisort's log file, not only warnings and errors.
+    pub diagnostic_log: bool,
 }
 
 impl Default for AppSettings {
@@ -101,6 +103,7 @@ impl Default for AppSettings {
             editor_path: None,
             editor_args: String::new(),
             watch_mod_folders: false,
+            diagnostic_log: false,
         }
     }
 }
