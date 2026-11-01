@@ -101,3 +101,12 @@ fn default_adapter_does_not_warn_about_undeclared_versions() {
             .is_empty()
     );
 }
+
+#[test]
+fn default_adapter_keeps_external_ids_without_copy_preferences() {
+    let mods = vec![crate::test_support::test_mod("a")];
+    let ids = vec!["a".into(), "missing".into()];
+    assert_eq!(ExampleGame.canonical_mod_id("External.ID"), "External.ID");
+    assert_eq!(ExampleGame.preferred_mod_copy("a", &mods), None);
+    assert_eq!(ExampleGame.mod_list_ids(&ids, &mods), ids);
+}
