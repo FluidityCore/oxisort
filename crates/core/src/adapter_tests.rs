@@ -110,3 +110,8 @@ fn default_adapter_keeps_external_ids_without_copy_preferences() {
     assert_eq!(ExampleGame.preferred_mod_copy("a", &mods), None);
     assert_eq!(ExampleGame.mod_list_ids(&ids, &mods), ids);
 }
+
+#[test]
+fn default_adapter_has_no_patch_format() {
+    assert!(ExampleGame.patches().is_none());
+}

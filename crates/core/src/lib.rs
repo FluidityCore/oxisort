@@ -8,6 +8,7 @@ mod graph;
 mod ids;
 mod markup;
 mod model;
+mod patches;
 mod rules;
 mod sort;
 mod summary;
@@ -24,6 +25,7 @@ pub use adapter::{
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};
 pub use model::{Dependency, Mod};
+pub use patches::{DefEntry, PatchFormat, PatchModMeta, PatchSource, PathCheck};
 pub use rules::{ExtraRelations, RuleSet};
 pub use sort::{Pull, SortError, SortRules, Tier, sort};
 pub use summary::summarize;
