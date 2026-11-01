@@ -6,9 +6,9 @@
   "pick": "瀏覽…",
   "args": "編輯器引數",
   "argsHelp": "以 %path% 代表資料夾或檔案的位置；若未使用，則會加在最後。",
-  "save": "儲存編輯器",
   "clear": "移除編輯器",
-  "saved": "已儲存編輯器",
+  "clearConfirmTitle": "移除編輯器？",
+  "clearConfirmBody": "模組資料夾和記錄將不再提供用它開啟的選項。你可以隨時重新設定。",
   "cleared": "已移除編輯器",
   "openInEditor": "在編輯器中開啟",
   "saveError": "無法儲存編輯器設定"

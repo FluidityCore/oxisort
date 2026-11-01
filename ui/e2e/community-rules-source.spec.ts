@@ -5,15 +5,20 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { readSettings } from "./sandbox";
-import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
+import { chooseMenuItem, chooseOption, settingsDialog, settingsTab } from "./ui";
 
 const RULES = JSON.stringify({ rules: { "test.mod.a": { loadTop: { value: true } } } });
 
+const KIND_LABELS = { default: "Default source", url: "Custom URL", file: "Local file" };
+
 async function saveSource(app: App, kind: "url" | "file", value: string): Promise<void> {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
+  await settingsTab(app.page, "Databases");
   const dialog = settingsDialog(app.page);
-  await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption(kind);
+  await chooseOption(
+    dialog.getByRole("combobox", { name: "Community rules source" }),
+    KIND_LABELS[kind],
+  );
   const field = kind === "url" ? "Community rules URL" : "Community rules file";
   await dialog.getByRole("textbox", { name: field }).fill(value);
   await dialog.getByRole("button", { name: "Save Community rules source" }).click();
@@ -53,9 +58,12 @@ test("a custom URL is used when updating rules", async ({ app }) => {
 
 test("an invalid URL shows an inline error", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
+  await settingsTab(app.page, "Databases");
   const dialog = settingsDialog(app.page);
-  await dialog.getByRole("combobox", { name: "Community rules source" }).selectOption("url");
+  await chooseOption(
+    dialog.getByRole("combobox", { name: "Community rules source" }),
+    KIND_LABELS.url,
+  );
   await dialog.getByRole("textbox", { name: "Community rules URL" }).fill("file:///rules.json");
   await dialog.getByRole("button", { name: "Save Community rules source" }).click();
   await expect(dialog.getByText(/valid http:\/\/ or https:\/\/ URL/)).toBeVisible();

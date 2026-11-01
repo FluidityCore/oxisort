@@ -1,37 +1,39 @@
 import { useTranslation } from "react-i18next";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useLanguage } from "@/hooks/useLanguage";
-import { LANGUAGE_NAMES, LANGUAGES } from "@/i18n";
+import { LANGUAGE_NAMES, LANGUAGES, systemLanguage } from "@/i18n";
 
 const SYSTEM = "system";
 
-const OPTION = "bg-background text-foreground";
-
-/** App-wide language of the interface; applies as soon as it is picked. */
-export function LanguageSection() {
+/** App-wide language of the interface, each one named in itself; applies as soon as it is picked. */
+export function LanguagePicker() {
   const { t } = useTranslation();
   const { choice, change } = useLanguage();
   return (
-    <section aria-labelledby="settings-language" className="flex flex-col gap-2">
-      <h3 id="settings-language" className="text-sm font-medium">
-        {t("language.title")}
-      </h3>
-      <p className="text-sm text-muted-foreground">{t("language.description")}</p>
-      <select
-        aria-label={t("language.title")}
-        value={choice ?? SYSTEM}
-        onChange={(event) => void change(event.target.value === SYSTEM ? null : event.target.value)}
-        className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-      >
-        <option value={SYSTEM} className={OPTION}>
-          {t("language.system")}
-        </option>
+    <Select
+      value={choice ?? SYSTEM}
+      onValueChange={(next) => void change(next === SYSTEM ? null : next)}
+    >
+      <SelectTrigger aria-label={t("language.title")} className="w-full max-w-sm">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={SYSTEM}>
+          {t("language.systemOption", { language: LANGUAGE_NAMES[systemLanguage()] })}
+        </SelectItem>
         {LANGUAGES.map((language) => (
-          <option key={language} value={language} className={OPTION}>
+          <SelectItem key={language} value={language} lang={language}>
             {LANGUAGE_NAMES[language]}
-          </option>
+          </SelectItem>
         ))}
-      </select>
-    </section>
+      </SelectContent>
+    </Select>
   );
 }

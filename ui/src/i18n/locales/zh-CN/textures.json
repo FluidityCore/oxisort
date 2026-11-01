@@ -19,7 +19,6 @@
     "confirm": "删除纹理"
   },
   "installed": "todds 已安装",
-  "optionsSaved": "todds 选项已保存",
   "beforeLaunch": {
     "failedTitle": "无法优化纹理",
     "failedDescription": "{{error}} 游戏仍可启动，只是其纹理不会被优化。",

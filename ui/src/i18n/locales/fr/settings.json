@@ -7,12 +7,10 @@
     "game": "Jeu",
     "sorting": "Tri",
     "appearance": "Apparence",
-    "language": "Langue",
-    "behavior": "Comportement",
-    "updates": "Mises à jour",
+    "behavior": "Application",
     "steamcmd": "SteamCMD",
     "textures": "Textures",
-    "editor": "Éditeur externe"
+    "databases": "Bases de données"
   },
   "detected": "Détecté : {{path}}",
   "notDetected": "Non détecté",
@@ -25,8 +23,9 @@
     "failed": "Impossible de surveiller les dossiers de mods : {{message}}"
   },
   "appUpdates": {
-    "title": "À propos / Mises à jour",
+    "title": "Version",
     "checkOnStart": "Rechercher les mises à jour au démarrage",
+    "checkOnStartHelp": "Recherche une version plus récente d'Oxisort à chaque démarrage et vous prévient s'il y en a une.",
     "checking": "Vérification…",
     "check": "Rechercher les mises à jour"
   },
@@ -46,6 +45,7 @@
       "updated": "Liste No Version Warning mise à jour : {{count}} mods."
     },
     "updateOnStart": "Mettre à jour les bases de données au démarrage d'Oxisort",
+    "updateOnStartHelp": "Retélécharge les bases de données en arrière-plan pour garder les noms de mods et les règles à jour.",
     "source": "Source de {{name}}",
     "default": "Source par défaut",
     "url": "URL personnalisée",
@@ -63,6 +63,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "Règles d'ordre de chargement partagées par la communauté.",
+      "catalog": "Noms et liens Workshop des mods non installés.",
+      "replacements": "Remplaçants à jour pour les mods obsolètes ou abandonnés.",
+      "no_version_warning": "Mods connus pour fonctionner sur toutes les versions du jeu."
     }
   },
   "discard": {
@@ -98,8 +104,8 @@
     "viaSteam": "Lancer via Steam",
     "argsPlaceholder": "Arguments supplémentaires, p. ex. -popupwindow",
     "args": "Arguments personnalisés",
-    "argsHelp": "Ajoutés après les arguments propres au jeu. Mettez entre guillemets les valeurs contenant des espaces. La syntaxe de Steam fonctionne aussi : VAR=value wrapper %command% args lance le jeu via le wrapper avec ces variables, sauf lors d'un lancement via Steam, qui ne prend que les arguments (et macOS ignore les wrappers).",
-    "save": "Enregistrer les options de lancement"
+    "argsHelp": "Ajoutés après les arguments propres au jeu. Mettez entre guillemets les valeurs contenant des espaces.",
+    "argsAdvanced": "La syntaxe de Steam fonctionne aussi : VAR=valeur wrapper %command% arguments lance le jeu via le wrapper avec ces variables. Le lancement via Steam ne prend que les arguments, et macOS ignore les wrappers."
   },
   "runningGame": {
     "title": "{{game}} est déjà en cours d'exécution",
@@ -111,12 +117,13 @@
     "installed": "Installé",
     "notInstalled": "Non installé",
     "clearCache": "Vider le cache",
+    "clearCacheConfirmTitle": "Vider le cache de SteamCMD ?",
+    "clearCacheConfirmBody": "Supprime les fichiers que SteamCMD garde des téléchargements précédents. Les mods déjà téléchargés restent ; le prochain téléchargement peut être plus long.",
     "reinstall": "Réinstaller SteamCMD",
     "install": "Installer SteamCMD",
     "folder": "Dossier de SteamCMD",
     "folderHelp": "Où SteamCMD et ses téléchargements sont conservés. Laissez vide pour utiliser le dossier propre à Oxisort.",
-    "validate": "Valider les téléchargements",
-    "save": "Enregistrer les options de SteamCMD"
+    "validate": "Valider les téléchargements"
   },
   "todds": {
     "title": "Optimisation des textures (todds)",
@@ -125,7 +132,6 @@
     "install": "Installer todds",
     "overwrite": "Écraser les textures .dds existantes",
     "dryRun": "Simulation (liste seulement ce qui serait fait)",
-    "save": "Enregistrer les options de todds",
     "checking": "Vérification…",
     "notInstalled": "Non installé",
     "installed": "Installé",
@@ -142,5 +148,6 @@
     "reviewHelp": "Le tri commence par lister les dépendances des mods actifs qui sont inactives ou non installées.",
     "useAlternatives": "Accepter les mods alternatifs comme satisfaisant une dépendance",
     "alternativesHelp": "Un mod peut lister d'autres mods qui remplacent l'une de ses dépendances. Si cette option est activée, il suffit que l'un d'eux soit actif."
-  }
+  },
+  "advanced": "Avancé"
 }

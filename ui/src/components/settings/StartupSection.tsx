@@ -1,20 +1,39 @@
 import { useTranslation } from "react-i18next";
-import { Checkbox } from "@/components/ui/checkbox";
+
+import { SettingToggle } from "@/components/settings/SettingToggle";
+import { useAppUpdateSettings } from "@/hooks/useAppUpdate";
+import { useUpdateDatabasesOnStart } from "@/hooks/useDatabaseUpdate";
 import { useStartOnGamesScreen } from "@/hooks/useStartOnGamesScreen";
 
+/** What Oxisort does each time it starts. Each option is saved as it is toggled. */
 export function StartupSection() {
   const { t } = useTranslation();
-  const { enabled, change } = useStartOnGamesScreen();
+  const gamesScreen = useStartOnGamesScreen();
+  const appUpdates = useAppUpdateSettings();
+  const databases = useUpdateDatabasesOnStart();
   return (
-    <section aria-labelledby="settings-startup" className="flex flex-col gap-2">
+    <section aria-labelledby="settings-startup" className="flex flex-col gap-4 @3xl:row-span-2">
       <h3 id="settings-startup" className="text-sm font-medium">
         {t("app.library.startupTitle")}
       </h3>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={enabled} onCheckedChange={(next) => void change(next === true)} />
-        {t("app.library.startup")}
-      </label>
-      <p className="text-sm text-muted-foreground">{t("app.library.startupHelp")}</p>
+      <SettingToggle
+        label={t("app.library.startup")}
+        help={t("app.library.startupHelp")}
+        checked={gamesScreen.enabled}
+        onChange={(next) => void gamesScreen.change(next)}
+      />
+      <SettingToggle
+        label={t("settings.appUpdates.checkOnStart")}
+        help={t("settings.appUpdates.checkOnStartHelp")}
+        checked={appUpdates.enabled}
+        onChange={(next) => void appUpdates.setStartupCheck(next)}
+      />
+      <SettingToggle
+        label={t("settings.databases.updateOnStart")}
+        help={t("settings.databases.updateOnStartHelp")}
+        checked={databases.enabled}
+        onChange={(next) => void databases.save(next)}
+      />
     </section>
   );
 }

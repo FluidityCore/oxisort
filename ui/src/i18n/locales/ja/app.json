@@ -27,8 +27,7 @@
     "auto": "自動検出を使用中"
   },
   "launch": {
-    "launched": "ゲームを起動しました",
-    "optionsSaved": "起動オプションを保存しました"
+    "launched": "ゲームを起動しました"
   },
   "install": {
     "installed": "{{name}}をインストールしました"
@@ -67,7 +66,7 @@
     "duplicate": "複製",
     "cards": "カード",
     "list": "リスト",
-    "startupTitle": "起動",
+    "startupTitle": "Oxisort の起動時",
     "startup": "ゲーム画面から開始する",
     "startupHelp": "無効の場合、最後に使用したインスタンスを開きます。",
     "continue": "続ける",

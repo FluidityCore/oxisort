@@ -107,8 +107,7 @@ test.describe("with todds installed", () => {
     await expect(settings.getByTestId("todds-status")).toHaveText("Installed");
     await settings.getByRole("checkbox", { name: /Overwrite existing/ }).check();
     await settings.getByRole("checkbox", { name: /Dry run/ }).check();
-    await settings.getByRole("button", { name: "Save todds options" }).click();
-    await expect(app.page.getByText("todds options saved")).toBeVisible();
+    await expect(settings.getByRole("checkbox", { name: /Dry run/ })).toBeChecked();
     await app.page.keyboard.press("Escape");
     await expect(settings).toBeHidden();
 
@@ -138,12 +137,12 @@ test.describe("with todds installed", () => {
     await chooseMenuItem(app.page, "File", "Settings…");
     await settingsTab(app.page, "Textures");
     const settings = settingsDialog(app.page);
-    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    await settings.getByRole("button", { name: "Advanced" }).click();
     await settings
       .getByRole("textbox", { name: "Custom todds arguments" })
       .fill("-f BC7 -ss Sprites -o");
-    await settings.getByRole("button", { name: "Save todds options" }).click();
-    await expect(app.page.getByText("todds options saved")).toBeVisible();
+    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    await expect(settings.getByRole("checkbox", { name: /custom preset/ })).toBeChecked();
     await app.page.keyboard.press("Escape");
 
     await openMenu(app, LOCAL);
@@ -158,11 +157,11 @@ test.describe("with todds installed", () => {
     await chooseMenuItem(app.page, "File", "Settings…");
     await settingsTab(app.page, "Textures");
     const settings = settingsDialog(app.page);
+    await settings.getByRole("button", { name: "Advanced" }).click();
     await settings.getByRole("checkbox", { name: /custom preset/ }).check();
-    await settings.getByRole("button", { name: "Save todds options" }).click();
 
     await expect(app.page.getByText(/needs at least one argument/)).toBeVisible();
-    await expect(app.page.getByText("todds options saved")).toBeHidden();
+    await expect(settings.getByRole("checkbox", { name: /custom preset/ })).not.toBeChecked();
   });
 });
 

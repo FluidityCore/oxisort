@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import { SettingToggle } from "@/components/settings/SettingToggle";
 import { commands, type GameSettings_Serialize } from "@/bindings";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useSavedToggle } from "@/hooks/useSavedToggle";
 
 type IntegritySectionProps = { gameId: string; saved: GameSettings_Serialize };
@@ -18,11 +18,12 @@ export function IntegritySection({ gameId, saved }: IntegritySectionProps) {
       <h3 id="settings-integrity" className="text-sm font-medium">
         {t("integrity.settings.title")}
       </h3>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={review} onCheckedChange={(next) => void change(next === true)} />
-        {t("integrity.settings.openAfterScan")}
-      </label>
-      <p className="text-sm text-muted-foreground">{t("integrity.settings.help")}</p>
+      <SettingToggle
+        label={t("integrity.settings.openAfterScan")}
+        help={t("integrity.settings.help")}
+        checked={review}
+        onChange={(next) => void change(next)}
+      />
     </section>
   );
 }

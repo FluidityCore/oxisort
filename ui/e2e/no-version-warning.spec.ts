@@ -37,7 +37,7 @@ async function withOutdatedMods(app: App) {
 
 async function downloadList(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
+  await settingsTab(app.page, "Databases");
   const dialog = settingsDialog(app.page);
   const status = dialog.getByTestId("no-version-warning-status");
   await expect(status).toContainText("not downloaded yet");

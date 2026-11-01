@@ -41,7 +41,7 @@ test.describe("watching turned on", () => {
 
 test("watching is off by default and turned on in Settings", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Behavior");
+  await settingsTab(app.page, "Application");
   const dialog = settingsDialog(app.page);
   const checkbox = dialog.getByRole("checkbox", {
     name: "Scan again when the mod folders change",
