@@ -3,8 +3,8 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { decryptPaste, PASTE_ID } from "./privatebin-server";
-import { PLAYER_LOG } from "./sandbox";
-import { button, openLogTab } from "./ui";
+import { PLAYER_LOG, WORKSHOP_UPDATED, openedUrls, setWorkshopUpdated } from "./sandbox";
+import { button, modRow, openLogTab } from "./ui";
 
 function logLines(app: App) {
   return app.page.getByTestId("log-line");
@@ -75,6 +75,61 @@ async function openGameLog(app: App) {
   await openLog(app);
   await expect(logLines(app)).toHaveCount(6);
 }
+
+async function openRecentlyUpdatedErrorLog(app: App) {
+  await setWorkshopUpdated(app.sandbox, {
+    ...WORKSHOP_UPDATED,
+    "1000000001": Math.floor(Date.now() / 1000) - 2 * 24 * 60 * 60,
+  });
+  await app.page.getByRole("button", { name: "Rescan" }).click();
+  await expect(
+    modRow(app.page, "active", "test.mod.workshop").getByTestId("recent-mark"),
+  ).toBeVisible();
+  await writeFile(
+    join(app.sandbox.logDir, "Player.log"),
+    [
+      "Error: test.mod.a failed",
+      "Error: test.mod.a failed again",
+      "Error: test.mod.workshop failed",
+    ].join("\n"),
+    "utf8",
+  );
+  await openLog(app);
+}
+
+test("a recently updated erroring mod is highlighted first and opens its changelog", async ({
+  app,
+}) => {
+  await openRecentlyUpdatedErrorLog(app);
+  const first = app.page.getByTestId("log-mod-error").first();
+  await expect(first).toHaveAttribute("data-suspect", "true");
+  await expect(first).toContainText("Suspect");
+  await expect(first).toContainText("Updated 2 days ago");
+  await first.getByRole("button", { name: "Open changelog", exact: true }).click();
+  await expect
+    .poll(() => openedUrls(app.sandbox))
+    .toEqual(["https://steamcommunity.com/sharedfiles/filedetails/changelog/1000000001"]);
+  await expect(
+    first.getByRole("button", { name: "Open Workshop page", exact: true }),
+  ).toBeVisible();
+  await first.getByRole("button", { name: "Go to mod", exact: true }).click();
+  await expect(app.page.getByTestId("log-view")).toBeHidden();
+  await expect(modRow(app.page, "active", "test.mod.workshop")).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+});
+
+test("without recently updated erroring mods the analysis adds no update indicators", async ({
+  app,
+}) => {
+  await openGameLog(app);
+  await expect(app.page.getByTestId("log-mod-error")).not.toHaveCount(0);
+  await expect(app.page.locator('[data-testid="log-mod-error"][data-suspect]')).toHaveCount(0);
+  await expect(app.page.getByRole("button", { name: "Open changelog", exact: true })).toHaveCount(
+    0,
+  );
+});
 
 test("the game's key binding conflicts and mod problems can be singled out", async ({ app }) => {
   await openGameLog(app);

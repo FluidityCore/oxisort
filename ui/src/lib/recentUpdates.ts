@@ -9,6 +9,26 @@ const SECONDS_PER_DAY = 24 * 60 * 60;
 /** What the row's indicator needs: how long "recent" is and, for Workshop mods, how to open the changelog. */
 export type RecentMark = { days: number; onOpen?: () => void };
 
+export type ErrorUpdate = { daysAgo: number; afterLastSave: boolean; workshop: boolean };
+
+/** Update evidence for an erroring mod; all timestamps are Unix seconds. */
+export function errorUpdate(
+  stats: FolderStats | undefined,
+  days: number,
+  lastSave: number | null,
+  now: number,
+): ErrorUpdate | undefined {
+  const time = updatedAt(stats);
+  if (time === null) return undefined;
+  const afterLastSave = lastSave !== null && time > lastSave;
+  if (!isRecentlyUpdated(stats, days, now) && !afterLastSave) return undefined;
+  return {
+    daysAgo: Math.max(0, Math.floor((now - time) / SECONDS_PER_DAY)),
+    afterLastSave,
+    workshop: stats?.remote_updated != null,
+  };
+}
+
 /**
  * When the mod last changed, in seconds: the Workshop's update time when it is
  * known, otherwise its newest file. `null` while neither is known.
