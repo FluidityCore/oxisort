@@ -64,5 +64,18 @@
     "managed": "Esta carpeta de configuración está enlazada a los datos propios de la instancia.",
     "unsupported": "Versión no compatible",
     "deleteData": "Eliminar una instancia con datos propios también elimina las partidas guardadas en ella."
+  },
+  "search": "Buscar instancias",
+  "noResults": "No hay instancias que coincidan",
+  "neverPlayed": "Nunca jugado",
+  "played": "Jugado {{when}} · {{duration}}",
+  "order": {
+    "label": "Ordenar instancias",
+    "manual": "Manual",
+    "name": "Nombre",
+    "lastPlayed": "Última vez jugado",
+    "mods": "Número de mods",
+    "version": "Versión del juego",
+    "manualHelp": "Elige Manual y borra la búsqueda para reordenar las instancias."
   }
 }

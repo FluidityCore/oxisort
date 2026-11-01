@@ -64,5 +64,18 @@
     "managed": "Esta pasta de configuração está vinculada aos dados próprios da instância.",
     "unsupported": "Versão incompatível",
     "deleteData": "Excluir uma instância com dados próprios também exclui seus jogos salvos."
+  },
+  "search": "Buscar instâncias",
+  "noResults": "Nenhuma instância encontrada",
+  "neverPlayed": "Nunca jogado",
+  "played": "Jogado {{when}} · {{duration}}",
+  "order": {
+    "label": "Ordenar instâncias",
+    "manual": "Manual",
+    "name": "Nome",
+    "lastPlayed": "Última vez jogado",
+    "mods": "Número de mods",
+    "version": "Versão do jogo",
+    "manualHelp": "Escolha Manual e limpe a busca para reordenar as instâncias."
   }
 }

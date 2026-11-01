@@ -64,5 +64,18 @@
     "managed": "Ce dossier de configuration est lié aux données propres à cette instance.",
     "unsupported": "Version non prise en charge",
     "deleteData": "Supprimer une instance avec ses propres données supprime aussi ses sauvegardes de jeu."
+  },
+  "search": "Rechercher des instances",
+  "noResults": "Aucune instance correspondante",
+  "neverPlayed": "Jamais joué",
+  "played": "Joué {{when}} · {{duration}}",
+  "order": {
+    "label": "Trier les instances",
+    "manual": "Manuel",
+    "name": "Nom",
+    "lastPlayed": "Dernière partie",
+    "mods": "Nombre de mods",
+    "version": "Version du jeu",
+    "manualHelp": "Choisissez Manuel et effacez la recherche pour réorganiser les instances."
   }
 }

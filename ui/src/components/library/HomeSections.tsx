@@ -1,6 +1,7 @@
 import { FolderOpen, History, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { InstancePlaytime } from "@/components/library/InstancePlaytime";
 import { Button } from "@/components/ui/button";
 import { useLibraryImage } from "@/hooks/useLibraryImage";
 import type { RecentInstance } from "@/hooks/useRecentInstances";
@@ -65,16 +66,20 @@ function instanceName({ instance }: RecentInstance, defaultName: string): string
 }
 
 function InstanceFacts({ recent }: { recent: RecentInstance }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { instance } = recent;
-  const used = instance.last_used && new Date(instance.last_used).toLocaleString(i18n.language);
   const facts = [
     instance.game_version && `v${instance.game_version}`,
     instance.active_mod_count !== null &&
       `${t("app.library.activeMods")}: ${instance.active_mod_count}`,
-    used && `${t("app.library.lastUsed")}: ${used}`,
   ].filter(Boolean);
-  return <p className="text-sm text-muted-foreground">{facts.join(" · ")}</p>;
+  return (
+    <p className="text-sm text-muted-foreground">
+      {facts.join(" · ")}
+      {facts.length > 0 && " · "}
+      <InstancePlaytime instance={instance} />
+    </p>
+  );
 }
 
 /** The other recently used instances, one click from being open again. */
@@ -112,6 +117,9 @@ function RecentCard({ recent, onOpen }: { recent: RecentInstance; onOpen: OpenIn
       >
         <span className="truncate font-medium">{name}</span>
         <span className="truncate text-xs text-muted-foreground">{recent.game.name}</span>
+        <span className="text-xs text-muted-foreground">
+          <InstancePlaytime instance={recent.instance} />
+        </span>
       </button>
       <Button
         size="icon"

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -302,6 +302,88 @@ async function cardNames(app: App): Promise<(string | null)[]> {
     .getByRole("article")
     .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label")));
 }
+
+async function sortInstances(app: App, order: string): Promise<void> {
+  await app.page.getByRole("combobox", { name: "Sort instances" }).click();
+  await app.page.getByRole("option", { name: order, exact: true }).click();
+}
+
+test("search and automatic orders preserve manual order and remember the selected sort", async ({
+  app,
+}) => {
+  await createInstance(app, "Zebra");
+  await createInstance(app, "Alpha");
+  const manual = ["rimworld@zebra", "rimworld", "rimworld@alpha"];
+  await writeFile(
+    join(app.sandbox.configDir, "rimworld", "instance-order.json"),
+    JSON.stringify(manual),
+  );
+  await openLibrary(app);
+  await expect.poll(() => cardNames(app)).toEqual(["Zebra", "Default", "Alpha"]);
+  const search = app.page.getByRole("searchbox", { name: "Search instances" });
+  await search.fill(" ALP ");
+  await expect.poll(() => cardNames(app)).toEqual(["Alpha"]);
+  await expect(app.page.getByRole("button", { name: "Reorder Alpha" })).toBeDisabled();
+  await search.fill("no match");
+  await expect(app.page.getByText("No matching instances")).toBeVisible();
+  await search.fill("");
+  await sortInstances(app, "Name");
+  await expect.poll(() => cardNames(app)).toEqual(["Alpha", "Default", "Zebra"]);
+  await expect(app.page.getByRole("button", { name: "Reorder Alpha" })).toBeDisabled();
+  await app.page.reload();
+  await openLibrary(app);
+  await expect(app.page.getByRole("combobox", { name: "Sort instances" })).toContainText("Name");
+  await expect.poll(() => cardNames(app)).toEqual(["Alpha", "Default", "Zebra"]);
+  await sortInstances(app, "Manual");
+  await expect.poll(() => cardNames(app)).toEqual(["Zebra", "Default", "Alpha"]);
+  await expect(app.page.getByRole("button", { name: "Reorder Alpha" })).toBeEnabled();
+  expect(await readJson(join(app.sandbox.configDir, "rimworld", "instance-order.json"))).toEqual(
+    manual,
+  );
+});
+
+type PlayHistory = { last_played: string | null; played_seconds: number; session: unknown };
+
+test("playing the fake game accumulates sessions for its instance and updates Continue", async ({
+  app,
+}) => {
+  await copyFile(process.execPath, join(app.sandbox.gameDir, "RimWorldWin64.exe"));
+  await createInstance(app, "Played");
+  await writeFile(
+    join(instanceDir(app, "played"), "settings.json"),
+    JSON.stringify({
+      game_dir: app.sandbox.gameDir,
+      launch_args: '-e "setTimeout(()=>{},2200)"',
+    }),
+  );
+  const historyPath = join(instanceDir(app, "played"), "playtime.json");
+  let previous = 0;
+  for (let session = 0; session < 2; session++) {
+    await button(app.page, "Play").click();
+    await expect(app.page.getByText("Game launched")).toBeVisible();
+    await expect.poll(async () => (await readJson<PlayHistory>(historyPath)).session).toBeNull();
+    const history = await readJson<PlayHistory>(historyPath);
+    expect(history.played_seconds).toBeGreaterThan(previous);
+    expect(history.last_played).not.toBeNull();
+    previous = history.played_seconds;
+  }
+  await openLibrary(app);
+  await expect(app.page.getByRole("article", { name: "Played", exact: true })).toContainText(
+    /Played .+ · .+min/,
+  );
+  await expect(app.page.getByRole("article", { name: "Default", exact: true })).toContainText(
+    "Never played",
+  );
+  await sortInstances(app, "Last played");
+  await expect.poll(() => cardNames(app)).toEqual(["Played", "Default"]);
+  await app.page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Games", exact: true })
+    .click();
+  const banner = app.page.getByRole("region", { name: "Continue" });
+  await expect(banner.getByRole("heading", { name: "Played", exact: true })).toBeVisible();
+  await expect(banner).toContainText("min");
+});
 
 for (const layout of ["Cards", "List"]) {
   test(`keyboard reordering in ${layout} persists in the library and instance selector`, async ({

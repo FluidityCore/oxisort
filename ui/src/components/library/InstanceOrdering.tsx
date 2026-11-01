@@ -19,11 +19,12 @@ import type { InstanceSummary_Serialize } from "@/bindings";
 
 type OrderProps = {
   instances: InstanceSummary_Serialize[];
+  disabled: boolean;
   onReorder: (keys: string[]) => Promise<boolean>;
   children: (busy: boolean) => ReactNode;
 };
 
-export function InstanceOrdering({ instances, onReorder, children }: OrderProps) {
+export function InstanceOrdering({ instances, onReorder, children, disabled }: OrderProps) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const sensors = useSensors(
@@ -32,7 +33,7 @@ export function InstanceOrdering({ instances, onReorder, children }: OrderProps)
   );
   const keys = instances.map((instance) => instance.key);
   const finish = async ({ active, over }: DragEndEvent) => {
-    if (busy || !over || active.id === over.id) return;
+    if (disabled || busy || !over || active.id === over.id) return;
     setBusy(true);
     try {
       await onReorder(

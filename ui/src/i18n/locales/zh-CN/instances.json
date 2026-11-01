@@ -64,5 +64,18 @@
     "managed": "此配置文件夹已关联到实例的独立游戏数据。",
     "unsupported": "不支持的版本",
     "deleteData": "删除拥有独立游戏数据的实例也会删除其中的游戏存档。"
+  },
+  "search": "搜索实例",
+  "noResults": "没有匹配的实例",
+  "neverPlayed": "从未游玩",
+  "played": "上次游玩：{{when}} · {{duration}}",
+  "order": {
+    "label": "实例排序",
+    "manual": "手动",
+    "name": "名称",
+    "lastPlayed": "上次游玩",
+    "mods": "模组数量",
+    "version": "游戏版本",
+    "manualHelp": "选择手动并清空搜索，即可调整实例顺序。"
   }
 }
