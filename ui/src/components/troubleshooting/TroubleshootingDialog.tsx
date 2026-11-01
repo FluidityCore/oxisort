@@ -21,6 +21,10 @@ import {
 } from "@/components/ui/dialog";
 import type { ConfigResetInfo } from "@/bindings";
 import { SteamUtilities } from "@/components/troubleshooting/SteamUtilities";
+import {
+  TroubleshootingRow,
+  TroubleshootingSection,
+} from "@/components/troubleshooting/TroubleshootingRow";
 import type { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { resetTexts } from "@/lib/configResets";
 
@@ -33,30 +37,37 @@ export function TroubleshootingDialog({ troubleshooting }: TroubleshootingDialog
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>{t("troubleshooting.dialog.title")}</DialogTitle>
-            <DialogDescription>{t("troubleshooting.dialog.description")}</DialogDescription>
-          </DialogHeader>
-          <ul className="flex flex-col gap-3">
-            {resets?.map((reset) => (
-              <ResetOption key={reset.id} reset={reset} onRequest={request} />
-            ))}
-          </ul>
-          {resets?.length === 0 && (
-            <p className="text-sm text-muted-foreground">{t("troubleshooting.dialog.noResets")}</p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {canVerifyFiles && (
-              <Button variant="outline" onClick={troubleshooting.verifyFiles}>
-                <ShieldCheck /> {t("troubleshooting.dialog.verifyFiles")}
-              </Button>
-            )}
-            <Button variant="outline" onClick={troubleshooting.openConfigFolder}>
+        <DialogContent className="flex max-h-[calc(100vh-4rem)] flex-col gap-6 sm:max-w-3xl">
+          <DialogHeader className="flex-row items-start justify-between gap-6 pr-8">
+            <div className="flex flex-col gap-1">
+              <DialogTitle className="text-xl font-semibold">
+                {t("troubleshooting.dialog.title")}
+              </DialogTitle>
+              <DialogDescription className="max-w-[60ch]">
+                {t("troubleshooting.dialog.description")}
+              </DialogDescription>
+            </div>
+            <Button variant="ghost" size="sm" onClick={troubleshooting.openConfigFolder}>
               <FolderOpen /> {t("troubleshooting.dialog.openConfigFolder")}
             </Button>
+          </DialogHeader>
+          <div className="-mr-2 flex min-h-0 flex-col gap-8 overflow-y-auto pr-2">
+            <TroubleshootingSection
+              id="troubleshooting-config"
+              title={t("troubleshooting.dialog.configTitle")}
+            >
+              {resets?.map((reset) => (
+                <ResetOption key={reset.id} reset={reset} onRequest={request} />
+              ))}
+              {resets?.length === 0 && (
+                <li className="py-3 text-sm text-muted-foreground">
+                  {t("troubleshooting.dialog.noResets")}
+                </li>
+              )}
+              {canVerifyFiles && <VerifyOption onVerify={troubleshooting.verifyFiles} />}
+            </TroubleshootingSection>
+            {canVerifyFiles && <SteamUtilities steam={troubleshooting.steam} />}
           </div>
-          {canVerifyFiles && <SteamUtilities steam={troubleshooting.steam} />}
         </DialogContent>
       </Dialog>
       <ConfirmResetDialog troubleshooting={troubleshooting} />
@@ -70,15 +81,31 @@ function ResetOption({ reset, onRequest }: ResetOptionProps) {
   useTranslation();
   const texts = resetTexts(reset.id);
   return (
-    <li className="flex items-start gap-3 text-sm">
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">{texts.label}</p>
-        <p className="text-xs text-muted-foreground">{texts.description}</p>
-      </div>
-      <Button variant="outline" size="sm" onClick={() => onRequest(reset)}>
-        <Trash2 /> {texts.button}
-      </Button>
-    </li>
+    <TroubleshootingRow
+      label={texts.label}
+      description={texts.description}
+      action={
+        <Button variant="outline" size="sm" onClick={() => onRequest(reset)}>
+          <Trash2 /> {texts.button}
+        </Button>
+      }
+    />
+  );
+}
+
+/** Asks Steam to check the game's files; nothing is deleted. */
+function VerifyOption({ onVerify }: { onVerify: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <TroubleshootingRow
+      label={t("troubleshooting.dialog.verifyLabel")}
+      description={t("troubleshooting.dialog.verifyDescription")}
+      action={
+        <Button variant="outline" size="sm" onClick={onVerify}>
+          <ShieldCheck /> {t("troubleshooting.dialog.verifyFiles")}
+        </Button>
+      }
+    />
   );
 }
 

@@ -2,7 +2,10 @@
   "dialog": {
     "title": "Dépannage",
     "description": "Correctifs pour un jeu qui plante ou se comporte mal. Les fichiers réinitialisés vont à la corbeille, ils peuvent donc être restaurés.",
+    "configTitle": "Configuration du jeu",
     "noResets": "Aucun fichier de configuration à réinitialiser.",
+    "verifyLabel": "Vérifier les fichiers du jeu",
+    "verifyDescription": "Steam vérifie les fichiers du jeu et télécharge ceux qui manquent ou sont endommagés. Rien n'est supprimé.",
     "verifyFiles": "Vérifier les fichiers du jeu via Steam",
     "openConfigFolder": "Ouvrir le dossier de configuration"
   },

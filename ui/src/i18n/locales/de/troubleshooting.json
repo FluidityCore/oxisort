@@ -2,7 +2,10 @@
   "dialog": {
     "title": "Fehlerbehebung",
     "description": "Lösungen für ein Spiel, das abstürzt oder sich fehlerhaft verhält. Zurückgesetzte Dateien landen im Papierkorb und können wiederhergestellt werden.",
+    "configTitle": "Spielkonfiguration",
     "noResets": "Keine Konfigurationsdateien zum Zurücksetzen.",
+    "verifyLabel": "Spieldateien überprüfen",
+    "verifyDescription": "Steam prüft die Spieldateien und lädt fehlende oder beschädigte herunter. Es wird nichts gelöscht.",
     "verifyFiles": "Spieldateien über Steam überprüfen",
     "openConfigFolder": "Konfigurationsordner öffnen"
   },

@@ -2,7 +2,10 @@
   "dialog": {
     "title": "トラブルシューティング",
     "description": "クラッシュしたり不具合が出たりするゲームの対処法です。リセットしたファイルはゴミ箱に移動されるため、元に戻せます。",
+    "configTitle": "ゲームの設定",
     "noResets": "リセットできる設定ファイルがありません。",
+    "verifyLabel": "ゲームファイルを検証",
+    "verifyDescription": "Steam がゲームのファイルを確認し、不足または破損したファイルをダウンロードします。何も削除されません。",
     "verifyFiles": "Steamでゲームファイルの整合性を確認",
     "openConfigFolder": "設定フォルダーを開く"
   },

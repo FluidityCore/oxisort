@@ -2,7 +2,10 @@
   "dialog": {
     "title": "疑難排解",
     "description": "修復會當機或行為異常的遊戲。重設的檔案會移至資源回收筒，因此可以還原。",
+    "configTitle": "遊戲設定",
     "noResets": "沒有可重設的設定檔。",
+    "verifyLabel": "驗證遊戲檔案",
+    "verifyDescription": "Steam 會檢查遊戲檔案，並下載缺少或損壞的檔案。不會刪除任何內容。",
     "verifyFiles": "透過 Steam 驗證遊戲檔案",
     "openConfigFolder": "開啟設定資料夾"
   },
