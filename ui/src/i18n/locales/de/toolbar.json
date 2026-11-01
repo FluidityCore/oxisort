@@ -74,6 +74,7 @@
     "clean": "Optimierte Texturen aktiver Mods löschen…"
   },
   "checkUpdates": "Nach Mod-Updates suchen",
+  "updateAll": "Alle Mods aktualisieren",
   "browseWorkshop": "Workshop durchsuchen",
   "rescan": "Neu scannen",
   "sort": "Sortieren",

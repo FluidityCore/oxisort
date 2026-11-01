@@ -3,10 +3,24 @@
     "title": "업데이트",
     "description": "더 새로운 버전이 있는 설치된 모드입니다.",
     "upToDate": "모든 모드가 최신 버전입니다",
-    "updateWithSteamcmd": "SteamCMD로 업데이트"
+    "updateWithSteamcmd": "SteamCMD로 업데이트",
+    "updateAll": "모두 업데이트 ({{count}})"
   },
   "row": {
     "dates": "설치 {{installed}} · 최신 {{latest}}",
-    "openPage": "페이지 열기"
+    "openPage": "페이지 열기",
+    "release": "설치됨 {{installed}} · 최신 {{latest}}"
+  },
+  "startup": {
+    "found": "모드 {{count}}개에 업데이트가 있습니다.",
+    "view": "보기"
+  },
+  "githubFailed": "GitHub에서 업데이트를 확인하지 못했습니다: {{reason}}",
+  "all": {
+    "progress": "모드를 업데이트하는 중…",
+    "done": "모드 {{count}}개를 업데이트했습니다: {{names}}",
+    "requested": "Steam이 모드 {{count}}개를 다운로드하고 있습니다.",
+    "failed": "{{name}}을(를) 업데이트하지 못했습니다: {{reason}}",
+    "unfinished": "이 모드에 도달하기 전에 다운로드가 끝났습니다."
   }
 }

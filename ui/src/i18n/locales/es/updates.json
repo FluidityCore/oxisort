@@ -3,10 +3,24 @@
     "title": "Actualizaciones",
     "description": "Mods instalados que tienen una versión más reciente disponible.",
     "upToDate": "Todos los mods están actualizados",
-    "updateWithSteamcmd": "Actualizar con SteamCMD"
+    "updateWithSteamcmd": "Actualizar con SteamCMD",
+    "updateAll": "Actualizar todo ({{count}})"
   },
   "row": {
     "dates": "Instalado el {{installed}} · Última versión: {{latest}}",
-    "openPage": "Abrir página"
+    "openPage": "Abrir página",
+    "release": "Instalada {{installed}} · Última {{latest}}"
+  },
+  "startup": {
+    "found": "Hay actualizaciones disponibles para {{count}} mods.",
+    "view": "Ver"
+  },
+  "githubFailed": "No se pudo buscar actualizaciones en GitHub: {{reason}}",
+  "all": {
+    "progress": "Actualizando mods…",
+    "done": "Se actualizaron {{count}} mods: {{names}}",
+    "requested": "Steam está descargando {{count}} mods.",
+    "failed": "No se pudo actualizar {{name}}: {{reason}}",
+    "unfinished": "La descarga terminó antes de llegar a este mod."
   }
 }

@@ -125,10 +125,18 @@ pub async fn run(
     app_id: u32,
     item_ids: Vec<String>,
 ) -> Result<Outcome, CommandError> {
-    let args = helper_args(request, app_id, &item_ids);
-    let output = tauri::async_runtime::spawn_blocking(move || run_helper(&args))
+    tauri::async_runtime::spawn_blocking(move || run_blocking(request, app_id, &item_ids))
         .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// [`run`] on the calling thread, for work that is already off the async runtime.
+pub fn run_blocking(
+    request: Request,
+    app_id: u32,
+    item_ids: &[String],
+) -> Result<Outcome, CommandError> {
+    let output = run_helper(&helper_args(request, app_id, item_ids))?;
     outcome(parse_report(&output)?)
 }
 

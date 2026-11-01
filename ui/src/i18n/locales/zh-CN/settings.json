@@ -20,6 +20,10 @@
     "help": "将调试详情写入 Oxisort 自己的日志文件。警告和错误始终会被记录。设置会立即生效；重现问题前请先开启，并通过“文件 → 文件夹 → Oxisort 日志”分享该文件。",
     "failed": "无法更改诊断日志：{{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Oxisort 启动时检查模组更新",
+    "checkOnStartHelp": "列表加载后，检查已安装模组（Workshop 和 GitHub）是否有新版本，有则提醒。"
+  },
   "watchFolders": {
     "title": "Mod 文件夹",
     "watch": "Mod 文件夹发生变化时重新扫描",

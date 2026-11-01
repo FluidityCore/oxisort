@@ -3,10 +3,24 @@
     "title": "更新",
     "description": "新しいバージョンが利用できる、インストール済みのMODです。",
     "upToDate": "すべてのMODは最新です",
-    "updateWithSteamcmd": "SteamCMDで更新"
+    "updateWithSteamcmd": "SteamCMDで更新",
+    "updateAll": "すべて更新 ({{count}})"
   },
   "row": {
     "dates": "インストール：{{installed}} · 最新：{{latest}}",
-    "openPage": "ページを開く"
+    "openPage": "ページを開く",
+    "release": "インストール済み {{installed}} · 最新 {{latest}}"
+  },
+  "startup": {
+    "found": "{{count}} 件のMODに更新があります。",
+    "view": "表示"
+  },
+  "githubFailed": "GitHubで更新を確認できませんでした: {{reason}}",
+  "all": {
+    "progress": "MODを更新しています…",
+    "done": "{{count}} 件のMODを更新しました: {{names}}",
+    "requested": "Steamが {{count}} 件のMODをダウンロードしています。",
+    "failed": "{{name}} を更新できませんでした: {{reason}}",
+    "unfinished": "このMODに到達する前にダウンロードが終了しました。"
   }
 }

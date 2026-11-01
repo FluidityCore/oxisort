@@ -20,6 +20,10 @@
     "help": "Hata ayıklama ayrıntılarını Oxisort'un kendi günlük dosyasına yazar. Uyarılar ve hatalar her zaman kaydedilir. Hemen uygulanır; bir sorunu yeniden oluşturmadan önce açın ve dosyayı Dosya → Klasörler → Oxisort günlükleri üzerinden paylaşın.",
     "failed": "Tanılama günlüğü değiştirilemedi: {{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Oxisort başlarken mod güncellemelerini denetle",
+    "checkOnStartHelp": "Liste yüklenince yüklü modların (Workshop ve GitHub) yeni sürümlerini arar ve varsa haber verir."
+  },
   "watchFolders": {
     "title": "Mod klasörleri",
     "watch": "Mod klasörleri değiştiğinde yeniden tara",

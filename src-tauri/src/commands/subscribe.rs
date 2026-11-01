@@ -8,7 +8,7 @@ use crate::state::AppState;
 use crate::steam_helper::{self, Outcome, Request};
 
 /// A Workshop item that Steam couldn't subscribe to.
-#[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
 pub struct SubscribeFailure {
     pub workshop_id: String,
     pub reason: String,
@@ -41,7 +41,7 @@ pub async fn subscribe_mods(
 }
 
 /// The ids to subscribe to, once each, or why one of them can't be.
-fn plan(ids: &[String]) -> Result<Vec<String>, CommandError> {
+pub(crate) fn plan(ids: &[String]) -> Result<Vec<String>, CommandError> {
     let mut seen = HashSet::new();
     let items: Vec<String> = ids
         .iter()
@@ -62,7 +62,7 @@ fn plan(ids: &[String]) -> Result<Vec<String>, CommandError> {
 }
 
 /// What happened to each planned item. Items the helper left out failed.
-fn result(items: &[String], outcome: &Outcome) -> SubscribeResult {
+pub(crate) fn result(items: &[String], outcome: &Outcome) -> SubscribeResult {
     let mut result = SubscribeResult {
         subscribed: Vec::new(),
         failed: Vec::new(),

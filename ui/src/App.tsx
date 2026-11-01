@@ -195,7 +195,6 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   );
   const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
-  const updates = useModUpdates(gameId);
   const troubleshooting = useTroubleshooting(gameId, rescan);
   const fileSearch = useFileSearch(gameId, ready);
   const replacements = useReplacements(gameId, ready?.scan ?? null);
@@ -203,6 +202,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const github = useGithubMods(gameId, ready?.scan ?? null, rescan);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
   const downloads = useWorkshopDownloads(gameId, steamcmd, rescan);
+  const updates = useModUpdates(gameId, list.state.status === "ready", steamcmd, rescan);
   const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
   const textures = useToddsRun(gameId, activeMods, ready ? Object.keys(ready.mods) : NO_ACTIVE);
   const launch = useLaunch(gameId, unsaved, list.save, textures.beforeLaunch);
@@ -403,6 +403,8 @@ function ModManager({
         onShareAnnotated={files.shareAnnotated}
         checkingUpdates={updates.checking}
         onCheckUpdates={() => void updates.check()}
+        updatingAll={updates.checking || updates.updating}
+        onUpdateAll={() => void updates.checkAndUpdate()}
         launching={launch.launching}
         onLaunch={launch.request}
         view={view}
@@ -498,6 +500,9 @@ function ModManager({
         open={updates.open}
         onOpenChange={updates.setOpen}
         updates={updates.updates}
+        githubUpdates={updates.githubUpdates}
+        updating={updates.updating}
+        onUpdateAll={() => updates.updateAll()}
         onOpenPage={(modId) => void updates.openPage(modId)}
         onUpdate={steamcmd.supported ? steamcmd.start : undefined}
       />

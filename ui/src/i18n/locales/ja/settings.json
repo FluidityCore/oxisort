@@ -20,6 +20,10 @@
     "help": "Oxisort 独自のログファイルにデバッグ情報を書き込みます。警告とエラーは常に記録されます。設定はすぐに反映されます。問題を再現する前にオンにし、[ファイル] → [フォルダー] → [Oxisort のログ] からファイルを共有してください。",
     "failed": "診断ログを変更できませんでした: {{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Oxisort の起動時にMODの更新を確認する",
+    "checkOnStartHelp": "リストの読み込み後、インストール済みMOD (WorkshopとGitHub) の新しいバージョンを確認し、あればお知らせします。"
+  },
   "watchFolders": {
     "title": "Mod フォルダー",
     "watch": "Mod フォルダーが変更されたら再スキャンする",
