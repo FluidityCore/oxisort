@@ -174,16 +174,22 @@ pub fn save_active(
     write_active_list(&state, &game_id, &active_ids)
 }
 
-/// Returns the migration notice once per instance, after a successful scan.
+/// Returns the migration notice once per instance, after a successful scan, only
+/// while another instance of the game shares the game's config folder.
 #[tauri::command]
 #[specta::specta]
 pub async fn take_active_list_notice(
     state: State<'_, AppState>,
     game_id: String,
 ) -> Result<bool, CommandError> {
-    state.adapter(&game_id)?;
+    let adapter = state.adapter(&game_id)?;
     let base = state.config_dir.clone();
-    tauri::async_runtime::spawn_blocking(move || crate::active_list::take_notice(&base, &game_id))
+    tauri::async_runtime::spawn_blocking(move || {
+        if !crate::active_list::shares_config(&base, adapter.as_ref(), &game_id) {
+            return Ok(false);
+        }
+        crate::active_list::take_notice(&base, &game_id)
+    })
         .await
         .map_err(|error| CommandError::Internal(error.to_string()))?
 }

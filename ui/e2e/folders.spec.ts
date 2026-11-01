@@ -56,5 +56,7 @@ test("a folder removed while the menu is open reports a file error", async ({ ap
   await expect(local).toBeVisible();
   await rm(join(app.sandbox.gameDir, "Mods"), { recursive: true });
   await local.click();
-  await expect(app.page.locator("[data-sonner-toast]")).toContainText("unavailable");
+  await expect(
+    app.page.locator("[data-sonner-toast]").filter({ hasText: "unavailable" }),
+  ).toBeVisible();
 });
