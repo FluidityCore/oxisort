@@ -3,10 +3,24 @@
     "title": "更新",
     "description": "有新版本可用的已安装模组。",
     "upToDate": "所有模组均为最新版本",
-    "updateWithSteamcmd": "使用 SteamCMD 更新"
+    "updateWithSteamcmd": "使用 SteamCMD 更新",
+    "updateAll": "全部更新 ({{count}})"
   },
   "row": {
     "dates": "已安装 {{installed}} · 最新 {{latest}}",
-    "openPage": "打开页面"
+    "openPage": "打开页面",
+    "release": "已安装 {{installed}} · 最新 {{latest}}"
+  },
+  "startup": {
+    "found": "有 {{count}} 个模组可更新。",
+    "view": "查看"
+  },
+  "githubFailed": "无法在 GitHub 上检查更新：{{reason}}",
+  "all": {
+    "progress": "正在更新模组…",
+    "done": "已更新 {{count}} 个模组：{{names}}",
+    "requested": "Steam 正在下载 {{count}} 个模组。",
+    "failed": "无法更新 {{name}}：{{reason}}",
+    "unfinished": "下载在处理到此模组之前就结束了。"
   }
 }

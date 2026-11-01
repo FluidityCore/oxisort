@@ -74,6 +74,7 @@
     "clean": "Supprimer les textures optimisées des mods actifs…"
   },
   "checkUpdates": "Rechercher les mises à jour des mods",
+  "updateAll": "Mettre à jour tous les mods",
   "browseWorkshop": "Parcourir le Workshop",
   "rescan": "Réanalyser",
   "sort": "Trier",

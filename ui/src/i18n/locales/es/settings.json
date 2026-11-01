@@ -20,6 +20,10 @@
     "help": "Escribe el detalle de depuración en el archivo de registro propio de Oxisort. Los avisos y errores siempre se registran. Se aplica al instante; actívalo antes de reproducir un problema y comparte el archivo desde Archivo → Carpetas → Registros de Oxisort.",
     "failed": "No se pudo cambiar el registro de diagnóstico: {{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Buscar actualizaciones de mods al iniciar Oxisort",
+    "checkOnStartHelp": "Busca versiones nuevas de los mods instalados (Workshop y GitHub) cuando carga la lista y avisa si hay alguna."
+  },
   "watchFolders": {
     "title": "Carpetas de mods",
     "watch": "Escanear de nuevo cuando cambien las carpetas de mods",

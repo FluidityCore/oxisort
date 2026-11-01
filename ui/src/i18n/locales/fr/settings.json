@@ -20,6 +20,10 @@
     "help": "Écrit les détails de débogage dans le fichier journal propre à Oxisort. Les avertissements et les erreurs sont toujours enregistrés. Le réglage s'applique tout de suite ; activez-le avant de reproduire un problème et partagez le fichier via Fichier → Dossiers → Journaux d'Oxisort.",
     "failed": "Impossible de modifier le journal de diagnostic : {{message}}"
   },
+  "modUpdates": {
+    "checkOnStart": "Rechercher les mises à jour des mods au démarrage d'Oxisort",
+    "checkOnStartHelp": "Recherche des versions plus récentes des mods installés (Workshop et GitHub) une fois la liste chargée, et prévient s'il y en a."
+  },
   "watchFolders": {
     "title": "Dossiers de mods",
     "watch": "Analyser de nouveau quand les dossiers de mods changent",

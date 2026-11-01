@@ -74,6 +74,7 @@
     "clean": "刪除已啟用模組的最佳化材質…"
   },
   "checkUpdates": "檢查模組更新",
+  "updateAll": "更新所有模組",
   "browseWorkshop": "瀏覽 Workshop",
   "rescan": "重新掃描",
   "sort": "排序",

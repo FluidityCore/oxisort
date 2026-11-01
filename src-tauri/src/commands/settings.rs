@@ -85,6 +85,18 @@ pub fn set_check_updates_on_start(
 
 #[tauri::command]
 #[specta::specta]
+pub fn set_check_mod_updates_on_start(
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<AppSettings, CommandError> {
+    let mut current = settings::load_app(&state.config_dir);
+    current.check_mod_updates_on_start = enabled;
+    settings::save_app(&state.config_dir, &current)?;
+    Ok(current)
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn set_update_databases_on_start(
     state: State<'_, AppState>,
     enabled: bool,

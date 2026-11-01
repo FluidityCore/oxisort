@@ -74,6 +74,7 @@
     "clean": "アクティブなMODの最適化したテクスチャを削除…"
   },
   "checkUpdates": "MODの更新を確認",
+  "updateAll": "すべてのMODを更新",
   "browseWorkshop": "Workshopを閲覧",
   "rescan": "再スキャン",
   "sort": "並べ替え",

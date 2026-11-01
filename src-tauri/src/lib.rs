@@ -55,6 +55,7 @@ pub mod steamcmd;
 mod test_support;
 pub mod todds;
 pub mod translations;
+pub mod update_all;
 mod url;
 pub mod user_rules;
 pub mod window_state;
@@ -130,6 +131,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::get_app_settings,
             settings_commands::set_start_on_games_screen,
             settings_commands::set_check_updates_on_start,
+            settings_commands::set_check_mod_updates_on_start,
             settings_commands::set_language,
             settings_commands::set_appearance,
             app_update_commands::check_app_update,
@@ -242,6 +244,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             editor_commands::open_log_in_editor,
             game_process_commands::is_game_running,
             updates::check_mod_updates,
+            updates::update_all_mods,
             updates::open_update_page,
             log_commands::list_logs,
             log_commands::read_log,

@@ -30,6 +30,7 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
       "Replacements",
       "GitHub mods…",
       "Check for mod updates",
+      "Update all mods",
       "Activate dependencies",
       /^Duplicate mods…/,
       /^Unreadable mods…/,

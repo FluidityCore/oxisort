@@ -48,6 +48,20 @@ export function useSteamCmdDownload(gameId: string, onDownloaded: () => void) {
 
   useRescanWhenDone(status, onDownloaded);
 
+  /** Opens the progress of a download that was just started for `items`. */
+  const follow = (items: WorkshopDownload[]) => {
+    setNames(Object.fromEntries(items.map((item) => [item.id, item.name])));
+    // Polling replaces this at once; it makes a download that ends before the
+    // first poll still count as one that was running.
+    setStatus({
+      phase: "Running",
+      items: items.map((item) => ({ id: item.id, state: "Pending", detail: null })),
+      log: [],
+      error: null,
+    });
+    setOpen(true);
+  };
+
   /**
    * Starts the download and opens its progress; false (with a toast) if it couldn't start.
    * `begin` starts it with the ids that may be downloaded, for actions that do more than download.
@@ -62,29 +76,19 @@ export function useSteamCmdDownload(gameId: string, onDownloaded: () => void) {
     );
     if (allowed === null) return false;
     const items = asked.filter((item) => allowed.includes(item.id));
-    const ids = allowed;
-    const result = await begin(ids);
+    const result = await begin(allowed);
     if (result.status === "error") {
       toast.error(describeError(result.error));
       return false;
     }
-    setNames(Object.fromEntries(items.map((item) => [item.id, item.name])));
-    // Polling replaces this at once; it makes a download that ends before the
-    // first poll still count as one that was running.
-    setStatus({
-      phase: "Running",
-      items: ids.map((id) => ({ id, state: "Pending", detail: null })),
-      log: [],
-      error: null,
-    });
-    setOpen(true);
+    follow(items);
     return true;
   };
 
   const cancel = () => void commands.cancelSteamcmdDownload();
   const close = () => setOpen(false);
 
-  return { supported, open, running, status, names, start, cancel, close };
+  return { supported, open, running, status, names, start, follow, cancel, close };
 }
 
 /** Calls `onDownloaded` when a running download ends having downloaded something. */
