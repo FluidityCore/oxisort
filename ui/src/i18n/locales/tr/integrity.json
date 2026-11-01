@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "Yinelenen modlar",
-    "description": "Bu modlar birden fazla klasörde kurulu. Oxisort ilk kopyayı kullanır; istemediklerinizi silin.",
+    "description": "Kullanılacak kopyayı seçin veya istenmeyen kopyaları silin.",
     "none": "Yinelenen mod yok.",
     "used": "Kullanımda",
     "version": "Sürüm: {{version}}",
     "noVersion": "Sürüm yok",
     "modified": "Değiştirilme: {{date}}",
     "protected": "Resmi ve Workshop kopyaları buradan silinemez.",
-    "select": "{{path}} öğesini seç"
+    "select": "{{path}} öğesini seç",
+    "use": "{{path}} kullan"
   },
   "unreadable": {
     "title": "Okunamayan modlar",

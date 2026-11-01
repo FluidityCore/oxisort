@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "重複したMOD",
-    "description": "これらのMODは複数のフォルダーにインストールされています。Oxisortは最初のコピーを使用します。不要なものは削除してください。",
+    "description": "使用するコピーを選択するか、不要なコピーを削除してください。",
     "none": "重複したMODはありません。",
     "used": "使用中",
     "version": "バージョン{{version}}",
     "noVersion": "バージョンなし",
     "modified": "更新日：{{date}}",
     "protected": "公式およびWorkshopのコピーはここでは削除できません。",
-    "select": "{{path}}を選択"
+    "select": "{{path}}を選択",
+    "use": "{{path}} を使用"
   },
   "unreadable": {
     "title": "読み取れないMOD",
