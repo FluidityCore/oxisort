@@ -133,5 +133,9 @@
     "keep": "유지",
     "add": "추가",
     "remove": "제거"
+  },
+  "views": {
+    "files": "파일",
+    "workshop": "창작마당"
   }
 }

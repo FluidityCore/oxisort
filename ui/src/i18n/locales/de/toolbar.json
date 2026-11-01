@@ -133,5 +133,9 @@
     "keep": "Behalten",
     "add": "Hinzufügen",
     "remove": "Entfernen"
+  },
+  "views": {
+    "files": "Dateien",
+    "workshop": "Workshop"
   }
 }

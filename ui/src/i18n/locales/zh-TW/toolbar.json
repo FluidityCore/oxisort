@@ -133,5 +133,9 @@
     "keep": "保留",
     "add": "新增",
     "remove": "移除"
+  },
+  "views": {
+    "files": "檔案",
+    "workshop": "工作坊"
   }
 }

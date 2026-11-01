@@ -18,7 +18,8 @@ import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { RulesDialog } from "@/components/rules/RulesDialog";
-import { FileSearchDialog } from "@/components/search/FileSearchDialog";
+import { FileSearchView } from "@/components/search/FileSearchView";
+import { AcfView } from "@/components/workshop/AcfView";
 import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -68,7 +69,7 @@ import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
 import { focusSearch, isTypingTarget, overlayOpen } from "@/lib/listFocus";
-import { logEscapeAction } from "@/lib/viewNavigation";
+import { logEscapeAction, type MainView } from "@/lib/viewNavigation";
 import type { ModUpdate, ModsById, ScanIssue } from "@/lib/types";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
@@ -256,7 +257,7 @@ function ModManager({
 }: ModManagerProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
-  const [logOpen, setLogOpen] = useState(false);
+  const [view, setView] = useState<MainView>("mods");
   const [logTarget, setLogTarget] = useState<{ name: string; at: number } | null>(null);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const {
@@ -289,9 +290,14 @@ function ModManager({
   } = useModManager(gameId, showMissing);
   useLaunchLogNotice(gameId, launch.lastLaunch, (name) => {
     setLogTarget({ name, at: Date.now() });
-    setLogOpen(true);
+    changeView("log");
   });
   const listReady = state.status === "ready";
+  /** The Files tab keeps its results while hidden, but a search still running stops. */
+  function changeView(next: MainView) {
+    setView(next);
+    fileSearch.setOpen(next === "files");
+  }
   useWindowTitle(useInstanceTitle(gameId, true));
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
@@ -308,10 +314,10 @@ function ModManager({
     save: listReady ? saveList : undefined,
     settings: openSettings,
     search: focusSearch,
-    log: () => setLogOpen((open) => !open),
+    log: () => changeView(view === "log" ? "mods" : "log"),
   });
   useEffect(() => {
-    if (!logOpen) return;
+    if (view === "mods") return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.repeat) return;
       const target = event.target;
@@ -340,11 +346,12 @@ function ModManager({
         field.blur();
         return;
       }
-      setLogOpen(false);
+      setView("mods");
+      fileSearch.setOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [logOpen]);
+  }, [view, fileSearch]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -381,10 +388,9 @@ function ModManager({
         onCheckUpdates={() => void updates.check()}
         launching={launch.launching}
         onLaunch={launch.request}
-        logOpen={logOpen}
-        onLogOpenChange={setLogOpen}
+        view={view}
+        onViewChange={changeView}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
-        onFileSearch={() => fileSearch.setOpen(true)}
         onActivateDependencies={() => void activateDependencies()}
         integrity={{
           duplicates: integrity.duplicates.length,
@@ -399,8 +405,19 @@ function ModManager({
         github={github}
         textures={textures}
       />
-      <ViewErrorBoundary resetKeys={[logOpen, gameId]}>
-        {logOpen ? (
+      <ViewErrorBoundary resetKeys={[view, gameId]}>
+        {view === "files" ? (
+          <FileSearchView
+            search={fileSearch}
+            mods={state.status === "ready" ? state.mods : NO_MODS}
+          />
+        ) : view === "workshop" ? (
+          <AcfView
+            gameId={gameId}
+            scan={state.status === "ready" ? state.scan : null}
+            onRescan={rescan}
+          />
+        ) : view === "log" ? (
           <LogView
             key={logTarget?.at ?? gameId}
             initialFile={logTarget?.name}
@@ -408,7 +425,7 @@ function ModManager({
             mods={state.status === "ready" ? state.mods : undefined}
             onGoToMod={(id) => {
               dispatch({ type: "select", id });
-              setLogOpen(false);
+              changeView("mods");
             }}
           />
         ) : (
@@ -492,7 +509,6 @@ function ModManager({
         />
       )}
       <TroubleshootingDialog troubleshooting={troubleshooting} />
-      {state.status === "ready" && <FileSearchDialog search={fileSearch} mods={state.mods} />}
       <DiscardChangesDialog discard={discard} />
       <MissingOfficialDialog check={officialContent} />
       <LaunchDialog launch={launch} />
