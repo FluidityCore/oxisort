@@ -190,9 +190,30 @@ fn write_active_list(
     game_id: &str,
     active_ids: &[String],
 ) -> Result<(), CommandError> {
+    write_locked(state, game_id, active_ids, false)
+}
+
+/// Saves like `save_active`, but a game file that can't be parsed is kept as a
+/// backup and created again. The UI calls it only after the user agreed.
+#[tauri::command]
+#[specta::specta]
+pub fn regenerate_active(
+    state: State<'_, AppState>,
+    game_id: String,
+    active_ids: Vec<String>,
+) -> Result<(), CommandError> {
+    write_locked(&state, &game_id, &active_ids, true)
+}
+
+fn write_locked(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+    regenerate: bool,
+) -> Result<(), CommandError> {
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
     let _lock = active_lock(&paths)?;
-    write_active_unlocked(state, game_id, active_ids)
+    publish_active(state, game_id, active_ids, regenerate)
 }
 
 pub(crate) fn active_lock(paths: &GamePaths) -> Result<std::fs::File, CommandError> {
@@ -204,6 +225,15 @@ pub(crate) fn write_active_unlocked(
     game_id: &str,
     active_ids: &[String],
 ) -> Result<(), CommandError> {
+    publish_active(state, game_id, active_ids, false)
+}
+
+fn publish_active(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+    regenerate: bool,
+) -> Result<(), CommandError> {
     let adapter = state.adapter(game_id)?;
     let (paths, version, external_ids) = state.with_game(game_id, |game| {
         (
@@ -212,7 +242,12 @@ pub(crate) fn write_active_unlocked(
             adapter.mod_list_ids(active_ids, &game.mods),
         )
     })?;
-    crate::active_list::write_unlocked(
+    let write = if regenerate {
+        crate::active_list::regenerate_unlocked
+    } else {
+        crate::active_list::write_unlocked
+    };
+    write(
         &state.config_dir,
         game_id,
         adapter.as_ref(),

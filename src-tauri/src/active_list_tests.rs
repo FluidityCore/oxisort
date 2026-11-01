@@ -228,3 +228,99 @@ fn launching_publishes_a_new_copy_even_when_the_canonical_order_is_unchanged() {
         assert_eq!(actual, launched);
     }
 }
+
+const DAMAGED: &str = "<ModsConfigData><activeMods><li>a</li>";
+
+impl Fixture {
+    fn damage(&self) -> PathBuf {
+        let file = self
+            .paths
+            .config_dir
+            .as_ref()
+            .unwrap()
+            .join("ModsConfig.xml");
+        fs::write(&file, DAMAGED).unwrap();
+        file
+    }
+
+    fn backups(&self) -> Vec<PathBuf> {
+        fs::read_dir(self.paths.config_dir.as_ref().unwrap())
+            .unwrap()
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "bak"))
+            .filter(|path| fs::read_to_string(path).is_ok_and(|text| text == DAMAGED))
+            .collect()
+    }
+}
+
+#[test]
+fn saving_into_a_damaged_game_file_fails_with_a_typed_error_and_leaves_it() {
+    let fixture = Fixture::new();
+    let file = fixture.damage();
+    let _lock = lock(&fixture.paths).unwrap();
+
+    let error = write_unlocked(
+        &fixture.base,
+        FIRST,
+        &RimWorld,
+        &fixture.paths,
+        &strings(&["a"]),
+    )
+    .unwrap_err();
+
+    assert!(matches!(
+        error,
+        CommandError::DamagedGameFile { path, .. } if Path::new(&path) == file
+    ));
+    assert_eq!(fs::read_to_string(file).unwrap(), DAMAGED);
+    assert!(fixture.backups().is_empty());
+}
+
+#[test]
+fn regenerating_keeps_the_damaged_file_as_a_backup_and_writes_the_list() {
+    let fixture = Fixture::new();
+    let file = fixture.damage();
+    let _lock = lock(&fixture.paths).unwrap();
+
+    regenerate_unlocked(
+        &fixture.base,
+        FIRST,
+        &RimWorld,
+        &fixture.paths,
+        &strings(&["x", "y"]),
+    )
+    .unwrap();
+
+    assert_eq!(
+        RimWorld.read_active(&fixture.paths).unwrap(),
+        Some(strings(&["x", "y"]))
+    );
+    assert!(file.is_file());
+    assert_eq!(fixture.backups().len(), 1);
+    assert_eq!(
+        saved(&fixture.base, FIRST).unwrap().unwrap().ids,
+        Some(strings(&["x", "y"]))
+    );
+}
+
+#[test]
+fn regenerating_a_healthy_file_makes_no_extra_backup_of_the_damaged_kind() {
+    let fixture = Fixture::new();
+    let _lock = lock(&fixture.paths).unwrap();
+
+    regenerate_unlocked(
+        &fixture.base,
+        FIRST,
+        &RimWorld,
+        &fixture.paths,
+        &strings(&["z"]),
+    )
+    .unwrap();
+
+    assert_eq!(
+        RimWorld.read_active(&fixture.paths).unwrap(),
+        Some(strings(&["z"]))
+    );
+    assert!(fixture.backups().is_empty());
+}

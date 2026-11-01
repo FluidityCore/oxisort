@@ -2,7 +2,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{GameAdapter, GamePaths};
+use oxisort_core::{AdapterError, GameAdapter, GamePaths};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::error::CommandError;
@@ -124,9 +124,73 @@ pub(crate) fn write_unlocked(
     paths: &GamePaths,
     ids: &[String],
 ) -> Result<(), CommandError> {
-    adapter.write_active(paths, ids)?;
+    adapter.write_active(paths, ids).map_err(damaged)?;
+    publish(base, key, adapter, paths, ids)
+}
+
+/// Like `write_unlocked`, but a game file that can't be parsed is first kept
+/// as a timestamped `.bak` beside it and then created again by the adapter.
+/// Only call it after the user chose to regenerate.
+pub(crate) fn regenerate_unlocked(
+    base: &Path,
+    key: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    ids: &[String],
+) -> Result<(), CommandError> {
+    match adapter.write_active(paths, ids) {
+        Err(AdapterError::Malformed { path, .. }) if path.is_file() => {
+            let kept = set_aside(&path)?;
+            if let Err(error) = adapter.write_active(paths, ids) {
+                // Leave the file where it was if it couldn't be created again.
+                let _ = fs::rename(&kept, &path);
+                return Err(error.into());
+            }
+        }
+        other => other.map_err(damaged)?,
+    }
+    publish(base, key, adapter, paths, ids)
+}
+
+fn publish(
+    base: &Path,
+    key: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    ids: &[String],
+) -> Result<(), CommandError> {
     store(base, key, Some(ids.to_vec()))?;
     record(base, key, paths, &adapter.read_active(paths)?)
+}
+
+/// A game file that exists but can't be parsed is something the user can
+/// resolve; a malformed path that isn't a file (no config folder) is not.
+fn damaged(error: AdapterError) -> CommandError {
+    match error {
+        AdapterError::Malformed { path, message } if path.is_file() => {
+            CommandError::DamagedGameFile {
+                path: path.display().to_string(),
+                message,
+            }
+        }
+        other => other.into(),
+    }
+}
+
+/// Moves `path` to `<name>.<millis>.bak` next to it, the naming adapters use
+/// for their own backups so they prune it with the rest.
+fn set_aside(path: &Path) -> Result<PathBuf, CommandError> {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_millis());
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy())
+        .unwrap_or_default();
+    let kept = path.with_file_name(format!("{name}.{stamp}.bak"));
+    fs::rename(path, &kept)
+        .map_err(|error| CommandError::File(format!("{}: {error}", kept.display())))?;
+    Ok(kept)
 }
 
 /// Called immediately before launching, using the persisted order, never a draft.

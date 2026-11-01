@@ -7,6 +7,7 @@
   "unavailable": "不可用：{{detail}}",
   "cycle": "依赖循环：{{cycles}}",
   "alreadyRunning": "游戏已在运行。",
+  "damagedGameFile": "{{path}} 已损坏，无法读取：{{detail}}",
   "network": "下载失败：{{detail}}",
   "internal": "意外错误：{{detail}}",
   "issue": {

@@ -25,6 +25,12 @@ pub enum CommandError {
     Cycle(Vec<Vec<String>>),
     /// Reading or writing a game file failed.
     File(String),
+    /// A game file Oxisort writes can't be parsed, so the list can't be saved into it.
+    /// The user may choose to regenerate it from the current list.
+    DamagedGameFile {
+        path: String,
+        message: String,
+    },
     /// The copy of this game (by id) that Oxisort started is still running.
     AlreadyRunning(String),
     /// A download failed (no connection, timeout, HTTP error…).
