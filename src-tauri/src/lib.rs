@@ -26,6 +26,7 @@ pub mod log_watch;
 pub mod logs;
 pub mod mcp;
 pub mod mod_actions;
+pub mod mod_copies;
 pub mod mod_exchange;
 pub mod mod_install;
 pub mod mod_lists;
@@ -157,6 +158,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mod_action_commands::steamcmd_mods,
             integrity::delete_mod_folders,
             integrity::copy_stats,
+            integrity::choose_mod_copy,
             integrity::set_review_integrity_after_scan,
             integrity::set_ignored_unreadable,
             install::install_zip_file,

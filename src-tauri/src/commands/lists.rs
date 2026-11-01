@@ -25,16 +25,19 @@ pub async fn import_mod_list(
 ) -> Result<Option<ImportedList>, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
-    let Some(path) = ask_path(app, adapter.mod_list_filter(), Dialog::Open).await? else {
+    let Some(path) = ask_path(app.clone(), adapter.mod_list_filter(), Dialog::Open).await? else {
         return Ok(None);
     };
-    mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
+    let imported = mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id))?;
+    super::integrity::import_copies(&app, &state, &game_id, &imported.copy_ids)?;
+    Ok(Some(imported))
 }
 
 /// Reads legacy reports and versioned lists from Rentry or PrivateBin.
 #[tauri::command]
 #[specta::specta]
 pub async fn import_rentry_list(
+    app: AppHandle,
     state: State<'_, AppState>,
     game_id: String,
     link: String,
@@ -42,16 +45,18 @@ pub async fn import_rentry_list(
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
     let base = state.config_dir.clone();
-    tauri::async_runtime::spawn_blocking(move || {
+    let key = game_id.clone();
+    let imported = tauri::async_runtime::spawn_blocking(move || {
         let text = link_lists::read_link(&link)?;
-        let current = list_notes::load(&base, &game_id);
-        let result = shared_lists::import(&text, adapter.as_ref(), &current, |id| {
+        let current = list_notes::load(&base, &key);
+        shared_lists::import(&text, adapter.as_ref(), &current, |id| {
             installed.contains(id)
-        })?;
-        Ok(result)
+        })
     })
     .await
-    .map_err(|error| CommandError::Internal(error.to_string()))?
+    .map_err(|error| CommandError::Internal(error.to_string()))??;
+    super::integrity::import_copies(&app, &state, &game_id, &imported.list.copy_ids)?;
+    Ok(imported)
 }
 
 /// Shares the unsaved order with annotations, encrypted before upload.
@@ -68,13 +73,8 @@ pub async fn share_annotated_list(
     let base = state.config_dir.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let notes = list_notes::load(&base, &game_id);
-        let text = shared_lists::export(
-            adapter.id().as_str(),
-            &active,
-            &mods,
-            &notes,
-            include_comments,
-        )?;
+        let text =
+            shared_lists::export(adapter.as_ref(), &active, &mods, &notes, include_comments)?;
         let url = privatebin::upload(&privatebin::server(), &text)?;
         Ok(SharedList {
             url,
@@ -137,7 +137,9 @@ pub async fn export_mod_list(
     ids: Vec<String>,
 ) -> Result<Option<String>, CommandError> {
     let adapter: Arc<dyn GameAdapter> = state.adapter(&game_id)?;
-    let version = state.with_game(&game_id, |game| game.version.clone())?;
+    let (version, ids) = state.with_game(&game_id, |game| {
+        (game.version.clone(), adapter.mod_list_ids(&ids, &game.mods))
+    })?;
     let Some(path) = ask_path(app, adapter.mod_list_filter(), Dialog::Save).await? else {
         return Ok(None);
     };

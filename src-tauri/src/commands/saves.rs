@@ -90,10 +90,14 @@ pub async fn import_save_list(
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
     let start = saves_dir(&state, &game_id)?;
-    let Some(path) = ask_path_in(app, adapter.mod_list_filter(), Dialog::Open, start).await? else {
+    let Some(path) =
+        ask_path_in(app.clone(), adapter.mod_list_filter(), Dialog::Open, start).await?
+    else {
         return Ok(None);
     };
-    mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
+    let imported = mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id))?;
+    super::integrity::import_copies(&app, &state, &game_id, &imported.copy_ids)?;
+    Ok(Some(imported))
 }
 
 /// The game's saves folder, if the game has one and its paths are known.

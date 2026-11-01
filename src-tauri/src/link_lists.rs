@@ -261,6 +261,7 @@ pub fn map_collection(
     let mut result = ImportedList {
         active: Vec::new(),
         missing: Vec::new(),
+        copy_ids: Vec::new(),
     };
     for remote_id in ids {
         let catalog_item = catalog.and_then(|catalog| catalog.by_remote_id(remote_id));
