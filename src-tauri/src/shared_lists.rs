@@ -38,7 +38,7 @@ pub struct SharedNote {
 }
 
 /// Kept intact for the conflict reviewer; importing never overwrites these notes.
-#[derive(Debug, Serialize, specta::Type)]
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct NoteConflict {
     pub id: String,
     pub before: ModNote,
@@ -117,6 +117,21 @@ pub fn import(
     };
     result.list = crate::mod_lists::resolve(ids, adapter, is_installed);
     Ok(result)
+}
+
+/// Reads the Rentry or PrivateBin list at `link` and imports it.
+pub fn import_link(
+    link: &str,
+    adapter: &dyn GameAdapter,
+    current: &ListNotes,
+    is_installed: impl Fn(&str) -> bool,
+) -> Result<LinkedList, CommandError> {
+    import(
+        &crate::link_lists::read_link(link)?,
+        adapter,
+        current,
+        is_installed,
+    )
 }
 
 pub fn parse(text: &str, game_id: &str) -> Result<SharedDocument, CommandError> {

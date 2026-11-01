@@ -16,7 +16,23 @@
     "Paths": "このインスタンスのフォルダー",
     "PathsHelp": "ゲームと設定のフォルダーは同じで、設定と履歴は新規になります。",
     "Clone": "このインスタンスのコピー",
-    "CloneHelp": "設定、履歴、リスト、メモ、ルールもコピーされます。"
+    "CloneHelp": "設定、履歴、リスト、メモ、ルールもコピーされます。",
+    "List": "リストから…",
+    "ListHelp": "同じフォルダーを使い、リンク、コレクション、ファイル、またはセーブデータのMODリストを読み込みます。"
+  },
+  "fromList": {
+    "source": "リストの取得元",
+    "Link": "共有リンク（RentryまたはPrivateBin）",
+    "Collection": "Steam Workshopコレクション",
+    "File": "リストファイル",
+    "Save": "セーブデータ",
+    "LinkLabel": "リストのリンク",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "コレクションのURLまたはID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "ファイルはインスタンスの作成時に選択します。",
+    "imported": "リストを読み込みました — インストール済み: {{active}}、不足: {{missing}}。",
+    "missing": "不足しているMOD"
   },
   "delete": {
     "menu": "削除…",

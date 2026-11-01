@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import { instanceSeed, type InstanceStart as Start } from "@/lib/instanceSeed";
+import { instanceSeed, listOrigin, type InstanceStart } from "@/lib/instanceSeed";
+import { ListSourceFields, type ListSource } from "@/components/instances/ListSourceFields";
 import { SeparateVersionFields } from "@/components/instances/SeparateVersionFields";
 import { useSeparateVersion, type SeparateVersionEditor } from "@/hooks/useSeparateVersion";
 import {
@@ -25,7 +26,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { EditInstanceDialog } from "@/components/instances/EditInstanceDialog";
+import type { ListOrigin } from "@/bindings";
 import type { InstancesApi } from "@/hooks/useInstances";
+
+/** How the name dialog starts an instance: one of the plain starts, or from a list. */
+type Start = InstanceStart | "List";
 
 export type InstanceDialog = "new" | "clone" | "edit" | "delete" | null;
 
@@ -61,6 +66,7 @@ export function InstanceDialogs({
         onSubmit={(value, start, version) =>
           actions.create(value, instanceSeed(start, targetKey, version))
         }
+        onSubmitList={(value, origin) => actions.createFromList(value, targetKey, origin)}
       />
       {open === "edit" && current && (
         <EditInstanceDialog instance={current} instances={instances} onClose={onClose} />
@@ -82,7 +88,13 @@ type NameDialogProps = {
   error: string | null;
   onClose: () => void;
   /** Resolves to whether it worked; the dialog closes only then. */
-  onSubmit: (name: string, start: Start, version: SeparateVersionEditor) => Promise<boolean>;
+  onSubmit: (
+    name: string,
+    start: InstanceStart,
+    version: SeparateVersionEditor,
+  ) => Promise<boolean>;
+  /** Like `onSubmit`, for an instance whose list comes from `origin`. */
+  onSubmitList: (name: string, origin: ListOrigin) => Promise<boolean>;
   cloning?: boolean;
 };
 
@@ -100,28 +112,38 @@ function useNameForm({
   gameId,
   onClose,
   onSubmit,
+  onSubmitList,
   cloning = false,
 }: Omit<NameDialogProps, "open">) {
   const [name, setName] = useState("");
   const [start, setStart] = useState<Start>(cloning ? "Clone" : "Empty");
+  const [source, setSource] = useState<ListSource>({ kind: "Link", text: "" });
   const [saving, setSaving] = useState(false);
   const version = useSeparateVersion(gameId);
+  const origin = start === "List" ? listOrigin(source.kind, source.text) : null;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     try {
-      if (await onSubmit(name, start, version)) onClose();
+      const done =
+        start === "List"
+          ? origin !== null && (await onSubmitList(name, origin))
+          : await onSubmit(name, start, version);
+      if (done) onClose();
     } finally {
       setSaving(false);
     }
   };
-  return { name, setName, start, setStart, saving, version, submit };
+  const ready = start !== "List" || origin !== null;
+  return { name, setName, start, setStart, source, setSource, ready, saving, version, submit };
 }
 
 function NameForm(props: Omit<NameDialogProps, "open">) {
   const { t } = useTranslation();
   const { error, onClose, cloning } = props;
-  const { name, setName, start, setStart, saving, version, submit } = useNameForm(props);
+  const { name, setName, start, setStart, source, setSource, ready, saving, version, submit } =
+    useNameForm(props);
+  const fromList = start === "List";
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
       <DialogHeader>
@@ -136,14 +158,15 @@ function NameForm(props: Omit<NameDialogProps, "open">) {
         aria-invalid={error !== null}
       />
       {!cloning && !version.enabled && <StartChoice value={start} onChange={setStart} />}
-      {!cloning && <SeparateVersionFields editor={version} />}
+      {fromList && <ListSourceFields value={source} onChange={setSource} />}
+      {!cloning && !fromList && <SeparateVersionFields editor={version} />}
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <NameDialogFooter onClose={onClose} saving={saving} />
+      <NameDialogFooter onClose={onClose} saving={saving || !ready} />
     </form>
   );
 }
 
-const STARTS: Start[] = ["Empty", "Paths", "Clone"];
+const STARTS: Start[] = ["Empty", "Paths", "Clone", "List"];
 
 function NameDialogFooter({
   onClose,

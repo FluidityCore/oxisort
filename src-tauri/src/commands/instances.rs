@@ -1,11 +1,14 @@
+use std::collections::HashSet;
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use oxisort_core::FileFilter;
+use oxisort_core::{FileFilter, GameAdapter, GamePaths};
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_dialog::DialogExt;
 
-use super::lists::{Dialog, ask_path};
+use super::lists::{Dialog, ask_path, ask_path_in};
 use crate::error::CommandError;
+use crate::instance_import::{self, Context, ListOrigin, PendingImport, Source};
 use crate::instances::{self, Instance, InstanceSummary, Seed};
 use crate::settings::{self, GameSettings};
 use crate::state::AppState;
@@ -124,6 +127,96 @@ pub async fn create_instance(
     let adapter = state.adapter(game_of(&state, &game_id)?)?;
     let base = state.config_dir.clone();
     blocking(move || crate::separate_version::create(&base, adapter.as_ref(), &name, &seed)).await
+}
+
+/// Makes an instance of the game `game_id` names with the folders of `from` and
+/// the list `origin` names as its own. A file or saved game is asked for first;
+/// `None` if the user cancelled. If the list can't be read, nothing is created.
+#[tauri::command]
+#[specta::specta]
+pub async fn create_instance_from_list(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+    from: String,
+    origin: ListOrigin,
+) -> Result<Option<Instance>, CommandError> {
+    let adapter = state.adapter(game_of(&state, &game_id)?)?;
+    if game_of(&state, &from)? != game_id || !instances::exists(&state.config_dir, &from) {
+        return Err(CommandError::UnknownGame(from));
+    }
+    let (paths, installed) = source_mods(&state, adapter.clone(), &from).await?;
+    let Some(source) = pick_source(app, adapter.as_ref(), &paths, origin).await? else {
+        return Ok(None);
+    };
+    let (base, catalog) = (state.config_dir.clone(), state.catalog(&from)?);
+    blocking(move || {
+        let context = Context {
+            adapter: adapter.as_ref(),
+            base: &base,
+            from: &from,
+            paths: &paths,
+            installed: &installed,
+            catalog,
+        };
+        let imported = instance_import::read(&source, &context)?;
+        instance_import::create(&base, adapter.as_ref(), &name, &from, &imported)
+    })
+    .await
+    .map(Some)
+}
+
+/// The paths and installed mod ids of `from`, scanning it if the app hasn't yet.
+async fn source_mods(
+    state: &AppState,
+    adapter: Arc<dyn GameAdapter>,
+    from: &str,
+) -> Result<(GamePaths, HashSet<String>), CommandError> {
+    match state.with_game(from, |game| (game.paths.clone(), game.installed_ids())) {
+        Err(CommandError::NotScanned(_)) => {
+            let found = settings::load(&state.config_dir, from);
+            blocking(move || {
+                let paths = settings::resolve_paths(adapter.as_ref(), &found)?;
+                let ids = adapter.scan_mods(&paths).mods;
+                Ok((paths, ids.iter().map(|found| found.id.id.clone()).collect()))
+            })
+            .await
+        }
+        known => known,
+    }
+}
+
+async fn pick_source(
+    app: AppHandle,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    origin: ListOrigin,
+) -> Result<Option<Source>, CommandError> {
+    let picked = match origin {
+        ListOrigin::Link { link } => return Ok(Some(Source::Link(link.trim().into()))),
+        ListOrigin::Collection { link } => {
+            return Ok(Some(Source::Collection(link.trim().into())));
+        }
+        ListOrigin::File => ask_path(app, adapter.mod_list_filter(), Dialog::Open).await?,
+        ListOrigin::Save => {
+            let start = adapter.saves_dir(paths);
+            ask_path_in(app, adapter.mod_list_filter(), Dialog::Open, start).await?
+        }
+    };
+    Ok(picked.map(Source::File))
+}
+
+/// What the instance `game_id` imported from a list still has to review, once.
+#[tauri::command]
+#[specta::specta]
+pub async fn take_pending_import(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<PendingImport>, CommandError> {
+    game_of(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    blocking(move || instance_import::take_pending(&base, &game_id)).await
 }
 
 /// Converts an existing instance to a separate installation with its own data.

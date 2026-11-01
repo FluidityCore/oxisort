@@ -47,9 +47,8 @@ pub async fn import_rentry_list(
     let base = state.config_dir.clone();
     let key = game_id.clone();
     let imported = tauri::async_runtime::spawn_blocking(move || {
-        let text = link_lists::read_link(&link)?;
         let current = list_notes::load(&base, &key);
-        shared_lists::import(&text, adapter.as_ref(), &current, |id| {
+        shared_lists::import_link(&link, adapter.as_ref(), &current, |id| {
             installed.contains(id)
         })
     })
@@ -100,18 +99,15 @@ pub async fn import_workshop_collection(
     let base = state.config_dir.clone();
     let id = game_id.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let children = link_lists::fetch_collection(&link)?;
-        let remote = adapter.installed_remote_versions(&paths)?;
-        let catalog = match cached {
-            Some(found) => Some(found),
-            None => crate::catalog::load(&base, &id, adapter.as_ref())?.map(Arc::new),
-        };
-        Ok(link_lists::map_collection(
-            &children,
-            &remote,
-            catalog.as_deref(),
+        link_lists::read_collection(
+            &link,
+            adapter.as_ref(),
+            &paths,
+            &base,
+            &id,
+            cached,
             |mod_id| installed.contains(mod_id),
-        ))
+        )
     })
     .await
     .map_err(|error| CommandError::Internal(error.to_string()))?

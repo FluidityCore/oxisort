@@ -16,7 +16,23 @@
     "Paths": "Bu örneğin klasörleri",
     "PathsHelp": "Aynı oyun ve yapılandırma klasörleri; ayarlar ve geçmiş sıfırdan başlar.",
     "Clone": "Bu örneğin kopyası",
-    "CloneHelp": "Ayarlarını, geçmişini, listelerini, notlarını ve kurallarını da kopyalar."
+    "CloneHelp": "Ayarlarını, geçmişini, listelerini, notlarını ve kurallarını da kopyalar.",
+    "List": "Bir liste…",
+    "ListHelp": "Aynı klasörler; mod listesi bir bağlantıdan, koleksiyondan, dosyadan veya kayıtlı oyundan alınır."
+  },
+  "fromList": {
+    "source": "Liste kaynağı",
+    "Link": "Paylaşılan bağlantı (Rentry veya PrivateBin)",
+    "Collection": "Steam Atölyesi koleksiyonu",
+    "File": "Liste dosyası",
+    "Save": "Kayıtlı oyun",
+    "LinkLabel": "Liste bağlantısı",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "Koleksiyon URL’si veya kimliği",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Dosyayı örneği oluştururken seçeceksiniz.",
+    "imported": "Liste içe aktarıldı — yüklü: {{active}}, eksik: {{missing}}.",
+    "missing": "Eksik modlar"
   },
   "delete": {
     "menu": "Sil…",
