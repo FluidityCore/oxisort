@@ -26,14 +26,9 @@ pub fn launch_game(
     let adapter = state.adapter(&game_id)?;
     let options = settings::load(&state.config_dir, &game_id);
     let paths = settings::resolve_paths(adapter.as_ref(), &options)?;
-    let active = adapter.read_active(&paths)?.unwrap_or_default();
-    let mut launch = parse_launch(&crate::separate_version::launch_options(
-        adapter.as_ref(),
-        &options,
-        &options.launch_args,
-    ));
-    let mut args = adapter.launch_args(&paths, &active);
-    args.append(&mut launch.args);
+    let active =
+        crate::active_list::synchronize(&state.config_dir, &game_id, adapter.as_ref(), &paths)?;
+    let (args, launch) = launch_arguments(adapter.as_ref(), &options, &paths, &active);
     let launched = if via_steam(&options) {
         launch_via_steam(&app, adapter.as_ref(), &args)
     } else {
@@ -51,6 +46,22 @@ pub fn launch_game(
         saves_backup::start(job);
     }
     launched
+}
+
+fn launch_arguments(
+    adapter: &dyn GameAdapter,
+    options: &settings::GameSettings,
+    paths: &GamePaths,
+    active: &[String],
+) -> (Vec<String>, LaunchCommand) {
+    let mut launch = parse_launch(&crate::separate_version::launch_options(
+        adapter,
+        options,
+        &options.launch_args,
+    ));
+    let mut args = adapter.launch_args(paths, active);
+    args.append(&mut launch.args);
+    (args, launch)
 }
 
 fn via_steam(options: &settings::GameSettings) -> bool {

@@ -1,4 +1,5 @@
 {
+  "independentList": "Esta instância agora tem sua própria lista de mods. A lista atual foi mantida; alterações em outras instâncias não a afetam.",
   "label": "Instância",
   "default": "Padrão",
   "name": "Nome da instância",

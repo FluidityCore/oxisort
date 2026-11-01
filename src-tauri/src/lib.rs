@@ -1,3 +1,4 @@
+mod active_list;
 pub mod app_update;
 pub mod appearance;
 pub mod catalog;
@@ -94,6 +95,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::validate_mods,
             mods::inactive_dependencies,
             mods::save_active,
+            mods::take_active_list_notice,
             history_commands::list_history,
             history_commands::set_history_note,
             history_commands::get_history_limit,
