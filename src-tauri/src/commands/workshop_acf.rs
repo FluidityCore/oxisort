@@ -38,10 +38,10 @@ pub async fn list_workshop_acf(
         &state.config_dir,
         &steamcmd::load_settings(&state.config_dir),
     );
+    let base = state.config_dir.clone();
     tauri::async_runtime::spawn_blocking(move || {
         // An unreadable active list only leaves every mod shown as inactive.
-        let active = adapter
-            .read_active(&paths)
+        let active = crate::active_list::load(&base, &game_id, adapter.as_ref(), &paths)
             .ok()
             .flatten()
             .unwrap_or_default();

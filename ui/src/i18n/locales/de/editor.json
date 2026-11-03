@@ -6,9 +6,9 @@
   "pick": "Durchsuchen…",
   "args": "Editor-Argumente",
   "argsHelp": "%path% steht für den Ordner oder die Datei; fehlt es, wird der Pfad am Ende angehängt.",
-  "save": "Editor speichern",
   "clear": "Editor entfernen",
-  "saved": "Editor gespeichert",
+  "clearConfirmTitle": "Editor entfernen?",
+  "clearConfirmBody": "Mod-Ordner und Protokolle bieten dann nicht mehr an, sich darin zu öffnen. Du kannst ihn jederzeit wieder einrichten.",
   "cleared": "Editor entfernt",
   "openInEditor": "Im Editor öffnen",
   "saveError": "Editor konnte nicht gespeichert werden"

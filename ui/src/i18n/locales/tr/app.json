@@ -27,8 +27,7 @@
     "auto": "Otomatik algılama kullanılıyor"
   },
   "launch": {
-    "launched": "Oyun başlatıldı",
-    "optionsSaved": "Başlatma seçenekleri kaydedildi"
+    "launched": "Oyun başlatıldı"
   },
   "install": {
     "installed": "{{name}} kuruldu"
@@ -55,5 +54,41 @@
     "exported_other": "{{count}} mod şuraya aktarıldı: {{path}}",
     "copied_one": "{{count}} mod panoya kopyalandı",
     "copied_other": "{{count}} mod panoya kopyalandı"
+  },
+  "library": {
+    "navigation": "Gezinme",
+    "games": "Oyunlar",
+    "detected": "Algılandı",
+    "notDetected": "Algılanmadı",
+    "instanceCount": "Örnekler: {{total}}",
+    "instances": "{{game}} örnekleri",
+    "open": "Aç",
+    "never": "Hiçbir zaman",
+    "version": "Oyun sürümü",
+    "unknown": "Bilinmiyor",
+    "activeMods": "Etkin modlar",
+    "lastUsed": "Son kullanım",
+    "duplicate": "Çoğalt",
+    "cards": "Kartlar",
+    "list": "Liste",
+    "startupTitle": "Oxisort açılırken",
+    "startup": "Oyunlar ekranında başlat",
+    "startupHelp": "Aksi takdirde Oxisort son kullanılan örneği açar.",
+    "continue": "Devam et",
+    "recent": "Son kullanılanlar"
+  },
+  "crash": {
+    "title": "Bu görünüm gösterilirken bir sorun oluştu",
+    "description": "Oxisort'un geri kalanı çalışmaya devam ediyor. Tekrar dene; yine olursa ayrıntıları kopyalayıp bildir.",
+    "retry": "Tekrar dene",
+    "copy": "Ayrıntıları kopyala",
+    "copied": "Ayrıntılar panoya kopyalandı",
+    "toast": "Bir görünüm gösterilirken hata: {{message}}"
+  },
+  "window": {
+    "minimize": "Simge durumuna küçült",
+    "maximize": "Ekranı kapla",
+    "restore": "Geri yükle",
+    "close": "Kapat"
   }
 }

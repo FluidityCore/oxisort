@@ -32,5 +32,93 @@
     "doneBody": "連結已複製到剪貼簿。任何取得連結的人都能讀取此日誌。",
     "copy": "複製連結",
     "linkName": "連結"
-  }
+  },
+  "times": "時間戳記",
+  "timesHint": "RimWorld 不會在記錄中寫入時間：開啟即時時，行顯示到達的時間；行內自帶時間的則顯示其自帶時間。",
+  "export": {
+    "save": "儲存可見的行…",
+    "copy": "複製可見的行",
+    "saved": "記錄已儲存到 {{path}}",
+    "copied": "可見的行已複製到剪貼簿"
+  },
+  "view": "檢視",
+  "actions": "更多動作",
+  "groupRepeated": "合併重複項目",
+  "traceLines": "{{total}} 行",
+  "occurrences": "出現 {{total}} 次",
+  "expandAll": "展開所有堆疊",
+  "collapseAll": "摺疊所有堆疊",
+  "errorsByMod": "依模組統計錯誤",
+  "noModErrors": "沒有歸屬模組的錯誤",
+  "showMore": "顯示更多",
+  "showLess": "收起",
+  "goToMod": "前往模組",
+  "compare": "比較",
+  "compareWith": "標記相較於 {{file}} 的新項目",
+  "noPrevious": "沒有先前的記錄",
+  "onlyNew": "僅顯示新增",
+  "new": "新增",
+  "known": {
+    "cross_reference": {
+      "title": "缺少模組參照",
+      "hint": "某個模組參照了遊戲找不到的內容。請確認所需模組已安裝並更新，且載入順序正確。"
+    },
+    "config_error": {
+      "title": "模組定義錯誤",
+      "hint": "某個模組的定義無效，通常是因為模組版本過舊。請更新模組或向作者回報錯誤。"
+    },
+    "wrong_folder": {
+      "title": "檔案位於錯誤資料夾",
+      "hint": "模組檔案位於 RimWorld 未預期的資料夾中。通常不會造成影響，請告知模組作者。"
+    },
+    "harmony_patch": {
+      "title": "Harmony 修補錯誤",
+      "hint": "模組修改遊戲程式碼時失敗，可能是多個模組修改了同一功能。請更新相關模組或分別測試。"
+    },
+    "missing_texture": {
+      "title": "缺少材質",
+      "hint": "無法載入某個模組的材質，通常只影響畫面。請更新模組或告知作者。"
+    },
+    "null_reference_tick": {
+      "title": "遊戲 Tick 期間模組出錯",
+      "hint": "某個模組在遊戲執行時反覆出錯，可能影響存檔。請檢查堆疊中的模組，更新或停用它，並備份存檔。"
+    },
+    "duplicate_def": {
+      "title": "定義重複",
+      "hint": "多個模組定義了相同的遊戲內容。請更新相關模組或停用其中一個，並告知作者。"
+    },
+    "patch_failed": {
+      "title": "修補失敗",
+      "hint": "某個修補（XML PatchOperation）找不到要修改的內容，通常是因為被修改的模組已更新。如果是你的 Oxisort 修補，請開啟「修補」檢查；否則請告知作者。"
+    }
+  },
+  "minimap": "記錄縮圖",
+  "addBookmark": "新增書籤",
+  "removeBookmark": "移除書籤",
+  "onlyBookmarks": "僅顯示書籤",
+  "previousBookmark": "上一個書籤",
+  "nextBookmark": "下一個書籤",
+  "caseSensitive": "區分大小寫",
+  "regex": "正規表示式",
+  "invalidRegex": "正規表示式無效",
+  "matchPosition": "{{current}} / {{total}}",
+  "matchKeys": "Enter：下一個符合項目 · Shift+Enter：上一個符合項目",
+  "lineNumbers": "行號",
+  "goToLine": "前往行…",
+  "linePrompt": "請輸入原始檔案的行號。群組和堆疊將自動展開。",
+  "lineNotVisible": "目前結果中沒有此行。請變更篩選條件後重試。",
+  "copyLine": "複製行",
+  "copyTrace": "複製並包含堆疊",
+  "filterThisMod": "依此模組篩選",
+  "searchThisText": "搜尋此文字",
+  "onlySimilar": "僅顯示類似項目",
+  "clearSimilar": "清除類似項目篩選",
+  "wrapLines": "長行自動換行",
+  "closedErrors": "遊戲已關閉，出現 {{total}} 個錯誤",
+  "viewLog": "檢視記錄",
+  "suspect": "可疑模組",
+  "updatedAfterSave": "在最後一次存檔後更新",
+  "openChangelog": "開啟更新日誌",
+  "openWorkshop": "開啟 Workshop 頁面",
+  "updatedAgo_other": "{{count}} 天前更新"
 }

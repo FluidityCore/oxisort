@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { DuplicateGroup } from "@/lib/integrity";
+import { usePreferredModCopy } from "@/hooks/usePreferredModCopy";
 import { describeError } from "@/lib/messages";
 import { isDeletable } from "@/lib/modActions";
 import { formatModified } from "@/lib/modDetails";
@@ -29,31 +30,24 @@ type DuplicateModsDialogProps = {
   onDelete: (paths: string[]) => void;
 };
 
-/** Every folder of every duplicated mod, with the ones to delete selected by the user. */
+/** Choose the copy to use independently of the folders selected for deletion. */
 export function DuplicateModsDialog(props: DuplicateModsDialogProps) {
   const { t } = useTranslation();
   const { gameId, open, onOpenChange, groups, onDelete } = props;
-  const [selected, setSelected] = useState<string[]>([]);
+  const { chosen, toggle } = useSelectedCopies(groups);
   const stats = useCopyStats(gameId, open, groups);
-  const paths = groups.flatMap((group) => group.copies.map((copy) => copy.path));
-  const chosen = selected.filter((path) => paths.includes(path));
-  const toggle = (path: string, on: boolean) =>
-    setSelected((now) => (on ? [...now, path] : now.filter((found) => found !== path)));
+  const preference = usePreferredModCopy(gameId);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{t("integrity.duplicates.title")}</DialogTitle>
-          <DialogDescription>{t("integrity.duplicates.description")}</DialogDescription>
-        </DialogHeader>
-        {groups.length === 0 && (
-          <p className="text-sm text-muted-foreground">{t("integrity.duplicates.none")}</p>
-        )}
-        <div className="flex min-w-0 flex-col gap-3" data-testid="duplicate-groups">
-          {groups.map((group) => (
-            <Group key={group.id} group={group} stats={stats} selected={chosen} onToggle={toggle} />
-          ))}
-        </div>
+        <DuplicateHeader empty={groups.length === 0} />
+        <DuplicateGroups
+          groups={groups}
+          stats={stats}
+          selected={chosen}
+          onToggle={toggle}
+          preference={preference}
+        />
         <Button
           variant="destructive"
           className="self-end"
@@ -64,6 +58,49 @@ export function DuplicateModsDialog(props: DuplicateModsDialogProps) {
         </Button>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function useSelectedCopies(groups: DuplicateGroup[]) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const paths = new Set(groups.flatMap((group) => group.copies.map((copy) => copy.path)));
+  const chosen = selected.filter((path) => paths.has(path));
+  const toggle = (path: string, on: boolean) =>
+    setSelected((now) => (on ? [...now, path] : now.filter((found) => found !== path)));
+  return { chosen, toggle };
+}
+
+type DuplicateGroupsProps = Pick<GroupProps, "stats" | "selected" | "onToggle"> & {
+  groups: DuplicateGroup[];
+  preference: ReturnType<typeof usePreferredModCopy>;
+};
+
+function DuplicateGroups({ groups, preference, ...props }: DuplicateGroupsProps) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3" data-testid="duplicate-groups">
+      {groups.map((group) => (
+        <Group
+          key={group.id}
+          group={group}
+          {...props}
+          pending={preference.pending}
+          onChoose={(path) => void preference.choose(group.id, path)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function DuplicateHeader({ empty }: { empty: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t("integrity.duplicates.title")}</DialogTitle>
+        <DialogDescription>{t("integrity.duplicates.description")}</DialogDescription>
+      </DialogHeader>
+      {empty && <p className="text-sm text-muted-foreground">{t("integrity.duplicates.none")}</p>}
+    </>
   );
 }
 
@@ -93,9 +130,11 @@ type GroupProps = {
   stats: Stats;
   selected: string[];
   onToggle: (path: string, on: boolean) => void;
+  pending: boolean;
+  onChoose: (path: string) => void;
 };
 
-function Group({ group, stats, selected, onToggle }: GroupProps) {
+function Group({ group, stats, selected, onToggle, pending, onChoose }: GroupProps) {
   return (
     <section className="rounded-md border p-2" data-testid="duplicate-group" data-mod-id={group.id}>
       <h3 className="text-sm font-medium">
@@ -110,6 +149,8 @@ function Group({ group, stats, selected, onToggle }: GroupProps) {
             modified={stats[copy.path]?.modified ?? null}
             checked={selected.includes(copy.path)}
             onToggle={onToggle}
+            pending={pending}
+            onChoose={onChoose}
           />
         ))}
       </ul>
@@ -123,13 +164,24 @@ type CopyRowProps = {
   modified: number | null;
   checked: boolean;
   onToggle: (path: string, on: boolean) => void;
+  pending: boolean;
+  onChoose: (path: string) => void;
 };
 
-function CopyRow({ copy, used, modified, checked, onToggle }: CopyRowProps) {
-  const { t, i18n } = useTranslation();
+function CopyRow({ copy, used, modified, checked, onToggle, pending, onChoose }: CopyRowProps) {
+  const { t } = useTranslation();
   const deletable = isDeletable(copy);
   return (
     <li className="flex items-start gap-2 text-xs" data-testid="duplicate-copy">
+      <input
+        type="radio"
+        className="mt-0.5 accent-primary"
+        name={`preferred-${copy.id.id}`}
+        checked={used}
+        disabled={pending}
+        aria-label={t("integrity.duplicates.use", { path: copy.path })}
+        onChange={() => onChoose(copy.path)}
+      />
       <Checkbox
         className="mt-0.5"
         checked={checked}
@@ -139,24 +191,31 @@ function CopyRow({ copy, used, modified, checked, onToggle }: CopyRowProps) {
         onCheckedChange={(next) => onToggle(copy.path, next === true)}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={used ? "secondary" : "outline"}>{sourceLabel(copy.source)}</Badge>
-          {used && <span className="text-muted-foreground">{t("integrity.duplicates.used")}</span>}
-          <span>
-            {copy.version
-              ? t("integrity.duplicates.version", { version: copy.version })
-              : t("integrity.duplicates.noVersion")}
-          </span>
-          {modified !== null && (
-            <span className="text-muted-foreground">
-              {t("integrity.duplicates.modified", {
-                date: formatModified(modified, i18n.language),
-              })}
-            </span>
-          )}
-        </div>
+        <CopyMetadata copy={copy} used={used} modified={modified} />
         <p className="break-all text-muted-foreground">{copy.path}</p>
       </div>
     </li>
+  );
+}
+
+function CopyMetadata({ copy, used, modified }: Pick<CopyRowProps, "copy" | "used" | "modified">) {
+  const { t, i18n } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant={used ? "secondary" : "outline"}>{sourceLabel(copy.source)}</Badge>
+      {used && <span className="text-muted-foreground">{t("integrity.duplicates.used")}</span>}
+      <span>
+        {copy.version
+          ? t("integrity.duplicates.version", { version: copy.version })
+          : t("integrity.duplicates.noVersion")}
+      </span>
+      {modified !== null && (
+        <span className="text-muted-foreground">
+          {t("integrity.duplicates.modified", {
+            date: formatModified(modified, i18n.language),
+          })}
+        </span>
+      )}
+    </div>
   );
 }

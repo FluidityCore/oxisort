@@ -4,6 +4,16 @@
     "description": "El juego podría no iniciar con esta lista, porque estos paquetes oficiales no están instalados: {{ids}}.",
     "saveAnyway": "Guardar igual"
   },
+  "runningSave": {
+    "title": "{{game}} está abierto",
+    "description": "{{game}} reescribe la lista de mods activos al cerrarse, así que la lista que guardes ahora se sobrescribirá. Cierra el juego primero, o guarda igualmente.",
+    "saveAnyway": "Guardar igualmente"
+  },
+  "damagedFile": {
+    "title": "El archivo de la lista de mods del juego está dañado",
+    "description": "{{path}} no se puede leer ({{detail}}), así que no se puede guardar la lista en él. ¿Regenerarlo con la lista actual? Se conserva una copia del archivo dañado, con marca de tiempo, a su lado.",
+    "regenerate": "Regenerar y guardar"
+  },
   "deleteDialog": {
     "title_one": "¿Eliminar este mod?",
     "title_other": "¿Eliminar {{count}} mods?",
@@ -105,6 +115,11 @@
   },
   "filter": {
     "label": "Filtros",
+    "sources": "Origen",
+    "problems": "Problemas",
+    "recentGroup": "Recientes",
+    "clearAll": "Limpiar filtros",
+    "issueCount": "{{total}} incidencias",
     "errors": "Errores",
     "warnings": "Advertencias",
     "recent": "Actualizados recientemente",
@@ -281,8 +296,8 @@
     }
   },
   "source": {
-    "official": "oficial",
-    "local": "local",
-    "workshop": "workshop"
+    "official": "Oficial",
+    "local": "Local",
+    "workshop": "Workshop"
   }
 }

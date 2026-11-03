@@ -27,8 +27,7 @@
     "auto": "Usando detecção automática"
   },
   "launch": {
-    "launched": "Jogo iniciado",
-    "optionsSaved": "Opções de inicialização salvas"
+    "launched": "Jogo iniciado"
   },
   "install": {
     "installed": "{{name}} instalado"
@@ -60,5 +59,41 @@
     "copied_one": "{{count}} mod copiado para a área de transferência",
     "copied_many": "{{count}} de mods copiados para a área de transferência",
     "copied_other": "{{count}} mods copiados para a área de transferência"
+  },
+  "library": {
+    "navigation": "Navegação",
+    "games": "Jogos",
+    "detected": "Detectado",
+    "notDetected": "Não detectado",
+    "instanceCount": "Instâncias: {{total}}",
+    "instances": "Instâncias de {{game}}",
+    "open": "Abrir",
+    "never": "Nunca",
+    "version": "Versão do jogo",
+    "unknown": "Desconhecida",
+    "activeMods": "Mods ativos",
+    "lastUsed": "Último uso",
+    "duplicate": "Duplicar",
+    "cards": "Cartões",
+    "list": "Lista",
+    "startupTitle": "Ao abrir o Oxisort",
+    "startup": "Iniciar na tela de jogos",
+    "startupHelp": "Caso contrário, o Oxisort abre a última instância utilizada.",
+    "continue": "Continuar",
+    "recent": "Recentes"
+  },
+  "crash": {
+    "title": "Algo deu errado ao mostrar esta tela",
+    "description": "O resto do Oxisort continua funcionando. Tente de novo; se acontecer outra vez, copie os detalhes e reporte.",
+    "retry": "Tentar de novo",
+    "copy": "Copiar detalhes",
+    "copied": "Detalhes copiados para a área de transferência",
+    "toast": "Erro ao mostrar uma tela: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Fechar"
   }
 }

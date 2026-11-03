@@ -1,11 +1,12 @@
 //! Problems with a mod list: missing or incompatible mods, duplicates,
 //! unsupported game versions and order violations.
 
+use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Mod, ModId};
+use crate::{Dependency, Mod, ModId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub enum Severity {
@@ -23,6 +24,8 @@ pub enum IssueKind {
     /// The same id is installed more than once; `related` holds the paths.
     Duplicate,
     UnsupportedVersion,
+    /// `related` holds the dependency id, required version and active version.
+    DependencyVersion,
     /// The mod is placed before a mod it must load after (or vice versa).
     OrderViolation,
 }
@@ -37,11 +40,30 @@ pub struct Issue {
 
 /// Checks `active` (in load order) against everything `installed`. With
 /// `use_alternatives`, an active alternative satisfies a requirement.
+/// Use [`validate_with_versions`] to also check minimum dependency versions.
 pub fn validate(
     active: &[Mod],
     installed: &[Mod],
     game_version: Option<&str>,
     use_alternatives: bool,
+) -> Vec<Issue> {
+    validate_with_versions(
+        active,
+        installed,
+        game_version,
+        use_alternatives,
+        &|_, _| None,
+    )
+}
+
+/// Like [`validate`], also checking minimum mod versions with a game-provided
+/// pure comparator. Unknown or missing versions do not produce warnings.
+pub fn validate_with_versions(
+    active: &[Mod],
+    installed: &[Mod],
+    game_version: Option<&str>,
+    use_alternatives: bool,
+    compare: &dyn Fn(&str, &str) -> Option<Ordering>,
 ) -> Vec<Issue> {
     let position: HashMap<&str, usize> = active
         .iter()
@@ -52,6 +74,7 @@ pub fn validate(
     let installed_ids: HashSet<&str> = installed.iter().map(|m| m.id.id.as_str()).collect();
 
     let mut issues = missing_dependencies(active, &position, &installed_ids, use_alternatives);
+    issues.extend(dependency_versions(active, use_alternatives, compare));
     issues.extend(incompatibilities(active, &position));
     issues.extend(duplicates(installed));
     issues.extend(
@@ -84,20 +107,67 @@ fn missing_dependencies(
 ) -> Vec<Issue> {
     let mut issues = Vec::new();
     for found in active {
-        for dep in &found.requires {
-            let mut satisfiers = found.satisfiers(dep, use_alternatives);
+        for dep in found.requires.iter().filter(|dep| !dep.optional) {
+            let mut satisfiers = found.satisfiers(&dep.id, use_alternatives);
             if satisfiers.any(|id| position.contains_key(id)) {
                 continue;
             }
             let kind = IssueKind::MissingDependency {
                 installed: found
-                    .satisfiers(dep, use_alternatives)
+                    .satisfiers(&dep.id, use_alternatives)
                     .any(|id| installed.contains(id)),
             };
-            issues.push(issue(kind, found, vec![dep.clone()]));
+            issues.push(issue(kind, found, vec![dep.id.clone()]));
         }
     }
     issues
+}
+
+fn dependency_versions(
+    active: &[Mod],
+    use_alternatives: bool,
+    compare: &dyn Fn(&str, &str) -> Option<Ordering>,
+) -> Vec<Issue> {
+    let by_id: HashMap<&str, &Mod> = active.iter().rev().map(|m| (m.id.id.as_str(), m)).collect();
+    active
+        .iter()
+        .flat_map(|found| {
+            found.requires.iter().filter_map(|dep| {
+                insufficient_version(found, dep, &by_id, use_alternatives, compare)
+            })
+        })
+        .collect()
+}
+
+fn insufficient_version(
+    found: &Mod,
+    dep: &Dependency,
+    active: &HashMap<&str, &Mod>,
+    use_alternatives: bool,
+    compare: &dyn Fn(&str, &str) -> Option<Ordering>,
+) -> Option<Issue> {
+    let required = dep.required_version.as_deref()?;
+    let mut insufficient = None;
+    for candidate in found
+        .satisfiers(&dep.id, use_alternatives)
+        .filter_map(|id| active.get(id))
+    {
+        let version = candidate.version.as_deref()?;
+        if compare(version, required) != Some(Ordering::Less) {
+            return None;
+        }
+        insufficient.get_or_insert(*candidate);
+    }
+    let candidate = insufficient?;
+    Some(issue(
+        IssueKind::DependencyVersion,
+        found,
+        vec![
+            candidate.id.id.clone(),
+            required.into(),
+            candidate.version.clone()?,
+        ],
+    ))
 }
 
 /// Reported once per pair, whichever side declares it.
@@ -168,6 +238,7 @@ fn order_violations(active: &[Mod], position: &HashMap<&str, usize>) -> Vec<Issu
         let late_deps = found
             .requires
             .iter()
+            .map(|dep| &dep.id)
             .chain(&found.load_after)
             .filter(|id| pos(id).is_some_and(|p| p > index));
         let early_after = found
@@ -196,6 +267,116 @@ mod tests {
     fn clean_list_has_no_issues() {
         let mods = [test_mod("b"), test_mod("a").requires("b").supports("1.7")];
         assert!(validate(&mods, &mods, Some("1.7"), false).is_empty());
+    }
+
+    fn versioned(optional: bool) -> Mod {
+        test_mod("a").dependency(Dependency {
+            id: "b".into(),
+            optional,
+            required_version: Some("v10".into()),
+        })
+    }
+
+    /// Test-game versions use a prefix and an integer, not lexical ordering.
+    fn compare_versions(actual: &str, required: &str) -> Option<Ordering> {
+        let parse = |v: &str| v.strip_prefix('v')?.parse::<u32>().ok();
+        Some(parse(actual)?.cmp(&parse(required)?))
+    }
+
+    fn check_versions(mods: &[Mod], alternatives: bool) -> Vec<Issue> {
+        validate_with_versions(mods, mods, None, alternatives, &compare_versions)
+    }
+
+    #[test]
+    fn optional_dependencies_can_be_absent_or_installed_but_inactive() {
+        let active = [versioned(true)];
+        let installed = [active[0].clone(), test_mod("b").version("v2")];
+        assert!(validate(&active, &active, None, false).is_empty());
+        let issues = validate_with_versions(&active, &installed, None, false, &compare_versions);
+        assert!(issues.is_empty());
+    }
+
+    #[test]
+    fn insufficient_active_version_warns_for_required_and_optional_dependencies() {
+        for optional in [false, true] {
+            let mods = [test_mod("b").version("v2"), versioned(optional)];
+            let issues = check_versions(&mods, false);
+            assert_eq!(kinds(&issues), [IssueKind::DependencyVersion]);
+            assert_eq!(issues[0].severity, Severity::Warning);
+            assert_eq!(issues[0].mod_id.id, "a");
+            assert_eq!(issues[0].related, ["b", "v10", "v2"]);
+        }
+    }
+
+    #[test]
+    fn sufficient_unknown_and_unspecified_versions_do_not_warn() {
+        for version in [None, Some("v10"), Some("v11"), Some("custom")] {
+            let mut dependency = test_mod("b");
+            dependency.version = version.map(str::to_string);
+            let mods = [dependency, versioned(false)];
+            assert!(check_versions(&mods, false).is_empty());
+            // The default validator does not assume a version syntax.
+            assert!(validate(&mods, &mods, None, false).is_empty());
+        }
+        let mods = [test_mod("b").version("v2"), test_mod("a").requires("b")];
+        assert!(check_versions(&mods, false).is_empty());
+    }
+
+    #[test]
+    fn default_validation_does_not_guess_a_version_order() {
+        let mods = [test_mod("b").version("v2"), versioned(false)];
+        assert!(validate(&mods, &mods, None, false).is_empty());
+    }
+
+    #[test]
+    fn active_optional_dependencies_keep_their_ordering_constraint() {
+        let mods = [versioned(true), test_mod("b").version("v11")];
+        assert_eq!(
+            kinds(&check_versions(&mods, false)),
+            [IssueKind::OrderViolation]
+        );
+    }
+
+    #[test]
+    fn inactive_versioned_dependency_is_only_reported_as_missing() {
+        let active = [versioned(false)];
+        let installed = [active[0].clone(), test_mod("b").version("v2")];
+        let issues = validate_with_versions(&active, &installed, None, false, &compare_versions);
+        assert_eq!(
+            kinds(&issues),
+            [IssueKind::MissingDependency { installed: true }]
+        );
+    }
+
+    #[test]
+    fn active_alternatives_must_also_meet_the_minimum_version() {
+        let mods = [
+            test_mod("b-dev").version("v2"),
+            versioned(false).alternative("b", "b-dev"),
+        ];
+        let issues = check_versions(&mods, true);
+        assert_eq!(kinds(&issues), [IssueKind::DependencyVersion]);
+        assert_eq!(issues[0].related, ["b-dev", "v10", "v2"]);
+        assert_eq!(
+            kinds(&check_versions(&mods, false)),
+            [IssueKind::MissingDependency { installed: false },]
+        );
+    }
+
+    #[test]
+    fn any_sufficient_or_unknown_active_alternative_satisfies_the_version() {
+        for version in ["v11", "custom"] {
+            let mods = [
+                test_mod("b").version("v2"),
+                test_mod("b-dev").version(version),
+                versioned(false).alternative("b", "b-dev"),
+            ];
+            assert!(check_versions(&mods, true).is_empty());
+            assert_eq!(
+                kinds(&check_versions(&mods, false)),
+                [IssueKind::DependencyVersion]
+            );
+        }
     }
 
     #[test]

@@ -7,6 +7,7 @@
   "unavailable": "Indisponible : {{detail}}",
   "cycle": "Cycles de dépendances : {{cycles}}",
   "alreadyRunning": "Le jeu est déjà en cours d'exécution.",
+  "damagedGameFile": "{{path}} est endommagé et illisible : {{detail}}",
   "network": "Échec du téléchargement : {{detail}}",
   "internal": "Erreur inattendue : {{detail}}",
   "issue": {
@@ -18,6 +19,7 @@
     "duplicate_many": "Installé {{count}} de fois",
     "duplicate_other": "Installé {{count}} fois",
     "unsupportedVersion": "Ne déclare pas la prise en charge de la version du jeu {{versions}}",
-    "orderViolation": "Doit se charger après {{mods}}"
+    "orderViolation": "Doit se charger après {{mods}}",
+    "dependencyVersion": "Nécessite {{mods}} en version {{required}} ou ultérieure (active : {{actual}})"
   }
 }

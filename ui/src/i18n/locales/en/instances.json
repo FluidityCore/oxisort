@@ -1,4 +1,5 @@
 {
+  "independentList": "This instance now has its own mod list. Its current list has been kept; changing another instance will not change it.",
   "label": "Instance",
   "default": "Default",
   "name": "Instance name",
@@ -15,13 +16,23 @@
     "Paths": "The folders of this instance",
     "PathsHelp": "The same game and config folders, with fresh settings and history.",
     "Clone": "A copy of this instance",
-    "CloneHelp": "Also copies its settings, history, lists, notes and rules."
+    "CloneHelp": "Also copies its settings, history, lists, notes and rules.",
+    "List": "A list…",
+    "ListHelp": "The same folders, with the mod list from a link, a collection, a file or a saved game."
   },
-  "rename": {
-    "menu": "Rename…",
-    "title": "Rename instance",
-    "description": "Only the name changes; nothing is moved.",
-    "confirm": "Rename"
+  "fromList": {
+    "source": "List source",
+    "Link": "Shared link (Rentry or PrivateBin)",
+    "Collection": "Steam Workshop collection",
+    "File": "List file",
+    "Save": "Saved game",
+    "LinkLabel": "List link",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "Collection URL or id",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "You will choose the file when you create the instance.",
+    "imported": "List imported — installed: {{active}}, missing: {{missing}}.",
+    "missing": "Missing mods"
   },
   "delete": {
     "menu": "Delete…",
@@ -30,8 +41,57 @@
     "confirm": "Delete instance"
   },
   "backup": "Back up…",
+  "settings": "Settings…",
   "restore": "Restore from backup…",
   "created": "Created {{name}}",
   "backedUp": "Backup saved to {{path}}",
-  "restored": "Restored as {{name}}"
+  "restored": "Restored as {{name}}",
+  "cover": {
+    "change": "Change cover",
+    "remove": "Remove cover",
+    "label": "Cover",
+    "preview": "Cover preview"
+  },
+  "actions": "More actions",
+  "edit": {
+    "menu": "Edit…",
+    "title": "Edit instance",
+    "description": "Change the name and cover. Cover changes apply immediately."
+  },
+  "share": {
+    "label": "Share",
+    "copied": "Link copied"
+  },
+  "reorder": {
+    "handle": "Reorder {{name}}",
+    "list": "Instance order",
+    "instructions": "Press Space to pick up an instance, arrow keys to move it, Space to drop, or Escape to cancel.",
+    "started": "Picked up {{name}}.",
+    "position": "Position {{position}} of {{count}}.",
+    "finished": "Instance dropped.",
+    "cancelled": "Reordering cancelled."
+  },
+  "separate": {
+    "label": "Separate game version",
+    "help": "Choose a game copy. This instance will use its own configuration and saves, and launch that copy directly.",
+    "folder": "Game copy folder",
+    "browse": "Browse…",
+    "copy": "Copy the current mod list and preferences",
+    "managed": "This configuration folder is linked to the instance’s private game data.",
+    "unsupported": "Unsupported version",
+    "deleteData": "Deleting an instance with private game data also deletes its saved games."
+  },
+  "search": "Search instances",
+  "noResults": "No matching instances",
+  "neverPlayed": "Never played",
+  "played": "Played {{when}} · {{duration}}",
+  "order": {
+    "label": "Sort instances",
+    "manual": "Manual",
+    "name": "Name",
+    "lastPlayed": "Last played",
+    "mods": "Number of mods",
+    "version": "Game version",
+    "manualHelp": "Choose Manual and clear the search to reorder instances."
+  }
 }

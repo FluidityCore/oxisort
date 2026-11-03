@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "강조 색상",
     "default": "중립",
+    "oxide": "녹",
     "blue": "파랑",
     "green": "초록",
     "rose": "로즈",
@@ -20,7 +21,8 @@
     "orange": "주황",
     "slate": "슬레이트",
     "nord": "노르드",
-    "contrast": "고대비"
+    "contrast": "고대비",
+    "custom": "사용자 지정"
   },
   "font_family": {
     "label": "글꼴",
@@ -35,5 +37,59 @@
     "medium": "보통",
     "large": "크게",
     "extra_large": "매우 크게"
+  },
+  "custom_accent": {
+    "label": "사용자 지정 색"
+  },
+  "ui_scale": {
+    "label": "인터페이스 배율",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "밀도",
+    "compact": "촘촘하게",
+    "comfortable": "편안하게",
+    "spacious": "넓게"
+  },
+  "corners": {
+    "label": "모서리",
+    "sharp": "각지게",
+    "rounded": "둥글게",
+    "round": "아주 둥글게"
+  },
+  "game_backdrop": {
+    "label": "배경에 게임 아트 표시",
+    "help": "열린 게임의 아트를 흐리게 앱 뒤에 표시합니다."
+  },
+  "reduce_motion": {
+    "label": "애니메이션 줄이기",
+    "help": "전환 효과와 애니메이션을 끕니다."
+  },
+  "groups": {
+    "theme": "테마와 색",
+    "text": "텍스트",
+    "layout": "인터페이스",
+    "effects": "효과",
+    "layoutHelp": "배율은 이미지를 포함한 모든 것을 확대하고, 밀도는 여백과 행 높이를 바꿉니다."
+  },
+  "preview": {
+    "title": "미리 보기",
+    "active": "활성",
+    "update": "업데이트",
+    "text": "앱의 일반 텍스트는 이렇게 보입니다.",
+    "muted": "보조 텍스트는 이렇게 보입니다.",
+    "warning": "모드 3개에 업데이트가 있습니다."
+  },
+  "reset": "모양 초기화",
+  "backdrop_strength": {
+    "label": "강도",
+    "subtle": "은은하게",
+    "medium": "보통",
+    "strong": "강하게"
   }
 }

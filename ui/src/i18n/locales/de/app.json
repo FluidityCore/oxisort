@@ -27,8 +27,7 @@
     "auto": "Automatische Erkennung wird verwendet"
   },
   "launch": {
-    "launched": "Spiel gestartet",
-    "optionsSaved": "Startoptionen gespeichert"
+    "launched": "Spiel gestartet"
   },
   "install": {
     "installed": "{{name}} installiert"
@@ -55,5 +54,41 @@
     "exported_other": "{{count}} Mods nach {{path}} exportiert",
     "copied_one": "{{count}} Mod in die Zwischenablage kopiert",
     "copied_other": "{{count}} Mods in die Zwischenablage kopiert"
+  },
+  "library": {
+    "navigation": "Navigation",
+    "games": "Spiele",
+    "detected": "Erkannt",
+    "notDetected": "Nicht erkannt",
+    "instanceCount": "Instanzen: {{total}}",
+    "instances": "Instanzen von {{game}}",
+    "open": "Öffnen",
+    "never": "Nie",
+    "version": "Spielversion",
+    "unknown": "Unbekannt",
+    "activeMods": "Aktive Mods",
+    "lastUsed": "Zuletzt verwendet",
+    "duplicate": "Duplizieren",
+    "cards": "Karten",
+    "list": "Liste",
+    "startupTitle": "Beim Start von Oxisort",
+    "startup": "Mit der Spieleübersicht starten",
+    "startupHelp": "Andernfalls öffnet Oxisort die zuletzt verwendete Instanz.",
+    "continue": "Weiterspielen",
+    "recent": "Zuletzt verwendet"
+  },
+  "crash": {
+    "title": "Beim Anzeigen dieser Ansicht ist ein Fehler aufgetreten",
+    "description": "Der Rest von Oxisort funktioniert weiter. Versuche es erneut; tritt es wieder auf, kopiere die Details und melde es.",
+    "retry": "Erneut versuchen",
+    "copy": "Details kopieren",
+    "copied": "Details in die Zwischenablage kopiert",
+    "toast": "Fehler beim Anzeigen einer Ansicht: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "restore": "Wiederherstellen",
+    "close": "Schließen"
   }
 }

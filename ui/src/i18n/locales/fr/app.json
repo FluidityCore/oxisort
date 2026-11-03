@@ -27,8 +27,7 @@
     "auto": "Détection automatique utilisée"
   },
   "launch": {
-    "launched": "Jeu lancé",
-    "optionsSaved": "Options de lancement enregistrées"
+    "launched": "Jeu lancé"
   },
   "install": {
     "installed": "{{name}} installé"
@@ -60,5 +59,41 @@
     "copied_one": "{{count}} mod copié dans le presse-papiers",
     "copied_many": "{{count}} de mods copiés dans le presse-papiers",
     "copied_other": "{{count}} mods copiés dans le presse-papiers"
+  },
+  "library": {
+    "navigation": "Navigation",
+    "games": "Jeux",
+    "detected": "Détecté",
+    "notDetected": "Non détecté",
+    "instanceCount": "Instances : {{total}}",
+    "instances": "Instances de {{game}}",
+    "open": "Ouvrir",
+    "never": "Jamais",
+    "version": "Version du jeu",
+    "unknown": "Inconnue",
+    "activeMods": "Mods actifs",
+    "lastUsed": "Dernière utilisation",
+    "duplicate": "Dupliquer",
+    "cards": "Cartes",
+    "list": "Liste",
+    "startupTitle": "À l'ouverture d'Oxisort",
+    "startup": "Démarrer sur la liste des jeux",
+    "startupHelp": "Sinon, Oxisort ouvre la dernière instance utilisée.",
+    "continue": "Reprendre",
+    "recent": "Récents"
+  },
+  "crash": {
+    "title": "Un problème est survenu en affichant cette vue",
+    "description": "Le reste d'Oxisort fonctionne toujours. Réessaie ; si cela se reproduit, copie les détails et signale-le.",
+    "retry": "Réessayer",
+    "copy": "Copier les détails",
+    "copied": "Détails copiés dans le presse-papiers",
+    "toast": "Erreur à l'affichage d'une vue : {{message}}"
+  },
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "restore": "Restaurer",
+    "close": "Fermer"
   }
 }

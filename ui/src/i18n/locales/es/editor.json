@@ -6,9 +6,9 @@
   "pick": "Examinar…",
   "args": "Argumentos del editor",
   "argsHelp": "Usa %path% donde va la carpeta o el archivo; sin él, se añade al final.",
-  "save": "Guardar editor",
   "clear": "Quitar editor",
-  "saved": "Editor guardado",
+  "clearConfirmTitle": "¿Quitar el editor?",
+  "clearConfirmBody": "Las carpetas de mods y los registros dejarán de ofrecer abrirse en él. Puedes configurarlo de nuevo cuando quieras.",
   "cleared": "Editor quitado",
   "openInEditor": "Abrir en el editor",
   "saveError": "No se pudo guardar el editor"

@@ -1,64 +1,147 @@
 import { LoaderCircle } from "lucide-react";
-import type { RefObject } from "react";
+import { forwardRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
+import { Virtuoso, type ListProps } from "react-virtuoso";
 
 import type { LogContent } from "@/bindings";
-import { LogStatsBar } from "@/components/log/LogStats";
-import { LogToolbar } from "@/components/log/LogToolbar";
+import { LogEntryRow } from "@/components/log/LogEntryRow";
+import { LogEntryMenu } from "@/components/log/LogEntryMenu";
+import { LogGoToLine } from "@/components/log/LogGoToLine";
+import { LogMinimap } from "@/components/log/LogMinimap";
+import { LogSidebar } from "@/components/log/LogSidebar";
+import { LogTopBar } from "@/components/log/LogTopBar";
 import { LogUploadDialogs } from "@/components/log/LogUploadDialogs";
 import { useOpenInEditor } from "@/hooks/useExternalEditor";
+import { useLogOutput, type LogOutput } from "@/hooks/useLogOutput";
 import { useLogUpload } from "@/hooks/useLogUpload";
 import { useLogView } from "@/hooks/useLogView";
-import type { LogLine as Line } from "@/lib/logLines";
+import { useLogModUpdates, type LogUpdateSources } from "@/hooks/useLogModUpdates";
+import { useLogShortcuts } from "@/hooks/useLogShortcuts";
 import type { ModsById } from "@/lib/types";
+import { RECENT_DAYS } from "@/lib/recentUpdates";
 
 const NO_MODS: ModsById = {};
-
-const LINE_STYLES = {
-  error: "bg-destructive/15 text-destructive",
-  warning: "bg-warning/15 text-warning",
-  info: "",
+const NO_UPDATES: LogUpdateSources = { stats: null, days: RECENT_DAYS, updates: [] };
+type View = ReturnType<typeof useLogView>;
+type LogViewProps = {
+  gameId: string;
+  mods?: ModsById;
+  onGoToMod?: (id: string) => void;
+  initialFile?: string;
+  updateSources?: LogUpdateSources;
 };
 
-/**
- * A game log file, virtualized, with live following, filters by kind, text and
- * mod, navigation between errors, statistics, and upload.
- */
-export function LogView({ gameId, mods = NO_MODS }: { gameId: string; mods?: ModsById }) {
-  const view = useLogView(gameId, mods);
+/** The virtualized log with its file, filters, diagnosis and actions. */
+export function LogView({
+  gameId,
+  mods = NO_MODS,
+  onGoToMod,
+  initialFile,
+  updateSources = NO_UPDATES,
+}: LogViewProps) {
+  const view = useLogView(gameId, mods, initialFile);
+  const updates = useLogModUpdates(gameId, view.errors, updateSources);
+  const [goOpen, setGoOpen] = useState(false);
+  useLogShortcuts(view, () => setGoOpen(true));
   const upload = useLogUpload(gameId, view.name);
   const editor = useOpenInEditor(gameId);
-  const files = view.state.status === "ready" ? view.state.files : [];
+  const output = useLogOutput(view.exported);
+  const openInEditor = () => view.name && void editor.openLog(view.name);
+  return (
+    <main className="flex min-h-0 flex-1" data-testid="log-view">
+      <Sidebar view={view} mods={mods} output={output} onGoToMod={onGoToMod} updates={updates} />
+      <LogMain
+        view={view}
+        output={output}
+        upload={upload}
+        onOpenInEditor={openInEditor}
+        onGoToLine={() => setGoOpen(true)}
+      />
+      <LogUploadDialogs upload={upload} />
+      <LogGoToLine open={goOpen} onOpenChange={setGoOpen} onGo={view.goToLine} />
+    </main>
+  );
+}
+
+type SidebarProps = {
+  view: View;
+  mods: ModsById;
+  output: LogOutput;
+  onGoToMod?: (id: string) => void;
+  updates: ReturnType<typeof useLogModUpdates>;
+};
+
+function Sidebar({ view, mods, output, onGoToMod, updates }: SidebarProps) {
   const { filter } = view;
   return (
-    <main className="flex min-h-0 flex-1 flex-col" data-testid="log-view">
-      <LogToolbar
-        files={files}
-        selected={view.name}
-        onSelect={view.select}
-        kind={filter.kind}
-        onKind={filter.setKind}
-        search={filter.search}
-        onSearch={filter.setSearch}
-        mods={mods}
-        modId={filter.modId}
-        onMod={filter.setModId}
+    <LogSidebar
+      files={view.state.status === "ready" ? view.state.files : []}
+      selected={view.name}
+      onSelect={view.select}
+      kind={filter.kind}
+      onKind={filter.setKind}
+      stats={view.stats}
+      total={view.total}
+      mods={mods}
+      modId={filter.modId}
+      onMod={filter.setModId}
+      times={output.times}
+      onTimes={output.toggleTimes}
+      grouped={view.grouped}
+      onGrouped={view.toggleGrouped}
+      {...updates}
+      comparison={view.comparison}
+      onGoToMod={onGoToMod}
+      comfort={view}
+    />
+  );
+}
+
+type LogMainProps = {
+  view: View;
+  output: LogOutput;
+  upload: ReturnType<typeof useLogUpload>;
+  onOpenInEditor: () => void;
+  onGoToLine: () => void;
+};
+
+function LogMain({ view, output, upload, onOpenInEditor, onGoToLine }: LogMainProps) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <LogTopBar
+        view={view}
+        onGoToLine={onGoToLine}
+        onStep={view.step}
         live={view.live}
         onLive={view.toggleLive}
-        onStep={view.step}
         onRefresh={view.refresh}
         refreshing={view.state.status === "loading"}
         onUpload={upload.ask}
         uploading={upload.uploading}
-        onOpenInEditor={() => view.name && void editor.openLog(view.name)}
+        hasFile={!!view.name}
+        onOpenInEditor={onOpenInEditor}
+        output={output}
+        onAllTraces={view.setAllTraces}
       />
       {view.content && <LogInfo content={view.content} />}
-      {view.content && <LogStatsBar stats={view.stats} />}
-      <LogBody view={view} />
-      <LogUploadDialogs upload={upload} />
-    </main>
+      <TimesHint times={output.times} empty={view.rows.length === 0} hasTimes={view.hasTimes} />
+      <LogBody view={view} output={output} />
+    </div>
   );
+}
+
+function TimesHint({
+  times,
+  empty,
+  hasTimes,
+}: {
+  times: boolean;
+  empty: boolean;
+  hasTimes: boolean;
+}) {
+  const { t } = useTranslation();
+  if (!times || empty || hasTimes) return null;
+  return <p className="px-3 pt-1 text-xs text-muted-foreground">{t("log.timesHint")}</p>;
 }
 
 function LogInfo({ content }: { content: LogContent }) {
@@ -71,54 +154,67 @@ function LogInfo({ content }: { content: LogContent }) {
   );
 }
 
-type View = ReturnType<typeof useLogView>;
-
-function LogBody({ view }: { view: View }) {
+function LogBody({ view, output }: { view: View; output: LogOutput }) {
   const { t } = useTranslation();
-  if (view.state.status === "loading") {
+  if (view.state.status === "loading")
     return (
       <Notice>
         <LoaderCircle className="animate-spin" /> {t("log.loading")}
       </Notice>
     );
-  }
   if (view.state.status === "error") return <Notice>{view.state.message}</Notice>;
   if (!view.content) return <Notice>{t("log.noFiles")}</Notice>;
-  if (view.shown.length === 0) {
+  if (view.rows.length === 0)
     return <Notice>{view.total === 0 ? t("log.empty") : t("log.noMatches")}</Notice>;
-  }
-  return <LogLines lines={view.shown} current={view.current} live={view.live} list={view.list} />;
+  return <VirtualLog view={view} times={output.times} />;
 }
 
-type LogLinesProps = {
-  lines: Line[];
-  current: Line | null;
-  live: boolean;
-  list: RefObject<VirtuosoHandle | null>;
+/** Virtuoso reads its components from this object, so wrapped lines pass an empty one, never undefined. */
+const WRAPPED = {};
+
+const UNWRAPPED = {
+  List: forwardRef<HTMLDivElement, ListProps>(function WideLogList({ style, children }, ref) {
+    return (
+      <div ref={ref} style={{ ...style, width: "max-content", minWidth: "100%" }}>
+        {children}
+      </div>
+    );
+  }),
 };
 
-function LogLines({ lines, current, live, list }: LogLinesProps) {
+function VirtualLog({ view, times }: { view: View; times: boolean }) {
+  const { list } = view;
   return (
-    <Virtuoso
-      ref={list}
-      className="flex-1"
-      data={lines}
-      context={current}
-      followOutput={live ? "auto" : false}
-      itemContent={(_, line, selected) => <LogLine line={line} current={line === selected} />}
-    />
-  );
-}
-
-function LogLine({ line, current }: { line: Line; current: boolean }) {
-  return (
-    <div
-      data-testid="log-line"
-      data-level={line.level === "info" ? undefined : line.level}
-      data-current={current || undefined}
-      className={`px-3 font-mono text-xs break-all whitespace-pre-wrap ${LINE_STYLES[line.level]} ${current ? "ring-1 ring-ring ring-inset" : ""}`}
-    >
-      {line.text || " "}
+    <div className="flex min-h-0 flex-1">
+      <Virtuoso
+        // Virtuoso can't swap its components while mounted, so each wrap mode gets its own list.
+        key={view.preferences.wrap.value ? "wrapped" : "unwrapped"}
+        ref={list}
+        className="min-w-0 flex-1"
+        data={view.rows}
+        context={view.currentEntryId}
+        components={view.preferences.wrap.value ? WRAPPED : UNWRAPPED}
+        followOutput={view.live ? "auto" : false}
+        computeItemKey={(_, row) => row.key}
+        itemContent={(_, row, selected) => (
+          <LogEntryMenu view={view} row={row}>
+            <LogEntryRow
+              row={row}
+              current={
+                row.entryId === selected &&
+                (view.currentLine === null ? row.depth === 0 : row.number === view.currentLine)
+              }
+              times={times}
+              numbers={view.preferences.numbers.value}
+              wrap={view.preferences.wrap.value}
+              ranges={view.search.ranges.get(row.number)}
+              onTrace={view.toggleTrace}
+              onGroup={view.toggleGroup}
+            />
+          </LogEntryMenu>
+        )}
+      />
+      <LogMinimap marks={view.marks} current={view.currentEntryId} onJump={view.jump} />
     </div>
   );
 }

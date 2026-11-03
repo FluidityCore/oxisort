@@ -17,6 +17,7 @@
     "game": "Spielordner",
     "config": "Spielkonfiguration",
     "logs": "Logs",
+    "appLogs": "Oxisort-Protokolle",
     "modRoot": "Mods: {{source}}",
     "app": "Oxisort-Konfiguration"
   },
@@ -33,13 +34,23 @@
     "importLink": "Aus Link importieren…",
     "share": "Auf Rentry teilen",
     "importLinkTitle": "Aus Link importieren",
-    "importLinkHelp": "Füge den Link oder die ID einer Rentry-Liste oder einer Steam-Workshop-Kollektion ein.",
+    "importLinkHelp": "Füge einen Rentry- oder PrivateBin-Listenlink oder einen Link bzw. eine ID einer Steam-Workshop-Sammlung ein.",
     "linkLabel": "Link der Liste",
     "sharedTitle": "Auf Rentry geteilt",
-    "sharedHelp": "Speichere den Bearbeitungscode, falls du diese Liste später bearbeiten möchtest.",
-    "editCode": "Bearbeitungscode:",
-    "copyUrl": "URL kopieren",
-    "open": "Liste öffnen…"
+    "sharedHelp": "Deine Liste ist online. Jeder mit dem Link kann sie öffnen.",
+    "copyUrl": "Link kopieren",
+    "open": "Liste öffnen…",
+    "urlLabel": "Link",
+    "editCodeLabel": "Bearbeitungscode",
+    "copyCode": "Bearbeitungscode kopieren",
+    "copyBoth": "Link und Code kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig",
+    "editCodeWarning": "Rentry zeigt diesen Code nicht noch einmal an. Speichere ihn: Ohne ihn kannst du diese Liste weder bearbeiten noch löschen.",
+    "shareTagged": "Liste teilen (mit Tags)",
+    "includeComments": "Kommentare einschließen",
+    "privateTitle": "Auf PrivateBin geteilt",
+    "privateHelp": "Vor dem Hochladen verschlüsselt. Jeder mit dem vollständigen Link kann ihn eine Woche lang öffnen. Behalte den Schlüssel nach # im Link."
   },
   "clear": {
     "menu": "Aktive Liste leeren…",
@@ -63,6 +74,7 @@
     "clean": "Optimierte Texturen aktiver Mods löschen…"
   },
   "checkUpdates": "Nach Mod-Updates suchen",
+  "updateAll": "Alle Mods aktualisieren",
   "browseWorkshop": "Workshop durchsuchen",
   "rescan": "Neu scannen",
   "sort": "Sortieren",
@@ -70,6 +82,7 @@
   "settings": "Einstellungen…",
   "myRules": "Meine Regeln",
   "log": "Log",
+  "viewLog": "Protokoll anzeigen",
   "troubleshooting": "Fehlerbehebung",
   "fileSearch": "In Dateien suchen…",
   "unsavedChanges": "Nicht gespeicherte Änderungen",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "Nach Oxisort-Updates suchen",
   "steamcmd": "SteamCMD",
-  "downloadList": "Downloadliste ({{count}})"
+  "downloadList": "Downloadliste ({{count}})",
+  "exchange": {
+    "json": "Mods als JSON exportieren…",
+    "markdown": "Mods als Markdown exportieren…",
+    "import": "Notizen aus JSON importieren…",
+    "help": "Änderungen vor dem Anwenden prüfen. Nur Tags, Farben und Kommentare ändern sich; aktive Liste und Reihenfolge bleiben erhalten.",
+    "affected": "{{count}} betroffene Mods",
+    "unknown": "Unbekannte Mod-IDs: {{ids}}. Es werden keine Änderungen angewendet.",
+    "added": "Hinzugefügte Tags: {{tags}}",
+    "removed": "Entfernte Tags: {{tags}}",
+    "before": "Vorher",
+    "after": "Nachher",
+    "apply": "Notizen anwenden",
+    "applied": "Notizen importiert",
+    "exported": "Mods nach {{path}} exportiert",
+    "invalid": "Ungültiges Notizen-JSON: {{detail}}",
+    "stale": "Die Notizen haben sich seit der Vorschau geändert. Öffne die Datei erneut, um die aktuellen Änderungen zu prüfen."
+  },
+  "noteReview": {
+    "title": "Geteilte Notizen prüfen",
+    "help": "Bei einigen Mods gibt es bereits eigene Notizen. Wähle für jeden, was bleibt. Nichts ändert sich, bevor du übernimmst; Liste und Reihenfolge sind bereits importiert.",
+    "unionHelp": "Zusammenführen behält deine Farbe, verbindet beide Kommentare und kombiniert die Tags.",
+    "use_mine": "Meine behalten",
+    "use_shared": "Geteilte verwenden",
+    "use_union": "Beide zusammenführen",
+    "mine": "Meine",
+    "shared": "Geteilt",
+    "empty": "Keine",
+    "resultComment": "Resultierender Kommentar",
+    "keep": "Behalten",
+    "add": "Hinzufügen",
+    "remove": "Entfernen"
+  },
+  "views": {
+    "files": "Dateien",
+    "workshop": "Workshop",
+    "patches": "Patches"
+  }
 }

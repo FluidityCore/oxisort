@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{GameId, Mod, RuleSet, SortRules};
+use crate::{GameId, Issue, Mod, RuleSet, SortRules};
 
 /// A folder that contains one mod per subfolder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -21,6 +21,16 @@ pub struct GamePaths {
     /// Folder holding the game's config (e.g. the active mod list). It may
     /// not exist yet if the game was never launched.
     pub config_dir: Option<PathBuf>,
+}
+
+/// How an adapter links a private data folder to configuration and launch options.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstanceData {
+    pub config_dir: PathBuf,
+    /// Arguments passed to the game, each as one word (without shell quoting).
+    pub launch_args: Vec<String>,
+    /// Relative config file names that can seed a new instance from existing config.
+    pub seed_files: Vec<PathBuf>,
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
@@ -140,6 +150,15 @@ pub struct LogRules {
     pub key_conflicts: &'static [&'static str],
     /// Lines reporting a problem with a mod.
     pub mod_problems: &'static [&'static str],
+    /// Known problems whose explanations are supplied by the UI's translations.
+    pub known_issues: &'static [KnownIssue],
+}
+
+/// A game-provided, case-insensitive regular expression identifying a known problem.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KnownIssue {
+    pub id: &'static str,
+    pub pattern: &'static str,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -163,6 +182,15 @@ pub trait GameAdapter: Send + Sync {
         None
     }
     fn detect_paths(&self) -> Result<GamePaths, AdapterError>;
+    /// Private data support, or `None` if this game cannot isolate its data.
+    /// Describes paths and arguments only; it must not create files.
+    fn instance_data(&self, _data_dir: &Path) -> Option<InstanceData> {
+        None
+    }
+    /// Game-specific version checks beyond the generic declared-version validator.
+    fn additional_version_issues(&self, _active: &[Mod], _version: &str) -> Vec<Issue> {
+        Vec::new()
+    }
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
@@ -233,8 +261,31 @@ pub trait GameAdapter: Send + Sync {
         HashMap::new()
     }
     fn sort_rules(&self) -> SortRules;
+    /// Compare mod versions using this game's syntax. `None` means unknown or
+    /// unsupported; core never guesses an ordering for free-form versions.
+    fn compare_versions(&self, _installed: &str, _required: &str) -> Option<std::cmp::Ordering> {
+        None
+    }
     /// Installed game version, used to check mods' supported versions.
     fn game_version(&self, paths: &GamePaths) -> Option<String>;
+    /// Converts an external list entry to the installed mod's stable identifier.
+    fn canonical_mod_id(&self, id: &str) -> String {
+        id.to_string()
+    }
+    /// The installed copy requested by an external list entry, if it names one.
+    fn preferred_mod_copy(&self, _id: &str, _mods: &[Mod]) -> Option<PathBuf> {
+        None
+    }
+    /// Serializes a list using the first (selected) installed copy of each mod.
+    /// Unknown ids are retained so saving does not discard missing mods.
+    fn mod_list_ids(&self, ids: &[String], _mods: &[Mod]) -> Vec<String> {
+        ids.to_vec()
+    }
+    /// The game's patch format, for patches over other mods kept in the
+    /// user's own patch mod; `None` when the game has none.
+    fn patches(&self) -> Option<&dyn crate::PatchFormat> {
+        None
+    }
     /// The game's active mod ids in load order, or `None` if the game hasn't
     /// written its active list yet.
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError>;
@@ -264,3 +315,7 @@ pub trait GameAdapter: Send + Sync {
     /// A mod list file with `ids` in load order, readable by [`Self::parse_mod_list`].
     fn export_mod_list(&self, ids: &[String], game_version: Option<&str>) -> String;
 }
+
+#[cfg(test)]
+#[path = "adapter_tests.rs"]
+mod tests;

@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
-
-import { commands } from "@/bindings";
-import { describeError } from "@/lib/messages";
+import { useOpenWorkshopChangelog } from "@/hooks/useModPages";
 import { recentIds, withWorkshopTimes } from "@/lib/recentUpdates";
 import type { ModUpdate } from "@/lib/types";
 import type { ReadyState } from "@/state/modListReducer";
@@ -26,10 +23,7 @@ export function useRecentView(
     [active, inactive, mods, stats, days],
   );
   const filtering = only && recent.size > 0;
-  const openChangelog = async (id: string) => {
-    const result = await commands.openWorkshopChangelog(gameId, id);
-    if (result.status === "error") toast.error(describeError(result.error));
-  };
+  const openChangelog = useOpenWorkshopChangelog(gameId);
   return {
     stats,
     onlyIds: filtering ? recent : undefined,
@@ -37,6 +31,6 @@ export function useRecentView(
       recent.size > 0
         ? { count: recent.size, on: filtering, onToggle: () => setOnly(!only) }
         : undefined,
-    openChangelog: (id: string) => void openChangelog(id),
+    openChangelog,
   };
 }

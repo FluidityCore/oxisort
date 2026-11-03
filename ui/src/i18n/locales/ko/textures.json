@@ -19,7 +19,6 @@
     "confirm": "텍스처 삭제"
   },
   "installed": "todds를 설치했습니다",
-  "optionsSaved": "todds 옵션을 저장했습니다",
   "beforeLaunch": {
     "failedTitle": "텍스처를 최적화하지 못했습니다",
     "failedDescription": "{{error}} 게임은 그대로 시작할 수 있으며 텍스처만 최적화되지 않습니다.",

@@ -3,10 +3,24 @@
     "title": "Обновления",
     "description": "Установленные моды, для которых доступна более новая версия.",
     "upToDate": "Все моды обновлены",
-    "updateWithSteamcmd": "Обновить через SteamCMD"
+    "updateWithSteamcmd": "Обновить через SteamCMD",
+    "updateAll": "Обновить всё ({{count}})"
   },
   "row": {
     "dates": "Установлен {{installed}} · Последняя {{latest}}",
-    "openPage": "Открыть страницу"
+    "openPage": "Открыть страницу",
+    "release": "Установлена {{installed}} · Последняя {{latest}}"
+  },
+  "startup": {
+    "found": "Доступны обновления для модов: {{count}}.",
+    "view": "Показать"
+  },
+  "githubFailed": "Не удалось проверить обновления на GitHub: {{reason}}",
+  "all": {
+    "progress": "Обновление модов…",
+    "done": "Обновлено модов: {{count}} — {{names}}",
+    "requested": "Steam загружает моды: {{count}}.",
+    "failed": "Не удалось обновить {{name}}: {{reason}}",
+    "unfinished": "Загрузка завершилась, не дойдя до этого мода."
   }
 }

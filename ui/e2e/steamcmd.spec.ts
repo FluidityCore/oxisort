@@ -6,7 +6,7 @@ import type { Catalog } from "./catalog-server";
 import { missingDialog, openMissingDialog } from "./missing";
 import { WORKSHOP_UPDATED } from "./sandbox";
 import { steamCmdScript, type SteamCmdItem } from "./steamcmd";
-import { button, chooseMenuItem, modRow, settingsTab } from "./ui";
+import { button, chooseMenuItem, modRow, settingsDialog, settingsTab } from "./ui";
 
 const CATALOG: Catalog = {
   version: 1,
@@ -36,8 +36,8 @@ function item(app: App, id: string) {
 
 async function downloadCatalog(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
-  const dialog = app.page.getByRole("dialog", { name: "Settings" });
+  await settingsTab(app.page, "Databases");
+  const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Download Workshop database" }).click();
   await expect(app.page.getByText("Workshop database updated: 2 mods")).toBeVisible();
   await app.page.keyboard.press("Escape");
@@ -92,12 +92,12 @@ test.describe("with SteamCMD installed", () => {
 
   test("Settings shows SteamCMD as installed and validate reaches the script", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Tools");
-    const dialog = app.page.getByRole("dialog", { name: "Settings" });
+    await settingsTab(app.page, "SteamCMD");
+    const dialog = settingsDialog(app.page);
     await expect(dialog.getByTestId("steamcmd-status")).toHaveText("Installed");
-    await dialog.getByRole("checkbox", { name: "Validate downloads" }).click();
-    await dialog.getByRole("button", { name: "Save SteamCMD options" }).click();
-    await expect(app.page.getByText("SteamCMD options saved")).toBeVisible();
+    const validate = dialog.getByRole("checkbox", { name: "Validate downloads" });
+    await validate.click();
+    await expect(validate).toBeChecked();
     await app.page.keyboard.press("Escape");
 
     await downloadMissing(app);
@@ -142,8 +142,8 @@ test.describe("without SteamCMD", () => {
     app,
   }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Tools");
-    const dialog = app.page.getByRole("dialog", { name: "Settings" });
+    await settingsTab(app.page, "SteamCMD");
+    const dialog = settingsDialog(app.page);
     await expect(dialog.getByTestId("steamcmd-status")).toHaveText("Not installed");
     await expect(dialog.getByRole("button", { name: "Install SteamCMD" })).toBeEnabled();
     await expect(dialog.getByRole("button", { name: "Clear cache" })).toHaveCount(0);

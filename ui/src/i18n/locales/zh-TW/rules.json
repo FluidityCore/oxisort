@@ -53,7 +53,8 @@
     "incompatible": "不相容的模組",
     "duplicate": "重複安裝",
     "unsupportedVersion": "不支援的遊戲版本",
-    "orderViolation": "載入順序錯誤"
+    "orderViolation": "載入順序錯誤",
+    "dependencyVersion": "相依版本過低"
   },
   "community": {
     "notDownloaded": "尚未下載社群規則。",

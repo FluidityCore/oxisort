@@ -1,4 +1,5 @@
 {
+  "independentList": "Esta instância agora tem sua própria lista de mods. A lista atual foi mantida; alterações em outras instâncias não a afetam.",
   "label": "Instância",
   "default": "Padrão",
   "name": "Nome da instância",
@@ -15,13 +16,23 @@
     "Paths": "As pastas desta instância",
     "PathsHelp": "As mesmas pastas do jogo e de configuração, com configurações e histórico novos.",
     "Clone": "Uma cópia desta instância",
-    "CloneHelp": "Também copia suas configurações, histórico, listas, notas e regras."
+    "CloneHelp": "Também copia suas configurações, histórico, listas, notas e regras.",
+    "List": "Uma lista…",
+    "ListHelp": "As mesmas pastas, com a lista de mods de um link, uma coleção, um arquivo ou um jogo salvo."
   },
-  "rename": {
-    "menu": "Renomear…",
-    "title": "Renomear instância",
-    "description": "Só o nome muda; nada é movido.",
-    "confirm": "Renomear"
+  "fromList": {
+    "source": "Origem da lista",
+    "Link": "Link compartilhado (Rentry ou PrivateBin)",
+    "Collection": "Coleção da Steam Workshop",
+    "File": "Arquivo de lista",
+    "Save": "Jogo salvo",
+    "LinkLabel": "Link da lista",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "URL ou id da coleção",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Você escolherá o arquivo ao criar a instância.",
+    "imported": "Lista importada — instalados: {{active}}, faltando: {{missing}}.",
+    "missing": "Mods faltando"
   },
   "delete": {
     "menu": "Excluir…",
@@ -30,8 +41,57 @@
     "confirm": "Excluir instância"
   },
   "backup": "Fazer backup…",
+  "settings": "Configurações…",
   "restore": "Restaurar de um backup…",
   "created": "{{name}} criada",
   "backedUp": "Backup salvo em {{path}}",
-  "restored": "Restaurada como {{name}}"
+  "restored": "Restaurada como {{name}}",
+  "cover": {
+    "change": "Alterar capa",
+    "remove": "Remover capa",
+    "label": "Capa",
+    "preview": "Prévia da capa"
+  },
+  "actions": "Mais ações",
+  "edit": {
+    "menu": "Editar…",
+    "title": "Editar instância",
+    "description": "Altere o nome e a capa. As alterações da capa são aplicadas imediatamente."
+  },
+  "share": {
+    "label": "Compartilhar",
+    "copied": "Link copiado"
+  },
+  "reorder": {
+    "handle": "Reordenar {{name}}",
+    "list": "Ordem das instâncias",
+    "instructions": "Pressione Espaço para pegar uma instância, as setas para movê-la, Espaço para soltá-la ou Escape para cancelar.",
+    "started": "{{name}} selecionada.",
+    "position": "Posição {{position}} de {{count}}.",
+    "finished": "Instância solta.",
+    "cancelled": "Reordenação cancelada."
+  },
+  "separate": {
+    "label": "Versão separada do jogo",
+    "help": "Escolha uma cópia do jogo. Esta instância terá configurações e jogos salvos próprios e executará essa cópia diretamente.",
+    "folder": "Pasta da cópia do jogo",
+    "browse": "Procurar…",
+    "copy": "Copiar a lista de mods e as preferências atuais",
+    "managed": "Esta pasta de configuração está vinculada aos dados próprios da instância.",
+    "unsupported": "Versão incompatível",
+    "deleteData": "Excluir uma instância com dados próprios também exclui seus jogos salvos."
+  },
+  "search": "Buscar instâncias",
+  "noResults": "Nenhuma instância encontrada",
+  "neverPlayed": "Nunca jogado",
+  "played": "Jogado {{when}} · {{duration}}",
+  "order": {
+    "label": "Ordenar instâncias",
+    "manual": "Manual",
+    "name": "Nome",
+    "lastPlayed": "Última vez jogado",
+    "mods": "Número de mods",
+    "version": "Versão do jogo",
+    "manualHelp": "Escolha Manual e limpe a busca para reordenar as instâncias."
+  }
 }

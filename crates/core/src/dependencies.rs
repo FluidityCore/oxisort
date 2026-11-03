@@ -23,15 +23,15 @@ pub fn inactive_dependencies(
     let mut queue: VecDeque<&Mod> = active.iter().collect();
     let mut found = Vec::new();
     while let Some(current) = queue.pop_front() {
-        for dep in &current.requires {
+        for dep in current.requires.iter().filter(|dep| !dep.optional) {
             if current
-                .satisfiers(dep, use_alternatives)
+                .satisfiers(&dep.id, use_alternatives)
                 .any(|id| seen.contains(id))
             {
                 continue;
             }
             let installed_satisfier = current
-                .satisfiers(dep, use_alternatives)
+                .satisfiers(&dep.id, use_alternatives)
                 .find_map(|id| by_id.get(id).map(|&m| (id, m)));
             if let Some((id, dependency)) = installed_satisfier {
                 seen.insert(id);
@@ -109,6 +109,22 @@ mod tests {
     fn nothing_to_activate_without_requirements() {
         let active = [test_mod("a")];
         assert!(inactive_dependencies(&active, &active, false).is_empty());
+    }
+
+    #[test]
+    fn optional_dependencies_are_not_activated_even_through_required_chains() {
+        let optional = crate::Dependency {
+            optional: true,
+            ..crate::Dependency::required("c")
+        };
+        let active = [test_mod("a").requires("b").dependency(optional.clone())];
+        let installed = [
+            active[0].clone(),
+            test_mod("b").dependency(optional).alternative("c", "c-dev"),
+            test_mod("c"),
+            test_mod("c-dev"),
+        ];
+        assert_eq!(inactive_dependencies(&active, &installed, true), ["b"]);
     }
 
     #[test]

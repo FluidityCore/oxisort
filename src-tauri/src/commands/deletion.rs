@@ -41,8 +41,8 @@ pub async fn delete_mods(
         .map_err(|error| CommandError::Internal(error.to_string()))
 }
 
-/// The id and folder of each mod to delete (once each, the first copy scanned
-/// as everywhere else), or why one of them can't be deleted.
+/// The id and folder of each mod to delete (once each, the selected copy
+/// placed first by the scan), or why one of them can't be deleted.
 pub(crate) fn plan(mods: &[Mod], ids: &[String]) -> Result<Vec<(String, PathBuf)>, CommandError> {
     let mut seen = HashSet::new();
     let mut folders = Vec::new();

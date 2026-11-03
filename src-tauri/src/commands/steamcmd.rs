@@ -55,9 +55,16 @@ pub fn steamcmd_info(state: State<'_, AppState>) -> SteamCmdInfo {
 #[specta::specta]
 pub async fn install_steamcmd(state: State<'_, AppState>) -> Result<SteamCmdInfo, CommandError> {
     let layout = layout_of(&state);
-    tauri::async_runtime::spawn_blocking(move || install::install(&layout))
-        .await
-        .map_err(join_error)??;
+    tauri::async_runtime::spawn_blocking(move || {
+        install::install(&layout).inspect_err(|error| {
+            log::error!(
+                "couldn't install SteamCMD into {}: {error:?}",
+                layout.root().display()
+            );
+        })
+    })
+    .await
+    .map_err(join_error)??;
     Ok(info_of(&state))
 }
 

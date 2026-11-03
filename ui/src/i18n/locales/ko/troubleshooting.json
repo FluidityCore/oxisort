@@ -2,7 +2,10 @@
   "dialog": {
     "title": "문제 해결",
     "description": "충돌하거나 오작동하는 게임을 위한 해결 방법입니다. 초기화한 파일은 휴지통으로 이동하므로 복원할 수 있습니다.",
+    "configTitle": "게임 구성",
     "noResets": "초기화할 설정 파일이 없습니다.",
+    "verifyLabel": "게임 파일 확인",
+    "verifyDescription": "Steam이 게임 파일을 확인하고 없거나 손상된 파일을 내려받습니다. 아무것도 삭제되지 않습니다.",
     "verifyFiles": "Steam으로 게임 파일 확인",
     "openConfigFolder": "설정 폴더 열기"
   },

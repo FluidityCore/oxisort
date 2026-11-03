@@ -7,6 +7,7 @@
   "unavailable": "不可用：{{detail}}",
   "cycle": "依赖循环：{{cycles}}",
   "alreadyRunning": "游戏已在运行。",
+  "damagedGameFile": "{{path}} 已损坏，无法读取：{{detail}}",
   "network": "下载失败：{{detail}}",
   "internal": "意外错误：{{detail}}",
   "issue": {
@@ -16,6 +17,7 @@
     "incompatible": "与 {{mods}} 不兼容",
     "duplicate_other": "已安装 {{count}} 次",
     "unsupportedVersion": "未声明支持游戏版本 {{versions}}",
-    "orderViolation": "应在 {{mods}} 之后加载"
+    "orderViolation": "应在 {{mods}} 之后加载",
+    "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更高版本（已启用：{{actual}}）"
   }
 }

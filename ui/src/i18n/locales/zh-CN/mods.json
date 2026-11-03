@@ -4,6 +4,16 @@
     "description": "游戏可能无法使用此列表启动，因为未安装以下官方包：{{ids}}。",
     "saveAnyway": "仍然保存"
   },
+  "runningSave": {
+    "title": "{{game}} 正在运行",
+    "description": "{{game}} 关闭时会重写已启用的模组列表，因此你现在保存的列表将被覆盖。请先关闭游戏，或仍然保存。",
+    "saveAnyway": "仍然保存"
+  },
+  "damagedFile": {
+    "title": "游戏的模组列表文件已损坏",
+    "description": "无法读取 {{path}}（{{detail}}），因此无法把列表保存到其中。是否用当前列表重新生成？损坏文件会以带时间戳的副本保留在旁边。",
+    "regenerate": "重新生成并保存"
+  },
   "deleteDialog": {
     "title_other": "删除 {{count}} 个模组？",
     "description": "它们的文件夹将被移到回收站，并重新扫描模组列表。"
@@ -77,6 +87,11 @@
   },
   "filter": {
     "label": "筛选",
+    "sources": "来源",
+    "problems": "问题",
+    "recentGroup": "最近",
+    "clearAll": "清除筛选",
+    "issueCount": "{{total}} 个问题",
     "errors": "错误",
     "warnings": "警告",
     "recent": "最近更新",
@@ -247,6 +262,6 @@
   "source": {
     "official": "官方",
     "local": "本地",
-    "workshop": "workshop"
+    "workshop": "Workshop"
   }
 }

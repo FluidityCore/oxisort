@@ -17,6 +17,7 @@
     "game": "Carpeta del juego",
     "config": "Configuración del juego",
     "logs": "Registros",
+    "appLogs": "Registros de Oxisort",
     "modRoot": "Mods: {{source}}",
     "app": "Configuración de Oxisort"
   },
@@ -33,13 +34,23 @@
     "importLink": "Importar desde enlace…",
     "share": "Compartir en Rentry",
     "importLinkTitle": "Importar desde enlace",
-    "importLinkHelp": "Pega el enlace o el ID de una lista de Rentry o de una colección del Workshop.",
+    "importLinkHelp": "Pega un enlace de lista de Rentry o PrivateBin, o el enlace o ID de una colección de Steam Workshop.",
     "linkLabel": "Enlace de la lista",
     "sharedTitle": "Compartido en Rentry",
-    "sharedHelp": "Guarda el código de edición si necesitas editar esta lista más adelante.",
-    "editCode": "Código de edición:",
-    "copyUrl": "Copiar URL",
-    "open": "Abrir lista…"
+    "sharedHelp": "Tu lista ya está en línea. Cualquiera con el enlace puede abrirla.",
+    "copyUrl": "Copiar enlace",
+    "open": "Abrir lista…",
+    "urlLabel": "Enlace",
+    "editCodeLabel": "Código de edición",
+    "copyCode": "Copiar código de edición",
+    "copyBoth": "Copiar enlace y código",
+    "copied": "Copiado",
+    "done": "Listo",
+    "editCodeWarning": "Rentry no vuelve a mostrar este código. Guárdalo: sin él no podrás editar ni borrar esta lista.",
+    "shareTagged": "Compartir lista (con etiquetas)",
+    "includeComments": "Incluir comentarios",
+    "privateTitle": "Compartido en PrivateBin",
+    "privateHelp": "Se cifra antes de subir. Cualquiera con el enlace completo puede abrirlo durante una semana. Conserva la clave tras # en el enlace."
   },
   "clear": {
     "menu": "Vaciar lista activa…",
@@ -63,6 +74,7 @@
     "clean": "Eliminar texturas optimizadas de los mods activos…"
   },
   "checkUpdates": "Buscar actualizaciones de mods",
+  "updateAll": "Actualizar todos los mods",
   "browseWorkshop": "Explorar Workshop",
   "rescan": "Volver a escanear",
   "sort": "Ordenar",
@@ -70,6 +82,7 @@
   "settings": "Configuración…",
   "myRules": "Mis reglas",
   "log": "Registro",
+  "viewLog": "Ver registro",
   "troubleshooting": "Solución de problemas",
   "fileSearch": "Buscar en archivos…",
   "unsavedChanges": "Cambios sin guardar",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "Buscar actualizaciones de Oxisort",
   "steamcmd": "SteamCMD",
-  "downloadList": "Lista de descargas ({{count}})"
+  "downloadList": "Lista de descargas ({{count}})",
+  "exchange": {
+    "json": "Exportar mods como JSON…",
+    "markdown": "Exportar mods como Markdown…",
+    "import": "Importar notas desde JSON…",
+    "help": "Revisa los cambios antes de aplicar. Solo cambian etiquetas, colores y comentarios; se conservan la lista activa y su orden.",
+    "affected": "{{count}} mods afectados",
+    "unknown": "Ids de mods desconocidos: {{ids}}. No se aplicará ningún cambio.",
+    "added": "Etiquetas añadidas: {{tags}}",
+    "removed": "Etiquetas quitadas: {{tags}}",
+    "before": "Antes",
+    "after": "Después",
+    "apply": "Aplicar notas",
+    "applied": "Notas importadas",
+    "exported": "Mods exportados a {{path}}",
+    "invalid": "JSON de notas no válido: {{detail}}",
+    "stale": "Las notas cambiaron desde esta vista previa. Abre el archivo de nuevo para revisar los cambios actuales."
+  },
+  "noteReview": {
+    "title": "Revisar notas compartidas",
+    "help": "Algunos mods ya tienen notas propias. Elige qué conservar en cada uno. No cambia nada hasta que apliques; la lista y su orden ya están importados.",
+    "unionHelp": "Unir conserva tu color, junta ambos comentarios y combina las etiquetas.",
+    "use_mine": "Conservar las mías",
+    "use_shared": "Usar las compartidas",
+    "use_union": "Unir ambas",
+    "mine": "Mías",
+    "shared": "Compartidas",
+    "empty": "Ninguna",
+    "resultComment": "Comentario resultante",
+    "keep": "Mantener",
+    "add": "Añadir",
+    "remove": "Quitar"
+  },
+  "views": {
+    "files": "Archivos",
+    "workshop": "Workshop",
+    "patches": "Parches"
+  }
 }

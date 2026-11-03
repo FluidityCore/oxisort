@@ -1,4 +1,5 @@
 {
+  "independentList": "이 인스턴스의 모드 목록이 독립되었습니다. 현재 목록은 유지되며 다른 인스턴스의 변경에 영향을 받지 않습니다.",
   "label": "인스턴스",
   "default": "기본",
   "name": "인스턴스 이름",
@@ -15,13 +16,23 @@
     "Paths": "이 인스턴스의 폴더",
     "PathsHelp": "같은 게임 폴더와 설정 폴더를 사용하되, 설정과 기록은 새로 시작합니다.",
     "Clone": "이 인스턴스의 복사본",
-    "CloneHelp": "설정, 기록, 목록, 메모, 규칙도 함께 복사합니다."
+    "CloneHelp": "설정, 기록, 목록, 메모, 규칙도 함께 복사합니다.",
+    "List": "목록에서…",
+    "ListHelp": "같은 폴더를 사용하고, 링크·컬렉션·파일·저장 게임의 모드 목록을 가져옵니다."
   },
-  "rename": {
-    "menu": "이름 바꾸기…",
-    "title": "인스턴스 이름 바꾸기",
-    "description": "이름만 바뀌며 아무것도 이동하지 않습니다.",
-    "confirm": "이름 바꾸기"
+  "fromList": {
+    "source": "목록 출처",
+    "Link": "공유 링크 (Rentry 또는 PrivateBin)",
+    "Collection": "Steam 창작마당 컬렉션",
+    "File": "목록 파일",
+    "Save": "저장 게임",
+    "LinkLabel": "목록 링크",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "컬렉션 URL 또는 ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "인스턴스를 만들 때 파일을 선택합니다.",
+    "imported": "목록을 가져왔습니다 — 설치됨: {{active}}, 누락: {{missing}}.",
+    "missing": "누락된 모드"
   },
   "delete": {
     "menu": "삭제…",
@@ -30,8 +41,57 @@
     "confirm": "인스턴스 삭제"
   },
   "backup": "백업…",
+  "settings": "설정…",
   "restore": "백업에서 복원…",
   "created": "{{name}}을(를) 만들었습니다",
   "backedUp": "백업을 {{path}}에 저장했습니다",
-  "restored": "{{name}}(으)로 복원했습니다"
+  "restored": "{{name}}(으)로 복원했습니다",
+  "cover": {
+    "change": "표지 변경",
+    "remove": "표지 제거",
+    "label": "표지",
+    "preview": "표지 미리보기"
+  },
+  "actions": "추가 작업",
+  "edit": {
+    "menu": "편집…",
+    "title": "인스턴스 편집",
+    "description": "이름과 표지를 변경합니다. 표지 변경은 즉시 적용됩니다."
+  },
+  "share": {
+    "label": "공유",
+    "copied": "링크 복사됨"
+  },
+  "reorder": {
+    "handle": "{{name}} 순서 변경",
+    "list": "인스턴스 순서",
+    "instructions": "스페이스로 선택하고 방향키로 이동한 뒤 스페이스로 놓거나 Escape로 취소하세요.",
+    "started": "{{name}} 선택됨.",
+    "position": "{{count}}개 중 {{position}}번째.",
+    "finished": "인스턴스를 놓았습니다.",
+    "cancelled": "순서 변경이 취소되었습니다."
+  },
+  "separate": {
+    "label": "별도 게임 버전",
+    "help": "게임 복사본을 선택하세요. 이 인스턴스는 자체 설정과 저장 파일을 사용하고 해당 복사본을 직접 실행합니다.",
+    "folder": "게임 복사본 폴더",
+    "browse": "찾아보기…",
+    "copy": "현재 모드 목록과 환경 설정 복사",
+    "managed": "이 설정 폴더는 인스턴스 전용 게임 데이터에 연결되어 있습니다.",
+    "unsupported": "지원하지 않는 버전",
+    "deleteData": "전용 게임 데이터가 있는 인스턴스를 삭제하면 저장된 게임도 삭제됩니다."
+  },
+  "search": "인스턴스 검색",
+  "noResults": "일치하는 인스턴스가 없습니다",
+  "neverPlayed": "플레이 기록 없음",
+  "played": "마지막 플레이: {{when}} · {{duration}}",
+  "order": {
+    "label": "인스턴스 정렬",
+    "manual": "수동",
+    "name": "이름",
+    "lastPlayed": "마지막 플레이",
+    "mods": "모드 수",
+    "version": "게임 버전",
+    "manualHelp": "수동을 선택하고 검색을 지우면 순서를 변경할 수 있습니다."
+  }
 }

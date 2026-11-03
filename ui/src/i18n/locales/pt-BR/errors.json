@@ -7,6 +7,7 @@
   "unavailable": "Indisponível: {{detail}}",
   "cycle": "Ciclos de dependência: {{cycles}}",
   "alreadyRunning": "O jogo já está em execução.",
+  "damagedGameFile": "{{path}} está danificado e não pode ser lido: {{detail}}",
   "network": "Falha no download: {{detail}}",
   "internal": "Erro inesperado: {{detail}}",
   "issue": {
@@ -18,6 +19,7 @@
     "duplicate_many": "Instalado {{count}} de vezes",
     "duplicate_other": "Instalado {{count}} vezes",
     "unsupportedVersion": "Não declara suporte à versão do jogo {{versions}}",
-    "orderViolation": "Deve carregar depois de {{mods}}"
+    "orderViolation": "Deve carregar depois de {{mods}}",
+    "dependencyVersion": "Requer {{mods}} na versão {{required}} ou posterior (ativa: {{actual}})"
   }
 }

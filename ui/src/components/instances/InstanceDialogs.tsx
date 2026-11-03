@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Seed } from "@/bindings";
+import { instanceSeed, listOrigin, type InstanceStart } from "@/lib/instanceSeed";
+import { ListSourceFields, type ListSource } from "@/components/instances/ListSourceFields";
+import { SeparateVersionFields } from "@/components/instances/SeparateVersionFields";
+import { useSeparateVersion, type SeparateVersionEditor } from "@/hooks/useSeparateVersion";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,105 +25,165 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { EditInstanceDialog } from "@/components/instances/EditInstanceDialog";
+import type { ListOrigin } from "@/bindings";
 import type { InstancesApi } from "@/hooks/useInstances";
 
-export type InstanceDialog = "new" | "rename" | "delete" | null;
+/** How the name dialog starts an instance: one of the plain starts, or from a list. */
+type Start = InstanceStart | "List";
+
+export type InstanceDialog = "new" | "clone" | "edit" | "delete" | null;
 
 type InstanceDialogsProps = {
   gameId: string;
   instances: InstancesApi;
   open: InstanceDialog;
   onClose: () => void;
+  targetKey?: string;
 };
 
 /** The dialogs of the instance menu. The name dialogs remount when opened, so their fields start fresh. */
-export function InstanceDialogs({ gameId, instances, open, onClose }: InstanceDialogsProps) {
-  const { actions, current, error } = instances;
+export function InstanceDialogs({
+  gameId,
+  instances,
+  open,
+  onClose,
+  targetKey = gameId,
+}: InstanceDialogsProps) {
+  const { actions, error } = instances;
+  const current = instances.instances.find((item) => item.key === targetKey);
   const name = current?.name ?? "";
+  const naming = open === "new" || open === "clone";
   return (
     <>
       <NameDialog
-        key={`new-${open === "new"}`}
-        kind="new"
-        open={open === "new"}
-        initial=""
+        key={`${open}-${targetKey}`}
+        open={naming}
+        gameId={targetKey}
+        cloning={open === "clone"}
         error={error}
         onClose={onClose}
-        onSubmit={(value, start) => actions.create(value, seedFor(start, gameId))}
+        onSubmit={(value, start, version) =>
+          actions.create(value, instanceSeed(start, targetKey, version))
+        }
+        onSubmitList={(value, origin) => actions.createFromList(value, targetKey, origin)}
       />
-      <NameDialog
-        key={`rename-${open === "rename"}`}
-        kind="rename"
-        open={open === "rename"}
-        initial={name}
-        error={error}
-        onClose={onClose}
-        onSubmit={(value) => actions.rename(value)}
-      />
+      {open === "edit" && current && (
+        <EditInstanceDialog instance={current} instances={instances} onClose={onClose} />
+      )}
       <DeleteDialog
         open={open === "delete"}
         name={name}
         onClose={onClose}
-        onConfirm={actions.remove}
+        error={error}
+        onConfirm={() => actions.remove(targetKey)}
       />
     </>
   );
 }
 
-type Start = Seed["kind"];
-
-function seedFor(start: Start, from: string): Seed {
-  return start === "Empty" ? { kind: "Empty" } : { kind: start, from };
-}
-
 type NameDialogProps = {
-  kind: "new" | "rename";
+  gameId: string;
   open: boolean;
-  initial: string;
   error: string | null;
   onClose: () => void;
   /** Resolves to whether it worked; the dialog closes only then. */
-  onSubmit: (name: string, start: Start) => Promise<boolean>;
+  onSubmit: (
+    name: string,
+    start: InstanceStart,
+    version: SeparateVersionEditor,
+  ) => Promise<boolean>;
+  /** Like `onSubmit`, for an instance whose list comes from `origin`. */
+  onSubmitList: (name: string, origin: ListOrigin) => Promise<boolean>;
+  cloning?: boolean;
 };
 
-function NameDialog({ kind, open, initial, error, onClose, onSubmit }: NameDialogProps) {
-  const { t } = useTranslation();
-  const [name, setName] = useState(initial);
-  const [start, setStart] = useState<Start>("Empty");
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (await onSubmit(name, start)) onClose();
-  };
+function NameDialog({ open, onClose, ...props }: NameDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
-        <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
-          <DialogHeader>
-            <DialogTitle>{t(`instances.${kind}.title`)}</DialogTitle>
-            <DialogDescription>{t(`instances.${kind}.description`)}</DialogDescription>
-          </DialogHeader>
-          <Input
-            autoFocus
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-label={t("instances.name")}
-            aria-invalid={error !== null}
-          />
-          {kind === "new" && <StartChoice value={start} onChange={setStart} />}
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit">{t(`instances.${kind}.confirm`)}</Button>
-          </DialogFooter>
-        </form>
+        <NameForm {...props} onClose={onClose} />
       </DialogContent>
     </Dialog>
   );
 }
 
-const STARTS: Start[] = ["Empty", "Paths", "Clone"];
+function useNameForm({
+  gameId,
+  onClose,
+  onSubmit,
+  onSubmitList,
+  cloning = false,
+}: Omit<NameDialogProps, "open">) {
+  const [name, setName] = useState("");
+  const [start, setStart] = useState<Start>(cloning ? "Clone" : "Empty");
+  const [source, setSource] = useState<ListSource>({ kind: "Link", text: "" });
+  const [saving, setSaving] = useState(false);
+  const version = useSeparateVersion(gameId);
+  const origin = start === "List" ? listOrigin(source.kind, source.text) : null;
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const done =
+        start === "List"
+          ? origin !== null && (await onSubmitList(name, origin))
+          : await onSubmit(name, start, version);
+      if (done) onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+  const ready = start !== "List" || origin !== null;
+  return { name, setName, start, setStart, source, setSource, ready, saving, version, submit };
+}
+
+function NameForm(props: Omit<NameDialogProps, "open">) {
+  const { t } = useTranslation();
+  const { error, onClose, cloning } = props;
+  const { name, setName, start, setStart, source, setSource, ready, saving, version, submit } =
+    useNameForm(props);
+  const fromList = start === "List";
+  return (
+    <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
+      <DialogHeader>
+        <DialogTitle>{t("instances.new.title")}</DialogTitle>
+        <DialogDescription>{t("instances.new.description")}</DialogDescription>
+      </DialogHeader>
+      <Input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        aria-label={t("instances.name")}
+        aria-invalid={error !== null}
+      />
+      {!cloning && !version.enabled && <StartChoice value={start} onChange={setStart} />}
+      {fromList && <ListSourceFields value={source} onChange={setSource} />}
+      {!cloning && !fromList && <SeparateVersionFields editor={version} />}
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <NameDialogFooter onClose={onClose} saving={saving || !ready} />
+    </form>
+  );
+}
+
+const STARTS: Start[] = ["Empty", "Paths", "Clone", "List"];
+
+function NameDialogFooter({
+  onClose,
+  saving,
+}: Pick<NameDialogProps, "onClose"> & { saving: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <DialogFooter>
+      <Button type="button" variant="outline" onClick={onClose}>
+        {t("common.cancel")}
+      </Button>
+      <Button type="submit" disabled={saving}>
+        {t("instances.new.confirm")}
+      </Button>
+    </DialogFooter>
+  );
+}
 
 type StartChoiceProps = { value: Start; onChange: (value: Start) => void };
 
@@ -154,20 +217,32 @@ type DeleteDialogProps = {
   name: string;
   onClose: () => void;
   onConfirm: () => Promise<boolean>;
+  error: string | null;
 };
 
-function DeleteDialog({ open, name, onClose, onConfirm }: DeleteDialogProps) {
+function DeleteDialog({ open, name, onClose, onConfirm, error }: DeleteDialogProps) {
   const { t } = useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("instances.delete.title", { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t("instances.delete.description")}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {t("instances.delete.description")} {t("instances.separate.deleteData")}
+          </AlertDialogDescription>
         </AlertDialogHeader>
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => void onConfirm()}>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={(event) => {
+              event.preventDefault();
+              void onConfirm().then((done) => {
+                if (done) onClose();
+              });
+            }}
+          >
             {t("instances.delete.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>

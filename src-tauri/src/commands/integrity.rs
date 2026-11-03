@@ -4,13 +4,45 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
 
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::commands::deletion::{DeleteResult, PROTECTED_SOURCES, trash_all};
 use crate::error::CommandError;
 use crate::folder_stats::{FolderStats, folder_stats};
 use crate::settings::{self, GameSettings};
 use crate::state::{AppState, LoadedGame};
+
+#[tauri::command]
+#[specta::specta]
+pub fn choose_mod_copy(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    mod_id: String,
+    path: PathBuf,
+) -> Result<(), CommandError> {
+    let mods = crate::mod_copies::choose(&state, &game_id, &mod_id, &path)?;
+    notify_copies(&app, &game_id, mods)
+}
+
+pub(crate) fn notify_copies(
+    app: &AppHandle,
+    game_id: &str,
+    mods: Vec<oxisort_core::Mod>,
+) -> Result<(), CommandError> {
+    app.emit("mod-copies-changed", (game_id, mods))
+        .map_err(|error| CommandError::Internal(error.to_string()))
+}
+
+pub(crate) fn import_copies(
+    app: &AppHandle,
+    state: &AppState,
+    game_id: &str,
+    ids: &[String],
+) -> Result<(), CommandError> {
+    let mods = crate::mod_copies::import(state, game_id, ids)?;
+    notify_copies(app, game_id, mods)
+}
 
 /// Moves the folders at `paths` to the recycle bin. Each is either a scanned mod's
 /// folder (one copy of a duplicated id) or something inside a mod root that the

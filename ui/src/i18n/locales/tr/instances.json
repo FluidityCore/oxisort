@@ -1,4 +1,5 @@
 {
+  "independentList": "Bu örneğin artık bağımsız bir mod listesi var. Mevcut liste korundu; diğer örneklerde yapılan değişiklikler bu listeyi etkilemez.",
   "label": "Örnek",
   "default": "Varsayılan",
   "name": "Örnek adı",
@@ -15,13 +16,23 @@
     "Paths": "Bu örneğin klasörleri",
     "PathsHelp": "Aynı oyun ve yapılandırma klasörleri; ayarlar ve geçmiş sıfırdan başlar.",
     "Clone": "Bu örneğin kopyası",
-    "CloneHelp": "Ayarlarını, geçmişini, listelerini, notlarını ve kurallarını da kopyalar."
+    "CloneHelp": "Ayarlarını, geçmişini, listelerini, notlarını ve kurallarını da kopyalar.",
+    "List": "Bir liste…",
+    "ListHelp": "Aynı klasörler; mod listesi bir bağlantıdan, koleksiyondan, dosyadan veya kayıtlı oyundan alınır."
   },
-  "rename": {
-    "menu": "Yeniden adlandır…",
-    "title": "Örneği yeniden adlandır",
-    "description": "Yalnızca ad değişir; hiçbir şey taşınmaz.",
-    "confirm": "Yeniden adlandır"
+  "fromList": {
+    "source": "Liste kaynağı",
+    "Link": "Paylaşılan bağlantı (Rentry veya PrivateBin)",
+    "Collection": "Steam Atölyesi koleksiyonu",
+    "File": "Liste dosyası",
+    "Save": "Kayıtlı oyun",
+    "LinkLabel": "Liste bağlantısı",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "Koleksiyon URL’si veya kimliği",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Dosyayı örneği oluştururken seçeceksiniz.",
+    "imported": "Liste içe aktarıldı — yüklü: {{active}}, eksik: {{missing}}.",
+    "missing": "Eksik modlar"
   },
   "delete": {
     "menu": "Sil…",
@@ -30,8 +41,57 @@
     "confirm": "Örneği sil"
   },
   "backup": "Yedekle…",
+  "settings": "Ayarlar…",
   "restore": "Yedekten geri yükle…",
   "created": "{{name}} oluşturuldu",
   "backedUp": "Yedek şuraya kaydedildi: {{path}}",
-  "restored": "{{name}} olarak geri yüklendi"
+  "restored": "{{name}} olarak geri yüklendi",
+  "cover": {
+    "change": "Kapağı değiştir",
+    "remove": "Kapağı kaldır",
+    "label": "Kapak",
+    "preview": "Kapak önizlemesi"
+  },
+  "actions": "Diğer işlemler",
+  "edit": {
+    "menu": "Düzenle…",
+    "title": "Örneği düzenle",
+    "description": "Adı ve kapağı değiştirin. Kapak değişiklikleri hemen uygulanır."
+  },
+  "share": {
+    "label": "Paylaş",
+    "copied": "Bağlantı kopyalandı"
+  },
+  "reorder": {
+    "handle": "{{name}} örneğini sırala",
+    "list": "Örnek sırası",
+    "instructions": "Örneği almak için Boşluk, taşımak için ok tuşları, bırakmak için Boşluk veya iptal etmek için Escape tuşuna basın.",
+    "started": "{{name}} alındı.",
+    "position": "{{count}} içinde {{position}}. konum.",
+    "finished": "Örnek bırakıldı.",
+    "cancelled": "Sıralama iptal edildi."
+  },
+  "separate": {
+    "label": "Ayrı oyun sürümü",
+    "help": "Oyunun bir kopyasını seçin. Bu örnek kendi ayarlarını ve kayıtlarını kullanır ve bu kopyayı doğrudan başlatır.",
+    "folder": "Oyun kopyasının klasörü",
+    "browse": "Gözat…",
+    "copy": "Geçerli mod listesini ve tercihleri kopyala",
+    "managed": "Bu yapılandırma klasörü örneğin kendi oyun verilerine bağlıdır.",
+    "unsupported": "Desteklenmeyen sürüm",
+    "deleteData": "Kendi oyun verileri olan bir örneği silmek, kayıtlı oyunlarını da siler."
+  },
+  "search": "Örnekleri ara",
+  "noResults": "Eşleşen örnek yok",
+  "neverPlayed": "Hiç oynanmadı",
+  "played": "Son oynama: {{when}} · {{duration}}",
+  "order": {
+    "label": "Örnekleri sırala",
+    "manual": "Elle",
+    "name": "Ad",
+    "lastPlayed": "Son oynama",
+    "mods": "Mod sayısı",
+    "version": "Oyun sürümü",
+    "manualHelp": "Örnekleri yeniden sıralamak için Elle seçeneğini seçin ve aramayı temizleyin."
+  }
 }

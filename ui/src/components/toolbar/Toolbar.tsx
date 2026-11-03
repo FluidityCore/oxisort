@@ -1,11 +1,24 @@
-import { ArrowDownUp, Play, RefreshCw, Save } from "lucide-react";
+import {
+  ArrowDownUp,
+  FileSearch,
+  LayoutList,
+  Package,
+  Play,
+  RefreshCw,
+  Save,
+  ScrollText,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { FileMenu } from "@/components/toolbar/FileMenu";
-import { InstanceSelect } from "@/components/instances/InstanceSelect";
-import { GameSelect } from "@/components/toolbar/GameSelect";
+import { Breadcrumbs } from "@/components/library/Breadcrumbs";
+import { TitleBarMenus } from "@/components/window/WindowFrame";
+import { gameOf } from "@/lib/games";
+import type { MainView } from "@/lib/viewNavigation";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
 import { RulesMenu } from "@/components/toolbar/RulesMenu";
@@ -14,6 +27,7 @@ import { WorkshopMenu } from "@/components/toolbar/WorkshopMenu";
 import { Button } from "@/components/ui/button";
 import { Menubar } from "@/components/ui/menubar";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GithubMods } from "@/hooks/useGithubMods";
 import type { Replacements } from "@/hooks/useReplacements";
@@ -21,11 +35,14 @@ import type { ToddsRun } from "@/hooks/useToddsRun";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import type { ScanResult } from "@/lib/types";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
+import type { ModExchangeProps } from "@/hooks/useModExchange";
 
-type ToolbarProps = {
-  gameId: string;
+type ToolbarProps = ModExchangeProps & {
+  activeIds: string[];
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
+  onGames: () => void;
+  onInstances: () => void;
   scan: ScanResult | null;
   busy: boolean;
   unsaved: boolean;
@@ -45,14 +62,16 @@ type ToolbarProps = {
   onHistory: () => void;
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
+  onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
+  updatingAll: boolean;
+  onUpdateAll: () => void;
   launching: boolean;
   onLaunch: () => void;
-  logOpen: boolean;
-  onToggleLog: () => void;
+  view: MainView;
+  onViewChange: (view: MainView) => void;
   onTroubleshooting: () => void;
-  onFileSearch: () => void;
   onActivateDependencies: () => void;
   integrity: { duplicates: number; unreadable: number; onOpen: (panel: IntegrityPanel) => void };
   onClear: (removeExpansions: boolean) => void;
@@ -69,18 +88,21 @@ export function Toolbar(props: ToolbarProps) {
   const { scan } = props;
   return (
     <header className="flex flex-col border-b">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5">
-        <h1 className="font-semibold">Oxisort</h1>
+      <TitleBarMenus>
         <ToolbarMenus {...props} />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <GameSelect games={props.games} gameId={props.gameId} onSelect={props.onSelectGame} />
-          <InstanceSelect gameId={props.gameId} onSelect={props.onSelectGame} />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/40 px-3 py-1">
+      </TitleBarMenus>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 bg-muted/40 px-3 py-1.5">
+        <Breadcrumbs
+          game={props.games.find((game) => game.id === gameOf(props.gameId))}
+          gameId={props.gameId}
+          onGames={props.onGames}
+          onInstances={props.onInstances}
+          onSelect={props.onSelectGame}
+        />
         {scan && <GameSummary scan={scan} />}
         <DailyActions {...props} />
       </div>
+      <ViewTabs view={props.view} onViewChange={props.onViewChange} />
     </header>
   );
 }
@@ -93,6 +115,8 @@ function ToolbarMenus(props: ToolbarProps) {
     <Menubar>
       <FileMenu
         gameId={props.gameId}
+        active={props.active}
+        onNoteApplied={props.onNoteApplied}
         disabled={disabled}
         onImport={props.onImport}
         onImportSave={props.onImportSave}
@@ -102,6 +126,7 @@ function ToolbarMenus(props: ToolbarProps) {
         onHistory={props.onHistory}
         onImportLink={props.onImportLink}
         onShareRentry={props.onShareRentry}
+        onShareAnnotated={props.onShareAnnotated}
         onSettings={props.onSettings}
       />
       <ModsMenu
@@ -112,6 +137,8 @@ function ToolbarMenus(props: ToolbarProps) {
         github={props.github}
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
+        updatingAll={props.updatingAll}
+        onUpdateAll={props.onUpdateAll}
         onActivateDependencies={props.onActivateDependencies}
         integrity={props.integrity}
         clearRestore={{
@@ -130,18 +157,19 @@ function ToolbarMenus(props: ToolbarProps) {
       />
       <WorkshopMenu
         gameId={props.gameId}
+        activeIds={props.activeIds}
         steamCmdSupported={props.steamCmdSupported}
         downloadList={props.downloadList}
         scan={scan}
         onRescan={props.onRescan}
+        onWorkshopItems={() => props.onViewChange("workshop")}
       />
       <ToolsMenu
         disabled={disabled}
         textures={props.textures}
-        logOpen={props.logOpen}
-        onToggleLog={props.onToggleLog}
+        onOpenLog={() => props.onViewChange("log")}
         onTroubleshooting={props.onTroubleshooting}
-        onFileSearch={props.onFileSearch}
+        onFileSearch={() => props.onViewChange("files")}
       />
       <HelpMenu />
     </Menubar>
@@ -152,7 +180,7 @@ function DailyActions(props: ToolbarProps) {
   const { t } = useTranslation();
   const { scan, busy } = props;
   return (
-    <div className="ml-auto flex items-center gap-2">
+    <div className="ml-auto flex shrink-0 items-center gap-2">
       <Button variant="outline" size="sm" onClick={props.onRescan} disabled={busy}>
         <RefreshCw /> {t("toolbar.rescan")}
       </Button>
@@ -169,13 +197,47 @@ function DailyActions(props: ToolbarProps) {
   );
 }
 
+const VIEWS = [
+  { view: "mods", label: "toolbar.menu.mods", icon: LayoutList },
+  { view: "log", label: "toolbar.log", icon: ScrollText },
+  { view: "files", label: "toolbar.views.files", icon: FileSearch },
+  { view: "workshop", label: "toolbar.views.workshop", icon: Package },
+  { view: "patches", label: "toolbar.views.patches", icon: Wrench },
+] as const satisfies readonly { view: MainView; label: string; icon: LucideIcon }[];
+
+/** The main views of the open instance; Ctrl+L switches between Mods and Log too. */
+function ViewTabs({ view, onViewChange }: Pick<ToolbarProps, "view" | "onViewChange">) {
+  const { t } = useTranslation();
+  return (
+    <Tabs
+      value={view}
+      onValueChange={(next) => onViewChange(next as MainView)}
+      className="gap-0 border-t px-3"
+    >
+      <TabsList variant="line" className="h-9">
+        {VIEWS.map(({ view: value, label, icon: Icon }) => (
+          <TabsTrigger key={value} value={value} className="px-3" {...shortcutOf(value, t(label))}>
+            <Icon /> {t(label)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
+}
+
+/** Mods and Log share Ctrl+L, which the tab's tooltip names. */
+function shortcutOf(view: MainView, label: string) {
+  if (view !== "mods" && view !== "log") return {};
+  return { title: `${label} (${SHORTCUTS.log.label})`, "aria-keyshortcuts": "Control+L" };
+}
+
 /** Game version and folder of the scanned install; the folder shrinks first and shows in full on hover. */
 function GameSummary({ scan }: { scan: ScanResult }) {
   const { game_version: version, paths } = scan;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <p className="flex min-w-0 flex-1 basis-48 items-baseline gap-1.5 text-xs text-muted-foreground">
+        <p className="flex min-w-0 flex-1 items-baseline gap-1.5 text-xs text-muted-foreground">
           {version && <span className="shrink-0 font-medium text-foreground">v{version}</span>}
           <span className="truncate">{paths.game_dir}</span>
         </p>

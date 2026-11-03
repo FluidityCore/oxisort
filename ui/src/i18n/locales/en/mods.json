@@ -4,6 +4,16 @@
     "description": "The game may not start with this list, because these official packages aren't installed: {{ids}}.",
     "saveAnyway": "Save anyway"
   },
+  "runningSave": {
+    "title": "{{game}} is running",
+    "description": "{{game}} rewrites the active mod list when it closes, so the list you save now will be overwritten. Close the game first, or save anyway.",
+    "saveAnyway": "Save anyway"
+  },
+  "damagedFile": {
+    "title": "The game's mod list file is damaged",
+    "description": "{{path}} can't be read ({{detail}}), so the list can't be saved into it. Regenerate it from the current list? A timestamped copy of the damaged file is kept next to it.",
+    "regenerate": "Regenerate and save"
+  },
   "deleteDialog": {
     "title_one": "Delete this mod?",
     "title_other": "Delete {{count}} mods?",
@@ -91,6 +101,11 @@
   },
   "filter": {
     "label": "Filters",
+    "sources": "Sources",
+    "problems": "Issues",
+    "recentGroup": "Recent",
+    "clearAll": "Clear filters",
+    "issueCount": "{{total}} issues",
     "errors": "Errors",
     "warnings": "Warnings",
     "recent": "Recently updated",
@@ -263,8 +278,8 @@
     }
   },
   "source": {
-    "official": "official",
-    "local": "local",
-    "workshop": "workshop"
+    "official": "Official",
+    "local": "Local",
+    "workshop": "Workshop"
   }
 }

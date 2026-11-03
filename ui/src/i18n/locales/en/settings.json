@@ -1,15 +1,29 @@
 {
   "title": "Settings",
-  "description": "Saved separately for each game.",
+  "general": "General",
+  "tools": "Tools",
   "tabs": {
     "paths": "Folders",
     "game": "Game",
     "sorting": "Sorting",
-    "tools": "Tools",
-    "app": "App"
+    "appearance": "Appearance",
+    "behavior": "Application",
+    "steamcmd": "SteamCMD",
+    "textures": "Textures",
+    "databases": "Databases"
   },
   "detected": "Detected: {{path}}",
   "notDetected": "Not detected",
+  "diagnosticLog": {
+    "title": "Diagnostic log",
+    "enable": "Diagnostic log",
+    "help": "Writes debug detail to Oxisort's own log file. Warnings and errors are always logged. It applies at once; turn it on before reproducing a problem and share the file from File → Folders → Oxisort logs.",
+    "failed": "Couldn't change the diagnostic log: {{message}}"
+  },
+  "modUpdates": {
+    "checkOnStart": "Check for mod updates when Oxisort starts",
+    "checkOnStartHelp": "Looks for newer versions of the installed mods (Workshop and GitHub) once the list loads, and tells you if there are any."
+  },
   "watchFolders": {
     "title": "Mod folders",
     "watch": "Scan again when the mod folders change",
@@ -19,8 +33,9 @@
     "failed": "Couldn't watch the mod folders: {{message}}"
   },
   "appUpdates": {
-    "title": "About / Updates",
+    "title": "Version",
     "checkOnStart": "Check for updates on start",
+    "checkOnStartHelp": "Looks for a newer version of Oxisort each time it starts and tells you if there is one.",
     "checking": "Checking…",
     "check": "Check for updates"
   },
@@ -40,6 +55,7 @@
       "updated": "No Version Warning list updated: {{count}} mods."
     },
     "updateOnStart": "Update the databases when Oxisort starts",
+    "updateOnStartHelp": "Downloads the databases again in the background, so mod names and rules stay current.",
     "source": "{{name}} source",
     "default": "Default source",
     "url": "Custom URL",
@@ -57,6 +73,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "Load-order rules shared by the community.",
+      "catalog": "Names and Workshop links for mods that aren't installed.",
+      "replacements": "Up-to-date replacements for outdated or abandoned mods.",
+      "no_version_warning": "Mods known to work on any game version."
     }
   },
   "discard": {
@@ -92,8 +114,8 @@
     "viaSteam": "Launch through Steam",
     "argsPlaceholder": "Extra arguments, e.g. -popupwindow",
     "args": "Custom arguments",
-    "argsHelp": "Added after the game's own arguments. Use quotes around values with spaces. Steam's syntax also works: VAR=value wrapper %command% args runs the game through the wrapper with those variables, except when launching through Steam, which only takes the arguments (and macOS ignores wrappers).",
-    "save": "Save launch options"
+    "argsHelp": "Added after the game's own arguments. Put quotes around values with spaces.",
+    "argsAdvanced": "Steam's syntax also works: VAR=value wrapper %command% args runs the game through the wrapper with those variables. Launching through Steam only takes the arguments, and macOS ignores wrappers."
   },
   "runningGame": {
     "title": "{{game}} is already running",
@@ -105,12 +127,13 @@
     "installed": "Installed",
     "notInstalled": "Not installed",
     "clearCache": "Clear cache",
+    "clearCacheConfirmTitle": "Clear the SteamCMD cache?",
+    "clearCacheConfirmBody": "Deletes the files SteamCMD keeps from earlier downloads. Mods already downloaded stay; the next download may take longer.",
     "reinstall": "Reinstall SteamCMD",
     "install": "Install SteamCMD",
     "folder": "SteamCMD folder",
     "folderHelp": "Where SteamCMD and its downloads are kept. Leave empty to use Oxisort's own folder.",
-    "validate": "Validate downloads",
-    "save": "Save SteamCMD options"
+    "validate": "Validate downloads"
   },
   "todds": {
     "title": "Texture optimization (todds)",
@@ -119,7 +142,6 @@
     "install": "Install todds",
     "overwrite": "Overwrite existing .dds textures",
     "dryRun": "Dry run (only list what would be done)",
-    "save": "Save todds options",
     "checking": "Checking…",
     "notInstalled": "Not installed",
     "installed": "Installed",
@@ -136,5 +158,6 @@
     "reviewHelp": "Sorting first lists the dependencies of the active mods that are inactive or not installed.",
     "useAlternatives": "Accept alternative mods as satisfying a dependency",
     "alternativesHelp": "A mod can list other mods that replace one of its dependencies. With this on, having any of them active is enough."
-  }
+  },
+  "advanced": "Advanced"
 }

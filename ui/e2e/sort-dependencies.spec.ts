@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, addMod, modsConfigXml, readSettings } from "./sandbox";
-import { button, chooseMenuItem, listIds, settingsTab } from "./ui";
+import { button, chooseMenuItem, listIds, settingsDialog, settingsTab } from "./ui";
 
 const REVIEW_SETTING = "Review missing dependencies before sorting";
 
@@ -126,7 +126,7 @@ test("satisfied dependencies show only when asked", async ({ app }) => {
 test("the setting turns the review off for the game", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const settings = app.page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsDialog(app.page);
   await expect(settings.getByRole("checkbox", { name: REVIEW_SETTING })).toBeChecked();
   await settings.getByRole("checkbox", { name: REVIEW_SETTING }).uncheck();
   await expect

@@ -7,6 +7,7 @@
   "unavailable": "사용할 수 없습니다: {{detail}}",
   "cycle": "의존성 순환: {{cycles}}",
   "alreadyRunning": "게임이 이미 실행 중입니다.",
+  "damagedGameFile": "{{path}}이(가) 손상되어 읽을 수 없습니다: {{detail}}",
   "network": "다운로드에 실패했습니다: {{detail}}",
   "internal": "예기치 않은 오류: {{detail}}",
   "issue": {
@@ -16,6 +17,7 @@
     "incompatible": "{{mods}}와(과) 호환되지 않음",
     "duplicate_other": "{{count}}번 설치됨",
     "unsupportedVersion": "게임 버전 {{versions}} 지원이 선언되지 않았습니다",
-    "orderViolation": "{{mods}} 뒤에 로드되어야 합니다"
+    "orderViolation": "{{mods}} 뒤에 로드되어야 합니다",
+    "dependencyVersion": "{{mods}} 버전 {{required}} 이상 필요 (활성 버전: {{actual}})"
   }
 }

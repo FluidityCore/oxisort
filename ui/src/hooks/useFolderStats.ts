@@ -12,10 +12,11 @@ import type { ModListAction } from "@/state/modListReducer";
  */
 export function useFolderStats(
   gameId: string,
-  scan: ScanResult,
+  scan: ScanResult | null,
   dispatch: Dispatch<ModListAction>,
 ): void {
   useEffect(() => {
+    if (!scan) return;
     let current = true;
     void commands.modFolderStats(gameId).then((result) => {
       if (!current) return;

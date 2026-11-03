@@ -7,6 +7,7 @@
   "unavailable": "無法使用：{{detail}}",
   "cycle": "循環相依：{{cycles}}",
   "alreadyRunning": "遊戲已在執行中。",
+  "damagedGameFile": "{{path}} 已損壞，無法讀取：{{detail}}",
   "network": "下載失敗：{{detail}}",
   "internal": "發生未預期的錯誤：{{detail}}",
   "issue": {
@@ -16,6 +17,7 @@
     "incompatible": "與 {{mods}} 不相容",
     "duplicate_other": "已安裝 {{count}} 次",
     "unsupportedVersion": "未宣告支援遊戲版本 {{versions}}",
-    "orderViolation": "應在 {{mods}} 之後載入"
+    "orderViolation": "應在 {{mods}} 之後載入",
+    "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更新版本（已啟用：{{actual}}）"
   }
 }

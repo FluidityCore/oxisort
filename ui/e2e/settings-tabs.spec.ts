@@ -1,17 +1,31 @@
 import { expect, test } from "./app";
-import { chooseMenuItem, settingsTab } from "./ui";
+import { chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
-const TABS = ["Folders", "Game", "Sorting", "Tools", "App"];
+const PAGES = [
+  "Appearance",
+  "Application",
+  "SteamCMD",
+  "Textures",
+  "Folders",
+  "Game",
+  "Sorting",
+  "Databases",
+];
 
-test("the settings are grouped in tabs and each one shows only its own sections", async ({
+test("the settings are grouped in sidebar pages and each one shows only its own sections", async ({
   app,
 }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  const dialog = app.page.getByRole("dialog");
-  await expect(dialog.getByRole("tab")).toHaveText(TABS);
-  await expect(dialog.getByRole("tab", { name: "Folders" })).toHaveAttribute(
-    "aria-selected",
-    "true",
+  const dialog = settingsDialog(app.page);
+  const sidebar = dialog.getByRole("navigation", { name: "Settings" });
+  await expect(sidebar.getByRole("button")).toHaveText([
+    ...PAGES.slice(0, 4),
+    "Default",
+    ...PAGES.slice(4),
+  ]);
+  await expect(sidebar.getByRole("button", { name: "Folders" })).toHaveAttribute(
+    "aria-current",
+    "page",
   );
   await expect(dialog.getByRole("textbox", { name: "Game folder" })).toBeVisible();
   await expect(dialog.getByRole("checkbox", { name: "Launch through Steam" })).toHaveCount(0);
@@ -20,36 +34,44 @@ test("the settings are grouped in tabs and each one shows only its own sections"
   await expect(dialog.getByRole("checkbox", { name: "Launch through Steam" })).toBeVisible();
   await expect(dialog.getByRole("textbox", { name: "Game folder" })).toHaveCount(0);
 
-  await settingsTab(app.page, "Tools");
+  await settingsTab(app.page, "Textures");
   await expect(dialog.getByRole("heading", { name: "Texture optimization (todds)" })).toBeVisible();
   await expect(dialog.getByRole("checkbox", { name: "Launch through Steam" })).toHaveCount(0);
 
-  await settingsTab(app.page, "App");
-  await expect(dialog.getByRole("heading", { name: "Appearance" })).toBeVisible();
+  await settingsTab(app.page, "Appearance");
   await expect(dialog.getByRole("combobox", { name: "Language" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Texture optimization (todds)" })).toHaveCount(
+    0,
+  );
+
+  await settingsTab(app.page, "Application");
+  await expect(dialog.getByRole("checkbox", { name: /Scan again/ })).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "Language" })).toHaveCount(0);
 });
 
-test("an edit in a tab is still there after visiting the others", async ({ app }) => {
+test("an edit in a page is still there after visiting the others", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  const dialog = app.page.getByRole("dialog");
+  const dialog = settingsDialog(app.page);
   await settingsTab(app.page, "Game");
   await dialog.getByRole("textbox", { name: "Custom arguments" }).fill("-nolog");
 
-  for (const tab of ["Sorting", "Tools", "Folders", "Game"]) await settingsTab(app.page, tab);
+  for (const tab of ["Sorting", "Textures", "Folders", "Game"]) await settingsTab(app.page, tab);
 
   await expect(dialog.getByRole("textbox", { name: "Custom arguments" })).toHaveValue("-nolog");
 });
 
-test("the dialog keeps its header and tabs on screen while a tab scrolls", async ({ app }) => {
+test("the dialog keeps its header and sidebar on screen while a page scrolls", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
-  const dialog = app.page.getByRole("dialog");
+  const dialog = settingsDialog(app.page);
   await settingsTab(app.page, "Sorting");
   const viewport = app.page.viewportSize();
   const box = await dialog.boundingBox();
   expect(box).not.toBeNull();
   if (box && viewport) expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-  await expect(dialog.getByRole("heading", { name: "Settings" })).toBeInViewport();
-  await expect(dialog.getByRole("tab", { name: "Sorting" })).toBeInViewport();
+  await expect(dialog.getByRole("heading", { name: "Sorting", level: 2 })).toBeInViewport();
+  await expect(
+    dialog.getByRole("navigation", { name: "Settings" }).getByRole("button", { name: "Sorting" }),
+  ).toBeInViewport();
 });
 
 /** Path text with one kind of separator, so the comparison doesn't depend on how it was joined. */
@@ -75,6 +97,8 @@ test("a saved game folder shows no detected one, and going back to auto-detect d
     dialog.getByRole("region", { name: "Game folder" }).getByTestId("detected-path"),
   ).toHaveCount(0);
   await dialog.getByRole("button", { name: "Use auto-detection" }).click();
+  // Saving doesn't close the dialog.
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
   await chooseMenuItem(app.page, "File", "Settings…");

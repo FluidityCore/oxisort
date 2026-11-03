@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { toddsArgs, toddsFolders } from "./todds";
-import { chooseMenuItem, modRow, settingsTab } from "./ui";
+import { chooseMenuItem, modRow, settingsDialog, settingsTab } from "./ui";
 
 const LOCAL = "test.mod.a";
 
@@ -39,8 +39,8 @@ test.describe("without todds", () => {
 
   test("Settings offers to install it", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Tools");
-    const dialog = app.page.getByRole("dialog", { name: "Settings" });
+    await settingsTab(app.page, "Textures");
+    const dialog = settingsDialog(app.page);
     await expect(dialog.getByTestId("todds-status")).toHaveText("Not installed");
     await expect(dialog.getByRole("button", { name: "Install todds" })).toBeEnabled();
   });
@@ -102,13 +102,12 @@ test.describe("with todds installed", () => {
 
   test("overwrite and dry run are options saved in Settings", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Tools");
-    const settings = app.page.getByRole("dialog", { name: "Settings" });
+    await settingsTab(app.page, "Textures");
+    const settings = settingsDialog(app.page);
     await expect(settings.getByTestId("todds-status")).toHaveText("Installed");
     await settings.getByRole("checkbox", { name: /Overwrite existing/ }).check();
     await settings.getByRole("checkbox", { name: /Dry run/ }).check();
-    await settings.getByRole("button", { name: "Save todds options" }).click();
-    await expect(app.page.getByText("todds options saved")).toBeVisible();
+    await expect(settings.getByRole("checkbox", { name: /Dry run/ })).toBeChecked();
     await app.page.keyboard.press("Escape");
     await expect(settings).toBeHidden();
 
@@ -136,14 +135,14 @@ test.describe("with todds installed", () => {
 
   test("a custom preset replaces the default one when optimizing", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Tools");
-    const settings = app.page.getByRole("dialog", { name: "Settings" });
-    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    await settingsTab(app.page, "Textures");
+    const settings = settingsDialog(app.page);
+    await settings.getByRole("button", { name: "Advanced" }).click();
     await settings
       .getByRole("textbox", { name: "Custom todds arguments" })
       .fill("-f BC7 -ss Sprites -o");
-    await settings.getByRole("button", { name: "Save todds options" }).click();
-    await expect(app.page.getByText("todds options saved")).toBeVisible();
+    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    await expect(settings.getByRole("checkbox", { name: /custom preset/ })).toBeChecked();
     await app.page.keyboard.press("Escape");
 
     await openMenu(app, LOCAL);
@@ -156,13 +155,13 @@ test.describe("with todds installed", () => {
 
   test("a custom preset with no arguments can't be saved", async ({ app }) => {
     await chooseMenuItem(app.page, "File", "Settings…");
-    await settingsTab(app.page, "Tools");
-    const settings = app.page.getByRole("dialog", { name: "Settings" });
+    await settingsTab(app.page, "Textures");
+    const settings = settingsDialog(app.page);
+    await settings.getByRole("button", { name: "Advanced" }).click();
     await settings.getByRole("checkbox", { name: /custom preset/ }).check();
-    await settings.getByRole("button", { name: "Save todds options" }).click();
 
     await expect(app.page.getByText(/needs at least one argument/)).toBeVisible();
-    await expect(app.page.getByText("todds options saved")).toBeHidden();
+    await expect(settings.getByRole("checkbox", { name: /custom preset/ })).not.toBeChecked();
   });
 });
 

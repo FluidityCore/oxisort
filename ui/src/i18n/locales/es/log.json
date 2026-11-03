@@ -8,8 +8,8 @@
   "empty": "Este registro está vacío",
   "filter": "Mostrar",
   "kind": {
-    "all": "Todas las l�neas",
-    "info": "Informaci�n",
+    "all": "Todas las líneas",
+    "info": "Información",
     "warning": "Avisos",
     "error": "Errores",
     "exception": "Excepciones",
@@ -22,15 +22,105 @@
   "live": "En vivo",
   "previousError": "Error anterior",
   "nextError": "Error siguiente",
-  "noMatches": "Ninguna l�nea coincide con los filtros",
+  "noMatches": "Ninguna línea coincide con los filtros",
   "upload": {
     "button": "Subir registro",
-    "confirmTitle": "�Subir el registro a PrivateBin?",
-    "confirmBody": "El registro se cifra aqu� y se env�a a privatebin.net, un servicio de terceros. Solo quien tenga el enlace puede leerlo y caduca en 1 semana. El registro puede incluir tu nombre de usuario y los mods que usas.",
+    "confirmTitle": "¿Subir el registro a PrivateBin?",
+    "confirmBody": "El registro se cifra aquí y se envía a privatebin.net, un servicio de terceros. Solo quien tenga el enlace puede leerlo y caduca en 1 semana. El registro puede incluir tu nombre de usuario y los mods que usas.",
     "confirm": "Subir",
     "doneTitle": "Registro subido",
-    "doneBody": "El enlace se copi� al portapapeles. Cualquiera que lo tenga puede leer el registro.",
+    "doneBody": "El enlace se copió al portapapeles. Cualquiera que lo tenga puede leer el registro.",
     "copy": "Copiar enlace",
     "linkName": "el enlace"
-  }
+  },
+  "times": "Marcas de tiempo",
+  "timesHint": "RimWorld no escribe la hora en su registro: las líneas muestran la hora en que llegan con En vivo activado, o la que traen ellas mismas.",
+  "export": {
+    "save": "Guardar las líneas visibles…",
+    "copy": "Copiar las líneas visibles",
+    "saved": "Registro guardado en {{path}}",
+    "copied": "Líneas visibles copiadas al portapapeles"
+  },
+  "view": "Vista",
+  "actions": "Más acciones",
+  "groupRepeated": "Agrupar repetidos",
+  "traceLines": "{{total}} líneas",
+  "occurrences": "{{total}} apariciones",
+  "expandAll": "Desplegar todas las trazas",
+  "collapseAll": "Plegar todas las trazas",
+  "errorsByMod": "Errores por mod",
+  "noModErrors": "Sin errores atribuidos a mods",
+  "showMore": "Ver más",
+  "showLess": "Ver menos",
+  "goToMod": "Ir al mod",
+  "compare": "Comparar",
+  "compareWith": "Marcar lo nuevo respecto a {{file}}",
+  "noPrevious": "No hay un registro anterior",
+  "onlyNew": "Solo nuevos",
+  "new": "Nuevo",
+  "known": {
+    "cross_reference": {
+      "title": "Falta una referencia de un mod",
+      "hint": "Un mod hace referencia a contenido que el juego no encuentra. Comprueba que sus dependencias estén instaladas, actualizadas y en el orden correcto."
+    },
+    "config_error": {
+      "title": "Error en la definición de un mod",
+      "hint": "Un mod tiene una definición no válida, a menudo por estar desactualizado. Actualízalo o informa del error a su autor."
+    },
+    "wrong_folder": {
+      "title": "Archivo en una carpeta incorrecta",
+      "hint": "Un archivo del mod está en una carpeta que RimWorld no espera. Suele ser inofensivo; avisa al autor del mod."
+    },
+    "harmony_patch": {
+      "title": "Error de parche de Harmony",
+      "hint": "Un mod falló al modificar el código del juego, a menudo porque dos mods parchean la misma función. Actualiza los mods implicados o pruébalos por separado."
+    },
+    "missing_texture": {
+      "title": "Falta una textura",
+      "hint": "No se pudo cargar una textura de un mod. Suele afectar solo a lo visual; actualiza el mod o informa a su autor."
+    },
+    "null_reference_tick": {
+      "title": "Error de un mod durante un tick",
+      "hint": "Un mod falla repetidamente mientras se ejecuta el juego y puede dañar una partida. Revisa el mod que aparece en la traza, actualízalo o desactívalo y conserva una copia de la partida."
+    },
+    "duplicate_def": {
+      "title": "Definición duplicada",
+      "hint": "Más de un mod define el mismo elemento del juego. Actualiza los mods implicados o desactiva uno y avisa a sus autores."
+    },
+    "patch_failed": {
+      "title": "Parche fallido",
+      "hint": "Un parche (PatchOperation de XML) no encontró lo que cambia, normalmente porque el mod parcheado se actualizó. Si es uno de tus parches de Oxisort, abre Parches para revisarlo; si no, avisa a su autor."
+    }
+  },
+  "minimap": "Minimapa del registro",
+  "addBookmark": "Fijar marcador",
+  "removeBookmark": "Quitar marcador",
+  "onlyBookmarks": "Solo marcadores",
+  "previousBookmark": "Marcador anterior",
+  "nextBookmark": "Marcador siguiente",
+  "caseSensitive": "Distinguir mayúsculas",
+  "regex": "Expresión regular",
+  "invalidRegex": "Expresión regular inválida",
+  "matchPosition": "{{current}} de {{total}}",
+  "matchKeys": "Enter: coincidencia siguiente · Shift+Enter: coincidencia anterior",
+  "lineNumbers": "Números de línea",
+  "goToLine": "Ir a la línea…",
+  "linePrompt": "Introduce un número de línea del archivo original. Los grupos y las trazas se despliegan automáticamente.",
+  "lineNotVisible": "Esta línea no está en los resultados actuales. Cambia los filtros e inténtalo de nuevo.",
+  "copyLine": "Copiar línea",
+  "copyTrace": "Copiar con traza",
+  "filterThisMod": "Filtrar por este mod",
+  "searchThisText": "Buscar este texto",
+  "onlySimilar": "Mostrar solo entradas como esta",
+  "clearSimilar": "Quitar filtro de entradas similares",
+  "wrapLines": "Ajustar líneas largas",
+  "closedErrors": "El juego se cerró con {{total}} errores",
+  "viewLog": "Ver registro",
+  "suspect": "Sospechoso",
+  "updatedAfterSave": "Actualizado después de la última partida guardada",
+  "openChangelog": "Abrir registro de cambios",
+  "openWorkshop": "Abrir página del Workshop",
+  "updatedAgo_one": "Actualizado hace {{count}} día",
+  "updatedAgo_many": "Actualizado hace {{count}} días",
+  "updatedAgo_other": "Actualizado hace {{count}} días"
 }

@@ -2,8 +2,15 @@ import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SharedList } from "@/bindings";
+import { NotesImportDialog } from "@/components/mods/NotesImportDialog";
+import { ModExchangeItems } from "@/components/toolbar/ModExchangeItems";
+import { useModExchange, type ModExchangeProps } from "@/hooks/useModExchange";
 import { FoldersMenu } from "@/components/toolbar/FoldersMenu";
-import { LinkDialogs, useLinkActions } from "@/components/toolbar/ListLinkDialogs";
+import {
+  LinkDialogs,
+  useLinkActions,
+  type LinkActions,
+} from "@/components/toolbar/ListLinkDialogs";
 import {
   MenubarContent,
   MenubarItem,
@@ -26,8 +33,7 @@ function ShortcutItem({ shortcut, children, ...props }: ShortcutItemProps) {
   );
 }
 
-type FileMenuProps = {
-  gameId: string;
+type FileMenuProps = ModExchangeProps & {
   /** The list actions need a scanned game; folders and settings don't. */
   disabled: boolean;
   onImport: () => void;
@@ -38,6 +44,7 @@ type FileMenuProps = {
   onHistory: () => void;
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
+  onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
   onSettings: () => void;
 };
 
@@ -46,37 +53,20 @@ export function FileMenu(props: FileMenuProps) {
   const { t } = useTranslation();
   const { disabled } = props;
   const links = useLinkActions(props);
+  const exchange = useModExchange(props);
   return (
     <>
       <MenubarMenu>
         <MenubarTrigger>{t("toolbar.menu.file")}</MenubarTrigger>
         <MenubarContent>
-          <ShortcutItem shortcut="open" disabled={disabled} onSelect={props.onImport}>
-            {t("toolbar.list.open")}
-          </ShortcutItem>
-          <MenubarItem disabled={disabled} onSelect={props.onImportSave}>
-            {t("lastSave.menu.import")}
-          </MenubarItem>
-          <ShortcutItem shortcut="append" disabled={disabled} onSelect={props.onAppend}>
-            {t("toolbar.list.append")}
-          </ShortcutItem>
-          <ShortcutItem shortcut="export" disabled={disabled} onSelect={props.onExport}>
-            {t("toolbar.list.export")}
-          </ShortcutItem>
+          <ListFileItems {...props} />
           <MenubarSeparator />
-          <MenubarItem disabled={disabled} onSelect={() => links.setImportOpen(true)}>
-            {t("toolbar.list.importLink")}
-          </MenubarItem>
-          <MenubarItem disabled={disabled} onSelect={() => void links.share()}>
-            {t("toolbar.list.share")}
-          </MenubarItem>
-          <MenubarItem disabled={disabled} onSelect={props.onCopy}>
-            {t("toolbar.list.copy")}
-          </MenubarItem>
+          <ListLinkItems props={props} links={links} />
           <MenubarSeparator />
           <MenubarItem disabled={disabled} onSelect={props.onHistory}>
             {t("toolbar.list.history")}
           </MenubarItem>
+          <ModExchangeItems exchange={exchange} disabled={disabled} />
           <FoldersMenu gameId={props.gameId} />
           <MenubarSeparator />
           <ShortcutItem shortcut="settings" onSelect={props.onSettings}>
@@ -85,6 +75,49 @@ export function FileMenu(props: FileMenuProps) {
         </MenubarContent>
       </MenubarMenu>
       <LinkDialogs actions={links} />
+      <NotesImportDialog exchange={exchange} />
+    </>
+  );
+}
+
+function ListFileItems(props: FileMenuProps) {
+  const { t } = useTranslation();
+  const { disabled } = props;
+  return (
+    <>
+      <ShortcutItem shortcut="open" disabled={disabled} onSelect={props.onImport}>
+        {t("toolbar.list.open")}
+      </ShortcutItem>
+      <MenubarItem disabled={disabled} onSelect={props.onImportSave}>
+        {t("lastSave.menu.import")}
+      </MenubarItem>
+      <ShortcutItem shortcut="append" disabled={disabled} onSelect={props.onAppend}>
+        {t("toolbar.list.append")}
+      </ShortcutItem>
+      <ShortcutItem shortcut="export" disabled={disabled} onSelect={props.onExport}>
+        {t("toolbar.list.export")}
+      </ShortcutItem>
+    </>
+  );
+}
+
+function ListLinkItems({ props, links }: { props: FileMenuProps; links: LinkActions }) {
+  const { t } = useTranslation();
+  const { disabled } = props;
+  return (
+    <>
+      <MenubarItem disabled={disabled} onSelect={() => links.setImportOpen(true)}>
+        {t("toolbar.list.importLink")}
+      </MenubarItem>
+      <MenubarItem disabled={disabled} onSelect={() => void links.share()}>
+        {t("toolbar.list.share")}
+      </MenubarItem>
+      <MenubarItem disabled={disabled || links.busy} onSelect={() => links.prepareShare()}>
+        {t("toolbar.list.shareTagged")}
+      </MenubarItem>
+      <MenubarItem disabled={disabled} onSelect={props.onCopy}>
+        {t("toolbar.list.copy")}
+      </MenubarItem>
     </>
   );
 }

@@ -6,9 +6,9 @@
   "pick": "Procurar…",
   "args": "Argumentos do editor",
   "argsHelp": "Use %path% onde a pasta ou o arquivo deve entrar; sem isso, ele é adicionado no final.",
-  "save": "Salvar editor",
   "clear": "Remover editor",
-  "saved": "Editor salvo",
+  "clearConfirmTitle": "Remover o editor?",
+  "clearConfirmBody": "As pastas de mods e os registros deixarão de oferecer abrir nele. Você pode configurá-lo de novo quando quiser.",
   "cleared": "Editor removido",
   "openInEditor": "Abrir no editor",
   "saveError": "Não foi possível salvar o editor"

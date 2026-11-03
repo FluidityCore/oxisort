@@ -5,14 +5,15 @@
   },
   "duplicates": {
     "title": "중복 모드",
-    "description": "이 모드들은 둘 이상의 폴더에 설치되어 있습니다. Oxisort는 첫 번째 사본을 사용합니다. 필요 없는 사본은 삭제하세요.",
+    "description": "사용할 복사본을 선택하거나 원하지 않는 복사본을 삭제하세요.",
     "none": "중복 모드가 없습니다.",
     "used": "사용 중",
     "version": "버전 {{version}}",
     "noVersion": "버전 없음",
     "modified": "수정일 {{date}}",
     "protected": "공식 및 Workshop 사본은 여기서 삭제할 수 없습니다.",
-    "select": "{{path}} 선택"
+    "select": "{{path}} 선택",
+    "use": "{{path}} 사용"
   },
   "unreadable": {
     "title": "읽을 수 없는 모드",

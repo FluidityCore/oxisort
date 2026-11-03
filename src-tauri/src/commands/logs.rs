@@ -2,9 +2,12 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::thread;
 
+use oxisort_core::FileFilter;
 use serde::Serialize;
-use tauri::State;
 use tauri::ipc::Channel;
+use tauri::{AppHandle, State};
+
+use super::lists::{Dialog, ask_path};
 
 use crate::error::CommandError;
 use crate::file_search::FileSearches;
@@ -12,6 +15,12 @@ use crate::log_watch::{self, LogEvent};
 use crate::logs::{self, LogContent, LogFile};
 use crate::privatebin;
 use crate::state::AppState;
+
+const EXPORT_FILTER: FileFilter = FileFilter {
+    name: "Log",
+    extensions: &["log", "txt"],
+    default_file_name: "oxisort-log.txt",
+};
 
 /// The log watches running right now, by the id the UI chose.
 static WATCHES: LazyLock<FileSearches> = LazyLock::new(FileSearches::default);
@@ -22,6 +31,13 @@ static WATCHES: LazyLock<FileSearches> = LazyLock::new(FileSearches::default);
 pub struct LogRules {
     pub key_conflicts: Vec<String>,
     pub mod_problems: Vec<String>,
+    pub known_issues: Vec<KnownIssue>,
+}
+
+#[derive(Debug, Serialize, specta::Type)]
+pub struct KnownIssue {
+    pub id: String,
+    pub pattern: String,
 }
 
 /// The game's log files, newest first.
@@ -55,6 +71,14 @@ pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules
     Ok(LogRules {
         key_conflicts: owned(rules.key_conflicts),
         mod_problems: owned(rules.mod_problems),
+        known_issues: rules
+            .known_issues
+            .iter()
+            .map(|issue| KnownIssue {
+                id: issue.id.into(),
+                pattern: issue.pattern.into(),
+            })
+            .collect(),
     })
 }
 
@@ -107,7 +131,27 @@ pub async fn upload_log(
     .await?
 }
 
-pub(super) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
+/// Asks where to save, then writes `text` (the lines the UI shows, already
+/// filtered) there. Returns the file's path, or `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn export_log_lines(
+    app: AppHandle,
+    text: String,
+) -> Result<Option<String>, CommandError> {
+    let Some(path) = ask_path(app, EXPORT_FILTER, Dialog::Save).await? else {
+        return Ok(None);
+    };
+    let shown = path.display().to_string();
+    blocking(move || {
+        std::fs::write(&path, text)
+            .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))
+    })
+    .await??;
+    Ok(Some(shown))
+}
+
+pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
     let adapter = state.adapter(game_id)?;
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
     adapter

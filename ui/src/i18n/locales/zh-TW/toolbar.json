@@ -17,6 +17,7 @@
     "game": "遊戲資料夾",
     "config": "遊戲設定",
     "logs": "日誌",
+    "appLogs": "Oxisort 日誌",
     "modRoot": "模組：{{source}}",
     "app": "Oxisort 設定"
   },
@@ -33,13 +34,23 @@
     "importLink": "從連結匯入…",
     "share": "分享到 Rentry",
     "importLinkTitle": "從連結匯入",
-    "importLinkHelp": "貼上 Rentry 清單或 Steam Workshop 收藏集的連結，或收藏集 ID。",
+    "importLinkHelp": "貼上 Rentry 或 PrivateBin 清單連結，或 Steam 工作坊合集連結或 ID。",
     "linkLabel": "清單連結",
     "sharedTitle": "已分享到 Rentry",
-    "sharedHelp": "若之後需要編輯此清單，請儲存編輯碼。",
-    "editCode": "編輯碼：",
-    "copyUrl": "複製 URL",
-    "open": "開啟清單…"
+    "sharedHelp": "清單已上線，任何擁有連結的人都能開啟。",
+    "copyUrl": "複製連結",
+    "open": "開啟清單…",
+    "urlLabel": "連結",
+    "editCodeLabel": "編輯代碼",
+    "copyCode": "複製編輯代碼",
+    "copyBoth": "複製連結和代碼",
+    "copied": "已複製",
+    "done": "完成",
+    "editCodeWarning": "Rentry 不會再次顯示此代碼。請保存它：沒有它就無法編輯或刪除此清單。",
+    "shareTagged": "分享清單（含標籤）",
+    "includeComments": "包含評論",
+    "privateTitle": "已分享到 PrivateBin",
+    "privateHelp": "上傳前加密。持有完整連結的任何人都可以在一週內開啟。請保留連結中 # 後面的金鑰。"
   },
   "clear": {
     "menu": "清空已啟用清單…",
@@ -63,6 +74,7 @@
     "clean": "刪除已啟用模組的最佳化材質…"
   },
   "checkUpdates": "檢查模組更新",
+  "updateAll": "更新所有模組",
   "browseWorkshop": "瀏覽 Workshop",
   "rescan": "重新掃描",
   "sort": "排序",
@@ -70,6 +82,7 @@
   "settings": "設定…",
   "myRules": "我的規則",
   "log": "日誌",
+  "viewLog": "檢視記錄",
   "troubleshooting": "疑難排解",
   "fileSearch": "在檔案中搜尋…",
   "unsavedChanges": "有未儲存的變更",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "檢查 Oxisort 更新",
   "steamcmd": "SteamCMD",
-  "downloadList": "下載清單（{{count}}）"
+  "downloadList": "下載清單（{{count}}）",
+  "exchange": {
+    "json": "將模組匯出為 JSON…",
+    "markdown": "將模組匯出為 Markdown…",
+    "import": "從 JSON 匯入筆記…",
+    "help": "套用前請檢查變更。僅修改標籤、顏色和評論；啟用清單及其順序保持不變。",
+    "affected": "受影響模組：{{count}}",
+    "unknown": "未知模組 ID：{{ids}}。不會套用任何變更。",
+    "added": "新增標籤：{{tags}}",
+    "removed": "移除標籤：{{tags}}",
+    "before": "變更前",
+    "after": "變更後",
+    "apply": "套用筆記",
+    "applied": "筆記已匯入",
+    "exported": "模組已匯出至 {{path}}",
+    "invalid": "筆記 JSON 無效：{{detail}}",
+    "stale": "筆記在預覽後已變更。請重新開啟檔案以檢查最新變更。"
+  },
+  "noteReview": {
+    "title": "檢查共享的備註",
+    "help": "部分模組已有你自己的備註。請為每個模組選擇要保留的內容。在你套用之前不會有任何變更；清單及其順序已匯入。",
+    "unionHelp": "合併會保留你的顏色，合併兩則留言，並合併標籤。",
+    "use_mine": "保留我的",
+    "use_shared": "使用共享的",
+    "use_union": "合併兩者",
+    "mine": "我的",
+    "shared": "共享的",
+    "empty": "無",
+    "resultComment": "最終留言",
+    "keep": "保留",
+    "add": "新增",
+    "remove": "移除"
+  },
+  "views": {
+    "files": "檔案",
+    "workshop": "工作坊",
+    "patches": "修補"
+  }
 }

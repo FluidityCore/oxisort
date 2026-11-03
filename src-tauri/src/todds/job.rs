@@ -101,6 +101,9 @@ impl ToddsJob {
     }
 
     fn finish(&self, error: Option<String>) {
+        if let Some(error) = error.as_ref().filter(|_| !self.cancelled()) {
+            log::error!("todds stopped: {error}");
+        }
         let mut status = self.lock();
         status.phase = if self.cancelled() {
             Phase::Cancelled
@@ -125,11 +128,20 @@ fn run_program(job: &ToddsJob, plan: &Plan) -> Result<(), String> {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     hide_console(&mut command);
+    log::debug!("running {} {:?}", plan.program.display(), plan.args);
     let mut child = command
         .spawn()
         .map_err(|error| format!("{}: {error}", plan.program.display()))?;
     let lines = read_lines(&mut child);
-    let status = watch(&mut child, &lines, || job.cancelled(), |line| job.log(line));
+    let status = watch(
+        &mut child,
+        &lines,
+        || job.cancelled(),
+        |line| {
+            log::debug!("todds: {line}");
+            job.log(line);
+        },
+    );
     match status {
         Some(status) if !status.success() => Err(format!("todds failed ({status})")),
         _ => Ok(()),

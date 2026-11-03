@@ -58,8 +58,33 @@ pub fn load(base: &Path, game_id: &str) -> ListNotes {
     read_json(&notes_path(base, game_id))
 }
 
-fn save(base: &Path, game_id: &str, notes: &ListNotes) -> Result<(), CommandError> {
-    write_json(&notes_path(base, game_id), notes)
+pub fn save(base: &Path, game_id: &str, notes: &ListNotes) -> Result<(), CommandError> {
+    update(base, game_id, |current| {
+        *current = notes.clone();
+        Ok(())
+    })
+}
+
+/// Locks, rereads and atomically replaces notes. Malformed files are never overwritten.
+pub fn update<T>(
+    base: &Path,
+    game_id: &str,
+    change: impl FnOnce(&mut ListNotes) -> Result<T, CommandError>,
+) -> Result<T, CommandError> {
+    let path = notes_path(base, game_id);
+    let _lock = crate::file_lock::exclusive(&path.with_extension("lock"))?;
+    let mut notes = match std::fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))?,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => ListNotes::default(),
+        Err(error) => return Err(CommandError::File(error.to_string())),
+    };
+    let result = change(&mut notes)?;
+    let temporary = path.with_extension("json.tmp");
+    write_json(&temporary, &notes)?;
+    std::fs::rename(&temporary, &path)
+        .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))?;
+    Ok(result)
 }
 
 /// Replaces the dividers, keeping the mod notes.
@@ -68,15 +93,17 @@ pub fn save_dividers(
     game_id: &str,
     dividers: Vec<Divider>,
 ) -> Result<(), CommandError> {
-    let mut notes = load(base, game_id);
-    notes.dividers = dividers
+    let dividers = dividers
         .into_iter()
         .map(|divider| Divider {
             name: divider.name.trim().to_string(),
             ..divider
         })
         .collect();
-    save(base, game_id, &notes)
+    update(base, game_id, |notes| {
+        notes.dividers = dividers;
+        Ok(())
+    })
 }
 
 /// Sets the note of `mod_id`, or forgets it when the note is empty. Returns
@@ -88,18 +115,14 @@ pub fn save_mod_note(
     note: ModNote,
 ) -> Result<ModNote, CommandError> {
     let note = normalize(note)?;
-    let mut notes = load(base, game_id);
-    if note.is_empty() {
-        notes.mods.remove(mod_id);
-    } else {
-        notes.mods.insert(mod_id.to_string(), note.clone());
-    }
-    save(base, game_id, &notes)?;
-    Ok(note)
+    update(base, game_id, |notes| {
+        set_note(notes, mod_id, note.clone());
+        Ok(note)
+    })
 }
 
 /// Trims the tags and drops empty and repeated ones; refuses unknown colors.
-fn normalize(note: ModNote) -> Result<ModNote, CommandError> {
+pub fn normalize(note: ModNote) -> Result<ModNote, CommandError> {
     if let Some(color) = &note.color
         && !COLORS.contains(&color.as_str())
     {
@@ -112,6 +135,15 @@ fn normalize(note: ModNote) -> Result<ModNote, CommandError> {
         }
     }
     Ok(ModNote { tags, ..note })
+}
+
+/// Updates an already validated note in memory, using the same empty-note rule.
+pub fn set_note(notes: &mut ListNotes, mod_id: &str, note: ModNote) {
+    if note.is_empty() {
+        notes.mods.remove(mod_id);
+    } else {
+        notes.mods.insert(mod_id.to_string(), note);
+    }
 }
 
 #[cfg(test)]

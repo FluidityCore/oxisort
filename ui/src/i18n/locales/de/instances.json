@@ -1,4 +1,5 @@
 {
+  "independentList": "Diese Instanz hat jetzt eine eigene Modliste. Die bisherige Liste bleibt erhalten; Änderungen anderer Instanzen wirken sich nicht darauf aus.",
   "label": "Instanz",
   "default": "Standard",
   "name": "Name der Instanz",
@@ -15,13 +16,23 @@
     "Paths": "Die Ordner dieser Instanz",
     "PathsHelp": "Dieselben Spiel- und Konfigurationsordner, aber mit neuen Einstellungen und neuem Verlauf.",
     "Clone": "Eine Kopie dieser Instanz",
-    "CloneHelp": "Kopiert auch Einstellungen, Verlauf, Listen, Notizen und Regeln."
+    "CloneHelp": "Kopiert auch Einstellungen, Verlauf, Listen, Notizen und Regeln.",
+    "List": "Eine Liste…",
+    "ListHelp": "Dieselben Ordner, mit der Modliste aus einem Link, einer Sammlung, einer Datei oder einem Spielstand."
   },
-  "rename": {
-    "menu": "Umbenennen…",
-    "title": "Instanz umbenennen",
-    "description": "Nur der Name ändert sich; nichts wird verschoben.",
-    "confirm": "Umbenennen"
+  "fromList": {
+    "source": "Listenquelle",
+    "Link": "Geteilter Link (Rentry oder PrivateBin)",
+    "Collection": "Steam-Workshop-Sammlung",
+    "File": "Listendatei",
+    "Save": "Spielstand",
+    "LinkLabel": "Listen-Link",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "Sammlungs-URL oder -ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Die Datei wählst du beim Erstellen der Instanz aus.",
+    "imported": "Liste importiert – installiert: {{active}}, fehlend: {{missing}}.",
+    "missing": "Fehlende Mods"
   },
   "delete": {
     "menu": "Löschen…",
@@ -30,8 +41,57 @@
     "confirm": "Instanz löschen"
   },
   "backup": "Sichern…",
+  "settings": "Einstellungen…",
   "restore": "Aus Sicherung wiederherstellen…",
   "created": "{{name}} erstellt",
   "backedUp": "Sicherung gespeichert unter {{path}}",
-  "restored": "Als {{name}} wiederhergestellt"
+  "restored": "Als {{name}} wiederhergestellt",
+  "cover": {
+    "change": "Titelbild ändern",
+    "remove": "Titelbild entfernen",
+    "label": "Titelbild",
+    "preview": "Titelbildvorschau"
+  },
+  "actions": "Weitere Aktionen",
+  "edit": {
+    "menu": "Bearbeiten…",
+    "title": "Instanz bearbeiten",
+    "description": "Name und Titelbild ändern. Änderungen am Titelbild werden sofort übernommen."
+  },
+  "share": {
+    "label": "Teilen",
+    "copied": "Link kopiert"
+  },
+  "reorder": {
+    "handle": "{{name}} neu anordnen",
+    "list": "Instanzreihenfolge",
+    "instructions": "Leertaste zum Aufnehmen, Pfeiltasten zum Verschieben, Leertaste zum Ablegen oder Escape zum Abbrechen drücken.",
+    "started": "{{name}} aufgenommen.",
+    "position": "Position {{position}} von {{count}}.",
+    "finished": "Instanz abgelegt.",
+    "cancelled": "Neuordnung abgebrochen."
+  },
+  "separate": {
+    "label": "Separate Spielversion",
+    "help": "Wähle eine Spielkopie. Diese Instanz verwendet eigene Einstellungen und Spielstände und startet diese Kopie direkt.",
+    "folder": "Ordner der Spielkopie",
+    "browse": "Durchsuchen…",
+    "copy": "Aktuelle Modliste und Einstellungen kopieren",
+    "managed": "Dieser Konfigurationsordner ist mit den eigenen Spieldaten der Instanz verknüpft.",
+    "unsupported": "Nicht unterstützte Version",
+    "deleteData": "Beim Löschen einer Instanz mit eigenen Spieldaten werden auch ihre Spielstände gelöscht."
+  },
+  "search": "Instanzen suchen",
+  "noResults": "Keine passenden Instanzen",
+  "neverPlayed": "Noch nie gespielt",
+  "played": "Gespielt: {{when}} · {{duration}}",
+  "order": {
+    "label": "Instanzen sortieren",
+    "manual": "Manuell",
+    "name": "Name",
+    "lastPlayed": "Zuletzt gespielt",
+    "mods": "Anzahl der Mods",
+    "version": "Spielversion",
+    "manualHelp": "Wähle Manuell und leere die Suche, um Instanzen zu verschieben."
+  }
 }

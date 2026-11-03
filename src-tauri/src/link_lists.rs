@@ -1,9 +1,11 @@
 //! Remote mod lists hosted by Rentry or Steam Workshop.
 
 use std::collections::HashMap;
+use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
-use oxisort_core::RemoteVersion;
+use oxisort_core::{GameAdapter, GamePaths, RemoteVersion};
 use reqwest::Url;
 use reqwest::header::{COOKIE, REFERER, SET_COOKIE};
 use serde::{Deserialize, Serialize};
@@ -69,6 +71,15 @@ pub fn rentry_raw_url(link: &str) -> Result<String, CommandError> {
 
 pub fn read_rentry(link: &str) -> Result<String, CommandError> {
     remote_db::download_text(&rentry_raw_url(link)?, TIMEOUT)
+}
+
+pub fn read_link(link: &str) -> Result<String, CommandError> {
+    let url = Url::parse(link).map_err(|_| CommandError::Unavailable("Invalid list URL".into()))?;
+    if matches!(url.host_str(), Some("rentry.co" | "rentry.org")) {
+        read_rentry(link)
+    } else {
+        crate::privatebin::read(link)
+    }
 }
 
 fn csrf_cookie(headers: &reqwest::header::HeaderMap) -> Option<String> {
@@ -239,6 +250,31 @@ pub fn fetch_collection(link: &str) -> Result<Vec<String>, CommandError> {
     collection_children(&text)
 }
 
+/// Reads the Workshop collection at `link` and maps it onto the installed mods.
+/// `cached` is the catalog already in memory; without it the saved one is used.
+pub fn read_collection(
+    link: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    base: &Path,
+    key: &str,
+    cached: Option<Arc<Catalog>>,
+    is_installed: impl Fn(&str) -> bool,
+) -> Result<ImportedList, CommandError> {
+    let children = fetch_collection(link)?;
+    let remote = adapter.installed_remote_versions(paths)?;
+    let catalog = match cached {
+        Some(found) => Some(found),
+        None => crate::catalog::load(base, key, adapter)?.map(Arc::new),
+    };
+    Ok(map_collection(
+        &children,
+        &remote,
+        catalog.as_deref(),
+        is_installed,
+    ))
+}
+
 pub fn map_collection(
     ids: &[String],
     installed: &[RemoteVersion],
@@ -252,6 +288,7 @@ pub fn map_collection(
     let mut result = ImportedList {
         active: Vec::new(),
         missing: Vec::new(),
+        copy_ids: Vec::new(),
     };
     for remote_id in ids {
         let catalog_item = catalog.and_then(|catalog| catalog.by_remote_id(remote_id));

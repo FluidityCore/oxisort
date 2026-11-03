@@ -27,6 +27,7 @@ import github from "./ko/github.json";
 import instances from "./ko/instances.json";
 import appearance from "./ko/appearance.json";
 import editor from "./ko/editor.json";
+import patches from "./ko/patches.json";
 
 /** Korean. Must define exactly the keys of `en`. */
 export const ko = defineLocale<"other">()({
@@ -58,4 +59,5 @@ export const ko = defineLocale<"other">()({
   instances,
   appearance,
   editor,
+  patches,
 });

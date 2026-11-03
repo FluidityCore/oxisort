@@ -51,5 +51,25 @@
     "addMissing": "누락된 항목 추가 ({count})",
     "subscribe": "구독",
     "list": "목록: {count}"
+  },
+  "export": {
+    "menu": "Steam 컬렉션으로 내보내기",
+    "description": "활성 Workshop 모드를 로드 순서대로 게시합니다. Steam을 실행하고 로그인해야 합니다.",
+    "title": "제목",
+    "body": "설명",
+    "visibility": "공개 범위",
+    "public": "공개",
+    "friends_only": "친구만",
+    "private": "비공개",
+    "update": "이전 컬렉션 업데이트 ({{id}})",
+    "confirm": "컬렉션 내보내기",
+    "progress": "내보내는 중…",
+    "count": "로드 순서의 Workshop 모드 {{count}}개",
+    "empty": "내보낼 Workshop 모드가 없습니다.",
+    "excluded": "제외: 로컬, 공식, 사용할 수 없는 또는 GitHub 모드 {{count}}개",
+    "done": "컬렉션을 내보냈습니다",
+    "failed": "컬렉션 {{id}}을(를) 완료하지 못했습니다: {{reason}}. 업데이트를 다시 시도하세요.",
+    "legal": "Steam에서 요청하면 컬렉션 페이지에서 Workshop 이용 약관에 동의하세요.",
+    "steamNotRunning": "Steam이 실행 중이 아닙니다. Steam을 실행하고 로그인한 다음 다시 시도하세요."
   }
 }

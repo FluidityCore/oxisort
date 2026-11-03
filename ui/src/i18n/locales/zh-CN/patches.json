@@ -1,0 +1,82 @@
+{
+  "title": "补丁",
+  "new": "新建补丁",
+  "none": "还没有补丁。",
+  "folder": "补丁模组：{{folder}}",
+  "notSupported": "Oxisort 尚不支持此游戏的补丁格式。",
+  "loading": "加载中…",
+  "introTitle": "不修改模组也能打补丁",
+  "intro": "补丁通过本实例中由 Oxisort 维护的补丁模组来修改其他模组的定义（数值、物品、配方……）。被修改的模组本身永远不会被编辑，因此创意工坊更新不会抹掉你的改动；当目标模组未启用时，补丁会被跳过。",
+  "introUpdates": "被修改的模组更新后，它的补丁会被标记为待检查，并重新验证路径。",
+  "name": "名称",
+  "namePlaceholder": "例如：更便宜的左轮",
+  "targets": "被修改的模组",
+  "targetsHelp": "补丁会修改这些模组，在它们之后加载；如果都未启用则不起作用。",
+  "targetSearch": "按名称或 id 添加模组",
+  "removeTarget": "移除 {{name}}",
+  "operations": "操作",
+  "operationsHelp": "PatchOperation 条目（<li Class=\"PatchOperation…\">）。可以在这里编写，让使用 oxisort-cli 的助手生成，或在下方构建。",
+  "validate": "检查路径",
+  "check": {
+    "matches_other": "找到 {{count}} 个节点",
+    "noMatch": "什么也没找到",
+    "unsupported": "此处无法检查（{{detail}}）",
+    "invalid": "无效：{{detail}}"
+  },
+  "save": "保存补丁",
+  "delete": "删除补丁",
+  "deleteConfirmTitle": "删除此补丁？",
+  "deleteConfirmBody": "“{{title}}”将从补丁模组中移除。此操作无法撤销。",
+  "saved": "补丁“{{title}}”已保存",
+  "deleted": "补丁已删除",
+  "activated": "补丁模组已加入启用列表。请保存列表，游戏才会加载它。",
+  "state": {
+    "ok": "正常",
+    "review": "待检查",
+    "broken": "失效",
+    "missingTargets": "缺少模组"
+  },
+  "status": {
+    "review": {
+      "title": "被修改的模组有变化",
+      "body": "自从编写或上次检查此补丁后，它已更新（或文件有变化）。请确认补丁仍符合预期，然后标记为已检查。"
+    },
+    "broken": {
+      "title": "某个路径找不到内容",
+      "body": "至少有一个操作指向被修改模组中已不存在的内容，通常发生在更新之后。请修正路径后重新保存。"
+    },
+    "missingTargets": {
+      "title": "被修改的模组未安装",
+      "body": "此补丁修改的模组都未安装，游戏会跳过它。"
+    }
+  },
+  "markReviewed": "标记为已检查",
+  "changedVersion": "{{name}}：{{then}} → {{now}}",
+  "changedFiles": "{{name}}：文件有变化",
+  "assistant": "构建操作",
+  "assistantHelp": "选择被修改模组的一个定义，点击要修改的节点并选择操作：Oxisort 会为你写好 XPath。",
+  "assistantNeedsTarget": "请先添加一个被修改的模组。",
+  "chooseMod": "被修改的模组",
+  "noDefs": "此模组没有声明任何定义。",
+  "searchDefs_other": "在 {{count}} 个定义中搜索",
+  "chooseNode": "点击要修改的节点：",
+  "chosenPath": "路径：",
+  "operationKind": "操作",
+  "kinds": {
+    "replace": "替换节点",
+    "add": "在节点内添加",
+    "remove": "移除节点",
+    "attributeSet": "设置属性"
+  },
+  "kindHelp": {
+    "replace": "节点会被替换为该值，值必须是完整的新节点（例如 <MarketValue>300</MarketValue>）。",
+    "add": "该值会添加到节点内部、现有子节点之后。",
+    "remove": "移除该节点及其所有内容。",
+    "attributeSet": "将节点的该属性设置为此值。"
+  },
+  "attribute": "属性",
+  "value": "值",
+  "addOperation": "添加到补丁",
+  "notice_other": "有 {{count}} 个补丁因模组变化需要检查",
+  "openPatches": "检查"
+}

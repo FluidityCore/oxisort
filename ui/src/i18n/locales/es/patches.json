@@ -1,0 +1,88 @@
+{
+  "title": "Parches",
+  "new": "Nuevo parche",
+  "none": "Todavía no hay parches.",
+  "folder": "Mod de parches: {{folder}}",
+  "notSupported": "Este juego no tiene formato de parches en Oxisort.",
+  "loading": "Cargando…",
+  "introTitle": "Parchear mods sin editarlos",
+  "intro": "Los parches cambian las definiciones de otros mods (valores, objetos, recetas…) desde un mod de parches de esta instancia que Oxisort mantiene por ti. Los mods parcheados no se editan nunca, así que las actualizaciones de Workshop no borran tus cambios, y cada parche se salta si sus mods no están activos.",
+  "introUpdates": "Cuando un mod parcheado se actualiza, sus parches quedan marcados para revisar y sus rutas se vuelven a comprobar.",
+  "name": "Nombre",
+  "namePlaceholder": "p. ej. Revólver más barato",
+  "targets": "Mods parcheados",
+  "targetsHelp": "El parche cambia estos mods, carga después de ellos y no hace nada si ninguno está activo.",
+  "targetSearch": "Añadir un mod por nombre o id",
+  "removeTarget": "Quitar {{name}}",
+  "operations": "Operaciones",
+  "operationsHelp": "Elementos PatchOperation (<li Class=\"PatchOperation…\">). Escríbelos aquí, pídeselos a un asistente que use oxisort-cli o constrúyelos abajo.",
+  "validate": "Comprobar rutas",
+  "check": {
+    "matches_one": "encuentra {{count}} nodo",
+    "matches_many": "encuentra {{count}} nodos",
+    "matches_other": "encuentra {{count}} nodos",
+    "noMatch": "no encuentra nada",
+    "unsupported": "no se puede comprobar aquí ({{detail}})",
+    "invalid": "no válida: {{detail}}"
+  },
+  "save": "Guardar parche",
+  "delete": "Borrar parche",
+  "deleteConfirmTitle": "¿Borrar este parche?",
+  "deleteConfirmBody": "«{{title}}» se quita del mod de parches. No se puede deshacer.",
+  "saved": "Parche «{{title}}» guardado",
+  "deleted": "Parche borrado",
+  "activated": "El mod de parches se añadió a la lista activa. Guarda la lista para que el juego lo cargue.",
+  "state": {
+    "ok": "Al día",
+    "review": "Revisar",
+    "broken": "Roto",
+    "missingTargets": "Sin mods"
+  },
+  "status": {
+    "review": {
+      "title": "Un mod parcheado cambió",
+      "body": "Se actualizó (o cambiaron sus archivos) desde que se escribió o revisó este parche. Comprueba que sigue haciendo lo que quieres y márcalo como revisado."
+    },
+    "broken": {
+      "title": "Una ruta no encuentra nada",
+      "body": "Al menos una operación apunta a algo que los mods parcheados ya no tienen, a menudo tras una actualización. Corrige su ruta y guarda de nuevo."
+    },
+    "missingTargets": {
+      "title": "Los mods parcheados no están instalados",
+      "body": "Ninguno de los mods que cambia este parche está instalado, así que el juego lo salta."
+    }
+  },
+  "markReviewed": "Marcar como revisado",
+  "changedVersion": "{{name}}: {{then}} → {{now}}",
+  "changedFiles": "{{name}}: cambiaron sus archivos",
+  "assistant": "Construir una operación",
+  "assistantHelp": "Elige una definición de un mod parcheado, haz clic en el nodo que quieres cambiar y elige qué hacer: Oxisort escribe el XPath por ti.",
+  "assistantNeedsTarget": "Añade primero un mod parcheado.",
+  "chooseMod": "Mod parcheado",
+  "noDefs": "Este mod no declara definiciones.",
+  "searchDefs_one": "Buscar en {{count}} definición",
+  "searchDefs_many": "Buscar en {{count}} definiciones",
+  "searchDefs_other": "Buscar en {{count}} definiciones",
+  "chooseNode": "Haz clic en el nodo que quieres cambiar:",
+  "chosenPath": "Ruta:",
+  "operationKind": "Operación",
+  "kinds": {
+    "replace": "Reemplazar el nodo",
+    "add": "Añadir dentro del nodo",
+    "remove": "Quitar el nodo",
+    "attributeSet": "Fijar un atributo"
+  },
+  "kindHelp": {
+    "replace": "El nodo se reemplaza por el valor, que debe ser el nodo nuevo completo (p. ej. <MarketValue>300</MarketValue>).",
+    "add": "El valor se añade dentro del nodo, después de sus hijos actuales.",
+    "remove": "Se quita el nodo y todo lo que contiene.",
+    "attributeSet": "Fija el atributo del nodo al valor."
+  },
+  "attribute": "Atributo",
+  "value": "Valor",
+  "addOperation": "Añadir al parche",
+  "notice_one": "{{count}} parche necesita revisión porque cambió un mod",
+  "notice_many": "{{count}} parches necesitan revisión porque cambiaron mods",
+  "notice_other": "{{count}} parches necesitan revisión porque cambiaron mods",
+  "openPatches": "Revisar"
+}

@@ -82,6 +82,19 @@ pub fn open_mod_url(
         .map_err(|error| CommandError::File(format!("{url}: {error}")))
 }
 
+/// Opens a link found in text the app only displays, such as a mod's
+/// description. Only web pages, like [`open_mod_url`].
+#[tauri::command]
+#[specta::specta]
+pub fn open_web_url(app: AppHandle, url: String) -> Result<(), CommandError> {
+    if !is_web_url(&url) {
+        return Err(CommandError::Unavailable(format!(
+            "{url} is not a web page"
+        )));
+    }
+    crate::url::open_url(&app, &url)
+}
+
 fn is_web_url(url: &str) -> bool {
     let lower = url.to_ascii_lowercase();
     lower.starts_with("https://") || lower.starts_with("http://")

@@ -1,15 +1,29 @@
 {
   "title": "설정",
-  "description": "게임별로 따로 저장됩니다.",
+  "general": "일반",
+  "tools": "도구",
   "tabs": {
     "paths": "폴더",
     "game": "게임",
     "sorting": "정렬",
-    "tools": "도구",
-    "app": "앱"
+    "appearance": "모양",
+    "behavior": "앱",
+    "steamcmd": "SteamCMD",
+    "textures": "텍스처",
+    "databases": "데이터베이스"
   },
   "detected": "감지됨: {{path}}",
   "notDetected": "감지되지 않음",
+  "diagnosticLog": {
+    "title": "진단 로그",
+    "enable": "진단 로그 사용",
+    "help": "Oxisort 자체 로그 파일에 디버그 정보를 기록합니다. 경고와 오류는 항상 기록됩니다. 즉시 적용되며, 문제를 재현하기 전에 켜고 파일 → 폴더 → Oxisort 로그에서 파일을 공유하세요.",
+    "failed": "진단 로그를 변경하지 못했습니다: {{message}}"
+  },
+  "modUpdates": {
+    "checkOnStart": "Oxisort 시작 시 모드 업데이트 확인",
+    "checkOnStartHelp": "목록을 불러온 뒤 설치된 모드(Workshop 및 GitHub)의 새 버전을 확인하고, 있으면 알려 줍니다."
+  },
   "watchFolders": {
     "title": "모드 폴더",
     "watch": "모드 폴더가 바뀌면 다시 검색",
@@ -19,8 +33,9 @@
     "failed": "모드 폴더를 감시하지 못했습니다: {{message}}"
   },
   "appUpdates": {
-    "title": "정보 / 업데이트",
+    "title": "버전",
     "checkOnStart": "시작할 때 업데이트 확인",
+    "checkOnStartHelp": "시작할 때마다 Oxisort의 새 버전을 확인하고, 있으면 알려 줍니다.",
     "checking": "확인 중…",
     "check": "업데이트 확인"
   },
@@ -40,6 +55,7 @@
       "updated": "No Version Warning 목록을 업데이트했습니다: 모드 {{count}}개."
     },
     "updateOnStart": "Oxisort를 시작할 때 데이터베이스 업데이트",
+    "updateOnStartHelp": "데이터베이스를 백그라운드에서 다시 내려받아 모드 이름과 규칙을 최신으로 유지합니다.",
     "source": "{{name}} 출처",
     "default": "기본 출처",
     "url": "사용자 지정 URL",
@@ -57,6 +73,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "커뮤니티가 공유하는 로드 순서 규칙.",
+      "catalog": "설치되지 않은 모드의 이름과 창작마당 링크.",
+      "replacements": "오래되었거나 중단된 모드의 최신 대체 모드.",
+      "no_version_warning": "모든 게임 버전에서 작동하는 것으로 알려진 모드."
     }
   },
   "discard": {
@@ -92,8 +114,8 @@
     "viaSteam": "Steam으로 실행",
     "argsPlaceholder": "추가 인수, 예: -popupwindow",
     "args": "사용자 지정 인수",
-    "argsHelp": "게임 자체 인수 뒤에 추가됩니다. 공백이 있는 값은 따옴표로 묶으세요. Steam 구문도 사용할 수 있습니다: VAR=value wrapper %command% args는 해당 변수와 함께 래퍼를 통해 게임을 실행합니다. 단 Steam으로 실행할 때는 인수만 적용되며 (macOS는 래퍼를 무시합니다).",
-    "save": "실행 옵션 저장"
+    "argsHelp": "게임 자체 인수 뒤에 추가됩니다. 공백이 있는 값은 따옴표로 감싸세요.",
+    "argsAdvanced": "Steam 문법도 사용할 수 있습니다: VAR=값 wrapper %command% 인수 는 해당 변수와 함께 래퍼를 통해 게임을 실행합니다. Steam을 통해 실행하면 인수만 사용되며, macOS는 래퍼를 무시합니다."
   },
   "runningGame": {
     "title": "{{game}}이(가) 이미 실행 중입니다",
@@ -105,12 +127,13 @@
     "installed": "설치됨",
     "notInstalled": "설치되지 않음",
     "clearCache": "캐시 지우기",
+    "clearCacheConfirmTitle": "SteamCMD 캐시를 지울까요?",
+    "clearCacheConfirmBody": "SteamCMD가 이전 다운로드에서 보관한 파일을 삭제합니다. 이미 받은 모드는 그대로 남고, 다음 다운로드는 더 오래 걸릴 수 있습니다.",
     "reinstall": "SteamCMD 재설치",
     "install": "SteamCMD 설치",
     "folder": "SteamCMD 폴더",
     "folderHelp": "SteamCMD와 다운로드한 파일을 보관하는 위치입니다. 비워 두면 Oxisort 자체 폴더를 사용합니다.",
-    "validate": "다운로드 검증",
-    "save": "SteamCMD 옵션 저장"
+    "validate": "다운로드 검증"
   },
   "todds": {
     "title": "텍스처 최적화 (todds)",
@@ -119,7 +142,6 @@
     "install": "todds 설치",
     "overwrite": "기존 .dds 텍스처 덮어쓰기",
     "dryRun": "시험 실행 (수행할 작업만 나열)",
-    "save": "todds 옵션 저장",
     "checking": "확인 중…",
     "notInstalled": "설치되지 않음",
     "installed": "설치됨",
@@ -136,5 +158,6 @@
     "reviewHelp": "정렬하기 전에 활성 모드의 의존성 중 비활성이거나 설치되지 않은 항목을 먼저 나열합니다.",
     "useAlternatives": "대체 모드를 의존성 충족으로 인정",
     "alternativesHelp": "모드는 자신의 의존성 중 하나를 대신할 수 있는 다른 모드를 나열할 수 있습니다. 이 옵션을 켜면 그중 하나라도 활성이면 충분합니다."
-  }
+  },
+  "advanced": "고급"
 }

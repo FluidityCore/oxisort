@@ -88,6 +88,10 @@ pub struct GithubMod {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
 pub struct GithubUpdate {
     pub mod_id: String,
+    pub name: String,
+    /// The release installed now.
+    pub installed: String,
+    /// The newer release.
     pub tag: String,
 }
 
@@ -104,6 +108,23 @@ pub struct UpdateReport {
     /// Names of the mods now on their latest release.
     pub updated: Vec<String>,
     pub failed: Vec<UpdateFailure>,
+}
+
+impl UpdateReport {
+    /// A report where every one of these mods failed for `error`.
+    pub fn failing(mod_ids: &[String], error: &CommandError) -> Self {
+        let reason = describe(error);
+        Self {
+            updated: Vec::new(),
+            failed: mod_ids
+                .iter()
+                .map(|name| UpdateFailure {
+                    name: name.clone(),
+                    reason: reason.clone(),
+                })
+                .collect(),
+        }
+    }
 }
 
 /// A scanned mod that lives in the game's install folder.
@@ -263,6 +284,8 @@ impl Env {
                     asked = true;
                     updates.extend(release.map(|release| GithubUpdate {
                         mod_id: found.id.clone(),
+                        name: found.name.clone(),
+                        installed: record.tag.clone(),
                         tag: release.tag,
                     }));
                 }
@@ -330,7 +353,7 @@ fn newer(cache: &mut Cache, record: &Record) -> Result<Option<Release>, CommandE
         .cloned())
 }
 
-fn describe(error: &CommandError) -> String {
+pub(crate) fn describe(error: &CommandError) -> String {
     match error {
         CommandError::Unavailable(text)
         | CommandError::File(text)

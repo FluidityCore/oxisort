@@ -53,7 +53,8 @@
     "incompatible": "Uyumsuz mod",
     "duplicate": "Birden fazla kez kurulu",
     "unsupportedVersion": "Desteklenmeyen oyun sürümü",
-    "orderViolation": "Yanlış yükleme sırası"
+    "orderViolation": "Yanlış yükleme sırası",
+    "dependencyVersion": "Yetersiz bağımlılık sürümü"
   },
   "community": {
     "notDownloaded": "Topluluk kuralları henüz indirilmedi.",

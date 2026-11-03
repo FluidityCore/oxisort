@@ -27,8 +27,7 @@
     "auto": "Using auto-detection"
   },
   "launch": {
-    "launched": "Game launched",
-    "optionsSaved": "Launch options saved"
+    "launched": "Game launched"
   },
   "install": {
     "installed": "Installed {{name}}"
@@ -55,5 +54,41 @@
     "exported_other": "Exported {{count}} mods to {{path}}",
     "copied_one": "Copied {{count}} mods to the clipboard",
     "copied_other": "Copied {{count}} mods to the clipboard"
+  },
+  "library": {
+    "navigation": "Navigation",
+    "games": "Games",
+    "detected": "Detected",
+    "notDetected": "Not detected",
+    "instanceCount": "Instances: {{total}}",
+    "instances": "{{game}} instances",
+    "open": "Open",
+    "never": "Never",
+    "version": "Game version",
+    "unknown": "Unknown",
+    "activeMods": "Active mods",
+    "lastUsed": "Last used",
+    "duplicate": "Duplicate",
+    "cards": "Cards",
+    "list": "List",
+    "startupTitle": "When Oxisort opens",
+    "startup": "Start on the games screen",
+    "startupHelp": "Otherwise, Oxisort opens the last used instance.",
+    "continue": "Continue",
+    "recent": "Recent"
+  },
+  "crash": {
+    "title": "Something went wrong showing this view",
+    "description": "The rest of Oxisort keeps working. Try again; if it happens again, copy the details and report it.",
+    "retry": "Try again",
+    "copy": "Copy details",
+    "copied": "Details copied to the clipboard",
+    "toast": "Error showing a view: {{message}}"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
   }
 }

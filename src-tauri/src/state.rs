@@ -26,7 +26,7 @@ pub struct LoadedGame {
 
 impl LoadedGame {
     /// The scanned mods matching `ids`, in that order. Unknown ids are skipped.
-    /// For an id installed more than once, the first copy scanned is used, as
+    /// For an id installed more than once, the selected copy is first, as
     /// in the UI and the load-order graph.
     pub fn select(&self, ids: &[String]) -> Vec<Mod> {
         let mut by_id: HashMap<&str, &Mod> = HashMap::with_capacity(self.mods.len());
@@ -154,6 +154,7 @@ impl AppState {
     }
 
     fn build(config_dir: PathBuf, registered: Vec<Arc<dyn GameAdapter>>) -> Self {
+        let running = RunningGames::new(&config_dir);
         let game_ids = registered
             .iter()
             .map(|adapter| adapter.id().as_str().to_string())
@@ -171,7 +172,7 @@ impl AppState {
             stats: Mutex::new(HashMap::new()),
             catalogs: Mutex::new(HashMap::new()),
             config_dir,
-            running: RunningGames::default(),
+            running,
             steamcmd: Arc::new(DownloadJob::default()),
             todds: Arc::new(ToddsJob::default()),
             file_searches: Arc::new(FileSearches::default()),
@@ -211,6 +212,20 @@ impl AppState {
         self.lock()?.insert(game_id.to_string(), game);
         let mut stats = self.lock_stats()?;
         let cache = stats.entry(game_id.to_string()).or_default();
+        cache.scan += 1;
+        cache.stats = None;
+        Ok(())
+    }
+
+    /// Changes copy selection without discarding the scan's paths, version or rules.
+    pub fn replace_mod_copies(&self, game_id: &str, mods: Vec<Mod>) -> Result<(), CommandError> {
+        let mut games = self.lock()?;
+        let game = games
+            .get_mut(game_id)
+            .ok_or_else(|| CommandError::NotScanned(game_id.into()))?;
+        game.mods = mods;
+        let mut stats = self.lock_stats()?;
+        let cache = stats.entry(game_id.into()).or_default();
         cache.scan += 1;
         cache.stats = None;
         Ok(())

@@ -32,5 +32,95 @@
     "doneBody": "Le lien a été copié dans le presse-papiers. Toute personne qui l'a peut lire le journal.",
     "copy": "Copier le lien",
     "linkName": "le lien"
-  }
+  },
+  "times": "Horodatage",
+  "timesHint": "RimWorld n'écrit pas l'heure dans son journal : les lignes prennent l'heure de leur arrivée quand le direct est actif, ou celle qu'elles contiennent.",
+  "export": {
+    "save": "Enregistrer les lignes visibles…",
+    "copy": "Copier les lignes visibles",
+    "saved": "Journal enregistré dans {{path}}",
+    "copied": "Lignes visibles copiées dans le presse-papiers"
+  },
+  "view": "Affichage",
+  "actions": "Plus d'actions",
+  "groupRepeated": "Regrouper les répétitions",
+  "traceLines": "{{total}} lignes",
+  "occurrences": "{{total}} occurrences",
+  "expandAll": "Déplier toutes les traces",
+  "collapseAll": "Replier toutes les traces",
+  "errorsByMod": "Erreurs par mod",
+  "noModErrors": "Aucune erreur attribuée aux mods",
+  "showMore": "Voir plus",
+  "showLess": "Voir moins",
+  "goToMod": "Aller au mod",
+  "compare": "Comparer",
+  "compareWith": "Marquer les nouvelles entrées par rapport à {{file}}",
+  "noPrevious": "Aucun journal précédent disponible",
+  "onlyNew": "Nouvelles uniquement",
+  "new": "Nouveau",
+  "known": {
+    "cross_reference": {
+      "title": "Référence de mod manquante",
+      "hint": "Un mod fait référence à un contenu introuvable. Vérifiez que ses dépendances sont installées, à jour et dans le bon ordre."
+    },
+    "config_error": {
+      "title": "Erreur de définition de mod",
+      "hint": "Un mod contient une définition invalide, souvent parce qu’il est obsolète. Mettez-le à jour ou signalez l’erreur à son auteur."
+    },
+    "wrong_folder": {
+      "title": "Fichier dans le mauvais dossier",
+      "hint": "Un fichier du mod se trouve dans un dossier inattendu pour RimWorld. C’est généralement sans danger ; prévenez l’auteur du mod."
+    },
+    "harmony_patch": {
+      "title": "Erreur de patch Harmony",
+      "hint": "Un mod a échoué en modifiant le code du jeu, souvent parce que deux mods patchent la même fonction. Mettez-les à jour ou testez-les séparément."
+    },
+    "missing_texture": {
+      "title": "Texture manquante",
+      "hint": "Une texture du mod n’a pas pu être chargée. Cela ne touche généralement que l’affichage ; mettez le mod à jour ou prévenez son auteur."
+    },
+    "null_reference_tick": {
+      "title": "Erreur de mod à chaque tick",
+      "hint": "Un mod échoue de façon répétée pendant le jeu et peut perturber une sauvegarde. Vérifiez le mod indiqué dans la trace, mettez-le à jour ou désactivez-le et gardez une copie de la sauvegarde."
+    },
+    "duplicate_def": {
+      "title": "Définition en double",
+      "hint": "Plusieurs mods définissent le même élément du jeu. Mettez-les à jour ou désactivez-en un, puis prévenez leurs auteurs."
+    },
+    "patch_failed": {
+      "title": "Patch en échec",
+      "hint": "Un patch (PatchOperation XML) n'a pas trouvé ce qu'il modifie, souvent parce que le mod patché a été mis à jour. Si c'est l'un de vos patchs Oxisort, ouvrez Patchs pour le revoir ; sinon, prévenez son auteur."
+    }
+  },
+  "minimap": "Minicarte du journal",
+  "addBookmark": "Ajouter un signet",
+  "removeBookmark": "Retirer le signet",
+  "onlyBookmarks": "Signets uniquement",
+  "previousBookmark": "Signet précédent",
+  "nextBookmark": "Signet suivant",
+  "caseSensitive": "Respecter la casse",
+  "regex": "Expression régulière",
+  "invalidRegex": "Expression régulière invalide",
+  "matchPosition": "{{current}} sur {{total}}",
+  "matchKeys": "Entrée : résultat suivant · Maj+Entrée : résultat précédent",
+  "lineNumbers": "Numéros de ligne",
+  "goToLine": "Aller à la ligne…",
+  "linePrompt": "Saisissez un numéro de ligne du fichier original. Les groupes et traces se déplient automatiquement.",
+  "lineNotVisible": "Cette ligne ne figure pas dans les résultats actuels. Modifiez les filtres et réessayez.",
+  "copyLine": "Copier la ligne",
+  "copyTrace": "Copier avec la trace",
+  "filterThisMod": "Filtrer par ce mod",
+  "searchThisText": "Rechercher ce texte",
+  "onlySimilar": "Uniquement les entrées similaires",
+  "clearSimilar": "Retirer le filtre des entrées similaires",
+  "wrapLines": "Renvoyer les lignes longues à la ligne",
+  "closedErrors": "Le jeu s’est fermé avec {{total}} erreurs",
+  "viewLog": "Voir le journal",
+  "suspect": "Suspect",
+  "updatedAfterSave": "Mis à jour après la dernière sauvegarde",
+  "openChangelog": "Ouvrir le journal des modifications",
+  "openWorkshop": "Ouvrir la page du Workshop",
+  "updatedAgo_one": "Mis à jour il y a {{count}} jour",
+  "updatedAgo_many": "Mis à jour il y a {{count}} jours",
+  "updatedAgo_other": "Mis à jour il y a {{count}} jours"
 }

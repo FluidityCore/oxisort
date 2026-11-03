@@ -53,7 +53,8 @@
     "incompatible": "호환되지 않는 모드",
     "duplicate": "여러 번 설치됨",
     "unsupportedVersion": "지원하지 않는 게임 버전",
-    "orderViolation": "잘못된 로드 순서"
+    "orderViolation": "잘못된 로드 순서",
+    "dependencyVersion": "의존 모드 버전 부족"
   },
   "community": {
     "notDownloaded": "커뮤니티 규칙을 아직 다운로드하지 않았습니다.",
