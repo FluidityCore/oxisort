@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
 
-use super::McpServer;
+use super::Agent;
 use crate::list_notes::{self, Divider, ModNote};
 use crate::settings::{self, GameSettings};
 
@@ -17,13 +17,13 @@ struct Fixture {
     root: PathBuf,
     config: PathBuf,
     active: PathBuf,
-    server: McpServer,
+    server: Agent,
 }
 
 impl Fixture {
     fn new() -> Self {
         let root = std::env::temp_dir().join(format!(
-            "oxisort-mcp-{}-{}",
+            "oxisort-agent-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -43,7 +43,7 @@ impl Fixture {
             },
         )
         .unwrap();
-        let server = McpServer::new(config.clone());
+        let server = Agent::new(config.clone());
         Self {
             root,
             config,
@@ -203,7 +203,7 @@ fn stale_save_conflicts_and_explicit_refresh_discards_the_draft() {
         .server
         .execute("save", json!({"game_id": GAME}))
         .unwrap_err();
-    assert!(format!("{error:?}").contains("refresh:true"));
+    assert!(format!("{error:?}").contains("list discard"));
     assert_eq!(fs::read(&fixture.active).unwrap(), external);
     fixture.call("list_mods", json!({"refresh": true}));
     fixture.call("set_active", json!({"ids": [B], "active": true}));
@@ -260,7 +260,7 @@ fn pagination_and_named_instances_share_the_apps_files() {
 #[test]
 fn two_sessions_do_not_overwrite_each_others_saved_order() {
     let fixture = Fixture::new();
-    let other = McpServer::new(fixture.config.clone());
+    let other = Agent::new(fixture.config.clone());
     other
         .execute(
             "set_active",
@@ -276,7 +276,7 @@ fn two_sessions_do_not_overwrite_each_others_saved_order() {
 }
 
 #[test]
-fn instances_sharing_paths_can_save_independent_mcp_drafts() {
+fn instances_sharing_paths_can_save_independent_drafts() {
     let fixture = Fixture::new();
     let instance = crate::instances::create(
         &fixture.config,
@@ -306,7 +306,7 @@ fn instances_sharing_paths_can_save_independent_mcp_drafts() {
 }
 
 #[test]
-fn workshop_copy_ids_stay_canonical_in_mcp_drafts_and_serialized_in_saved_lists() {
+fn workshop_copy_ids_stay_canonical_in_drafts_and_serialized_in_saved_lists() {
     let fixture = Fixture::new();
     let mut options = settings::load(&fixture.config, GAME);
     options.game_dir =
@@ -364,7 +364,7 @@ fn concurrent_note_updates_preserve_both_clients_tags() {
     let fixture = Fixture::new();
     let clients: Vec<_> = (0..4)
         .map(|index| {
-            let server = McpServer::new(fixture.config.clone());
+            let server = Agent::new(fixture.config.clone());
             std::thread::spawn(move || {
                 server
                     .execute(
@@ -452,41 +452,6 @@ fn missing_active_ids_can_be_removed_and_a_missing_game_file_is_only_created_by_
     assert!(!fixture.active.exists());
     fixture.call("save", json!({}));
     assert!(fixture.active.exists());
-}
-
-#[test]
-fn mcp_client_discovers_and_calls_tools_over_the_protocol() {
-    use rmcp::{ServiceExt, model::CallToolRequestParams};
-    let fixture = Fixture::new();
-    let server = fixture.server.clone();
-    tokio::runtime::Runtime::new().unwrap().block_on(async {
-        let (server_io, client_io) = tokio::io::duplex(16384);
-        let serving = tokio::spawn(async move { server.serve(server_io).await.unwrap() });
-        let client = ().serve(client_io).await.unwrap();
-        let service = serving.await.unwrap();
-        let tools = client.list_all_tools().await.unwrap();
-        assert_eq!(tools.len(), 17);
-        let request = CallToolRequestParams::new("list_mods")
-            .with_arguments(json!({"game_id": GAME}).as_object().unwrap().clone());
-        let result = client.call_tool(request).await.unwrap();
-        assert_eq!(result.structured_content.unwrap()["total"], 3);
-        let request = CallToolRequestParams::new("set_mod_note").with_arguments(
-            json!({"game_id": GAME, "id": A, "tags": ["wire"]})
-                .as_object()
-                .unwrap()
-                .clone(),
-        );
-        assert_ne!(
-            client.call_tool(request).await.unwrap().is_error,
-            Some(true)
-        );
-        client.cancel().await.unwrap();
-        service.waiting().await.unwrap();
-    });
-    assert_eq!(
-        list_notes::load(&fixture.config, GAME).mods[A].tags,
-        ["wire"]
-    );
 }
 
 fn search_fixture() -> Fixture {
@@ -641,19 +606,6 @@ fn search_scopes_follow_the_connections_draft_and_separate_game_config() {
     assert_eq!(fs::read(&fixture.active).unwrap(), original);
 }
 
-#[test]
-fn search_schema_declares_read_only_and_requires_a_query() {
-    let tools = super::schema::tools();
-    let search = tools
-        .iter()
-        .find(|tool| tool.name == "search_files")
-        .unwrap();
-    let annotations = search.annotations.as_ref().unwrap();
-    assert_eq!(annotations.read_only_hint, Some(true));
-    assert_eq!(annotations.destructive_hint, Some(false));
-    assert_eq!(search.input_schema["required"], json!(["game_id", "query"]));
-}
-
 fn filtered_search_fixture() -> Fixture {
     let fixture = Fixture::new();
     for file in [
@@ -764,4 +716,48 @@ fn search_caps_pages_and_reports_the_engines_result_limit() {
     assert_eq!(last["hits"][0]["line"], cap);
     assert!(last["next_offset"].is_null());
     assert_eq!(last["truncated"], true);
+}
+
+#[test]
+fn a_draft_is_kept_on_disk_between_separate_processes_until_it_is_saved() {
+    let fixture = Fixture::new();
+    let original = fs::read(&fixture.active).unwrap();
+    let process = || Agent::new(fixture.config.clone());
+    let game = |args: Value| {
+        let mut args = args;
+        args["game_id"] = json!(GAME);
+        args
+    };
+    process()
+        .execute_persisted("set_active", game(json!({"ids": [A], "active": true})))
+        .unwrap();
+    let status = process()
+        .execute_persisted("status", game(json!({})))
+        .unwrap();
+    assert_eq!(status["unsaved"], true);
+    assert_eq!(status["active"], json!([B, A]));
+    assert!(fixture.config.join(GAME).join("agent-draft.json").exists());
+    assert_eq!(fs::read(&fixture.active).unwrap(), original);
+    process()
+        .execute_persisted("save", game(json!({})))
+        .unwrap();
+    assert!(!fixture.config.join(GAME).join("agent-draft.json").exists());
+    assert_ne!(fs::read(&fixture.active).unwrap(), original);
+    let status = process()
+        .execute_persisted("status", game(json!({})))
+        .unwrap();
+    assert_eq!(status["unsaved"], false);
+}
+
+#[test]
+fn discarding_a_draft_starts_again_from_the_saved_list() {
+    let fixture = Fixture::new();
+    let process = || Agent::new(fixture.config.clone());
+    let args = json!({"game_id": GAME, "ids": [A], "active": true});
+    process().execute_persisted("set_active", args).unwrap();
+    let discarded = process()
+        .execute_persisted("discard", json!({"game_id": GAME}))
+        .unwrap();
+    assert_eq!(discarded, json!({"active": [B], "unsaved": false}));
+    assert!(!fixture.config.join(GAME).join("agent-draft.json").exists());
 }

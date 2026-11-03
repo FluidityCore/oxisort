@@ -72,8 +72,16 @@ impl GameAdapter for RimWorld {
     }
 
     // Adapted from RimSort app/views/main_content_panel.py (GPL-3.0).
+    /// RimWorld 1.6 writes `Player.log` to a `Logs` folder next to `Config`; older versions,
+    /// next to `Config` itself.
     fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
-        paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
+        let data = paths.config_dir.as_deref()?.parent()?;
+        let logs = data.join("Logs");
+        Some(if logs.is_dir() {
+            logs
+        } else {
+            data.to_path_buf()
+        })
     }
 
     // Adapted from RimSort app/views/player_log_tab.py (GPL-3.0).
@@ -365,6 +373,14 @@ mod tests {
         assert_eq!(layout.translations_folder, Some("Languages"));
         assert_eq!(layout.source_folder, Some("Source"));
         assert_eq!(layout.textures_folder, Some("Textures"));
+    }
+
+    #[test]
+    fn logs_are_in_the_logs_folder_when_the_game_has_one() {
+        let dir = test_support::TempDir::new("log-dir");
+        dir.write("Logs/Player.log", "log");
+        let paths = paths_for_game("game".into(), Some(dir.path().join("Config")));
+        assert_eq!(RimWorld.log_dir(&paths), Some(dir.path().join("Logs")));
     }
 
     #[test]

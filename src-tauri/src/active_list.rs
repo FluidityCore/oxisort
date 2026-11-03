@@ -1,4 +1,4 @@
-//! Instance-owned active orders and publication receipts shared by UI and MCP.
+//! Instance-owned active orders and publication receipts shared by the UI and the CLI.
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -71,7 +71,7 @@ pub(crate) fn canonical_ids(adapter: &dyn GameAdapter, ids: &[String]) -> Vec<St
     ids.iter().map(|id| adapter.canonical_mod_id(id)).collect()
 }
 
-/// Keep copy selectors on disk while exposing stable ids to UI and MCP.
+/// Keep copy selectors on disk while exposing stable ids to the UI and the CLI.
 fn load_entries_unlocked(
     base: &Path,
     key: &str,

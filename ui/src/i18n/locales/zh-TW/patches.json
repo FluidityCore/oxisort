@@ -15,7 +15,7 @@
   "targetSearch": "依名稱或 id 新增模組",
   "removeTarget": "移除 {{name}}",
   "operations": "操作",
-  "operationsHelp": "PatchOperation 項目（<li Class=\"PatchOperation…\">）。可以在這裡撰寫，透過 MCP 伺服器請助手產生，或在下方建立。",
+  "operationsHelp": "PatchOperation 項目（<li Class=\"PatchOperation…\">）。可以在這裡撰寫，請使用 oxisort-cli 的助手產生，或在下方建立。",
   "validate": "檢查路徑",
   "check": {
     "matches_other": "找到 {{count}} 個節點",
