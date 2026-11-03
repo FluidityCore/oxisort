@@ -41,6 +41,20 @@ opening a PR that touches the UI or the Tauri commands.
 `bun install` also enables a pre-push hook (`.githooks/pre-push`) that runs
 `bun run verify`. Skip it once with `git push --no-verify`.
 
+## Installers and releases
+
+`bun run build` builds both Windows installers into `target/release/bundle/`:
+an NSIS `setup.exe`, installed per user without admin rights, and an `.msi`,
+installed for all users. Both install `oxisort-cli` next to the app and add
+that folder to the PATH (the user's for NSIS, the system's for the MSI), so
+agents can call `oxisort-cli` from any new terminal; uninstalling removes it.
+The installers aren't code-signed yet, so SmartScreen warns on first run.
+
+The app version is the workspace's (`Cargo.toml`). To release, bump it, merge
+to `main` and push a `v<version>` tag: the `Release` workflow builds the
+installers and attaches them to a draft GitHub Release to publish by hand.
+The app's update check reads that release.
+
 ## Steam integration
 
 Oxisort talks to Steam (for example, to unsubscribe from Workshop mods)
