@@ -36,6 +36,9 @@ jobs:
             exit 1
           fi
       - run: bun install --frozen-lockfile
+      # The Steam helper's build script reads `cargo metadata --offline`, which
+      # needs every dependency downloaded, not only the helper's.
+      - run: cargo fetch
       - run: bun run build
       - uses: actions/upload-artifact@v4
         with:
