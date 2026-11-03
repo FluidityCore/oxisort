@@ -15,7 +15,7 @@
   "targetSearch": "按名称或 id 添加模组",
   "removeTarget": "移除 {{name}}",
   "operations": "操作",
-  "operationsHelp": "PatchOperation 条目（<li Class=\"PatchOperation…\">）。可以在这里编写，通过 MCP 服务器让助手生成，或在下方构建。",
+  "operationsHelp": "PatchOperation 条目（<li Class=\"PatchOperation…\">）。可以在这里编写，让使用 oxisort-cli 的助手生成，或在下方构建。",
   "validate": "检查路径",
   "check": {
     "matches_other": "找到 {{count}} 个节点",

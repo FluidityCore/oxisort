@@ -15,7 +15,7 @@
   "targetSearch": "Ajouter un mod par nom ou id",
   "removeTarget": "Retirer {{name}}",
   "operations": "Opérations",
-  "operationsHelp": "Éléments PatchOperation (<li Class=\"PatchOperation…\">). Écrivez-les ici, demandez-les à un assistant via le serveur MCP ou construisez-les ci-dessous.",
+  "operationsHelp": "Éléments PatchOperation (<li Class=\"PatchOperation…\">). Écrivez-les ici, demandez-les à un assistant qui utilise oxisort-cli ou construisez-les ci-dessous.",
   "validate": "Vérifier les chemins",
   "check": {
     "matches_one": "trouve {{count}} nœud",

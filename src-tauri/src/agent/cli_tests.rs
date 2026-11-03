@@ -1,0 +1,141 @@
+use super::*;
+
+fn call(args: &[&str]) -> (&'static str, Value) {
+    let cli = Cli::try_parse_from(std::iter::once("oxisort-cli").chain(args.iter().copied()))
+        .expect("arguments parse");
+    let (tool, args) = tool_call(cli.command).expect("tool call");
+    (tool, Value::Object(args))
+}
+
+#[test]
+fn mod_listing_filters_map_to_the_list_tool() {
+    let (tool, args) = call(&[
+        "mods",
+        "list",
+        "--text",
+        "harmony",
+        "--inactive",
+        "--limit",
+        "10",
+    ]);
+    assert_eq!(tool, "list_mods");
+    assert_eq!(
+        args,
+        json!({ "text": "harmony", "active": false, "offset": 0, "limit": 10 })
+    );
+    assert_eq!(
+        call(&["mods", "get", "a.b"]),
+        ("get_mod", json!({ "id": "a.b" }))
+    );
+}
+
+#[test]
+fn a_note_only_sends_the_options_given_and_none_clears_the_color() {
+    assert_eq!(call(&["mods", "note", "a.b"]).1, json!({ "id": "a.b" }));
+    let (_, args) = call(&[
+        "mods",
+        "note",
+        "a.b",
+        "--tags",
+        "qol,ui",
+        "--color",
+        "none",
+        "--comment",
+        "",
+    ]);
+    assert_eq!(
+        args,
+        json!({ "id": "a.b", "tags": ["qol", "ui"], "color": null, "comment": "" })
+    );
+    assert_eq!(
+        call(&["mods", "note", "a.b", "--tags", ""]).1["tags"],
+        json!([])
+    );
+}
+
+#[test]
+fn load_order_commands_map_to_the_draft_tools() {
+    assert_eq!(
+        call(&["list", "activate", "a", "b"]),
+        ("set_active", json!({ "ids": ["a", "b"], "active": true }))
+    );
+    assert_eq!(call(&["list", "deactivate", "a"]).1["active"], false);
+    assert_eq!(
+        call(&["list", "reorder", "b", "a"]),
+        ("reorder", json!({ "ids": ["b", "a"] }))
+    );
+    for (command, tool) in [
+        ("status", "status"),
+        ("sort", "sort"),
+        ("validate", "validate"),
+        ("save", "save"),
+        ("discard", "discard"),
+    ] {
+        assert_eq!(call(&["list", command]).0, tool);
+    }
+}
+
+#[test]
+fn search_and_patch_commands_map_to_their_tools() {
+    let (tool, args) = call(&["search", "Gun_Revolver", "--scope", "active", "--regex"]);
+    assert_eq!(tool, "search_files");
+    assert_eq!(
+        (args["scope"].clone(), args["regex"].clone()),
+        (json!("active"), json!(true))
+    );
+    let (tool, args) = call(&[
+        "patches",
+        "check",
+        "--xpath",
+        "Defs/ThingDef",
+        "--target",
+        "a",
+        "--target",
+        "b",
+    ]);
+    assert_eq!(
+        (tool, args),
+        (
+            "validate_xpath",
+            json!({ "xpath": "Defs/ThingDef", "targets": ["a", "b"] })
+        )
+    );
+    assert_eq!(
+        call(&["patches", "review", "p"]),
+        ("review_patch", json!({ "patch_id": "p" }))
+    );
+}
+
+#[test]
+fn a_patch_reads_its_operations_from_a_file() {
+    let file = std::env::temp_dir().join(format!("oxisort-cli-ops-{}.xml", std::process::id()));
+    std::fs::write(&file, "<li Class=\"PatchOperationRemove\"/>").unwrap();
+    let path = file.to_string_lossy().to_string();
+    let (tool, args) = call(&[
+        "patches",
+        "write",
+        "--title",
+        "T",
+        "--target",
+        "a",
+        "--operations",
+        &path,
+    ]);
+    std::fs::remove_file(&file).unwrap();
+    assert_eq!(tool, "write_patch");
+    assert_eq!(args["operations"], "<li Class=\"PatchOperationRemove\"/>");
+    assert!(args.get("patch_id").is_none());
+}
+
+#[test]
+fn unknown_commands_and_missing_arguments_are_refused() {
+    for args in [
+        vec!["mods", "fly"],
+        vec!["list", "activate"],
+        vec!["patches", "check", "--xpath", "x"],
+    ] {
+        let parsed =
+            Cli::try_parse_from(std::iter::once("oxisort-cli").chain(args.iter().copied()));
+        assert!(parsed.is_err(), "{args:?}");
+    }
+}

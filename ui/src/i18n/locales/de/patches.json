@@ -15,7 +15,7 @@
   "targetSearch": "Mod per Name oder ID hinzufügen",
   "removeTarget": "{{name}} entfernen",
   "operations": "Operationen",
-  "operationsHelp": "PatchOperation-Einträge (<li Class=\"PatchOperation…\">). Schreib sie hier, lass sie dir über den MCP-Server von einem Assistenten schreiben oder bau sie unten zusammen.",
+  "operationsHelp": "PatchOperation-Einträge (<li Class=\"PatchOperation…\">). Schreib sie hier, lass sie einen Assistenten mit oxisort-cli schreiben oder bau sie unten zusammen.",
   "validate": "Pfade prüfen",
   "check": {
     "matches_one": "findet {{count}} Knoten",

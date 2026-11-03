@@ -1,4 +1,4 @@
-//! MCP tools over the instance's patch mod: an assistant reads definitions,
+//! Agent tools over the instance's patch mod: an assistant reads definitions,
 //! checks paths and writes patches, but only inside the patch mod.
 
 use serde::Deserialize;

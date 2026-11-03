@@ -15,7 +15,7 @@
   "targetSearch": "Adicionar um mod por nome ou id",
   "removeTarget": "Remover {{name}}",
   "operations": "Operações",
-  "operationsHelp": "Itens PatchOperation (<li Class=\"PatchOperation…\">). Escreva-os aqui, peça a um assistente pelo servidor MCP ou monte-os abaixo.",
+  "operationsHelp": "Itens PatchOperation (<li Class=\"PatchOperation…\">). Escreva-os aqui, peça a um assistente que use o oxisort-cli ou monte-os abaixo.",
   "validate": "Verificar caminhos",
   "check": {
     "matches_one": "encontra {{count}} nó",

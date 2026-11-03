@@ -15,7 +15,7 @@
   "targetSearch": "Add a mod by name or id",
   "removeTarget": "Remove {{name}}",
   "operations": "Operations",
-  "operationsHelp": "PatchOperation items (<li Class=\"PatchOperation…\">). Write them here, ask an assistant through the MCP server, or build them below.",
+  "operationsHelp": "PatchOperation items (<li Class=\"PatchOperation…\">). Write them here, ask an assistant to write them with oxisort-cli, or build them below.",
   "validate": "Check paths",
   "check": {
     "matches_one": "finds {{count}} node",
