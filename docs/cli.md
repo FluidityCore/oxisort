@@ -53,6 +53,9 @@ como `rimworld@medieval`.
 | `patches check --xpath X --target <mod>…` | Cuántos nodos encuentra un XPath en los mods objetivo. |
 | `patches write --target <mod>… --operations <archivo\|-> [--title T] [--id P]` | Crea o reemplaza (con `--id`) un parche a partir de elementos `<li Class="PatchOperation…">`. Oxisort los envuelve en `PatchOperationFindMod` y hace que el mod de parches cargue después. Si el mod de parches es nuevo, actívalo con `list activate` y `list save`. |
 | `patches delete <id>` / `patches review <id>` | Borra un parche, o lo marca como revisado tras actualizarse sus objetivos. |
+| `log files` | Registros del juego (`Player.log`, `Player-prev.log`), el más reciente primero. |
+| `log problems [--file F]` | Resumen del registro: cuántos errores, avisos y excepciones hay, qué mods nombran los errores y los problemas agrupados por mensaje (errores primero). Empieza por aquí. |
+| `log read [--file F] [--kind all\|error\|warning\|exception\|key-conflict\|mod-problem] [--text T] [--offset N] [--limit N]` | Las entradas del registro, filtradas y paginadas; cada error trae su traza y los mods que nombra. |
 
 Filtros de `search`: `--data-files-only`, `--skip-translations`, `--skip-git`,
 `--skip-source` y `--skip-textures`.
@@ -68,6 +71,10 @@ oxisort-cli list activate brrainz.harmony
 oxisort-cli list sort
 oxisort-cli list validate
 oxisort-cli list save
+
+# ¿Por qué falla la partida?
+oxisort-cli log problems
+oxisort-cli log read --kind exception --text CombatExtended
 
 # Un parche desde la entrada estándar
 oxisort-cli patches check --xpath 'Defs/ThingDef[defName="Gun_Revolver"]/statBases/Mass' --target ludeon.rimworld
