@@ -15,7 +15,7 @@
   "targetSearch": "名前または id で Mod を追加",
   "removeTarget": "{{name}} を外す",
   "operations": "操作",
-  "operationsHelp": "PatchOperation の項目（<li Class=\"PatchOperation…\">）。ここに書くか、MCP サーバー経由でアシスタントに頼むか、下で組み立ててください。",
+  "operationsHelp": "PatchOperation の項目（<li Class=\"PatchOperation…\">）。ここに書くか、oxisort-cli を使うアシスタントに頼むか、下で組み立ててください。",
   "validate": "パスを確認",
   "check": {
     "matches_other": "{{count}} 個のノードが見つかります",

@@ -1,42 +1,57 @@
-//! Local MCP server. Draft load orders are private to this connection.
+//! The tools an agent (or a person) uses to manage mods from a terminal,
+//! through the `oxisort-cli` binary. A load order being edited is a draft:
+//! nothing reaches the game until `list save`, and the draft is kept on disk
+//! between commands so each one can run in its own process.
+mod cli;
 mod notes;
 mod patches;
-mod protocol;
-mod schema;
 mod search;
 mod session;
 #[cfg(test)]
 mod tests;
 
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
-use rmcp::ServiceExt;
 use serde_json::Value;
 
 use crate::error::CommandError;
 use crate::state::AppState;
 
-pub use protocol::McpServer;
+pub use cli::main;
 
-impl McpServer {
+/// Runs the tools against one config folder, as the app sees it.
+pub struct Agent {
+    session: Mutex<session::Session>,
+}
+
+impl Agent {
     pub fn new(config_dir: PathBuf) -> Self {
-        Self::from_state(AppState::new(config_dir))
-    }
-
-    fn from_state(state: AppState) -> Self {
         Self {
-            session: Arc::new(Mutex::new(session::Session::new(state))),
+            session: Mutex::new(session::Session::new(AppState::new(config_dir))),
         }
     }
 
-    /// The same dispatcher serves the wire protocol and fixture tests.
+    /// Runs one tool with the draft held in memory, as a long-lived session does.
     pub fn execute(&self, name: &str, arguments: Value) -> Result<Value, CommandError> {
-        let mut session = self
-            .session
+        self.lock()?.execute(name, arguments)
+    }
+
+    /// Runs one tool with the game's draft read from disk first and written back after,
+    /// so separate processes share it.
+    pub fn execute_persisted(&self, name: &str, arguments: Value) -> Result<Value, CommandError> {
+        let mut session = self.lock()?;
+        let key = session::target_key(&arguments)?;
+        session.restore(&key);
+        let result = session.execute(name, arguments);
+        session.persist(&key)?;
+        result
+    }
+
+    fn lock(&self) -> Result<std::sync::MutexGuard<'_, session::Session>, CommandError> {
+        self.session
             .lock()
-            .map_err(|error| CommandError::Internal(error.to_string()))?;
-        session.execute(name, arguments)
+            .map_err(|error| CommandError::Internal(error.to_string()))
     }
 }
 
@@ -73,13 +88,4 @@ fn config_root() -> Result<PathBuf, String> {
         .filter(|path| path.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
         .ok_or_else(|| "config directory is unavailable; set OXISORT_CONFIG_DIR".into())
-}
-
-pub async fn serve(config_dir: PathBuf) -> Result<(), String> {
-    let service = McpServer::new(config_dir)
-        .serve(rmcp::transport::stdio())
-        .await
-        .map_err(|error| error.to_string())?;
-    service.waiting().await.map_err(|error| error.to_string())?;
-    Ok(())
 }

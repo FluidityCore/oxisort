@@ -15,7 +15,7 @@
   "targetSearch": "Ad veya id ile mod ekle",
   "removeTarget": "{{name}} kaldır",
   "operations": "İşlemler",
-  "operationsHelp": "PatchOperation öğeleri (<li Class=\"PatchOperation…\">). Buraya yaz, MCP sunucusu üzerinden bir asistana yazdır ya da aşağıda oluştur.",
+  "operationsHelp": "PatchOperation öğeleri (<li Class=\"PatchOperation…\">). Buraya yaz, oxisort-cli kullanan bir asistana yazdır ya da aşağıda oluştur.",
   "validate": "Yolları denetle",
   "check": {
     "matches_one": "{{count}} düğüm buluyor",
