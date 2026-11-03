@@ -3,6 +3,7 @@
 //! nothing reaches the game until `list save`, and the draft is kept on disk
 //! between commands so each one can run in its own process.
 mod cli;
+mod log;
 mod notes;
 mod patches;
 mod search;

@@ -151,7 +151,7 @@ pub async fn export_log_lines(
     Ok(Some(shown))
 }
 
-pub(super) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
+pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
     let adapter = state.adapter(game_id)?;
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
     adapter
