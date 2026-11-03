@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "强调色",
     "default": "中性",
+    "oxide": "铁锈",
     "blue": "蓝色",
     "green": "绿色",
     "rose": "玫瑰色",
@@ -20,7 +21,8 @@
     "orange": "橙色",
     "slate": "石板灰",
     "nord": "Nord",
-    "contrast": "高对比度"
+    "contrast": "高对比度",
+    "custom": "自定义"
   },
   "font_family": {
     "label": "字体",
@@ -35,5 +37,59 @@
     "medium": "中",
     "large": "大",
     "extra_large": "特大"
+  },
+  "custom_accent": {
+    "label": "自定义颜色"
+  },
+  "ui_scale": {
+    "label": "界面缩放",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "密度",
+    "compact": "紧凑",
+    "comfortable": "舒适",
+    "spacious": "宽松"
+  },
+  "corners": {
+    "label": "边角",
+    "sharp": "直角",
+    "rounded": "圆角",
+    "round": "大圆角"
+  },
+  "game_backdrop": {
+    "label": "背景显示游戏美术",
+    "help": "在应用背后淡化显示当前游戏的美术图。"
+  },
+  "reduce_motion": {
+    "label": "减少动画",
+    "help": "关闭过渡和动画效果。"
+  },
+  "groups": {
+    "theme": "主题与颜色",
+    "text": "文字",
+    "layout": "界面",
+    "effects": "效果",
+    "layoutHelp": "缩放会放大包括图片在内的一切；密度改变间距和行高。"
+  },
+  "preview": {
+    "title": "预览",
+    "active": "已启用",
+    "update": "更新",
+    "text": "应用中的普通文字是这样的。",
+    "muted": "次要文字是这样的。",
+    "warning": "有 3 个模组可以更新。"
+  },
+  "reset": "重置外观",
+  "backdrop_strength": {
+    "label": "强度",
+    "subtle": "淡",
+    "medium": "中",
+    "strong": "强"
   }
 }

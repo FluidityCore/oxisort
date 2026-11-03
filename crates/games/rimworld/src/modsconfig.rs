@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use oxisort_core::{AdapterError, GamePaths};
 use roxmltree::{Document, Node};
 
-use crate::{official, paths};
+use crate::{mod_ids, official, paths};
 
 const FILE_NAME: &str = "ModsConfig.xml";
 /// Timestamped backups kept next to the file; older ones are deleted.
@@ -23,6 +23,16 @@ pub(crate) const BASE_GAME_ID: &str = "ludeon.rimworld";
 
 /// Active package ids, lowercased, in load order.
 pub fn parse_active(xml: &str) -> Result<Vec<String>, String> {
+    let mut seen = std::collections::HashSet::new();
+    Ok(parse_entries(xml)?
+        .iter()
+        .map(|id| mod_ids::canonical(id))
+        .filter(|id| seen.insert(id.clone()))
+        .collect())
+}
+
+/// External entries retain copy selectors until the installed copies are resolved.
+pub(crate) fn parse_entries(xml: &str) -> Result<Vec<String>, String> {
     let doc = Document::parse(xml.trim_start_matches('\u{feff}')).map_err(|e| e.to_string())?;
     Ok(active_node(&doc).map(list_ids).unwrap_or_default())
 }
@@ -149,6 +159,17 @@ fn escape(text: &str) -> String {
 }
 
 pub fn read(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
+    read_with(paths, parse_active)
+}
+
+pub(crate) fn read_entries(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
+    read_with(paths, parse_entries)
+}
+
+fn read_with(
+    paths: &GamePaths,
+    parse: fn(&str) -> Result<Vec<String>, String>,
+) -> Result<Option<Vec<String>>, AdapterError> {
     let Some(path) = file_path(paths) else {
         return Ok(None);
     };
@@ -157,21 +178,25 @@ pub fn read(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(io_error(&path, error)),
     };
-    parse_active(&xml)
+    parse(&xml)
         .map(Some)
         .map_err(|message| malformed(&path, message))
 }
 
 /// Backs up the current file, then writes through a temporary file and a
 /// rename so a crash can't leave a half-written list. Without a file there is
-/// nothing to back up: the game never created it, so this does.
+/// nothing to back up: the game never created it, so this does. A file that
+/// can't be parsed is never overwritten: it fails with `Malformed` naming the
+/// file, and the caller may move it aside so the next write creates it again.
 pub fn write(paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
     let path = file_path(paths)
         .ok_or_else(|| malformed(Path::new(FILE_NAME), "no config folder".into()))?;
     let xml = match fs::read_to_string(&path) {
         Ok(xml) => xml,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return persist(&path, &new_file(paths, ids));
+            persist(&path, &new_file(paths, ids))?;
+            prune_backups(&path);
+            return Ok(());
         }
         Err(error) => return Err(io_error(&path, error)),
     };
@@ -423,6 +448,41 @@ mod tests {
         assert_eq!(parse_active(&xml).expect("valid"), ["a"]);
     }
 
+    const DAMAGED: &str = "<ModsConfigData><activeMods><li>a</li>";
+
+    #[test]
+    fn write_refuses_a_damaged_file_and_names_it() {
+        let tmp = TempDir::new("modsconfig-damaged");
+        tmp.write("Config/ModsConfig.xml", DAMAGED);
+        let paths = game_without_config(&tmp);
+
+        let error = write(&paths, &ids(&["a"])).expect_err("damaged");
+
+        let file = tmp.path().join("Config/ModsConfig.xml");
+        assert!(matches!(&error, AdapterError::Malformed { path, .. } if *path == file));
+        assert_eq!(fs::read_to_string(file).expect("untouched"), DAMAGED);
+    }
+
+    #[test]
+    fn a_damaged_file_moved_aside_is_created_again_with_version_and_expansions() {
+        let tmp = TempDir::new("modsconfig-regenerate");
+        tmp.write("Config/ModsConfig.xml", DAMAGED);
+        let paths = game_without_config(&tmp);
+        let file = tmp.path().join("Config/ModsConfig.xml");
+        let kept = tmp.path().join("Config/ModsConfig.xml.1.bak");
+        fs::rename(&file, &kept).expect("moved aside");
+
+        write(&paths, &ids(&["ludeon.rimworld", "test.mod.a"])).expect("regenerates");
+
+        let xml = fs::read_to_string(file).expect("new file");
+        assert_eq!(
+            parse_active(&xml).expect("valid"),
+            ["ludeon.rimworld", "test.mod.a"]
+        );
+        assert!(xml.contains("<version>1.7.4985 rev1269</version>"));
+        assert!(xml.contains("<li>ludeon.rimworld.royalty</li>"));
+        assert_eq!(fs::read_to_string(kept).expect("kept"), DAMAGED);
+    }
     #[test]
     fn write_without_a_config_folder_fails() {
         let tmp = TempDir::new("modsconfig-noconfig");

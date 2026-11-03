@@ -17,6 +17,7 @@
     "game": "Game folder",
     "config": "Game config",
     "logs": "Logs",
+    "appLogs": "Oxisort logs",
     "modRoot": "Mods: {{source}}",
     "app": "Oxisort config"
   },
@@ -33,13 +34,23 @@
     "importLink": "Import from link…",
     "share": "Share on Rentry",
     "importLinkTitle": "Import from link",
-    "importLinkHelp": "Paste a Rentry list or Steam Workshop collection link or collection ID.",
+    "importLinkHelp": "Paste a Rentry or PrivateBin list link, or a Steam Workshop collection link or ID.",
     "linkLabel": "List link",
     "sharedTitle": "Shared on Rentry",
-    "sharedHelp": "Save the edit code if you need to edit this list later.",
-    "editCode": "Edit code:",
-    "copyUrl": "Copy URL",
-    "open": "Open list…"
+    "sharedHelp": "Your list is online. Anyone with the link can open it.",
+    "copyUrl": "Copy link",
+    "open": "Open list…",
+    "urlLabel": "Link",
+    "editCodeLabel": "Edit code",
+    "copyCode": "Copy edit code",
+    "copyBoth": "Copy link and code",
+    "copied": "Copied",
+    "done": "Done",
+    "editCodeWarning": "Rentry won't show this code again. Save it: without it you can't edit or delete this list.",
+    "shareTagged": "Share list (with tags)",
+    "includeComments": "Include comments",
+    "privateTitle": "Shared on PrivateBin",
+    "privateHelp": "Encrypted before uploading. Anyone with the complete link can open it for one week. Keep the key after # in the link."
   },
   "clear": {
     "menu": "Clear active list…",
@@ -63,6 +74,7 @@
     "clean": "Delete optimized textures of active mods…"
   },
   "checkUpdates": "Check for mod updates",
+  "updateAll": "Update all mods",
   "browseWorkshop": "Browse Workshop",
   "rescan": "Rescan",
   "sort": "Sort",
@@ -70,6 +82,7 @@
   "settings": "Settings…",
   "myRules": "My rules",
   "log": "Log",
+  "viewLog": "View log",
   "troubleshooting": "Troubleshooting",
   "fileSearch": "Search in files…",
   "unsavedChanges": "Unsaved changes",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "Check for Oxisort updates",
   "steamcmd": "SteamCMD",
-  "downloadList": "Download list ({{count}})"
+  "downloadList": "Download list ({{count}})",
+  "exchange": {
+    "json": "Export mods as JSON…",
+    "markdown": "Export mods as Markdown…",
+    "import": "Import notes from JSON…",
+    "help": "Review changes before applying. Only tags, colors and comments change; the active list and its order are preserved.",
+    "affected": "{{count}} affected mods",
+    "unknown": "Unknown mod ids: {{ids}}. Nothing will be applied.",
+    "added": "Added tags: {{tags}}",
+    "removed": "Removed tags: {{tags}}",
+    "before": "Before",
+    "after": "After",
+    "apply": "Apply notes",
+    "applied": "Notes imported",
+    "exported": "Mods exported to {{path}}",
+    "invalid": "Invalid notes JSON: {{detail}}",
+    "stale": "Notes changed since this preview. Open the file again to review the latest changes."
+  },
+  "noteReview": {
+    "title": "Review shared notes",
+    "help": "Some mods already have your own notes. Pick what to keep for each one. Nothing changes until you apply; the list and its order are already imported.",
+    "unionHelp": "Merge keeps your color, joins both comments and combines the tags.",
+    "use_mine": "Keep mine",
+    "use_shared": "Use shared",
+    "use_union": "Merge both",
+    "mine": "Mine",
+    "shared": "Shared",
+    "empty": "None",
+    "resultComment": "Resulting comment",
+    "keep": "Keep",
+    "add": "Add",
+    "remove": "Remove"
+  },
+  "views": {
+    "files": "Files",
+    "workshop": "Workshop",
+    "patches": "Patches"
+  }
 }

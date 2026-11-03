@@ -25,6 +25,16 @@ export const commands = {
 	 *  else: dividers and notes live in Oxisort's own config.
 	 */
 	saveActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("save_active", { gameId, activeIds })),
+	/**
+	 *  Saves like `save_active`, but a game file that can't be parsed is kept as a
+	 *  backup and created again. The UI calls it only after the user agreed.
+	 */
+	regenerateActive: (gameId: string, activeIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("regenerate_active", { gameId, activeIds })),
+	/**
+	 *  Returns the migration notice once per instance, after a successful scan, only
+	 *  while another instance of the game shares the game's config folder.
+	 */
+	takeActiveListNotice: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("take_active_list_notice", { gameId })),
 	/**  The lists saved so far, newest first. */
 	listHistory: (gameId: string) => typedError<Snapshot_Serialize[], CommandError>(__TAURI_INVOKE("list_history", { gameId })),
 	/**  Sets the note of one saved list (by its `id`); a blank note clears it. */
@@ -38,14 +48,33 @@ export const commands = {
 	setHistoryLimit: (gameId: string, limit: number) => typedError<number, CommandError>(__TAURI_INVOKE("set_history_limit", { gameId, limit })),
 	/**  Every registered game, in registry order, with whether it was found. */
 	listGames: () => typedError<GameEntry[], CommandError>(__TAURI_INVOKE("list_games")),
+	/**  Reads only artwork discovered in the local Steam cache. */
+	gameArt: (gameId: string, kind: GameArtKind) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("game_art", { gameId, kind })),
 	/**  The game the user last picked, unless it is no longer registered. */
 	selectedGame: () => __TAURI_INVOKE<string | null>("selected_game"),
 	/**  Remembers `game_id` as the selected game across restarts. */
 	selectGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("select_game", { gameId })),
 	/**  The instances of the game `game_id` names (an instance key works too). */
 	listInstances: (gameId: string) => typedError<Instance[], CommandError>(__TAURI_INVOKE("list_instances", { gameId })),
+	reorderInstances: (gameId: string, keys: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("reorder_instances", { gameId, keys })),
+	/**  Card details from each instance's resolved paths; unavailable fields stay null. */
+	listInstanceSummaries: (gameId: string) => typedError<InstanceSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_instance_summaries", { gameId })),
+	setInstanceCover: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("set_instance_cover", { gameId })),
+	clearInstanceCover: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_instance_cover", { gameId })),
+	instanceCover: (gameId: string) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("instance_cover", { gameId })),
 	/**  Makes an instance of the game `game_id` names, started as `seed` says. */
 	createInstance: (gameId: string, name: string, seed: Seed) => typedError<Instance, CommandError>(__TAURI_INVOKE("create_instance", { gameId, name, seed })),
+	/**
+	 *  Makes an instance of the game `game_id` names with the folders of `from` and
+	 *  the list `origin` names as its own. A file or saved game is asked for first;
+	 *  `None` if the user cancelled. If the list can't be read, nothing is created.
+	 */
+	createInstanceFromList: (gameId: string, name: string, from: string, origin: ListOrigin) => typedError<Instance | null, CommandError>(__TAURI_INVOKE("create_instance_from_list", { gameId, name, from, origin })),
+	/**  What the instance `game_id` imported from a list still has to review, once. */
+	takePendingImport: (gameId: string) => typedError<PendingImport_Serialize | null, CommandError>(__TAURI_INVOKE("take_pending_import", { gameId })),
+	/**  Converts an existing instance to a separate installation with its own data. */
+	separateInstance: (gameId: string, gameDir: string, copyConfig: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("separate_instance", { gameId, gameDir, copyConfig })),
+	pickInstanceGameDir: () => typedError<string | null, CommandError>(__TAURI_INVOKE("pick_instance_game_dir")),
 	renameInstance: (gameId: string, name: string) => typedError<Instance, CommandError>(__TAURI_INVOKE("rename_instance", { gameId, name })),
 	/**
 	 *  Deletes the instance `game_id` with its settings, history and lists. The
@@ -67,7 +96,9 @@ export const commands = {
 	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
+	setStartOnGamesScreen: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_start_on_games_screen", { enabled })),
 	setCheckUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_updates_on_start", { enabled })),
+	setCheckModUpdatesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_check_mod_updates_on_start", { enabled })),
 	/**  Saves the interface language; `None` (or a blank one) follows the system's. */
 	setLanguage: (language: string | null) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_language", { language })),
 	/**  Saves how the app looks (theme, colors, font and font size). */
@@ -83,6 +114,8 @@ export const commands = {
 	setDatabaseSource: (gameId: string, database: Database, source: DatabaseSource) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_database_source", { gameId, database, source })),
 	setUpdateDatabasesOnStart: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_update_databases_on_start", { enabled })),
 	setWatchModFolders: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_watch_mod_folders", { enabled })),
+	/**  Turns the diagnostic log on or off. It applies at once, with no restart. */
+	setDiagnosticLog: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_diagnostic_log", { enabled })),
 	/**
 	 *  Starts watching the mod folders the last scan of `game_id` found, and the
 	 *  Workshop `.acf` files, and returns at once. After each burst of changes
@@ -121,6 +154,11 @@ export const commands = {
 	 *  metadata must not be able to launch other kinds of links.
 	 */
 	openModUrl: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_mod_url", { gameId, modId })),
+	/**
+	 *  Opens a link found in text the app only displays, such as a mod's
+	 *  description. Only web pages, like [`open_mod_url`].
+	 */
+	openWebUrl: (url: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_web_url", { url })),
 	/**
 	 *  Moves the folders of scanned local mods to the recycle bin. Nothing is
 	 *  deleted if any id isn't scanned or comes from a protected source.
@@ -177,6 +215,15 @@ export const commands = {
 	 *  scanned mod's folder are left out, so the UI can't have others measured.
 	 */
 	copyStats: (gameId: string, paths: string[]) => typedError<{ [key in string]: FolderStats_Serialize }, CommandError>(__TAURI_INVOKE("copy_stats", { gameId, paths })),
+	chooseModCopy: (gameId: string, modId: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("choose_mod_copy", { gameId, modId, path })),
+	patchOverview: (gameId: string) => typedError<PatchOverview_Serialize, CommandError>(__TAURI_INVOKE("patch_overview", { gameId })),
+	readPatch: (gameId: string, id: string) => typedError<PatchDraft_Serialize, CommandError>(__TAURI_INVOKE("read_patch", { gameId, id })),
+	savePatch: (gameId: string, draft: PatchDraft_Deserialize) => typedError<SavedPatch_Serialize, CommandError>(__TAURI_INVOKE("save_patch", { gameId, draft })),
+	deletePatch: (gameId: string, id: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_patch", { gameId, id })),
+	markPatchReviewed: (gameId: string, id: string) => typedError<null, CommandError>(__TAURI_INVOKE("mark_patch_reviewed", { gameId, id })),
+	listModDefs: (gameId: string, modId: string) => typedError<DefEntry[], CommandError>(__TAURI_INVOKE("list_mod_defs", { gameId, modId })),
+	readModDef: (gameId: string, modId: string, kind: string, name: string) => typedError<string, CommandError>(__TAURI_INVOKE("read_mod_def", { gameId, modId, kind, name })),
+	checkPatchPath: (gameId: string, path: string, targets: string[]) => typedError<PathCheck, CommandError>(__TAURI_INVOKE("check_patch_path", { gameId, path, targets })),
 	/**  Saves whether the panels open by themselves after a scan that finds something to review. */
 	setReviewIntegrityAfterScan: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_review_integrity_after_scan", { gameId, enabled })),
 	/**  Saves the folders of unreadable mods the user doesn't want to be told about. */
@@ -228,6 +275,9 @@ export const commands = {
 	 *  command runs on the main thread and deadlocks the new webview (it stays blank).
 	 */
 	openWorkshopBrowser: (gameId: string, labels: ToolbarLabels) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_browser", { gameId, labels })),
+	collectionSelection: (gameId: string, activeIds: string[]) => typedError<Selection, CommandError>(__TAURI_INVOKE("collection_selection", { gameId, activeIds })),
+	savedWorkshopCollection: (gameId: string) => typedError<CollectionDetails_Serialize | null, CommandError>(__TAURI_INVOKE("saved_workshop_collection", { gameId })),
+	exportWorkshopCollection: (gameId: string, activeIds: string[], details: CollectionDetails_Deserialize) => typedError<CollectionOutcome_Serialize, CommandError>(__TAURI_INVOKE("export_workshop_collection", { gameId, activeIds, details })),
 	/**
 	 *  The items to subscribe to for a Workshop page: the children of a
 	 *  collection, or the item itself.
@@ -329,14 +379,22 @@ export const commands = {
 	 *  returns what was kept.
 	 */
 	saveModNote: (gameId: string, modId: string, note: ModNote_Deserialize) => typedError<ModNote_Serialize, CommandError>(__TAURI_INVOKE("save_mod_note", { gameId, modId, note })),
+	/**  Exports all scanned mods with the current, possibly unsaved, active order. */
+	exportModContext: (gameId: string, active: string[], format: ContextFormat) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_mod_context", { gameId, active, format })),
+	/**  Reads and validates without writing; unknown ids remain visible in the preview. */
+	previewModNotes: (gameId: string) => typedError<PendingNotes_Serialize | null, CommandError>(__TAURI_INVOKE("preview_mod_notes", { gameId })),
+	/**  Revalidates the confirmed preview and saves the complete set in one operation. */
+	applyModNotes: (gameId: string, pending: PendingNotes_Deserialize) => typedError<ListNotes_Serialize, CommandError>(__TAURI_INVOKE("apply_mod_notes", { gameId, pending })),
 	/**  Asks for a mod list file and reads it. `None` if the user cancelled. */
 	importModList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_mod_list", { gameId })),
-	/**  Downloads a Rentry list and uses the same installed/missing split as file imports. */
-	importRentryList: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_rentry_list", { gameId, link })),
+	/**  Reads legacy reports and versioned lists from Rentry or PrivateBin. */
+	importRentryList: (gameId: string, link: string) => typedError<LinkedList_Serialize, CommandError>(__TAURI_INVOKE("import_rentry_list", { gameId, link })),
 	/**  Imports Steam collection children by installed Workshop metadata and catalog ids. */
 	importWorkshopCollection: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_workshop_collection", { gameId, link })),
 	/**  Publishes the report currently shown in the UI. */
 	shareRentryList: (text: string) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_rentry_list", { text })),
+	/**  Shares the unsaved order with annotations, encrypted before upload. */
+	shareAnnotatedList: (gameId: string, active: string[], includeComments: boolean) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_annotated_list", { gameId, active, includeComments })),
 	/**
 	 *  Asks where to save and writes `ids` as a mod list file. Returns the file's
 	 *  path, or `None` if the user cancelled.
@@ -398,10 +456,19 @@ export const commands = {
 	/**  Whether the game's executable or Oxisort's own launched child is alive. */
 	isGameRunning: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("is_game_running", { gameId })),
 	/**
-	 *  Asks the remote catalog about every installed mod that comes from it and
-	 *  returns the ones with a newer version. Needs a scanned game.
+	 *  Asks every source of updates (the remote catalog for the mods that come
+	 *  from it, and the GitHub repositories of the mods installed from there) about
+	 *  the installed mods, and returns the ones with a newer version. Needs a
+	 *  scanned game.
 	 */
-	checkModUpdates: (gameId: string) => typedError<ModUpdate[], CommandError>(__TAURI_INVOKE("check_mod_updates", { gameId })),
+	checkModUpdates: (gameId: string) => typedError<AvailableUpdates_Serialize, CommandError>(__TAURI_INVOKE("check_mod_updates", { gameId })),
+	/**
+	 *  Updates the GitHub mods to their latest release and downloads the newer
+	 *  Workshop items, with SteamCMD when it is installed and through Steam if not.
+	 *  A SteamCMD download goes on in the background: follow it with
+	 *  `steamcmd_download_status`.
+	 */
+	updateAllMods: (gameId: string, githubIds: string[], workshopIds: string[]) => typedError<UpdateAllReport_Serialize, CommandError>(__TAURI_INVOKE("update_all_mods", { gameId, githubIds, workshopIds })),
 	/**  Opens the page of a mod listed by the last [`check_mod_updates`]. */
 	openUpdatePage: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_update_page", { gameId, modId })),
 	/**  The game's log files, newest first. */
@@ -423,6 +490,11 @@ export const commands = {
 	 *  encrypted here first, and returns the link that opens it.
 	 */
 	uploadLog: (gameId: string, name: string) => typedError<string, CommandError>(__TAURI_INVOKE("upload_log", { gameId, name })),
+	/**
+	 *  Asks where to save, then writes `text` (the lines the UI shows, already
+	 *  filtered) there. Returns the file's path, or `None` if the user cancelled.
+	 */
+	exportLogLines: (text: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("export_log_lines", { text })),
 	/**  The config file groups that can be reset, omitting groups with no files. */
 	listConfigResets: (gameId: string) => typedError<ConfigResetInfo[], CommandError>(__TAURI_INVOKE("list_config_resets", { gameId })),
 	/**
@@ -573,7 +645,11 @@ export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
 export type AppSettings_Deserialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game?: string | null,
+	/**  Start at the game library instead of reopening the selected instance. */
+	start_on_games_screen?: boolean,
 	check_updates_on_start?: boolean,
+	/**  Look for newer versions of the installed mods when a game's list loads. */
+	check_mod_updates_on_start?: boolean,
 	/**  Download the databases again in the background when the app starts. */
 	update_databases_on_start?: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
@@ -590,13 +666,19 @@ export type AppSettings_Deserialize = {
 	editor_args?: string,
 	/**  Scan again when the mod folders or the Workshop `.acf` change on disk. */
 	watch_mod_folders?: boolean,
+	/**  Log debug detail to Oxisort's log file, not only warnings and errors. */
+	diagnostic_log?: boolean,
 };
 
 /**  Settings that belong to the app, not to one game. */
 export type AppSettings_Serialize = {
 	/**  Id of the game the user last picked in the game selector. */
 	selected_game: string | null,
+	/**  Start at the game library instead of reopening the selected instance. */
+	start_on_games_screen: boolean,
 	check_updates_on_start: boolean,
+	/**  Look for newer versions of the installed mods when a game's list loads. */
+	check_mod_updates_on_start: boolean,
 	/**  Download the databases again in the background when the app starts. */
 	update_databases_on_start: boolean,
 	/**  Language of the interface (e.g. `en`, `es`); `None` follows the system's. */
@@ -613,6 +695,8 @@ export type AppSettings_Serialize = {
 	editor_args: string,
 	/**  Scan again when the mod folders or the Workshop `.acf` change on disk. */
 	watch_mod_folders: boolean,
+	/**  Log debug detail to Oxisort's log file, not only warnings and errors. */
+	diagnostic_log: boolean,
 };
 
 export type AppUpdate = {
@@ -629,16 +713,36 @@ export type Appearance = Appearance_Serialize | Appearance_Deserialize;
 export type Appearance_Deserialize = {
 	theme_mode?: ThemeMode,
 	color_theme?: ColorTheme,
+	/**  The accent of the `custom` color theme, as `#rrggbb`. */
+	custom_accent?: string,
 	font_family?: FontFamily,
 	font_size?: FontSize,
+	ui_scale?: UiScale,
+	density?: Density,
+	corners?: Corners,
+	/**  Show the open game's artwork, faded, behind the app. */
+	game_backdrop?: boolean,
+	backdrop_strength?: BackdropStrength,
+	/**  Turn off transitions and animations. */
+	reduce_motion?: boolean,
 };
 
 /**  The user's look-and-feel choices; the defaults are how the app always looked. */
 export type Appearance_Serialize = {
 	theme_mode: ThemeMode,
 	color_theme: ColorTheme,
+	/**  The accent of the `custom` color theme, as `#rrggbb`. */
+	custom_accent: string,
 	font_family: FontFamily,
 	font_size: FontSize,
+	ui_scale: UiScale,
+	density: Density,
+	corners: Corners,
+	/**  Show the open game's artwork, faded, behind the app. */
+	game_backdrop: boolean,
+	backdrop_strength: BackdropStrength,
+	/**  Turn off transitions and animations. */
+	reduce_motion: boolean,
 };
 
 /**  A downloadable file attached to a release. */
@@ -646,6 +750,28 @@ export type Asset = {
 	name: string,
 	size: number,
 };
+
+/**  The mods that have an update. */
+export type AvailableUpdates = AvailableUpdates_Serialize | AvailableUpdates_Deserialize;
+
+/**  The mods that have an update. */
+export type AvailableUpdates_Deserialize = {
+	workshop: ModUpdate[],
+	github: GithubUpdate[],
+	/**  Why GitHub couldn't be asked, when the Workshop could. */
+	github_error?: string | null,
+};
+
+/**  The mods that have an update. */
+export type AvailableUpdates_Serialize = {
+	workshop: ModUpdate[],
+	github: GithubUpdate[],
+	/**  Why GitHub couldn't be asked, when the Workshop could. */
+	github_error: string | null,
+};
+
+/**  How visible the game's artwork behind the app is. */
+export type BackdropStrength = "subtle" | "medium" | "strong";
 
 /**  A mod the catalog advises against downloading. */
 export type BlacklistedMod = {
@@ -669,6 +795,36 @@ export type CatalogStatus = {
 	mod_count: number,
 };
 
+export type CollectionDetails = CollectionDetails_Serialize | CollectionDetails_Deserialize;
+
+export type CollectionDetails_Deserialize = {
+	title: string,
+	description: string,
+	visibility: Visibility,
+	collection_id?: string | null,
+};
+
+export type CollectionDetails_Serialize = {
+	title: string,
+	description: string,
+	visibility: Visibility,
+	collection_id: string | null,
+};
+
+export type CollectionOutcome = CollectionOutcome_Serialize | CollectionOutcome_Deserialize;
+
+export type CollectionOutcome_Deserialize = {
+	collection_id: string,
+	error?: string | null,
+	needs_legal_agreement: boolean,
+};
+
+export type CollectionOutcome_Serialize = {
+	collection_id: string,
+	error: string | null,
+	needs_legal_agreement: boolean,
+};
+
 export type ColorTheme = 
 /**  The neutral palette the app ships with. */
 "default" | "blue" | "green" | "rose" | "amber" | "violet" | "teal" | "orange" | 
@@ -677,10 +833,20 @@ export type ColorTheme =
 /**  An arctic, bluish palette. */
 "nord" | 
 /**  Maximum text contrast, for low vision. */
-"contrast";
+"contrast" | 
+/**  Rust on warm iron, after the app's name. */
+"oxide" | 
+/**  The user's own accent, kept in [`Appearance::custom_accent`]. */
+"custom";
 
 /**  Errors sent to the frontend, tagged so the UI can react to each kind. */
 export type CommandError = 
+/**  Steamworks could not connect to the Steam client for collection export. */
+{ kind: "SteamNotRunning" } | 
+/**  A notes exchange file could not be parsed or validated. */
+{ kind: "InvalidNotes"; detail: string } | 
+/**  Notes changed since the import preview was shown. */
+{ kind: "NotesChanged" } | 
 /**  No adapter is registered for this game id. */
 { kind: "UnknownGame"; detail: string } | 
 /**  The game's installation couldn't be found. */
@@ -695,6 +861,14 @@ export type CommandError =
 { kind: "Cycle"; detail: string[][] } | 
 /**  Reading or writing a game file failed. */
 { kind: "File"; detail: string } | 
+/**
+ *  A game file Oxisort writes can't be parsed, so the list can't be saved into it.
+ *  The user may choose to regenerate it from the current list.
+ */
+{ kind: "DamagedGameFile"; detail: {
+	path: string,
+	message: string,
+} } | 
 /**  The copy of this game (by id) that Oxisort started is still running. */
 { kind: "AlreadyRunning"; detail: string } | 
 /**  A download failed (no connection, timeout, HTTP error…). */
@@ -724,6 +898,11 @@ export type ConfigResetResult = {
 	failed: ResetFailure[],
 };
 
+export type ContextFormat = "json" | "markdown";
+
+/**  How round cards, buttons and fields are. */
+export type Corners = "sharp" | "rounded" | "round";
+
 /**  The remote databases a game can have. */
 export type Database = "community_rules" | "catalog" | "replacements" | "no_version_warning";
 
@@ -747,6 +926,15 @@ export type DatabasesUpdate = {
 	failed: DatabaseFailure[],
 };
 
+/**  A definition a mod declares, which a patch can target. */
+export type DefEntry = {
+	/**  The definition's type, e.g. a game's kind of item or recipe. */
+	kind: string,
+	name: string,
+	/**  File that declares it, relative to the mod's folder. */
+	file: string,
+};
+
 /**  A mod whose folder couldn't be moved to the recycle bin. */
 export type DeleteFailure = {
 	mod_id: string,
@@ -757,6 +945,36 @@ export type DeleteResult = {
 	/**  Ids of the mods whose folder is now in the recycle bin. */
 	deleted: string[],
 	failed: DeleteFailure[],
+};
+
+/**  How tight paddings, gaps and row heights are. */
+export type Density = "compact" | "comfortable" | "spacious";
+
+/**  A dependency on another mod of the same game. */
+export type Dependency = Dependency_Serialize | Dependency_Deserialize;
+
+/**  A dependency on another mod of the same game. */
+export type Dependency_Deserialize = {
+	id: string,
+	/**
+	 *  An absent or inactive optional dependency does not need activating.
+	 *  When active, it still loads first and must meet `required_version`.
+	 */
+	optional?: boolean,
+	/**  Minimum mod version, interpreted only by the game's version comparator. */
+	required_version?: string | null,
+};
+
+/**  A dependency on another mod of the same game. */
+export type Dependency_Serialize = {
+	id: string,
+	/**
+	 *  An absent or inactive optional dependency does not need activating.
+	 *  When active, it still loads first and must meet `required_version`.
+	 */
+	optional: boolean,
+	/**  Minimum mod version, interpreted only by the game's version comparator. */
+	required_version: string | null,
 };
 
 /**  A named separator in the active list. */
@@ -860,7 +1078,9 @@ export type Folder = {
 	id: FolderId,
 };
 
-export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
+export type FolderId = { kind: "Game" } | { kind: "Config" } | { kind: "Logs" } | 
+/**  Oxisort's own log files. */
+{ kind: "AppLogs" } | { kind: "ModRoot"; label: string } | { kind: "App" };
 
 /**  What one walk over a mod's folder finds. */
 export type FolderStats = FolderStats_Serialize | FolderStats_Deserialize;
@@ -905,10 +1125,14 @@ export type FontFamily =
 
 export type FontSize = "small" | "medium" | "large" | "extra_large";
 
+export type GameArtKind = "hero" | "logo";
+
 /**  A registered game, as listed in the game selector. */
 export type GameEntry = {
 	/**  Whether the game's folders resolve, the same way a scan finds them. */
 	detected: boolean,
+	/**  Includes the Default instance. */
+	instance_count: number,
 } & GameInfo;
 
 /**  Identifies a supported game, e.g. `rimworld`. */
@@ -922,6 +1146,7 @@ export type GameInfo = {
 	steam: boolean,
 	/**  Whether the game's textures can be optimized. */
 	textures: boolean,
+	private_data: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -954,6 +1179,10 @@ export type GameSettings = GameSettings_Serialize | GameSettings_Deserialize;
 export type GameSettings_Deserialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir?: string | null,
+	/**  Data owned by this instance; forces a direct launch of its own installation. */
+	private_data_dir?: string | null,
+	/**  External mod folders retained when a game installation is copied elsewhere. */
+	extra_mod_roots?: ModRoot[],
 	/**  Start the game through Steam instead of running its executable. */
 	launch_via_steam?: boolean,
 	/**
@@ -994,8 +1223,8 @@ export type GameSettings_Deserialize = {
 	backup_saves_keep?: number | null,
 	/**
 	 *  Folder holding the game's config (e.g. its active mod list) instead of
-	 *  the one the game uses by default; `None` keeps the default. Lets each
-	 *  instance have its own.
+	 *  the one the game uses by default; `None` keeps the default. Active
+	 *  lists remain independent even when instances share this folder.
 	 */
 	config_dir?: string | null,
 	/**
@@ -1008,6 +1237,10 @@ export type GameSettings_Deserialize = {
 export type GameSettings_Serialize = {
 	/**  Game folder chosen by the user; `None` means auto-detect. */
 	game_dir: string | null,
+	/**  Data owned by this instance; forces a direct launch of its own installation. */
+	private_data_dir: string | null,
+	/**  External mod folders retained when a game installation is copied elsewhere. */
+	extra_mod_roots: ModRoot[],
 	/**  Start the game through Steam instead of running its executable. */
 	launch_via_steam: boolean,
 	/**
@@ -1048,8 +1281,8 @@ export type GameSettings_Serialize = {
 	backup_saves_keep: number | null,
 	/**
 	 *  Folder holding the game's config (e.g. its active mod list) instead of
-	 *  the one the game uses by default; `None` keeps the default. Lets each
-	 *  instance have its own.
+	 *  the one the game uses by default; `None` keeps the default. Active
+	 *  lists remain independent even when instances share this folder.
 	 */
 	config_dir: string | null,
 	/**
@@ -1080,6 +1313,10 @@ export type GithubReleases = {
 /**  A newer release of an installed mod. */
 export type GithubUpdate = {
 	mod_id: string,
+	name: string,
+	/**  The release installed now. */
+	installed: string,
+	/**  The newer release. */
 	tag: string,
 };
 
@@ -1119,6 +1356,31 @@ export type Instance = {
 	is_default: boolean,
 };
 
+/**  Card details, read separately so the instance selector stays cheap. */
+export type InstanceSummary = InstanceSummary_Serialize | InstanceSummary_Deserialize;
+
+/**  Card details, read separately so the instance selector stays cheap. */
+export type InstanceSummary_Deserialize = {
+	game_version?: string | null,
+	active_mod_count?: number | null,
+	/**  Last selection, as an ISO 8601 UTC date. */
+	last_used?: string | null,
+	last_played?: string | null,
+	played_seconds: number,
+	has_cover: boolean,
+} & Instance;
+
+/**  Card details, read separately so the instance selector stays cheap. */
+export type InstanceSummary_Serialize = {
+	game_version: string | null,
+	active_mod_count: number | null,
+	/**  Last selection, as an ISO 8601 UTC date. */
+	last_used: string | null,
+	last_played: string | null,
+	played_seconds: number,
+	has_cover: boolean,
+} & Instance;
+
 export type Issue = {
 	kind: IssueKind,
 	severity: Severity,
@@ -1133,6 +1395,8 @@ export type IssueKind =
 } } | "Incompatible" | 
 /**  The same id is installed more than once; `related` holds the paths. */
 "Duplicate" | "UnsupportedVersion" | 
+/**  `related` holds the dependency id, required version and active version. */
+"DependencyVersion" | 
 /**  The mod is placed before a mod it must load after (or vice versa). */
 "OrderViolation";
 
@@ -1158,6 +1422,25 @@ export type ItemStatus_Serialize = {
 	detail: string | null,
 };
 
+export type KnownIssue = {
+	id: string,
+	pattern: string,
+};
+
+export type LinkedList = LinkedList_Serialize | LinkedList_Deserialize;
+
+export type LinkedList_Deserialize = {
+	list: ImportedList,
+	notes: ListNotes_Deserialize,
+	conflicts: NoteConflict_Deserialize[],
+};
+
+export type LinkedList_Serialize = {
+	list: ImportedList,
+	notes: ListNotes_Serialize,
+	conflicts: NoteConflict_Serialize[],
+};
+
 export type ListNotes = ListNotes_Serialize | ListNotes_Deserialize;
 
 export type ListNotes_Deserialize = {
@@ -1174,6 +1457,17 @@ export type ListNotes_Serialize = {
 	mods: { [key in string]: ModNote_Serialize },
 };
 
+/**  Where a new instance's list comes from, as the dialog asks for it. */
+export type ListOrigin = 
+/**  A Rentry or PrivateBin link. */
+{ kind: "Link"; link: string } | 
+/**  A Steam Workshop collection, by URL or id. */
+{ kind: "Collection"; link: string } | 
+/**  A mod list file the user picks. */
+{ kind: "File" } | 
+/**  A saved game the user picks. */
+{ kind: "Save" };
+
 export type LogContent = {
 	text: string,
 	/**  Size of the whole file in bytes. */
@@ -1182,6 +1476,8 @@ export type LogContent = {
 	truncated: boolean,
 	/**  Where in the file the text ends: where watching for new lines starts. */
 	offset: number,
+	/**  Original, one-based number of the first returned line. */
+	first_line: number,
 };
 
 /**  What a watch sends to the UI. */
@@ -1200,6 +1496,8 @@ export type LogFile = {
 	size: number,
 	/**  Seconds since the Unix epoch. */
 	modified: number,
+	/**  Milliseconds since the Unix epoch, for comparing against a launch time. */
+	modified_ms: number,
 };
 
 /**
@@ -1209,6 +1507,7 @@ export type LogFile = {
 export type LogRules = {
 	key_conflicts: string[],
 	mod_problems: string[],
+	known_issues: KnownIssue[],
 };
 
 /**
@@ -1318,7 +1617,7 @@ export type Mod_Deserialize = {
 	/**  Label of the mod root it came from (see [`crate::ModRoot`]). */
 	source: string,
 	supported_versions: string[],
-	requires: string[],
+	requires: Dependency_Deserialize[],
 	/**  Required id -> ids of other mods that satisfy that requirement too. */
 	alternatives?: { [key in string]: string[] },
 	load_after: string[],
@@ -1351,13 +1650,62 @@ export type Mod_Serialize = {
 	/**  Label of the mod root it came from (see [`crate::ModRoot`]). */
 	source: string,
 	supported_versions: string[],
-	requires: string[],
+	requires: Dependency_Serialize[],
 	/**  Required id -> ids of other mods that satisfy that requirement too. */
 	alternatives: { [key in string]: string[] },
 	load_after: string[],
 	load_before: string[],
 	incompatible_with: string[],
 	extra: Value,
+};
+
+export type NoteChange = NoteChange_Serialize | NoteChange_Deserialize;
+
+export type NoteChange_Deserialize = {
+	id: string,
+	name: string,
+	before: ModNote_Deserialize,
+	after: ModNote_Deserialize,
+	added_tags: string[],
+	removed_tags: string[],
+};
+
+export type NoteChange_Serialize = {
+	id: string,
+	name: string,
+	before: ModNote_Serialize,
+	after: ModNote_Serialize,
+	added_tags: string[],
+	removed_tags: string[],
+};
+
+/**  Kept intact for the conflict reviewer; importing never overwrites these notes. */
+export type NoteConflict = NoteConflict_Serialize | NoteConflict_Deserialize;
+
+/**  Kept intact for the conflict reviewer; importing never overwrites these notes. */
+export type NoteConflict_Deserialize = {
+	id: string,
+	before: ModNote_Deserialize,
+	after: ModNote_Deserialize,
+};
+
+/**  Kept intact for the conflict reviewer; importing never overwrites these notes. */
+export type NoteConflict_Serialize = {
+	id: string,
+	before: ModNote_Serialize,
+	after: ModNote_Serialize,
+};
+
+export type NotePreview = NotePreview_Serialize | NotePreview_Deserialize;
+
+export type NotePreview_Deserialize = {
+	changes: NoteChange_Deserialize[],
+	unknown_ids: string[],
+};
+
+export type NotePreview_Serialize = {
+	changes: NoteChange_Serialize[],
+	unknown_ids: string[],
 };
 
 /**  Content that ships with the game itself (the base game, its expansions). */
@@ -1368,6 +1716,145 @@ export type OfficialContent = {
 	required: boolean,
 	/**  Found in the game's own content folder. */
 	installed: boolean,
+};
+
+/**  A patch to create (no id) or replace (its id). */
+export type PatchDraft = PatchDraft_Serialize | PatchDraft_Deserialize;
+
+/**  A patch to create (no id) or replace (its id). */
+export type PatchDraft_Deserialize = {
+	id?: string | null,
+	title: string,
+	targets: string[],
+	operations: string,
+};
+
+/**  A patch to create (no id) or replace (its id). */
+export type PatchDraft_Serialize = {
+	id: string | null,
+	title: string,
+	targets: string[],
+	operations: string,
+};
+
+export type PatchInfo = PatchInfo_Serialize | PatchInfo_Deserialize;
+
+export type PatchInfo_Deserialize = {
+	id: string,
+	title: string,
+	targets: PatchTarget_Deserialize[],
+	state: PatchState,
+	/**  Paths that find nothing or can't be evaluated. */
+	problems: PatchProblem[],
+	file: string,
+};
+
+export type PatchInfo_Serialize = {
+	id: string,
+	title: string,
+	targets: PatchTarget_Serialize[],
+	state: PatchState,
+	/**  Paths that find nothing or can't be evaluated. */
+	problems: PatchProblem[],
+	file: string,
+};
+
+export type PatchOverview = PatchOverview_Serialize | PatchOverview_Deserialize;
+
+export type PatchOverview_Deserialize = {
+	/**  The game has a patch format. */
+	supported: boolean,
+	patchModId?: string | null,
+	folder?: string | null,
+	patches: PatchInfo_Deserialize[],
+};
+
+export type PatchOverview_Serialize = {
+	/**  The game has a patch format. */
+	supported: boolean,
+	patchModId: string | null,
+	folder: string | null,
+	patches: PatchInfo_Serialize[],
+};
+
+export type PatchProblem = {
+	path: string,
+	check: PathCheck,
+};
+
+/**  How a patch stands against the mods it targets now. */
+export type PatchState = "ok" | 
+/**  A targeted mod changed since the patch was written or last reviewed. */
+"review" | 
+/**  One of its paths finds nothing (or can't be read) in the targeted mods. */
+"broken" | 
+/**  None of the targeted mods is installed. */
+"missingTargets";
+
+export type PatchTarget = PatchTarget_Serialize | PatchTarget_Deserialize;
+
+export type PatchTarget_Deserialize = {
+	modId: string,
+	name: string,
+	installed: boolean,
+	/**  The mod changed since the patch was written or last reviewed. */
+	changed: boolean,
+	/**  Version recorded then, and the installed one now. */
+	versionThen?: string | null,
+	versionNow?: string | null,
+};
+
+export type PatchTarget_Serialize = {
+	modId: string,
+	name: string,
+	installed: boolean,
+	/**  The mod changed since the patch was written or last reviewed. */
+	changed: boolean,
+	/**  Version recorded then, and the installed one now. */
+	versionThen: string | null,
+	versionNow: string | null,
+};
+
+/**  How a path into the definitions fares against the targeted mods. */
+export type PathCheck = 
+/**  It finds this many nodes. */
+{ kind: "Matches"; detail: number } | 
+/**  It is valid but finds nothing. */
+{ kind: "NoMatch" } | 
+/**  It uses syntax the checker doesn't evaluate; the game may still accept it. */
+{ kind: "Unsupported"; detail: string } | 
+/**  It can't be parsed. */
+{ kind: "Invalid"; detail: string };
+
+/**  What the imported list left to review when its instance is first opened. */
+export type PendingImport = PendingImport_Serialize | PendingImport_Deserialize;
+
+/**  What the imported list left to review when its instance is first opened. */
+export type PendingImport_Deserialize = {
+	active_count: number,
+	missing_count: number,
+	notes: ListNotes_Deserialize,
+	conflicts: NoteConflict_Deserialize[],
+};
+
+/**  What the imported list left to review when its instance is first opened. */
+export type PendingImport_Serialize = {
+	active_count: number,
+	missing_count: number,
+	notes: ListNotes_Serialize,
+	conflicts: NoteConflict_Serialize[],
+};
+
+export type PendingNotes = PendingNotes_Serialize | PendingNotes_Deserialize;
+
+export type PendingNotes_Deserialize = {
+	text: string,
+	preview: NotePreview_Deserialize,
+};
+
+export type PendingNotes_Serialize = {
+	text: string,
+	preview: NotePreview_Serialize,
 };
 
 /**  Where a background program run (a SteamCMD download, todds…) is at. */
@@ -1404,6 +1891,22 @@ export type RuleSet = {
 	relations: { [key in string]: ExtraRelations },
 	/**  Extra tier members by tier name (see [`crate::Tier::name`]). */
 	tier_members: { [key in string]: string[] },
+};
+
+export type SavedPatch = SavedPatch_Serialize | SavedPatch_Deserialize;
+
+export type SavedPatch_Deserialize = {
+	patch: PatchInfo_Deserialize,
+	patchModId: string,
+	/**  The patch mod didn't exist before, so it isn't in any list yet. */
+	created: boolean,
+};
+
+export type SavedPatch_Serialize = {
+	patch: PatchInfo_Serialize,
+	patchModId: string,
+	/**  The patch mod didn't exist before, so it isn't in any list yet. */
+	created: boolean,
 };
 
 /**  What changed after saving rules. */
@@ -1451,7 +1954,7 @@ export type ScanResult_Deserialize = {
 	game_version?: string | null,
 	report: ScanReport_Deserialize,
 	/**
-	 *  The game's own active list in load order, or `None` if it doesn't
+	 *  This instance's active list in load order, or `None` if it doesn't
 	 *  exist yet (saving creates it).
 	 */
 	active?: string[] | null,
@@ -1464,7 +1967,7 @@ export type ScanResult_Serialize = {
 	game_version: string | null,
 	report: ScanReport_Serialize,
 	/**
-	 *  The game's own active list in load order, or `None` if it doesn't
+	 *  This instance's active list in load order, or `None` if it doesn't
 	 *  exist yet (saving creates it).
 	 */
 	active: string[] | null,
@@ -1540,10 +2043,18 @@ export type SearchSummary = {
 export type Seed = 
 /**  Nothing is set: the game is auto-detected. */
 { kind: "Empty" } | 
+/**  A separate installation with data owned by the new instance. */
+{ kind: "Separate"; from: string; game_dir: string; copy_config: boolean } | 
 /**  The game and config folders of the instance with this key. */
 { kind: "Paths"; from: string } | 
 /**  Everything of the instance with this key: settings, history, lists… */
 { kind: "Clone"; from: string };
+
+export type Selection = {
+	items: string[],
+	/**  Display names, including unavailable ids, in their active order. */
+	excluded: string[],
+};
 
 export type Severity = "Error" | "Warning";
 
@@ -1767,6 +2278,9 @@ export type TranslationPair = {
 	target_mod_id: string,
 };
 
+/**  How much the whole window is zoomed, images and borders included. */
+export type UiScale = "p80" | "p90" | "p100" | "p110" | "p125" | "p150";
+
 /**  A Workshop mod that Steam couldn't unsubscribe from. */
 export type UnsubscribeFailure = {
 	mod_id: string,
@@ -1777,6 +2291,18 @@ export type UnsubscribeResult = {
 	/**  Ids of the mods Steam unsubscribed from; it removes their files itself. */
 	unsubscribed: string[],
 	failed: UnsubscribeFailure[],
+};
+
+export type UpdateAllReport = UpdateAllReport_Serialize | UpdateAllReport_Deserialize;
+
+export type UpdateAllReport_Deserialize = {
+	github: UpdateReport,
+	workshop: WorkshopUpdate_Deserialize,
+};
+
+export type UpdateAllReport_Serialize = {
+	github: UpdateReport,
+	workshop: WorkshopUpdate_Serialize,
 };
 
 /**  A mod an update failed for. */
@@ -1824,6 +2350,33 @@ export type UserRules_Serialize = {
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
+
+export type Visibility = "public" | "friends_only" | "private";
+
+/**  What downloads a Workshop update. */
+export type WorkshopRoute = 
+/**  A background download the caller follows with the SteamCMD status. */
+"SteamCmd" | 
+/**  Steam downloads the items itself, in the background. */
+"Steam";
+
+export type WorkshopUpdate = WorkshopUpdate_Serialize | WorkshopUpdate_Deserialize;
+
+export type WorkshopUpdate_Deserialize = {
+	/**  `None` when there was nothing to update. */
+	route?: WorkshopRoute | null,
+	/**  Ids whose download was started. */
+	started: string[],
+	failed: SubscribeFailure[],
+};
+
+export type WorkshopUpdate_Serialize = {
+	/**  `None` when there was nothing to update. */
+	route: WorkshopRoute | null,
+	/**  Ids whose download was started. */
+	started: string[],
+	failed: SubscribeFailure[],
+};
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

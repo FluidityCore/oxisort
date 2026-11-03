@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test } from "./app";
-import { chooseMenuItem, menuBarItem, settingsTab } from "./ui";
+import { chooseMenuItem, chooseOption, menuBarItem, settingsDialog, settingsTab } from "./ui";
 
 async function savedLanguage(configDir: string): Promise<string | null> {
   const text = await readFile(join(configDir, "app.json"), "utf8");
@@ -12,14 +12,18 @@ async function savedLanguage(configDir: string): Promise<string | null> {
 test("the app starts in English and switching to Spanish applies at once", async ({ app }) => {
   const { page } = app;
   await chooseMenuItem(page, "File", "Settings…");
-  await settingsTab(page, "App");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await settingsTab(page, "Appearance");
+  const dialog = settingsDialog(page);
+  await expect(
+    dialog.getByRole("heading", { name: "Appearance", exact: true, level: 2 }),
+  ).toBeVisible();
 
-  await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "Español" });
+  await chooseOption(dialog.getByRole("combobox", { name: "Language" }), "Español");
 
-  await expect(dialog.getByRole("heading", { name: "Configuración", exact: true })).toBeVisible();
-  await expect(dialog.getByRole("combobox", { name: "Idioma" })).toHaveValue("es");
+  await expect(
+    dialog.getByRole("heading", { name: "Apariencia", exact: true, level: 2 }),
+  ).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "Idioma" })).toHaveText("Español");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(menuBarItem(page, "Archivo")).toBeVisible();
@@ -30,10 +34,12 @@ test("the app starts in English and switching to Spanish applies at once", async
 test("the chosen language is remembered after a reload", async ({ app }) => {
   const { page } = app;
   await chooseMenuItem(page, "File", "Settings…");
-  await settingsTab(page, "App");
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "Español" });
-  await expect(dialog.getByRole("heading", { name: "Configuración", exact: true })).toBeVisible();
+  await settingsTab(page, "Appearance");
+  const dialog = settingsDialog(page);
+  await chooseOption(dialog.getByRole("combobox", { name: "Language" }), "Español");
+  await expect(
+    dialog.getByRole("heading", { name: "Apariencia", exact: true, level: 2 }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
@@ -50,11 +56,13 @@ test.describe("with the interface already in Spanish", () => {
   test("switching back to English applies at once", async ({ app }) => {
     const { page } = app;
     await chooseMenuItem(page, "Archivo", "Configuración…");
-    await settingsTab(page, "Aplicación");
-    const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Idioma" }).selectOption({ label: "English" });
+    await settingsTab(page, "Apariencia");
+    const dialog = settingsDialog(page);
+    await chooseOption(dialog.getByRole("combobox", { name: "Idioma" }), "English");
 
-    await expect(dialog.getByRole("heading", { name: "Settings" })).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Appearance", exact: true, level: 2 }),
+    ).toBeVisible();
     expect(await savedLanguage(app.sandbox.configDir)).toBe("en");
   });
 });
@@ -62,13 +70,13 @@ test.describe("with the interface already in Spanish", () => {
 test("switching to Japanese translates the menus and the settings at once", async ({ app }) => {
   const { page } = app;
   await chooseMenuItem(page, "File", "Settings…");
-  await settingsTab(page, "App");
-  const dialog = page.getByRole("dialog");
+  await settingsTab(page, "Appearance");
+  const dialog = settingsDialog(page);
 
-  await dialog.getByRole("combobox", { name: "Language" }).selectOption({ label: "日本語" });
+  await chooseOption(dialog.getByRole("combobox", { name: "Language" }), "日本語");
 
-  await expect(dialog.getByRole("heading", { name: "設定", exact: true })).toBeVisible();
-  await expect(dialog.getByRole("combobox", { name: "言語" })).toHaveValue("ja");
+  await expect(dialog.getByRole("heading", { name: "外観", exact: true, level: 2 })).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "言語" })).toHaveText("日本語");
   await page.keyboard.press("Escape");
   await expect(menuBarItem(page, "ファイル")).toBeVisible();
   await expect(menuBarItem(page, "File")).toHaveCount(0);
@@ -82,11 +90,12 @@ test.describe("with the interface already in Russian", () => {
     const { page } = app;
     await expect(menuBarItem(page, "Файл")).toBeVisible();
     await chooseMenuItem(page, "Файл", "Настройки…");
-    await settingsTab(page, "Приложение");
-    const picker = page.getByRole("dialog").getByRole("combobox", { name: "Язык" });
-    await expect(picker).toHaveValue("ru");
-    await expect(picker.locator("option")).toHaveText([
-      "Системный",
+    await settingsTab(page, "Внешний вид");
+    const picker = settingsDialog(page).getByRole("combobox", { name: "Язык" });
+    await expect(picker).toHaveText("Русский");
+    await picker.click();
+    await expect(page.getByRole("option")).toHaveText([
+      /^Системный \(сейчас /,
       "English",
       "Español",
       "Deutsch",

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use crate::{GameId, Mod, ModId};
+use crate::{Dependency, GameId, Mod, ModId};
 
 pub fn test_mod(id: &str) -> Mod {
     Mod {
@@ -34,6 +34,8 @@ pub fn ids(order: &[ModId]) -> Vec<&str> {
 /// Builder-style helpers to describe relations in one line.
 pub trait ModBuilder {
     fn requires(self, id: &str) -> Self;
+    fn dependency(self, dependency: Dependency) -> Self;
+    fn version(self, version: &str) -> Self;
     /// `alternative` also satisfies the requirement `id`.
     fn alternative(self, id: &str, alternative: &str) -> Self;
     fn load_after(self, id: &str) -> Self;
@@ -45,7 +47,17 @@ pub trait ModBuilder {
 
 impl ModBuilder for Mod {
     fn requires(mut self, id: &str) -> Self {
-        self.requires.push(id.into());
+        self.requires.push(Dependency::required(id));
+        self
+    }
+
+    fn dependency(mut self, dependency: Dependency) -> Self {
+        self.requires.push(dependency);
+        self
+    }
+
+    fn version(mut self, version: &str) -> Self {
+        self.version = Some(version.into());
         self
     }
 

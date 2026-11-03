@@ -21,7 +21,6 @@
     "confirm": "Dokuları sil"
   },
   "installed": "todds kuruldu",
-  "optionsSaved": "todds seçenekleri kaydedildi",
   "beforeLaunch": {
     "failedTitle": "Dokular optimize edilemedi",
     "failedDescription": "{{error}} Oyun yine de başlayabilir; yalnızca dokuları optimize edilmeyecek.",

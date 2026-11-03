@@ -27,8 +27,7 @@
     "auto": "正在使用自动检测"
   },
   "launch": {
-    "launched": "游戏已启动",
-    "optionsSaved": "启动选项已保存"
+    "launched": "游戏已启动"
   },
   "install": {
     "installed": "已安装 {{name}}"
@@ -50,5 +49,41 @@
     "appended_other": "已追加 {{count}} 个模组。保存后才会应用到游戏。",
     "exported_other": "已将 {{count}} 个模组导出到 {{path}}",
     "copied_other": "已将 {{count}} 个模组复制到剪贴板"
+  },
+  "library": {
+    "navigation": "导航",
+    "games": "游戏",
+    "detected": "已检测到",
+    "notDetected": "未检测到",
+    "instanceCount": "实例数：{{total}}",
+    "instances": "{{game}} 实例",
+    "open": "打开",
+    "never": "从未使用",
+    "version": "游戏版本",
+    "unknown": "未知",
+    "activeMods": "已启用模组",
+    "lastUsed": "上次使用",
+    "duplicate": "复制",
+    "cards": "卡片",
+    "list": "列表",
+    "startupTitle": "打开 Oxisort 时",
+    "startup": "启动时显示游戏页面",
+    "startupHelp": "否则，Oxisort 将打开上次使用的实例。",
+    "continue": "继续",
+    "recent": "最近使用"
+  },
+  "crash": {
+    "title": "显示此视图时出错",
+    "description": "Oxisort 的其他部分仍可正常使用。请重试；如果再次出现，请复制详情并报告。",
+    "retry": "重试",
+    "copy": "复制详情",
+    "copied": "详情已复制到剪贴板",
+    "toast": "显示视图时出错：{{message}}"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "还原",
+    "close": "关闭"
   }
 }

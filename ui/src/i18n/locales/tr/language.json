@@ -1,6 +1,6 @@
 {
   "title": "Dil",
   "description": "Tüm uygulamaya anında uygulanır.",
-  "system": "Sistem",
+  "systemOption": "Sistem (şu an {{language}})",
   "saveError": "Dil kaydedilemedi"
 }

@@ -3,6 +3,7 @@
 //! Adapted from RimSort app/services/path_autodetect_service.py (GPL-3.0).
 
 pub mod acf;
+pub mod art;
 pub mod vdf;
 
 use std::fs;
@@ -10,6 +11,9 @@ use std::path::{Path, PathBuf};
 
 /// Steam roots that exist on this machine.
 pub fn steam_roots() -> Vec<PathBuf> {
+    if let Some(root) = std::env::var_os("OXISORT_STEAM_ROOT").filter(|root| !root.is_empty()) {
+        return existing_dirs(vec![root.into()]);
+    }
     platform_roots()
 }
 

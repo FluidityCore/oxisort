@@ -1,4 +1,5 @@
 {
+  "independentList": "Cette instance possède désormais sa propre liste de mods. Sa liste actuelle est conservée ; les modifications des autres instances ne la changent pas.",
   "label": "Instance",
   "default": "Par défaut",
   "name": "Nom de l'instance",
@@ -15,13 +16,23 @@
     "Paths": "Les dossiers de cette instance",
     "PathsHelp": "Les mêmes dossiers de jeu et de configuration, avec des réglages et un historique vierges.",
     "Clone": "Une copie de cette instance",
-    "CloneHelp": "Copie aussi ses réglages, son historique, ses listes, ses notes et ses règles."
+    "CloneHelp": "Copie aussi ses réglages, son historique, ses listes, ses notes et ses règles.",
+    "List": "Une liste…",
+    "ListHelp": "Les mêmes dossiers, avec la liste de mods d’un lien, d’une collection, d’un fichier ou d’une sauvegarde."
   },
-  "rename": {
-    "menu": "Renommer…",
-    "title": "Renommer l'instance",
-    "description": "Seul le nom change ; rien n'est déplacé.",
-    "confirm": "Renommer"
+  "fromList": {
+    "source": "Source de la liste",
+    "Link": "Lien partagé (Rentry ou PrivateBin)",
+    "Collection": "Collection du Workshop Steam",
+    "File": "Fichier de liste",
+    "Save": "Partie sauvegardée",
+    "LinkLabel": "Lien de la liste",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "URL ou identifiant de la collection",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "Vous choisirez le fichier à la création de l’instance.",
+    "imported": "Liste importée — installés : {{active}}, manquants : {{missing}}.",
+    "missing": "Mods manquants"
   },
   "delete": {
     "menu": "Supprimer…",
@@ -30,8 +41,57 @@
     "confirm": "Supprimer l'instance"
   },
   "backup": "Sauvegarder…",
+  "settings": "Paramètres…",
   "restore": "Restaurer depuis une sauvegarde…",
   "created": "{{name}} créée",
   "backedUp": "Sauvegarde enregistrée dans {{path}}",
-  "restored": "Restaurée sous le nom {{name}}"
+  "restored": "Restaurée sous le nom {{name}}",
+  "cover": {
+    "change": "Changer la couverture",
+    "remove": "Supprimer la couverture",
+    "label": "Couverture",
+    "preview": "Aperçu de la couverture"
+  },
+  "actions": "Plus d’actions",
+  "edit": {
+    "menu": "Modifier…",
+    "title": "Modifier l’instance",
+    "description": "Modifiez le nom et la couverture. Les changements de couverture sont immédiats."
+  },
+  "share": {
+    "label": "Partager",
+    "copied": "Lien copié"
+  },
+  "reorder": {
+    "handle": "Réordonner {{name}}",
+    "list": "Ordre des instances",
+    "instructions": "Appuyez sur Espace pour saisir une instance, les flèches pour la déplacer, Espace pour la déposer ou Échap pour annuler.",
+    "started": "{{name}} saisie.",
+    "position": "Position {{position}} sur {{count}}.",
+    "finished": "Instance déposée.",
+    "cancelled": "Réorganisation annulée."
+  },
+  "separate": {
+    "label": "Version distincte du jeu",
+    "help": "Choisissez une copie du jeu. Cette instance aura ses propres réglages et sauvegardes et lancera directement cette copie.",
+    "folder": "Dossier de la copie du jeu",
+    "browse": "Parcourir…",
+    "copy": "Copier la liste de mods et les préférences actuelles",
+    "managed": "Ce dossier de configuration est lié aux données propres à cette instance.",
+    "unsupported": "Version non prise en charge",
+    "deleteData": "Supprimer une instance avec ses propres données supprime aussi ses sauvegardes de jeu."
+  },
+  "search": "Rechercher des instances",
+  "noResults": "Aucune instance correspondante",
+  "neverPlayed": "Jamais joué",
+  "played": "Joué {{when}} · {{duration}}",
+  "order": {
+    "label": "Trier les instances",
+    "manual": "Manuel",
+    "name": "Nom",
+    "lastPlayed": "Dernière partie",
+    "mods": "Nombre de mods",
+    "version": "Version du jeu",
+    "manualHelp": "Choisissez Manuel et effacez la recherche pour réorganiser les instances."
+  }
 }

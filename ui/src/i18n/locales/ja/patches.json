@@ -1,0 +1,82 @@
+{
+  "title": "パッチ",
+  "new": "新しいパッチ",
+  "none": "まだパッチはありません。",
+  "folder": "パッチ Mod：{{folder}}",
+  "notSupported": "Oxisort にはこのゲームのパッチ形式がありません。",
+  "loading": "読み込み中…",
+  "introTitle": "Mod を編集せずにパッチを当てる",
+  "intro": "パッチは、このインスタンス用に Oxisort が管理するパッチ Mod から、ほかの Mod の定義（値・アイテム・レシピなど）を変更します。対象の Mod 自体は一切編集しないので、Workshop の更新で変更が消えることはなく、対象の Mod が有効でないときはパッチがスキップされます。",
+  "introUpdates": "対象の Mod が更新されると、そのパッチは確認待ちになり、パスが再チェックされます。",
+  "name": "名前",
+  "namePlaceholder": "例：安いリボルバー",
+  "targets": "対象の Mod",
+  "targetsHelp": "パッチはこれらの Mod を変更し、その後に読み込まれます。どれも有効でなければ何もしません。",
+  "targetSearch": "名前または id で Mod を追加",
+  "removeTarget": "{{name}} を外す",
+  "operations": "操作",
+  "operationsHelp": "PatchOperation の項目（<li Class=\"PatchOperation…\">）。ここに書くか、oxisort-cli を使うアシスタントに頼むか、下で組み立ててください。",
+  "validate": "パスを確認",
+  "check": {
+    "matches_other": "{{count}} 個のノードが見つかります",
+    "noMatch": "何も見つかりません",
+    "unsupported": "ここでは確認できません（{{detail}}）",
+    "invalid": "無効：{{detail}}"
+  },
+  "save": "パッチを保存",
+  "delete": "パッチを削除",
+  "deleteConfirmTitle": "このパッチを削除しますか？",
+  "deleteConfirmBody": "「{{title}}」をパッチ Mod から削除します。元に戻せません。",
+  "saved": "パッチ「{{title}}」を保存しました",
+  "deleted": "パッチを削除しました",
+  "activated": "パッチ Mod を有効リストに追加しました。ゲームが読み込むようにリストを保存してください。",
+  "state": {
+    "ok": "OK",
+    "review": "要確認",
+    "broken": "壊れています",
+    "missingTargets": "Mod なし"
+  },
+  "status": {
+    "review": {
+      "title": "対象の Mod が変わりました",
+      "body": "このパッチを書いた、または前回確認したあとに更新された（またはファイルが変わった）ためです。パッチが今も意図どおりか確認し、確認済みにしてください。"
+    },
+    "broken": {
+      "title": "パスが何も見つけません",
+      "body": "少なくとも 1 つの操作が、対象の Mod にもう存在しないものを指しています。多くは更新後に起こります。パスを直して保存し直してください。"
+    },
+    "missingTargets": {
+      "title": "対象の Mod がインストールされていません",
+      "body": "このパッチが変更する Mod がどれもインストールされていないため、ゲームはスキップします。"
+    }
+  },
+  "markReviewed": "確認済みにする",
+  "changedVersion": "{{name}}：{{then}} → {{now}}",
+  "changedFiles": "{{name}}：ファイルが変わりました",
+  "assistant": "操作を組み立てる",
+  "assistantHelp": "対象 Mod の定義を選び、変更したいノードをクリックして操作を選んでください。XPath は Oxisort が書きます。",
+  "assistantNeedsTarget": "先に対象の Mod を追加してください。",
+  "chooseMod": "対象の Mod",
+  "noDefs": "この Mod は定義を宣言していません。",
+  "searchDefs_other": "{{count}} 件の定義を検索",
+  "chooseNode": "変更するノードをクリック：",
+  "chosenPath": "パス：",
+  "operationKind": "操作",
+  "kinds": {
+    "replace": "ノードを置き換える",
+    "add": "ノードの中に追加",
+    "remove": "ノードを削除",
+    "attributeSet": "属性を設定"
+  },
+  "kindHelp": {
+    "replace": "ノードを値で置き換えます。値は新しいノード全体にしてください（例：<MarketValue>300</MarketValue>）。",
+    "add": "値をノードの中、既存の子の後ろに追加します。",
+    "remove": "ノードとその中身をすべて削除します。",
+    "attributeSet": "ノードの属性を値に設定します。"
+  },
+  "attribute": "属性",
+  "value": "値",
+  "addOperation": "パッチに追加",
+  "notice_other": "Mod が変わったため {{count}} 件のパッチの確認が必要です",
+  "openPatches": "確認"
+}

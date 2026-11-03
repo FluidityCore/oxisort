@@ -1,3 +1,5 @@
+mod active_list;
+pub mod agent;
 pub mod app_update;
 pub mod appearance;
 pub mod catalog;
@@ -6,8 +8,10 @@ pub mod community_rules;
 pub mod database_source;
 pub mod database_update;
 pub mod dates;
+pub mod diagnostic_log;
 pub mod error;
 pub mod external_editor;
+mod file_lock;
 pub mod file_search;
 pub mod folder_stats;
 mod folders;
@@ -16,17 +20,23 @@ pub mod github_mods;
 pub mod github_releases;
 pub mod history;
 pub mod ignored_issues;
+pub mod instance_import;
 pub mod instances;
 pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
+pub mod log_analysis;
 pub mod log_watch;
 pub mod logs;
 pub mod mod_actions;
+pub mod mod_copies;
+pub mod mod_exchange;
 pub mod mod_install;
 pub mod mod_lists;
+pub mod mod_patches;
 pub mod mod_watch;
 pub mod no_version_warning;
+pub mod playtime;
 pub mod privatebin;
 pub mod process;
 pub mod remote_db;
@@ -34,7 +44,9 @@ pub mod replacements;
 pub mod running;
 pub mod saves;
 pub mod saves_backup;
+pub mod separate_version;
 pub mod settings;
+pub mod shared_lists;
 pub mod single_instance;
 pub mod state;
 pub mod steam_helper;
@@ -45,11 +57,13 @@ pub mod steamcmd;
 mod test_support;
 pub mod todds;
 pub mod translations;
+pub mod update_all;
 mod url;
 pub mod user_rules;
 pub mod window_state;
 pub mod workshop_acf;
 pub mod workshop_browser;
+pub mod workshop_collection;
 pub mod workshop_downloads;
 
 use tauri::Manager;
@@ -62,6 +76,7 @@ use crate::commands::load_times as load_time_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::mod_watch as mod_watch_commands;
 use crate::commands::no_version_warning as no_version_warning_commands;
+use crate::commands::patches as patch_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::workshop_downloads as workshop_download_commands;
 use crate::commands::{
@@ -88,15 +103,27 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::validate_mods,
             mods::inactive_dependencies,
             mods::save_active,
+            mods::regenerate_active,
+            mods::take_active_list_notice,
             history_commands::list_history,
             history_commands::set_history_note,
             history_commands::get_history_limit,
             history_commands::set_history_limit,
             games::list_games,
+            games::game_art,
             games::selected_game,
             games::select_game,
             instance_commands::list_instances,
+            instance_commands::reorder_instances,
+            instance_commands::list_instance_summaries,
+            instance_commands::set_instance_cover,
+            instance_commands::clear_instance_cover,
+            instance_commands::instance_cover,
             instance_commands::create_instance,
+            instance_commands::create_instance_from_list,
+            instance_commands::take_pending_import,
+            instance_commands::separate_instance,
+            instance_commands::pick_instance_game_dir,
             instance_commands::rename_instance,
             instance_commands::delete_instance,
             instance_commands::backup_instance,
@@ -105,7 +132,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::game_info,
             settings_commands::get_settings,
             settings_commands::get_app_settings,
+            settings_commands::set_start_on_games_screen,
             settings_commands::set_check_updates_on_start,
+            settings_commands::set_check_mod_updates_on_start,
             settings_commands::set_language,
             settings_commands::set_appearance,
             app_update_commands::check_app_update,
@@ -116,6 +145,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_database_source,
             settings_commands::set_update_databases_on_start,
             settings_commands::set_watch_mod_folders,
+            settings_commands::set_diagnostic_log,
             mod_watch_commands::start_mod_watch,
             mod_watch_commands::stop_mod_watch,
             settings_commands::set_skip_dependency_review,
@@ -129,6 +159,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             files::open_mod_folder,
             files::open_mod_search,
             files::open_mod_url,
+            files::open_web_url,
             deletion::delete_mods,
             mod_action_commands::delete_mods_keep_dds,
             mod_action_commands::delete_and_unsubscribe_mods,
@@ -140,6 +171,15 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mod_action_commands::steamcmd_mods,
             integrity::delete_mod_folders,
             integrity::copy_stats,
+            integrity::choose_mod_copy,
+            patch_commands::patch_overview,
+            patch_commands::read_patch,
+            patch_commands::save_patch,
+            patch_commands::delete_patch,
+            patch_commands::mark_patch_reviewed,
+            patch_commands::list_mod_defs,
+            patch_commands::read_mod_def,
+            patch_commands::check_patch_path,
             integrity::set_review_integrity_after_scan,
             integrity::set_ignored_unreadable,
             install::install_zip_file,
@@ -158,6 +198,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             unsubscribe::unsubscribe_mods,
             subscribe::subscribe_mods,
             workshop::open_workshop_browser,
+            workshop::collection_selection,
+            workshop::saved_workshop_collection,
+            workshop::export_workshop_collection,
             workshop::workshop_item_ids,
             workshop_acf_commands::list_workshop_acf,
             workshop_acf_commands::export_workshop_acf,
@@ -187,10 +230,14 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             notes::get_list_notes,
             notes::save_dividers,
             notes::save_mod_note,
+            notes::export_mod_context,
+            notes::preview_mod_notes,
+            notes::apply_mod_notes,
             lists::import_mod_list,
             lists::import_rentry_list,
             lists::import_workshop_collection,
             lists::share_rentry_list,
+            lists::share_annotated_list,
             lists::export_mod_list,
             recent_updates::set_recent_update_days,
             recent_updates::open_workshop_changelog,
@@ -208,6 +255,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             editor_commands::open_log_in_editor,
             game_process_commands::is_game_running,
             updates::check_mod_updates,
+            updates::update_all_mods,
             updates::open_update_page,
             log_commands::list_logs,
             log_commands::read_log,
@@ -215,6 +263,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             log_commands::watch_log,
             log_commands::stop_log_watch,
             log_commands::upload_log,
+            log_commands::export_log_lines,
             troubleshooting::list_config_resets,
             troubleshooting::reset_config,
             troubleshooting::verify_game_files,
@@ -274,6 +323,8 @@ pub fn run() {
                 Some(dir) if !dir.is_empty() => dir.into(),
                 _ => app.path().app_config_dir()?,
             };
+            let diagnostic = settings::load_app(&config_dir).diagnostic_log;
+            diagnostic_log::start(app.handle(), &config_dir, diagnostic);
             app.manage(AppState::new(config_dir));
             if window_state::enabled() {
                 window_state::maximize_on_first_run(app)?;
@@ -282,6 +333,7 @@ pub fn run() {
         })
         .run(tauri::generate_context!());
     if let Err(error) = result {
+        log::error!("error while running oxisort: {error}");
         eprintln!("error while running oxisort: {error}");
         std::process::exit(1);
     }

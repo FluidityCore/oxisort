@@ -47,7 +47,11 @@ impl<'a> LoadGraph<'a> {
     fn add_edges(&mut self) {
         let mut edges = Vec::new();
         for (i, found) in self.mods.iter().enumerate() {
-            let after = found.requires.iter().chain(&found.load_after);
+            let after = found
+                .requires
+                .iter()
+                .map(|dep| &dep.id)
+                .chain(&found.load_after);
             edges.extend(after.filter_map(|id| self.index_of(id)).map(|j| (j, i)));
             edges.extend(
                 found

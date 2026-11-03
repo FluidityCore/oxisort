@@ -2,7 +2,10 @@
   "dialog": {
     "title": "Solución de problemas",
     "description": "Soluciones para un juego que se cierra o no funciona bien. Los archivos restablecidos van a la papelera, así que se pueden recuperar.",
+    "configTitle": "Configuración del juego",
     "noResets": "No hay archivos de configuración para restablecer.",
+    "verifyLabel": "Verificar archivos del juego",
+    "verifyDescription": "Steam comprueba los archivos del juego y descarga los que falten o estén dañados. No se borra nada.",
     "verifyFiles": "Verificar los archivos del juego con Steam",
     "openConfigFolder": "Abrir carpeta de configuración"
   },

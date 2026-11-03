@@ -27,8 +27,7 @@
     "auto": "自動検出を使用中"
   },
   "launch": {
-    "launched": "ゲームを起動しました",
-    "optionsSaved": "起動オプションを保存しました"
+    "launched": "ゲームを起動しました"
   },
   "install": {
     "installed": "{{name}}をインストールしました"
@@ -50,5 +49,41 @@
     "appended_other": "{{count}}個のMODを追加しました。ゲームに反映するには保存してください。",
     "exported_other": "{{count}}個のMODを{{path}}にエクスポートしました",
     "copied_other": "{{count}}個のMODをクリップボードにコピーしました"
+  },
+  "library": {
+    "navigation": "ナビゲーション",
+    "games": "ゲーム",
+    "detected": "検出済み",
+    "notDetected": "未検出",
+    "instanceCount": "インスタンス数: {{total}}",
+    "instances": "{{game}}のインスタンス",
+    "open": "開く",
+    "never": "未使用",
+    "version": "ゲームのバージョン",
+    "unknown": "不明",
+    "activeMods": "有効なMOD",
+    "lastUsed": "最終使用",
+    "duplicate": "複製",
+    "cards": "カード",
+    "list": "リスト",
+    "startupTitle": "Oxisort の起動時",
+    "startup": "ゲーム画面から開始する",
+    "startupHelp": "無効の場合、最後に使用したインスタンスを開きます。",
+    "continue": "続ける",
+    "recent": "最近使用"
+  },
+  "crash": {
+    "title": "この画面の表示中に問題が発生しました",
+    "description": "Oxisort の他の部分は引き続き動作します。もう一度お試しください。繰り返す場合は詳細をコピーして報告してください。",
+    "retry": "再試行",
+    "copy": "詳細をコピー",
+    "copied": "詳細をクリップボードにコピーしました",
+    "toast": "画面の表示中にエラー: {{message}}"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "元に戻す",
+    "close": "閉じる"
   }
 }

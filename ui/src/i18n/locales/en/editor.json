@@ -6,9 +6,9 @@
   "pick": "Browse…",
   "args": "Editor arguments",
   "argsHelp": "Use %path% where the folder or file goes; without it, it is added last.",
-  "save": "Save editor",
   "clear": "Remove editor",
-  "saved": "Editor saved",
+  "clearConfirmTitle": "Remove the editor?",
+  "clearConfirmBody": "Mod folders and logs will no longer offer to open in it. You can set it up again at any time.",
   "cleared": "Editor removed",
   "openInEditor": "Open in editor",
   "saveError": "Couldn't save the editor"

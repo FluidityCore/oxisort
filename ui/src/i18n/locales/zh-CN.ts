@@ -27,6 +27,7 @@ import github from "./zh-CN/github.json";
 import instances from "./zh-CN/instances.json";
 import appearance from "./zh-CN/appearance.json";
 import editor from "./zh-CN/editor.json";
+import patches from "./zh-CN/patches.json";
 
 /** Simplified Chinese. Must define exactly the keys of `en`. */
 export const zhCN = defineLocale<"other">()({
@@ -58,4 +59,5 @@ export const zhCN = defineLocale<"other">()({
   instances,
   appearance,
   editor,
+  patches,
 });

@@ -152,6 +152,7 @@ export function ModListPanel(props: ModListPanelProps) {
       <FilterBar
         sources={sources}
         tags={tags}
+        issues={props.issues}
         filter={filter}
         recentDays={props.recentDays}
         onChange={setFilter}

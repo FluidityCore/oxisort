@@ -17,6 +17,7 @@
     "game": "Pasta do jogo",
     "config": "Configuração do jogo",
     "logs": "Logs",
+    "appLogs": "Registros do Oxisort",
     "modRoot": "Mods: {{source}}",
     "app": "Configuração do Oxisort"
   },
@@ -33,13 +34,23 @@
     "importLink": "Importar de um link…",
     "share": "Compartilhar no Rentry",
     "importLinkTitle": "Importar de um link",
-    "importLinkHelp": "Cole o link de uma lista do Rentry ou de uma coleção do Steam Workshop, ou o ID da coleção.",
+    "importLinkHelp": "Cole um link de lista do Rentry ou PrivateBin, ou um link ou ID de coleção do Steam Workshop.",
     "linkLabel": "Link da lista",
     "sharedTitle": "Compartilhada no Rentry",
-    "sharedHelp": "Guarde o código de edição se precisar editar esta lista depois.",
-    "editCode": "Código de edição:",
-    "copyUrl": "Copiar URL",
-    "open": "Abrir lista…"
+    "sharedHelp": "Sua lista está online. Qualquer pessoa com o link pode abri-la.",
+    "copyUrl": "Copiar link",
+    "open": "Abrir lista…",
+    "urlLabel": "Link",
+    "editCodeLabel": "Código de edição",
+    "copyCode": "Copiar código de edição",
+    "copyBoth": "Copiar link e código",
+    "copied": "Copiado",
+    "done": "Concluído",
+    "editCodeWarning": "O Rentry não mostrará este código de novo. Guarde-o: sem ele você não poderá editar nem excluir esta lista.",
+    "shareTagged": "Compartilhar lista (com etiquetas)",
+    "includeComments": "Incluir comentários",
+    "privateTitle": "Compartilhado no PrivateBin",
+    "privateHelp": "Criptografado antes do envio. Qualquer pessoa com o link completo pode abri-lo por uma semana. Mantenha a chave após # no link."
   },
   "clear": {
     "menu": "Limpar lista ativa…",
@@ -63,6 +74,7 @@
     "clean": "Excluir texturas otimizadas dos mods ativos…"
   },
   "checkUpdates": "Verificar atualizações dos mods",
+  "updateAll": "Atualizar todos os mods",
   "browseWorkshop": "Navegar pelo Workshop",
   "rescan": "Reescanear",
   "sort": "Ordenar",
@@ -70,6 +82,7 @@
   "settings": "Configurações…",
   "myRules": "Minhas regras",
   "log": "Log",
+  "viewLog": "Ver registro",
   "troubleshooting": "Solução de problemas",
   "fileSearch": "Pesquisar nos arquivos…",
   "unsavedChanges": "Alterações não salvas",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "Verificar atualizações do Oxisort",
   "steamcmd": "SteamCMD",
-  "downloadList": "Lista de downloads ({{count}})"
+  "downloadList": "Lista de downloads ({{count}})",
+  "exchange": {
+    "json": "Exportar mods como JSON…",
+    "markdown": "Exportar mods como Markdown…",
+    "import": "Importar notas de JSON…",
+    "help": "Revise as alterações antes de aplicar. Apenas etiquetas, cores e comentários mudam; a lista ativa e sua ordem são preservadas.",
+    "affected": "{{count}} mods afetados",
+    "unknown": "IDs de mods desconhecidos: {{ids}}. Nenhuma alteração será aplicada.",
+    "added": "Etiquetas adicionadas: {{tags}}",
+    "removed": "Etiquetas removidas: {{tags}}",
+    "before": "Antes",
+    "after": "Depois",
+    "apply": "Aplicar notas",
+    "applied": "Notas importadas",
+    "exported": "Mods exportados para {{path}}",
+    "invalid": "JSON de notas inválido: {{detail}}",
+    "stale": "As notas mudaram desde esta prévia. Abra o arquivo novamente para revisar as alterações atuais."
+  },
+  "noteReview": {
+    "title": "Revisar notas compartilhadas",
+    "help": "Alguns mods já têm notas suas. Escolha o que manter em cada um. Nada muda até você aplicar; a lista e a ordem já foram importadas.",
+    "unionHelp": "Unir mantém a sua cor, junta os dois comentários e combina as tags.",
+    "use_mine": "Manter as minhas",
+    "use_shared": "Usar as compartilhadas",
+    "use_union": "Unir ambas",
+    "mine": "Minhas",
+    "shared": "Compartilhadas",
+    "empty": "Nenhuma",
+    "resultComment": "Comentário resultante",
+    "keep": "Manter",
+    "add": "Adicionar",
+    "remove": "Remover"
+  },
+  "views": {
+    "files": "Arquivos",
+    "workshop": "Workshop",
+    "patches": "Patches"
+  }
 }

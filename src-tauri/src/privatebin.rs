@@ -20,6 +20,9 @@ use sha2::Sha256;
 
 use crate::error::CommandError;
 
+mod read;
+pub use read::read;
+
 const DEFAULT_SERVER: &str = "https://privatebin.net";
 const TIMEOUT: Duration = Duration::from_secs(60);
 const ITERATIONS: u32 = 100_000;

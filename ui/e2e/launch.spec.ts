@@ -2,7 +2,7 @@ import { copyFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { INITIAL_ACTIVE, activeIds, openedUrls } from "./sandbox";
+import { INITIAL_ACTIVE, activeIds, openedUrls, readSettings } from "./sandbox";
 import { failToddsNext, toddsArgs, toddsFolders } from "./todds";
 import { button, chooseMenuItem, modRow, settingsTab } from "./ui";
 
@@ -77,8 +77,9 @@ async function saveLaunchOptions(app: App, viaSteam: boolean, args: string): Pro
   const dialog = app.page.getByRole("dialog");
   await dialog.getByRole("checkbox", { name: "Launch through Steam" }).setChecked(viaSteam);
   await dialog.getByRole("textbox", { name: "Custom arguments" }).fill(args);
-  await dialog.getByRole("button", { name: "Save launch options" }).click();
+  await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect.poll(async () => (await readSettings(app.sandbox)).launch_args).toBe(args);
 }
 
 test("Play through Steam opens the Steam URL for the game", async ({ app }) => {

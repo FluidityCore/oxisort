@@ -5,9 +5,7 @@ import type { Database, DatabaseSource, GameSettings_Serialize } from "@/binding
 import { DatabaseSourceRow } from "@/components/settings/DatabaseSourceRow";
 import { NoVersionWarningRow } from "@/components/settings/NoVersionWarningRow";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useCatalogUpdate } from "@/hooks/useCatalog";
-import { useUpdateDatabasesOnStart } from "@/hooks/useDatabaseUpdate";
 import { describeCatalog } from "@/lib/catalog";
 
 type Props = { gameId: string; saved: GameSettings_Serialize };
@@ -46,23 +44,15 @@ function CatalogRow({ gameId }: { gameId: string }) {
   );
 }
 
-/** Where each database comes from, whether they update when the app starts, and how to download them. */
+/** Where each database comes from and how to download them. */
 export function DatabasesSection({ gameId, saved }: Props) {
   const { t } = useTranslation();
-  const onStart = useUpdateDatabasesOnStart();
   return (
     <section aria-labelledby="settings-databases" className="flex flex-col gap-3">
       <h3 id="settings-databases" className="text-sm font-medium">
         {t("settings.databases.title")}
       </h3>
       <p className="text-sm text-muted-foreground">{t("settings.databases.description")}</p>
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox
-          checked={onStart.enabled}
-          onCheckedChange={(next) => void onStart.save(next === true)}
-        />
-        {t("settings.databases.updateOnStart")}
-      </label>
       <CatalogRow gameId={gameId} />
       <NoVersionWarningRow gameId={gameId} />
       {DATABASES.map((database) => (

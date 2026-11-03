@@ -2,12 +2,17 @@ use std::collections::HashMap;
 
 use oxisort_core::RemoteVersion;
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 
+use crate::commands::steamcmd::{Download, begin_download, layout_of};
+use crate::commands::subscribe;
 use crate::error::CommandError;
+use crate::github_mods::{Env, GithubUpdate, UpdateReport};
 use crate::state::AppState;
+use crate::steam_helper::{self, Outcome, Request};
 use crate::steam_workshop::{self, RemoteItem};
+use crate::update_all::{self, AvailableUpdates, UpdateAllReport, UpdateSources};
 
 /// An installed mod whose remote copy is newer than the installed one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
@@ -23,29 +28,112 @@ pub struct ModUpdate {
     pub url: String,
 }
 
-/// Asks the remote catalog about every installed mod that comes from it and
-/// returns the ones with a newer version. Needs a scanned game.
+/// The real sources of updates for one game: Steam's Web API, the GitHub
+/// records, SteamCMD and the Steam helper. Everything blocks.
+struct GameSources {
+    app: AppHandle,
+    game_id: String,
+}
+
+impl GameSources {
+    fn state(&self) -> State<'_, AppState> {
+        self.app.state::<AppState>()
+    }
+}
+
+impl UpdateSources for GameSources {
+    fn github_updates(&self) -> Result<Vec<GithubUpdate>, CommandError> {
+        match Env::new(&self.state(), &self.game_id) {
+            Ok(env) => env.check_updates(),
+            // The game has no folder to install GitHub mods into.
+            Err(CommandError::Unavailable(_)) => Ok(Vec::new()),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn update_github(&self, mod_ids: &[String]) -> UpdateReport {
+        Env::new(&self.state(), &self.game_id).map_or_else(
+            |error| UpdateReport::failing(mod_ids, &error),
+            |env| env.update(mod_ids),
+        )
+    }
+
+    fn workshop_updates(&self) -> Result<Vec<ModUpdate>, CommandError> {
+        let state = self.state();
+        let adapter = state.adapter(&self.game_id)?;
+        let paths = state.with_game(&self.game_id, |game| game.paths.clone())?;
+        let installed = adapter.installed_remote_versions(&paths)?;
+        let ids: Vec<String> = installed.iter().map(|v| v.remote_id.clone()).collect();
+        let updates = outdated(&installed, &steam_workshop::fetch_items(&ids)?);
+        let pages = updates
+            .iter()
+            .map(|update| (update.mod_id.clone(), update.url.clone()))
+            .collect();
+        state.store_update_pages(&self.game_id, pages)?;
+        Ok(updates)
+    }
+
+    fn steamcmd_installed(&self) -> bool {
+        layout_of(&self.state()).is_installed()
+    }
+
+    fn steamcmd_download(&self, ids: &[String]) -> Result<(), CommandError> {
+        // Validated, so files an item already has are checked and replaced.
+        let download = Download {
+            validate: true,
+            ..Download::default()
+        };
+        begin_download(&self.state(), &self.game_id, ids, download)
+    }
+
+    fn steam_download(&self, ids: &[String]) -> Result<Outcome, CommandError> {
+        let app_id = self
+            .state()
+            .adapter(&self.game_id)?
+            .steam_app_id()
+            .ok_or_else(|| CommandError::Unavailable(format!("{} isn't on Steam", self.game_id)))?;
+        steam_helper::run_blocking(Request::Subscribe, app_id, &subscribe::plan(ids)?)
+    }
+}
+
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, CommandError> + Send + 'static,
+) -> Result<T, CommandError> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Asks every source of updates (the remote catalog for the mods that come
+/// from it, and the GitHub repositories of the mods installed from there) about
+/// the installed mods, and returns the ones with a newer version. Needs a
+/// scanned game.
 #[tauri::command]
 #[specta::specta]
 pub async fn check_mod_updates(
-    state: State<'_, AppState>,
+    app: AppHandle,
     game_id: String,
-) -> Result<Vec<ModUpdate>, CommandError> {
-    let adapter = state.adapter(&game_id)?;
-    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
-    let updates = tauri::async_runtime::spawn_blocking(move || {
-        let installed = adapter.installed_remote_versions(&paths)?;
-        let ids: Vec<String> = installed.iter().map(|v| v.remote_id.clone()).collect();
-        Ok::<_, CommandError>(outdated(&installed, &steam_workshop::fetch_items(&ids)?))
+) -> Result<AvailableUpdates, CommandError> {
+    blocking(move || update_all::check(&GameSources { app, game_id })).await
+}
+
+/// Updates the GitHub mods to their latest release and downloads the newer
+/// Workshop items, with SteamCMD when it is installed and through Steam if not.
+/// A SteamCMD download goes on in the background: follow it with
+/// `steamcmd_download_status`.
+#[tauri::command]
+#[specta::specta]
+pub async fn update_all_mods(
+    app: AppHandle,
+    game_id: String,
+    github_ids: Vec<String>,
+    workshop_ids: Vec<String>,
+) -> Result<UpdateAllReport, CommandError> {
+    blocking(move || {
+        let sources = GameSources { app, game_id };
+        Ok(update_all::update_all(&sources, &github_ids, &workshop_ids))
     })
     .await
-    .map_err(|error| CommandError::Internal(error.to_string()))??;
-    let pages = updates
-        .iter()
-        .map(|update| (update.mod_id.clone(), update.url.clone()))
-        .collect();
-    state.store_update_pages(&game_id, pages)?;
-    Ok(updates)
 }
 
 /// Opens the page of a mod listed by the last [`check_mod_updates`].

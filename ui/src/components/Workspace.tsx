@@ -19,12 +19,12 @@ import { CleanTexturesDialog } from "@/components/textures/CleanTexturesDialog";
 import { useCatalogEntries, useOpenCatalogPage } from "@/hooks/useCatalog";
 import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useOpenInEditor } from "@/hooks/useExternalEditor";
-import { useFolderStats } from "@/hooks/useFolderStats";
 import { useModOptions } from "@/hooks/useModOptions";
 import { useIssues } from "@/hooks/useIssues";
 import { useNoVersionWarningVersion } from "@/hooks/useNoVersionWarning";
 import type { ListKeyActions } from "@/hooks/useListKeys";
 import { useModNotes } from "@/hooks/useModNotes";
+import { useOpenModUrl } from "@/hooks/useModPages";
 import { useRecentView } from "@/hooks/useRecentView";
 import { useGitMods } from "@/hooks/useGitMods";
 import { useAddTranslations, useTranslationStatus } from "@/hooks/useTranslations";
@@ -117,16 +117,12 @@ export function Workspace(props: WorkspaceProps) {
   const git = useGitMods(gameId, state.scan, onModsRemoved);
   const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
   const modOptions = useModOptions(gameId, state.scan, state.mods, steamcmd, onModsRemoved);
-  useFolderStats(gameId, state.scan, dispatch);
   const editor = useOpenInEditor(gameId);
   const openFolder = async (id: string) => {
     const result = await commands.openModFolder(gameId, id);
     if (result.status === "error") toast.error(describeError(result.error));
   };
-  const openUrl = async (id: string) => {
-    const result = await commands.openModUrl(gameId, id);
-    if (result.status === "error") toast.error(describeError(result.error));
-  };
+  const openUrl = useOpenModUrl(gameId);
   const shared = {
     gameId,
     mods: state.mods,

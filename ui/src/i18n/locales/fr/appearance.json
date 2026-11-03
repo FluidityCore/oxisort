@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "Couleur d'accentuation",
     "default": "Neutre",
+    "oxide": "Rouille",
     "blue": "Bleu",
     "green": "Vert",
     "rose": "Rose",
@@ -20,7 +21,8 @@
     "orange": "Orange",
     "slate": "Ardoise",
     "nord": "Nord",
-    "contrast": "Contraste élevé"
+    "contrast": "Contraste élevé",
+    "custom": "Personnalisé"
   },
   "font_family": {
     "label": "Police",
@@ -35,5 +37,59 @@
     "medium": "Moyenne",
     "large": "Grande",
     "extra_large": "Très grande"
+  },
+  "custom_accent": {
+    "label": "Couleur personnalisée"
+  },
+  "ui_scale": {
+    "label": "Échelle de l'interface",
+    "p80": "80 %",
+    "p90": "90 %",
+    "p100": "100 %",
+    "p110": "110 %",
+    "p125": "125 %",
+    "p150": "150 %"
+  },
+  "density": {
+    "label": "Densité",
+    "compact": "Compacte",
+    "comfortable": "Confortable",
+    "spacious": "Aérée"
+  },
+  "corners": {
+    "label": "Coins",
+    "sharp": "Droits",
+    "rounded": "Arrondis",
+    "round": "Très arrondis"
+  },
+  "game_backdrop": {
+    "label": "Illustration du jeu en arrière-plan",
+    "help": "Affiche l'illustration du jeu ouvert, estompée, derrière l'application."
+  },
+  "reduce_motion": {
+    "label": "Réduire les animations",
+    "help": "Désactive les transitions et animations."
+  },
+  "groups": {
+    "theme": "Thème et couleur",
+    "text": "Texte",
+    "layout": "Interface",
+    "effects": "Effets",
+    "layoutHelp": "L'échelle agrandit tout, images comprises ; la densité change les espacements et la hauteur des lignes."
+  },
+  "preview": {
+    "title": "Aperçu",
+    "active": "Actif",
+    "update": "Mise à jour",
+    "text": "Voici le texte normal de l'application.",
+    "muted": "Et voici le texte secondaire.",
+    "warning": "3 mods ont des mises à jour disponibles."
+  },
+  "reset": "Réinitialiser l'apparence",
+  "backdrop_strength": {
+    "label": "Intensité",
+    "subtle": "Discrète",
+    "medium": "Moyenne",
+    "strong": "Marquée"
   }
 }

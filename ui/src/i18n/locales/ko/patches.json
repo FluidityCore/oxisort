@@ -1,0 +1,82 @@
+{
+  "title": "패치",
+  "new": "새 패치",
+  "none": "아직 패치가 없습니다.",
+  "folder": "패치 모드: {{folder}}",
+  "notSupported": "Oxisort에는 이 게임의 패치 형식이 없습니다.",
+  "loading": "불러오는 중…",
+  "introTitle": "모드를 수정하지 않고 패치하기",
+  "intro": "패치는 Oxisort가 관리하는 이 인스턴스의 패치 모드에서 다른 모드의 정의(값, 아이템, 레시피 등)를 바꿉니다. 패치 대상 모드는 절대 수정하지 않으므로 창작마당 업데이트로 변경 사항이 지워지지 않으며, 대상 모드가 활성화되어 있지 않으면 패치는 건너뜁니다.",
+  "introUpdates": "패치 대상 모드가 업데이트되면 해당 패치는 검토 대상으로 표시되고 경로를 다시 확인합니다.",
+  "name": "이름",
+  "namePlaceholder": "예: 더 저렴한 리볼버",
+  "targets": "패치 대상 모드",
+  "targetsHelp": "패치는 이 모드들을 바꾸고 그 뒤에 로드되며, 아무것도 활성화되어 있지 않으면 아무 일도 하지 않습니다.",
+  "targetSearch": "이름 또는 id로 모드 추가",
+  "removeTarget": "{{name}} 제거",
+  "operations": "작업",
+  "operationsHelp": "PatchOperation 항목(<li Class=\"PatchOperation…\">)입니다. 여기에 직접 쓰거나, oxisort-cli를 쓰는 어시스턴트에게 요청하거나, 아래에서 만드세요.",
+  "validate": "경로 확인",
+  "check": {
+    "matches_other": "노드 {{count}}개를 찾습니다",
+    "noMatch": "아무것도 찾지 못합니다",
+    "unsupported": "여기서는 확인할 수 없습니다({{detail}})",
+    "invalid": "잘못됨: {{detail}}"
+  },
+  "save": "패치 저장",
+  "delete": "패치 삭제",
+  "deleteConfirmTitle": "이 패치를 삭제할까요?",
+  "deleteConfirmBody": "\"{{title}}\"이(가) 패치 모드에서 제거됩니다. 되돌릴 수 없습니다.",
+  "saved": "패치 \"{{title}}\" 저장됨",
+  "deleted": "패치 삭제됨",
+  "activated": "패치 모드를 활성 목록에 추가했습니다. 게임이 불러오도록 목록을 저장하세요.",
+  "state": {
+    "ok": "정상",
+    "review": "검토",
+    "broken": "깨짐",
+    "missingTargets": "모드 없음"
+  },
+  "status": {
+    "review": {
+      "title": "패치 대상 모드가 바뀌었습니다",
+      "body": "이 패치를 작성했거나 마지막으로 검토한 뒤 업데이트되었거나 파일이 바뀌었습니다. 패치가 여전히 원하는 대로 동작하는지 확인한 뒤 검토 완료로 표시하세요."
+    },
+    "broken": {
+      "title": "경로가 아무것도 찾지 못합니다",
+      "body": "적어도 하나의 작업이 패치 대상 모드에 더 이상 없는 것을 가리킵니다. 보통 업데이트 후에 생깁니다. 경로를 고친 뒤 다시 저장하세요."
+    },
+    "missingTargets": {
+      "title": "패치 대상 모드가 설치되어 있지 않습니다",
+      "body": "이 패치가 바꾸는 모드가 하나도 설치되어 있지 않아 게임이 건너뜁니다."
+    }
+  },
+  "markReviewed": "검토 완료로 표시",
+  "changedVersion": "{{name}}: {{then}} → {{now}}",
+  "changedFiles": "{{name}}: 파일이 바뀌었습니다",
+  "assistant": "작업 만들기",
+  "assistantHelp": "패치 대상 모드의 정의를 고르고 바꿀 노드를 클릭한 뒤 할 일을 선택하세요. XPath는 Oxisort가 작성합니다.",
+  "assistantNeedsTarget": "먼저 패치 대상 모드를 추가하세요.",
+  "chooseMod": "패치 대상 모드",
+  "noDefs": "이 모드는 정의를 선언하지 않습니다.",
+  "searchDefs_other": "정의 {{count}}개에서 검색",
+  "chooseNode": "바꿀 노드를 클릭하세요:",
+  "chosenPath": "경로:",
+  "operationKind": "작업",
+  "kinds": {
+    "replace": "노드 바꾸기",
+    "add": "노드 안에 추가",
+    "remove": "노드 제거",
+    "attributeSet": "속성 설정"
+  },
+  "kindHelp": {
+    "replace": "노드를 값으로 바꿉니다. 값은 새 노드 전체여야 합니다(예: <MarketValue>300</MarketValue>).",
+    "add": "값을 노드 안, 기존 자식 뒤에 추가합니다.",
+    "remove": "노드와 그 안의 모든 것을 제거합니다.",
+    "attributeSet": "노드의 속성을 이 값으로 설정합니다."
+  },
+  "attribute": "속성",
+  "value": "값",
+  "addOperation": "패치에 추가",
+  "notice_other": "모드가 바뀌어 패치 {{count}}개를 검토해야 합니다",
+  "openPatches": "검토"
+}

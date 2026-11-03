@@ -5,10 +5,13 @@ mod assemblies;
 mod catalog;
 mod community;
 mod config_resets;
+mod instance_data;
+mod mod_ids;
 mod modlist;
 mod modsconfig;
 mod no_version_warning;
 mod official;
+mod patches;
 mod paths;
 mod replacements;
 mod rules;
@@ -20,8 +23,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, LogRules,
-    RemoteVersion, Replacement, RuleSet, ScanReport, SearchLayout, SortRules,
+    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
+    InstanceData, Issue, KnownIssue, LogRules, Mod, RemoteVersion, Replacement, RuleSet,
+    ScanReport, SearchLayout, SortRules,
 };
 
 pub use about::{About, AboutError, parse_about};
@@ -59,14 +63,64 @@ impl GameAdapter for RimWorld {
         paths::detect()
     }
 
+    fn instance_data(&self, data_dir: &Path) -> Option<InstanceData> {
+        Some(instance_data::layout(data_dir))
+    }
+
+    fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {
+        instance_data::undeclared_versions(active, version)
+    }
+
     // Adapted from RimSort app/views/main_content_panel.py (GPL-3.0).
+    /// RimWorld 1.6 writes `Player.log` to a `Logs` folder next to `Config`; older versions,
+    /// next to `Config` itself.
     fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
-        paths.config_dir.as_deref()?.parent().map(Path::to_path_buf)
+        let data = paths.config_dir.as_deref()?.parent()?;
+        let logs = data.join("Logs");
+        Some(if logs.is_dir() {
+            logs
+        } else {
+            data.to_path_buf()
+        })
     }
 
     // Adapted from RimSort app/views/player_log_tab.py (GPL-3.0).
     fn log_rules(&self) -> LogRules {
         LogRules {
+            known_issues: &[
+                KnownIssue {
+                    id: "cross_reference",
+                    pattern: r"could not resolve cross-reference",
+                },
+                KnownIssue {
+                    id: "config_error",
+                    pattern: r"config error in",
+                },
+                KnownIssue {
+                    id: "wrong_folder",
+                    pattern: r"is in the wrong folder",
+                },
+                KnownIssue {
+                    id: "harmony_patch",
+                    pattern: r"(harmony.*patch.*(error|exception)|(error|exception).*harmony.*patch)",
+                },
+                KnownIssue {
+                    id: "missing_texture",
+                    pattern: r"(has no texture|could not load UnityEngine\.Texture2D)",
+                },
+                KnownIssue {
+                    id: "null_reference_tick",
+                    pattern: r"(Exception ticking.*NullReferenceException|NullReferenceException.*Exception ticking)",
+                },
+                KnownIssue {
+                    id: "duplicate_def",
+                    pattern: r"duplicate def",
+                },
+                KnownIssue {
+                    id: "patch_failed",
+                    pattern: r"patch operation .* failed",
+                },
+            ],
             key_conflicts: &["key binding conflict"],
             mod_problems: &[
                 r"\[[^\]]+\].*(error|warning|exception)",
@@ -136,6 +190,21 @@ impl GameAdapter for RimWorld {
 
     fn game_version(&self, paths: &GamePaths) -> Option<String> {
         game_version(&paths.game_dir)
+    }
+
+    fn canonical_mod_id(&self, id: &str) -> String {
+        mod_ids::canonical(id)
+    }
+
+    fn preferred_mod_copy(&self, id: &str, mods: &[Mod]) -> Option<PathBuf> {
+        mod_ids::preferred(id, mods)
+    }
+
+    fn mod_list_ids(&self, ids: &[String], mods: &[Mod]) -> Vec<String> {
+        mod_ids::encode(ids, mods)
+    }
+    fn patches(&self) -> Option<&dyn oxisort_core::PatchFormat> {
+        Some(&patches::RimWorldPatches)
     }
 
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
@@ -307,6 +376,14 @@ mod tests {
     }
 
     #[test]
+    fn logs_are_in_the_logs_folder_when_the_game_has_one() {
+        let dir = test_support::TempDir::new("log-dir");
+        dir.write("Logs/Player.log", "log");
+        let paths = paths_for_game("game".into(), Some(dir.path().join("Config")));
+        assert_eq!(RimWorld.log_dir(&paths), Some(dir.path().join("Logs")));
+    }
+
+    #[test]
     fn logs_are_next_to_the_config_folder_when_known() {
         let mut paths = paths_for_game("game".into(), Some("user/Config".into()));
         assert_eq!(RimWorld.log_dir(&paths), Some("user".into()));
@@ -319,6 +396,28 @@ mod tests {
         let rules = RimWorld.log_rules();
         assert!(!rules.key_conflicts.is_empty());
         assert!(!rules.mod_problems.is_empty());
+        assert_eq!(rules.known_issues.len(), 8);
+    }
+
+    #[test]
+    fn known_issue_ids_and_patterns_are_complete() {
+        let expected_ids = [
+            "cross_reference",
+            "config_error",
+            "wrong_folder",
+            "harmony_patch",
+            "missing_texture",
+            "null_reference_tick",
+            "duplicate_def",
+            "patch_failed",
+        ];
+        let rules = RimWorld.log_rules();
+
+        assert_eq!(rules.known_issues.len(), expected_ids.len());
+        for (known_issue, expected_id) in rules.known_issues.iter().zip(expected_ids) {
+            assert_eq!(known_issue.id, expected_id);
+            assert!(!known_issue.pattern.is_empty());
+        }
     }
 
     #[test]

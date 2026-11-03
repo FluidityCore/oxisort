@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { EDITOR_SCRIPT, FAKE_EDITOR, editorArgs } from "./editor";
-import { chooseMenuItem, modRow, settingsTab } from "./ui";
+import { chooseMenuItem, modRow, openLogTab, settingsDialog, settingsTab } from "./ui";
 
 const LOCAL = "test.mod.a";
 
@@ -15,25 +15,23 @@ async function openMenu(app: App) {
 }
 
 async function openLog(app: App) {
-  await chooseMenuItem(app.page, "Tools", "Log");
-  await expect(app.page.getByTestId("log-view")).toBeVisible();
+  await openLogTab(app.page);
   await expect(app.page.getByLabel("Log file")).toHaveValue("Player.log");
 }
 
 /** Sets the editor up in Settings with the picked program and these arguments. */
 async function setUpEditor(app: App, args: string) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Tools");
-  const dialog = app.page.getByRole("dialog");
+  await settingsTab(app.page, "Application");
+  const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Browse…" }).click();
   await expect(dialog.getByLabel("Editor program")).toHaveValue(
     join(app.sandbox.root, EDITOR_SCRIPT),
   );
   await dialog.getByLabel("Editor arguments").fill(args);
-  await dialog.getByRole("button", { name: "Save editor" }).click();
-  await expect(app.page.getByText("Editor saved")).toBeVisible();
   await app.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect.poll(async () => (await savedEditor(app)).editor_args).toBe(args);
 }
 
 async function savedEditor(app: App): Promise<{ editor_path: string | null; editor_args: string }> {
@@ -47,7 +45,9 @@ test("without an editor the mod menu and the log don't offer to open in it", asy
   await app.page.keyboard.press("Escape");
 
   await openLog(app);
-  await expect(app.page.getByRole("button", { name: "Open in editor" })).toHaveCount(0);
+  await app.page.getByRole("button", { name: "More actions" }).click();
+  await expect(app.page.getByRole("menuitem", { name: "Refresh" })).toBeVisible();
+  await expect(app.page.getByRole("menuitem", { name: "Open in editor" })).toHaveCount(0);
 });
 
 test("the mod's folder opens in the editor with the saved arguments", async ({ app }) => {
@@ -67,7 +67,8 @@ test("the mod's folder opens in the editor with the saved arguments", async ({ a
 test("the log opens in the editor with the path last", async ({ app }) => {
   await setUpEditor(app, "--new-window");
   await openLog(app);
-  await app.page.getByRole("button", { name: "Open in editor" }).click();
+  await app.page.getByRole("button", { name: "More actions" }).click();
+  await app.page.getByRole("menuitem", { name: "Open in editor" }).click();
   await expect
     .poll(() => editorArgs(app.sandbox).catch(() => []))
     .toEqual(["--new-window", join(app.sandbox.logDir, "Player.log")]);
@@ -81,9 +82,13 @@ test("removing the editor hides the option again", async ({ app }) => {
 
   await chooseMenuItem(app.page, "File", "Settings…");
 
-  await settingsTab(app.page, "Tools");
-  const dialog = app.page.getByRole("dialog");
+  await settingsTab(app.page, "Application");
+  const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Remove editor" }).click();
+  await app.page
+    .getByRole("alertdialog", { name: "Remove the editor?" })
+    .getByRole("button", { name: "Remove editor" })
+    .click();
   await expect(app.page.getByText("Editor removed")).toBeVisible();
   await app.page.keyboard.press("Escape");
   expect((await savedEditor(app)).editor_path).toBeNull();

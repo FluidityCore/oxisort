@@ -1,4 +1,5 @@
 {
+  "independentList": "此实例现在拥有独立的模组列表。当前列表已保留，修改其他实例不会影响此列表。",
   "label": "实例",
   "default": "默认",
   "name": "实例名称",
@@ -15,13 +16,23 @@
     "Paths": "此实例的文件夹",
     "PathsHelp": "使用相同的游戏和配置文件夹，但设置和历史记录是全新的。",
     "Clone": "此实例的副本",
-    "CloneHelp": "同时复制其设置、历史记录、列表、备注和规则。"
+    "CloneHelp": "同时复制其设置、历史记录、列表、备注和规则。",
+    "List": "列表…",
+    "ListHelp": "使用相同的文件夹，并从链接、合集、文件或存档导入模组列表。"
   },
-  "rename": {
-    "menu": "重命名…",
-    "title": "重命名实例",
-    "description": "仅更改名称，不会移动任何内容。",
-    "confirm": "重命名"
+  "fromList": {
+    "source": "列表来源",
+    "Link": "分享链接（Rentry 或 PrivateBin）",
+    "Collection": "Steam 创意工坊合集",
+    "File": "列表文件",
+    "Save": "存档",
+    "LinkLabel": "列表链接",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "合集网址或 ID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "创建实例时再选择文件。",
+    "imported": "列表已导入 — 已安装：{{active}}，缺失：{{missing}}。",
+    "missing": "缺失的模组"
   },
   "delete": {
     "menu": "删除…",
@@ -30,8 +41,57 @@
     "confirm": "删除实例"
   },
   "backup": "备份…",
+  "settings": "设置…",
   "restore": "从备份恢复…",
   "created": "已创建 {{name}}",
   "backedUp": "备份已保存到 {{path}}",
-  "restored": "已恢复为 {{name}}"
+  "restored": "已恢复为 {{name}}",
+  "cover": {
+    "change": "更换封面",
+    "remove": "移除封面",
+    "label": "封面",
+    "preview": "封面预览"
+  },
+  "actions": "更多操作",
+  "edit": {
+    "menu": "编辑…",
+    "title": "编辑实例",
+    "description": "更改名称和封面。封面更改会立即生效。"
+  },
+  "share": {
+    "label": "分享",
+    "copied": "链接已复制"
+  },
+  "reorder": {
+    "handle": "调整 {{name}} 的顺序",
+    "list": "实例顺序",
+    "instructions": "按空格键选取实例，使用方向键移动，再按空格键放下，或按 Escape 取消。",
+    "started": "已选取 {{name}}。",
+    "position": "第 {{position}} 项，共 {{count}} 项。",
+    "finished": "实例已放下。",
+    "cancelled": "已取消排序。"
+  },
+  "separate": {
+    "label": "独立游戏版本",
+    "help": "选择游戏副本。此实例将使用独立的配置和存档，并直接启动该副本。",
+    "folder": "游戏副本文件夹",
+    "browse": "浏览…",
+    "copy": "复制当前模组列表和偏好设置",
+    "managed": "此配置文件夹已关联到实例的独立游戏数据。",
+    "unsupported": "不支持的版本",
+    "deleteData": "删除拥有独立游戏数据的实例也会删除其中的游戏存档。"
+  },
+  "search": "搜索实例",
+  "noResults": "没有匹配的实例",
+  "neverPlayed": "从未游玩",
+  "played": "上次游玩：{{when}} · {{duration}}",
+  "order": {
+    "label": "实例排序",
+    "manual": "手动",
+    "name": "名称",
+    "lastPlayed": "上次游玩",
+    "mods": "模组数量",
+    "version": "游戏版本",
+    "manualHelp": "选择手动并清空搜索，即可调整实例顺序。"
+  }
 }

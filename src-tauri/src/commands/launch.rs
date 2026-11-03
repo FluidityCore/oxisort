@@ -24,14 +24,13 @@ pub fn launch_game(
     game_id: String,
 ) -> Result<(), CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
     let options = settings::load(&state.config_dir, &game_id);
-    let active = adapter.read_active(&paths)?.unwrap_or_default();
-    let mut launch = parse_launch(&options.launch_args);
-    let mut args = adapter.launch_args(&paths, &active);
-    args.append(&mut launch.args);
-    let launched = if options.launch_via_steam {
-        launch_via_steam(&app, adapter.as_ref(), &args)
+    let paths = settings::resolve_paths(adapter.as_ref(), &options)?;
+    let active =
+        crate::active_list::synchronize(&state.config_dir, &game_id, adapter.as_ref(), &paths)?;
+    let (args, launch) = launch_arguments(adapter.as_ref(), &options, &paths, &active);
+    let launched = if via_steam(&options) {
+        launch_via_steam(&app, &state, &game_id, adapter.as_ref(), &paths, &args)
     } else {
         launch_directly(&state, &game_id, adapter.as_ref(), &paths, &args, &launch)
     };
@@ -47,6 +46,26 @@ pub fn launch_game(
         saves_backup::start(job);
     }
     launched
+}
+
+fn launch_arguments(
+    adapter: &dyn GameAdapter,
+    options: &settings::GameSettings,
+    paths: &GamePaths,
+    active: &[String],
+) -> (Vec<String>, LaunchCommand) {
+    let mut launch = parse_launch(&crate::separate_version::launch_options(
+        adapter,
+        options,
+        &options.launch_args,
+    ));
+    let mut args = adapter.launch_args(paths, active);
+    args.append(&mut launch.args);
+    (args, launch)
+}
+
+fn via_steam(options: &settings::GameSettings) -> bool {
+    options.launch_via_steam && options.private_data_dir.is_none()
 }
 
 fn launch_directly(
@@ -65,7 +84,7 @@ fn launch_directly(
     })?;
     // The game logs to its own files; its console output would otherwise
     // stream into Oxisort's and keep its handles open.
-    state.running.start(game_id, || {
+    state.running.start_tracked(&state.config_dir, game_id, || {
         let mut command = launch_command(&program, args, cfg!(target_os = "macos"), launch);
         let started = command
             .current_dir(&paths.game_dir)
@@ -83,13 +102,22 @@ fn launch_directly(
 /// Steam starts the game, so there's no child process to track.
 fn launch_via_steam(
     app: &AppHandle,
+    state: &AppState,
+    game_id: &str,
     adapter: &dyn GameAdapter,
+    paths: &GamePaths,
     args: &[String],
 ) -> Result<(), CommandError> {
     let app_id = adapter.steam_app_id().ok_or_else(|| {
         CommandError::Unavailable(format!("{} isn't on Steam", adapter.display_name()))
     })?;
-    open_url(app, &steam_url(app_id, args))
+    open_url(app, &steam_url(app_id, args))?;
+    if let Some(program) = adapter.executable(paths) {
+        state
+            .running
+            .watch_external(state.config_dir.clone(), game_id.into(), program);
+    }
+    Ok(())
 }
 
 /// The game's command with the user's variables, and behind their wrapper
@@ -118,7 +146,7 @@ fn launch_command(
 fn command_for(program: &Path, game_args: &[String], macos: bool) -> Command {
     if macos && program.extension().is_some_and(|ext| ext == "app") {
         let mut open = Command::new("open");
-        open.arg(program);
+        open.arg("-W").arg(program);
         if !game_args.is_empty() {
             open.arg("--args").args(game_args);
         }
@@ -141,6 +169,59 @@ mod tests {
     }
 
     #[test]
+    fn private_data_always_launches_directly_even_if_old_settings_request_steam() {
+        let options = settings::GameSettings {
+            launch_via_steam: true,
+            private_data_dir: Some("private".into()),
+            ..settings::GameSettings::default()
+        };
+        assert!(!via_steam(&options));
+    }
+
+    fn fake_game(base: &Path) {
+        let name = if cfg!(windows) {
+            "RimWorldWin64.exe"
+        } else if cfg!(target_os = "macos") {
+            "RimWorldMac.app"
+        } else {
+            "RimWorldLinux"
+        };
+        let shell = if cfg!(windows) {
+            std::env::var_os("COMSPEC").unwrap()
+        } else {
+            "/bin/sh".into()
+        };
+        std::fs::copy(shell, base.join(name)).unwrap();
+    }
+
+    #[test]
+    fn a_fake_executable_receives_environment_and_private_data_arguments() {
+        let base = std::env::temp_dir().join(format!("oxisort-fake-launch-{}", std::process::id()));
+        std::fs::create_dir_all(&base).unwrap();
+        fake_game(&base);
+        let adapter = oxisort_rimworld::RimWorld;
+        let paths = oxisort_rimworld::paths_for_game(base.clone(), None);
+        let program = adapter.executable(&paths).unwrap();
+        let managed = adapter
+            .instance_data(&base.join("own data"))
+            .unwrap()
+            .launch_args;
+        let text = if cfg!(windows) {
+            r#"OXISORT_TEST=fixture %command% /d /c echo %OXISORT_TEST%"#
+        } else {
+            r#"OXISORT_TEST=fixture %command% -c 'printf "%s %s" "$OXISORT_TEST" "$1"' fake"#
+        };
+        let launch = crate::launch_options::with_managed_args(text, &managed);
+        let mut command = launch_command(&program, &launch.args, false, &launch);
+        let output = command.current_dir(&base).output().unwrap();
+        assert!(output.status.success());
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(stdout.contains("fixture"), "{stdout}");
+        assert!(stdout.contains(&managed[0]), "{stdout}");
+        std::fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
     fn game_args_reach_the_executable() {
         let args = vec!["-modlist".to_string(), "a,b".to_string()];
         let command = command_for(Path::new("Game.exe"), &args, false);
@@ -159,13 +240,13 @@ mod tests {
         let args = vec!["-modlist".to_string()];
         let command = command_for(Path::new("Game.app"), &args, true);
         assert_eq!(command.get_program(), "open");
-        assert_eq!(args_of(&command), ["Game.app", "--args", "-modlist"]);
+        assert_eq!(args_of(&command), ["-W", "Game.app", "--args", "-modlist"]);
     }
 
     #[test]
     fn app_bundles_without_args_skip_args_flag() {
         let command = command_for(Path::new("Game.app"), &[], true);
-        assert_eq!(args_of(&command), ["Game.app"]);
+        assert_eq!(args_of(&command), ["-W", "Game.app"]);
     }
 
     fn launch(env: &[(&str, &str)], wrapper: &[&str]) -> LaunchCommand {
@@ -214,7 +295,7 @@ mod tests {
             &launch(&[("A", "1")], &["gamemoderun"]),
         );
         assert_eq!(command.get_program(), "open");
-        assert_eq!(args_of(&command), ["Game.app"]);
+        assert_eq!(args_of(&command), ["-W", "Game.app"]);
         assert_eq!(command.get_envs().count(), 1);
     }
 

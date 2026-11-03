@@ -17,6 +17,7 @@
     "game": "游戏文件夹",
     "config": "游戏配置",
     "logs": "日志",
+    "appLogs": "Oxisort 日志",
     "modRoot": "模组：{{source}}",
     "app": "Oxisort 配置"
   },
@@ -33,13 +34,23 @@
     "importLink": "从链接导入…",
     "share": "在 Rentry 上分享",
     "importLinkTitle": "从链接导入",
-    "importLinkHelp": "粘贴 Rentry 列表或 Steam Workshop 合集的链接，或合集 ID。",
+    "importLinkHelp": "粘贴 Rentry 或 PrivateBin 列表链接，或 Steam 创意工坊合集链接或 ID。",
     "linkLabel": "列表链接",
-    "sharedTitle": "已在 Rentry 上分享",
-    "sharedHelp": "如果之后需要编辑此列表，请保存好编辑码。",
-    "editCode": "编辑码：",
-    "copyUrl": "复制 URL",
-    "open": "打开列表…"
+    "sharedTitle": "已分享到 Rentry",
+    "sharedHelp": "列表已上线，任何拥有链接的人都能打开。",
+    "copyUrl": "复制链接",
+    "open": "打开列表…",
+    "urlLabel": "链接",
+    "editCodeLabel": "编辑代码",
+    "copyCode": "复制编辑代码",
+    "copyBoth": "复制链接和代码",
+    "copied": "已复制",
+    "done": "完成",
+    "editCodeWarning": "Rentry 不会再次显示此代码。请保存它：没有它就无法编辑或删除此列表。",
+    "shareTagged": "分享列表（含标签）",
+    "includeComments": "包含评论",
+    "privateTitle": "已分享到 PrivateBin",
+    "privateHelp": "上传前加密。持有完整链接的任何人都可以在一周内打开。请保留链接中 # 后面的密钥。"
   },
   "clear": {
     "menu": "清空已启用列表…",
@@ -63,6 +74,7 @@
     "clean": "删除已启用模组优化后的纹理…"
   },
   "checkUpdates": "检查模组更新",
+  "updateAll": "更新所有模组",
   "browseWorkshop": "浏览 Workshop",
   "rescan": "重新扫描",
   "sort": "排序",
@@ -70,6 +82,7 @@
   "settings": "设置…",
   "myRules": "我的规则",
   "log": "日志",
+  "viewLog": "查看日志",
   "troubleshooting": "故障排除",
   "fileSearch": "在文件中搜索…",
   "unsavedChanges": "有未保存的更改",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "检查 Oxisort 更新",
   "steamcmd": "SteamCMD",
-  "downloadList": "下载列表（{{count}}）"
+  "downloadList": "下载列表（{{count}}）",
+  "exchange": {
+    "json": "将模组导出为 JSON…",
+    "markdown": "将模组导出为 Markdown…",
+    "import": "从 JSON 导入笔记…",
+    "help": "应用前请检查更改。仅修改标签、颜色和评论；启用列表及其顺序保持不变。",
+    "affected": "受影响模组：{{count}}",
+    "unknown": "未知模组 ID：{{ids}}。不会应用任何更改。",
+    "added": "新增标签：{{tags}}",
+    "removed": "移除标签：{{tags}}",
+    "before": "更改前",
+    "after": "更改后",
+    "apply": "应用笔记",
+    "applied": "笔记已导入",
+    "exported": "模组已导出至 {{path}}",
+    "invalid": "笔记 JSON 无效：{{detail}}",
+    "stale": "笔记在预览后已更改。请重新打开文件以检查最新更改。"
+  },
+  "noteReview": {
+    "title": "检查共享的备注",
+    "help": "部分模组已有你自己的备注。请为每个模组选择保留的内容。在你应用之前不会有任何更改；列表及其顺序已导入。",
+    "unionHelp": "合并会保留你的颜色，合并两条评论，并合并标签。",
+    "use_mine": "保留我的",
+    "use_shared": "使用共享的",
+    "use_union": "合并两者",
+    "mine": "我的",
+    "shared": "共享的",
+    "empty": "无",
+    "resultComment": "最终评论",
+    "keep": "保留",
+    "add": "添加",
+    "remove": "移除"
+  },
+  "views": {
+    "files": "文件",
+    "workshop": "创意工坊",
+    "patches": "补丁"
+  }
 }

@@ -51,9 +51,12 @@ pub async fn install_todds(state: State<'_, AppState>) -> Result<ToddsInfo, Comm
         ));
     }
     let layout = Layout::new(&state.config_dir);
-    tauri::async_runtime::spawn_blocking(move || install::install(&layout))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
+    tauri::async_runtime::spawn_blocking(move || {
+        install::install(&layout)
+            .inspect_err(|error| log::error!("couldn't install todds: {error:?}"))
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))??;
     Ok(info_of(&state))
 }
 

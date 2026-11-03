@@ -11,6 +11,7 @@
   "color_theme": {
     "label": "Cor de destaque",
     "default": "Neutra",
+    "oxide": "Ferrugem",
     "blue": "Azul",
     "green": "Verde",
     "rose": "Rosa",
@@ -20,7 +21,8 @@
     "orange": "Laranja",
     "slate": "Ardósia",
     "nord": "Nord",
-    "contrast": "Alto contraste"
+    "contrast": "Alto contraste",
+    "custom": "Personalizada"
   },
   "font_family": {
     "label": "Fonte",
@@ -35,5 +37,59 @@
     "medium": "Médio",
     "large": "Grande",
     "extra_large": "Extragrande"
+  },
+  "custom_accent": {
+    "label": "Cor personalizada"
+  },
+  "ui_scale": {
+    "label": "Escala da interface",
+    "p80": "80%",
+    "p90": "90%",
+    "p100": "100%",
+    "p110": "110%",
+    "p125": "125%",
+    "p150": "150%"
+  },
+  "density": {
+    "label": "Densidade",
+    "compact": "Compacta",
+    "comfortable": "Confortável",
+    "spacious": "Espaçosa"
+  },
+  "corners": {
+    "label": "Cantos",
+    "sharp": "Retos",
+    "rounded": "Arredondados",
+    "round": "Bem arredondados"
+  },
+  "game_backdrop": {
+    "label": "Arte do jogo ao fundo",
+    "help": "Mostra a arte do jogo aberto, esmaecida, atrás do app."
+  },
+  "reduce_motion": {
+    "label": "Reduzir animações",
+    "help": "Desativa transições e animações."
+  },
+  "groups": {
+    "theme": "Tema e cor",
+    "text": "Texto",
+    "layout": "Interface",
+    "effects": "Efeitos",
+    "layoutHelp": "A escala amplia tudo, imagens incluídas; a densidade muda o espaçamento e a altura das linhas."
+  },
+  "preview": {
+    "title": "Prévia",
+    "active": "Ativo",
+    "update": "Atualização",
+    "text": "É assim que o texto normal aparece no app.",
+    "muted": "E assim o texto secundário.",
+    "warning": "3 mods têm atualizações disponíveis."
+  },
+  "reset": "Restaurar aparência",
+  "backdrop_strength": {
+    "label": "Intensidade",
+    "subtle": "Sutil",
+    "medium": "Média",
+    "strong": "Forte"
   }
 }

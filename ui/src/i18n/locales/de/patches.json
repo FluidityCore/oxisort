@@ -1,0 +1,85 @@
+{
+  "title": "Patches",
+  "new": "Neuer Patch",
+  "none": "Noch keine Patches.",
+  "folder": "Patch-Mod: {{folder}}",
+  "notSupported": "Für dieses Spiel hat Oxisort kein Patch-Format.",
+  "loading": "Wird geladen …",
+  "introTitle": "Mods patchen, ohne sie zu bearbeiten",
+  "intro": "Patches ändern die Definitionen anderer Mods (Werte, Gegenstände, Rezepte …) über einen Patch-Mod dieser Instanz, den Oxisort für dich pflegt. Die gepatchten Mods werden nie bearbeitet, sodass Workshop-Updates deine Änderungen nicht löschen, und jeder Patch wird übersprungen, wenn seine Mods nicht aktiv sind.",
+  "introUpdates": "Wird ein gepatchter Mod aktualisiert, werden seine Patches zur Prüfung markiert und ihre Pfade erneut geprüft.",
+  "name": "Name",
+  "namePlaceholder": "z. B. Günstigerer Revolver",
+  "targets": "Gepatchte Mods",
+  "targetsHelp": "Der Patch ändert diese Mods, lädt nach ihnen und tut nichts, wenn keiner aktiv ist.",
+  "targetSearch": "Mod per Name oder ID hinzufügen",
+  "removeTarget": "{{name}} entfernen",
+  "operations": "Operationen",
+  "operationsHelp": "PatchOperation-Einträge (<li Class=\"PatchOperation…\">). Schreib sie hier, lass sie einen Assistenten mit oxisort-cli schreiben oder bau sie unten zusammen.",
+  "validate": "Pfade prüfen",
+  "check": {
+    "matches_one": "findet {{count}} Knoten",
+    "matches_other": "findet {{count}} Knoten",
+    "noMatch": "findet nichts",
+    "unsupported": "hier nicht prüfbar ({{detail}})",
+    "invalid": "ungültig: {{detail}}"
+  },
+  "save": "Patch speichern",
+  "delete": "Patch löschen",
+  "deleteConfirmTitle": "Diesen Patch löschen?",
+  "deleteConfirmBody": "„{{title}}“ wird aus dem Patch-Mod entfernt. Das lässt sich nicht rückgängig machen.",
+  "saved": "Patch „{{title}}“ gespeichert",
+  "deleted": "Patch gelöscht",
+  "activated": "Der Patch-Mod wurde der aktiven Liste hinzugefügt. Speichere die Liste, damit das Spiel ihn lädt.",
+  "state": {
+    "ok": "OK",
+    "review": "Prüfen",
+    "broken": "Defekt",
+    "missingTargets": "Keine Mods"
+  },
+  "status": {
+    "review": {
+      "title": "Ein gepatchter Mod hat sich geändert",
+      "body": "Er wurde aktualisiert (oder seine Dateien änderten sich), seit dieser Patch geschrieben oder zuletzt geprüft wurde. Prüfe, ob der Patch noch tut, was du willst, und markiere ihn als geprüft."
+    },
+    "broken": {
+      "title": "Ein Pfad findet nichts",
+      "body": "Mindestens eine Operation zeigt auf etwas, das die gepatchten Mods nicht mehr haben – oft nach einem Update. Korrigiere den Pfad und speichere erneut."
+    },
+    "missingTargets": {
+      "title": "Die gepatchten Mods sind nicht installiert",
+      "body": "Keiner der Mods, die dieser Patch ändert, ist installiert, daher überspringt ihn das Spiel."
+    }
+  },
+  "markReviewed": "Als geprüft markieren",
+  "changedVersion": "{{name}}: {{then}} → {{now}}",
+  "changedFiles": "{{name}}: Dateien geändert",
+  "assistant": "Operation erstellen",
+  "assistantHelp": "Wähle eine Definition eines gepatchten Mods, klicke auf den zu ändernden Knoten und wähle, was passieren soll: Oxisort schreibt den XPath für dich.",
+  "assistantNeedsTarget": "Füge zuerst einen gepatchten Mod hinzu.",
+  "chooseMod": "Gepatchter Mod",
+  "noDefs": "Dieser Mod deklariert keine Definitionen.",
+  "searchDefs_one": "{{count}} Definition durchsuchen",
+  "searchDefs_other": "{{count}} Definitionen durchsuchen",
+  "chooseNode": "Klicke auf den zu ändernden Knoten:",
+  "chosenPath": "Pfad:",
+  "operationKind": "Operation",
+  "kinds": {
+    "replace": "Knoten ersetzen",
+    "add": "In den Knoten einfügen",
+    "remove": "Knoten entfernen",
+    "attributeSet": "Attribut setzen"
+  },
+  "kindHelp": {
+    "replace": "Der Knoten wird durch den Wert ersetzt, der der ganze neue Knoten sein muss (z. B. <MarketValue>300</MarketValue>).",
+    "add": "Der Wert wird im Knoten nach seinen bisherigen Kindern eingefügt.",
+    "remove": "Der Knoten und alles darin wird entfernt.",
+    "attributeSet": "Setzt das Attribut des Knotens auf den Wert."
+  },
+  "attribute": "Attribut",
+  "value": "Wert",
+  "addOperation": "Zum Patch hinzufügen",
+  "notice_one": "{{count}} Patch muss geprüft werden, weil sich ein Mod geändert hat",
+  "notice_other": "{{count}} Patches müssen geprüft werden, weil sich Mods geändert haben",
+  "openPatches": "Prüfen"
+}

@@ -1,13 +1,20 @@
-import { useCallback, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useState, type Dispatch } from "react";
 import { FolderCog, LoaderCircle } from "lucide-react";
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import type { GameEntry } from "@/bindings";
 
+import { ViewErrorBoundary } from "@/components/ViewErrorBoundary";
+import { useWindowTitle, WindowFrame } from "@/components/window/WindowFrame";
+import { useInstanceTitle } from "@/hooks/useInstanceTitle";
 import { Workspace } from "@/components/Workspace";
 import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
+import { DamagedFileDialog } from "@/components/mods/DamagedFileDialog";
 import { MissingOfficialDialog } from "@/components/mods/MissingOfficialDialog";
+import { RunningSaveDialog } from "@/components/mods/RunningSaveDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
 import { RunningGameDialog, ToddsFailedDialog } from "@/components/settings/RunningGameDialog";
@@ -15,7 +22,9 @@ import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 import { RulesDialog } from "@/components/rules/RulesDialog";
-import { FileSearchDialog } from "@/components/search/FileSearchDialog";
+import { PatchesView } from "@/components/patches/PatchesView";
+import { FileSearchView } from "@/components/search/FileSearchView";
+import { AcfView } from "@/components/workshop/AcfView";
 import { TroubleshootingDialog } from "@/components/troubleshooting/TroubleshootingDialog";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -27,28 +36,39 @@ import { GithubModsDialog } from "@/components/github/GithubModsDialog";
 import { GithubReleaseDialog } from "@/components/github/GithubReleaseDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
+import { usePatchReviewNotice, usePatches } from "@/hooks/usePatches";
 import { BlacklistDialog } from "@/components/workshop/BlacklistDialog";
 import { useCommunityRules } from "@/hooks/useCommunityRules";
 import { useStartupDatabaseUpdate } from "@/hooks/useDatabaseUpdate";
 import { useStartupOrphanCleanup } from "@/hooks/useOrphanTextures";
 import { useStartupAppUpdate } from "@/hooks/useAppUpdate";
+import { GameBackdrop } from "@/components/library/GameBackdrop";
+import { GamesScreen } from "@/components/library/GamesScreen";
+import { InstancesScreen } from "@/components/library/InstancesScreen";
+import { gameOf } from "@/lib/games";
+import { useLaunchOnReady } from "@/hooks/useLaunchOnReady";
 import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
+import { useLaunchLogNotice } from "@/hooks/useLaunchLogNotice";
 import { useModList } from "@/hooks/useModList";
 import { foldersChanged, modRootsKey, useModFolderWatch } from "@/hooks/useModFolderWatch";
 import { useModListFiles } from "@/hooks/useModListFiles";
+import { SharedNotesDialog } from "@/components/mods/SharedNotesDialog";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
+import { useRunningSaveGuard } from "@/hooks/useRunningSaveGuard";
 import { useSteamCmdDownload, type SteamCmdDownload } from "@/hooks/useSteamCmdDownload";
 import { useWorkshopDownloads } from "@/hooks/useWorkshopDownloads";
 import { useReplacements, type Replacements } from "@/hooks/useReplacements";
 import { useToddsRun, type ToddsRun } from "@/hooks/useToddsRun";
 import { useSystemTheme } from "@/hooks/useSystemTheme";
 import { useFileSearch } from "@/hooks/useFileSearch";
+import { useFolderStats } from "@/hooks/useFolderStats";
 import { useTroubleshooting } from "@/hooks/useTroubleshooting";
 import { useShortcuts } from "@/hooks/useShortcuts";
+import { usePendingImport } from "@/hooks/usePendingImport";
 import { useSortReview } from "@/hooks/useSortReview";
 import { useIntegrity } from "@/hooks/useIntegrity";
 import { useLastSave } from "@/hooks/useLastSave";
@@ -57,8 +77,9 @@ import { useRecentDays } from "@/hooks/useRecentDays";
 import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { useUserRules, type UserRulesEditor } from "@/hooks/useUserRules";
-import { focusSearch } from "@/lib/listFocus";
-import type { ModUpdate, ScanIssue } from "@/lib/types";
+import { focusSearch, isTypingTarget, overlayOpen } from "@/lib/listFocus";
+import { logEscapeAction, type MainView } from "@/lib/viewNavigation";
+import type { ModUpdate, ModsById, ScanIssue } from "@/lib/types";
 import { hasUnsavedChanges, type ModListAction, type ModListState } from "@/state/modListReducer";
 
 export function App() {
@@ -68,46 +89,93 @@ export function App() {
   useStartupAppUpdate();
   return (
     <TooltipProvider>
-      <GameScreen />
+      <WindowFrame>
+        <ViewErrorBoundary>
+          <GameScreen />
+        </ViewErrorBoundary>
+      </WindowFrame>
       <BlacklistDialog />
       <Toaster />
     </TooltipProvider>
   );
 }
 
-/** Picks the game, then shows its mod manager, remounted per game so no state leaks between them. */
+/** Three local screens; the manager still remounts per instance. */
 function GameScreen() {
-  const { t } = useTranslation();
-  const { state, select } = useGames();
-  if (state.status === "loading") {
+  const games = useGames();
+  const { state } = games;
+  if (state.status !== "ready")
+    return <GameScreenStatus message={state.status === "error" ? state.message : undefined} />;
+  return (
+    <>
+      {state.screen !== "games" && (
+        <GameBackdrop key={gameOf(state.gameId)} gameId={gameOf(state.gameId)} />
+      )}
+      <LibraryScreens {...games} state={state} />
+    </>
+  );
+}
+
+type Games = ReturnType<typeof useGames>;
+type LibraryProps = Omit<Games, "state"> & {
+  state: Extract<Games["state"], { status: "ready" }>;
+};
+
+/** The games, the instances of one game, or the mod manager of one instance. */
+function LibraryScreens({ state, select, browse, refresh }: LibraryProps) {
+  const onGames = () => browse("games");
+  if (state.screen === "games")
     return (
-      <div className="h-screen">
-        <Centered>
-          <LoaderCircle className="animate-spin" /> {t("common.loading")}
-        </Centered>
-      </div>
+      <GamesScreen
+        games={state.games}
+        onOpen={(id) => browse("instances", id)}
+        onOpenInstance={(key, launch) => void select(key, launch)}
+        onRefresh={() => void refresh()}
+      />
     );
-  }
-  if (state.status === "error") {
+  const game = state.games.find((entry) => entry.id === gameOf(state.gameId));
+  if (state.screen === "instances" && game)
     return (
-      <div className="h-screen">
-        <Centered>{state.message}</Centered>
-      </div>
+      <InstancesScreen
+        key={game.id}
+        game={game}
+        onGames={onGames}
+        onOpen={(key, launch) => void select(key, launch)}
+        onRefresh={() => void refresh()}
+      />
     );
-  }
   return (
     <LoadTimesProvider gameId={state.gameId}>
       <ModManager
         key={state.gameId}
         gameId={state.gameId}
         games={state.games}
-        onSelectGame={select}
+        launchOnReady={state.launch}
+        onSelectGame={(key) => void select(key)}
+        onGames={onGames}
+        onInstances={() => browse("instances", gameOf(state.gameId))}
       />
     </LoadTimesProvider>
   );
 }
 
+function GameScreenStatus({ message }: { message?: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Centered>
+        {message ?? (
+          <>
+            <LoaderCircle className="animate-spin" /> {t("common.loading")}
+          </>
+        )}
+      </Centered>
+    </div>
+  );
+}
+
 const NO_ACTIVE: string[] = [];
+const NO_MODS: ModsById = {};
 
 /** Every hook the mod manager screen needs, wired together. */
 function useModManager(gameId: string, onShowMissing: () => void) {
@@ -117,8 +185,10 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const rescan = () => unsavedGuard.guard(() => void list.scan());
   const rules = useCommunityRules(gameId, rescan);
   useStartupDatabaseUpdate(gameId, list.state.status !== "loading", rescan);
-  const officialContent = useOfficialContentCheck(list.state, list.save);
+  const runningSave = useRunningSaveGuard(gameId, list.save);
+  const officialContent = useOfficialContentCheck(list.state, runningSave.request);
   const ready = list.state.status === "ready" ? list.state : null;
+  useFolderStats(gameId, ready?.scan ?? null, list.dispatch);
   useModFolderWatch(gameId, modRootsKey(ready?.scan ?? null), () =>
     foldersChanged({
       loading: list.state.status === "loading",
@@ -129,7 +199,6 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   );
   const files = useModListFiles(gameId, ready, list.dispatch, onShowMissing);
   const history = useHistoryDialog(list.state, list.dispatch, unsavedGuard.guard);
-  const updates = useModUpdates(gameId);
   const troubleshooting = useTroubleshooting(gameId, rescan);
   const fileSearch = useFileSearch(gameId, ready);
   const replacements = useReplacements(gameId, ready?.scan ?? null);
@@ -137,6 +206,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
   const github = useGithubMods(gameId, ready?.scan ?? null, rescan);
   const steamcmd = useSteamCmdDownload(gameId, rescan);
   const downloads = useWorkshopDownloads(gameId, steamcmd, rescan);
+  const updates = useModUpdates(gameId, list.state.status === "ready", steamcmd, rescan);
   const activeMods = ready?.active.filter((id) => id in ready.mods) ?? [];
   const textures = useToddsRun(gameId, activeMods, ready ? Object.keys(ready.mods) : NO_ACTIVE);
   const launch = useLaunch(gameId, unsaved, list.save, textures.beforeLaunch);
@@ -148,6 +218,11 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     () => void list.sort(),
   );
   const sortReview = useSortReview(gameId, ready, list.dispatch, list.sort);
+  usePendingImport(gameId, ready, {
+    notes: files.sharedNotes,
+    onShowMissing,
+    onSort: () => void sortReview.request(),
+  });
   const integrity = useIntegrity(gameId, ready);
   const lastSave = useLastSave(gameId, ready?.scan ?? null);
   useReloadLoadTimes(ready?.scan ?? null);
@@ -160,6 +235,7 @@ function useModManager(gameId: string, onShowMissing: () => void) {
     rules,
     launch,
     officialContent,
+    runningSave,
     files,
     history,
     updates,
@@ -183,12 +259,23 @@ type ModManagerProps = {
   gameId: string;
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
+  onGames: () => void;
+  onInstances: () => void;
+  launchOnReady: boolean;
 };
 
-function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
+function ModManager({
+  gameId,
+  games,
+  onSelectGame,
+  onGames,
+  onInstances,
+  launchOnReady,
+}: ModManagerProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
-  const [logOpen, setLogOpen] = useState(false);
+  const [view, setView] = useState<MainView>("mods");
+  const [logTarget, setLogTarget] = useState<{ name: string; at: number } | null>(null);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const {
     state,
@@ -200,6 +287,10 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     rules,
     launch,
     officialContent,
+    runningSave,
+    damaged,
+    regenerate,
+    dismissDamaged,
     files,
     history,
     updates,
@@ -218,7 +309,30 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     recentDays,
     ...discard
   } = useModManager(gameId, showMissing);
+  useLaunchLogNotice(gameId, launch.lastLaunch, (name) => {
+    setLogTarget({ name, at: Date.now() });
+    changeView("log");
+  });
   const listReady = state.status === "ready";
+  /** The Files tab keeps its results while hidden, but a search still running stops. */
+  function changeView(next: MainView) {
+    setView(next);
+    fileSearch.setOpen(next === "files");
+  }
+  // A new patch mod isn't in any list: rescan (asking before dropping unsaved changes) and activate it.
+  const patches = usePatches(gameId, (id) =>
+    discard.guard(() => {
+      void scan().then(() => {
+        dispatch({ type: "activate", id });
+        toast.info(i18n.t("patches.activated"));
+      });
+    }),
+  );
+  usePatchReviewNotice(patches, state.status === "ready" ? state.scan : null, () =>
+    changeView("patches"),
+  );
+  useWindowTitle(useInstanceTitle(gameId, true));
+  useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
   const importList = () => discard.guard(() => void files.importList());
   const importSave = () => discard.guard(() => void files.importSave());
@@ -233,14 +347,56 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
     save: listReady ? saveList : undefined,
     settings: openSettings,
     search: focusSearch,
+    log: () => changeView(view === "log" ? "mods" : "log"),
   });
+  useEffect(() => {
+    if (view === "mods") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat) return;
+      const target = event.target;
+      const field = isTypingTarget(target) ? target : null;
+      const text =
+        field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
+          ? field.value
+          : field instanceof HTMLElement && field.isContentEditable
+            ? (field.textContent ?? "")
+            : "";
+      const action = logEscapeAction(overlayOpen(), text.length > 0);
+      if (action === "ignore") return;
+      if (action === "clear-field" && field instanceof HTMLElement) {
+        event.preventDefault();
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          const setter = Object.getOwnPropertyDescriptor(
+            Object.getPrototypeOf(field),
+            "value",
+          )?.set;
+          setter?.call(field, "");
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        } else if (field.isContentEditable) {
+          field.textContent = "";
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        field.blur();
+        return;
+      }
+      setView("mods");
+      fileSearch.setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [view, fileSearch]);
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <Toolbar
         gameId={gameId}
+        activeIds={state.status === "ready" ? state.active : NO_ACTIVE}
+        active={state.status === "ready" ? state.active : NO_ACTIVE}
+        onNoteApplied={(id, note) => dispatch({ type: "setNote", id, note })}
         games={games}
         onSelectGame={(next) => discard.guard(() => onSelectGame(next))}
+        onGames={() => discard.guard(onGames)}
+        onInstances={() => discard.guard(onInstances)}
         scan={state.status === "ready" ? state.scan : null}
         busy={state.status === "loading"}
         unsaved={unsaved}
@@ -260,14 +416,16 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         onHistory={() => history.setOpen(true)}
         onImportLink={(link) => files.importLink(link)}
         onShareRentry={() => files.shareRentry()}
+        onShareAnnotated={files.shareAnnotated}
         checkingUpdates={updates.checking}
         onCheckUpdates={() => void updates.check()}
+        updatingAll={updates.checking || updates.updating}
+        onUpdateAll={() => void updates.checkAndUpdate()}
         launching={launch.launching}
         onLaunch={launch.request}
-        logOpen={logOpen}
-        onToggleLog={() => setLogOpen((open) => !open)}
+        view={view}
+        onViewChange={changeView}
         onTroubleshooting={() => troubleshooting.setOpen(true)}
-        onFileSearch={() => fileSearch.setOpen(true)}
         onActivateDependencies={() => void activateDependencies()}
         integrity={{
           duplicates: integrity.duplicates.length,
@@ -282,30 +440,63 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         github={github}
         textures={textures}
       />
-      {logOpen ? (
-        <LogView gameId={gameId} mods={state.status === "ready" ? state.mods : undefined} />
-      ) : (
-        <Body
-          gameId={gameId}
-          state={state}
-          dispatch={dispatch}
-          onRescan={scan}
-          onSettings={() => setSettingsOpen(true)}
-          missingOpen={missingOpen}
-          onMissingOpenChange={setMissingOpen}
-          onModsRemoved={rescan}
-          unreadable={integrity.unreadable}
-          onActivateDependencies={() => void activateDependencies()}
-          replacements={replacements}
-          github={github}
-          userRules={userRules}
-          steamcmd={steamcmd}
-          textures={textures}
-          lastSave={lastSave.ids}
-          recentDays={recentDays.days}
-          updates={updates.updates}
-        />
-      )}
+      <ViewErrorBoundary resetKeys={[view, gameId]}>
+        {view === "patches" ? (
+          <PatchesView patches={patches} mods={state.status === "ready" ? state.mods : NO_MODS} />
+        ) : view === "files" ? (
+          <FileSearchView
+            search={fileSearch}
+            mods={state.status === "ready" ? state.mods : NO_MODS}
+          />
+        ) : view === "workshop" ? (
+          <AcfView
+            gameId={gameId}
+            scan={state.status === "ready" ? state.scan : null}
+            onRescan={rescan}
+          />
+        ) : view === "log" ? (
+          <LogView
+            key={logTarget?.at ?? gameId}
+            initialFile={logTarget?.name}
+            gameId={gameId}
+            mods={state.status === "ready" ? state.mods : undefined}
+            updateSources={{
+              stats: state.status === "ready" ? state.stats : null,
+              days: recentDays.days,
+              updates: updates.updates,
+            }}
+            onGoToMod={(id) => {
+              dispatch({ type: "select", id });
+              changeView("mods");
+            }}
+          />
+        ) : (
+          <Body
+            gameId={gameId}
+            state={state}
+            dispatch={dispatch}
+            onRescan={scan}
+            onSettings={() => setSettingsOpen(true)}
+            missingOpen={missingOpen}
+            onMissingOpenChange={setMissingOpen}
+            onModsRemoved={rescan}
+            unreadable={integrity.unreadable}
+            onActivateDependencies={() => void activateDependencies()}
+            replacements={replacements}
+            github={github}
+            userRules={userRules}
+            steamcmd={steamcmd}
+            textures={textures}
+            lastSave={lastSave.ids}
+            recentDays={recentDays.days}
+            updates={updates.updates}
+          />
+        )}
+      </ViewErrorBoundary>
+      <SharedNotesDialog
+        review={files.sharedNotes}
+        mods={state.status === "ready" ? state.mods : NO_MODS}
+      />
       <SettingsDialog
         gameId={gameId}
         paths={state.status === "ready" ? state.scan.paths : null}
@@ -327,6 +518,9 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         open={updates.open}
         onOpenChange={updates.setOpen}
         updates={updates.updates}
+        githubUpdates={updates.githubUpdates}
+        updating={updates.updating}
+        onUpdateAll={() => updates.updateAll()}
         onOpenPage={(modId) => void updates.openPage(modId)}
         onUpdate={steamcmd.supported ? steamcmd.start : undefined}
       />
@@ -360,9 +554,10 @@ function ModManager({ gameId, games, onSelectGame }: ModManagerProps) {
         />
       )}
       <TroubleshootingDialog troubleshooting={troubleshooting} />
-      {state.status === "ready" && <FileSearchDialog search={fileSearch} mods={state.mods} />}
       <DiscardChangesDialog discard={discard} />
       <MissingOfficialDialog check={officialContent} />
+      <RunningSaveDialog guard={runningSave} />
+      <DamagedFileDialog save={{ damaged, regenerate, dismissDamaged }} />
       <LaunchDialog launch={launch} />
       <RunningGameDialog launch={launch} />
       <ToddsFailedDialog launch={launch} />

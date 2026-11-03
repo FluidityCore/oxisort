@@ -250,3 +250,15 @@ test.describe("what counts as filtering", () => {
 test("tagsOf lists each tag once, sorted", () => {
   expect(tagsOf(NOTES)).toEqual(["qol", "visual"]);
 });
+
+test("version filter only shows mods with an unsupported-version warning", () => {
+  const versionIssue: Issue = { ...issue("Warning"), kind: "UnsupportedVersion", related: ["1.6"] };
+  expect(
+    run(
+      { issues: "versions" },
+      { alpha: [versionIssue], beta: [issue("Warning")], gamma: [issue("Error")] },
+    ),
+  ).toEqual(["alpha"]);
+  expect(run({ issues: "versions" })).toEqual([]);
+  expect(isFiltering({ ...NO_FILTER, issues: "versions" })).toBe(true);
+});

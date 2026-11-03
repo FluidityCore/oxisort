@@ -1,15 +1,29 @@
 {
   "title": "設定",
-  "description": "ゲームごとに別々に保存されます。",
+  "general": "全般",
+  "tools": "ツール",
   "tabs": {
     "paths": "フォルダー",
     "game": "ゲーム",
     "sorting": "並べ替え",
-    "tools": "ツール",
-    "app": "アプリ"
+    "appearance": "外観",
+    "behavior": "アプリ",
+    "steamcmd": "SteamCMD",
+    "textures": "テクスチャ",
+    "databases": "データベース"
   },
   "detected": "検出済み: {{path}}",
   "notDetected": "検出されませんでした",
+  "diagnosticLog": {
+    "title": "診断ログ",
+    "enable": "診断ログを有効にする",
+    "help": "Oxisort 独自のログファイルにデバッグ情報を書き込みます。警告とエラーは常に記録されます。設定はすぐに反映されます。問題を再現する前にオンにし、[ファイル] → [フォルダー] → [Oxisort のログ] からファイルを共有してください。",
+    "failed": "診断ログを変更できませんでした: {{message}}"
+  },
+  "modUpdates": {
+    "checkOnStart": "Oxisort の起動時にMODの更新を確認する",
+    "checkOnStartHelp": "リストの読み込み後、インストール済みMOD (WorkshopとGitHub) の新しいバージョンを確認し、あればお知らせします。"
+  },
   "watchFolders": {
     "title": "Mod フォルダー",
     "watch": "Mod フォルダーが変更されたら再スキャンする",
@@ -19,8 +33,9 @@
     "failed": "Mod フォルダーを監視できませんでした：{{message}}"
   },
   "appUpdates": {
-    "title": "バージョン情報 / 更新",
+    "title": "バージョン",
     "checkOnStart": "起動時に更新を確認する",
+    "checkOnStartHelp": "起動するたびに Oxisort の新しいバージョンを確認し、あればお知らせします。",
     "checking": "確認中…",
     "check": "更新を確認"
   },
@@ -40,6 +55,7 @@
       "updated": "No Version Warningリストを更新しました：{{count}}個のMOD。"
     },
     "updateOnStart": "Oxisortの起動時にデータベースを更新する",
+    "updateOnStartHelp": "データベースをバックグラウンドで再ダウンロードし、Mod 名とルールを最新に保ちます。",
     "source": "{{name}}のソース",
     "default": "デフォルトのソース",
     "url": "カスタムURL",
@@ -57,6 +73,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "コミュニティが共有する読み込み順のルール。",
+      "catalog": "未インストールの Mod の名前と Workshop へのリンク。",
+      "replacements": "古い Mod や更新が止まった Mod の最新の代替。",
+      "no_version_warning": "どのゲームバージョンでも動作することが分かっている Mod。"
     }
   },
   "discard": {
@@ -92,8 +114,8 @@
     "viaSteam": "Steam経由で起動",
     "argsPlaceholder": "追加の引数（例：-popupwindow）",
     "args": "カスタム引数",
-    "argsHelp": "ゲーム自身の引数の後に追加されます。空白を含む値は引用符で囲んでください。Steamの構文も使えます：VAR=value wrapper %command% args は、指定した変数を付けてラッパー経由でゲームを実行します。ただしSteam経由で起動する場合は引数のみが使われ、macOSではラッパーは無視されます。",
-    "save": "起動オプションを保存"
+    "argsHelp": "ゲーム自体の引数の後に追加されます。空白を含む値は引用符で囲んでください。",
+    "argsAdvanced": "Steam の書式も使えます：VAR=値 wrapper %command% 引数 で、その変数を付けてラッパー経由でゲームを起動します。Steam 経由の起動では引数だけが使われ、macOS はラッパーを無視します。"
   },
   "runningGame": {
     "title": "{{game}}はすでに実行中です",
@@ -105,12 +127,13 @@
     "installed": "インストール済み",
     "notInstalled": "未インストール",
     "clearCache": "キャッシュを消去",
+    "clearCacheConfirmTitle": "SteamCMD のキャッシュを消去しますか？",
+    "clearCacheConfirmBody": "SteamCMD が以前のダウンロードから保持しているファイルを削除します。ダウンロード済みの Mod は残りますが、次回のダウンロードは時間がかかる場合があります。",
     "reinstall": "SteamCMDを再インストール",
     "install": "SteamCMDをインストール",
     "folder": "SteamCMDフォルダー",
     "folderHelp": "SteamCMDとそのダウンロードを保存する場所です。空にするとOxisort専用のフォルダーを使用します。",
-    "validate": "ダウンロードを検証",
-    "save": "SteamCMDオプションを保存"
+    "validate": "ダウンロードを検証"
   },
   "todds": {
     "title": "テクスチャの最適化（todds）",
@@ -119,7 +142,6 @@
     "install": "toddsをインストール",
     "overwrite": "既存の.ddsテクスチャを上書き",
     "dryRun": "ドライラン（実行内容を一覧表示するだけ）",
-    "save": "toddsオプションを保存",
     "checking": "確認中…",
     "notInstalled": "未インストール",
     "installed": "インストール済み",
@@ -136,5 +158,6 @@
     "reviewHelp": "並べ替えの前に、アクティブなMODの依存関係のうち、非アクティブまたは未インストールのものを一覧表示します。",
     "useAlternatives": "代替MODを依存関係を満たすものとして扱う",
     "alternativesHelp": "MODは、依存関係の1つを置き換える別のMODを列挙できます。これを有効にすると、そのいずれかがアクティブであれば十分とみなされます。"
-  }
+  },
+  "advanced": "詳細設定"
 }

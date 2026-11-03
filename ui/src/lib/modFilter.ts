@@ -3,7 +3,7 @@ import { RECENT_DAYS, isRecentlyUpdated } from "@/lib/recentUpdates";
 import type { IssuesById, Mod, ModNote, ModsById, NotesById } from "@/lib/types";
 
 /** Which issues a list shows: all mods, or only those with errors or warnings. */
-export type IssueFilter = "all" | "errors" | "warnings";
+export type IssueFilter = "all" | "errors" | "warnings" | "versions";
 
 /** What the search box looks at: every field, or just one. */
 export const SEARCH_FIELDS = [
@@ -165,6 +165,8 @@ function matchesTags(modTags: string[], filter: ModFilter): boolean {
 
 function hasIssues(modIssues: IssuesById[string] | undefined, wanted: IssueFilter): boolean {
   if (wanted === "all") return true;
+  if (wanted === "versions")
+    return (modIssues ?? []).some((issue) => issue.kind === "UnsupportedVersion");
   const severity = wanted === "errors" ? "Error" : "Warning";
   return (modIssues ?? []).some((issue) => issue.severity === severity);
 }

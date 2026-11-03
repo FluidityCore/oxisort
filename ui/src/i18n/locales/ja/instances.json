@@ -1,4 +1,5 @@
 {
+  "independentList": "このインスタンスのMODリストは独立しました。現在のリストは保持され、他のインスタンスを変更しても影響しません。",
   "label": "インスタンス",
   "default": "デフォルト",
   "name": "インスタンス名",
@@ -15,13 +16,23 @@
     "Paths": "このインスタンスのフォルダー",
     "PathsHelp": "ゲームと設定のフォルダーは同じで、設定と履歴は新規になります。",
     "Clone": "このインスタンスのコピー",
-    "CloneHelp": "設定、履歴、リスト、メモ、ルールもコピーされます。"
+    "CloneHelp": "設定、履歴、リスト、メモ、ルールもコピーされます。",
+    "List": "リストから…",
+    "ListHelp": "同じフォルダーを使い、リンク、コレクション、ファイル、またはセーブデータのMODリストを読み込みます。"
   },
-  "rename": {
-    "menu": "名前を変更…",
-    "title": "インスタンス名の変更",
-    "description": "変更されるのは名前だけで、何も移動されません。",
-    "confirm": "名前を変更"
+  "fromList": {
+    "source": "リストの取得元",
+    "Link": "共有リンク（RentryまたはPrivateBin）",
+    "Collection": "Steam Workshopコレクション",
+    "File": "リストファイル",
+    "Save": "セーブデータ",
+    "LinkLabel": "リストのリンク",
+    "LinkPlaceholder": "https://rentry.co/…",
+    "CollectionLabel": "コレクションのURLまたはID",
+    "CollectionPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=…",
+    "pickHelp": "ファイルはインスタンスの作成時に選択します。",
+    "imported": "リストを読み込みました — インストール済み: {{active}}、不足: {{missing}}。",
+    "missing": "不足しているMOD"
   },
   "delete": {
     "menu": "削除…",
@@ -30,8 +41,57 @@
     "confirm": "インスタンスを削除"
   },
   "backup": "バックアップ…",
+  "settings": "設定…",
   "restore": "バックアップから復元…",
   "created": "{{name}}を作成しました",
   "backedUp": "バックアップを{{path}}に保存しました",
-  "restored": "{{name}}として復元しました"
+  "restored": "{{name}}として復元しました",
+  "cover": {
+    "change": "カバーを変更",
+    "remove": "カバーを削除",
+    "label": "カバー",
+    "preview": "カバーのプレビュー"
+  },
+  "actions": "その他の操作",
+  "edit": {
+    "menu": "編集…",
+    "title": "インスタンスを編集",
+    "description": "名前とカバーを変更します。カバーの変更はすぐに適用されます。"
+  },
+  "share": {
+    "label": "共有",
+    "copied": "リンクをコピーしました"
+  },
+  "reorder": {
+    "handle": "{{name}}を並べ替え",
+    "list": "インスタンスの順序",
+    "instructions": "スペースで選択し、矢印キーで移動、スペースで配置、Escapeでキャンセルします。",
+    "started": "{{name}}を選択しました。",
+    "position": "{{count}}件中{{position}}番目。",
+    "finished": "インスタンスを配置しました。",
+    "cancelled": "並べ替えをキャンセルしました。"
+  },
+  "separate": {
+    "label": "別バージョンのゲーム",
+    "help": "ゲームのコピーを選択します。このインスタンスは専用の設定とセーブデータを使用し、そのコピーを直接起動します。",
+    "folder": "ゲームコピーのフォルダー",
+    "browse": "参照…",
+    "copy": "現在のMODリストと設定をコピー",
+    "managed": "この設定フォルダーはインスタンス専用のゲームデータにリンクされています。",
+    "unsupported": "非対応のバージョン",
+    "deleteData": "専用のゲームデータを持つインスタンスを削除すると、そのセーブデータも削除されます。"
+  },
+  "search": "インスタンスを検索",
+  "noResults": "一致するインスタンスはありません",
+  "neverPlayed": "未プレイ",
+  "played": "最終プレイ：{{when}} · {{duration}}",
+  "order": {
+    "label": "インスタンスの並び順",
+    "manual": "手動",
+    "name": "名前",
+    "lastPlayed": "最終プレイ",
+    "mods": "MOD数",
+    "version": "ゲームのバージョン",
+    "manualHelp": "手動を選択し、検索をクリアすると並び替えられます。"
+  }
 }

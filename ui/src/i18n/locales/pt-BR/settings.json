@@ -1,15 +1,29 @@
 {
   "title": "Configurações",
-  "description": "Salvas separadamente para cada jogo.",
+  "general": "Geral",
+  "tools": "Ferramentas",
   "tabs": {
     "paths": "Pastas",
     "game": "Jogo",
     "sorting": "Ordenação",
-    "tools": "Ferramentas",
-    "app": "Aplicativo"
+    "appearance": "Aparência",
+    "behavior": "Aplicativo",
+    "steamcmd": "SteamCMD",
+    "textures": "Texturas",
+    "databases": "Bases de dados"
   },
   "detected": "Detectada: {{path}}",
   "notDetected": "Não detectada",
+  "diagnosticLog": {
+    "title": "Registro de diagnóstico",
+    "enable": "Registro de diagnóstico",
+    "help": "Grava os detalhes de depuração no arquivo de registro próprio do Oxisort. Avisos e erros são sempre registrados. Vale na hora; ative antes de reproduzir um problema e compartilhe o arquivo em Arquivo → Pastas → Registros do Oxisort.",
+    "failed": "Não foi possível alterar o registro de diagnóstico: {{message}}"
+  },
+  "modUpdates": {
+    "checkOnStart": "Verificar atualizações dos mods ao iniciar o Oxisort",
+    "checkOnStartHelp": "Procura versões mais novas dos mods instalados (Workshop e GitHub) quando a lista é carregada e avisa se houver alguma."
+  },
   "watchFolders": {
     "title": "Pastas de mods",
     "watch": "Escanear novamente quando as pastas de mods mudarem",
@@ -19,8 +33,9 @@
     "failed": "Não foi possível monitorar as pastas de mods: {{message}}"
   },
   "appUpdates": {
-    "title": "Sobre / Atualizações",
+    "title": "Versão",
     "checkOnStart": "Verificar atualizações ao iniciar",
+    "checkOnStartHelp": "Procura uma versão mais nova do Oxisort sempre que ele abre e avisa se houver uma.",
     "checking": "Verificando…",
     "check": "Verificar atualizações"
   },
@@ -40,6 +55,7 @@
       "updated": "Lista No Version Warning atualizada: {{count}} mods."
     },
     "updateOnStart": "Atualizar os bancos de dados quando o Oxisort iniciar",
+    "updateOnStartHelp": "Baixa as bases de dados de novo em segundo plano, para que nomes de mods e regras fiquem atualizados.",
     "source": "Fonte de {{name}}",
     "default": "Fonte padrão",
     "url": "URL personalizada",
@@ -57,6 +73,12 @@
       "catalog": "Steam DB",
       "replacements": "Use This Instead",
       "no_version_warning": "No Version Warning"
+    },
+    "about": {
+      "community_rules": "Regras de ordem de carregamento compartilhadas pela comunidade.",
+      "catalog": "Nomes e links do Workshop dos mods que não estão instalados.",
+      "replacements": "Substitutos atualizados para mods desatualizados ou abandonados.",
+      "no_version_warning": "Mods que funcionam em qualquer versão do jogo."
     }
   },
   "discard": {
@@ -92,8 +114,8 @@
     "viaSteam": "Iniciar pela Steam",
     "argsPlaceholder": "Argumentos extras, p. ex. -popupwindow",
     "args": "Argumentos personalizados",
-    "argsHelp": "Adicionados depois dos argumentos do próprio jogo. Use aspas em valores com espaços. A sintaxe da Steam também funciona: VAR=valor wrapper %command% args executa o jogo pelo wrapper com essas variáveis, exceto ao iniciar pela Steam, que só aceita os argumentos (e o macOS ignora wrappers).",
-    "save": "Salvar opções de inicialização"
+    "argsHelp": "Adicionados depois dos argumentos do próprio jogo. Use aspas em valores com espaços.",
+    "argsAdvanced": "A sintaxe da Steam também funciona: VAR=valor wrapper %command% argumentos executa o jogo pelo wrapper com essas variáveis. Ao iniciar pela Steam, só os argumentos são usados, e o macOS ignora wrappers."
   },
   "runningGame": {
     "title": "{{game}} já está em execução",
@@ -105,12 +127,13 @@
     "installed": "Instalado",
     "notInstalled": "Não instalado",
     "clearCache": "Limpar cache",
+    "clearCacheConfirmTitle": "Limpar o cache do SteamCMD?",
+    "clearCacheConfirmBody": "Apaga os arquivos que o SteamCMD guarda de downloads anteriores. Os mods já baixados continuam; o próximo download pode demorar mais.",
     "reinstall": "Reinstalar o SteamCMD",
     "install": "Instalar o SteamCMD",
     "folder": "Pasta do SteamCMD",
     "folderHelp": "Onde o SteamCMD e seus downloads ficam. Deixe vazio para usar a pasta do próprio Oxisort.",
-    "validate": "Validar downloads",
-    "save": "Salvar opções do SteamCMD"
+    "validate": "Validar downloads"
   },
   "todds": {
     "title": "Otimização de texturas (todds)",
@@ -119,7 +142,6 @@
     "install": "Instalar o todds",
     "overwrite": "Sobrescrever texturas .dds existentes",
     "dryRun": "Simulação (apenas lista o que seria feito)",
-    "save": "Salvar opções do todds",
     "checking": "Verificando…",
     "notInstalled": "Não instalado",
     "installed": "Instalado",
@@ -136,5 +158,6 @@
     "reviewHelp": "Antes de ordenar, lista as dependências dos mods ativos que estão inativas ou não instaladas.",
     "useAlternatives": "Aceitar mods alternativos como atendendo a uma dependência",
     "alternativesHelp": "Um mod pode listar outros mods que substituem uma de suas dependências. Com isto ativado, basta ter qualquer um deles ativo."
-  }
+  },
+  "advanced": "Avançado"
 }

@@ -7,6 +7,7 @@
   "unavailable": "Nicht verfügbar: {{detail}}",
   "cycle": "Abhängigkeitszyklen: {{cycles}}",
   "alreadyRunning": "Das Spiel läuft bereits.",
+  "damagedGameFile": "{{path}} ist beschädigt und kann nicht gelesen werden: {{detail}}",
   "network": "Download fehlgeschlagen: {{detail}}",
   "internal": "Unerwarteter Fehler: {{detail}}",
   "issue": {
@@ -17,6 +18,7 @@
     "duplicate_one": "{{count}}-mal installiert",
     "duplicate_other": "{{count}}-mal installiert",
     "unsupportedVersion": "Gibt keine Unterstützung für Spielversion {{versions}} an",
-    "orderViolation": "Sollte nach {{mods}} geladen werden"
+    "orderViolation": "Sollte nach {{mods}} geladen werden",
+    "dependencyVersion": "{{mods}} benötigt Version {{required}} oder neuer (aktiv: {{actual}})"
   }
 }

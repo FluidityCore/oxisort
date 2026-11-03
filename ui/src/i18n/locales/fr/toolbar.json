@@ -17,6 +17,7 @@
     "game": "Dossier du jeu",
     "config": "Configuration du jeu",
     "logs": "Journaux",
+    "appLogs": "Journaux d'Oxisort",
     "modRoot": "Mods : {{source}}",
     "app": "Configuration d'Oxisort"
   },
@@ -33,13 +34,23 @@
     "importLink": "Importer depuis un lien…",
     "share": "Partager sur Rentry",
     "importLinkTitle": "Importer depuis un lien",
-    "importLinkHelp": "Collez un lien de liste Rentry ou de collection du Steam Workshop, ou un ID de collection.",
+    "importLinkHelp": "Colle un lien de liste Rentry ou PrivateBin, ou un lien ou identifiant de collection Steam Workshop.",
     "linkLabel": "Lien de la liste",
     "sharedTitle": "Partagée sur Rentry",
-    "sharedHelp": "Conservez le code de modification si vous devez modifier cette liste plus tard.",
-    "editCode": "Code de modification :",
-    "copyUrl": "Copier l'URL",
-    "open": "Ouvrir la liste…"
+    "sharedHelp": "Ta liste est en ligne. Toute personne ayant le lien peut l'ouvrir.",
+    "copyUrl": "Copier le lien",
+    "open": "Ouvrir la liste…",
+    "urlLabel": "Lien",
+    "editCodeLabel": "Code de modification",
+    "copyCode": "Copier le code de modification",
+    "copyBoth": "Copier le lien et le code",
+    "copied": "Copié",
+    "done": "Terminé",
+    "editCodeWarning": "Rentry n'affichera plus ce code. Conserve-le : sans lui, tu ne pourras ni modifier ni supprimer cette liste.",
+    "shareTagged": "Partager la liste (avec étiquettes)",
+    "includeComments": "Inclure les commentaires",
+    "privateTitle": "Partagé sur PrivateBin",
+    "privateHelp": "Chiffré avant envoi. Toute personne disposant du lien complet peut y accéder pendant une semaine. Garde la clé après # dans le lien."
   },
   "clear": {
     "menu": "Vider la liste active…",
@@ -63,6 +74,7 @@
     "clean": "Supprimer les textures optimisées des mods actifs…"
   },
   "checkUpdates": "Rechercher les mises à jour des mods",
+  "updateAll": "Mettre à jour tous les mods",
   "browseWorkshop": "Parcourir le Workshop",
   "rescan": "Réanalyser",
   "sort": "Trier",
@@ -70,6 +82,7 @@
   "settings": "Paramètres…",
   "myRules": "Mes règles",
   "log": "Journal",
+  "viewLog": "Voir le journal",
   "troubleshooting": "Dépannage",
   "fileSearch": "Rechercher dans les fichiers…",
   "unsavedChanges": "Modifications non enregistrées",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "Rechercher les mises à jour d'Oxisort",
   "steamcmd": "SteamCMD",
-  "downloadList": "Liste de téléchargement ({{count}})"
+  "downloadList": "Liste de téléchargement ({{count}})",
+  "exchange": {
+    "json": "Exporter les mods en JSON…",
+    "markdown": "Exporter les mods en Markdown…",
+    "import": "Importer les notes depuis JSON…",
+    "help": "Vérifiez les modifications avant de les appliquer. Seuls les étiquettes, couleurs et commentaires changent ; la liste active et son ordre sont conservés.",
+    "affected": "{{count}} mods concernés",
+    "unknown": "Identifiants de mods inconnus : {{ids}}. Aucune modification ne sera appliquée.",
+    "added": "Étiquettes ajoutées : {{tags}}",
+    "removed": "Étiquettes retirées : {{tags}}",
+    "before": "Avant",
+    "after": "Après",
+    "apply": "Appliquer les notes",
+    "applied": "Notes importées",
+    "exported": "Mods exportés vers {{path}}",
+    "invalid": "JSON de notes invalide : {{detail}}",
+    "stale": "Les notes ont changé depuis cet aperçu. Ouvrez à nouveau le fichier pour vérifier les modifications actuelles."
+  },
+  "noteReview": {
+    "title": "Examiner les notes partagées",
+    "help": "Certains mods ont déjà vos propres notes. Choisissez ce qu'il faut garder pour chacun. Rien ne change avant que vous appliquiez ; la liste et son ordre sont déjà importés.",
+    "unionHelp": "La fusion conserve votre couleur, réunit les deux commentaires et combine les étiquettes.",
+    "use_mine": "Garder les miennes",
+    "use_shared": "Utiliser les partagées",
+    "use_union": "Fusionner les deux",
+    "mine": "Les miennes",
+    "shared": "Partagées",
+    "empty": "Aucune",
+    "resultComment": "Commentaire résultant",
+    "keep": "Garder",
+    "add": "Ajouter",
+    "remove": "Retirer"
+  },
+  "views": {
+    "files": "Fichiers",
+    "workshop": "Workshop",
+    "patches": "Patchs"
+  }
 }

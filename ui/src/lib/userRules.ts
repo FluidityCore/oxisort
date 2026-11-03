@@ -23,6 +23,7 @@ const KIND_LABELS = {
   Incompatible: "rules.kind.incompatible",
   Duplicate: "rules.kind.duplicate",
   UnsupportedVersion: "rules.kind.unsupportedVersion",
+  DependencyVersion: "rules.kind.dependencyVersion",
   OrderViolation: "rules.kind.orderViolation",
 } as const;
 

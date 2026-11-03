@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, test, type App } from "./app";
 import { startCatalogServer, type Catalog } from "./catalog-server";
 import { readSettings } from "./sandbox";
-import { chooseMenuItem, settingsTab } from "./ui";
+import { chooseMenuItem, chooseOption, settingsDialog, settingsTab } from "./ui";
 
 const DEFAULT_CATALOG: Catalog = {
   version: 1,
@@ -21,17 +21,22 @@ const CUSTOM_CATALOG: Catalog = {
 
 const DATABASES = ["Community rules", "Steam DB", "Use This Instead", "No Version Warning"];
 
+const KIND_LABELS = { default: "Default source", url: "Custom URL", file: "Local file" };
+
 test.use({ catalog: DEFAULT_CATALOG });
 
 async function openSettings(app: App) {
   await chooseMenuItem(app.page, "File", "Settings…");
-  await settingsTab(app.page, "Sorting");
-  return app.page.getByRole("dialog", { name: "Settings" });
+  await settingsTab(app.page, "Databases");
+  return settingsDialog(app.page);
 }
 
 async function saveSource(app: App, database: string, kind: "url" | "file", value: string) {
   const dialog = await openSettings(app);
-  await dialog.getByRole("combobox", { name: `${database} source` }).selectOption(kind);
+  await chooseOption(
+    dialog.getByRole("combobox", { name: `${database} source` }),
+    KIND_LABELS[kind],
+  );
   await dialog
     .getByRole("textbox", { name: `${database} ${kind === "url" ? "URL" : "file"}` })
     .fill(value);
@@ -43,8 +48,8 @@ async function saveSource(app: App, database: string, kind: "url" | "file", valu
 test("Settings shows the source of every database, the game's own by default", async ({ app }) => {
   const dialog = await openSettings(app);
   for (const database of DATABASES) {
-    await expect(dialog.getByRole("combobox", { name: `${database} source` })).toHaveValue(
-      "default",
+    await expect(dialog.getByRole("combobox", { name: `${database} source` })).toHaveText(
+      KIND_LABELS.default,
     );
   }
   await expect(dialog.getByRole("textbox", { name: /URL|file$/ })).toHaveCount(0);
@@ -81,7 +86,10 @@ for (const database of ["Steam DB", "Use This Instead", "No Version Warning"]) {
     app,
   }) => {
     const dialog = await openSettings(app);
-    await dialog.getByRole("combobox", { name: `${database} source` }).selectOption("url");
+    await chooseOption(
+      dialog.getByRole("combobox", { name: `${database} source` }),
+      KIND_LABELS.url,
+    );
     await dialog.getByRole("textbox", { name: `${database} URL` }).fill("ftp://example.com/db");
     await dialog.getByRole("button", { name: `Save ${database} source` }).click();
     await expect(
@@ -94,7 +102,10 @@ for (const database of ["Steam DB", "Use This Instead", "No Version Warning"]) {
 
 test("a missing local file is refused naming the database and the path", async ({ app }) => {
   const dialog = await openSettings(app);
-  await dialog.getByRole("combobox", { name: "Use This Instead source" }).selectOption("file");
+  await chooseOption(
+    dialog.getByRole("combobox", { name: "Use This Instead source" }),
+    KIND_LABELS.file,
+  );
   await dialog
     .getByRole("textbox", { name: "Use This Instead file" })
     .fill(join(app.sandbox.root, "nowhere.json.gz"));
@@ -110,15 +121,21 @@ test("settings saved with only a community rules source still load", async ({ ap
   };
   await writeFile(join(app.sandbox.configDir, "rimworld", "settings.json"), JSON.stringify(old));
   const dialog = await openSettings(app);
-  await expect(dialog.getByRole("combobox", { name: "Community rules source" })).toHaveValue("url");
+  await expect(dialog.getByRole("combobox", { name: "Community rules source" })).toHaveText(
+    KIND_LABELS.url,
+  );
   await expect(dialog.getByRole("textbox", { name: "Community rules URL" })).toHaveValue(
     "http://x.test/r.json",
   );
-  await expect(dialog.getByRole("combobox", { name: "Steam DB source" })).toHaveValue("default");
+  await expect(dialog.getByRole("combobox", { name: "Steam DB source" })).toHaveText(
+    KIND_LABELS.default,
+  );
 });
 
 test("the update on startup option is saved in the app settings", async ({ app }) => {
-  const dialog = await openSettings(app);
+  await openSettings(app);
+  await settingsTab(app.page, "Application");
+  const dialog = settingsDialog(app.page);
   const option = dialog.getByRole("checkbox", { name: "Update the databases when Oxisort starts" });
   await expect(option).not.toBeChecked();
   await option.click();

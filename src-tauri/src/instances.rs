@@ -15,6 +15,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use oxisort_core::GameAdapter;
 use serde::{Deserialize, Serialize};
 
 use crate::error::CommandError;
@@ -30,7 +31,12 @@ const MANIFEST: &str = "instance.json";
 const SCRATCH: &str = ".restore";
 /// Left out of clones and backups: the game's saves backups are big and belong
 /// to the installation, not to the instance's setup.
-const NOT_COPIED: &[&str] = &["backups"];
+const NOT_COPIED: &[&str] = &[
+    "backups",
+    "instance-order.json",
+    ".playtime.json",
+    crate::instance_import::PENDING,
+];
 const MAX_NAME_CHARS: usize = 40;
 const MAX_ID_CHARS: usize = 30;
 
@@ -43,12 +49,161 @@ pub struct Instance {
     pub is_default: bool,
 }
 
+/// Card details, read separately so the instance selector stays cheap.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct InstanceSummary {
+    #[serde(flatten)]
+    pub instance: Instance,
+    pub game_version: Option<String>,
+    pub active_mod_count: Option<u32>,
+    /// Last selection, as an ISO 8601 UTC date.
+    pub last_used: Option<String>,
+    pub last_played: Option<String>,
+    pub played_seconds: u64,
+    pub has_cover: bool,
+}
+
+/// Reads card details without scanning mods or changing game files.
+pub fn summaries(base: &Path, adapter: &dyn GameAdapter) -> Vec<InstanceSummary> {
+    list(base, adapter.id().as_str())
+        .into_iter()
+        .map(|instance| summary(base, adapter, instance))
+        .collect()
+}
+
+fn summary(base: &Path, adapter: &dyn GameAdapter, instance: Instance) -> InstanceSummary {
+    let history = crate::playtime::Playtime::load(&base.join(&instance.key));
+    let paths = settings::resolve_paths(adapter, &settings::load(base, &instance.key)).ok();
+    let game_version = paths.as_ref().and_then(|paths| adapter.game_version(paths));
+    let active_mod_count = summary_active(base, adapter, &instance.key, paths.as_ref())
+        .and_then(|ids| u32::try_from(ids.len()).ok());
+    InstanceSummary {
+        last_used: last_used(base, &instance.key),
+        played_seconds: history.total_seconds(),
+        last_played: history.last_played,
+        has_cover: cover_path(base, &instance.key).is_some(),
+        instance,
+        game_version,
+        active_mod_count,
+    }
+}
+
+fn summary_active(
+    base: &Path,
+    adapter: &dyn GameAdapter,
+    key: &str,
+    paths: Option<&oxisort_core::GamePaths>,
+) -> Option<Vec<String>> {
+    match crate::active_list::saved(base, key) {
+        Ok(Some(own)) => own.ids,
+        Ok(None) => paths.and_then(|paths| adapter.read_active(paths).ok().flatten()),
+        Err(_) => None,
+    }
+}
+
+const COVER_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
+const MAX_COVER_BYTES: u64 = 10 * 1024 * 1024;
+
+pub fn cover_path(base: &Path, key: &str) -> Option<PathBuf> {
+    COVER_EXTENSIONS
+        .iter()
+        .map(|ext| base.join(key).join(format!("cover.{ext}")))
+        .find(|path| path.is_file())
+}
+
+fn checked_instance(base: &Path, key: &str) -> Result<(), CommandError> {
+    let (game, _) = split_key(key).ok_or_else(|| CommandError::UnknownGame(key.into()))?;
+    existing_of(base, game, key).map(drop)
+}
+
+/// Copies the selected image into the instance, including Default.
+pub fn set_cover(base: &Path, key: &str, source: &Path) -> Result<(), CommandError> {
+    checked_instance(base, key)?;
+    let ext = source
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .unwrap_or_default()
+        .to_lowercase();
+    if !COVER_EXTENSIONS.contains(&ext.as_str()) {
+        return Err(CommandError::Unavailable(
+            "cover must be PNG, JPG, JPEG or WebP".into(),
+        ));
+    }
+    let bytes = cover_bytes(source)?;
+    let dir = base.join(key);
+    fs::create_dir_all(&dir).map_err(io_error(&dir))?;
+    let destination = dir.join(format!("cover.{ext}"));
+    let temporary = dir.join(".cover-upload");
+    fs::write(&temporary, bytes).map_err(io_error(&temporary))?;
+    fs::rename(&temporary, &destination).map_err(io_error(&destination))?;
+    remove_covers(base, key, Some(&destination))
+}
+
+fn cover_bytes(path: &Path) -> Result<Vec<u8>, CommandError> {
+    use std::io::Read;
+    let file = fs::File::open(path).map_err(io_error(path))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_COVER_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(io_error(path))?;
+    if bytes.len() as u64 > MAX_COVER_BYTES {
+        return Err(CommandError::Unavailable(
+            "cover image exceeds the 10 MB limit".into(),
+        ));
+    }
+    Ok(bytes)
+}
+
+pub fn read_cover(base: &Path, key: &str) -> Result<Vec<u8>, CommandError> {
+    checked_instance(base, key)?;
+    let path = cover_path(base, key)
+        .ok_or_else(|| CommandError::Unavailable("this instance has no cover".into()))?;
+    cover_bytes(&path)
+}
+
+pub fn clear_cover(base: &Path, key: &str) -> Result<(), CommandError> {
+    checked_instance(base, key)?;
+    remove_covers(base, key, None)
+}
+
+fn remove_covers(base: &Path, key: &str, keep: Option<&Path>) -> Result<(), CommandError> {
+    for ext in COVER_EXTENSIONS {
+        let path = base.join(key).join(format!("cover.{ext}"));
+        if Some(path.as_path()) != keep && path.is_file() {
+            fs::remove_file(&path).map_err(io_error(&path))?;
+        }
+    }
+    Ok(())
+}
+
+pub fn last_used(base: &Path, key: &str) -> Option<String> {
+    read_json(&base.join(key).join("last-used.json"))
+}
+
+/// Records selection for Default and named instances in their own folders.
+pub fn mark_used(base: &Path, key: &str) -> Result<(), CommandError> {
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    write_json(
+        &base.join(key).join("last-used.json"),
+        &crate::dates::iso_utc(seconds),
+    )
+}
+
 /// How a new instance starts.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, specta::Type)]
 #[serde(tag = "kind")]
 pub enum Seed {
     /// Nothing is set: the game is auto-detected.
     Empty,
+    /// A separate installation with data owned by the new instance.
+    Separate {
+        from: String,
+        game_dir: PathBuf,
+        copy_config: bool,
+    },
     /// The game and config folders of the instance with this key.
     Paths { from: String },
     /// Everything of the instance with this key: settings, history, lists…
@@ -96,7 +251,7 @@ pub fn exists(base: &Path, key: &str) -> bool {
     }
 }
 
-/// The instances of `game_id`: Default first, then the others by name.
+/// Saved order, or Default first and then by name when no order has been saved.
 pub fn list(base: &Path, game_id: &str) -> Vec<Instance> {
     let prefix = key_of(game_id, "");
     let mut others: Vec<Instance> = fs::read_dir(base)
@@ -120,7 +275,31 @@ pub fn list(base: &Path, game_id: &str) -> Vec<Instance> {
         name: DEFAULT_NAME.to_string(),
         is_default: true,
     };
-    std::iter::once(default).chain(others).collect()
+    let mut instances: Vec<_> = std::iter::once(default).chain(others).collect();
+    let path = base.join(game_id).join("instance-order.json");
+    if path.is_file() {
+        apply_order(&mut instances, &read_json::<Vec<String>>(&path));
+    }
+    instances
+}
+
+fn apply_order(instances: &mut [Instance], keys: &[String]) {
+    instances.sort_by_key(|instance| {
+        (
+            keys.iter()
+                .position(|key| key == &instance.key)
+                .unwrap_or(keys.len()),
+            instance.name.to_lowercase(),
+        )
+    });
+}
+
+/// Keeps only existing keys, once each; newly discovered instances follow by name.
+pub fn reorder(base: &Path, game_id: &str, keys: &[String]) -> Result<(), CommandError> {
+    let mut instances = list(base, game_id);
+    apply_order(&mut instances, keys);
+    let ordered: Vec<_> = instances.into_iter().map(|instance| instance.key).collect();
+    write_json(&base.join(game_id).join("instance-order.json"), &ordered)
 }
 
 /// Makes a new instance of `game_id` named `name`, started as `seed` says.
@@ -152,6 +331,9 @@ pub fn create(
 fn fill(base: &Path, game_id: &str, key: &str, seed: &Seed) -> Result<(), CommandError> {
     match seed {
         Seed::Empty => Ok(()),
+        Seed::Separate { .. } => Err(CommandError::Unavailable(
+            "use the adapter to create a separate instance".into(),
+        )),
         Seed::Paths { from } => {
             let source = settings::load(base, existing_of(base, game_id, from)?);
             let paths = GameSettings {
@@ -159,7 +341,8 @@ fn fill(base: &Path, game_id: &str, key: &str, seed: &Seed) -> Result<(), Comman
                 config_dir: source.config_dir,
                 ..GameSettings::default()
             };
-            settings::save(base, key, &paths)
+            settings::save(base, key, &paths)?;
+            crate::active_list::seed(base, from, key)
         }
         Seed::Clone { from } => copy_dir(
             &base.join(existing_of(base, game_id, from)?),
@@ -405,6 +588,223 @@ mod tests {
 
     fn make(base: &Path, name: &str) -> Instance {
         create(base, GAME, name, &Seed::Empty).unwrap()
+    }
+
+    fn listed_keys(base: &Path, game: &str) -> Vec<String> {
+        list(base, game)
+            .into_iter()
+            .map(|instance| instance.key)
+            .collect()
+    }
+
+    #[test]
+    fn no_saved_order_keeps_default_first_then_names() {
+        let base = temp("order-default");
+        let zebra = make(&base, "Zebra");
+        let alpha = make(&base, "Alpha");
+        assert_eq!(listed_keys(&base, GAME), [GAME, &alpha.key, &zebra.key]);
+    }
+
+    #[test]
+    fn play_history_travels_with_clones_and_backups_but_selection_is_independent() {
+        let base = temp("play-history-copy");
+        let mut history = crate::playtime::Playtime::default();
+        history.begin(100);
+        history.observe(145);
+        history.save(&base.join(GAME)).unwrap();
+        mark_used(&base, GAME).unwrap();
+        let named = create(&base, GAME, "Copy", &Seed::Clone { from: GAME.into() }).unwrap();
+        let archive = base.join("backup.zip");
+        backup(&base, GAME, &archive).unwrap();
+        let restored = restore(&base, &archive, |game| game == GAME).unwrap();
+        for key in [GAME, &named.key, &restored.key] {
+            let history = crate::playtime::Playtime::load(&base.join(key));
+            assert_eq!(history.total_seconds(), 45);
+            assert_eq!(history.last_played, Some(crate::dates::iso_utc(100)));
+        }
+        let cards = summaries(&base, &oxisort_rimworld::RimWorld);
+        assert!(cards.iter().all(|card| card.played_seconds == 45));
+        assert!(cards.iter().all(|card| card.last_played != card.last_used));
+    }
+
+    #[test]
+    fn saved_order_survives_renaming_and_applies_to_summaries() {
+        let base = temp("order-persist");
+        let game = crate::test_support::EXAMPLE_ID;
+        let named = create(&base, game, "Work", &Seed::Empty).unwrap();
+        reorder(&base, game, &[named.key.clone(), game.into()]).unwrap();
+        rename(&base, &named.key, "Zebra").unwrap();
+        assert_eq!(listed_keys(&base, game), [named.key.as_str(), game]);
+        let cards = summaries(&base, &crate::test_support::ExampleGame);
+        assert_eq!(cards[0].instance.key, named.key);
+        assert!(base.join(game).join("instance-order.json").is_file());
+    }
+
+    #[test]
+    fn ordering_ignores_unknown_duplicate_and_deleted_keys_and_appends_new_names() {
+        let base = temp("order-keys");
+        let zebra = make(&base, "Zebra");
+        let alpha = make(&base, "Alpha");
+        let other = create(&base, "other", "Other", &Seed::Empty).unwrap();
+        reorder(
+            &base,
+            GAME,
+            &[
+                zebra.key.clone(),
+                "missing".into(),
+                zebra.key.clone(),
+                other.key,
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            listed_keys(&base, GAME),
+            [zebra.key.as_str(), &alpha.key, GAME]
+        );
+        delete(&base, &zebra.key).unwrap();
+        let beta = make(&base, "Beta");
+        assert_eq!(
+            listed_keys(&base, GAME),
+            [alpha.key.as_str(), GAME, &beta.key]
+        );
+        assert_eq!(listed_keys(&base, "other"), ["other", "other@other"]);
+    }
+
+    #[test]
+    fn instance_order_does_not_travel_with_clones_or_backups() {
+        let base = temp("order-copy");
+        reorder(&base, GAME, &[GAME.into()]).unwrap();
+        let named = create(&base, GAME, "Copy", &Seed::Clone { from: GAME.into() }).unwrap();
+        assert!(!base.join(&named.key).join("instance-order.json").exists());
+        let archive = base.join("backup.zip");
+        backup(&base, GAME, &archive).unwrap();
+        let restored = restore(&base, &archive, |game| game == GAME).unwrap();
+        assert!(
+            !base
+                .join(&restored.key)
+                .join("instance-order.json")
+                .exists()
+        );
+    }
+
+    #[test]
+    fn covers_set_replace_clear_and_report_in_summaries() {
+        let base = temp("covers");
+        let adapter = crate::test_support::ExampleGame;
+        let game = crate::test_support::EXAMPLE_ID;
+        let named = create(&base, game, "Work", &Seed::Empty).unwrap();
+        let png = base.join("selected.png");
+        let jpg = base.join("selected.JPG");
+        fs::write(&png, b"png").unwrap();
+        fs::write(&jpg, b"jpg").unwrap();
+        for key in [game, named.key.as_str()] {
+            assert!(read_cover(&base, key).is_err());
+            set_cover(&base, key, &png).unwrap();
+            assert_eq!(read_cover(&base, key).unwrap(), b"png");
+            assert!(
+                summaries(&base, &adapter)
+                    .iter()
+                    .find(|s| s.instance.key == key)
+                    .unwrap()
+                    .has_cover
+            );
+            set_cover(&base, key, &jpg).unwrap();
+            assert!(!base.join(key).join("cover.png").exists());
+            assert_eq!(read_cover(&base, key).unwrap(), b"jpg");
+            clear_cover(&base, key).unwrap();
+            clear_cover(&base, key).unwrap();
+            assert!(
+                !summaries(&base, &adapter)
+                    .iter()
+                    .find(|s| s.instance.key == key)
+                    .unwrap()
+                    .has_cover
+            );
+        }
+    }
+
+    #[test]
+    fn rejected_cover_preserves_the_previous_image() {
+        let base = temp("cover-limit");
+        let source = base.join("image.png");
+        fs::write(&source, b"original").unwrap();
+        set_cover(&base, GAME, &source).unwrap();
+        fs::File::create(&source)
+            .unwrap()
+            .set_len(MAX_COVER_BYTES + 1)
+            .unwrap();
+        assert!(
+            matches!(set_cover(&base, GAME, &source), Err(CommandError::Unavailable(message)) if message.contains("10 MB"))
+        );
+        let invalid = base.join("image.txt");
+        fs::write(&invalid, b"text").unwrap();
+        assert!(set_cover(&base, GAME, &invalid).is_err());
+        assert_eq!(read_cover(&base, GAME).unwrap(), b"original");
+        assert!(set_cover(&base, "rimworld@missing", &source).is_err());
+    }
+
+    #[test]
+    fn cover_travels_with_clone_and_backup() {
+        let base = temp("cover-copy");
+        let image = base.join("image.webp");
+        fs::write(&image, b"cover").unwrap();
+        set_cover(&base, GAME, &image).unwrap();
+        let copied = create(&base, GAME, "Copy", &Seed::Clone { from: GAME.into() }).unwrap();
+        assert_eq!(read_cover(&base, &copied.key).unwrap(), b"cover");
+        let archive = base.join("cover-backup.zip");
+        backup(&base, GAME, &archive).unwrap();
+        let restored = restore(&base, &archive, |game| game == GAME).unwrap();
+        assert_eq!(read_cover(&base, &restored.key).unwrap(), b"cover");
+        let paths = create(&base, GAME, "Paths", &Seed::Paths { from: GAME.into() }).unwrap();
+        assert_eq!(cover_path(&base, &paths.key), None);
+    }
+
+    #[test]
+    fn unresolved_instances_remain_in_summaries_with_null_details() {
+        let base = temp("summary-unresolved");
+        let adapter = crate::test_support::ExampleGame;
+        let game = crate::test_support::EXAMPLE_ID;
+        create(&base, game, "Work", &Seed::Empty).unwrap();
+        mark_used(&base, game).unwrap();
+        let listed = summaries(&base, &adapter);
+        assert_eq!(listed.len(), 2);
+        for item in listed {
+            assert_eq!(item.game_version, None);
+            assert_eq!(item.active_mod_count, None);
+            assert_eq!(item.last_used, last_used(&base, &item.instance.key));
+            assert_eq!(item.last_used.is_some(), item.instance.is_default);
+        }
+    }
+
+    #[test]
+    fn summaries_read_each_instances_active_list_without_changing_it() {
+        let base = temp("summary-resolved");
+        let game = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/rimworld/tests/fixtures/steam-library/steamapps/common/RimWorld",
+        );
+        let named = make(&base, "Work");
+        for (key, ids, count) in [(GAME, "<li>a</li>", 1), (named.key.as_str(), "", 0)] {
+            let config = base.join(key).join("config");
+            fs::create_dir_all(&config).unwrap();
+            let xml = format!("<ModsConfigData><activeMods>{ids}</activeMods></ModsConfigData>");
+            fs::write(config.join("ModsConfig.xml"), &xml).unwrap();
+            let options = GameSettings {
+                game_dir: Some(game.clone()),
+                config_dir: Some(config.clone()),
+                ..GameSettings::default()
+            };
+            settings::save(&base, key, &options).unwrap();
+            let item = summaries(&base, &oxisort_rimworld::RimWorld)
+                .into_iter()
+                .find(|item| item.instance.key == key)
+                .unwrap();
+            assert_eq!(item.game_version.as_deref(), Some("1.7"));
+            assert_eq!(item.active_mod_count, Some(count));
+            assert_eq!(
+                fs::read_to_string(config.join("ModsConfig.xml")).unwrap(),
+                xml
+            );
+        }
     }
 
     #[test]

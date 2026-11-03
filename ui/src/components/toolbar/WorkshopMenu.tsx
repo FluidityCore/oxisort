@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
-import { AcfDialog } from "@/components/workshop/AcfDialog";
+import { ExportCollectionDialog } from "@/components/workshop/ExportCollectionDialog";
 import { SubscribeCollectionDialog } from "@/components/workshop/SubscribeCollectionDialog";
 import {
   MenubarContent,
@@ -22,58 +22,83 @@ import type { ScanResult } from "@/lib/types";
 
 type WorkshopMenuProps = {
   gameId: string;
+  activeIds: string[];
   /** SteamCMD is only for games on Steam. */
   steamCmdSupported: boolean;
   downloadList: { count: number; onOpen: () => void };
   scan: ScanResult | null;
   onRescan: () => void;
+  /** Opens the Workshop tab, which lists what Steam and SteamCMD installed. */
+  onWorkshopItems: () => void;
 };
 
 /**
  * Opens the Workshop browser window, and handles the Subscribe requests it
  * sends back (the toolbar is always mounted, so it can listen for them).
  */
-export function WorkshopMenu({
-  gameId,
-  steamCmdSupported,
-  downloadList,
-  scan,
-  onRescan,
-}: WorkshopMenuProps) {
-  const { t } = useTranslation();
-  const [acfOpen, setAcfOpen] = useState(false);
+export function WorkshopMenu(props: WorkshopMenuProps) {
+  const { gameId, activeIds, onRescan } = props;
+  const [exportOpen, setExportOpen] = useState(false);
   const subscription = useWorkshopSubscribe(gameId, onRescan);
+  return (
+    <>
+      <WorkshopActions
+        {...props}
+        onAcf={props.onWorkshopItems}
+        onExport={() => setExportOpen(true)}
+      />
+      <SubscribeCollectionDialog subscription={subscription} />
+      {exportOpen && (
+        <ExportCollectionDialog
+          key={gameId}
+          gameId={gameId}
+          activeIds={activeIds}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+type WorkshopActionsProps = WorkshopMenuProps & { onAcf: () => void; onExport: () => void };
+
+function WorkshopActions(props: WorkshopActionsProps) {
+  const { t } = useTranslation();
   const open = async () => {
-    const result = await commands.openWorkshopBrowser(gameId, toolbarLabels());
+    const result = await commands.openWorkshopBrowser(props.gameId, toolbarLabels());
     if (result.status === "error") toast.error(describeError(result.error));
   };
   return (
+    <MenubarMenu>
+      <MenubarTrigger>{t("toolbar.menu.workshop")}</MenubarTrigger>
+      <MenubarContent>
+        <MenubarItem onSelect={() => void open()}>{t("toolbar.browseWorkshop")}</MenubarItem>
+        {props.steamCmdSupported && <SteamWorkshopActions {...props} />}
+      </MenubarContent>
+    </MenubarMenu>
+  );
+}
+
+function SteamWorkshopActions({
+  scan,
+  activeIds,
+  downloadList,
+  onAcf,
+  onExport,
+}: WorkshopActionsProps) {
+  const { t } = useTranslation();
+  return (
     <>
-      <MenubarMenu>
-        <MenubarTrigger>{t("toolbar.menu.workshop")}</MenubarTrigger>
-        <MenubarContent>
-          <MenubarItem onSelect={() => void open()}>{t("toolbar.browseWorkshop")}</MenubarItem>
-          {steamCmdSupported && (
-            <MenubarItem onSelect={downloadList.onOpen}>
-              {t("toolbar.downloadList", { count: downloadList.count })}
-            </MenubarItem>
-          )}
-          {steamCmdSupported && (
-            <MenubarItem disabled={!scan} onSelect={() => setAcfOpen(true)}>
-              {t("acf.menu")}
-            </MenubarItem>
-          )}
-          {steamCmdSupported && <SteamCmdMenu />}
-        </MenubarContent>
-      </MenubarMenu>
-      <SubscribeCollectionDialog subscription={subscription} />
-      <AcfDialog
-        gameId={gameId}
-        scan={scan}
-        open={acfOpen}
-        onOpenChange={setAcfOpen}
-        onRescan={onRescan}
-      />
+      <MenubarItem disabled={!scan || activeIds.length === 0} onSelect={onExport}>
+        {t("workshop.export.menu")}
+      </MenubarItem>
+      <MenubarItem onSelect={downloadList.onOpen}>
+        {t("toolbar.downloadList", { count: downloadList.count })}
+      </MenubarItem>
+      <MenubarItem disabled={!scan} onSelect={onAcf}>
+        {t("acf.menu")}
+      </MenubarItem>
+      <SteamCmdMenu />
     </>
   );
 }

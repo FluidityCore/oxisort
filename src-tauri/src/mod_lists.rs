@@ -15,6 +15,10 @@ pub struct ImportedList {
     pub active: Vec<String>,
     /// Mods the file lists that aren't installed.
     pub missing: Vec<String>,
+    /// Original entries, retained internally until installed copies are selected.
+    #[serde(skip)]
+    #[specta(skip)]
+    pub copy_ids: Vec<String>,
 }
 
 /// Reads the mod list at `path`, splitting installed mods from missing ones.
@@ -24,11 +28,29 @@ pub fn import(
     is_installed: impl Fn(&str) -> bool,
 ) -> Result<ImportedList, CommandError> {
     let text = fs::read_to_string(path).map_err(|error| file_error(path, error))?;
-    let (active, missing) = adapter
-        .parse_mod_list(&text)?
-        .into_iter()
+    Ok(resolve(
+        adapter.parse_mod_list(&text)?,
+        adapter,
+        is_installed,
+    ))
+}
+
+pub fn resolve(
+    copy_ids: Vec<String>,
+    adapter: &dyn GameAdapter,
+    is_installed: impl Fn(&str) -> bool,
+) -> ImportedList {
+    let mut seen = std::collections::HashSet::new();
+    let (active, missing) = copy_ids
+        .iter()
+        .map(|id| adapter.canonical_mod_id(id))
+        .filter(|id| seen.insert(id.clone()))
         .partition(|id| is_installed(id));
-    Ok(ImportedList { active, missing })
+    ImportedList {
+        active,
+        missing,
+        copy_ids,
+    }
 }
 
 /// Writes `ids` to `path` as a mod list file.

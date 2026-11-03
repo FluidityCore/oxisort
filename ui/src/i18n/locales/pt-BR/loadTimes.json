@@ -2,7 +2,7 @@
   "title": "Tempo de carregamento: {{ms}} ms",
   "settings": {
     "title": "Tempos de carregamento",
-    "hide": "Ocultar os tempos de carregamento dos mods",
+    "show": "Mostrar o tempo de carregamento de cada mod",
     "help": "Cada mod mostra quanto tempo levou para carregar na última vez que o jogo foi iniciado, quando o jogo informa."
   }
 }

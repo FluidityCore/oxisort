@@ -53,7 +53,8 @@
     "incompatible": "Несовместимый мод",
     "duplicate": "Установлен более одного раза",
     "unsupportedVersion": "Неподдерживаемая версия игры",
-    "orderViolation": "Неверный порядок загрузки"
+    "orderViolation": "Неверный порядок загрузки",
+    "dependencyVersion": "Недостаточная версия зависимости"
   },
   "community": {
     "notDownloaded": "Правила сообщества ещё не скачаны.",

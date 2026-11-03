@@ -2,16 +2,16 @@ import { t } from "i18next";
 import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { ToddsSettings_Serialize as ToddsSettings } from "@/bindings";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { AdvancedOptions } from "@/components/settings/AdvancedOptions";
+import { SettingToggle } from "@/components/settings/SettingToggle";
 import { Input } from "@/components/ui/input";
 import { useTodds } from "@/hooks/useTodds";
 
 /** Installs todds, which converts mod textures to DDS, and sets it up. */
 export function ToddsSection() {
   useTranslation();
-  const { info, options, change, busy, install, save } = useTodds();
+  const { info, options, edit, busy, install, save } = useTodds();
   return (
     <section aria-labelledby="settings-todds" className="flex flex-col gap-2">
       <h3 id="settings-todds" className="text-sm font-medium">
@@ -27,20 +27,12 @@ export function ToddsSection() {
           {info?.installed ? t("settings.todds.reinstall") : t("settings.todds.install")}
         </Button>
       </div>
-      <ToddsOptions options={options} change={change} />
-      <div className="flex justify-end">
-        <Button onClick={() => void save()} disabled={options === null || busy}>
-          {t("settings.todds.save")}
-        </Button>
-      </div>
+      <ToddsOptions options={options} edit={edit} save={save} />
     </section>
   );
 }
 
-type OptionsProps = {
-  options: ToddsSettings | null;
-  change: (patch: Partial<ToddsSettings>) => void;
-};
+type OptionsProps = Pick<ReturnType<typeof useTodds>, "options" | "edit" | "save">;
 
 const TOGGLES = [
   ["overwrite", "overwrite"],
@@ -49,34 +41,33 @@ const TOGGLES = [
   ["run_before_launch", "runBeforeLaunch"],
 ] as const;
 
-function ToddsOptions({ options, change }: OptionsProps) {
+function ToddsOptions({ options, edit, save }: OptionsProps) {
   if (options === null) return null;
   return (
     <>
       {TOGGLES.map(([field, key]) => (
-        <label key={field} className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={options[field]}
-            onCheckedChange={(next) => change({ [field]: next === true })}
-          />
-          {t(`settings.todds.${key}`)}
-        </label>
-      ))}
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox
-          checked={options.use_custom_preset}
-          onCheckedChange={(next) => change({ use_custom_preset: next === true })}
+        <SettingToggle
+          key={field}
+          label={t(`settings.todds.${key}`)}
+          checked={options[field]}
+          onChange={(next) => void save({ [field]: next })}
         />
-        {t("settings.todds.customPreset")}
-      </label>
-      <Input
-        aria-label={t("settings.todds.customArgs")}
-        placeholder="-f BC7 -ss Textures -o"
-        value={options.custom_args}
-        disabled={!options.use_custom_preset}
-        onChange={(event) => change({ custom_args: event.target.value })}
-      />
-      <p className="text-xs text-muted-foreground">{t("settings.todds.customHelp")}</p>
+      ))}
+      <AdvancedOptions>
+        <SettingToggle
+          label={t("settings.todds.customPreset")}
+          checked={options.use_custom_preset}
+          onChange={(next) => void save({ use_custom_preset: next })}
+        />
+        <Input
+          aria-label={t("settings.todds.customArgs")}
+          placeholder="-f BC7 -ss Textures -o"
+          value={options.custom_args}
+          onChange={(event) => edit({ custom_args: event.target.value })}
+          onBlur={() => void save()}
+        />
+        <p className="text-sm text-muted-foreground">{t("settings.todds.customHelp")}</p>
+      </AdvancedOptions>
     </>
   );
 }

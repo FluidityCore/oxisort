@@ -51,5 +51,25 @@
     "addMissing": "加入缺少的（{count}）",
     "subscribe": "訂閱",
     "list": "清單：{count}"
+  },
+  "export": {
+    "menu": "匯出為 Steam 合集",
+    "description": "依載入順序發布已啟用的工作坊模組。Steam 必須已啟動並登入。",
+    "title": "標題",
+    "body": "描述",
+    "visibility": "可見性",
+    "public": "公開",
+    "friends_only": "僅限好友",
+    "private": "私人",
+    "update": "更新先前的合集（{{id}}）",
+    "confirm": "匯出合集",
+    "progress": "正在匯出…",
+    "count": "依載入順序排列的 {{count}} 個工作坊模組",
+    "empty": "沒有可匯出的工作坊模組。",
+    "excluded": "已排除 {{count}} 個本機、官方、無法使用或 GitHub 模組",
+    "done": "合集已匯出",
+    "failed": "無法完成合集 {{id}}：{{reason}}。請重試更新。",
+    "legal": "若 Steam 提示，請在合集頁面接受工作坊法律協議。",
+    "steamNotRunning": "Steam 未執行。請啟動 Steam、登入後重試。"
   }
 }

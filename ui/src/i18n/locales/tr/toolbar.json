@@ -17,6 +17,7 @@
     "game": "Oyun klasörü",
     "config": "Oyun yapılandırması",
     "logs": "Günlükler",
+    "appLogs": "Oxisort günlükleri",
     "modRoot": "Modlar: {{source}}",
     "app": "Oxisort yapılandırması"
   },
@@ -33,13 +34,23 @@
     "importLink": "Bağlantıdan içe aktar…",
     "share": "Rentry'de paylaş",
     "importLinkTitle": "Bağlantıdan içe aktar",
-    "importLinkHelp": "Bir Rentry listesi veya Steam Workshop koleksiyonu bağlantısını ya da koleksiyon kimliğini yapıştırın.",
+    "importLinkHelp": "Bir Rentry veya PrivateBin liste bağlantısı ya da Steam Workshop koleksiyon bağlantısı veya kimliği yapıştırın.",
     "linkLabel": "Liste bağlantısı",
     "sharedTitle": "Rentry'de paylaşıldı",
-    "sharedHelp": "Bu listeyi sonra düzenlemeniz gerekirse düzenleme kodunu kaydedin.",
-    "editCode": "Düzenleme kodu:",
-    "copyUrl": "URL'yi kopyala",
-    "open": "Listeyi aç…"
+    "sharedHelp": "Listen artık çevrimiçi. Bağlantıya sahip herkes açabilir.",
+    "copyUrl": "Bağlantıyı kopyala",
+    "open": "Listeyi aç…",
+    "urlLabel": "Bağlantı",
+    "editCodeLabel": "Düzenleme kodu",
+    "copyCode": "Düzenleme kodunu kopyala",
+    "copyBoth": "Bağlantıyı ve kodu kopyala",
+    "copied": "Kopyalandı",
+    "done": "Tamam",
+    "editCodeWarning": "Rentry bu kodu bir daha göstermeyecek. Sakla: o olmadan bu listeyi düzenleyemez veya silemezsin.",
+    "shareTagged": "Listeyi paylaş (etiketlerle)",
+    "includeComments": "Yorumları dahil et",
+    "privateTitle": "PrivateBin üzerinde paylaşıldı",
+    "privateHelp": "Yüklemeden önce şifrelenir. Tam bağlantıya sahip herkes bir hafta boyunca açabilir. Bağlantıda # sonrasındaki anahtarı koruyun."
   },
   "clear": {
     "menu": "Etkin listeyi temizle…",
@@ -63,6 +74,7 @@
     "clean": "Etkin modların optimize edilmiş dokularını sil…"
   },
   "checkUpdates": "Mod güncellemelerini denetle",
+  "updateAll": "Tüm modları güncelle",
   "browseWorkshop": "Workshop'a göz at",
   "rescan": "Yeniden tara",
   "sort": "Sırala",
@@ -70,6 +82,7 @@
   "settings": "Ayarlar…",
   "myRules": "Kurallarım",
   "log": "Günlük",
+  "viewLog": "Günlüğü görüntüle",
   "troubleshooting": "Sorun giderme",
   "fileSearch": "Dosyalarda ara…",
   "unsavedChanges": "Kaydedilmemiş değişiklikler",
@@ -90,5 +103,42 @@
   },
   "checkAppUpdate": "Oxisort güncellemelerini denetle",
   "steamcmd": "SteamCMD",
-  "downloadList": "İndirme listesi ({{count}})"
+  "downloadList": "İndirme listesi ({{count}})",
+  "exchange": {
+    "json": "Modları JSON olarak dışa aktar…",
+    "markdown": "Modları Markdown olarak dışa aktar…",
+    "import": "JSON dosyasından notları içe aktar…",
+    "help": "Uygulamadan önce değişiklikleri inceleyin. Yalnızca etiketler, renkler ve yorumlar değişir; etkin liste ve sırası korunur.",
+    "affected": "{{count}} etkilenen mod",
+    "unknown": "Bilinmeyen mod kimlikleri: {{ids}}. Hiçbir değişiklik uygulanmayacak.",
+    "added": "Eklenen etiketler: {{tags}}",
+    "removed": "Kaldırılan etiketler: {{tags}}",
+    "before": "Önce",
+    "after": "Sonra",
+    "apply": "Notları uygula",
+    "applied": "Notlar içe aktarıldı",
+    "exported": "Modlar {{path}} konumuna aktarıldı",
+    "invalid": "Geçersiz not JSON dosyası: {{detail}}",
+    "stale": "Notlar bu önizlemeden sonra değişti. Güncel değişiklikleri incelemek için dosyayı tekrar açın."
+  },
+  "noteReview": {
+    "title": "Paylaşılan notları incele",
+    "help": "Bazı modların zaten kendi notların var. Her biri için neyin kalacağını seç. Uygulayana kadar hiçbir şey değişmez; liste ve sırası zaten içe aktarıldı.",
+    "unionHelp": "Birleştirme rengini korur, iki yorumu birleştirir ve etiketleri birleştirir.",
+    "use_mine": "Benimkileri koru",
+    "use_shared": "Paylaşılanları kullan",
+    "use_union": "İkisini birleştir",
+    "mine": "Benim",
+    "shared": "Paylaşılan",
+    "empty": "Yok",
+    "resultComment": "Sonuç yorumu",
+    "keep": "Koru",
+    "add": "Ekle",
+    "remove": "Kaldır"
+  },
+  "views": {
+    "files": "Dosyalar",
+    "workshop": "Atölye",
+    "patches": "Yamalar"
+  }
 }

@@ -26,7 +26,7 @@ async function openDialog(app: App): Promise<Locator> {
   await button(app.page, "Rescan").click();
   await expect(modRow(app.page, "inactive", CMD_MOD_ID)).toBeVisible();
   await chooseMenuItem(app.page, "Workshop", "Workshop items…");
-  const dialog = app.page.getByRole("dialog", { name: "Workshop items" });
+  const dialog = app.page.getByTestId("acf-view");
   await expect(dialog.getByTestId("acf-row")).toHaveCount(ITEMS);
   return dialog;
 }

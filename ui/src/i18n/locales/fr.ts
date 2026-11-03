@@ -27,6 +27,7 @@ import github from "./fr/github.json";
 import instances from "./fr/instances.json";
 import appearance from "./fr/appearance.json";
 import editor from "./fr/editor.json";
+import patches from "./fr/patches.json";
 
 /** French. Must define exactly the keys of `en`. */
 export const fr = defineLocale<"one" | "many" | "other">()({
@@ -58,4 +59,5 @@ export const fr = defineLocale<"one" | "many" | "other">()({
   instances,
   appearance,
   editor,
+  patches,
 });

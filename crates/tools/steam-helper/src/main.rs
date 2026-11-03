@@ -20,6 +20,10 @@
 //! - Arguments: `--steam-unsubscribe <app_id> <published_file_id>...` or
 //!   `--steam-subscribe <app_id> <published_file_id>...` (which also asks Steam
 //!   to download each item it subscribed to, at high priority).
+//!   `--steam-export-collection <app_id>` reads JSON from stdin: title,
+//!   description, numeric visibility (0 public, 1 friends, 2 private), optional
+//!   collection_id and ordered items. Its `collection` report retains the id
+//!   on partial failure, with error and needs_legal_agreement fields.
 //! - Stdout: one line of JSON, a [`Report`] tagged by `status`. Steamworks may
 //!   log other lines before it, so the app reads the last line. The ids that
 //!   worked are listed under `unsubscribed` or `subscribed`, by request.
@@ -34,6 +38,8 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use steamworks::{Client, PublishedFileId, SteamAPIInitError, SteamError};
+
+mod collection;
 
 /// First argument, followed by the App ID and the published file ids to
 /// unsubscribe from.
@@ -67,6 +73,11 @@ struct Failure {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 enum Report {
+    Collection {
+        collection_id: String,
+        error: Option<String>,
+        needs_legal_agreement: bool,
+    },
     #[serde(rename = "done")]
     Unsubscribed {
         unsubscribed: Vec<String>,
@@ -96,9 +107,13 @@ fn run(args: &[OsString]) -> i32 {
         .skip(1)
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect();
-    let report = match parse_args(&args) {
-        Ok((request, app_id, ids)) => handle(request, app_id, &ids),
-        Err(message) => Report::Failed { message },
+    let report = if args.first().is_some_and(|arg| arg == collection::FLAG) {
+        collection::run(&args)
+    } else {
+        match parse_args(&args) {
+            Ok((request, app_id, ids)) => handle(request, app_id, &ids),
+            Err(message) => Report::Failed { message },
+        }
     };
     match serde_json::to_string(&report) {
         Ok(json) => println!("{json}"),
@@ -131,6 +146,7 @@ fn parse_args(args: &[String]) -> Result<(Request, u32, Vec<u64>), String> {
 
 fn exit_code(report: &Report) -> i32 {
     match report {
+        Report::Collection { error, .. } => i32::from(error.is_some()),
         Report::Unsubscribed { failed, .. } | Report::Subscribed { failed, .. } => {
             i32::from(!failed.is_empty())
         }

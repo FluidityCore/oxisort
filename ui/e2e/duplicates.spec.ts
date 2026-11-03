@@ -1,9 +1,9 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { addMod, readSettings } from "./sandbox";
-import { button, chooseMenuItem, settingsTab } from "./ui";
+import { button, chooseMenuItem, settingsDialog, settingsTab } from "./ui";
 
 const DUPLICATE = "test.mod.dupe";
 
@@ -22,6 +22,32 @@ function modsFolder(app: App, folder: string): string {
 function groupOf(app: App, id: string) {
   return app.page.locator(`[data-testid="duplicate-group"][data-mod-id="${id}"]`);
 }
+
+test("choosing the Workshop copy persists and saves the game's duplicate id", async ({ app }) => {
+  await chooseMenuItem(app.page, "Mods", /^Duplicate mods…/);
+  const group = groupOf(app, "test.mod.a");
+  const workshop = group.getByRole("radio", { name: /1000000002/ });
+  // The radio follows the copy the backend reports, so it flips after a round trip.
+  await workshop.click();
+  await expect(workshop).toBeChecked();
+  await expect(group.getByTestId("duplicate-copy").first()).toContainText("Workshop");
+  await app.page.keyboard.press("Escape");
+  await button(app.page, "Save").click();
+  await expect
+    .poll(() => readFile(app.sandbox.modsConfigPath, "utf8"))
+    .toContain("<li>test.mod.a_steam</li>");
+  await button(app.page, "Rescan").click();
+  await chooseMenuItem(app.page, "Mods", /^Duplicate mods…/);
+  await expect(group.getByRole("radio", { name: /1000000002/ })).toBeChecked();
+  const local = group.getByRole("radio", { name: /test-mod-a/ });
+  await local.click();
+  await expect(local).toBeChecked();
+  await app.page.keyboard.press("Escape");
+  await button(app.page, "Save").click();
+  await expect
+    .poll(() => readFile(app.sandbox.modsConfigPath, "utf8"))
+    .not.toContain("test.mod.a_steam");
+});
 
 test("the duplicates panel lists every copy and deleting one leaves a single copy", async ({
   app,
@@ -52,7 +78,7 @@ test("the duplicates panel lists every copy and deleting one leaves a single cop
 test("a duplicate panel opens by itself after a scan when the setting is on", async ({ app }) => {
   await chooseMenuItem(app.page, "File", "Settings…");
   await settingsTab(app.page, "Sorting");
-  const settings = app.page.getByRole("dialog", { name: "Settings" });
+  const settings = settingsDialog(app.page);
   const review = settings.getByRole("checkbox", { name: "Review them after each scan" });
   await review.click();
   await expect(review).toBeChecked();

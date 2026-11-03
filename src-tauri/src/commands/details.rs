@@ -12,7 +12,7 @@ use crate::state::{AppState, StatsById, StatsLookup};
 /// Raw bytes sent over IPC without JSON encoding, so they reach the UI as an
 /// `ArrayBuffer`. `tauri::ipc::Response` has no specta type, so this wraps it
 /// and declares the TypeScript type it really arrives as.
-pub struct RawBytes(Vec<u8>);
+pub struct RawBytes(pub(super) Vec<u8>);
 
 impl specta::Type for RawBytes {
     fn definition(_types: &mut Types) -> DataType {

@@ -32,5 +32,94 @@
     "doneBody": "Der Link wurde in die Zwischenablage kopiert. Jeder, der ihn hat, kann das Log lesen.",
     "copy": "Link kopieren",
     "linkName": "Link"
-  }
+  },
+  "times": "Zeitstempel",
+  "timesHint": "RimWorld schreibt keine Uhrzeiten ins Protokoll: Zeilen erhalten die Uhrzeit ihres Eintreffens, solange Live aktiv ist, oder die, die sie selbst enthalten.",
+  "export": {
+    "save": "Sichtbare Zeilen speichern…",
+    "copy": "Sichtbare Zeilen kopieren",
+    "saved": "Protokoll gespeichert unter {{path}}",
+    "copied": "Sichtbare Zeilen in die Zwischenablage kopiert"
+  },
+  "view": "Ansicht",
+  "actions": "Weitere Aktionen",
+  "groupRepeated": "Wiederholungen gruppieren",
+  "traceLines": "{{total}} Zeilen",
+  "occurrences": "{{total}} Vorkommen",
+  "expandAll": "Alle Stacktraces aufklappen",
+  "collapseAll": "Alle Stacktraces zuklappen",
+  "errorsByMod": "Fehler nach Mod",
+  "noModErrors": "Keine Mods zugeordneten Fehler",
+  "showMore": "Mehr anzeigen",
+  "showLess": "Weniger anzeigen",
+  "goToMod": "Zum Mod",
+  "compare": "Vergleichen",
+  "compareWith": "Neue Einträge gegenüber {{file}} markieren",
+  "noPrevious": "Kein vorheriges Protokoll verfügbar",
+  "onlyNew": "Nur neue",
+  "new": "Neu",
+  "known": {
+    "cross_reference": {
+      "title": "Fehlender Mod-Verweis",
+      "hint": "Ein Mod verweist auf Inhalte, die das Spiel nicht findet. Prüfe, ob die benötigten Mods installiert und aktuell sind und in der richtigen Reihenfolge geladen werden."
+    },
+    "config_error": {
+      "title": "Fehlerhafte Mod-Definition",
+      "hint": "Ein Mod enthält eine ungültige Definition, oft weil er veraltet ist. Aktualisiere ihn oder melde den Fehler dem Autor."
+    },
+    "wrong_folder": {
+      "title": "Datei im falschen Ordner",
+      "hint": "Eine Mod-Datei liegt in einem Ordner, den RimWorld nicht erwartet. Das ist meist harmlos; informiere den Mod-Autor."
+    },
+    "harmony_patch": {
+      "title": "Harmony-Patchfehler",
+      "hint": "Ein Mod ist beim Ändern des Spielcodes fehlgeschlagen, oft weil zwei Mods dieselbe Funktion patchen. Aktualisiere die Mods oder teste sie einzeln."
+    },
+    "missing_texture": {
+      "title": "Textur fehlt",
+      "hint": "Eine Mod-Textur konnte nicht geladen werden. Das betrifft meist nur die Darstellung; aktualisiere den Mod oder informiere den Autor."
+    },
+    "null_reference_tick": {
+      "title": "Mod-Fehler bei jedem Tick",
+      "hint": "Ein Mod verursacht wiederholt Fehler während des Spiels und kann einen Spielstand beeinträchtigen. Prüfe den Mod im Trace, aktualisiere oder deaktiviere ihn und sichere deinen Spielstand."
+    },
+    "duplicate_def": {
+      "title": "Doppelte Definition",
+      "hint": "Mehrere Mods definieren denselben Spielinhalt. Aktualisiere die Mods oder deaktiviere einen davon und informiere die Autoren."
+    },
+    "patch_failed": {
+      "title": "Patch fehlgeschlagen",
+      "hint": "Ein Patch (eine XML-PatchOperation) hat nicht gefunden, was er ändert – meist weil der gepatchte Mod aktualisiert wurde. Ist es einer deiner Oxisort-Patches, öffne Patches, um ihn zu prüfen; sonst gib dem Autor Bescheid."
+    }
+  },
+  "minimap": "Protokollübersicht",
+  "addBookmark": "Lesezeichen setzen",
+  "removeBookmark": "Lesezeichen entfernen",
+  "onlyBookmarks": "Nur Lesezeichen",
+  "previousBookmark": "Vorheriges Lesezeichen",
+  "nextBookmark": "Nächstes Lesezeichen",
+  "caseSensitive": "Groß-/Kleinschreibung beachten",
+  "regex": "Regulärer Ausdruck",
+  "invalidRegex": "Ungültiger regulärer Ausdruck",
+  "matchPosition": "{{current}} von {{total}}",
+  "matchKeys": "Enter: nächster Treffer · Shift+Enter: vorheriger Treffer",
+  "lineNumbers": "Zeilennummern",
+  "goToLine": "Zu Zeile gehen…",
+  "linePrompt": "Eine Zeilennummer der Originaldatei eingeben. Gruppen und Stacktraces werden automatisch aufgeklappt.",
+  "lineNotVisible": "Diese Zeile ist nicht in den aktuellen Ergebnissen. Filter ändern und erneut versuchen.",
+  "copyLine": "Zeile kopieren",
+  "copyTrace": "Mit Stacktrace kopieren",
+  "filterThisMod": "Nach diesem Mod filtern",
+  "searchThisText": "Diesen Text suchen",
+  "onlySimilar": "Nur ähnliche Einträge",
+  "clearSimilar": "Ähnlichkeitsfilter entfernen",
+  "wrapLines": "Lange Zeilen umbrechen",
+  "closedErrors": "Das Spiel wurde mit {{total}} Fehlern beendet",
+  "viewLog": "Protokoll anzeigen",
+  "suspect": "Verdächtig",
+  "updatedAfterSave": "Nach dem letzten Spielstand aktualisiert",
+  "openChangelog": "Änderungsprotokoll öffnen",
+  "openWorkshop": "Workshop-Seite öffnen",
+  "updatedAgo_one": "Vor {{count}} Tag aktualisiert",
+  "updatedAgo_other": "Vor {{count}} Tagen aktualisiert"
 }

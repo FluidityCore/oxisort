@@ -21,7 +21,6 @@
     "confirm": "Texturen löschen"
   },
   "installed": "todds installiert",
-  "optionsSaved": "todds-Optionen gespeichert",
   "beforeLaunch": {
     "failedTitle": "Texturen konnten nicht optimiert werden",
     "failedDescription": "{{error}} Das Spiel kann trotzdem starten; nur seine Texturen werden nicht optimiert.",

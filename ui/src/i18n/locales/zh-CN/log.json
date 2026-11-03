@@ -32,5 +32,93 @@
     "doneBody": "链接已复制到剪贴板。任何拥有该链接的人都可以阅读此日志。",
     "copy": "复制链接",
     "linkName": "链接"
-  }
+  },
+  "times": "时间戳",
+  "timesHint": "RimWorld 不会在日志中写入时间：开启实时时，行显示到达的时间；行内自带时间的则显示其自带时间。",
+  "export": {
+    "save": "保存可见行…",
+    "copy": "复制可见行",
+    "saved": "日志已保存到 {{path}}",
+    "copied": "可见行已复制到剪贴板"
+  },
+  "view": "视图",
+  "actions": "更多操作",
+  "groupRepeated": "合并重复条目",
+  "traceLines": "{{total}} 行",
+  "occurrences": "出现 {{total}} 次",
+  "expandAll": "展开所有堆栈",
+  "collapseAll": "折叠所有堆栈",
+  "errorsByMod": "按模组统计错误",
+  "noModErrors": "没有归属模组的错误",
+  "showMore": "显示更多",
+  "showLess": "收起",
+  "goToMod": "前往模组",
+  "compare": "比较",
+  "compareWith": "标记相较于 {{file}} 的新条目",
+  "noPrevious": "没有先前的日志",
+  "onlyNew": "仅显示新增",
+  "new": "新增",
+  "known": {
+    "cross_reference": {
+      "title": "缺少模组引用",
+      "hint": "某个模组引用了游戏找不到的内容。请确认所需模组已安装并更新，且加载顺序正确。"
+    },
+    "config_error": {
+      "title": "模组定义错误",
+      "hint": "某个模组的定义无效，通常是因为模组版本过旧。请更新模组或向作者反馈错误。"
+    },
+    "wrong_folder": {
+      "title": "文件夹位置错误",
+      "hint": "模组文件位于 RimWorld 未预期的文件夹中。通常不会造成影响，请告知模组作者。"
+    },
+    "harmony_patch": {
+      "title": "Harmony 补丁错误",
+      "hint": "模组修改游戏代码时失败，可能是多个模组修改了同一功能。请更新相关模组或分别测试。"
+    },
+    "missing_texture": {
+      "title": "缺少贴图",
+      "hint": "无法加载某个模组的贴图，通常只影响画面。请更新模组或告知作者。"
+    },
+    "null_reference_tick": {
+      "title": "游戏 Tick 期间模组出错",
+      "hint": "某个模组在游戏运行时反复报错，可能影响存档。请检查堆栈中的模组，更新或禁用它，并备份存档。"
+    },
+    "duplicate_def": {
+      "title": "定义重复",
+      "hint": "多个模组定义了同一个游戏内容。请更新相关模组或禁用其中一个，并告知作者。"
+    },
+    "patch_failed": {
+      "title": "补丁失败",
+      "hint": "某个补丁（XML PatchOperation）没有找到要修改的内容，通常是因为被修改的模组已更新。如果是你的 Oxisort 补丁，请打开“补丁”进行检查；否则请告知作者。"
+    }
+  },
+  "minimap": "日志缩略图",
+  "addBookmark": "添加书签",
+  "removeBookmark": "移除书签",
+  "onlyBookmarks": "仅显示书签",
+  "previousBookmark": "上一个书签",
+  "nextBookmark": "下一个书签",
+  "caseSensitive": "区分大小写",
+  "regex": "正则表达式",
+  "invalidRegex": "正则表达式无效",
+  "matchPosition": "{{current}} / {{total}}",
+  "matchKeys": "Enter：下一个匹配 · Shift+Enter：上一个匹配",
+  "lineNumbers": "行号",
+  "goToLine": "转到行…",
+  "linePrompt": "请输入原始文件的行号。分组和堆栈将自动展开。",
+  "lineNotVisible": "当前结果中没有此行。请更改筛选条件后重试。",
+  "copyLine": "复制行",
+  "copyTrace": "复制并包含堆栈",
+  "filterThisMod": "按此模组筛选",
+  "searchThisText": "搜索此文本",
+  "onlySimilar": "仅显示类似条目",
+  "clearSimilar": "清除类似条目筛选",
+  "wrapLines": "长行自动换行",
+  "closedErrors": "游戏已关闭，出现 {{total}} 个错误",
+  "viewLog": "查看日志",
+  "suspect": "可疑模组",
+  "updatedAfterSave": "在最后一次存档后更新",
+  "openChangelog": "打开更新日志",
+  "openWorkshop": "打开 Workshop 页面",
+  "updatedAgo_other": "{{count}} 天前更新"
 }

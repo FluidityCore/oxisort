@@ -10,12 +10,14 @@
 //!
 //! - Arguments: `--steam-unsubscribe <app_id> <published_file_id>...` or
 //!   `--steam-subscribe <app_id> <published_file_id>...` (see [`Request`]).
+//!   `--steam-export-collection <app_id>` receives JSON on stdin and returns a
+//!   `collection` report with collection_id, optional error and legal status.
 //! - Stdout: one line of JSON, a [`Report`] tagged by `status`. Steamworks may
 //!   log other lines before it, so read the last line.
 //! - Exit code: 0 if every item was handled, 1 if some failed, 2 if Steam
 //!   couldn't be used at all (or the arguments were wrong).
 
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::thread;
@@ -74,6 +76,7 @@ pub struct Outcome {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum Report {
+    Collection(CollectionOutcome),
     Done(Outcome),
     /// Steamworks couldn't connect to a running Steam client.
     SteamNotRunning {
@@ -85,6 +88,36 @@ pub enum Report {
     },
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, serde::Serialize, specta::Type)]
+pub struct CollectionOutcome {
+    pub collection_id: String,
+    pub error: Option<String>,
+    pub needs_legal_agreement: bool,
+}
+
+/// Collection metadata and ordered children travel on stdin, avoiding OS argument limits.
+pub async fn export_collection(
+    app_id: u32,
+    json: String,
+) -> Result<CollectionOutcome, CommandError> {
+    let args = vec!["--steam-export-collection".into(), app_id.to_string()];
+    let output = tauri::async_runtime::spawn_blocking(move || {
+        run_with_input(&args, Some(&json), Duration::from_secs(360))
+    })
+    .await
+    .map_err(|e| CommandError::Internal(e.to_string()))??;
+    collection_outcome(parse_report(&output)?)
+}
+
+fn collection_outcome(report: Report) -> Result<CollectionOutcome, CommandError> {
+    match report {
+        Report::Collection(result) => Ok(result),
+        Report::SteamNotRunning { .. } => Err(CommandError::SteamNotRunning),
+        report => outcome(report)
+            .and_then(|_| Err(CommandError::Internal("Missing collection report".into()))),
+    }
+}
+
 /// Asks Steam, through the helper, to apply `request` to the Workshop items
 /// of `app_id`, off the calling thread.
 pub async fn run(
@@ -92,10 +125,18 @@ pub async fn run(
     app_id: u32,
     item_ids: Vec<String>,
 ) -> Result<Outcome, CommandError> {
-    let args = helper_args(request, app_id, &item_ids);
-    let output = tauri::async_runtime::spawn_blocking(move || run_helper(&args))
+    tauri::async_runtime::spawn_blocking(move || run_blocking(request, app_id, &item_ids))
         .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// [`run`] on the calling thread, for work that is already off the async runtime.
+pub fn run_blocking(
+    request: Request,
+    app_id: u32,
+    item_ids: &[String],
+) -> Result<Outcome, CommandError> {
+    let output = run_helper(&helper_args(request, app_id, item_ids))?;
     outcome(parse_report(&output)?)
 }
 
@@ -131,17 +172,47 @@ fn helper_args(request: Request, app_id: u32, item_ids: &[String]) -> Vec<String
 
 /// Runs the helper and returns what it printed, killing it if it takes too long.
 fn run_helper(args: &[String]) -> Result<String, CommandError> {
+    run_with_input(args, None, HELPER_TIMEOUT)
+}
+
+fn run_with_input(
+    args: &[String],
+    input: Option<&str>,
+    timeout: Duration,
+) -> Result<String, CommandError> {
     let program = program()?;
-    let mut command = Command::new(&program);
+    run_program(&program, args, input, timeout)
+}
+
+fn run_program(
+    program: &Path,
+    args: &[String],
+    input: Option<&str>,
+    timeout: Duration,
+) -> Result<String, CommandError> {
+    let mut command = Command::new(program);
     command
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(if input.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     hide_console(&mut command);
     let mut child = command
         .spawn()
         .map_err(|error| CommandError::Internal(format!("{}: {error}", program.display())))?;
+    if let (Some(input), Some(mut stdin)) = (input, child.stdin.take()) {
+        stdin
+            .write_all(input.as_bytes())
+            .map_err(|e| CommandError::Internal(e.to_string()))?;
+    }
+    read_output(child, timeout)
+}
+
+fn read_output(mut child: Child, timeout: Duration) -> Result<String, CommandError> {
     let stdout = child.stdout.take();
     let reader = thread::spawn(move || {
         let mut text = String::new();
@@ -151,14 +222,14 @@ fn run_helper(args: &[String]) -> Result<String, CommandError> {
         }
         text
     });
-    wait_or_kill(&mut child)?;
+    wait_or_kill(&mut child, timeout)?;
     reader
         .join()
         .map_err(|_| CommandError::Internal("couldn't read the Steam helper's output".into()))
 }
 
-fn wait_or_kill(child: &mut Child) -> Result<(), CommandError> {
-    let deadline = Instant::now() + HELPER_TIMEOUT;
+fn wait_or_kill(child: &mut Child, timeout: Duration) -> Result<(), CommandError> {
+    let deadline = Instant::now() + timeout;
     let internal = |error: std::io::Error| CommandError::Internal(error.to_string());
     while child.try_wait().map_err(internal)?.is_none() {
         if Instant::now() >= deadline {
@@ -188,6 +259,9 @@ fn parse_report(output: &str) -> Result<Report, CommandError> {
 /// What happened to each item, or why Steam couldn't be used at all.
 fn outcome(report: Report) -> Result<Outcome, CommandError> {
     match report {
+        Report::Collection(_) => Err(CommandError::Internal(
+            "Unexpected collection report".into(),
+        )),
         Report::Done(outcome) => Ok(outcome),
         Report::SteamNotRunning { .. } => Err(CommandError::Unavailable(
             "Steam isn't running. Start Steam and try again.".into(),
@@ -201,6 +275,52 @@ fn outcome(report: Report) -> Result<Outcome, CommandError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn collection_protocol_retains_partial_ids_and_reports_missing_steam() {
+        let report = parse_report("Steam log\n{\"status\":\"collection\",\"collection_id\":\"33\",\"error\":\"Item 22 failed\",\"needs_legal_agreement\":true}\n").unwrap();
+        let result = collection_outcome(report).unwrap();
+        assert_eq!(result.collection_id, "33");
+        assert_eq!(result.error.as_deref(), Some("Item 22 failed"));
+        assert!(result.needs_legal_agreement);
+        let no_steam =
+            parse_report(r#"{"status":"steam_not_running","message":"offline"}"#).unwrap();
+        assert!(matches!(
+            collection_outcome(no_steam),
+            Err(CommandError::SteamNotRunning)
+        ));
+        let wrong = Report::Done(Outcome {
+            succeeded: vec![],
+            failed: vec![],
+        });
+        assert!(collection_outcome(wrong).is_err());
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn fake_collection_helper_receives_json_over_stdin() {
+        let dir =
+            std::env::temp_dir().join(format!("oxisort-collection-wire-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let program = dir.join("helper.cmd");
+        let report = r#"{"status":"collection","collection_id":"33","error":null,"needs_legal_agreement":false}"#;
+        let script = format!(
+            "@echo off\r\nmore > \"{}\"\r\necho {report}\r\n",
+            dir.join("input.json").display()
+        );
+        std::fs::write(&program, script).unwrap();
+        let input = r#"{"title":"two words","description":"first\nsecond","visibility":2,"collection_id":null,"items":["22","11"]}"#;
+        let args = ids(&["--steam-export-collection", "42"]);
+        let output = run_program(&program, &args, Some(input), Duration::from_secs(5)).unwrap();
+        let result = collection_outcome(parse_report(&output).unwrap()).unwrap();
+        assert_eq!(result.collection_id, "33");
+        assert!(result.error.is_none());
+        let recorded = std::fs::read_to_string(dir.join("input.json")).unwrap();
+        let received: serde_json::Value = serde_json::from_str(recorded.trim()).unwrap();
+        assert_eq!(received["items"], serde_json::json!(["22", "11"]));
+        assert_eq!(received["description"], "first\nsecond");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     fn ids(ids: &[&str]) -> Vec<String> {
         ids.iter().map(|id| id.to_string()).collect()

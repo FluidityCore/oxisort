@@ -119,7 +119,11 @@ export function ModDetails({
       </Button>
       {copies && <Copies copies={copies} />}
       <Separator />
-      <Relation label={t("mods.details.requires")} ids={mod.requires} mods={mods} />
+      <Relation
+        label={t("mods.details.requires")}
+        ids={mod.requires.map((dep) => dep.id)}
+        mods={mods}
+      />
       <Relation label={t("mods.details.loadsAfter")} ids={mod.load_after} mods={mods} />
       <Relation label={t("mods.details.loadsBefore")} ids={mod.load_before} mods={mods} />
       <Relation

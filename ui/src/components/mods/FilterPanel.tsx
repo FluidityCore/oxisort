@@ -32,8 +32,13 @@ export function FilterPanel({ tags, filter, onChange }: FilterPanelProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant={active > 0 ? "secondary" : "ghost"} size="xs">
-          <SlidersHorizontal /> {t("mods.filter.panel.open")}
+        <Button
+          variant={active > 0 ? "secondary" : "ghost"}
+          size="xs"
+          aria-label={t("mods.filter.panel.open")}
+          title={t("mods.filter.panel.open")}
+        >
+          <SlidersHorizontal />
           {active > 0 && <span data-testid="panel-filter-count">({active})</span>}
         </Button>
       </PopoverTrigger>

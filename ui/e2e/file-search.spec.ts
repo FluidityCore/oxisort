@@ -18,7 +18,7 @@ async function writeInMod(app: App, folder: string, file: string, text: string):
 
 async function openSearch(app: App): Promise<Locator> {
   await chooseMenuItem(app.page, "Tools", "Search in files…");
-  const dialog = app.page.getByRole("dialog", { name: "Search in files" });
+  const dialog = app.page.getByTestId("file-search-view");
   await expect(dialog).toBeVisible();
   return dialog;
 }

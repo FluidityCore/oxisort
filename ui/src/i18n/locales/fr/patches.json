@@ -1,0 +1,88 @@
+{
+  "title": "Patchs",
+  "new": "Nouveau patch",
+  "none": "Aucun patch pour l'instant.",
+  "folder": "Mod de patchs : {{folder}}",
+  "notSupported": "Oxisort n'a pas de format de patch pour ce jeu.",
+  "loading": "Chargement…",
+  "introTitle": "Patcher des mods sans les modifier",
+  "intro": "Les patchs modifient les définitions d'autres mods (valeurs, objets, recettes…) depuis un mod de patchs de cette instance qu'Oxisort entretient pour vous. Les mods patchés ne sont jamais modifiés : les mises à jour du Workshop n'effacent pas vos changements, et chaque patch est ignoré si ses mods ne sont pas actifs.",
+  "introUpdates": "Quand un mod patché est mis à jour, ses patchs sont marqués à revoir et leurs chemins sont revérifiés.",
+  "name": "Nom",
+  "namePlaceholder": "p. ex. Revolver moins cher",
+  "targets": "Mods patchés",
+  "targetsHelp": "Le patch modifie ces mods, se charge après eux et ne fait rien si aucun n'est actif.",
+  "targetSearch": "Ajouter un mod par nom ou id",
+  "removeTarget": "Retirer {{name}}",
+  "operations": "Opérations",
+  "operationsHelp": "Éléments PatchOperation (<li Class=\"PatchOperation…\">). Écrivez-les ici, demandez-les à un assistant qui utilise oxisort-cli ou construisez-les ci-dessous.",
+  "validate": "Vérifier les chemins",
+  "check": {
+    "matches_one": "trouve {{count}} nœud",
+    "matches_many": "trouve {{count}} nœuds",
+    "matches_other": "trouve {{count}} nœuds",
+    "noMatch": "ne trouve rien",
+    "unsupported": "impossible à vérifier ici ({{detail}})",
+    "invalid": "invalide : {{detail}}"
+  },
+  "save": "Enregistrer le patch",
+  "delete": "Supprimer le patch",
+  "deleteConfirmTitle": "Supprimer ce patch ?",
+  "deleteConfirmBody": "« {{title}} » est retiré du mod de patchs. Impossible d'annuler.",
+  "saved": "Patch « {{title}} » enregistré",
+  "deleted": "Patch supprimé",
+  "activated": "Le mod de patchs a été ajouté à la liste active. Enregistrez la liste pour que le jeu le charge.",
+  "state": {
+    "ok": "OK",
+    "review": "À revoir",
+    "broken": "Cassé",
+    "missingTargets": "Sans mods"
+  },
+  "status": {
+    "review": {
+      "title": "Un mod patché a changé",
+      "body": "Il a été mis à jour (ou ses fichiers ont changé) depuis l'écriture ou la dernière révision de ce patch. Vérifiez qu'il fait toujours ce que vous voulez, puis marquez-le comme revu."
+    },
+    "broken": {
+      "title": "Un chemin ne trouve rien",
+      "body": "Au moins une opération pointe vers quelque chose que les mods patchés n'ont plus, souvent après une mise à jour. Corrigez son chemin et enregistrez à nouveau."
+    },
+    "missingTargets": {
+      "title": "Les mods patchés ne sont pas installés",
+      "body": "Aucun des mods modifiés par ce patch n'est installé, donc le jeu l'ignore."
+    }
+  },
+  "markReviewed": "Marquer comme revu",
+  "changedVersion": "{{name}} : {{then}} → {{now}}",
+  "changedFiles": "{{name}} : ses fichiers ont changé",
+  "assistant": "Construire une opération",
+  "assistantHelp": "Choisissez une définition d'un mod patché, cliquez sur le nœud à modifier et choisissez quoi faire : Oxisort écrit le XPath pour vous.",
+  "assistantNeedsTarget": "Ajoutez d'abord un mod patché.",
+  "chooseMod": "Mod patché",
+  "noDefs": "Ce mod ne déclare aucune définition.",
+  "searchDefs_one": "Chercher dans {{count}} définition",
+  "searchDefs_many": "Chercher dans {{count}} définitions",
+  "searchDefs_other": "Chercher dans {{count}} définitions",
+  "chooseNode": "Cliquez sur le nœud à modifier :",
+  "chosenPath": "Chemin :",
+  "operationKind": "Opération",
+  "kinds": {
+    "replace": "Remplacer le nœud",
+    "add": "Ajouter dans le nœud",
+    "remove": "Retirer le nœud",
+    "attributeSet": "Définir un attribut"
+  },
+  "kindHelp": {
+    "replace": "Le nœud est remplacé par la valeur, qui doit être le nouveau nœud complet (p. ex. <MarketValue>300</MarketValue>).",
+    "add": "La valeur est ajoutée dans le nœud, après ses enfants actuels.",
+    "remove": "Le nœud et tout son contenu sont retirés.",
+    "attributeSet": "Définit l'attribut du nœud à la valeur."
+  },
+  "attribute": "Attribut",
+  "value": "Valeur",
+  "addOperation": "Ajouter au patch",
+  "notice_one": "{{count}} patch est à revoir après le changement d'un mod",
+  "notice_many": "{{count}} patchs sont à revoir après le changement de mods",
+  "notice_other": "{{count}} patchs sont à revoir après le changement de mods",
+  "openPatches": "Revoir"
+}

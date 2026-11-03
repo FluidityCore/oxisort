@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{GameAdapter, GamePaths};
+use oxisort_core::{GameAdapter, GamePaths, ModRoot};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +17,10 @@ use crate::error::CommandError;
 pub struct GameSettings {
     /// Game folder chosen by the user; `None` means auto-detect.
     pub game_dir: Option<PathBuf>,
+    /// Data owned by this instance; forces a direct launch of its own installation.
+    pub private_data_dir: Option<PathBuf>,
+    /// External mod folders retained when a game installation is copied elsewhere.
+    pub extra_mod_roots: Vec<ModRoot>,
     /// Start the game through Steam instead of running its executable.
     pub launch_via_steam: bool,
     /// Extra launch arguments as the user typed them, split like a shell would
@@ -52,8 +56,8 @@ pub struct GameSettings {
     /// How many backups are kept; `None` keeps the default.
     pub backup_saves_keep: Option<u32>,
     /// Folder holding the game's config (e.g. its active mod list) instead of
-    /// the one the game uses by default; `None` keeps the default. Lets each
-    /// instance have its own.
+    /// the one the game uses by default; `None` keeps the default. Active
+    /// lists remain independent even when instances share this folder.
     pub config_dir: Option<PathBuf>,
     /// Leave the mods' load times out of the list. Off by default, so they
     /// show when the game reports them.
@@ -66,7 +70,11 @@ pub struct GameSettings {
 pub struct AppSettings {
     /// Id of the game the user last picked in the game selector.
     pub selected_game: Option<String>,
+    /// Start at the game library instead of reopening the selected instance.
+    pub start_on_games_screen: bool,
     pub check_updates_on_start: bool,
+    /// Look for newer versions of the installed mods when a game's list loads.
+    pub check_mod_updates_on_start: bool,
     /// Download the databases again in the background when the app starts.
     pub update_databases_on_start: bool,
     /// Language of the interface (e.g. `en`, `es`); `None` follows the system's.
@@ -81,19 +89,24 @@ pub struct AppSettings {
     pub editor_args: String,
     /// Scan again when the mod folders or the Workshop `.acf` change on disk.
     pub watch_mod_folders: bool,
+    /// Log debug detail to Oxisort's log file, not only warnings and errors.
+    pub diagnostic_log: bool,
 }
 
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
             selected_game: None,
+            start_on_games_screen: false,
             check_updates_on_start: true,
+            check_mod_updates_on_start: false,
             update_databases_on_start: false,
             language: None,
             appearance: Appearance::default(),
             editor_path: None,
             editor_args: String::new(),
             watch_mod_folders: false,
+            diagnostic_log: false,
         }
     }
 }
@@ -136,6 +149,22 @@ pub fn resolve_paths(
     };
     if let Some(config_dir) = &settings.config_dir {
         paths.config_dir = Some(config_dir.clone());
+    }
+    if let Some(data) = settings
+        .private_data_dir
+        .as_deref()
+        .and_then(|dir| adapter.instance_data(dir))
+    {
+        paths.config_dir = Some(data.config_dir);
+    }
+    for root in &settings.extra_mod_roots {
+        if !paths
+            .mod_roots
+            .iter()
+            .any(|existing| existing.path == root.path)
+        {
+            paths.mod_roots.push(root.clone());
+        }
     }
     Ok(paths)
 }

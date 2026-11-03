@@ -96,3 +96,42 @@ impl GameAdapter for ExampleGame {
 pub fn example_state(config_dir: PathBuf) -> AppState {
     AppState::with_adapters(config_dir, vec![Arc::new(ExampleGame)])
 }
+
+/// Records what the app logs, to assert on it. The `log` crate allows one
+/// logger per process, so tests share this one and look for their own text.
+struct CaptureLog;
+
+static CAPTURED: std::sync::Mutex<Vec<(log::Level, String)>> = std::sync::Mutex::new(Vec::new());
+
+impl log::Log for CaptureLog {
+    fn enabled(&self, _metadata: &log::Metadata) -> bool {
+        true
+    }
+
+    fn log(&self, record: &log::Record) {
+        if let Ok(mut captured) = CAPTURED.lock() {
+            captured.push((record.level(), record.args().to_string()));
+        }
+    }
+
+    fn flush(&self) {}
+}
+
+/// Installs the capturing logger (once) at the debug level.
+pub fn capture_logs() {
+    static INSTALLED: std::sync::Once = std::sync::Once::new();
+    INSTALLED.call_once(|| {
+        if log::set_logger(&CaptureLog).is_ok() {
+            log::set_max_level(log::LevelFilter::Debug);
+        }
+    });
+}
+
+/// Every captured record at `level` or more severe whose text has all of `parts`.
+pub fn logged(level: log::Level, parts: &[&str]) -> bool {
+    CAPTURED.lock().is_ok_and(|captured| {
+        captured
+            .iter()
+            .any(|(found, text)| *found <= level && parts.iter().all(|part| text.contains(part)))
+    })
+}

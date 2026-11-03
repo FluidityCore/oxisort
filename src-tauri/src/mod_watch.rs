@@ -40,6 +40,7 @@ pub enum ModWatchEvent {
 pub struct Targets {
     roots: Vec<PathBuf>,
     files: Vec<PathBuf>,
+    config_dir: Option<PathBuf>,
 }
 
 impl Targets {
@@ -52,11 +53,19 @@ impl Targets {
                 .map(|root| root.path.clone())
                 .collect(),
             files,
+            config_dir: paths.config_dir.clone(),
         }
     }
 
     /// Whether a change at `path` can alter what a scan finds.
     pub fn is_relevant(&self, path: &Path) -> bool {
+        if self
+            .config_dir
+            .as_ref()
+            .is_some_and(|dir| path.starts_with(dir))
+        {
+            return false;
+        }
         self.files.iter().any(|file| file == path)
             || self.roots.iter().any(|root| {
                 path.strip_prefix(root)
@@ -214,6 +223,27 @@ mod tests {
         assert!(relevant("steam/appworkshop_1.acf"));
         assert!(!relevant("steam/appworkshop_2.acf"));
         assert!(!relevant("elsewhere/Mod"));
+    }
+
+    #[test]
+    fn publishing_active_lists_and_receipts_does_not_trigger_a_rescan() {
+        for path in [
+            "game/Config/ModsConfig.xml",
+            "game/Config/.oxisort-active.json",
+            "game/Config/.oxisort-active.lock",
+            "oxisort/example/active-list.json",
+        ] {
+            assert!(!relevant(path));
+        }
+    }
+
+    #[test]
+    fn a_config_folder_inside_a_mod_root_is_excluded_from_the_watch() {
+        let mut targets = targets();
+        targets.config_dir = Some(PathBuf::from("game/Mods/Config"));
+        assert!(!targets.is_relevant(Path::new("game/Mods/Config/active-list")));
+        assert!(!targets.is_relevant(Path::new("game/Mods/Config/.oxisort-active.json")));
+        assert!(targets.is_relevant(Path::new("game/Mods/NewMod/About")));
     }
 
     #[test]

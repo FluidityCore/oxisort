@@ -40,8 +40,7 @@
     "upToDate": "Oxisort 已是最新版本"
   },
   "launch": {
-    "launched": "已啟動遊戲",
-    "optionsSaved": "已儲存啟動選項"
+    "launched": "已啟動遊戲"
   },
   "listFiles": {
     "view": "檢視",
@@ -50,5 +49,41 @@
     "appended_other": "已附加 {{count}} 個模組。請儲存以套用至遊戲。",
     "exported_other": "已將 {{count}} 個模組匯出至 {{path}}",
     "copied_other": "已將 {{count}} 個模組複製到剪貼簿"
+  },
+  "library": {
+    "navigation": "導覽",
+    "games": "遊戲",
+    "detected": "已偵測到",
+    "notDetected": "未偵測到",
+    "instanceCount": "執行個體數：{{total}}",
+    "instances": "{{game}} 執行個體",
+    "open": "開啟",
+    "never": "從未使用",
+    "version": "遊戲版本",
+    "unknown": "未知",
+    "activeMods": "已啟用模組",
+    "lastUsed": "上次使用",
+    "duplicate": "複製",
+    "cards": "卡片",
+    "list": "清單",
+    "startupTitle": "開啟 Oxisort 時",
+    "startup": "啟動時顯示遊戲頁面",
+    "startupHelp": "否則，Oxisort 會開啟上次使用的執行個體。",
+    "continue": "繼續",
+    "recent": "最近使用"
+  },
+  "crash": {
+    "title": "顯示此畫面時發生錯誤",
+    "description": "Oxisort 的其他部分仍可正常使用。請重試；如果再次發生，請複製詳細資料並回報。",
+    "retry": "重試",
+    "copy": "複製詳細資料",
+    "copied": "詳細資料已複製到剪貼簿",
+    "toast": "顯示畫面時發生錯誤：{{message}}"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "還原",
+    "close": "關閉"
   }
 }

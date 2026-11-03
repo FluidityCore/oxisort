@@ -9,7 +9,15 @@ export function buildListReport(active: string[], missing: string[], mods: ModsB
   const lines = active.map((id) => {
     const mod = mods[id];
     if (!mod) return t("mods.report.notInstalled", { id });
-    return `${mod.name}${mod.url ? ` - ${mod.url}` : ""} {packageid: ${id}}`;
+    const extra = mod.extra;
+    const listId =
+      extra &&
+      typeof extra === "object" &&
+      !Array.isArray(extra) &&
+      typeof extra.list_id === "string"
+        ? extra.list_id
+        : id;
+    return `${mod.name}${mod.url ? ` - ${mod.url}` : ""} {packageid: ${listId}}`;
   });
   lines.push(...missing.map((id) => t("mods.report.notInstalled", { id })));
   return [t("mods.report.header", { count: lines.length }), ...lines].join("\n");

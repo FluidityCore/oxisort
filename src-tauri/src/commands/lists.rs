@@ -8,7 +8,9 @@ use tauri_plugin_dialog::DialogExt;
 use crate::error::CommandError;
 use crate::link_lists::{self, SharedList};
 use crate::mod_lists::{self, ImportedList};
+use crate::shared_lists::LinkedList;
 use crate::state::AppState;
+use crate::{list_notes, privatebin, shared_lists};
 
 /// End-to-end tests set this to skip the native dialog; unset in normal use.
 const DIALOG_PATH_ENV: &str = "OXISORT_DIALOG_PATH";
@@ -23,30 +25,63 @@ pub async fn import_mod_list(
 ) -> Result<Option<ImportedList>, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
-    let Some(path) = ask_path(app, adapter.mod_list_filter(), Dialog::Open).await? else {
+    let Some(path) = ask_path(app.clone(), adapter.mod_list_filter(), Dialog::Open).await? else {
         return Ok(None);
     };
-    mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id)).map(Some)
+    let imported = mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id))?;
+    super::integrity::import_copies(&app, &state, &game_id, &imported.copy_ids)?;
+    Ok(Some(imported))
 }
 
-/// Downloads a Rentry list and uses the same installed/missing split as file imports.
+/// Reads legacy reports and versioned lists from Rentry or PrivateBin.
 #[tauri::command]
 #[specta::specta]
 pub async fn import_rentry_list(
+    app: AppHandle,
     state: State<'_, AppState>,
     game_id: String,
     link: String,
-) -> Result<ImportedList, CommandError> {
+) -> Result<LinkedList, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
-    let text = tauri::async_runtime::spawn_blocking(move || link_lists::read_rentry(&link))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))??;
-    let (active, missing) = adapter
-        .parse_mod_list(&text)?
-        .into_iter()
-        .partition(|id| installed.contains(id));
-    Ok(ImportedList { active, missing })
+    let base = state.config_dir.clone();
+    let key = game_id.clone();
+    let imported = tauri::async_runtime::spawn_blocking(move || {
+        let current = list_notes::load(&base, &key);
+        shared_lists::import_link(&link, adapter.as_ref(), &current, |id| {
+            installed.contains(id)
+        })
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))??;
+    super::integrity::import_copies(&app, &state, &game_id, &imported.list.copy_ids)?;
+    Ok(imported)
+}
+
+/// Shares the unsaved order with annotations, encrypted before upload.
+#[tauri::command]
+#[specta::specta]
+pub async fn share_annotated_list(
+    state: State<'_, AppState>,
+    game_id: String,
+    active: Vec<String>,
+    include_comments: bool,
+) -> Result<SharedList, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let mods = state.with_game(&game_id, |game| game.mods.clone())?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let notes = list_notes::load(&base, &game_id);
+        let text =
+            shared_lists::export(adapter.as_ref(), &active, &mods, &notes, include_comments)?;
+        let url = privatebin::upload(&privatebin::server(), &text)?;
+        Ok(SharedList {
+            url,
+            edit_code: String::new(),
+        })
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
 }
 
 /// Imports Steam collection children by installed Workshop metadata and catalog ids.
@@ -64,18 +99,15 @@ pub async fn import_workshop_collection(
     let base = state.config_dir.clone();
     let id = game_id.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let children = link_lists::fetch_collection(&link)?;
-        let remote = adapter.installed_remote_versions(&paths)?;
-        let catalog = match cached {
-            Some(found) => Some(found),
-            None => crate::catalog::load(&base, &id, adapter.as_ref())?.map(Arc::new),
-        };
-        Ok(link_lists::map_collection(
-            &children,
-            &remote,
-            catalog.as_deref(),
+        link_lists::read_collection(
+            &link,
+            adapter.as_ref(),
+            &paths,
+            &base,
+            &id,
+            cached,
             |mod_id| installed.contains(mod_id),
-        ))
+        )
     })
     .await
     .map_err(|error| CommandError::Internal(error.to_string()))?
@@ -101,7 +133,9 @@ pub async fn export_mod_list(
     ids: Vec<String>,
 ) -> Result<Option<String>, CommandError> {
     let adapter: Arc<dyn GameAdapter> = state.adapter(&game_id)?;
-    let version = state.with_game(&game_id, |game| game.version.clone())?;
+    let (version, ids) = state.with_game(&game_id, |game| {
+        (game.version.clone(), adapter.mod_list_ids(&ids, &game.mods))
+    })?;
     let Some(path) = ask_path(app, adapter.mod_list_filter(), Dialog::Save).await? else {
         return Ok(None);
     };

@@ -3,16 +3,21 @@ import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { decryptPaste, PASTE_ID } from "./privatebin-server";
-import { PLAYER_LOG } from "./sandbox";
-import { button, chooseMenuItem } from "./ui";
+import { PLAYER_LOG, WORKSHOP_UPDATED, openedUrls, setWorkshopUpdated } from "./sandbox";
+import { button, modRow, openLogTab } from "./ui";
 
 function logLines(app: App) {
   return app.page.getByTestId("log-line");
 }
 
 async function openLog(app: App) {
-  await chooseMenuItem(app.page, "Tools", "Log");
-  await expect(app.page.getByTestId("log-view")).toBeVisible();
+  await openLogTab(app.page);
+}
+
+/** Chooses an item of the log's "More actions" menu. */
+async function chooseLogAction(app: App, name: string) {
+  await button(app.page, "More actions").click();
+  await app.page.getByRole("menuitem", { name }).click();
 }
 
 test("the log view shows the newest log with errors and warnings highlighted", async ({ app }) => {
@@ -27,13 +32,23 @@ test("the log view shows the newest log with errors and warnings highlighted", a
   await expect(logLines(app).filter({ hasText: "Done loading" })).not.toHaveAttribute("data-level");
 });
 
+/** Picks a kind of line in the sidebar's "Show" list (each choice also carries its count). */
 function filterBy(app: App, kind: string) {
-  return app.page.getByLabel("Show").selectOption({ label: kind });
+  return app.page
+    .getByRole("radiogroup", { name: "Show" })
+    .getByRole("radio", { name: new RegExp(`^${kind}`) })
+    .click();
 }
 
 test("the filter shows only one kind of line", async ({ app }) => {
   await openLog(app);
+  // The exception's stack trace is folded under it until it is opened.
+  await expect(logLines(app)).toHaveCount(5);
+  const trace = button(app.page, "1 lines");
+  await trace.click();
   await expect(logLines(app)).toHaveCount(6);
+  await trace.click();
+  await expect(logLines(app)).toHaveCount(5);
   await filterBy(app, "Errors");
   await expect(logLines(app)).toHaveCount(1);
   await expect(logLines(app).first()).toContainText("NullReferenceException");
@@ -41,9 +56,9 @@ test("the filter shows only one kind of line", async ({ app }) => {
   await expect(logLines(app)).toHaveCount(1);
   await expect(logLines(app).first()).toContainText("Warning: texture");
   await filterBy(app, "Info");
-  await expect(logLines(app)).toHaveCount(4);
+  await expect(logLines(app)).toHaveCount(3);
   await filterBy(app, "All lines");
-  await expect(logLines(app)).toHaveCount(6);
+  await expect(logLines(app)).toHaveCount(5);
 });
 
 const GAME_LOG = [
@@ -61,6 +76,61 @@ async function openGameLog(app: App) {
   await expect(logLines(app)).toHaveCount(6);
 }
 
+async function openRecentlyUpdatedErrorLog(app: App) {
+  await setWorkshopUpdated(app.sandbox, {
+    ...WORKSHOP_UPDATED,
+    "1000000001": Math.floor(Date.now() / 1000) - 2 * 24 * 60 * 60,
+  });
+  await app.page.getByRole("button", { name: "Rescan" }).click();
+  await expect(
+    modRow(app.page, "active", "test.mod.workshop").getByTestId("recent-mark"),
+  ).toBeVisible();
+  await writeFile(
+    join(app.sandbox.logDir, "Player.log"),
+    [
+      "Error: test.mod.a failed",
+      "Error: test.mod.a failed again",
+      "Error: test.mod.workshop failed",
+    ].join("\n"),
+    "utf8",
+  );
+  await openLog(app);
+}
+
+test("a recently updated erroring mod is highlighted first and opens its changelog", async ({
+  app,
+}) => {
+  await openRecentlyUpdatedErrorLog(app);
+  const first = app.page.getByTestId("log-mod-error").first();
+  await expect(first).toHaveAttribute("data-suspect", "true");
+  await expect(first).toContainText("Suspect");
+  await expect(first).toContainText("Updated 2 days ago");
+  await first.getByRole("button", { name: "Open changelog", exact: true }).click();
+  await expect
+    .poll(() => openedUrls(app.sandbox))
+    .toEqual(["https://steamcommunity.com/sharedfiles/filedetails/changelog/1000000001"]);
+  await expect(
+    first.getByRole("button", { name: "Open Workshop page", exact: true }),
+  ).toBeVisible();
+  await first.getByRole("button", { name: "Go to mod", exact: true }).click();
+  await expect(app.page.getByTestId("log-view")).toBeHidden();
+  await expect(modRow(app.page, "active", "test.mod.workshop")).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+});
+
+test("without recently updated erroring mods the analysis adds no update indicators", async ({
+  app,
+}) => {
+  await openGameLog(app);
+  await expect(app.page.getByTestId("log-mod-error")).not.toHaveCount(0);
+  await expect(app.page.locator('[data-testid="log-mod-error"][data-suspect]')).toHaveCount(0);
+  await expect(app.page.getByRole("button", { name: "Open changelog", exact: true })).toHaveCount(
+    0,
+  );
+});
+
 test("the game's key binding conflicts and mod problems can be singled out", async ({ app }) => {
   await openGameLog(app);
   await filterBy(app, "Key binding conflicts");
@@ -74,7 +144,7 @@ test("the game's key binding conflicts and mod problems can be singled out", asy
 
 test("the statistics count the lines of each kind", async ({ app }) => {
   await openGameLog(app);
-  const stat = (kind: string) => app.page.getByTestId(`log-stat-${kind}`).locator("dd");
+  const stat = (kind: string) => app.page.getByTestId(`log-stat-${kind}`).locator("span").last();
   await expect(stat("error")).toHaveText("3");
   await expect(stat("exception")).toHaveText("1");
   await expect(stat("warning")).toHaveText("0");
@@ -119,10 +189,10 @@ test("live mode shows the lines the game writes without reading the log again", 
   await appendFile(join(app.sandbox.logDir, "Player.log"), "Error: written while live\n", "utf8");
   const live = logLines(app).filter({ hasText: "written while live" });
   await expect(live).toHaveAttribute("data-level", "error");
-  await expect(app.page.getByTestId("log-stat-error").locator("dd")).toHaveText("2");
+  await expect(app.page.getByTestId("log-stat-error").locator("span").last()).toHaveText("2");
   await appendFile(join(app.sandbox.logDir, "Player.log"), "Warning: and another\n", "utf8");
   await expect(logLines(app).filter({ hasText: "and another" })).toBeVisible();
-  await expect(logLines(app)).toHaveCount(8);
+  await expect(logLines(app)).toHaveCount(7);
 });
 
 test.describe("uploading the log", () => {
@@ -130,7 +200,7 @@ test.describe("uploading the log", () => {
 
   test("asks first and sends nothing when cancelled", async ({ app }) => {
     await openLog(app);
-    await button(app.page, "Upload log").click();
+    await chooseLogAction(app, "Upload log");
     const confirm = app.page.getByTestId("log-upload-confirm");
     await expect(confirm).toContainText("third-party service");
     await confirm.getByRole("button", { name: "Cancel" }).click();
@@ -140,7 +210,7 @@ test.describe("uploading the log", () => {
 
   test("sends the log encrypted and shows a link that opens it", async ({ app }) => {
     await openLog(app);
-    await button(app.page, "Upload log").click();
+    await chooseLogAction(app, "Upload log");
     await app.page
       .getByTestId("log-upload-confirm")
       .getByRole("button", { name: "Upload" })
@@ -160,7 +230,7 @@ test.describe("uploading the log", () => {
   test("a failed upload says so and shows no link", async ({ app }) => {
     await app.privateBinServer?.close();
     await openLog(app);
-    await button(app.page, "Upload log").click();
+    await chooseLogAction(app, "Upload log");
     await app.page
       .getByTestId("log-upload-confirm")
       .getByRole("button", { name: "Upload" })
@@ -179,7 +249,7 @@ test("another log file can be picked", async ({ app }) => {
 test("Refresh reads the lines the game wrote since", async ({ app }) => {
   await openLog(app);
   await appendFile(join(app.sandbox.logDir, "Player.log"), "\nError: a new failure", "utf8");
-  await button(app.page, "Refresh").click();
+  await chooseLogAction(app, "Refresh");
   await expect(logLines(app).filter({ hasText: "a new failure" })).toHaveAttribute(
     "data-level",
     "error",
@@ -195,7 +265,8 @@ test("a large log opens showing only its end", async ({ app }) => {
   await expect(app.page.getByText(/Showing the end of a .* MB log/)).toBeVisible();
   await filterBy(app, "Errors");
   await expect(logLines(app).filter({ hasText: "the last thing that went wrong" })).toBeVisible();
-  await expect(button(app.page, "Refresh")).toBeEnabled();
+  await button(app.page, "More actions").click();
+  await expect(app.page.getByRole("menuitem", { name: "Refresh" })).toBeEnabled();
 });
 
 test("without log files the view says so", async ({ app }) => {

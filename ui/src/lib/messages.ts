@@ -10,6 +10,12 @@ export function noActiveList(): string {
 
 export function describeError(error: CommandError): string {
   switch (error.kind) {
+    case "SteamNotRunning":
+      return t("workshop.export.steamNotRunning");
+    case "InvalidNotes":
+      return t("toolbar.exchange.invalid", { detail: error.detail });
+    case "NotesChanged":
+      return t("toolbar.exchange.stale");
     case "GameNotFound":
       return t("errors.gameNotFound", { detail: error.detail });
     case "UnknownGame":
@@ -26,6 +32,8 @@ export function describeError(error: CommandError): string {
       });
     case "File":
       return error.detail;
+    case "DamagedGameFile":
+      return t("errors.damagedGameFile", { path: error.detail.path, detail: error.detail.message });
     case "AlreadyRunning":
       return t("errors.alreadyRunning");
     case "Network":
@@ -56,6 +64,12 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
       return t("errors.issue.duplicate", { count: issue.related.length });
     case "UnsupportedVersion":
       return t("errors.issue.unsupportedVersion", { versions: issue.related.join(", ") });
+    case "DependencyVersion":
+      return t("errors.issue.dependencyVersion", {
+        mods: names(issue.related.slice(0, 1), mods, catalog),
+        required: issue.related[1],
+        actual: issue.related[2],
+      });
     case "OrderViolation":
       return t("errors.issue.orderViolation", { mods: related });
   }

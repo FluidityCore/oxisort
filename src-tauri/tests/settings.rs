@@ -2,7 +2,10 @@
 
 use std::path::PathBuf;
 
-use oxisort_lib::appearance::{Appearance, ColorTheme, FontFamily, FontSize, ThemeMode};
+use oxisort_lib::appearance::{
+    Appearance, BackdropStrength, ColorTheme, Corners, Density, FontFamily, FontSize, ThemeMode,
+    UiScale,
+};
 use oxisort_lib::database_source::{Database, DatabaseSource};
 use oxisort_lib::settings::{self, AppSettings, GameSettings};
 
@@ -224,9 +227,16 @@ fn the_appearance_is_saved_and_defaults_to_how_the_app_always_looked() {
         color_theme: ColorTheme::Rose,
         font_family: FontFamily::Mono,
         font_size: FontSize::Large,
+        ui_scale: UiScale::P125,
+        density: Density::Compact,
+        corners: Corners::Round,
+        game_backdrop: true,
+        backdrop_strength: BackdropStrength::Strong,
+        reduce_motion: true,
+        custom_accent: "#123abc".into(),
     };
     let saved = AppSettings {
-        appearance: chosen,
+        appearance: chosen.clone(),
         ..AppSettings::default()
     };
     settings::save_app(&dir, &saved).expect("save app settings");
@@ -251,6 +261,10 @@ fn a_partly_saved_appearance_keeps_the_defaults_for_the_rest() {
     assert_eq!(loaded.font_size, FontSize::ExtraLarge);
     assert_eq!(loaded.color_theme, ColorTheme::Default);
     assert_eq!(loaded.font_family, FontFamily::Default);
+    assert_eq!(loaded.ui_scale, UiScale::P100);
+    assert_eq!(loaded.density, Density::Comfortable);
+    assert_eq!(loaded.corners, Corners::Rounded);
+    assert!(!loaded.game_backdrop && !loaded.reduce_motion);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -268,5 +282,25 @@ fn the_newer_color_themes_load_from_their_snake_case_names() {
         settings::load_app(&dir).appearance.color_theme,
         ColorTheme::Contrast
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn start_on_games_screen_round_trips_and_old_settings_default_to_false() {
+    let dir = temp_config_dir("start-on-games");
+    assert!(!settings::load_app(&dir).start_on_games_screen);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("app.json"), r#"{"watch_mod_folders":true}"#).unwrap();
+    assert!(!settings::load_app(&dir).start_on_games_screen);
+    for enabled in [true, false] {
+        let current = AppSettings {
+            start_on_games_screen: enabled,
+            ..settings::load_app(&dir)
+        };
+        settings::save_app(&dir, &current).unwrap();
+        let loaded = settings::load_app(&dir);
+        assert_eq!(loaded.start_on_games_screen, enabled);
+        assert!(loaded.watch_mod_folders);
+    }
     let _ = std::fs::remove_dir_all(&dir);
 }

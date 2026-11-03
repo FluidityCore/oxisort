@@ -4,6 +4,16 @@
     "description": "Şu resmi paketler kurulu olmadığı için oyun bu listeyle başlamayabilir: {{ids}}.",
     "saveAnyway": "Yine de kaydet"
   },
+  "runningSave": {
+    "title": "{{game}} çalışıyor",
+    "description": "{{game}} kapanırken etkin mod listesini yeniden yazar, bu yüzden şimdi kaydettiğin liste üzerine yazılır. Önce oyunu kapat ya da yine de kaydet.",
+    "saveAnyway": "Yine de kaydet"
+  },
+  "damagedFile": {
+    "title": "Oyunun mod listesi dosyası bozuk",
+    "description": "{{path}} okunamıyor ({{detail}}), bu yüzden liste içine kaydedilemiyor. Geçerli listeyle yeniden oluşturulsun mu? Bozuk dosyanın zaman damgalı bir kopyası yanında saklanır.",
+    "regenerate": "Yeniden oluştur ve kaydet"
+  },
   "deleteDialog": {
     "title_one": "Bu mod silinsin mi?",
     "title_other": "{{count}} mod silinsin mi?",
@@ -91,6 +101,11 @@
   },
   "filter": {
     "label": "Filtreler",
+    "sources": "Kaynaklar",
+    "problems": "Sorunlar",
+    "recentGroup": "Yakın zamanda",
+    "clearAll": "Filtreleri temizle",
+    "issueCount": "{{total}} sorun",
     "errors": "Hatalar",
     "warnings": "Uyarılar",
     "recent": "Yakın zamanda güncellenen",
@@ -263,8 +278,8 @@
     }
   },
   "source": {
-    "official": "resmi",
-    "local": "yerel",
-    "workshop": "workshop"
+    "official": "Resmî",
+    "local": "Yerel",
+    "workshop": "Workshop"
   }
 }

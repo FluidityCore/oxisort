@@ -43,6 +43,7 @@ pub fn kind_tag(kind: &IssueKind) -> &'static str {
         IssueKind::Incompatible => "Incompatible",
         IssueKind::Duplicate => "Duplicate",
         IssueKind::UnsupportedVersion => "UnsupportedVersion",
+        IssueKind::DependencyVersion => "DependencyVersion",
         IssueKind::OrderViolation => "OrderViolation",
     }
 }
