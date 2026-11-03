@@ -139,3 +139,18 @@ fn unknown_commands_and_missing_arguments_are_refused() {
         assert!(parsed.is_err(), "{args:?}");
     }
 }
+
+#[test]
+fn log_commands_map_to_the_log_tools() {
+    assert_eq!(call(&["log", "files"]).0, "log_files");
+    let (tool, args) = call(&["log", "read", "--kind", "key-conflict", "--text", "harmony"]);
+    assert_eq!(tool, "log_read");
+    assert_eq!(
+        args,
+        json!({ "kind": "key-conflict", "text": "harmony", "offset": 0, "limit": 100 })
+    );
+    assert_eq!(
+        call(&["log", "problems", "--file", "Player-prev.log"]),
+        ("log_problems", json!({ "file": "Player-prev.log" }))
+    );
+}

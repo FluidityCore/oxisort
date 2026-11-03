@@ -17,7 +17,8 @@ Changes to the load order (list activate, deactivate, reorder, sort) build a dra
 between commands; nothing reaches the game until `list save`. Notes, tags and patches are saved \
 at once. Patches are written only inside the instance's own patch mod, never in other mods.\n\n\
 Typical flow: `mods list --text <name>` to find ids, `list activate <id>`, `list sort`, \
-`list validate`, `list save`.";
+`list validate`, `list save`. To find what breaks the game: `log problems`, then \
+`log read --kind error --text <mod>`.";
 
 #[derive(Parser)]
 #[command(name = "oxisort-cli", version, about = ABOUT, long_about = LONG_ABOUT)]
@@ -42,6 +43,51 @@ enum Command {
     /// Patches over other mods, kept in the instance's own patch mod.
     #[command(subcommand)]
     Patches(PatchesCommand),
+    /// The game's log files: errors, warnings and the mods they name.
+    #[command(subcommand)]
+    Log(LogCommand),
+}
+
+#[derive(Subcommand)]
+enum LogCommand {
+    /// The game's log files, newest first.
+    Files,
+    /// The log's entries (errors keep their stack trace), filtered and paginated.
+    Read(LogReadArgs),
+    /// Counts by kind, the mods errors name, and errors and warnings grouped by message.
+    Problems {
+        /// Log file name; the newest when left out.
+        #[arg(long)]
+        file: Option<String>,
+    },
+}
+
+#[derive(Args)]
+struct LogReadArgs {
+    /// Log file name; the newest when left out.
+    #[arg(long)]
+    file: Option<String>,
+    /// Only entries of this kind.
+    #[arg(long, value_enum, default_value_t = LogKind::All)]
+    kind: LogKind,
+    /// Only entries containing this text (in the line or its trace).
+    #[arg(long)]
+    text: Option<String>,
+    #[arg(long, default_value_t = 0)]
+    offset: usize,
+    /// Entries per page (1–500).
+    #[arg(long, default_value_t = 100)]
+    limit: usize,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum LogKind {
+    All,
+    Error,
+    Warning,
+    Exception,
+    KeyConflict,
+    ModProblem,
 }
 
 #[derive(Subcommand)]
@@ -253,6 +299,7 @@ fn tool_call(command: Command) -> Result<(&'static str, Map<String, Value>), Str
         Command::List(command) => Ok(list_call(command)),
         Command::Search(args) => Ok(("search_files", search_args(args))),
         Command::Patches(command) => patches_call(command),
+        Command::Log(command) => Ok(log_call(command)),
     }
 }
 
@@ -310,6 +357,26 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
         ListCommand::Validate => ("validate", Map::new()),
         ListCommand::Save => ("save", Map::new()),
         ListCommand::Discard => ("discard", Map::new()),
+    }
+}
+
+fn log_call(command: LogCommand) -> (&'static str, Map<String, Value>) {
+    match command {
+        LogCommand::Files => ("log_files", Map::new()),
+        LogCommand::Problems { file } => ("log_problems", without_nulls(json!({ "file": file }))),
+        LogCommand::Read(args) => {
+            let kind = match args.kind {
+                LogKind::All => "all",
+                LogKind::Error => "error",
+                LogKind::Warning => "warning",
+                LogKind::Exception => "exception",
+                LogKind::KeyConflict => "key-conflict",
+                LogKind::ModProblem => "mod-problem",
+            };
+            let args = json!({ "file": args.file, "kind": kind, "text": args.text,
+                "offset": args.offset, "limit": args.limit });
+            ("log_read", without_nulls(args))
+        }
     }
 }
 

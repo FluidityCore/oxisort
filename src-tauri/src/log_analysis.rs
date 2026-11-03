@@ -1,0 +1,334 @@
+//! A game log read the way the Log tab reads it, for the CLI: each line's
+//! kind, errors with their stack traces, the mods each entry names, and the
+//! errors grouped by message. Mirrors `ui/src/lib/logLines.ts`, `logEntries.ts`
+//! and `logAttribution.ts`.
+
+use std::collections::BTreeMap;
+
+use oxisort_core::LogRules;
+use regex::{Regex, RegexBuilder};
+use serde::Serialize;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Level {
+    Error,
+    Warning,
+    Info,
+}
+
+/// What a filter can single out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    All,
+    Error,
+    Warning,
+    Exception,
+    KeyConflict,
+    ModProblem,
+}
+
+/// One entry: a line, and for an error the trace lines under it.
+#[derive(Debug, Clone, Serialize)]
+pub struct Entry {
+    /// 1-based line number in the file.
+    pub line: u64,
+    pub text: String,
+    pub level: Level,
+    pub exception: bool,
+    pub key_conflict: bool,
+    pub mod_problem: bool,
+    /// Ids of the game's known problems the entry matches (e.g. `patch_failed`).
+    pub known_issues: Vec<String>,
+    /// Ids of the installed mods it names, or `label:<text>` for a `[Label]` that isn't one.
+    pub mods: Vec<String>,
+    pub trace: Vec<String>,
+}
+
+/// A message that repeats, with where it appears.
+#[derive(Debug, Clone, Serialize)]
+pub struct Problem {
+    pub text: String,
+    pub level: Level,
+    pub count: usize,
+    pub lines: Vec<u64>,
+    pub known_issues: Vec<String>,
+    pub mods: Vec<String>,
+    pub trace: Vec<String>,
+}
+
+/// A mod a log entry can name: by id, by name, or by name without spaces.
+pub struct LogMod {
+    pub id: String,
+    pub name: String,
+}
+
+/// The game's patterns, compiled once.
+pub struct Matcher {
+    key_conflicts: Vec<Regex>,
+    mod_problems: Vec<Regex>,
+    known_issues: Vec<(String, Regex)>,
+    aliases: Vec<(String, String)>,
+}
+
+const TRACE: &str = r"^(?:\s+at\s|\s*UnityEngine\.StackTraceUtility\b|\s*[\w.]+\.Log(?:\w*)?:|\s*[\w.+`<>]+[:.][\w`<>]+\s*\(|\s*(?:--->|--- End of))";
+/// Trace lines kept per entry, so one huge trace doesn't fill an agent's context.
+const TRACE_LIMIT: usize = 20;
+
+fn insensitive(pattern: &str) -> Option<Regex> {
+    RegexBuilder::new(pattern)
+        .case_insensitive(true)
+        .build()
+        .ok()
+}
+
+impl Matcher {
+    pub fn new(rules: &LogRules, mods: &[LogMod]) -> Self {
+        let compile = |patterns: &[&str]| patterns.iter().filter_map(|p| insensitive(p)).collect();
+        let mut aliases: Vec<(String, String)> = mods
+            .iter()
+            .flat_map(|found| {
+                let names = [
+                    found.id.clone(),
+                    found.name.clone(),
+                    found.name.replace(' ', ""),
+                ];
+                names.map(|alias| (alias.to_lowercase(), found.id.clone()))
+            })
+            .filter(|(alias, _)| alias.len() > 2)
+            .collect();
+        aliases.sort();
+        aliases.dedup();
+        Self {
+            key_conflicts: compile(rules.key_conflicts),
+            mod_problems: compile(rules.mod_problems),
+            known_issues: rules
+                .known_issues
+                .iter()
+                .filter_map(|issue| {
+                    insensitive(issue.pattern).map(|regex| (issue.id.to_string(), regex))
+                })
+                .collect(),
+            aliases,
+        }
+    }
+}
+
+/// The log's entries; `first_line` numbers the text's first line.
+pub fn entries(text: &str, first_line: u64, matcher: &Matcher) -> Vec<Entry> {
+    let trace = Regex::new(TRACE).ok();
+    let mut entries: Vec<Entry> = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let number = first_line + index as u64;
+        let is_trace = trace.as_ref().is_some_and(|trace| trace.is_match(line));
+        match entries.last_mut() {
+            Some(previous) if previous.level == Level::Error && is_trace => {
+                if previous.trace.len() < TRACE_LIMIT {
+                    previous.trace.push(line.to_string());
+                }
+                merge(previous, line, matcher);
+            }
+            _ if line.trim().is_empty() => {}
+            _ => entries.push(classify(number, line, matcher)),
+        }
+    }
+    for entry in &mut entries {
+        entry.mods = mods_named(entry, matcher);
+    }
+    entries
+}
+
+fn classify(line: u64, text: &str, matcher: &Matcher) -> Entry {
+    let lower = text.to_lowercase();
+    let level = if lower.contains("exception") || lower.contains("error") {
+        Level::Error
+    } else if lower.contains("warning") {
+        Level::Warning
+    } else {
+        Level::Info
+    };
+    let mut entry = Entry {
+        line,
+        text: text.to_string(),
+        level,
+        exception: lower.contains("exception"),
+        key_conflict: false,
+        mod_problem: false,
+        known_issues: Vec::new(),
+        mods: Vec::new(),
+        trace: Vec::new(),
+    };
+    merge(&mut entry, text, matcher);
+    entry
+}
+
+/// Adds what one of the entry's lines says to the entry.
+fn merge(entry: &mut Entry, text: &str, matcher: &Matcher) {
+    entry.key_conflict |= matcher
+        .key_conflicts
+        .iter()
+        .any(|regex| regex.is_match(text));
+    entry.mod_problem |= matcher
+        .mod_problems
+        .iter()
+        .any(|regex| regex.is_match(text));
+    for (id, regex) in &matcher.known_issues {
+        if regex.is_match(text) && !entry.known_issues.contains(id) {
+            entry.known_issues.push(id.clone());
+        }
+    }
+}
+
+/// Installed mods the entry names as whole words, and the `[Label]` it starts with.
+fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
+    let lower = std::iter::once(entry.text.as_str())
+        .chain(entry.trace.iter().map(String::as_str))
+        .collect::<Vec<_>>()
+        .join("\n")
+        .to_lowercase();
+    let mut found: Vec<String> = Vec::new();
+    for (alias, id) in &matcher.aliases {
+        if !found.contains(id) && contains_word(&lower, alias) {
+            found.push(id.clone());
+        }
+    }
+    if let Some(label) = label_of(&entry.text) {
+        let known = matcher
+            .aliases
+            .iter()
+            .find(|(alias, _)| *alias == label.to_lowercase());
+        let id = known.map_or_else(
+            || format!("label:{}", label.to_lowercase()),
+            |(_, id)| id.clone(),
+        );
+        if !found.contains(&id) {
+            found.push(id);
+        }
+    }
+    found
+}
+
+fn contains_word(text: &str, word: &str) -> bool {
+    let boundary = |c: Option<char>| c.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+    text.match_indices(word).any(|(at, _)| {
+        boundary(text[..at].chars().next_back()) && boundary(text[at + word.len()..].chars().next())
+    })
+}
+
+/// The `[Label]` a line starts with (after an optional `[time]`), unless it's a time or address.
+fn label_of(text: &str) -> Option<&str> {
+    let label = Regex::new(r"^(?:\[\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]\s*)?\[([^\]]+)\]").ok()?;
+    let found = label.captures(text)?.get(1)?.as_str();
+    let noise = Regex::new(r"(?i)^(?:\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?|0x[\da-f]+)$").ok()?;
+    (!noise.is_match(found)).then_some(found)
+}
+
+/// Whether the entry is of `kind`.
+pub fn is_kind(entry: &Entry, kind: Kind) -> bool {
+    match kind {
+        Kind::All => true,
+        Kind::Error => entry.level == Level::Error,
+        Kind::Warning => entry.level == Level::Warning,
+        Kind::Exception => entry.exception,
+        Kind::KeyConflict => entry.key_conflict,
+        Kind::ModProblem => entry.mod_problem,
+    }
+}
+
+/// An error, a warning, or a line the game's rules know as a problem whatever its wording.
+fn is_problem(entry: &Entry) -> bool {
+    entry.level != Level::Info || !entry.known_issues.is_empty() || entry.mod_problem
+}
+
+/// Problems grouped by their text with clocks and addresses blanked: errors first, then by count.
+pub fn problems(entries: &[Entry]) -> Vec<Problem> {
+    let mut groups: BTreeMap<String, Problem> = BTreeMap::new();
+    for entry in entries.iter().filter(|entry| is_problem(entry)) {
+        let problem = groups
+            .entry(normalize(&entry.text))
+            .or_insert_with(|| Problem {
+                text: entry.text.clone(),
+                level: entry.level,
+                count: 0,
+                lines: Vec::new(),
+                known_issues: entry.known_issues.clone(),
+                mods: entry.mods.clone(),
+                trace: entry.trace.clone(),
+            });
+        problem.count += 1;
+        problem.lines.push(entry.line);
+    }
+    let mut problems: Vec<Problem> = groups.into_values().collect();
+    problems.sort_by(|a, b| {
+        (
+            a.level != Level::Error,
+            std::cmp::Reverse(a.count),
+            a.lines[0],
+        )
+            .cmp(&(
+                b.level != Level::Error,
+                std::cmp::Reverse(b.count),
+                b.lines[0],
+            ))
+    });
+    problems
+}
+
+/// How many entries of each kind the log has.
+pub fn counts(entries: &[Entry]) -> BTreeMap<&'static str, usize> {
+    let kinds = [
+        ("error", Kind::Error),
+        ("warning", Kind::Warning),
+        ("exception", Kind::Exception),
+        ("keyConflict", Kind::KeyConflict),
+        ("modProblem", Kind::ModProblem),
+    ];
+    kinds
+        .into_iter()
+        .map(|(name, kind)| {
+            (
+                name,
+                entries.iter().filter(|entry| is_kind(entry, kind)).count(),
+            )
+        })
+        .collect()
+}
+
+/// Mods named by errors, with how many errors name each, most first.
+pub fn mods_with_errors(entries: &[Entry]) -> Vec<(String, usize)> {
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for entry in entries.iter().filter(|entry| entry.level == Level::Error) {
+        for id in &entry.mods {
+            *counts.entry(id.clone()).or_default() += 1;
+        }
+    }
+    let mut mods: Vec<(String, usize)> = counts.into_iter().collect();
+    mods.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    mods
+}
+
+/// Text with clocks, tick counts and addresses blanked, so repeats of one message group together.
+fn normalize(text: &str) -> String {
+    let rules = [
+        (r"\[?\b\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]?", "<time>"),
+        (r"(?i)\b((?:game\s+)?ticks?\s*[:=#]?\s*)\d+\b", "${1}<tick>"),
+        (
+            r"(?i)\[0x[\da-f]+\]|\b0x[\da-f]+\b|<(?:0x)?[\da-f]{6,}>",
+            "<hash>",
+        ),
+    ];
+    rules
+        .iter()
+        .fold(text.to_string(), |text, (pattern, with)| {
+            match Regex::new(pattern) {
+                Ok(regex) => regex.replace_all(&text, *with).into_owned(),
+                Err(_) => text,
+            }
+        })
+        .trim()
+        .to_string()
+}
+
+#[cfg(test)]
+#[path = "log_analysis_tests.rs"]
+mod tests;

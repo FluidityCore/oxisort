@@ -75,6 +75,9 @@ impl Session {
             )? })),
             "save" => self.save(key),
             "status" | "discard" => self.status(key),
+            name if super::log::TOOLS.contains(&name) => {
+                super::log::execute(&self.state, key, name, args)
+            }
             name if super::patches::TOOLS.contains(&name) => {
                 super::patches::execute(&self.state, key, name, args)
             }
