@@ -1,4 +1,5 @@
 mod active_list;
+pub mod agent;
 pub mod app_update;
 pub mod appearance;
 pub mod catalog;
@@ -24,9 +25,9 @@ pub mod instances;
 pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
+pub mod log_analysis;
 pub mod log_watch;
 pub mod logs;
-pub mod mcp;
 pub mod mod_actions;
 pub mod mod_copies;
 pub mod mod_exchange;

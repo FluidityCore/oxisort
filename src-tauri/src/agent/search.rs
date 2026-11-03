@@ -1,4 +1,4 @@
-//! MCP argument/result translation for the shared file search service.
+//! Agent argument/result translation for the shared file search service.
 
 use serde::Deserialize;
 use serde_json::{Value, json};

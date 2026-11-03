@@ -15,7 +15,7 @@
   "targetSearch": "Добавить мод по имени или id",
   "removeTarget": "Убрать {{name}}",
   "operations": "Операции",
-  "operationsHelp": "Элементы PatchOperation (<li Class=\"PatchOperation…\">). Напишите их здесь, попросите ассистента через сервер MCP или соберите ниже.",
+  "operationsHelp": "Элементы PatchOperation (<li Class=\"PatchOperation…\">). Напишите их здесь, попросите ассистента с oxisort-cli или соберите ниже.",
   "validate": "Проверить пути",
   "check": {
     "matches_one": "находит {{count}} узел",

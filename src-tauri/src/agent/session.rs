@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use oxisort_core::GamePaths;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::commands::mods;
@@ -16,6 +16,9 @@ pub(super) struct Session {
     drafts: HashMap<String, Draft>,
 }
 
+/// A load order being edited: the saved order it started from, the edited one and the paths
+/// they belong to. Kept on disk between commands while it differs from the saved order.
+#[derive(Serialize, Deserialize)]
 struct Draft {
     baseline: Option<Vec<String>>,
     active: Vec<String>,
@@ -50,7 +53,10 @@ impl Session {
     pub fn execute(&mut self, name: &str, args: Value) -> Result<Value, CommandError> {
         let target: Target = decode(args.clone())?;
         let key = &target.game_id;
-        self.prepare(key, name == "list_mods" && target.refresh)?;
+        self.prepare(
+            key,
+            (name == "list_mods" && target.refresh) || name == "discard",
+        )?;
         match name {
             "list_mods" => self.list(key, decode(args)?),
             "get_mod" => self.get(key, &decode::<Id>(args)?.id),
@@ -68,6 +74,10 @@ impl Session {
                 &self.drafts[key].active,
             )? })),
             "save" => self.save(key),
+            "status" | "discard" => self.status(key),
+            name if super::log::TOOLS.contains(&name) => {
+                super::log::execute(&self.state, key, name, args)
+            }
             name if super::patches::TOOLS.contains(&name) => {
                 super::patches::execute(&self.state, key, name, args)
             }
@@ -202,6 +212,33 @@ impl Session {
         Ok(json!({ "active": draft.active, "saved": false }))
     }
 
+    fn status(&self, key: &str) -> Result<Value, CommandError> {
+        let draft = self.drafts.get(key).ok_or_else(conflict)?;
+        Ok(json!({ "active": draft.active, "unsaved": !draft.saved() }))
+    }
+
+    /// Takes the game's draft kept on disk by an earlier command, if any.
+    pub(super) fn restore(&mut self, key: &str) {
+        let draft: Option<Draft> = settings::read_json(&draft_file(&self.state, key));
+        if let Some(draft) = draft {
+            self.drafts.insert(key.into(), draft);
+        }
+    }
+
+    /// Keeps the draft on disk while it has unsaved changes, and removes it once it has none.
+    pub(super) fn persist(&self, key: &str) -> Result<(), CommandError> {
+        let path = draft_file(&self.state, key);
+        match self.drafts.get(key) {
+            Some(draft) if !draft.saved() => settings::write_json(&path, draft),
+            _ => match std::fs::remove_file(&path) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                    Err(CommandError::File(format!("{}: {error}", path.display())))
+                }
+                _ => Ok(()),
+            },
+        }
+    }
+
     fn save(&mut self, key: &str) -> Result<Value, CommandError> {
         let draft = self.drafts.get_mut(key).ok_or_else(conflict)?;
         let _lock = mods::active_lock(&draft.paths)?;
@@ -222,6 +259,21 @@ impl Session {
         draft.baseline = Some(draft.active.clone());
         Ok(json!({ "active": draft.active, "saved": true }))
     }
+}
+
+impl Draft {
+    fn saved(&self) -> bool {
+        self.baseline.as_deref().unwrap_or_default() == self.active.as_slice()
+    }
+}
+
+fn draft_file(state: &AppState, key: &str) -> std::path::PathBuf {
+    state.config_dir.join(key).join("agent-draft.json")
+}
+
+/// The game (or instance) a tool call is for.
+pub(super) fn target_key(arguments: &Value) -> Result<String, CommandError> {
+    Ok(decode::<Target>(arguments.clone())?.game_id)
 }
 
 fn context_mod(found: &mod_exchange::ContextMod, game: &LoadedGame) -> Value {
@@ -283,6 +335,6 @@ pub(super) fn invalid(message: impl Into<String>) -> CommandError {
 
 fn conflict() -> CommandError {
     invalid(
-        "active list or instance paths changed externally; call list_mods with refresh:true to discard this draft, then reapply your changes",
+        "the game's active list or the instance's folders changed outside this draft; run `oxisort-cli list discard` to start from the saved list, then reapply your changes",
     )
 }
