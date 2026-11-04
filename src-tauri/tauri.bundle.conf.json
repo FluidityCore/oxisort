@@ -1,8 +1,5 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "build": {
-    "beforeBuildCommand": "bun run steam-helper && bun run cli && bun run --cwd ui build"
-  },
   "bundle": {
     "targets": ["nsis", "msi"],
     "publisher": "FluidityCore",
@@ -13,8 +10,7 @@
     "licenseFile": "../LICENSE",
     "resources": {
       "gen/steam/oxisort-steam-helper.exe": "oxisort-steam-helper.exe",
-      "gen/steam/steam_api64.dll": "steam_api64.dll",
-      "gen/cli/oxisort-cli.exe": "oxisort-cli.exe"
+      "gen/steam/steam_api64.dll": "steam_api64.dll"
     },
     "windows": {
       "nsis": {
