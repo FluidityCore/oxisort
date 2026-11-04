@@ -142,6 +142,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_language,
             settings_commands::set_appearance,
             app_update_commands::check_app_update,
+            app_update_commands::install_app_update,
             app_update_commands::current_app_version,
             app_update_commands::open_app_release,
             settings_commands::set_game_dir,
@@ -318,7 +319,8 @@ pub fn run() {
     }
     app_builder = app_builder
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init());
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
     if window_state::enabled() {
         app_builder = app_builder.plugin(window_state::plugin());
     }

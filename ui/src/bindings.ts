@@ -104,6 +104,11 @@ export const commands = {
 	/**  Saves how the app looks (theme, colors, font and font size). */
 	setAppearance: (appearance: Appearance_Deserialize) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_appearance", { appearance })),
 	checkAppUpdate: () => typedError<AppUpdate, CommandError>(__TAURI_INVOKE("check_app_update")),
+	/**
+	 *  Downloads the newer release, checks its signature, runs its installer and
+	 *  restarts Oxisort. On Windows the installer closes the app itself.
+	 */
+	installAppUpdate: () => typedError<null, CommandError>(__TAURI_INVOKE("install_app_update")),
 	currentAppVersion: () => __TAURI_INVOKE<string>("current_app_version"),
 	openAppRelease: () => typedError<null, CommandError>(__TAURI_INVOKE("open_app_release")),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
