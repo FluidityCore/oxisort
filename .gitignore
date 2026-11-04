@@ -33,8 +33,6 @@ dist/
 src-tauri/gen/schemas/
 # Steam helper and Valve's Steam API library, staged for the bundle by scripts/build-steam-helper.ts
 src-tauri/gen/steam/
-# oxisort-cli, staged for the bundle by scripts/build-cli.ts
-src-tauri/gen/cli/
 
 # Environment
 .env
