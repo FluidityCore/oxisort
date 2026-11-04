@@ -53,6 +53,7 @@ mod tests {
     #[test]
     fn writes_from_a_regular_process_are_not_redirected() {
         let dir = std::env::temp_dir().join(format!("oxisort-probe-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(redirecting(&dir), None);
         assert!(std::fs::read_dir(&dir).is_ok_and(|mut entries| entries.next().is_none()));
         let _ = std::fs::remove_dir_all(&dir);
