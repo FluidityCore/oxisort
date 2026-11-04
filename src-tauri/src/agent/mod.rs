@@ -5,6 +5,7 @@
 mod cli;
 mod log;
 mod notes;
+mod package;
 mod patches;
 mod search;
 mod session;
