@@ -285,6 +285,9 @@ fn pretty(value: &Value) -> String {
 
 fn run(cli: Cli) -> Result<Value, Value> {
     let config = super::config_dir().map_err(Value::String)?;
+    if let Some(package) = super::package::redirecting(&config) {
+        return Err(Value::String(super::package::refusal(&package)));
+    }
     let (tool, mut args) = tool_call(cli.command).map_err(Value::String)?;
     args.insert("game_id".into(), Value::String(cli.game));
     Agent::new(config)

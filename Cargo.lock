@@ -2892,7 +2892,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "bs58",
@@ -2925,7 +2925,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "petgraph",
  "serde",
@@ -2936,14 +2936,14 @@ dependencies = [
 
 [[package]]
 name = "oxisort-gog"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "winreg",
 ]
 
 [[package]]
 name = "oxisort-rimworld"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "flate2",
  "oxisort-core",
@@ -2958,14 +2958,14 @@ dependencies = [
 
 [[package]]
 name = "oxisort-steam"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "winreg",
 ]
 
 [[package]]
 name = "oxisort-steam-helper"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",

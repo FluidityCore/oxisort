@@ -29,6 +29,15 @@ Basta con una línea en el `CLAUDE.md`/`AGENTS.md` del proyecto o en la petició
 `--help` en cada nivel (`oxisort-cli patches --help`, `oxisort-cli patches write --help`)
 describe los comandos y sus opciones.
 
+### Agentes dentro de apps empaquetadas (Claude Desktop)
+
+Los comandos que lanza una app de paquete MSIX, como Claude Desktop (también su
+pestaña Claude Code), escriben en una copia privada de AppData
+(`%LOCALAPPDATA%\Packages\<paquete>\LocalCache\...`) que ni Oxisort ni el juego
+leen. `oxisort-cli` lo detecta escribiendo un archivo de prueba y se niega a
+seguir con un error que nombra el paquete. Usa el agente desde una terminal
+normal (Claude Code o Codex en Windows Terminal o VS Code).
+
 ## Comandos
 
 Opción común: `--game <id>` (por defecto `rimworld`), o la clave de una instancia
