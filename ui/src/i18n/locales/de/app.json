@@ -38,6 +38,10 @@
   "update": {
     "available": "Oxisort {{version}} ist verfügbar",
     "openRelease": "Release öffnen",
+    "installNow": "Jetzt aktualisieren",
+    "downloading": "Update wird heruntergeladen …",
+    "downloadingPercent": "Update wird heruntergeladen … {{percent}} %",
+    "installFailed": "Oxisort konnte nicht aktualisiert werden",
     "saveFailed": "Update-Einstellung konnte nicht gespeichert werden",
     "checkFailed": "Suche nach Updates fehlgeschlagen",
     "upToDate": "Oxisort ist auf dem neuesten Stand"

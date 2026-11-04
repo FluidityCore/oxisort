@@ -38,6 +38,10 @@
   "update": {
     "available": "Oxisort {{version}} sürümü yayınlandı",
     "openRelease": "Sürümü aç",
+    "installNow": "Şimdi güncelle",
+    "downloading": "Güncelleme indiriliyor…",
+    "downloadingPercent": "Güncelleme indiriliyor… %{{percent}}",
+    "installFailed": "Oxisort güncellenemedi",
     "saveFailed": "Güncelleme ayarı kaydedilemedi",
     "checkFailed": "Güncellemeler denetlenemedi",
     "upToDate": "Oxisort güncel"
