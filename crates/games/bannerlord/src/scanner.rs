@@ -12,6 +12,7 @@ use rayon::prelude::*;
 use serde_json::json;
 
 use crate::game_id;
+use crate::paths::LOCAL_SOURCE;
 use crate::submodule::{SubModule, parse_submodule};
 
 /// The official module every singleplayer game needs.
@@ -88,8 +89,10 @@ fn collect_mod_dirs(roots: &[ModRoot]) -> (Vec<(PathBuf, &str)>, Vec<ScanIssue>)
 
 /// The module in `dir`, or `None` if it is multiplayer-only.
 fn scan_module(dir: &Path, source: &str) -> Result<Option<Mod>, ScanIssue> {
-    let path = entry_ignoring_case(dir, "SubModule.xml")
+    let exact = dir.join("SubModule.xml");
+    let path = Some(exact)
         .filter(|path| path.is_file())
+        .or_else(|| entry_ignoring_case(dir, "SubModule.xml").filter(|path| path.is_file()))
         .ok_or_else(|| missing_manifest(dir))?;
     let xml = fs::read_to_string(&path).map_err(|e| issue(&path, e.to_string()))?;
     let module = parse_submodule(&xml).map_err(|e| issue(&path, e.to_string()))?;
@@ -98,7 +101,8 @@ fn scan_module(dir: &Path, source: &str) -> Result<Option<Mod>, ScanIssue> {
 
 fn to_mod(module: SubModule, dir: &Path, source: &str) -> Mod {
     let extra = json!({
-        "official": module.official,
+        // Only the game's own Modules folder ships official modules.
+        "official": module.official && source == LOCAL_SOURCE,
         "workshop_id": (source == "workshop").then(|| folder_name(dir)),
     });
     Mod {
@@ -149,5 +153,36 @@ fn missing_manifest(dir: &Path) -> ScanIssue {
         path: dir.to_path_buf(),
         kind: ScanIssueKind::MissingManifest,
         message: "missing SubModule.xml".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::paths_for_game;
+    use crate::test_support::TempDir;
+
+    #[test]
+    fn a_workshop_module_claiming_to_be_official_is_not() {
+        let tmp = TempDir::new("fake-official");
+        let game = tmp.path().join("steamapps/common/Game");
+        tmp.write(
+            "steamapps/workshop/content/261550/1/SubModule.xml",
+            r#"<Module><Id value="Native"/><ModuleType value="Official"/></Module>"#,
+        );
+        let report = scan(&paths_for_game(game, None));
+        assert_eq!(report.mods[0].extra["official"], false);
+        assert!(!report.official[0].installed);
+    }
+
+    #[test]
+    fn finds_submodule_xml_with_odd_case() {
+        let tmp = TempDir::new("odd-case");
+        tmp.write(
+            "Modules/Odd/submodule.XML",
+            r#"<Module><Id value="test.odd"/></Module>"#,
+        );
+        let report = scan(&paths_for_game(tmp.path().into(), None));
+        assert_eq!(report.mods[0].id.id, "test.odd");
     }
 }

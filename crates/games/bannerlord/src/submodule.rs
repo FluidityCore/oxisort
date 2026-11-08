@@ -4,8 +4,12 @@
 //! `ModulesToLoadAfterThis`, `IncompatibleModules`) and from the community
 //! `DependedModuleMetadatas` read by BLSE and the BUTR launcher.
 
+use std::cmp::Ordering;
+
 use oxisort_core::Dependency;
 use roxmltree::{Document, Node};
+
+use crate::version::compare_versions;
 
 /// The fields of `SubModule.xml` that Oxisort uses. Ids keep their case: the
 /// game compares them as written.
@@ -47,7 +51,7 @@ pub fn parse_submodule(xml: &str) -> Result<SubModule, SubModuleError> {
     let id = value(root, "Id").ok_or(SubModuleError::MissingId)?;
     let mut module = SubModule {
         id,
-        name: value(root, "Name"),
+        name: value(root, "Name").map(|name| without_localization_key(&name)),
         version: value(root, "Version"),
         official: is_official(root),
         multiplayer_only: is_multiplayer_only(root),
@@ -56,7 +60,32 @@ pub fn parse_submodule(xml: &str) -> Result<SubModule, SubModuleError> {
     };
     add_game_relations(&mut module, root);
     add_metadata_relations(&mut module, root);
+    drop_contradicted_requirements(&mut module);
     Ok(module)
+}
+
+/// A module that loads after this one, or can't run with it, is never also
+/// required, whatever order the tags come in: requiring it would make a false
+/// cycle (libraries list `Native` as loading after them) or a module both
+/// missing and incompatible.
+fn drop_contradicted_requirements(module: &mut SubModule) {
+    let SubModule {
+        requires,
+        load_before,
+        incompatible_with,
+        ..
+    } = module;
+    requires.retain(|d| !load_before.contains(&d.id) && !incompatible_with.contains(&d.id));
+}
+
+/// `{=Xy12AbCd}Calradia Expanded` → `Calradia Expanded`: the game's
+/// localization key isn't part of the name.
+fn without_localization_key(name: &str) -> String {
+    name.strip_prefix("{=")
+        .and_then(|rest| rest.split_once('}'))
+        .map_or(name, |(_, text)| text)
+        .trim()
+        .to_string()
 }
 
 /// `DependedModules` load before this module (`Optional` and
@@ -78,8 +107,7 @@ fn add_game_relations(module: &mut SubModule, root: Node) {
 
 /// `DependedModuleMetadatas` entries: `incompatible`, or a module that loads
 /// before (`LoadBeforeThis`, the default) or after (`LoadAfterThis`) this one.
-/// A `LoadAfterThis` entry only sets the order, even when not `optional`:
-/// libraries list `Native` so, and a requirement would make a false cycle.
+/// A `LoadAfterThis` entry only sets the order, even when not `optional`.
 fn add_metadata_relations(module: &mut SubModule, root: Node) {
     for entry in entries(root, "DependedModuleMetadatas") {
         let Some(id) = attr(entry, "id") else {
@@ -88,7 +116,6 @@ fn add_metadata_relations(module: &mut SubModule, root: Node) {
         if is_true(attr(entry, "incompatible")) {
             push_unique(&mut module.incompatible_with, id);
         } else if attr(entry, "order").is_some_and(|o| o.eq_ignore_ascii_case("LoadAfterThis")) {
-            module.requires.retain(|dependency| dependency.id != id);
             push_unique(&mut module.load_before, id);
         } else {
             let optional = is_true(attr(entry, "optional"));
@@ -98,13 +125,19 @@ fn add_metadata_relations(module: &mut SubModule, root: Node) {
 }
 
 /// Adds `id` to `requires`, or merges it with an earlier mention: required
-/// if either says so, keeping the first version given.
+/// if either says so, keeping the stricter minimum version (the first one
+/// when they can't be compared).
 fn add_requirement(module: &mut SubModule, id: &str, optional: bool, version: Option<&str>) {
     let version = version.filter(|v| !v.is_empty()).map(str::to_string);
     match module.requires.iter_mut().find(|d| d.id == id) {
         Some(existing) => {
             existing.optional &= optional;
-            if existing.required_version.is_none() {
+            let stricter = match (&existing.required_version, &version) {
+                (None, _) => true,
+                (Some(old), Some(new)) => compare_versions(new, old) == Some(Ordering::Greater),
+                (Some(_), None) => false,
+            };
+            if stricter {
                 existing.required_version = version;
             }
         }
@@ -124,11 +157,12 @@ fn is_official(root: Node) -> bool {
     }
 }
 
-/// `ModuleCategory` since game 1.8; older modules use the
+/// `ModuleCategory` since game 1.8 (anything but `Singleplayer…`, e.g.
+/// `Multiplayer` or a server category, stays out); older modules use the
 /// `SingleplayerModule` / `MultiplayerModule` flags.
 fn is_multiplayer_only(root: Node) -> bool {
     match value(root, "ModuleCategory") {
-        Some(category) => category.eq_ignore_ascii_case("Multiplayer"),
+        Some(category) => !category.to_ascii_lowercase().starts_with("singleplayer"),
         None => {
             is_true(value(root, "MultiplayerModule").as_deref())
                 && !is_true(value(root, "SingleplayerModule").as_deref())
@@ -229,7 +263,7 @@ mod tests {
         assert_eq!(
             module.requires,
             [
-                dependency("test.lib", false, Some("v2.0.0")),
+                dependency("test.lib", false, Some("v2.1.0")),
                 dependency("test.extra", false, None),
                 dependency("test.optional", true, None),
             ]
@@ -251,6 +285,36 @@ mod tests {
         .expect("valid");
         assert!(module.requires.is_empty());
         assert_eq!(module.load_before, ["Native"]);
+    }
+
+    #[test]
+    fn contradictions_resolve_the_same_in_any_order() {
+        let module = parse_submodule(
+            r#"<Module><Id value="test.mod"/>
+            <DependedModules><DependedModule Id="test.rival"/></DependedModules>
+            <DependedModuleMetadatas>
+              <DependedModuleMetadata id="test.lib" order="LoadAfterThis"/>
+              <DependedModuleMetadata id="test.lib" order="LoadBeforeThis"/>
+              <DependedModuleMetadata id="test.rival" incompatible="true"/>
+            </DependedModuleMetadatas></Module>"#,
+        )
+        .expect("valid");
+        assert!(module.requires.is_empty());
+        assert_eq!(module.load_before, ["test.lib"]);
+        assert_eq!(module.incompatible_with, ["test.rival"]);
+    }
+
+    #[test]
+    fn names_drop_the_localization_key() {
+        let module = parse_submodule(
+            r#"<Module><Id value="x"/><Name value="{=Xy12AbCd}Calradia Expanded"/></Module>"#,
+        )
+        .expect("valid");
+        assert_eq!(module.name.as_deref(), Some("Calradia Expanded"));
+        assert_eq!(
+            without_localization_key("Plain {=not} key"),
+            "Plain {=not} key"
+        );
     }
 
     #[test]
@@ -280,6 +344,12 @@ mod tests {
         )
         .expect("valid");
         assert!(multiplayer.multiplayer_only);
+
+        let server = parse_submodule(
+            r#"<Module><Id value="DedicatedCustomServerHelper"/><ModuleCategory value="Server"/></Module>"#,
+        )
+        .expect("valid");
+        assert!(server.multiplayer_only);
     }
 
     #[test]
