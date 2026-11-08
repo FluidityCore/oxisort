@@ -1,0 +1,7 @@
+<Module>
+  <Id value="test.dup" />
+  <Name value="Test Duplicate" />
+  <Version value="v1.0.0" />
+  <ModuleType value="Community" />
+  <ModuleCategory value="Singleplayer" />
+</Module>

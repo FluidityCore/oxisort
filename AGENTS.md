@@ -19,6 +19,7 @@ Tauri, with an architecture ready for more games later (e.g. Project Zomboid).
 crates/core            # generic domain: Mod, Dependency, LoadOrder, SortRules
 crates/platforms/steam  # Steam detection shared by games
 crates/games/rimworld  # RimWorld adapter, implements GameAdapter
+crates/games/bannerlord  # Bannerlord adapter (in progress: detection and scan)
 crates/tools/steam-helper  # oxisort-steam-helper: MIT, the only Steamworks user
 src-tauri              # thin Tauri commands
 ui                     # React frontend
@@ -76,6 +77,7 @@ registry.
 Skills live in `.claude/skills/`. Use them when they apply:
 
 - `rimworld-formats` — RimWorld file formats and paths (adapter reference)
+- `bannerlord-formats` — Bannerlord file formats and paths (adapter reference)
 - `core-module` — create a module in `core` or a game crate
 - `tauri-command` — expose backend logic to the frontend
 - `ui-component` — add or compose UI components
