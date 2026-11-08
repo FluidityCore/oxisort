@@ -1,0 +1,10 @@
+<Module>
+  <Id value="Bannerlord.Harmony" />
+  <Name value="Harmony" />
+  <Version value="v2.4.2" />
+  <ModuleType value="Community" />
+  <ModuleCategory value="Singleplayer" />
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Native" order="LoadAfterThis" />
+  </DependedModuleMetadatas>
+</Module>

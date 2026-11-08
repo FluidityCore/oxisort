@@ -1,0 +1,10 @@
+<Module>
+	<Name value="Sandbox Core"/>
+	<Id value="SandBoxCore"/>
+	<Version value="v1.4.8"/>
+	<ModuleType value="Official"/>
+	<ModuleCategory value="Singleplayer"/>
+	<DependedModules>
+		<DependedModule Id="Native" DependentVersion="v1.4.8" Optional="false"/>
+	</DependedModules>
+</Module>
