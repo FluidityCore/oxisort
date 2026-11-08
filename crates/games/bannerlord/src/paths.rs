@@ -12,6 +12,9 @@ pub const STEAM_APP_ID: u32 = 261550;
 
 const GAME_FOLDER: &str = "Mount & Blade II Bannerlord";
 
+/// Label of the game's `Modules` folder, which holds official and local modules.
+pub(crate) const LOCAL_SOURCE: &str = "local";
+
 /// Detects a Steam install of Bannerlord on this machine.
 pub fn detect() -> Result<GamePaths, AdapterError> {
     let roots = steam_roots();
@@ -38,7 +41,7 @@ pub fn from_game_dir(game_dir: &Path) -> Result<GamePaths, AdapterError> {
 /// local modules together) and, for Steam installs, the Workshop folder.
 /// `config_dir` holds `LauncherData.xml`; resolving it is #55.
 pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePaths {
-    let mut mod_roots = vec![mod_root("local", game_dir.join("Modules"))];
+    let mut mod_roots = vec![mod_root(LOCAL_SOURCE, game_dir.join("Modules"))];
     if let Some(workshop) = workshop_dir(&game_dir, STEAM_APP_ID) {
         mod_roots.push(mod_root("workshop", workshop));
     }

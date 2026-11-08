@@ -17,10 +17,14 @@ enum Part {
 }
 
 /// `installed` compared with `required`; `None` if either isn't in
-/// Bannerlord's syntax, so nothing is guessed. Missing parts count as 0.
+/// Bannerlord's syntax, so nothing is guessed. Missing parts count as 0. Only
+/// a requirement may hold a wildcard: an installed version is exact.
 pub fn compare_versions(installed: &str, required: &str) -> Option<Ordering> {
     let (installed_type, installed_parts) = parse(installed)?;
     let (required_type, required_parts) = parse(required)?;
+    if installed_parts.contains(&Part::Any) {
+        return None;
+    }
     let by_type = installed_type.cmp(&required_type);
     if by_type != Ordering::Equal {
         return Some(by_type);
@@ -36,7 +40,7 @@ pub fn compare_versions(installed: &str, required: &str) -> Option<Ordering> {
             .copied()
             .unwrap_or(Part::Number(0));
         match (left, right) {
-            (Part::Any, _) | (_, Part::Any) => return Some(Ordering::Equal),
+            (_, Part::Any) => return Some(Ordering::Equal),
             (Part::Number(a), Part::Number(b)) if a != b => return Some(a.cmp(&b)),
             _ => {}
         }
@@ -53,7 +57,10 @@ fn parse(version: &str) -> Option<(usize, Vec<Part>)> {
         .split('.')
         .map(|part| match part.trim() {
             "*" => Some(Part::Any),
-            number => number.parse().ok().map(Part::Number),
+            number if !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) => {
+                number.parse().ok().map(Part::Number)
+            }
+            _ => None,
         })
         .collect::<Option<Vec<Part>>>()?;
     Some((rank, parts))
@@ -100,5 +107,7 @@ mod tests {
         assert_eq!(compare("1.2.3", "v1.2.3"), None);
         assert_eq!(compare("v1.2-beta", "v1.2.0"), None);
         assert_eq!(compare("v1.2.0", ""), None);
+        assert_eq!(compare("v+1.2", "v1.2.0"), None);
+        assert_eq!(compare("v1.*", "v1.5.0"), None);
     }
 }
