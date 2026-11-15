@@ -12,7 +12,13 @@ import {
 } from "./logNavigation";
 import { entryRows, revealEntryLine, type LogExpansion } from "./logRows";
 
-const MATCHER = compileRules({ key_conflicts: [], mod_problems: [], known_issues: [] });
+const MATCHER = compileRules({
+  key_conflicts: [],
+  mod_problems: [],
+  known_issues: [],
+  error_level: null,
+  warning_level: null,
+});
 const CLOSED: LogExpansion = { allTraces: false, traces: new Set(), groups: new Set() };
 const source = (...lines: string[]) => collectEntries(lines.map((text) => classify(text, MATCHER)));
 

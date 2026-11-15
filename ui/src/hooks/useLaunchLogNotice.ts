@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { commands } from "@/bindings";
 import type { GameLaunch } from "@/hooks/useLaunch";
 import { countLogErrors, updatedAfterLaunch } from "@/lib/logExit";
+import { compileRules } from "@/lib/logLines";
 
 /** Steam may replace its child process: check the executable on returning to Oxisort. */
 export function useLaunchLogNotice(
@@ -73,7 +74,11 @@ async function logAfterExit(gameId: string, at: number) {
   if (listed.status !== "ok") return null;
   const latest = listed.data[0];
   if (!latest || !updatedAfterLaunch(latest, at)) return { name: "", errors: 0 };
-  const content = await commands.readLog(gameId, latest.name);
+  const [content, rules] = await Promise.all([
+    commands.readLog(gameId, latest.name),
+    commands.logRules(gameId),
+  ]);
   if (content.status !== "ok") return null;
-  return { name: latest.name, errors: countLogErrors(content.data.text) };
+  const matcher = rules.status === "ok" ? compileRules(rules.data) : undefined;
+  return { name: latest.name, errors: countLogErrors(content.data.text, matcher) };
 }
