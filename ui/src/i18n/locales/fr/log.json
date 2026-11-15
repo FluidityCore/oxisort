@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "Patch en échec",
       "hint": "Un patch (PatchOperation XML) n'a pas trouvé ce qu'il modifie, souvent parce que le mod patché a été mis à jour. Si c'est l'un de vos patchs Oxisort, ouvrez Patchs pour le revoir ; sinon, prévenez son auteur."
+    },
+    "lua_require_failed": {
+      "title": "Échec du chargement d'un fichier Lua",
+      "hint": "Le script d'un mod demande un autre fichier Lua qui n'a pas été chargé. Il manque souvent un mod requis, désactivé ou chargé plus tard ; vérifiez ses dépendances et l'ordre."
+    },
+    "missing_script": {
+      "title": "Script ou modèle introuvable",
+      "hint": "Un mod fait référence à une fonction, un modèle de véhicule ou une pièce que le jeu ne trouve pas. Installez ou mettez à jour le mod qui le fournit, ou mettez à jour le mod qui l'utilise."
     }
   },
   "minimap": "Minicarte du journal",

@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "Patch falhou",
       "hint": "Um patch (PatchOperation em XML) não encontrou o que altera, geralmente porque o mod alterado foi atualizado. Se for um dos seus patches do Oxisort, abra Patches para revisá-lo; senão, avise o autor."
+    },
+    "lua_require_failed": {
+      "title": "Falha ao carregar um arquivo Lua",
+      "hint": "O script de um mod pede outro arquivo Lua que não foi carregado. Geralmente falta um mod obrigatório, ele está desativado ou é carregado depois; verifique os requisitos e a ordem."
+    },
+    "missing_script": {
+      "title": "Script ou modelo ausente",
+      "hint": "Um mod faz referência a uma função, modelo de veículo ou peça que o jogo não encontra. Instale ou atualize o mod que o fornece, ou atualize o mod que o usa."
     }
   },
   "minimap": "Minimapa do registro",

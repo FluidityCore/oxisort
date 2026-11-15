@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport,
+    Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport, summarize,
 };
 use rayon::prelude::*;
 use serde_json::json;
@@ -17,6 +17,7 @@ use crate::game_id;
 use crate::layout::{self, Layout, MOD_INFO};
 use crate::modinfo::{ModInfo, parse_mod_info};
 use crate::paths::{WORKSHOP_SOURCE, game_version};
+use crate::versions;
 
 /// A mod folder to scan, with its root's label and Workshop item id.
 struct Candidate<'a> {
@@ -130,18 +131,19 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         "version_min": info.version_min,
         "version_max": info.version_max,
     });
+    let summary = info.description.as_deref().and_then(summarize);
     Mod {
         id: ModId::new(game_id(), info.id.clone()),
         name: info.name.unwrap_or(info.id),
         version: info.mod_version,
         description: info.description,
-        summary: None,
+        summary,
         url: info.url,
         preview,
         authors: info.author.into_iter().collect(),
         path: candidate.dir.clone(),
         source: candidate.source.into(),
-        supported_versions: Vec::new(),
+        supported_versions: versions::supported_majors(&layout.builds),
         requires: info.require.into_iter().map(Dependency::required).collect(),
         alternatives: Default::default(),
         load_after: info.load_after,
