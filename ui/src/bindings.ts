@@ -417,6 +417,11 @@ export const commands = {
 	 */
 	importSaveList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_save_list", { gameId })),
 	/**
+	 *  Asks for one of the game's other mod lists (a saved game's, a server's) and
+	 *  writes `ids` into it. Returns the file's path, or `None` if the user cancelled.
+	 */
+	saveListInto: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("save_list_into", { gameId, ids })),
+	/**
 	 *  Saves the daily backup of the game's saves: whether it runs, how many of the
 	 *  newest saves each backup holds and how many backups are kept. Both numbers
 	 *  are limited to what the backup supports.
@@ -1147,6 +1152,8 @@ export type GameInfo = {
 	/**  Whether the game's textures can be optimized. */
 	textures: boolean,
 	private_data: boolean,
+	/**  Whether the game keeps other mod lists (saves, servers) the list can be saved into. */
+	other_lists: boolean,
 };
 
 /**  Where a game and its mods live on disk. */

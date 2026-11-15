@@ -48,6 +48,7 @@
     "imported_other": "已匯入 {{count}} 個模組。請儲存以套用至遊戲。",
     "appended_other": "已附加 {{count}} 個模組。請儲存以套用至遊戲。",
     "exported_other": "已將 {{count}} 個模組匯出至 {{path}}",
+    "savedInto_other": "已將 {{count}} 個模組儲存至 {{path}}",
     "copied_other": "已將 {{count}} 個模組複製到剪貼簿"
   },
   "library": {
