@@ -29,7 +29,7 @@ pub(crate) fn resolve(dir: &Path, game_version: Option<&str>) -> Option<Layout> 
     let fitting = versions
         .iter()
         .rev()
-        .find(|(version, _)| game.as_ref().is_none_or(|game| version <= game));
+        .find(|(version, _)| game.as_ref().is_none_or(|game| not_above(version, game)));
     let chosen = fitting.or_else(|| (!has_root).then(|| versions.last()).flatten());
 
     let mut builds: Vec<String> = has_root.then(|| "41".to_string()).into_iter().collect();
@@ -64,6 +64,16 @@ fn version_dirs(dir: &Path) -> Vec<(Vec<u32>, String)> {
         .collect();
     found.sort();
     found
+}
+
+/// `version` is at most `game`, missing parts counting as 0 (`42.0` fits `42`).
+fn not_above(version: &[u32], game: &[u32]) -> bool {
+    let len = version.len().max(game.len());
+    let part = |parts: &[u32], i: usize| parts.get(i).copied().unwrap_or(0);
+    (0..len)
+        .map(|i| part(version, i).cmp(&part(game, i)))
+        .find(|order| order.is_ne())
+        .is_none_or(|order| order.is_lt())
 }
 
 /// `42.20.1` -> `[42, 20, 1]`; `None` unless every part is a number.
@@ -121,6 +131,13 @@ mod tests {
         assert_eq!(b41.version_dir, None);
         let unknown = resolve(&dir, None).expect("has mod.info");
         assert_eq!(unknown.version_dir.as_deref(), Some("42.30"));
+    }
+
+    #[test]
+    fn missing_version_parts_count_as_zero() {
+        assert!(not_above(&[42, 0], &[42]));
+        assert!(not_above(&[42, 20], &[42, 21, 0]));
+        assert!(!not_above(&[42, 30], &[42, 21, 0]));
     }
 
     #[test]
