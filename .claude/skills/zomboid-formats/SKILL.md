@@ -90,3 +90,10 @@ creates the file as above when the game never wrote it. Shared mod lists
 
 No official mods. Order comes only from `require`, `loadModAfter` and
 `loadModBefore`; `incompatible` is a validation issue, not an order rule.
+
+## Version checks
+
+`supported_versions` holds the major builds a mod ships a `mod.info` for
+(`41`, `42`); core matches them as prefixes of the game version. The
+adapter also flags active mods whose `versionMin` / `versionMax` leave out
+the installed version, comparing dotted numbers (`42.9` < `42.21`).
