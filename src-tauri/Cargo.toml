@@ -46,6 +46,3 @@ notify = "8.2.1"
 clap = { version = "4", features = ["derive"] }
 
 
-[dev-dependencies]
-# Game adapters not registered in the app yet, tested against the real log matcher.
-oxisort-zomboid.workspace = true
