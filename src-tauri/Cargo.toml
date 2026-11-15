@@ -45,4 +45,3 @@ getrandom = "0.4"
 notify = "8.2.1"
 clap = { version = "4", features = ["derive"] }
 
-
