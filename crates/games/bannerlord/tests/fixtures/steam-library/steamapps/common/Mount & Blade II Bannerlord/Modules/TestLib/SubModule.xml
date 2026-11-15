@@ -1,0 +1,11 @@
+<Module>
+  <Id value="test.lib" />
+  <Name value="Test Lib" />
+  <Version value="v2.0.0" />
+  <Official value="false" />
+  <SingleplayerModule value="true" />
+  <MultiplayerModule value="false" />
+  <ModulesToLoadAfterThis>
+    <Module Id="Native" />
+  </ModulesToLoadAfterThis>
+</Module>

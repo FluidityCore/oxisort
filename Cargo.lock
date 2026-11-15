@@ -2925,6 +2925,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxisort-bannerlord"
+version = "0.1.1"
+dependencies = [
+ "oxisort-core",
+ "oxisort-steam",
+ "rayon",
+ "roxmltree",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "oxisort-core"
 version = "0.1.1"
 dependencies = [
