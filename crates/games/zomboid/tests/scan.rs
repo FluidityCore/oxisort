@@ -40,6 +40,7 @@ fn scans_local_and_workshop_mods() {
     assert_eq!(b41.source, "local");
     assert_eq!(b41.version.as_deref(), Some("1.0"));
     assert_eq!(b41.authors, ["Tester"]);
+    assert_eq!(b41.summary.as_deref(), Some("A fake mod for tests."));
     assert_eq!(b41.extra["builds"], serde_json::json!(["41"]));
     assert_eq!(b41.extra["maps"], serde_json::json!(["TestB41Map"]));
     assert_eq!(b41.supported_versions, ["41"]);
