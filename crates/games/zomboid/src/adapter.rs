@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Pull, RuleSet, ScanReport, SortRules,
-    Tier,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Mod, Pull, RuleSet, ScanReport,
+    SortRules, Tier,
 };
 
-use crate::{STEAM_APP_ID, default_txt, game_id, paths, scanner};
+use crate::{STEAM_APP_ID, default_txt, game_id, other_lists, paths, scanner};
 
 /// Launchers in the game folder.
 // ponytail: Windows only (verified on 42.21); add the Linux and macOS launchers once checked on an install.
@@ -96,8 +96,28 @@ impl GameAdapter for Zomboid {
         }
     }
 
+    /// Saved games' `mods.txt` and servers' `.ini`.
+    fn other_list_filter(&self) -> Option<FileFilter> {
+        Some(FileFilter {
+            name: "Project Zomboid save or server mod list",
+            extensions: &["txt", "ini"],
+            default_file_name: "mods.txt",
+        })
+    }
+
+    fn write_other_list(
+        &self,
+        path: &Path,
+        ids: &[String],
+        mods: &[Mod],
+    ) -> Result<(), AdapterError> {
+        other_lists::write_into(path, ids, mods)
+    }
+
+    /// Reads `default.txt` and saves' `mods.txt`, and also servers' `.ini`,
+    /// so importing from a save works for both.
     fn parse_mod_list(&self, text: &str) -> Result<Vec<String>, AdapterError> {
-        default_txt::parse(text).map_err(|message| AdapterError::Malformed {
+        other_lists::parse(text).map_err(|message| AdapterError::Malformed {
             path: PathBuf::from("mod list"),
             message,
         })

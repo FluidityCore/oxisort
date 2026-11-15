@@ -48,6 +48,7 @@
     "imported_other": "已导入 {{count}} 个模组。保存后才会应用到游戏。",
     "appended_other": "已追加 {{count}} 个模组。保存后才会应用到游戏。",
     "exported_other": "已将 {{count}} 个模组导出到 {{path}}",
+    "savedInto_other": "已将 {{count}} 个模组保存到 {{path}}",
     "copied_other": "已将 {{count}} 个模组复制到剪贴板"
   },
   "library": {

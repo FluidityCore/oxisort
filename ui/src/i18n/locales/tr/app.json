@@ -52,6 +52,8 @@
     "appended_other": "{{count}} mod eklendi. Oyuna uygulamak için kaydedin.",
     "exported_one": "{{count}} mod şuraya aktarıldı: {{path}}",
     "exported_other": "{{count}} mod şuraya aktarıldı: {{path}}",
+    "savedInto_one": "{{count}} mod şuraya kaydedildi: {{path}}",
+    "savedInto_other": "{{count}} mod şuraya kaydedildi: {{path}}",
     "copied_one": "{{count}} mod panoya kopyalandı",
     "copied_other": "{{count}} mod panoya kopyalandı"
   },
