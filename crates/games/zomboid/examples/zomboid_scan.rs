@@ -1,12 +1,13 @@
-//! Detects the local Project Zomboid install and prints every mod found,
-//! without writing anything.
+//! Detects the local Project Zomboid install, prints every mod found and the
+//! active list, without writing anything.
 //!
 //! cargo run -p oxisort-zomboid --example zomboid_scan
 
 use std::process::ExitCode;
 use std::time::Instant;
 
-use oxisort_zomboid::{detect, game_version, scan};
+use oxisort_core::GameAdapter;
+use oxisort_zomboid::{Zomboid, detect, game_version, scan};
 
 fn main() -> ExitCode {
     let paths = match detect() {
@@ -34,6 +35,11 @@ fn main() -> ExitCode {
     }
     for issue in &report.issues {
         println!("  ! {}: {}", issue.path.display(), issue.message);
+    }
+    match Zomboid.read_active(&paths) {
+        Ok(Some(active)) => println!("\n{} active in default.txt: {active:?}", active.len()),
+        Ok(None) => println!("\nNo default.txt yet"),
+        Err(error) => println!("\n! {error}"),
     }
     ExitCode::SUCCESS
 }
