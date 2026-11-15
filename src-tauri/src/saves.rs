@@ -47,7 +47,7 @@ pub fn newest_folders(dir: &Path, depth: usize, count: usize) -> Vec<PathBuf> {
     }
     let mut saves: Vec<_> = level
         .into_iter()
-        .filter_map(|path| Some((fs::metadata(&path).ok()?.modified().ok()?, path)))
+        .filter_map(|path| Some((last_change(&path)?, path)))
         .collect();
     saves.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
     saves
@@ -55,6 +55,19 @@ pub fn newest_folders(dir: &Path, depth: usize, count: usize) -> Vec<PathBuf> {
         .take(count)
         .map(|(_, path)| path)
         .collect()
+}
+
+/// When a save folder last changed: a folder's own time only moves when entries
+/// are added or removed, so the files directly inside count too (a save
+/// rewritten in place).
+fn last_change(dir: &Path) -> Option<std::time::SystemTime> {
+    let own = fs::metadata(dir).ok()?.modified().ok()?;
+    let files = fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| entry.metadata().ok()?.modified().ok());
+    files.chain([own]).max()
 }
 
 fn subfolders(dir: &Path) -> Vec<PathBuf> {
@@ -164,8 +177,16 @@ mods
             newest_folders(&dir, 2, 5),
             [dir.join("Apocalypse/New"), dir.join("Sandbox/Old")]
         );
+        // Rewriting a file in place doesn't touch its folder's time, but still counts.
+        let future = SystemTime::now() + Duration::from_secs(60);
+        File::options()
+            .write(true)
+            .open(dir.join("Sandbox/Old/mods.txt"))
+            .and_then(|file| file.set_modified(future))
+            .expect("set modified");
+        assert_eq!(newest_folders(&dir, 2, 1), [dir.join("Sandbox/Old")]);
         let mods = latest_save_mods(&dir, &oxisort_zomboid::Zomboid).expect("readable");
-        assert_eq!(mods, Some(vec!["TestNew".to_string()]));
+        assert_eq!(mods, Some(vec!["TestOld".to_string()]));
         let _ = fs::remove_dir_all(dir);
     }
 
