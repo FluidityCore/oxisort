@@ -7,6 +7,7 @@
 mod adapter;
 mod default_txt;
 mod layout;
+mod logs;
 mod modinfo;
 mod paths;
 mod scanner;
