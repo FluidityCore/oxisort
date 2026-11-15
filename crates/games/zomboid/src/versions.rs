@@ -5,7 +5,7 @@ use std::cmp::Ordering;
 
 use oxisort_core::{Issue, IssueKind, Mod, Severity};
 
-use crate::layout::parse_version;
+use crate::layout::{compare_parts, parse_version};
 
 /// Major builds a mod supports (`41`, `42`), from its layout's builds
 /// (`41`, `42`, `42.20`…). Core matches them as prefixes of the game version.
@@ -22,11 +22,7 @@ pub(crate) fn supported_majors(builds: &[String]) -> Vec<String> {
 
 /// Dotted numeric comparison: `42.9` < `42.21`; missing parts count as 0.
 pub(crate) fn compare(a: &str, b: &str) -> Option<Ordering> {
-    let (mut a, mut b) = (parse_version(a)?, parse_version(b)?);
-    let len = a.len().max(b.len());
-    a.resize(len, 0);
-    b.resize(len, 0);
-    Some(a.cmp(&b))
+    Some(compare_parts(&parse_version(a)?, &parse_version(b)?))
 }
 
 /// Active mods whose `versionMin` / `versionMax` leave out `version`.
