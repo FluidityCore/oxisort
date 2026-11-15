@@ -2,6 +2,7 @@ import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { FileConflictsDialog } from "@/components/mods/FileConflictsDialog";
 import { ReplacementsDialog } from "@/components/replacements/ReplacementsDialog";
 import {
   ClearRestoreDialogs,
@@ -23,6 +24,10 @@ import type { Replacements } from "@/hooks/useReplacements";
 
 type ModsMenuProps = {
   gameId: string;
+  /** The active list, in load order. */
+  active: string[];
+  /** Whether the game's mods can conflict over files, so the list of conflicts applies. */
+  fileConflicts: boolean;
   disabled: boolean;
   onModInstalled: () => void;
   replacements: Replacements;
@@ -41,6 +46,7 @@ export function ModsMenu(props: ModsMenuProps) {
   const { t } = useTranslation();
   const { disabled, replacements } = props;
   const [replacementsOpen, setReplacementsOpen] = useState(false);
+  const [conflictsOpen, setConflictsOpen] = useState(false);
   const [asking, setAsking] = useState<Asking>(null);
   const add = useAddMod(props.gameId, props.onModInstalled);
   const count = replacements.list.length;
@@ -81,6 +87,11 @@ export function ModsMenu(props: ModsMenuProps) {
             {t("integrity.menu.unreadable")}
             {props.integrity.unreadable > 0 ? ` (${props.integrity.unreadable})` : ""}
           </MenubarItem>
+          {props.fileConflicts && (
+            <MenubarItem disabled={disabled} onSelect={() => setConflictsOpen(true)}>
+              {t("integrity.conflicts.menu")}
+            </MenubarItem>
+          )}
           <MenubarSeparator />
           <ClearRestoreItems
             disabled={disabled}
@@ -98,6 +109,14 @@ export function ModsMenu(props: ModsMenuProps) {
         asking={asking}
         onClose={() => setAsking(null)}
       />
+      {conflictsOpen && (
+        <FileConflictsDialog
+          gameId={props.gameId}
+          active={props.active}
+          open
+          onOpenChange={setConflictsOpen}
+        />
+      )}
       <ReplacementsDialog
         open={replacementsOpen}
         onOpenChange={setReplacementsOpen}
