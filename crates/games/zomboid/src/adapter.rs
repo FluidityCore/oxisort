@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod, Pull, RuleSet,
-    ScanReport, SortRules, Tier,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod, Pull,
+    RemoteVersion, RuleSet, ScanReport, SortRules, Tier,
 };
 
-use crate::{STEAM_APP_ID, default_txt, game_id, logs, paths, scanner, versions};
+use crate::{STEAM_APP_ID, default_txt, game_id, logs, paths, scanner, versions, workshop};
 
 /// Launchers in the game folder.
 // ponytail: Windows only (verified on 42.21); add the Linux and macOS launchers once checked on an install.
@@ -66,6 +66,17 @@ impl GameAdapter for Zomboid {
 
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport {
         scanner::scan(paths)
+    }
+
+    fn workshop_item_links(&self, item_dir: &Path, _item_id: &str) -> Vec<(PathBuf, String)> {
+        workshop::item_links(item_dir)
+    }
+
+    fn installed_remote_versions(
+        &self,
+        paths: &GamePaths,
+    ) -> Result<Vec<RemoteVersion>, AdapterError> {
+        workshop::remote_versions(paths, &self.scan_mods(paths).mods)
     }
 
     /// No official mods or frameworks to place first: `require`,
