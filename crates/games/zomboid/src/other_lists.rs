@@ -38,7 +38,10 @@ pub(crate) fn write_into(path: &Path, ids: &[String], mods: &[Mod]) -> Result<()
     let updated = if default_txt::parse(&text).is_ok() {
         default_txt::replace(&text, ids)
     } else if ini_value(&text, MODS_KEY).is_some() {
-        replace_ini(&text, ids, &workshop_items(ids, mods))
+        let kept = ini_value(&text, WORKSHOP_KEY)
+            .map(split_ids)
+            .unwrap_or_default();
+        replace_ini(&text, ids, &workshop_items(ids, mods, &kept))
     } else {
         return Err(malformed(
             path,
@@ -61,16 +64,25 @@ fn split_ids(value: &str) -> Vec<String> {
         .collect()
 }
 
-/// The Workshop item of each active mod, once each, in load order.
-fn workshop_items(ids: &[String], mods: &[Mod]) -> Vec<String> {
+/// The Workshop item of each active mod, once each, in load order, then the
+/// server's `existing` items that no installed mod comes from (a map, a mod
+/// downloaded elsewhere): Oxisort can't tell what they hold, so they stay.
+fn workshop_items(ids: &[String], mods: &[Mod], existing: &[String]) -> Vec<String> {
+    let item_of = |found: &Mod| found.extra["workshop_id"].as_str().map(String::from);
     let mut items: Vec<String> = Vec::new();
     for id in ids {
         let item = mods
             .iter()
             .find(|found| found.id.id == *id)
-            .and_then(|found| found.extra["workshop_id"].as_str());
-        if let Some(item) = item.filter(|item| !items.iter().any(|known| known == item)) {
-            items.push(item.to_string());
+            .and_then(item_of);
+        if let Some(item) = item.filter(|item| !items.contains(item)) {
+            items.push(item);
+        }
+    }
+    let installed: Vec<String> = mods.iter().filter_map(item_of).collect();
+    for item in existing {
+        if !installed.contains(item) && !items.contains(item) {
+            items.push(item.clone());
         }
     }
     items
@@ -157,12 +169,25 @@ mod tests {
         ];
         let active = ids(&["TestC", "TestA", "TestB", "TestLocal"]);
         assert_eq!(
-            replace_ini(INI, &active, &workshop_items(&active, &mods)),
+            replace_ini(INI, &active, &workshop_items(&active, &mods, &[])),
             "# Test server\r\nPublic=false\r\nMods=TestC;TestA;TestB;TestLocal\r\nMap=Muldraugh, KY\r\nWorkshopItems=222;111\r\nPVP=true\r\n"
         );
         assert_eq!(
             replace_ini("Mods=X", &ids(&["TestA"]), &[]),
             "Mods=TestA\nWorkshopItems=\n"
+        );
+    }
+
+    #[test]
+    fn unknown_server_items_stay_and_inactive_installed_ones_go() {
+        let mods = [
+            test_mod("TestA", Some("111")),
+            test_mod("TestOff", Some("333")),
+        ];
+        let existing = ids(&["333", "999", "111"]);
+        assert_eq!(
+            workshop_items(&ids(&["TestA"]), &mods, &existing),
+            ids(&["111", "999"])
         );
     }
 
@@ -180,7 +205,7 @@ mod tests {
         let server = tmp.path().join("Server/test.ini");
         write_into(&server, &ids(&["TestA"]), &mods).expect("server list");
         let text = fs::read_to_string(&server).expect("written");
-        assert!(text.contains("Mods=TestA\r\n") && text.contains("WorkshopItems=111\r\n"));
+        assert!(text.contains("Mods=TestA\r\n") && text.contains("WorkshopItems=111;999\r\n"));
         let backups = fs::read_dir(tmp.path().join("Server"))
             .expect("folder")
             .count();

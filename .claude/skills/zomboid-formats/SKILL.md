@@ -101,7 +101,8 @@ are `;`-separated: `Mods=ModA;ModB`, `WorkshopItems=111;222`, `Map=…`.
 The app's main list stays `default.txt`. "Import from a save…" reads a
 `mods.txt` or an `.ini`; "Save list into a save or server…" replaces only
 the `mods` block, or the `Mods=` and `WorkshopItems=` lines (items of the
-active Workshop mods, once each, in load order), after a backup. `Map=` is
+active Workshop mods, once each, in load order, plus existing items no
+installed mod comes from), after a backup. `Map=` is
 left as it is.
 ## Workshop updates
 
