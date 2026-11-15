@@ -42,6 +42,7 @@ export function useModListFiles(
     shareAnnotated: (comments: boolean) => shareAnnotated(context, comments),
     appendList: () => appendList(context),
     exportList: () => exportList(context),
+    saveInto: () => saveInto(context),
     copyList: () => copyList(context),
   };
 }
@@ -131,6 +132,19 @@ async function exportList({ gameId, ready }: ListContext) {
   }
   if (result.data) {
     toast.success(t("app.listFiles.exported", { count: ready.active.length, path: result.data }));
+  }
+}
+
+/** Writes the active list into one of the game's other lists: a saved game's or a server's. */
+async function saveInto({ gameId, ready }: ListContext) {
+  if (!ready) return;
+  const result = await commands.saveListInto(gameId, ready.active);
+  if (result.status === "error") {
+    toast.error(describeError(result.error));
+    return;
+  }
+  if (result.data) {
+    toast.success(t("app.listFiles.savedInto", { count: ready.active.length, path: result.data }));
   }
 }
 

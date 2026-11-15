@@ -21,6 +21,8 @@ pub struct GameInfo {
     /// Whether the game's textures can be optimized.
     pub textures: bool,
     pub private_data: bool,
+    /// Whether the game keeps other mod lists (saves, servers) the list can be saved into.
+    pub other_lists: bool,
 }
 
 impl GameInfo {
@@ -33,6 +35,7 @@ impl GameInfo {
             private_data: adapter
                 .instance_data(std::path::Path::new("data"))
                 .is_some(),
+            other_lists: adapter.other_list_filter().is_some(),
         }
     }
 }

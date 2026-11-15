@@ -52,6 +52,8 @@
     "appended_other": "{{count}} Mods angehängt. Speichern, um sie auf das Spiel anzuwenden.",
     "exported_one": "{{count}} Mod nach {{path}} exportiert",
     "exported_other": "{{count}} Mods nach {{path}} exportiert",
+    "savedInto_one": "{{count}} Mod in {{path}} gespeichert",
+    "savedInto_other": "{{count}} Mods in {{path}} gespeichert",
     "copied_one": "{{count}} Mod in die Zwischenablage kopiert",
     "copied_other": "{{count}} Mods in die Zwischenablage kopiert"
   },

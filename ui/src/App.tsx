@@ -338,6 +338,8 @@ function ModManager({
   const importSave = () => discard.guard(() => void files.importSave());
   const appendList = () => void files.appendList();
   const exportList = () => void files.exportList();
+  const keepsOtherLists = games.some((game) => game.id === gameOf(gameId) && game.other_lists);
+  const saveInto = keepsOtherLists ? () => void files.saveInto() : undefined;
   const saveList = officialContent.request;
   // The same conditions as the toolbar's buttons and menu items.
   useShortcuts({
@@ -412,6 +414,7 @@ function ModManager({
         onImportSave={importSave}
         onAppend={appendList}
         onExport={exportList}
+        onSaveInto={saveInto}
         onCopy={() => void files.copyList()}
         onHistory={() => history.setOpen(true)}
         onImportLink={(link) => files.importLink(link)}
