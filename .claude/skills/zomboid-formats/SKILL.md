@@ -135,3 +135,11 @@ show up there too.
 (`41`, `42`); core matches them as prefixes of the game version. The
 adapter also flags active mods whose `versionMin` / `versionMax` leave out
 the installed version, comparing dotted numbers (`42.9` < `42.21`).
+
+## Saved games
+
+Each save is a folder `Saves/<mode>/<save>/` (modes: `Sandbox`,
+`Apocalypse`, `Survivor`, `Multiplayer`…) holding the map files and its
+`mods.txt`. The adapter declares this with `save_folders()` (depth 2,
+`mods.txt`), so the app's latest-save comparison and daily saves backup
+work on folders; the newest save is the folder modified last.

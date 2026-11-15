@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{
     AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod, Pull,
-    RemoteVersion, RuleSet, ScanReport, SortRules, Tier,
+    RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules, Tier,
 };
 
 use crate::{
@@ -56,6 +56,14 @@ impl GameAdapter for Zomboid {
 
     fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
         Some(paths.config_dir.as_deref()?.join("Saves"))
+    }
+
+    /// `Saves/<mode>/<save>/`, each with its `mods.txt`.
+    fn save_folders(&self) -> Option<SaveFolders> {
+        Some(SaveFolders {
+            depth: 2,
+            mod_list: "mods.txt",
+        })
     }
 
     fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
