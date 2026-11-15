@@ -28,6 +28,7 @@
   "list": {
     "import": "Import",
     "export": "Export list…",
+    "saveInto": "Save list into a save or server…",
     "history": "History…",
     "append": "Append from file…",
     "copy": "Copy list to clipboard",

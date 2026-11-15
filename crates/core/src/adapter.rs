@@ -195,6 +195,10 @@ pub trait GameAdapter: Send + Sync {
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
+    /// Extensions of the log files in [`Self::log_dir`], without the dot.
+    fn log_extensions(&self) -> &'static [&'static str] {
+        &["log"]
+    }
     /// How to recognize the game's own kinds of log lines.
     fn log_rules(&self) -> LogRules {
         LogRules::default()
@@ -223,6 +227,12 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Paths for a game folder chosen by the user, if it really is this game.
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
+    /// The folders of a downloaded Workshop item to link into
+    /// [`Self::install_dir`], each with the name its link gets. By default
+    /// the item itself, named by its id; empty when it holds nothing to link.
+    fn workshop_item_links(&self, item_dir: &Path, item_id: &str) -> Vec<(PathBuf, String)> {
+        vec![(item_dir.to_path_buf(), item_id.to_string())]
+    }
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
     /// Installed mods that come from a remote catalog, with their local update time. Empty if the game has none.
     fn installed_remote_versions(
@@ -310,6 +320,24 @@ pub trait GameAdapter: Send + Sync {
     }
     /// File type for importing and exporting mod lists.
     fn mod_list_filter(&self) -> FileFilter;
+    /// File type of the other mod lists the game keeps besides its active one
+    /// (a saved game's, a server's), if it keeps any.
+    fn other_list_filter(&self) -> Option<FileFilter> {
+        None
+    }
+    /// Writes `ids` into one of those other lists at `path`, changing only its
+    /// mods; `mods` are the installed ones. A file it doesn't recognize is left untouched.
+    fn write_other_list(
+        &self,
+        path: &Path,
+        _ids: &[String],
+        _mods: &[Mod],
+    ) -> Result<(), AdapterError> {
+        Err(AdapterError::Malformed {
+            path: path.to_path_buf(),
+            message: "this game keeps no other mod lists".into(),
+        })
+    }
     /// Mod ids in load order from a shared mod list file.
     fn parse_mod_list(&self, text: &str) -> Result<Vec<String>, AdapterError>;
     /// A mod list file with `ids` in load order, readable by [`Self::parse_mod_list`].

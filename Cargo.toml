@@ -4,6 +4,7 @@ members = [
     "crates/core",
     "crates/games/bannerlord",
     "crates/games/rimworld",
+    "crates/games/zomboid",
     "crates/platforms/gog",
     "crates/platforms/steam",
     "crates/tools/steam-helper",
@@ -21,6 +22,7 @@ oxisort-core = { path = "crates/core" }
 oxisort-gog = { path = "crates/platforms/gog" }
 oxisort-rimworld = { path = "crates/games/rimworld" }
 oxisort-steam = { path = "crates/platforms/steam" }
+oxisort-zomboid = { path = "crates/games/zomboid" }
 # specta 2 is still a release candidate: keep it pinned together with
 # tauri-specta and specta-typescript (src-tauri/Cargo.toml).
 specta = { version = "=2.0.0-rc.26", features = ["derive"] }
