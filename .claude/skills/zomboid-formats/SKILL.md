@@ -91,6 +91,14 @@ creates the file as above when the game never wrote it. Shared mod lists
 No official mods. Order comes only from `require`, `loadModAfter` and
 `loadModBefore`; `incompatible` is a validation issue, not an order rule.
 
+## Workshop updates
+
+`<steamapps>/workshop/appworkshop_108600.acf` holds each installed item's
+`timeupdated`. An item with several mods is reported once, through its
+first mod, so updating it downloads it once. SteamCMD downloads link each
+`content/<item>/mods/<folder>` into `~/Zomboid/mods/<folder>`
+(`workshop_item_links`), where the game loads local mods; the app still
+tells the item id by following the link into SteamCMD's content folder.
 ## Logs
 
 `~/Zomboid/console.txt` is the last session's log; older ones are

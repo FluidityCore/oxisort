@@ -157,6 +157,7 @@ pub(crate) fn begin_download(
         ids,
         validate: settings.validate || download.validate,
         install_dir,
+        adapter,
     };
     spawn_download(Arc::clone(&state.steamcmd), plan, download.replaces);
     Ok(())
