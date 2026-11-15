@@ -48,6 +48,10 @@ impl GameAdapter for Zomboid {
         scanner::scan(paths)
     }
 
+    fn workshop_item_links(&self, item_dir: &Path, _item_id: &str) -> Vec<(PathBuf, String)> {
+        workshop::item_links(item_dir)
+    }
+
     fn installed_remote_versions(
         &self,
         paths: &GamePaths,

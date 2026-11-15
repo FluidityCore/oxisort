@@ -223,6 +223,12 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Paths for a game folder chosen by the user, if it really is this game.
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
+    /// The folders of a downloaded Workshop item to link into
+    /// [`Self::install_dir`], each with the name its link gets. By default
+    /// the item itself, named by its id; empty when it holds nothing to link.
+    fn workshop_item_links(&self, item_dir: &Path, item_id: &str) -> Vec<(PathBuf, String)> {
+        vec![(item_dir.to_path_buf(), item_id.to_string())]
+    }
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
     /// Installed mods that come from a remote catalog, with their local update time. Empty if the game has none.
     fn installed_remote_versions(

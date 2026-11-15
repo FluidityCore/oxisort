@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::fs;
 use std::io::ErrorKind;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use oxisort_core::{AdapterError, GamePaths, Mod, RemoteVersion};
 use oxisort_steam::{acf, appworkshop_acf_path};
@@ -60,6 +60,26 @@ pub(crate) fn remote_versions(
             })
         })
         .collect())
+}
+
+/// Each mod folder an item holds under `mods/`, linked by its own name so the
+/// game finds it in `~/Zomboid/mods`. Empty when the item has no mods.
+pub(crate) fn item_links(item_dir: &Path) -> Vec<(PathBuf, String)> {
+    let Ok(entries) = fs::read_dir(item_dir.join("mods")) else {
+        return Vec::new();
+    };
+    let mut links: Vec<(PathBuf, String)> = entries
+        .flatten()
+        .filter(|entry| entry.path().is_dir())
+        .map(|entry| {
+            (
+                entry.path(),
+                entry.file_name().to_string_lossy().into_owned(),
+            )
+        })
+        .collect();
+    links.sort();
+    links
 }
 
 #[cfg(test)]
