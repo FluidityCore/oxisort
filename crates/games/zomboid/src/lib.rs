@@ -1,9 +1,11 @@
 //! Project Zomboid adapter for Oxisort.
 //!
-//! This crate detects the game and scans its mods. The
-//! [`oxisort_core::GameAdapter`] implementation and its registration in the
-//! app come with the active list (#52), which the contract also requires.
+//! [`Zomboid`] implements [`oxisort_core::GameAdapter`]: detection, mod
+//! scanning and the main-menu active list (`~/Zomboid/mods/default.txt`).
+//! Save and server lists are #53.
 
+mod adapter;
+mod default_txt;
 mod layout;
 mod modinfo;
 mod paths;
@@ -11,6 +13,7 @@ mod scanner;
 
 use oxisort_core::GameId;
 
+pub use adapter::Zomboid;
 pub use modinfo::{ModInfo, ModInfoError, parse_mod_info};
 pub use paths::{STEAM_APP_ID, detect, from_game_dir, game_version, paths_for_game};
 pub use scanner::scan;
