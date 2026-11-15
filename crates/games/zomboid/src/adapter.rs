@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Pull, RuleSet, ScanReport, SortRules,
-    Tier,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, Mod, Pull, RuleSet,
+    ScanReport, SortRules, Tier,
 };
 
-use crate::{STEAM_APP_ID, default_txt, game_id, paths, scanner};
+use crate::{STEAM_APP_ID, default_txt, game_id, paths, scanner, versions};
 
 /// Launchers in the game folder.
 // ponytail: Windows only (verified on 42.21); add the Linux and macOS launchers once checked on an install.
@@ -30,6 +30,12 @@ impl GameAdapter for Zomboid {
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
+    }
+
+    /// `versionMin` / `versionMax` of each active mod; the builds it ships
+    /// for are checked by core through `supported_versions`.
+    fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {
+        versions::out_of_range(active, version)
     }
 
     fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
@@ -131,5 +137,33 @@ mod tests {
         let text = Zomboid.export_mod_list(&ids, Some("42.21.0"));
         assert_eq!(Zomboid.parse_mod_list(&text).expect("valid list"), ids);
         assert!(Zomboid.parse_mod_list("not a list").is_err());
+    }
+
+    #[test]
+    fn version_problems_reach_the_validator() {
+        let tmp = TempDir::new("version-checks");
+        tmp.write("Zomboid/version.txt", "42.21.0 test");
+        tmp.write("Zomboid/mods/TestB41/mod.info", "id=TestB41");
+        tmp.write(
+            "Zomboid/mods/TestNew/42/mod.info",
+            "id=TestNew\nversionMin=42.30.0",
+        );
+        tmp.write(
+            "Zomboid/mods/TestOk/42/mod.info",
+            "id=TestOk\nversionMin=42.0.0",
+        );
+        let paths =
+            crate::paths_for_game(tmp.path().join("game"), Some(tmp.path().join("Zomboid")));
+        let mods = Zomboid.scan_mods(&paths).mods;
+        let version = Zomboid.game_version(&paths).expect("fixture version");
+
+        let mut flagged: Vec<String> = oxisort_core::validate(&mods, &mods, Some(&version), false)
+            .into_iter()
+            .chain(Zomboid.additional_version_issues(&mods, &version))
+            .filter(|issue| issue.kind == oxisort_core::IssueKind::UnsupportedVersion)
+            .map(|issue| issue.mod_id.id)
+            .collect();
+        flagged.sort();
+        assert_eq!(flagged, ["TestB41", "TestNew"]);
     }
 }

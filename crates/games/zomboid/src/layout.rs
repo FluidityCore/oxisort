@@ -67,7 +67,7 @@ fn version_dirs(dir: &Path) -> Vec<(Vec<u32>, String)> {
 }
 
 /// `42.20.1` -> `[42, 20, 1]`; `None` unless every part is a number.
-fn parse_version(text: &str) -> Option<Vec<u32>> {
+pub(crate) fn parse_version(text: &str) -> Option<Vec<u32>> {
     text.split('.').map(|part| part.parse().ok()).collect()
 }
 
