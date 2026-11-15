@@ -17,6 +17,7 @@ use crate::game_id;
 use crate::layout::{self, Layout, MOD_INFO};
 use crate::modinfo::{ModInfo, parse_mod_info};
 use crate::paths::{WORKSHOP_SOURCE, game_version};
+use crate::versions;
 
 /// A mod folder to scan, with its root's label and Workshop item id.
 struct Candidate<'a> {
@@ -142,7 +143,7 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         authors: info.author.into_iter().collect(),
         path: candidate.dir.clone(),
         source: candidate.source.into(),
-        supported_versions: Vec::new(),
+        supported_versions: versions::supported_majors(&layout.builds),
         requires: info.require.into_iter().map(Dependency::required).collect(),
         alternatives: Default::default(),
         load_after: info.load_after,
