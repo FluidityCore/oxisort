@@ -1,4 +1,3 @@
-use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::thread;
 
@@ -12,7 +11,7 @@ use super::lists::{Dialog, ask_path};
 use crate::error::CommandError;
 use crate::file_search::FileSearches;
 use crate::log_watch::{self, LogEvent};
-use crate::logs::{self, LogContent, LogFile};
+use crate::logs::{self, LogContent, LogDir, LogFile};
 use crate::privatebin;
 use crate::state::AppState;
 
@@ -151,12 +150,16 @@ pub async fn export_log_lines(
     Ok(Some(shown))
 }
 
-pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
+pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<LogDir, CommandError> {
     let adapter = state.adapter(game_id)?;
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
-    adapter
+    let path = adapter
         .log_dir(&paths)
-        .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no log folder")))
+        .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no log folder")))?;
+    Ok(LogDir {
+        path,
+        extensions: adapter.log_extensions(),
+    })
 }
 
 async fn blocking<T: Send + 'static>(

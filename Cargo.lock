@@ -2904,6 +2904,7 @@ dependencies = [
  "oxisort-core",
  "oxisort-rimworld",
  "oxisort-steam",
+ "oxisort-zomboid",
  "pbkdf2",
  "regex",
  "reqwest",
