@@ -1,0 +1,6 @@
+name=Test Dual
+id=TestDual
+require=\TestB41,\TestWsA
+loadModAfter=\TestB41
+loadModBefore=TestWsB
+incompatible=\TestBad
