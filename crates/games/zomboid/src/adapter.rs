@@ -70,6 +70,20 @@ impl GameAdapter for Zomboid {
         Some(paths.config_dir.as_deref()?.join("mods"))
     }
 
+    /// `media/` of the folder the game reads (the version folder, or the mod
+    /// itself on Build 41) and of `common/`.
+    fn content_dirs(&self, found: &Mod) -> Vec<PathBuf> {
+        let main = match found.extra["version_dir"].as_str() {
+            Some(version) => found.path.join(version),
+            None => found.path.clone(),
+        };
+        vec![main.join("media"), found.path.join("common").join("media")]
+    }
+
+    fn has_file_conflicts(&self) -> bool {
+        true
+    }
+
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError> {
         paths::from_game_dir(game_dir)
     }

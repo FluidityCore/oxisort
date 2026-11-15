@@ -36,5 +36,14 @@
     "title": "Doppelte und nicht lesbare Mods",
     "openAfterScan": "Nach jedem Scan überprüfen",
     "help": "Öffnet nach dem Scan das Fenster der doppelten oder nicht lesbaren Mods, sofern es solche gibt."
+  },
+  "conflicts": {
+    "menu": "Dateikonflikte…",
+    "title": "Dateikonflikte",
+    "description": "Dateien, die mehr als eine aktive Mod am selben Pfad mitbringt. Das Spiel nutzt die Kopie der Mod, die zuletzt lädt.",
+    "loading": "Suche nach Konflikten…",
+    "none": "Keine zwei aktiven Mods bringen dieselbe Datei mit.",
+    "winner": "{{mod}} wird verwendet",
+    "overrides": "statt {{mods}}"
   }
 }

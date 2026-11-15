@@ -37,5 +37,14 @@
     "title": "Mods duplicados e ilegíveis",
     "openAfterScan": "Revisá-los após cada escaneamento",
     "help": "Após o escaneamento, abre o painel de mods duplicados ou ilegíveis quando houver algum."
+  },
+  "conflicts": {
+    "menu": "Conflitos de arquivos…",
+    "title": "Conflitos de arquivos",
+    "description": "Arquivos que mais de um mod ativo traz no mesmo caminho. O jogo usa a cópia do mod carregado por último.",
+    "loading": "Procurando conflitos…",
+    "none": "Nenhum par de mods ativos traz o mesmo arquivo.",
+    "winner": "{{mod}} é usado",
+    "overrides": "no lugar de {{mods}}"
   }
 }

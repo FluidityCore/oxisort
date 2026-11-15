@@ -3,6 +3,7 @@
 //! Nothing game-specific belongs here: no packageIds, XML or Steam paths.
 
 mod adapter;
+mod conflicts;
 mod dependencies;
 mod graph;
 mod ids;
@@ -22,6 +23,7 @@ pub use adapter::{
     KnownIssue, LogRules, ModRoot, OfficialContent, RemoteVersion, Replacement, SaveFolders,
     ScanIssue, ScanIssueKind, ScanReport, SearchLayout,
 };
+pub use conflicts::{FileConflict, file_conflicts};
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};
 pub use model::{Dependency, Mod};

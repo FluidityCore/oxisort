@@ -36,5 +36,14 @@
     "title": "Yinelenen ve okunamayan modlar",
     "openAfterScan": "Her taramadan sonra bunları incele",
     "help": "Taramadan sonra yinelenen veya okunamayan mod varsa bunların panelini açar."
+  },
+  "conflicts": {
+    "menu": "Dosya çakışmaları…",
+    "title": "Dosya çakışmaları",
+    "description": "Birden fazla etkin modun aynı yolda getirdiği dosyalar. Oyun en son yüklenen modun kopyasını kullanır.",
+    "loading": "Çakışmalar aranıyor…",
+    "none": "Aynı dosyayı getiren iki etkin mod yok.",
+    "winner": "{{mod}} kullanılıyor",
+    "overrides": "({{mods}} yerine)"
   }
 }
