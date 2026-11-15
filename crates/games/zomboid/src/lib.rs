@@ -11,6 +11,7 @@ mod logs;
 mod modinfo;
 mod paths;
 mod scanner;
+mod versions;
 
 use oxisort_core::GameId;
 

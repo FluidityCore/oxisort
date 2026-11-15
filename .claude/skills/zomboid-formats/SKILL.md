@@ -108,3 +108,9 @@ LOG  : Mod          f:0> mod "SomeMod" overrides media/lua/shared/translate/en/u
 lines list every file a mod replaces (useful for conflict detection). The
 log folder lists `.txt` and `.log` files, so `version.txt` and option files
 show up there too.
+## Version checks
+
+`supported_versions` holds the major builds a mod ships a `mod.info` for
+(`41`, `42`); core matches them as prefixes of the game version. The
+adapter also flags active mods whose `versionMin` / `versionMax` leave out
+the installed version, comparing dotted numbers (`42.9` < `42.21`).
