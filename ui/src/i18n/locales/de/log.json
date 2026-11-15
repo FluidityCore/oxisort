@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "Patch fehlgeschlagen",
       "hint": "Ein Patch (eine XML-PatchOperation) hat nicht gefunden, was er ändert – meist weil der gepatchte Mod aktualisiert wurde. Ist es einer deiner Oxisort-Patches, öffne Patches, um ihn zu prüfen; sonst gib dem Autor Bescheid."
+    },
+    "lua_require_failed": {
+      "title": "Lua-Datei konnte nicht geladen werden",
+      "hint": "Das Skript einer Mod verlangt eine andere Lua-Datei, die nicht geladen wurde. Meist fehlt eine benötigte Mod, ist deaktiviert oder wird später geladen; prüfe ihre Abhängigkeiten und die Reihenfolge."
+    },
+    "missing_script": {
+      "title": "Skript oder Vorlage fehlt",
+      "hint": "Eine Mod verweist auf eine Funktion, Fahrzeugvorlage oder ein Teil, das das Spiel nicht findet. Installiere oder aktualisiere die Mod, die es bereitstellt, oder aktualisiere die verweisende Mod."
     }
   },
   "minimap": "Protokollübersicht",

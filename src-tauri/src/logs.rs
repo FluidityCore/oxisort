@@ -37,14 +37,21 @@ pub struct LogContent {
     pub first_line: u64,
 }
 
-/// The `.log` files directly inside `dir`, newest first. Empty if it can't be read.
-pub fn list(dir: &Path) -> Vec<LogFile> {
-    let Ok(entries) = fs::read_dir(dir) else {
+/// A game's log folder and the extensions its log files use.
+pub struct LogDir {
+    pub path: PathBuf,
+    /// Without the dot, e.g. `log`.
+    pub extensions: &'static [&'static str],
+}
+
+/// The log files directly inside `dir`, newest first. Empty if it can't be read.
+pub fn list(dir: &LogDir) -> Vec<LogFile> {
+    let Ok(entries) = fs::read_dir(&dir.path) else {
         return Vec::new();
     };
     let mut logs: Vec<LogFile> = entries
         .filter_map(Result::ok)
-        .filter_map(|entry| log_file(&entry))
+        .filter_map(|entry| log_file(&entry, dir.extensions))
         .collect();
     logs.sort_by(|a, b| {
         b.modified_ms
@@ -54,9 +61,13 @@ pub fn list(dir: &Path) -> Vec<LogFile> {
     logs
 }
 
-fn log_file(entry: &fs::DirEntry) -> Option<LogFile> {
+fn log_file(entry: &fs::DirEntry, extensions: &[&str]) -> Option<LogFile> {
     let name = entry.file_name().into_string().ok()?;
-    if !name.to_ascii_lowercase().ends_with(".log") {
+    let extension = Path::new(&name).extension()?.to_str()?;
+    if !extensions
+        .iter()
+        .any(|wanted| wanted.eq_ignore_ascii_case(extension))
+    {
         return None;
     }
     let meta = entry.metadata().ok().filter(fs::Metadata::is_file)?;
@@ -70,7 +81,7 @@ fn log_file(entry: &fs::DirEntry) -> Option<LogFile> {
 }
 
 /// Reads the listed log `name` in `dir` (the last [`MAX_LOG_BYTES`] if it's larger).
-pub fn read(dir: &Path, name: &str) -> Result<LogContent, CommandError> {
+pub fn read(dir: &LogDir, name: &str) -> Result<LogContent, CommandError> {
     let path = resolve(dir, name)?;
     let io = |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
     let mut file = File::open(&path).map_err(io)?;
@@ -105,13 +116,13 @@ fn count_newlines(file: &mut File, bytes: u64) -> std::io::Result<u64> {
 }
 
 /// The path of the listed log `name` in `dir`. Never a path outside it.
-pub fn resolve(dir: &Path, name: &str) -> Result<PathBuf, CommandError> {
+pub fn resolve(dir: &LogDir, name: &str) -> Result<PathBuf, CommandError> {
     if !list(dir).iter().any(|log| log.name == name) {
         return Err(CommandError::Unavailable(format!(
             "{name} is not a log file"
         )));
     }
-    Ok(dir.join(name))
+    Ok(dir.path.join(name))
 }
 
 /// Lossy UTF-8. A cut start drops its partial first line.
@@ -129,6 +140,13 @@ mod tests {
     use std::time::{Duration, SystemTime};
 
     use super::*;
+
+    fn log_dir(dir: &Path) -> LogDir {
+        LogDir {
+            path: dir.to_path_buf(),
+            extensions: &["log"],
+        }
+    }
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("oxisort-logs-{name}-{}", std::process::id()));
@@ -155,11 +173,27 @@ mod tests {
         write(&dir, "Player.log", b"new!", 10);
         write(&dir, "notes.txt", b"x", 1);
         fs::create_dir(dir.join("folder.log")).expect("create folder");
-        let logs = list(&dir);
+        let logs = list(&log_dir(&dir));
         let names: Vec<&str> = logs.iter().map(|log| log.name.as_str()).collect();
         assert_eq!(names, ["Player.log", "Player-prev.log"]);
         assert_eq!(logs[0].size, 4);
-        assert!(list(&dir.join("missing")).is_empty());
+        assert!(list(&log_dir(&dir.join("missing"))).is_empty());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn lists_the_extensions_the_game_uses() {
+        let dir = temp_dir("extensions");
+        write(&dir, "console.txt", b"new", 10);
+        write(&dir, "ItemTracker.LOG", b"old", 100);
+        write(&dir, "notes.md", b"x", 1);
+        let txt_and_log = LogDir {
+            path: dir.clone(),
+            extensions: &["txt", "log"],
+        };
+        let names: Vec<String> = list(&txt_and_log).into_iter().map(|log| log.name).collect();
+        assert_eq!(names, ["console.txt", "ItemTracker.LOG"]);
+        assert!(resolve(&txt_and_log, "notes.md").is_err());
         let _ = fs::remove_dir_all(dir);
     }
 
@@ -167,7 +201,7 @@ mod tests {
     fn reads_a_listed_log_with_lossy_decoding() {
         let dir = temp_dir("read");
         write(&dir, "Player.log", b"ok \xff line\n", 1);
-        let content = read(&dir, "Player.log").expect("listed log is readable");
+        let content = read(&log_dir(&dir), "Player.log").expect("listed log is readable");
         assert_eq!(content.text, "ok \u{fffd} line\n");
         assert!(!content.truncated);
         assert_eq!(content.offset, 10);
@@ -182,7 +216,7 @@ mod tests {
         write(&dir, "secret.txt", b"x", 1);
         for name in ["../Player.log", "secret.txt", "missing.log", ""] {
             assert!(matches!(
-                read(&dir, name),
+                read(&log_dir(&dir), name),
                 Err(CommandError::Unavailable(_))
             ));
         }
@@ -195,7 +229,7 @@ mod tests {
         let line = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n";
         let lines = (MAX_LOG_BYTES as usize / line.len()) + 2000;
         write(&dir, "Player.log", line.repeat(lines).as_bytes(), 1);
-        let content = read(&dir, "Player.log").expect("large log is readable");
+        let content = read(&log_dir(&dir), "Player.log").expect("large log is readable");
         assert!(content.truncated);
         assert_eq!(content.size, (line.len() * lines) as u64);
         assert!(content.text.len() as u64 <= MAX_LOG_BYTES);
@@ -230,8 +264,8 @@ mod tests {
                 .and_then(|file| file.set_modified(UNIX_EPOCH + Duration::from_millis(millis)))
                 .expect("set subsecond timestamp");
         }
-        assert_eq!(list(&dir)[0].name, "Player.log");
-        assert_eq!(list(&dir)[0].modified_ms, 100_750);
+        assert_eq!(list(&log_dir(&dir))[0].name, "Player.log");
+        assert_eq!(list(&log_dir(&dir))[0].modified_ms, 100_750);
         let _ = fs::remove_dir_all(dir);
     }
 }
