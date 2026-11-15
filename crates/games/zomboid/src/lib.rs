@@ -10,6 +10,7 @@ mod layout;
 mod modinfo;
 mod paths;
 mod scanner;
+mod workshop;
 
 use oxisort_core::GameId;
 
