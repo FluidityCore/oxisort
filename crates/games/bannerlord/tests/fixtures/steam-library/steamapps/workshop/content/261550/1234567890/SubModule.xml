@@ -1,0 +1,10 @@
+<Module>
+  <Id value="test.workshop" />
+  <Name value="Test Workshop Mod" />
+  <Version value="v0.3.0" />
+  <ModuleType value="Community" />
+  <ModuleCategory value="Singleplayer" />
+  <DependedModules>
+    <DependedModule Id="Native" />
+  </DependedModules>
+</Module>

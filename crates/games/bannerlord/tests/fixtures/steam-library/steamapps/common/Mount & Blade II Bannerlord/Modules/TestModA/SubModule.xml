@@ -1,0 +1,15 @@
+<Module>
+  <Id value="test.mod.a" />
+  <Name value="Test Mod A" />
+  <Version value="v1.0.0" />
+  <ModuleType value="Community" />
+  <ModuleCategory value="Singleplayer" />
+  <DependedModules>
+    <DependedModule Id="test.lib" />
+    <DependedModule Id="Native" />
+  </DependedModules>
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="test.lib" order="LoadBeforeThis" />
+    <DependedModuleMetadata id="test.optional" order="LoadBeforeThis" optional="true" />
+  </DependedModuleMetadatas>
+</Module>

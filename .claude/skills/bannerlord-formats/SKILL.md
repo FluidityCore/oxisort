@@ -1,0 +1,170 @@
+---
+name: bannerlord-formats
+description: Reference for Mount & Blade II Bannerlord module formats, folder layout and official modules — SubModule.xml (game tags and DependedModuleMetadatas), LauncherData.xml, Version.xml, Workshop and Documents paths. Use whenever working in crates/games/bannerlord (scanner, active list read/write, path detection, sort rules, launch arguments) or answering questions about how Bannerlord modules are structured.
+---
+
+# Bannerlord formats
+
+Reference for the Bannerlord adapter (`crates/games/bannerlord`). None of this
+belongs in `crates/core`.
+
+**Rule:** if a fact you need isn't here, verify it first (a real install,
+https://docs.bannerlordmodding.com, or the BLSE / BUTR docs). Never invent
+it. When you confirm something new, add it to this file.
+
+Everything below was checked against a real Steam install of game v1.4.8
+(51 module folders, 4 Workshop items) unless it says otherwise.
+
+## SubModule.xml
+
+Each module is a folder with `SubModule.xml` at its root, with root
+`<Module>`. Fields are `<Tag value="…"/>` elements.
+
+| Field | Notes |
+|---|---|
+| `Id` | Unique id, e.g. `Bannerlord.Harmony`. Compared as written (case kept). |
+| `Name` | Display name |
+| `Version` | `v2.12.0`, `v1.4.8`; prefixed with `v` |
+| `ModuleType` | `Official`, `OfficialOptional` (`BirthAndDeath`, `FastMode`) or `Community`. Since game 1.8. |
+| `Official` | Older form of the above: `true` / `false` |
+| `ModuleCategory` | `Singleplayer` or `Multiplayer`. Since game 1.8. |
+| `SingleplayerModule` / `MultiplayerModule` | Older form of the above, as `true` / `false` |
+| `DefaultModule` | `true` on `SandBoxCore`, `Sandbox`, `CustomBattle`, `Multiplayer`; its exact effect isn't verified |
+| `Url`, `UpdateInfo` | Optional, e.g. `NexusMods:2018;GitHub:BUTR/...` |
+| `SubModules` | DLLs to load. Oxisort doesn't use them. |
+
+### Relations (game tags)
+
+- `DependedModules` / `DependedModule Id="…"`: load **before** this module.
+  Optional attributes: `DependentVersion="v1.4.8"` and `Optional="true"`. Both
+  `Optional` and `optional` spellings occur, so read attributes ignoring case.
+- `ModulesToLoadAfterThis` / `Module Id="…"`: load **after** this module (may
+  also carry `DependentVersion`).
+- `IncompatibleModules` / `Module Id="…"`: can't be enabled together.
+
+### DependedModuleMetadatas (community, read by BLSE and the BUTR launcher)
+
+`<DependedModuleMetadata id="…" order="…" version="…" optional="…" incompatible="…"/>`
+
+- `order`: `LoadBeforeThis` (the other module loads first) or `LoadAfterThis`
+  (the other module loads later).
+- `version`: may use a wildcard, e.g. `v1.0.0.*`.
+- `optional="true"`: affects the order only if installed.
+- `incompatible="true"`: a conflict, not a dependency.
+- Attribute order varies (`version` first in some files).
+
+Libraries such as ButterLib list `Native`, `SandBoxCore`… as `LoadAfterThis`:
+libraries load **before** the official modules.
+
+### How the adapter maps relations to core
+
+Core's `requires` means "loads first" (`Dependency { optional, required_version }`):
+
+| Source | Core |
+|---|---|
+| `DependedModule` | `requires`, with `Optional` → `optional` and `DependentVersion` → `required_version` |
+| Metadata `LoadBeforeThis` (or no `order`) | `requires`, with `optional` and `version` |
+| Metadata `LoadAfterThis` | `load_before` only, and removed from `requires` |
+| `ModulesToLoadAfterThis` | `load_before` |
+| `IncompatibleModules`, metadata `incompatible` | `incompatible_with` |
+
+The same id in both tags merges into one `Dependency`: required if either says
+so, keeping the first version. A non-optional `LoadAfterThis` entry is
+"required, but loads after me": putting it in `requires` makes a false cycle
+(seen: ButterLib → MCM → Native), so it only sets the order.
+
+## Versions
+
+`<type letter><numbers>`: `v1.4.8`, `e1.8.0`, `v1.4.8.119303`. Letters, oldest
+first, follow the game's `ApplicationVersionType`: `a` Alpha, `b` Beta, `e`
+Early Access, `v` Release, `d` Development. Missing parts count as 0; a `*`
+part in a requirement (`v1.0.0.*`) matches anything from there on.
+
+Seen in the real install and left uncompared (`compare_versions` returns
+`None`): `$gameversion$` (a placeholder some mods ship) and `1.4.*` (no letter).
+
+### Edge cases the scanner must handle
+
+- UTF-8 BOM (11 of 39 files in the real install).
+- Folders under `Modules/` with no `SubModule.xml` (left behind by Vortex or
+  half-uninstalled mods): report as a `MissingManifest` scan issue.
+- A module installed both in `Modules/` and from the Workshop: the scan keeps
+  both copies; which one the list uses is decided with the active list (#55).
+- Workshop items that only hold logs or saves, no `SubModule.xml`.
+- `Id = "…"` and `value ="…"` with spaces around `=` (valid XML).
+- The folder name isn't the id: the official `Sandbox` module lives in `Modules/SandBox`.
+- Multiplayer-only modules (the official `Multiplayer`): left out of the
+  singleplayer list.
+
+## Paths
+
+| What | Where |
+|---|---|
+| Game | `<library>/steamapps/common/Mount & Blade II Bannerlord` |
+| Official and local modules | `<game>/Modules/<folder>/SubModule.xml` (both live here) |
+| Workshop modules | `<library>/steamapps/workshop/content/261550/<workshop id>/SubModule.xml` |
+| Executable | `<game>/bin/Win64_Shipping_Client/Bannerlord.exe` |
+| Game version | `<game>/bin/Win64_Shipping_Client/Version.xml`: `<Version><Singleplayer Value="v1.4.8"/></Version>` |
+| Launcher settings | `<Documents>/Mount and Blade II Bannerlord/Configs/LauncherData.xml` |
+
+Steam app id: `261550`. The Documents folder can be redirected and localized
+(seen: `C:\Users\<user>\OneDrive\Documentos`), so it comes from the system's
+known folder, never `~/Documents` (resolving it is #55).
+
+Not verified yet: Proton on Linux keeps Documents in the Wine prefix
+(`steamapps/compatdata/261550/pfx/drive_c/users/steamuser/Documents`).
+
+## LauncherData.xml (active mod list)
+
+```xml
+<UserData>
+  <GameType>Singleplayer</GameType>
+  <SingleplayerData>
+    <ModDatas>
+      <UserModData>
+        <Id>Bannerlord.Harmony</Id>
+        <LastKnownVersion>v2.4.2.248</LastKnownVersion>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+    </ModDatas>
+  </SingleplayerData>
+  <MultiplayerData><ModDatas /></MultiplayerData>
+  <DLLCheckData>…</DLLCheckData>
+</UserData>
+```
+
+- Starts with a UTF-8 BOM.
+- `ModDatas` order is the load order; `IsSelected` marks the active modules.
+- The launcher leaves **duplicate ids** (seen: ButterLib and UIExtenderEx
+  twice). Keep the first occurrence.
+- `LastKnownVersion` has four parts (`v1.4.8.119303`), unlike `Version` in
+  `SubModule.xml`.
+- `MultiplayerData` and `DLLCheckData` must be preserved when writing.
+
+## Official modules
+
+`Native`, `SandBoxCore`, `Sandbox`, `StoryMode`, `CustomBattle` (`Official`,
+in the load order the launcher writes), the optional `BirthAndDeath` and
+`FastMode` (`OfficialOptional`), the `NavalDLC` DLC, and the multiplayer-only
+`Multiplayer`.
+
+Common libraries that load before them: `Bannerlord.Harmony`,
+`Bannerlord.ButterLib`, `Bannerlord.UIExtenderEx`, `Bannerlord.MBOptionScreen`
+(MCM).
+
+## Launching
+
+The game takes its modules on the command line, not from `LauncherData.xml`:
+
+```
+Bannerlord.exe /singleplayer _MODULES_*Bannerlord.Harmony*Native*SandBoxCore*…*_MODULES_
+```
+
+- Ids in load order, joined with `*`, between `_MODULES_*` and `*_MODULES_`.
+- Run it from `bin/Win64_Shipping_Client` (the executable's folder).
+- With BLSE installed, `Bannerlord.BLSE.Standalone.exe` sits next to it and
+  takes the same arguments; many mods need it. `Bannerlord.BLSE.Launcher.exe`
+  and `Bannerlord.BLSE.LauncherEx.exe` are launchers with their own UI.
+
+Not verified yet: what happens with a module id that contains a space, and
+whether starting the exe directly (without Steam running) keeps the arguments.

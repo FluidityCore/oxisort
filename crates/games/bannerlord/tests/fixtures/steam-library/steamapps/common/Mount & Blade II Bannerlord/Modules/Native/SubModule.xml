@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Module>
+	<Name value="Native"/>
+	<Id value="Native"/>
+	<Version value="v1.4.8"/>
+	<ModuleType value="Official"/>
+	<ModuleCategory value="Singleplayer"/>
+	<DependedModules/>
+</Module>
