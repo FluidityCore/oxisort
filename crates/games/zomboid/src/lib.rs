@@ -7,9 +7,11 @@
 mod adapter;
 mod default_txt;
 mod layout;
+mod logs;
 mod modinfo;
 mod paths;
 mod scanner;
+mod versions;
 mod workshop;
 
 use oxisort_core::GameId;

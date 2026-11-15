@@ -195,6 +195,10 @@ pub trait GameAdapter: Send + Sync {
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
+    /// Extensions of the log files in [`Self::log_dir`], without the dot.
+    fn log_extensions(&self) -> &'static [&'static str] {
+        &["log"]
+    }
     /// How to recognize the game's own kinds of log lines.
     fn log_rules(&self) -> LogRules {
         LogRules::default()
