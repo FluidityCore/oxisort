@@ -81,4 +81,12 @@ mods
 }
 ```
 
-Ids may contain spaces. Writing it is #52.
+Ids may contain spaces. The `maps` block is optional. Oxisort replaces only
+the `mods` block (backup first, keeping the file's line endings) and
+creates the file as above when the game never wrote it. Shared mod lists
+(import/export) use this same format, as `.txt`.
+
+## Load order
+
+No official mods. Order comes only from `require`, `loadModAfter` and
+`loadModBefore`; `incompatible` is a validation issue, not an order rule.

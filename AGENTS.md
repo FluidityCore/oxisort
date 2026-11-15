@@ -19,7 +19,7 @@ Tauri, with an architecture ready for more games later (e.g. Project Zomboid).
 crates/core            # generic domain: Mod, Dependency, LoadOrder, SortRules
 crates/platforms/steam  # Steam detection shared by games
 crates/games/rimworld  # RimWorld adapter, implements GameAdapter
-crates/games/zomboid   # Project Zomboid adapter (in progress: detection and scan)
+crates/games/zomboid   # Project Zomboid adapter, implements GameAdapter (not registered yet)
 crates/tools/steam-helper  # oxisort-steam-helper: MIT, the only Steamworks user
 src-tauri              # thin Tauri commands
 ui                     # React frontend
