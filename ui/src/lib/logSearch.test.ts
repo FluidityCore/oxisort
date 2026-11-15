@@ -4,7 +4,13 @@ import { collectEntries, groupEntries } from "./logEntries";
 import { classify, compileRules } from "./logLines";
 import { compileSearch, searchEntries, stepMatch } from "./logSearch";
 
-const MATCHER = compileRules({ key_conflicts: [], mod_problems: [], known_issues: [] });
+const MATCHER = compileRules({
+  key_conflicts: [],
+  mod_problems: [],
+  known_issues: [],
+  error_level: null,
+  warning_level: null,
+});
 const OPTIONS = { text: "error", caseSensitive: false, regex: false };
 const source = (...lines: string[]) => collectEntries(lines.map((text) => classify(text, MATCHER)));
 

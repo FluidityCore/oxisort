@@ -128,6 +128,7 @@ impl GameAdapter for RimWorld {
                 r"could not resolve cross-reference",
                 r"config error in",
             ],
+            ..LogRules::default()
         }
     }
 

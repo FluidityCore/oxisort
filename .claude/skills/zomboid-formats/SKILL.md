@@ -143,3 +143,8 @@ Each save is a folder `Saves/<mode>/<save>/` (modes: `Sandbox`,
 `mods.txt`. The adapter declares this with `save_folders()` (depth 2,
 `mods.txt`), so the app's latest-save comparison and daily saves backup
 work on folders; the newest save is the folder modified last.
+
+The adapter's `LogRules` set `error_level` (`^ERROR\s*:`) and
+`warning_level` (`^WARN\s*:`), so the viewer reads the level from the
+prefix instead of from words: `fmod: … No errors.` on a `LOG  :` line is
+info, and `WARN :` lines are warnings.

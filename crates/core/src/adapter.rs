@@ -162,6 +162,11 @@ pub struct LogRules {
     pub mod_problems: &'static [&'static str],
     /// Known problems whose explanations are supplied by the UI's translations.
     pub known_issues: &'static [KnownIssue],
+    /// Lines at error level, for games that mark each line's level (e.g.
+    /// `^ERROR\s*:`). Unset, a line is an error when it says "error" or "exception".
+    pub error_level: Option<&'static str>,
+    /// Lines at warning level; unset, a line is a warning when it says "warning".
+    pub warning_level: Option<&'static str>,
 }
 
 /// A game-provided, case-insensitive regular expression identifying a known problem.
