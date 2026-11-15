@@ -16,7 +16,7 @@ use oxisort_core::{GameAdapter, GamePaths};
 use crate::dates::civil_date;
 use crate::error::CommandError;
 use crate::process::create_zip;
-use crate::saves::newest_files;
+use crate::saves::{newest_files, newest_folders};
 use crate::settings::GameSettings;
 
 /// Saves backed up each day unless the user picks another number.
@@ -36,6 +36,8 @@ const DATE_LEN: usize = "YYYY-MM-DD".len();
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BackupJob {
     pub saves_dir: PathBuf,
+    /// Folder levels to each save, for games that keep a save per folder.
+    pub save_depth: Option<usize>,
     pub backups_dir: PathBuf,
     pub saves: usize,
     pub keep: usize,
@@ -112,10 +114,14 @@ pub fn run(job: &BackupJob, date: &str) -> Result<Option<PathBuf>, CommandError>
     if has_backup_for(&job.backups_dir, date) {
         return Ok(None);
     }
-    let saves = newest_files(&job.saves_dir, job.saves, |_| true);
+    let saves = match job.save_depth {
+        Some(depth) => newest_folders(&job.saves_dir, depth, job.saves),
+        None => newest_files(&job.saves_dir, job.saves, |_| true),
+    };
     let names: Vec<OsString> = saves
         .iter()
-        .filter_map(|path| path.file_name().map(OsString::from))
+        .filter_map(|path| path.strip_prefix(&job.saves_dir).ok())
+        .map(OsString::from)
         .collect();
     if names.is_empty() {
         return Ok(None);
@@ -158,6 +164,7 @@ pub fn job_for(
     let keep = options.backup_saves_keep.unwrap_or(DEFAULT_KEEP);
     Some(BackupJob {
         saves_dir: adapter.saves_dir(paths)?,
+        save_depth: adapter.save_folders().map(|folders| folders.depth),
         backups_dir: backups_dir(base, game_id),
         saves: saves as usize,
         keep: keep as usize,
@@ -256,10 +263,48 @@ mod tests {
     fn job(root: &Path, saves: usize) -> BackupJob {
         BackupJob {
             saves_dir: root.join("Saves"),
+            save_depth: None,
             backups_dir: root.join("backups"),
             saves,
             keep: 3,
         }
+    }
+
+    #[test]
+    fn games_with_a_folder_per_save_back_up_those_folders() {
+        let root = temp_dir("folders");
+        let job = BackupJob {
+            save_depth: Some(2),
+            ..job(&root, 5)
+        };
+        let save = job.saves_dir.join("Sandbox").join("Test save");
+        fs::create_dir_all(&save).expect("create save");
+        touch(&save, &["map_0_0.bin"]);
+        let archive = run(&job, "2026-10-28")
+            .expect("backed up")
+            .expect("a save to back up");
+        assert!(archive.is_file());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn zomboid_saves_are_folders_two_levels_down() {
+        let paths = GamePaths {
+            game_dir: "game".into(),
+            mod_roots: Vec::new(),
+            config_dir: Some("home/Zomboid".into()),
+        };
+        let adapter = oxisort_zomboid::Zomboid;
+        let job = job_for(
+            Path::new("config"),
+            "zomboid",
+            &settings(true),
+            &adapter,
+            &paths,
+        )
+        .expect("enabled backup has a job");
+        assert_eq!(job.saves_dir, Path::new("home/Zomboid").join("Saves"));
+        assert_eq!(job.save_depth, Some(2));
     }
 
     #[test]

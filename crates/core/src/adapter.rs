@@ -23,6 +23,16 @@ pub struct GamePaths {
     pub config_dir: Option<PathBuf>,
 }
 
+/// How a game keeps each saved game in a folder of its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SaveFolders {
+    /// Folder levels from the saves folder to each save: 1 for `Saves/<save>`,
+    /// 2 for `Saves/<mode>/<save>`.
+    pub depth: usize,
+    /// File inside a save that lists its mods, read with `parse_mod_list`.
+    pub mod_list: &'static str,
+}
+
 /// How an adapter links a private data folder to configuration and launch options.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InstanceData {
@@ -205,6 +215,10 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Folder holding the game's saved games, if known.
     fn saves_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
+        None
+    }
+    /// Set when each saved game is a folder rather than a file in [`Self::saves_dir`].
+    fn save_folders(&self) -> Option<SaveFolders> {
         None
     }
     /// Folder where mods installed outside the platform's workshop go so the game loads them
