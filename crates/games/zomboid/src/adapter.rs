@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, Mod, Pull, RuleSet,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod, Pull, RuleSet,
     ScanReport, SortRules, Tier,
 };
 
-use crate::{STEAM_APP_ID, default_txt, game_id, paths, scanner, versions};
+use crate::{STEAM_APP_ID, default_txt, game_id, logs, paths, scanner, versions};
 
 /// Launchers in the game folder.
 // ponytail: Windows only (verified on 42.21); add the Linux and macOS launchers once checked on an install.
@@ -30,6 +30,20 @@ impl GameAdapter for Zomboid {
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
+    }
+
+    /// `~/Zomboid` holds `console.txt`, the log of the last session; older
+    /// sessions sit in `~/Zomboid/Logs`.
+    fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
+        paths.config_dir.clone()
+    }
+
+    fn log_extensions(&self) -> &'static [&'static str] {
+        &["txt", "log"]
+    }
+
+    fn log_rules(&self) -> LogRules {
+        logs::log_rules()
     }
 
     /// `versionMin` / `versionMax` of each active mod; the builds it ships

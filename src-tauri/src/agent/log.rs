@@ -41,7 +41,7 @@ pub(super) fn execute(
 fn read(
     state: &AppState,
     key: &str,
-    dir: &std::path::Path,
+    dir: &logs::LogDir,
     args: ReadArgs,
 ) -> Result<Value, CommandError> {
     let kind = parse_kind(args.kind.as_deref())?;
@@ -66,7 +66,7 @@ fn read(
 fn problems(
     state: &AppState,
     key: &str,
-    dir: &std::path::Path,
+    dir: &logs::LogDir,
     file: Option<String>,
 ) -> Result<Value, CommandError> {
     let (file, truncated, entries) = load(state, key, dir, file)?;
@@ -86,7 +86,7 @@ fn problems(
 fn load(
     state: &AppState,
     key: &str,
-    dir: &std::path::Path,
+    dir: &logs::LogDir,
     file: Option<String>,
 ) -> Result<(String, bool, Vec<Entry>), CommandError> {
     let name = match file {

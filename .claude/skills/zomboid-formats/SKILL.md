@@ -91,6 +91,23 @@ creates the file as above when the game never wrote it. Shared mod lists
 No official mods. Order comes only from `require`, `loadModAfter` and
 `loadModBefore`; `incompatible` is a validation issue, not an order rule.
 
+## Logs
+
+`~/Zomboid/console.txt` is the last session's log; older ones are
+`~/Zomboid/Logs/<date>_DebugLog.txt` and `logs_<date>/` folders. Java
+crashes leave `hs_err_pid*.log` in the game folder. Every line starts with
+its level and subsystem:
+
+```
+WARN : Lua          f:0 at Lua((MOD:Some Mod)).file.lua> require("x") failed
+ERROR: General      f:0 at LuaManager.getFunctionObject > no such function "X.OnCreate".
+LOG  : Mod          f:0> mod "SomeMod" overrides media/lua/shared/translate/en/ui.json
+```
+
+`(MOD:<name>)` names the mod by its display name. `LOG : Mod … overrides`
+lines list every file a mod replaces (useful for conflict detection). The
+log folder lists `.txt` and `.log` files, so `version.txt` and option files
+show up there too.
 ## Version checks
 
 `supported_versions` holds the major builds a mod ships a `mod.info` for
