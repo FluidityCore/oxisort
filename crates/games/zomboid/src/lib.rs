@@ -2,13 +2,15 @@
 //!
 //! [`Zomboid`] implements [`oxisort_core::GameAdapter`]: detection, mod
 //! scanning and the main-menu active list (`~/Zomboid/mods/default.txt`).
-//! Save and server lists are #53. Registered in `src-tauri/src/state.rs`.
+//! Saved games and servers keep their own lists (`other_lists`). Registered in `src-tauri/src/state.rs`.
 
 mod adapter;
 mod default_txt;
+mod files;
 mod layout;
 mod logs;
 mod modinfo;
+mod other_lists;
 mod paths;
 mod scanner;
 mod versions;

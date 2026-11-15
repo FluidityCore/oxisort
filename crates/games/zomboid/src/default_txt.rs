@@ -18,13 +18,12 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{AdapterError, GamePaths};
 
+use crate::files::{io_error, malformed, write_with_backup};
+
 const FILE_NAME: &str = "default.txt";
-/// Timestamped backups kept next to the file; older ones are deleted.
-const BACKUPS_KEPT: usize = 10;
 
 /// Line range of the `mods { … }` block: the `mods` line to the `}` line.
 fn mods_block(lines: &[&str]) -> Option<(usize, usize)> {
@@ -97,86 +96,22 @@ pub fn read(paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {
         .map_err(|message| malformed(&path, message))
 }
 
-/// Backs up the current file, then writes through a temporary file and a
-/// rename so a crash can't leave a half-written list. Without a file there
-/// is nothing to back up, so this creates it.
+/// Replaces the `mods` block, backing up the file first. Without a file the
+/// game never wrote one, so this creates it.
 pub fn write(paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
     let path = file_path(paths)
         .ok_or_else(|| malformed(Path::new(FILE_NAME), "no Zomboid user folder".into()))?;
     let updated = match fs::read_to_string(&path) {
-        Ok(text) => {
-            backup(&path)?;
-            replace(&text, ids)
-        }
+        Ok(text) => replace(&text, ids),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => render(ids),
         Err(error) => return Err(io_error(&path, error)),
     };
-    persist(&path, &updated)?;
-    prune_backups(&path);
-    Ok(())
+    write_with_backup(&path, &updated)
 }
 
 fn file_path(paths: &GamePaths) -> Option<PathBuf> {
     let user_dir = paths.config_dir.as_ref()?;
     Some(user_dir.join("mods").join(FILE_NAME))
-}
-
-// ponytail: persist, backup and prune_backups copy RimWorld's modsconfig.rs; sharing them is #189.
-fn persist(path: &Path, content: &str) -> Result<(), AdapterError> {
-    if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(|e| io_error(dir, e))?;
-    }
-    let temp = path.with_extension("txt.tmp");
-    fs::write(&temp, content).map_err(|e| io_error(&temp, e))?;
-    fs::rename(&temp, path).map_err(|e| io_error(path, e))
-}
-
-fn backup(path: &Path) -> Result<(), AdapterError> {
-    let stamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis());
-    let target = path.with_file_name(format!("{FILE_NAME}.{stamp}.bak"));
-    fs::copy(path, &target)
-        .map(|_| ())
-        .map_err(|e| io_error(&target, e))
-}
-
-/// Keeps the newest backups. Failing to delete an old one isn't an error.
-fn prune_backups(path: &Path) {
-    let Some(dir) = path.parent() else { return };
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
-    };
-    let prefix = format!("{FILE_NAME}.");
-    let mut backups: Vec<PathBuf> = entries
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&prefix) && n.ends_with(".bak"))
-        })
-        .collect();
-    // Timestamps have the same width for centuries, so names sort by age.
-    backups.sort();
-    let excess = backups.len().saturating_sub(BACKUPS_KEPT);
-    for old in backups.into_iter().take(excess) {
-        let _ = fs::remove_file(old);
-    }
-}
-
-fn io_error(path: &Path, error: std::io::Error) -> AdapterError {
-    AdapterError::Io {
-        path: path.to_path_buf(),
-        message: error.to_string(),
-    }
-}
-
-fn malformed(path: &Path, message: String) -> AdapterError {
-    AdapterError::Malformed {
-        path: path.to_path_buf(),
-        message,
-    }
 }
 
 #[cfg(test)]

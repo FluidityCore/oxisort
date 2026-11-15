@@ -56,6 +56,7 @@ type ToolbarProps = ModExchangeProps & {
   onEditRules: () => void;
   onImport: () => void;
   onImportSave: () => void;
+  onSaveInto?: () => void;
   onAppend: () => void;
   onExport: () => void;
   onCopy: () => void;
@@ -122,6 +123,7 @@ function ToolbarMenus(props: ToolbarProps) {
         onImportSave={props.onImportSave}
         onAppend={props.onAppend}
         onExport={props.onExport}
+        onSaveInto={props.onSaveInto}
         onCopy={props.onCopy}
         onHistory={props.onHistory}
         onImportLink={props.onImportLink}

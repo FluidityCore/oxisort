@@ -52,6 +52,8 @@
     "appended_other": "Appended {{count}} mods. Save to apply them to the game.",
     "exported_one": "Exported {{count}} mods to {{path}}",
     "exported_other": "Exported {{count}} mods to {{path}}",
+    "savedInto_one": "Saved {{count}} mods into {{path}}",
+    "savedInto_other": "Saved {{count}} mods into {{path}}",
     "copied_one": "Copied {{count}} mods to the clipboard",
     "copied_other": "Copied {{count}} mods to the clipboard"
   },

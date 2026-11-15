@@ -28,6 +28,7 @@
   "list": {
     "import": "Importieren",
     "export": "Liste exportieren…",
+    "saveInto": "Liste in Spielstand oder Server speichern…",
     "history": "Verlauf…",
     "append": "Aus Datei anhängen…",
     "copy": "Liste in die Zwischenablage kopieren",
