@@ -320,6 +320,24 @@ pub trait GameAdapter: Send + Sync {
     }
     /// File type for importing and exporting mod lists.
     fn mod_list_filter(&self) -> FileFilter;
+    /// File type of the other mod lists the game keeps besides its active one
+    /// (a saved game's, a server's), if it keeps any.
+    fn other_list_filter(&self) -> Option<FileFilter> {
+        None
+    }
+    /// Writes `ids` into one of those other lists at `path`, changing only its
+    /// mods; `mods` are the installed ones. A file it doesn't recognize is left untouched.
+    fn write_other_list(
+        &self,
+        path: &Path,
+        _ids: &[String],
+        _mods: &[Mod],
+    ) -> Result<(), AdapterError> {
+        Err(AdapterError::Malformed {
+            path: path.to_path_buf(),
+            message: "this game keeps no other mod lists".into(),
+        })
+    }
     /// Mod ids in load order from a shared mod list file.
     fn parse_mod_list(&self, text: &str) -> Result<Vec<String>, AdapterError>;
     /// A mod list file with `ids` in load order, readable by [`Self::parse_mod_list`].

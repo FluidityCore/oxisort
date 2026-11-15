@@ -28,6 +28,7 @@
   "list": {
     "import": "İçe aktar",
     "export": "Listeyi dışa aktar…",
+    "saveInto": "Listeyi bir kayda veya sunucuya kaydet…",
     "history": "Geçmiş…",
     "append": "Dosyadan ekle…",
     "copy": "Listeyi panoya kopyala",

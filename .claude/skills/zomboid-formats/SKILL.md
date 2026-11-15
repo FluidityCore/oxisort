@@ -91,6 +91,19 @@ creates the file as above when the game never wrote it. Shared mod lists
 No official mods. Order comes only from `require`, `loadModAfter` and
 `loadModBefore`; `incompatible` is a validation issue, not an order rule.
 
+## Save and server lists
+
+A saved game's `Saves/<mode>/<save>/mods.txt` uses the `default.txt`
+format. A server's `Server/<name>.ini` is `key=value` with CRLF; its lists
+are `;`-separated: `Mods=ModA;ModB`, `WorkshopItems=111;222`, `Map=…`.
+`Server/__backup__*` files are the game's own backups.
+
+The app's main list stays `default.txt`. "Import from a save…" reads a
+`mods.txt` or an `.ini`; "Save list into a save or server…" replaces only
+the `mods` block, or the `Mods=` and `WorkshopItems=` lines (items of the
+active Workshop mods, once each, in load order, plus existing items no
+installed mod comes from), after a backup. `Map=` is
+left as it is.
 ## Workshop updates
 
 `<steamapps>/workshop/appworkshop_108600.acf` holds each installed item's

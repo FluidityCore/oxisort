@@ -56,6 +56,9 @@
     "exported_one": "Se exportó {{count}} mod a {{path}}",
     "exported_other": "Se exportaron {{count}} mods a {{path}}",
     "exported_many": "Se exportaron {{count}} mods a {{path}}",
+    "savedInto_one": "Se guardó {{count}} mod en {{path}}",
+    "savedInto_other": "Se guardaron {{count}} mods en {{path}}",
+    "savedInto_many": "Se guardaron {{count}} mods en {{path}}",
     "copied_one": "Se copió {{count}} mod al portapapeles",
     "copied_other": "Se copiaron {{count}} mods al portapapeles",
     "copied_many": "Se copiaron {{count}} mods al portapapeles"
