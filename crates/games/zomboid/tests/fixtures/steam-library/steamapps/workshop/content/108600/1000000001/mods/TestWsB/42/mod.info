@@ -1,0 +1,4 @@
+name=Test Workshop B
+id=TestWsB
+require=\TestWsA
+versionMin=42.0.0

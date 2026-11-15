@@ -2974,6 +2974,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxisort-zomboid"
+version = "0.1.1"
+dependencies = [
+ "oxisort-core",
+ "oxisort-steam",
+ "rayon",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "pango"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
