@@ -480,7 +480,7 @@ export const commands = {
 	listLogs: (gameId: string) => typedError<LogFile[], CommandError>(__TAURI_INVOKE("list_logs", { gameId })),
 	/**  One of the files [`list_logs`] returns. Only its end if it is very large. */
 	readLog: (gameId: string, name: string) => typedError<LogContent, CommandError>(__TAURI_INVOKE("read_log", { gameId, name })),
-	logRules: (gameId: string) => typedError<LogRules, CommandError>(__TAURI_INVOKE("log_rules", { gameId })),
+	logRules: (gameId: string) => typedError<LogRules_Serialize, CommandError>(__TAURI_INVOKE("log_rules", { gameId })),
 	/**
 	 *  Starts following the log `name` from byte `offset` (a [`read_log`] result's
 	 *  `offset`) and returns at once. The lines written since arrive on
@@ -1511,10 +1511,32 @@ export type LogFile = {
  *  The patterns (case-insensitive regular expressions) that recognize the
  *  game's own kinds of log lines.
  */
-export type LogRules = {
+export type LogRules = LogRules_Serialize | LogRules_Deserialize;
+
+/**
+ *  The patterns (case-insensitive regular expressions) that recognize the
+ *  game's own kinds of log lines.
+ */
+export type LogRules_Deserialize = {
 	key_conflicts: string[],
 	mod_problems: string[],
 	known_issues: KnownIssue[],
+	/**  Lines at error level when the game marks levels itself; else the generic words. */
+	error_level?: string | null,
+	warning_level?: string | null,
+};
+
+/**
+ *  The patterns (case-insensitive regular expressions) that recognize the
+ *  game's own kinds of log lines.
+ */
+export type LogRules_Serialize = {
+	key_conflicts: string[],
+	mod_problems: string[],
+	known_issues: KnownIssue[],
+	/**  Lines at error level when the game marks levels itself; else the generic words. */
+	error_level: string | null,
+	warning_level: string | null,
 };
 
 /**

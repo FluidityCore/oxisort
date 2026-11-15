@@ -114,3 +114,19 @@ test("exported lines get their time in front only when asked and not already in 
     "[07:03:09] Loading mod Harmony\n[12:00:00] own time\nno time\n",
   );
 });
+
+test("a game that marks levels itself replaces the generic words", () => {
+  const zomboid = compileRules({
+    known_issues: [],
+    key_conflicts: [],
+    mod_problems: [],
+    error_level: String.raw`^ERROR\s*:`,
+    warning_level: String.raw`^WARN\s*:`,
+  });
+  const levels = [
+    'WARN : Lua          f:0 at test.lua> require("x") failed',
+    "LOG  : General      f:0> fmod: result: No errors.",
+    "ERROR: General      f:0 at Test > broken",
+  ].map((line) => classify(line, zomboid).level);
+  expect(levels).toEqual(["warning", "info", "error"]);
+});

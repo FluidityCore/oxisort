@@ -45,6 +45,9 @@ export type LogMatcher = {
   keyConflicts: RegExp[];
   modProblems: RegExp[];
   knownIssues: { id: string; pattern: RegExp }[];
+  /** The game's own level patterns; null keeps the generic words. */
+  errorLevel: RegExp | null;
+  warningLevel: RegExp | null;
 };
 
 // Generic patterns shared by Unity and .NET logs; no game-specific wording.
@@ -62,13 +65,16 @@ export function compileRules(rules: LogRules): LogMatcher {
       id,
       pattern: new RegExp(pattern, "i"),
     })),
+    errorLevel: rules.error_level ? new RegExp(rules.error_level, "i") : null,
+    warningLevel: rules.warning_level ? new RegExp(rules.warning_level, "i") : null,
   };
 }
 
-/** How a log line should be highlighted: errors win over warnings. */
-export function logLevel(line: string): LogLevel {
-  if (ERROR_PATTERN.test(line)) return "error";
-  return WARNING_PATTERN.test(line) ? "warning" : "info";
+/** How a log line should be highlighted: errors win over warnings. The game's
+ * own level patterns, when it has them, replace the generic words. */
+export function logLevel(line: string, matcher?: LogMatcher): LogLevel {
+  if ((matcher?.errorLevel ?? ERROR_PATTERN).test(line)) return "error";
+  return (matcher?.warningLevel ?? WARNING_PATTERN).test(line) ? "warning" : "info";
 }
 
 // A clock time inside the line, as some mods write: `[12:34:56]`, `12:34:56.789 …`.
@@ -91,7 +97,7 @@ export function classify(text: string, matcher: LogMatcher, arrived: Date | null
   return {
     text,
     lower: text.toLowerCase(),
-    level: logLevel(text),
+    level: logLevel(text, matcher),
     exception: EXCEPTION_PATTERN.test(text),
     keyConflict: matcher.keyConflicts.some((pattern) => pattern.test(text)),
     modProblem: matcher.modProblems.some((pattern) => pattern.test(text)),
