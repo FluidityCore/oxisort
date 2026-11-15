@@ -68,12 +68,16 @@ fn version_dirs(dir: &Path) -> Vec<(Vec<u32>, String)> {
 
 /// `version` is at most `game`, missing parts counting as 0 (`42.0` fits `42`).
 fn not_above(version: &[u32], game: &[u32]) -> bool {
-    let len = version.len().max(game.len());
+    compare_parts(version, game).is_le()
+}
+
+/// Compares version parts, missing ones counting as 0.
+pub(crate) fn compare_parts(a: &[u32], b: &[u32]) -> std::cmp::Ordering {
     let part = |parts: &[u32], i: usize| parts.get(i).copied().unwrap_or(0);
-    (0..len)
-        .map(|i| part(version, i).cmp(&part(game, i)))
+    (0..a.len().max(b.len()))
+        .map(|i| part(a, i).cmp(&part(b, i)))
         .find(|order| order.is_ne())
-        .is_none_or(|order| order.is_lt())
+        .unwrap_or(std::cmp::Ordering::Equal)
 }
 
 /// `42.20.1` -> `[42, 20, 1]`; `None` unless every part is a number.
