@@ -22,8 +22,20 @@ type Action =
   | { type: "append"; text: string; matcher: LogMatcher; at: Date };
 
 const EMPTY: LogLines = { lines: [], stats: EMPTY_STATS, firstLine: 1 };
-const NO_RULES: LogMatcher = { keyConflicts: [], modProblems: [], knownIssues: [] };
-const NO_PATTERNS: LogRules = { key_conflicts: [], mod_problems: [], known_issues: [] };
+const NO_RULES: LogMatcher = {
+  keyConflicts: [],
+  modProblems: [],
+  knownIssues: [],
+  errorLevel: null,
+  warningLevel: null,
+};
+const NO_PATTERNS: LogRules = {
+  key_conflicts: [],
+  mod_problems: [],
+  known_issues: [],
+  error_level: null,
+  warning_level: null,
+};
 
 function reduce(state: LogLines, action: Action): LogLines {
   const arrived = action.type === "append" ? action.at : null;

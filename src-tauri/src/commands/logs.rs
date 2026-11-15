@@ -31,6 +31,9 @@ pub struct LogRules {
     pub key_conflicts: Vec<String>,
     pub mod_problems: Vec<String>,
     pub known_issues: Vec<KnownIssue>,
+    /// Lines at error level when the game marks levels itself; else the generic words.
+    pub error_level: Option<String>,
+    pub warning_level: Option<String>,
 }
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -78,6 +81,8 @@ pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules
                 pattern: issue.pattern.into(),
             })
             .collect(),
+        error_level: rules.error_level.map(String::from),
+        warning_level: rules.warning_level.map(String::from),
     })
 }
 

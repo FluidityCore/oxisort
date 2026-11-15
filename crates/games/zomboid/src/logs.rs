@@ -21,6 +21,9 @@ pub(crate) fn log_rules() -> LogRules {
             },
         ],
         key_conflicts: &[],
+        // The level opens each line; `LOG  :` lines are info even when they say "error".
+        error_level: Some(r"^ERROR\s*:"),
+        warning_level: Some(r"^WARN\s*:"),
         mod_problems: &[
             r"\(MOD:[^)]+\)",
             r"^ERROR: Lua\b",

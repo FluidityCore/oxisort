@@ -153,4 +153,15 @@ fn zomboid_rules_flag_mod_lines_and_known_issues() {
         .collect();
     assert_eq!(flagged, [2, 5]);
     assert_eq!(entries[1].mods, ["TestModA"]);
+    let levels: Vec<Level> = entries.iter().map(|entry| entry.level).collect();
+    assert_eq!(
+        levels,
+        [
+            Level::Info,
+            Level::Warning,
+            Level::Error,
+            Level::Info,
+            Level::Error
+        ]
+    );
 }
