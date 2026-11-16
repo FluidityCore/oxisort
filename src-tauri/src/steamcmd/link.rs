@@ -4,6 +4,7 @@
 //!
 //! Adapted from RimSort app/utils/steam/steamcmd/wrapper.py (GPL-3.0).
 
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -13,8 +14,11 @@ use oxisort_core::GameAdapter;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     Link,
-    /// Something already has the item's name in the mods folder: left alone.
+    /// The link already points at the downloaded folder.
     AlreadyThere,
+    /// A different folder already has the name in the mods folder: left
+    /// alone, and that copy is the one the game keeps loading.
+    NameTaken,
     /// SteamCMD has no folder for the item, or nothing in it to link.
     NoContent,
 }
@@ -29,13 +33,23 @@ pub struct Planned {
     pub action: Action,
 }
 
-fn decide(target_is_dir: bool, link_taken: bool) -> Action {
+fn decide(target_is_dir: bool, link_taken: bool, same_folder: bool) -> Action {
     if !target_is_dir {
         Action::NoContent
-    } else if link_taken {
+    } else if !link_taken {
+        Action::Link
+    } else if same_folder {
         Action::AlreadyThere
     } else {
-        Action::Link
+        Action::NameTaken
+    }
+}
+
+/// Whether `link` already leads to `target`.
+fn leads_to(link: &Path, target: &Path) -> bool {
+    match (fs::canonicalize(link), fs::canonicalize(target)) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => false,
     }
 }
 
@@ -82,7 +96,7 @@ fn planned(id: &str, link: PathBuf, target: PathBuf) -> Planned {
     let taken = link.symlink_metadata().is_ok();
     Planned {
         id: id.to_string(),
-        action: decide(target.is_dir(), taken),
+        action: decide(target.is_dir(), taken, leads_to(&link, &target)),
         link,
         target,
     }
@@ -150,10 +164,11 @@ mod tests {
 
     #[test]
     fn decides_by_what_exists() {
-        assert_eq!(decide(true, false), Action::Link);
-        assert_eq!(decide(true, true), Action::AlreadyThere);
-        assert_eq!(decide(false, false), Action::NoContent);
-        assert_eq!(decide(false, true), Action::NoContent);
+        assert_eq!(decide(true, false, false), Action::Link);
+        assert_eq!(decide(true, true, true), Action::AlreadyThere);
+        assert_eq!(decide(true, true, false), Action::NameTaken);
+        assert_eq!(decide(false, false, false), Action::NoContent);
+        assert_eq!(decide(false, true, false), Action::NoContent);
     }
 
     #[test]
@@ -170,7 +185,8 @@ mod tests {
             .collect();
         assert_eq!(
             actions,
-            [Action::Link, Action::AlreadyThere, Action::NoContent]
+            // mods/2 is a folder of its own, not a link to the download.
+            [Action::Link, Action::NameTaken, Action::NoContent]
         );
         assert_eq!(
             plan(&content, &mods, &ids, &RimWorld)[0].link,
