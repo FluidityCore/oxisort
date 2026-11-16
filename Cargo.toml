@@ -19,6 +19,7 @@ repository = "https://github.com/FluidityCore/oxisort"
 
 [workspace.dependencies]
 oxisort-core = { path = "crates/core" }
+oxisort-bannerlord = { path = "crates/games/bannerlord" }
 oxisort-gog = { path = "crates/platforms/gog" }
 oxisort-rimworld = { path = "crates/games/rimworld" }
 oxisort-steam = { path = "crates/platforms/steam" }
