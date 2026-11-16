@@ -4,8 +4,8 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RemoteVersion, RuleSet, ScanReport,
-    SortRules,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, LogRules, RemoteVersion,
+    RuleSet, ScanReport, SortRules,
 };
 
 use crate::{STEAM_APP_ID, game_id, launcher_data, paths, rules, scanner, version, workshop};
@@ -42,6 +42,40 @@ impl GameAdapter for Bannerlord {
 
     fn workshop_item_links(&self, item_dir: &Path, item_id: &str) -> Vec<(PathBuf, String)> {
         workshop::item_links(item_dir, item_id)
+    }
+
+    /// `<Documents>/Mount and Blade II Bannerlord/Game Saves`, next to `Configs`.
+    fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
+        Some(paths.config_dir.as_deref()?.parent()?.join("Game Saves"))
+    }
+
+    fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
+        paths::logs_dir()
+    }
+
+    fn log_extensions(&self) -> &'static [&'static str] {
+        &["txt", "log"]
+    }
+
+    /// Patterns seen in real `rgl_log_*.txt` files (game v1.4.8).
+    fn log_rules(&self) -> LogRules {
+        LogRules {
+            known_issues: &[
+                KnownIssue {
+                    id: "duplicate_def",
+                    pattern: r"duplicate key sequence",
+                },
+                KnownIssue {
+                    id: "cross_reference",
+                    pattern: r"Unable to find item to add dependency",
+                },
+            ],
+            mod_problems: &[
+                r"duplicate key sequence",
+                r"Unable to find item to add dependency",
+            ],
+            ..LogRules::default()
+        }
     }
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
@@ -169,6 +203,13 @@ mod tests {
                 .executable(&paths)
                 .is_some_and(|p| p.ends_with("Bannerlord.BLSE.Standalone.exe"))
         );
+    }
+
+    #[test]
+    fn saves_sit_next_to_the_configs_folder() {
+        let docs = PathBuf::from("Documents").join("Mount and Blade II Bannerlord");
+        let paths = crate::paths_for_game("game".into(), Some(docs.join("Configs")));
+        assert_eq!(Bannerlord.saves_dir(&paths), Some(docs.join("Game Saves")));
     }
 
     #[test]

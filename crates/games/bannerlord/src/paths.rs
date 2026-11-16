@@ -62,6 +62,21 @@ pub(crate) fn user_dir() -> Option<PathBuf> {
     Some(crate::documents::documents_dir()?.join("Mount and Blade II Bannerlord"))
 }
 
+/// `<ProgramData>/Mount and Blade II Bannerlord/logs`, holding `rgl_log_*.txt`.
+/// With `OXISORT_HOME` set (tests, e2e) it is under `<home>/ProgramData`.
+pub(crate) fn logs_dir() -> Option<PathBuf> {
+    let sandbox = std::env::var_os("OXISORT_HOME").filter(|home| !home.is_empty());
+    let program_data = match sandbox {
+        Some(home) => PathBuf::from(home).join("ProgramData"),
+        None => PathBuf::from(std::env::var_os("PROGRAMDATA")?),
+    };
+    Some(
+        program_data
+            .join("Mount and Blade II Bannerlord")
+            .join("logs"),
+    )
+}
+
 /// The client folder, holding the executable and `Version.xml`.
 pub(crate) fn client_bin(game_dir: &Path) -> PathBuf {
     game_dir.join("bin").join("Win64_Shipping_Client")
