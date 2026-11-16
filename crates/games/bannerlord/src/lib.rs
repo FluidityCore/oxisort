@@ -12,6 +12,7 @@ mod rules;
 mod scanner;
 mod submodule;
 mod version;
+mod workshop;
 
 use oxisort_core::GameId;
 

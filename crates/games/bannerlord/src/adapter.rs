@@ -4,10 +4,11 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RemoteVersion, RuleSet, ScanReport,
+    SortRules,
 };
 
-use crate::{game_id, launcher_data, paths, rules, scanner, version};
+use crate::{STEAM_APP_ID, game_id, launcher_data, paths, rules, scanner, version, workshop};
 
 /// In `bin/Win64_Shipping_Client`, the first one present wins.
 const EXECUTABLES: [&str; 2] = ["Bannerlord.BLSE.Standalone.exe", "Bannerlord.exe"];
@@ -21,6 +22,26 @@ impl GameAdapter for Bannerlord {
 
     fn display_name(&self) -> &'static str {
         "Mount & Blade II: Bannerlord"
+    }
+
+    fn steam_app_id(&self) -> Option<u32> {
+        Some(STEAM_APP_ID)
+    }
+
+    /// `<game>/Modules`, where official and local modules live together.
+    fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
+        Some(paths.game_dir.join("Modules"))
+    }
+
+    fn installed_remote_versions(
+        &self,
+        paths: &GamePaths,
+    ) -> Result<Vec<RemoteVersion>, AdapterError> {
+        workshop::remote_versions(paths, &self.scan_mods(paths).mods)
+    }
+
+    fn workshop_item_links(&self, item_dir: &Path, item_id: &str) -> Vec<(PathBuf, String)> {
+        workshop::item_links(item_dir, item_id)
     }
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
