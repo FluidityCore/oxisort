@@ -129,5 +129,6 @@
   "openChangelog": "Değişiklik günlüğünü aç",
   "openWorkshop": "Workshop sayfasını aç",
   "updatedAgo_one": "{{count}} gün önce güncellendi",
-  "updatedAgo_other": "{{count}} gün önce güncellendi"
+  "updatedAgo_other": "{{count}} gün önce güncellendi",
+  "crashFile": "Çökme"
 }

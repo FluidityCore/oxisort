@@ -128,5 +128,6 @@
   "updatedAfterSave": "마지막 저장 이후 업데이트됨",
   "openChangelog": "변경 내역 열기",
   "openWorkshop": "Workshop 페이지 열기",
-  "updatedAgo_other": "{{count}}일 전에 업데이트됨"
+  "updatedAgo_other": "{{count}}일 전에 업데이트됨",
+  "crashFile": "충돌"
 }

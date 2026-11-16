@@ -23,6 +23,15 @@ pub struct GamePaths {
     pub config_dir: Option<PathBuf>,
 }
 
+/// Crash reports a game leaves outside its log folder: the files of `dir`
+/// whose names start with `prefix` and have one of the log extensions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CrashFiles {
+    pub dir: PathBuf,
+    /// Start of their file names, e.g. `hs_err_pid`.
+    pub prefix: &'static str,
+}
+
 /// How a game keeps each saved game in a folder of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SaveFolders {
@@ -213,6 +222,10 @@ pub trait GameAdapter: Send + Sync {
     /// Extensions of the log files in [`Self::log_dir`], without the dot.
     fn log_extensions(&self) -> &'static [&'static str] {
         &["log"]
+    }
+    /// Crash reports the game leaves outside [`Self::log_dir`], if any.
+    fn crash_files(&self, _paths: &GamePaths) -> Option<CrashFiles> {
+        None
     }
     /// How to recognize the game's own kinds of log lines.
     fn log_rules(&self) -> LogRules {

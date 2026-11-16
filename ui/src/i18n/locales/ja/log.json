@@ -128,5 +128,6 @@
   "updatedAfterSave": "最後のセーブ後に更新",
   "openChangelog": "変更履歴を開く",
   "openWorkshop": "Workshopページを開く",
-  "updatedAgo_other": "{{count}}日前に更新"
+  "updatedAgo_other": "{{count}}日前に更新",
+  "crashFile": "クラッシュ"
 }

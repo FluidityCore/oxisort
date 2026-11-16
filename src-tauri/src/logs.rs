@@ -6,6 +6,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
+use oxisort_core::CrashFiles;
 use serde::Serialize;
 
 use crate::error::CommandError;
@@ -22,6 +23,8 @@ pub struct LogFile {
     pub modified: u64,
     /// Milliseconds since the Unix epoch, for comparing against a launch time.
     pub modified_ms: u64,
+    /// A crash report from outside the log folder (see [`CrashFiles`]).
+    pub crash: bool,
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
@@ -42,17 +45,21 @@ pub struct LogDir {
     pub path: PathBuf,
     /// Without the dot, e.g. `log`.
     pub extensions: &'static [&'static str],
+    /// Crash reports listed with the logs, from another folder.
+    pub crashes: Option<CrashFiles>,
 }
 
-/// The log files directly inside `dir`, newest first. Empty if it can't be read.
+/// The log files directly inside `dir`, then its crash reports, newest first.
+/// A crash report named like a log is left out. Empty if nothing can be read.
 pub fn list(dir: &LogDir) -> Vec<LogFile> {
-    let Ok(entries) = fs::read_dir(&dir.path) else {
-        return Vec::new();
-    };
-    let mut logs: Vec<LogFile> = entries
-        .filter_map(Result::ok)
-        .filter_map(|entry| log_file(&entry, dir.extensions))
-        .collect();
+    let mut logs = files_in(&dir.path, dir.extensions, None);
+    if let Some(crashes) = &dir.crashes {
+        for crash in files_in(&crashes.dir, dir.extensions, Some(crashes.prefix)) {
+            if !logs.iter().any(|log| log.name == crash.name) {
+                logs.push(crash);
+            }
+        }
+    }
     logs.sort_by(|a, b| {
         b.modified_ms
             .cmp(&a.modified_ms)
@@ -61,7 +68,25 @@ pub fn list(dir: &LogDir) -> Vec<LogFile> {
     logs
 }
 
-fn log_file(entry: &fs::DirEntry, extensions: &[&str]) -> Option<LogFile> {
+/// The files of `folder` with one of `extensions`; with `crash_prefix`, only
+/// those whose names start with it, marked as crash reports.
+fn files_in(folder: &Path, extensions: &[&str], crash_prefix: Option<&str>) -> Vec<LogFile> {
+    let Ok(entries) = fs::read_dir(folder) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            crash_prefix.is_none_or(|prefix| {
+                let name = entry.file_name().to_string_lossy().to_lowercase();
+                name.starts_with(&prefix.to_lowercase())
+            })
+        })
+        .filter_map(|entry| log_file(&entry, extensions, crash_prefix.is_some()))
+        .collect()
+}
+
+fn log_file(entry: &fs::DirEntry, extensions: &[&str], crash: bool) -> Option<LogFile> {
     let name = entry.file_name().into_string().ok()?;
     let extension = Path::new(&name).extension()?.to_str()?;
     if !extensions
@@ -77,6 +102,7 @@ fn log_file(entry: &fs::DirEntry, extensions: &[&str]) -> Option<LogFile> {
         size: meta.len(),
         modified: modified.as_secs(),
         modified_ms: modified.as_millis() as u64,
+        crash,
     })
 }
 
@@ -117,12 +143,17 @@ fn count_newlines(file: &mut File, bytes: u64) -> std::io::Result<u64> {
 
 /// The path of the listed log `name` in `dir`. Never a path outside it.
 pub fn resolve(dir: &LogDir, name: &str) -> Result<PathBuf, CommandError> {
-    if !list(dir).iter().any(|log| log.name == name) {
-        return Err(CommandError::Unavailable(format!(
+    let listed = list(dir).into_iter().find(|log| log.name == name);
+    let crash_dir = dir.crashes.as_ref().map(|crashes| &crashes.dir);
+    match listed {
+        Some(log) if log.crash => crash_dir
+            .map(|folder| folder.join(name))
+            .ok_or_else(|| CommandError::Unavailable(format!("{name} is not a log file"))),
+        Some(_) => Ok(dir.path.join(name)),
+        None => Err(CommandError::Unavailable(format!(
             "{name} is not a log file"
-        )));
+        ))),
     }
-    Ok(dir.path.join(name))
 }
 
 /// Lossy UTF-8. A cut start drops its partial first line.
@@ -145,6 +176,7 @@ mod tests {
         LogDir {
             path: dir.to_path_buf(),
             extensions: &["log"],
+            crashes: None,
         }
     }
 
@@ -190,6 +222,7 @@ mod tests {
         let txt_and_log = LogDir {
             path: dir.clone(),
             extensions: &["txt", "log"],
+            crashes: None,
         };
         let names: Vec<String> = list(&txt_and_log).into_iter().map(|log| log.name).collect();
         assert_eq!(names, ["console.txt", "ItemTracker.LOG"]);
@@ -266,6 +299,41 @@ mod tests {
         }
         assert_eq!(list(&log_dir(&dir))[0].name, "Player.log");
         assert_eq!(list(&log_dir(&dir))[0].modified_ms, 100_750);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn crash_reports_from_another_folder_are_listed_and_read_there() {
+        let dir = temp_dir("crashes");
+        let game = dir.join("game");
+        fs::create_dir_all(&game).expect("create game folder");
+        write(&dir, "console.txt", b"log", 10);
+        write(&game, "hs_err_pid123.log", b"crash", 5);
+        write(&game, "ProjectZomboid64.exe.log", b"not a crash", 1);
+        let logs = LogDir {
+            path: dir.clone(),
+            extensions: &["txt", "log"],
+            crashes: Some(CrashFiles {
+                dir: game.clone(),
+                prefix: "hs_err_pid",
+            }),
+        };
+        let listed: Vec<(String, bool)> = list(&logs)
+            .into_iter()
+            .map(|log| (log.name, log.crash))
+            .collect();
+        assert_eq!(
+            listed,
+            [
+                ("hs_err_pid123.log".to_string(), true),
+                ("console.txt".to_string(), false)
+            ]
+        );
+        assert_eq!(
+            resolve(&logs, "hs_err_pid123.log").expect("listed crash"),
+            game.join("hs_err_pid123.log")
+        );
+        assert!(resolve(&logs, "ProjectZomboid64.exe.log").is_err());
         let _ = fs::remove_dir_all(dir);
     }
 }
