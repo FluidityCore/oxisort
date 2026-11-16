@@ -95,6 +95,10 @@ pub fn update_all(
 }
 
 fn update_workshop(sources: &dyn UpdateSources, ids: &[String]) -> WorkshopUpdate {
+    // One item can hold several outdated mods (Project Zomboid): fetch it once.
+    let mut seen = std::collections::HashSet::new();
+    let unique: Vec<String> = ids.iter().filter(|id| seen.insert(*id)).cloned().collect();
+    let ids = unique.as_slice();
     if ids.is_empty() {
         return WorkshopUpdate::default();
     }
@@ -355,5 +359,15 @@ mod tests {
         let report = update_all(&sources, &[], &[]);
         assert_eq!(report, UpdateAllReport::default());
         assert!(sources.calls().is_empty());
+    }
+
+    #[test]
+    fn an_item_listed_by_several_mods_is_downloaded_once() {
+        let sources = Fake {
+            steamcmd: true,
+            ..Fake::default()
+        };
+        update_all(&sources, &[], &ids(&["11", "22", "11"]));
+        assert_eq!(sources.calls(), ["steamcmd 11,22"]);
     }
 }

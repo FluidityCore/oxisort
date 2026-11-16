@@ -1,6 +1,5 @@
 //! Installed Workshop items and when Steam last updated each of them.
 
-use std::collections::HashSet;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -24,7 +23,8 @@ fn acf_path(paths: &GamePaths) -> Option<PathBuf> {
 // ponytail: same flow as RimWorld's workshop.rs; sharing it is #189.
 /// The scanned Workshop `mods` that Steam knows an update time for. Empty when
 /// there is no Workshop folder or no `.acf` yet. An item holding several mods
-/// is reported once, through its first mod, so updating it downloads it once.
+/// is reported for each of its mods, so all of them show the update; updating
+/// still downloads the item once.
 pub(crate) fn remote_versions(
     paths: &GamePaths,
     mods: &[Mod],
@@ -46,14 +46,13 @@ pub(crate) fn remote_versions(
         path: path.clone(),
         message,
     })?;
-    let mut seen = HashSet::new();
     Ok(mods
         .iter()
         .filter(|found| found.source == WORKSHOP_SOURCE)
         .filter_map(|found| {
             let remote_id = found.extra.get("workshop_id")?.as_str()?;
             let local_updated = *times.get(remote_id)?;
-            seen.insert(remote_id).then(|| RemoteVersion {
+            Some(RemoteVersion {
                 mod_id: found.id.id.clone(),
                 remote_id: remote_id.to_string(),
                 local_updated,
@@ -113,18 +112,17 @@ mod tests {
     }
 
     #[test]
-    fn reports_each_item_once_with_its_update_time() {
+    fn every_mod_of_an_item_gets_its_update_time() {
         let (dir, paths) = library("workshop-versions");
         dir.write("steamapps/workshop/appworkshop_108600.acf", ACF);
-        let found = remote_versions(&paths, &scan(&paths).mods).expect("readable acf");
-        assert_eq!(
-            found,
-            [RemoteVersion {
-                mod_id: "TestA".into(),
-                remote_id: "111".into(),
-                local_updated: 1_700_000_000,
-            }]
-        );
+        let mut found = remote_versions(&paths, &scan(&paths).mods).expect("readable acf");
+        found.sort_by(|a, b| a.mod_id.cmp(&b.mod_id));
+        let version = |mod_id: &str| RemoteVersion {
+            mod_id: mod_id.into(),
+            remote_id: "111".into(),
+            local_updated: 1_700_000_000,
+        };
+        assert_eq!(found, [version("TestA"), version("TestB")]);
     }
 
     #[test]
