@@ -11,8 +11,7 @@ use oxisort_core::AdapterError;
 /// Timestamped backups kept next to each file; older ones are deleted.
 const BACKUPS_KEPT: usize = 10;
 
-// ponytail: same flow as RimWorld's modsconfig.rs; sharing it is #189.
-pub(crate) fn write_with_backup(path: &Path, content: &str) -> Result<(), AdapterError> {
+pub fn write_with_backup(path: &Path, content: &str) -> Result<(), AdapterError> {
     if path.is_file() {
         backup(path)?;
     }
@@ -70,16 +69,40 @@ fn file_name(path: &Path) -> String {
         .unwrap_or_default()
 }
 
-pub(crate) fn io_error(path: &Path, error: std::io::Error) -> AdapterError {
+pub fn io_error(path: &Path, error: std::io::Error) -> AdapterError {
     AdapterError::Io {
         path: path.to_path_buf(),
         message: error.to_string(),
     }
 }
 
-pub(crate) fn malformed(path: &Path, message: String) -> AdapterError {
+pub fn malformed(path: &Path, message: String) -> AdapterError {
     AdapterError::Malformed {
         path: path.to_path_buf(),
         message,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TempDir;
+
+    #[test]
+    fn rewrites_keep_a_backup_and_only_the_newest_ones() {
+        let tmp = TempDir::new("kit-files");
+        let path = tmp.path().join("Config/list.xml");
+        write_with_backup(&path, "first").expect("creates the file");
+        for _ in 0..BACKUPS_KEPT + 2 {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            write_with_backup(&path, "next").expect("rewrites the file");
+        }
+        assert_eq!(fs::read_to_string(&path).expect("readable"), "next");
+        let backups = fs::read_dir(path.parent().expect("has a folder"))
+            .expect("listable")
+            .flatten()
+            .filter(|entry| entry.file_name().to_string_lossy().ends_with(".bak"))
+            .count();
+        assert_eq!(backups, BACKUPS_KEPT);
     }
 }

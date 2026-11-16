@@ -2,65 +2,19 @@
 //! SteamCMD download is linked into `Modules/`.
 
 use std::fs;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{AdapterError, GamePaths, Mod, RemoteVersion};
-use oxisort_steam::{acf, appworkshop_acf_path};
 
 use crate::paths::STEAM_APP_ID;
 use crate::submodule::parse_submodule;
 
-const WORKSHOP_SOURCE: &str = "workshop";
-
-/// `<steamapps>/workshop/appworkshop_261550.acf`, two levels above the
-/// Workshop content folder.
-fn acf_path(paths: &GamePaths) -> Option<PathBuf> {
-    let content = &paths
-        .mod_roots
-        .iter()
-        .find(|root| root.label == WORKSHOP_SOURCE)?
-        .path;
-    appworkshop_acf_path(content, STEAM_APP_ID)
-}
-
-// ponytail: same flow as RimWorld's and Zomboid's workshop.rs; sharing it is #189.
-/// The scanned Workshop modules Steam knows an update time for. Empty when
-/// there is no Workshop folder or no `.acf` yet.
+/// The scanned Workshop mods Steam knows an update time for.
 pub(crate) fn remote_versions(
     paths: &GamePaths,
     mods: &[Mod],
 ) -> Result<Vec<RemoteVersion>, AdapterError> {
-    let Some(path) = acf_path(paths) else {
-        return Ok(Vec::new());
-    };
-    let text = match fs::read_to_string(&path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => {
-            return Err(AdapterError::Io {
-                path,
-                message: error.to_string(),
-            });
-        }
-    };
-    let times = acf::workshop_times(&text).map_err(|message| AdapterError::Malformed {
-        path: path.clone(),
-        message,
-    })?;
-    Ok(mods
-        .iter()
-        .filter(|found| found.source == WORKSHOP_SOURCE)
-        .filter_map(|found| {
-            let remote_id = found.extra.get("workshop_id")?.as_str()?;
-            let local_updated = *times.get(remote_id)?;
-            Some(RemoteVersion {
-                mod_id: found.id.id.clone(),
-                remote_id: remote_id.to_string(),
-                local_updated,
-            })
-        })
-        .collect())
+    oxisort_adapter_kit::workshop::remote_versions(paths, mods, STEAM_APP_ID)
 }
 
 /// A downloaded item is one module; the game finds a module in `Modules/` by
