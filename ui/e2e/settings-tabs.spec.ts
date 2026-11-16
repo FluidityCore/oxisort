@@ -18,10 +18,11 @@ test("the settings are grouped in sidebar pages and each one shows only its own 
   await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = settingsDialog(app.page);
   const sidebar = dialog.getByRole("navigation", { name: "Settings" });
-  // One group of game pages per registered game: RimWorld, then Project Zomboid.
+  // One group of game pages per registered game: RimWorld, Project Zomboid, Bannerlord.
   const gamePages = ["Default", ...PAGES.slice(4)];
   await expect(sidebar.getByRole("button")).toHaveText([
     ...PAGES.slice(0, 4),
+    ...gamePages,
     ...gamePages,
     ...gamePages,
   ]);
