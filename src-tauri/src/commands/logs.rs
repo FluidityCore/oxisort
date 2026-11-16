@@ -164,6 +164,7 @@ pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<LogDir, Command
     Ok(LogDir {
         path,
         extensions: adapter.log_extensions(),
+        crashes: adapter.crash_files(&paths),
     })
 }
 

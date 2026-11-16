@@ -19,9 +19,9 @@ mod validate;
 mod test_support;
 
 pub use adapter::{
-    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GamePaths, InstanceData,
-    KnownIssue, LogRules, ModRoot, OfficialContent, RemoteVersion, Replacement, SaveFolders,
-    ScanIssue, ScanIssueKind, ScanReport, SearchLayout,
+    AdapterError, CatalogMod, ConfigReset, CrashFiles, FileFilter, GameAdapter, GamePaths,
+    InstanceData, KnownIssue, LogRules, ModRoot, OfficialContent, RemoteVersion, Replacement,
+    SaveFolders, ScanIssue, ScanIssueKind, ScanReport, SearchLayout,
 };
 pub use conflicts::{FileConflict, file_conflicts};
 pub use dependencies::inactive_dependencies;

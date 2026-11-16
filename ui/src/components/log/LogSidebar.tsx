@@ -202,6 +202,7 @@ function LogPicker({ files, selected, onSelect }: LogPickerProps) {
     >
       {files.map((file) => (
         <option key={file.name} value={file.name}>
+          {file.crash ? `${t("log.crashFile")} · ` : ""}
           {file.name} · {new Date(file.modified * 1000).toLocaleString(i18n.language)}
         </option>
       ))}

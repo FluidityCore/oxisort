@@ -4,7 +4,13 @@ import { countLogErrors, updatedAfterLaunch } from "./logExit";
 import { compileRules } from "./logLines";
 
 test("only a log modified after this launch qualifies for an exit notice", () => {
-  const file = { name: "session.log", size: 200, modified: 100, modified_ms: 100_000 };
+  const file = {
+    name: "session.log",
+    size: 200,
+    modified: 100,
+    modified_ms: 100_000,
+    crash: false,
+  };
   expect(updatedAfterLaunch(file, 99_500)).toBe(true);
   expect(updatedAfterLaunch(file, 100_000)).toBe(false);
   expect(updatedAfterLaunch(file, 101_000)).toBe(false);
