@@ -130,5 +130,6 @@
   "openWorkshop": "Open Workshop page",
   "updatedAgo_one": "Updated {{count}} day ago",
   "updatedAgo_other": "Updated {{count}} days ago",
-  "crashFile": "Crash"
+  "crashFile": "Crash",
+  "closedCrash": "The game crashed"
 }

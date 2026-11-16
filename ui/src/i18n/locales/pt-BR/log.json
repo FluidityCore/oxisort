@@ -131,5 +131,6 @@
   "updatedAgo_one": "Atualizado há {{count}} dia",
   "updatedAgo_many": "Atualizado há {{count}} dias",
   "updatedAgo_other": "Atualizado há {{count}} dias",
-  "crashFile": "Falha"
+  "crashFile": "Falha",
+  "closedCrash": "O jogo travou e fechou"
 }
