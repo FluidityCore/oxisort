@@ -143,6 +143,12 @@ impl GameAdapter for Zomboid {
             .find(|path| path.is_file())
     }
 
+    /// The Workshop search for a missing mod's id; ids rarely match item titles,
+    /// but they usually appear in the item's description.
+    fn mod_search_url(&self, mod_id: &str) -> Option<String> {
+        Some(oxisort_steam::workshop_search_url(STEAM_APP_ID, mod_id))
+    }
+
     fn mod_list_filter(&self) -> FileFilter {
         FileFilter {
             name: "Project Zomboid mod list",
@@ -187,6 +193,17 @@ impl GameAdapter for Zomboid {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn missing_mods_are_searched_on_the_zomboid_workshop() {
+        assert_eq!(
+            Zomboid.mod_search_url("Authentic Z - Current"),
+            Some(
+                "https://steamcommunity.com/workshop/browse/?appid=108600&searchtext=Authentic%20Z%20-%20Current&browsesort=textsearch"
+                    .to_string()
+            )
+        );
+    }
 
     #[test]
     fn finds_the_windows_launcher() {
