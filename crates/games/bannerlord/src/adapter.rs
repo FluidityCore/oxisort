@@ -9,6 +9,9 @@ use oxisort_core::{
 
 use crate::{game_id, launcher_data, paths, rules, scanner, version};
 
+/// In `bin/Win64_Shipping_Client`, the first one present wins.
+const EXECUTABLES: [&str; 2] = ["Bannerlord.BLSE.Standalone.exe", "Bannerlord.exe"];
+
 pub struct Bannerlord;
 
 impl GameAdapter for Bannerlord {
@@ -61,10 +64,24 @@ impl GameAdapter for Bannerlord {
         Ok(RuleSet::default())
     }
 
-    /// The game's own executable; BLSE and the launch arguments are #56.
+    /// BLSE's standalone executable when it is installed (many mods need it; it
+    /// takes the same arguments), else the game's own.
     fn executable(&self, paths: &GamePaths) -> Option<PathBuf> {
-        let exe = paths::client_bin(&paths.game_dir).join("Bannerlord.exe");
-        exe.is_file().then_some(exe)
+        let bin = paths::client_bin(&paths.game_dir);
+        EXECUTABLES
+            .iter()
+            .map(|name| bin.join(name))
+            .find(|path| path.is_file())
+    }
+
+    /// `/singleplayer _MODULES_*Id1*Id2*…*_MODULES_`, in load order: the game
+    /// takes its modules on the command line, not from LauncherData.xml.
+    fn launch_args(&self, _paths: &GamePaths, active_ids: &[String]) -> Vec<String> {
+        let mut args = vec!["/singleplayer".to_string()];
+        if !active_ids.is_empty() {
+            args.push(format!("_MODULES_*{}*_MODULES_", active_ids.join("*")));
+        }
+        args
     }
 
     fn mod_list_filter(&self) -> FileFilter {
@@ -97,6 +114,40 @@ mod tests {
         let ids = vec!["Bannerlord.Harmony".to_string(), "Native".to_string()];
         let text = Bannerlord.export_mod_list(&ids, None);
         assert_eq!(Bannerlord.parse_mod_list(&text).expect("valid list"), ids);
+    }
+
+    #[test]
+    fn launches_with_the_active_modules_in_order() {
+        let paths = crate::paths_for_game("game".into(), None);
+        let ids = vec!["Bannerlord.Harmony".to_string(), "Native".to_string()];
+        assert_eq!(
+            Bannerlord.launch_args(&paths, &ids),
+            [
+                "/singleplayer",
+                "_MODULES_*Bannerlord.Harmony*Native*_MODULES_"
+            ]
+        );
+        assert_eq!(Bannerlord.launch_args(&paths, &[]), ["/singleplayer"]);
+    }
+
+    #[test]
+    fn prefers_blse_when_it_is_installed() {
+        let tmp = crate::test_support::TempDir::new("blse");
+        let paths = crate::paths_for_game(tmp.path().into(), None);
+        assert_eq!(Bannerlord.executable(&paths), None);
+        let bin = "bin/Win64_Shipping_Client";
+        tmp.write(&format!("{bin}/Bannerlord.exe"), "");
+        assert!(
+            Bannerlord
+                .executable(&paths)
+                .is_some_and(|p| p.ends_with("Bannerlord.exe"))
+        );
+        tmp.write(&format!("{bin}/Bannerlord.BLSE.Standalone.exe"), "");
+        assert!(
+            Bannerlord
+                .executable(&paths)
+                .is_some_and(|p| p.ends_with("Bannerlord.BLSE.Standalone.exe"))
+        );
     }
 
     #[test]
