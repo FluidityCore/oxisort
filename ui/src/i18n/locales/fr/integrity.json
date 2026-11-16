@@ -37,5 +37,14 @@
     "title": "Mods en double et illisibles",
     "openAfterScan": "Les examiner après chaque analyse",
     "help": "Après l'analyse, ouvre le panneau des mods en double ou illisibles s'il y en a."
+  },
+  "conflicts": {
+    "menu": "Conflits de fichiers…",
+    "title": "Conflits de fichiers",
+    "description": "Fichiers que plusieurs mods actifs fournissent au même chemin. Le jeu utilise la copie du mod chargé en dernier.",
+    "loading": "Recherche des conflits…",
+    "none": "Aucun mod actif ne fournit le même fichier qu'un autre.",
+    "winner": "{{mod}} est utilisé",
+    "overrides": "à la place de {{mods}}"
   }
 }

@@ -16,6 +16,10 @@ const ZOMBOID_FILES = {
     "Fake game folder.\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/mod.info":
     "name=Test PZ Workshop\nid=TestPzWs\n",
+  // Both active mods ship this file; TestPzWs loads last, so its copy wins.
+  [`${USER_DIR}/mods/TestPzA/42/media/lua/shared/TestShared.lua`]: "-- A\n",
+  "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/media/lua/shared/TestShared.lua":
+    "-- Workshop\n",
   [`${USER_DIR}/version.txt`]: "42.21.0 e2e\n",
   [`${USER_DIR}/mods/TestPzA/42/mod.info`]: "name=Test PZ A\nid=TestPzA\n",
   [`${USER_DIR}/mods/TestPzB/42/mod.info`]: "name=Test PZ B\nid=TestPzB\nrequire=\\TestPzA\n",
@@ -55,6 +59,22 @@ test("Project Zomboid opens from the games screen and saves default.txt", async 
     .toBe(
       "VERSION = 1,\n\nmods\n{\n    mod = TestPzA,\n    mod = TestPzWs,\n    mod = TestPzB,\n}\n\nmaps\n{\n    map = Muldraugh, KY,\n}\n",
     );
+});
+
+test("the file conflicts dialog shows which active mod's copy the game uses", async ({ app }) => {
+  await openZomboid(app);
+  await chooseMenuItem(app.page, "Mods", "File conflicts…");
+  const row = app.page
+    .getByTestId("file-conflicts")
+    .locator('[data-path="lua/shared/TestShared.lua"]');
+  await expect(row).toContainText("TestPzWs is used");
+  await expect(row).toContainText("over TestPzA");
+});
+
+test("RimWorld lists no file conflicts", async ({ app }) => {
+  const item = await menuItem(app.page, "Mods", "Check for mod updates");
+  await expect(item).toBeVisible();
+  await expect(app.page.getByRole("menuitem", { name: "File conflicts…" })).toHaveCount(0);
 });
 
 test("RimWorld has no saves or servers to save the list into", async ({ app }) => {

@@ -133,6 +133,10 @@ function ToolbarMenus(props: ToolbarProps) {
       />
       <ModsMenu
         gameId={props.gameId}
+        active={props.active}
+        fileConflicts={props.games.some(
+          (game) => game.id === gameOf(props.gameId) && game.file_conflicts,
+        )}
         disabled={disabled}
         onModInstalled={props.onModInstalled}
         replacements={props.replacements}

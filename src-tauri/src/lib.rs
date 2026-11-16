@@ -80,10 +80,10 @@ use crate::commands::patches as patch_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::workshop_downloads as workshop_download_commands;
 use crate::commands::{
-    app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
-    file_search as file_search_commands, files, game_process as game_process_commands, games,
-    history as history_commands, ignored, install, instances as instance_commands, integrity,
-    launch, lists, logs as log_commands, mods, notes, recent_updates,
+    app_update as app_update_commands, catalog as catalog_commands, community, conflicts, deletion,
+    details, file_search as file_search_commands, files, game_process as game_process_commands,
+    games, history as history_commands, ignored, install, instances as instance_commands,
+    integrity, launch, lists, logs as log_commands, mods, notes, recent_updates,
     replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
     steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
     unsubscribe, updates, user_rules as user_rules_commands, workshop,
@@ -170,6 +170,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mod_action_commands::redownload_steamcmd_mods,
             mod_action_commands::steamcmd_mods,
             integrity::delete_mod_folders,
+            conflicts::list_file_conflicts,
             integrity::copy_stats,
             integrity::choose_mod_copy,
             patch_commands::patch_overview,

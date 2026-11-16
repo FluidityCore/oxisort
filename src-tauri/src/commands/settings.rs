@@ -23,6 +23,8 @@ pub struct GameInfo {
     pub private_data: bool,
     /// Whether the game keeps other mod lists (saves, servers) the list can be saved into.
     pub other_lists: bool,
+    /// Whether mods can conflict over files the game merges by path.
+    pub file_conflicts: bool,
 }
 
 impl GameInfo {
@@ -36,6 +38,7 @@ impl GameInfo {
                 .instance_data(std::path::Path::new("data"))
                 .is_some(),
             other_lists: adapter.other_list_filter().is_some(),
+            file_conflicts: adapter.has_file_conflicts(),
         }
     }
 }

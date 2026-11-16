@@ -211,6 +211,11 @@ export const commands = {
 	 */
 	deleteModFolders: (gameId: string, paths: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mod_folders", { gameId, paths })),
 	/**
+	 *  The files more than one mod of `ids` (the active list, in load order)
+	 *  provides, by the folders the game merges. Empty for games without them.
+	 */
+	listFileConflicts: (gameId: string, ids: string[]) => typedError<FileConflict[], CommandError>(__TAURI_INVOKE("list_file_conflicts", { gameId, ids })),
+	/**
 	 *  Folder stats of the scanned mods at `paths`, by path. Paths that aren't a
 	 *  scanned mod's folder are left out, so the UI can't have others measured.
 	 */
@@ -1054,6 +1059,14 @@ export type ExtraRelations = {
 	incompatible_with: string[],
 };
 
+/**  One path several active mods provide. */
+export type FileConflict = {
+	/**  Path relative to the game's content root, with `/` separators. */
+	path: string,
+	/**  Ids of the mods that provide it, in load order: the last one wins. */
+	mods: string[],
+};
+
 /**  What the search dialog can offer for a game. */
 export type FileSearchInfo = FileSearchInfo_Serialize | FileSearchInfo_Deserialize;
 
@@ -1154,6 +1167,8 @@ export type GameInfo = {
 	private_data: boolean,
 	/**  Whether the game keeps other mod lists (saves, servers) the list can be saved into. */
 	other_lists: boolean,
+	/**  Whether mods can conflict over files the game merges by path. */
+	file_conflicts: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
