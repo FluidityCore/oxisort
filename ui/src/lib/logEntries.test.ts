@@ -173,6 +173,7 @@ test("comparison uses the next older log and normalizes hidden trace frames too"
     modified: 30 - index,
     modified_ms: (30 - index) * 1000,
     size: 0,
+    crash: false,
   }));
   expect(previousLog(files, "current.log")).toBe("previous.log");
   expect(previousLog(files, "previous.log")).toBe("old.log");

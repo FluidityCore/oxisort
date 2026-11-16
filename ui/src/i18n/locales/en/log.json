@@ -129,5 +129,6 @@
   "openChangelog": "Open changelog",
   "openWorkshop": "Open Workshop page",
   "updatedAgo_one": "Updated {{count}} day ago",
-  "updatedAgo_other": "Updated {{count}} days ago"
+  "updatedAgo_other": "Updated {{count}} days ago",
+  "crashFile": "Crash"
 }
