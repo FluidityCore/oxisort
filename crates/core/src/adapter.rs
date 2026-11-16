@@ -222,6 +222,15 @@ pub trait GameAdapter: Send + Sync {
     fn saves_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
+    /// Folders inside `found` whose files the game takes by relative path, the
+    /// mod loaded last winning. Empty for games that don't load mods that way.
+    fn content_dirs(&self, _found: &Mod) -> Vec<PathBuf> {
+        Vec::new()
+    }
+    /// Whether [`Self::content_dirs`] names folders, so mods can conflict over files.
+    fn has_file_conflicts(&self) -> bool {
+        false
+    }
     /// Set when each saved game is a folder rather than a file in [`Self::saves_dir`].
     fn save_folders(&self) -> Option<SaveFolders> {
         None

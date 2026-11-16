@@ -36,5 +36,14 @@
     "title": "Duplicate and unreadable mods",
     "openAfterScan": "Review them after each scan",
     "help": "After scanning, open the panel of duplicate or unreadable mods when there are any."
+  },
+  "conflicts": {
+    "menu": "File conflicts…",
+    "title": "File conflicts",
+    "description": "Files that more than one active mod provides at the same path. The game uses the copy of the mod that loads last.",
+    "loading": "Looking for conflicts…",
+    "none": "No two active mods provide the same file.",
+    "winner": "{{mod}} is used",
+    "overrides": "over {{mods}}"
   }
 }
