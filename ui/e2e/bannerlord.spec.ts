@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { button, listIds, modRow } from "./ui";
+import { button, listIds, modRow, openLogTab } from "./ui";
 
 const GAME = "steam-library/steamapps/common/Mount & Blade II Bannerlord";
 const LAUNCHER_DATA = "home/Documents/Mount and Blade II Bannerlord/Configs/LauncherData.xml";
@@ -20,6 +20,8 @@ const BANNERLORD_FILES = {
   [`${GAME}/Modules/TestModule/SubModule.xml`]: submodule("test.module"),
   [`${GAME}/bin/Win64_Shipping_Client/Version.xml`]:
     '<Version><Singleplayer Value="v1.4.8"/></Version>',
+  "home/ProgramData/Mount and Blade II Bannerlord/logs/rgl_log_1234.txt":
+    "[12:00:00.000] Error: There is a duplicate key sequence 'test_piece' for the 'CraftingPiece_unique_attribute' key\r\n",
   [LAUNCHER_DATA]:
     '\ufeff<?xml version="1.0" encoding="utf-8"?>\r\n<UserData>\r\n  <SingleplayerData>\r\n    <ModDatas>\r\n      <UserModData>\r\n        <Id>Native</Id>\r\n        <LastKnownVersion>v1.0.0</LastKnownVersion>\r\n        <IsSelected>true</IsSelected>\r\n      </UserModData>\r\n      <UserModData>\r\n        <Id>SandBoxCore</Id>\r\n        <LastKnownVersion>v1.0.0</LastKnownVersion>\r\n        <IsSelected>true</IsSelected>\r\n      </UserModData>\r\n    </ModDatas>\r\n  </SingleplayerData>\r\n  <MultiplayerData>\r\n    <ModDatas />\r\n  </MultiplayerData>\r\n</UserData>',
 };
@@ -59,4 +61,13 @@ test("Bannerlord saves its list to LauncherData.xml and reads it back", async ({
   await expect
     .poll(() => listIds(page, "active"))
     .toEqual(["Native", "SandBoxCore", "test.module"]);
+});
+
+test("the log viewer reads rgl_log and explains a data conflict between mods", async ({ app }) => {
+  await openBannerlord(app);
+  await openLogTab(app.page);
+  await expect(app.page.getByLabel("Log file")).toHaveValue("rgl_log_1234.txt");
+  await expect(
+    app.page.getByTestId("log-view").getByRole("button", { name: "Duplicate definition" }),
+  ).toBeVisible();
 });
