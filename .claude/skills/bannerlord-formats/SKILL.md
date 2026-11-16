@@ -185,3 +185,15 @@ into `Modules/` under its `Id` (`workshop_item_links`), because the game
 finds modules by folder name. Seen on the real install: Workshop items that
 hold only logs or saves (no `SubModule.xml`) and an `.acf` with no installed
 items.
+
+## Logs and saved games
+
+| What | Where |
+|---|---|
+| Logs | `%PROGRAMDATA%/Mount and Blade II Bannerlord/logs/rgl_log_<pid>.txt` (and `rgl_log_errors_<pid>.txt`) |
+| Saved games | `<Documents>/Mount and Blade II Bannerlord/Game Saves/*.sav` (binary: the module list can't be read) |
+
+With `OXISORT_HOME` set, the logs resolve under `<home>/ProgramData`. Seen in
+the real install: 15 log files and 12 saves. Data conflicts between mods
+show as `There is a duplicate key sequence …`, and a missing reference as
+`Unable to find item to add dependency`.
