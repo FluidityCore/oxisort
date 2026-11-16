@@ -1,16 +1,21 @@
 //! Mount & Blade II: Bannerlord adapter for Oxisort.
 //!
-//! This crate detects the game and scans its modules. The
-//! [`oxisort_core::GameAdapter`] implementation and its registration in the
-//! app come with the active list (#55), which the contract also requires.
+//! [`Bannerlord`] implements [`oxisort_core::GameAdapter`]: detection, module
+//! scanning and the singleplayer list in `Configs/LauncherData.xml`.
 
+mod adapter;
+mod documents;
+mod files;
+mod launcher_data;
 mod paths;
+mod rules;
 mod scanner;
 mod submodule;
 mod version;
 
 use oxisort_core::GameId;
 
+pub use adapter::Bannerlord;
 pub use paths::{STEAM_APP_ID, detect, from_game_dir, game_version, paths_for_game};
 pub use scanner::scan;
 pub use submodule::{SubModule, SubModuleError, parse_submodule};

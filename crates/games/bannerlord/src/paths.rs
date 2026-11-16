@@ -22,7 +22,7 @@ pub fn detect() -> Result<GamePaths, AdapterError> {
     let game_dir = find_game(libraries, GAME_FOLDER).ok_or_else(|| {
         AdapterError::GameNotFound("Bannerlord was not found in any Steam library".into())
     })?;
-    Ok(paths_for_game(game_dir, None))
+    Ok(paths_for_game(game_dir, configs_dir()))
 }
 
 /// Paths for a user-chosen folder. It must contain the official `Native`
@@ -34,12 +34,12 @@ pub fn from_game_dir(game_dir: &Path) -> Result<GamePaths, AdapterError> {
             game_dir.display()
         )));
     }
-    Ok(paths_for_game(game_dir.to_path_buf(), None))
+    Ok(paths_for_game(game_dir.to_path_buf(), configs_dir()))
 }
 
 /// Builds the mod roots for a known game folder: `Modules` (official and
 /// local modules together) and, for Steam installs, the Workshop folder.
-/// `config_dir` holds `LauncherData.xml`; resolving it is #55.
+/// `config_dir` holds `LauncherData.xml`.
 pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePaths {
     let mut mod_roots = vec![mod_root(LOCAL_SOURCE, game_dir.join("Modules"))];
     if let Some(workshop) = workshop_dir(&game_dir, STEAM_APP_ID) {
@@ -52,8 +52,18 @@ pub fn paths_for_game(game_dir: PathBuf, config_dir: Option<PathBuf>) -> GamePat
     }
 }
 
+/// `<Documents>/Mount and Blade II Bannerlord/Configs`, holding `LauncherData.xml`.
+fn configs_dir() -> Option<PathBuf> {
+    Some(user_dir()?.join("Configs"))
+}
+
+/// `<Documents>/Mount and Blade II Bannerlord`: the game's configs and saves.
+pub(crate) fn user_dir() -> Option<PathBuf> {
+    Some(crate::documents::documents_dir()?.join("Mount and Blade II Bannerlord"))
+}
+
 /// The client folder, holding the executable and `Version.xml`.
-fn client_bin(game_dir: &Path) -> PathBuf {
+pub(crate) fn client_bin(game_dir: &Path) -> PathBuf {
     game_dir.join("bin").join("Win64_Shipping_Client")
 }
 

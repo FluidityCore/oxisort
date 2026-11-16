@@ -109,7 +109,10 @@ Seen in the real install and left uncompared (`compare_versions` returns
 
 Steam app id: `261550`. The Documents folder can be redirected and localized
 (seen: `C:\Users\<user>\OneDrive\Documentos`), so it comes from the system's
-known folder, never `~/Documents` (resolving it is #55).
+known folder, never `~/Documents`: the adapter reads the `Personal` value of
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders`
+with `reg query` (expanding `%VAR%`s). With `OXISORT_HOME` set (tests, e2e) it
+uses `<home>/Documents` instead, so the sandbox never reaches the real file.
 
 Not verified yet: Proton on Linux keeps Documents in the Wine prefix
 (`steamapps/compatdata/261550/pfx/drive_c/users/steamuser/Documents`).
@@ -140,6 +143,11 @@ Not verified yet: Proton on Linux keeps Documents in the Wine prefix
 - `LastKnownVersion` has four parts (`v1.4.8.119303`), unlike `Version` in
   `SubModule.xml`.
 - `MultiplayerData` and `DLLCheckData` must be preserved when writing.
+
+Writing (`launcher_data.rs`) replaces only `SingleplayerData > ModDatas`: the
+active ids selected in order, then every other known entry unselected; the
+repeated ids drop out. Checked read-only on the real file: 26 → 24 entries
+(the repeated ButterLib and UIExtenderEx), every other byte the same.
 
 ## Official modules
 
