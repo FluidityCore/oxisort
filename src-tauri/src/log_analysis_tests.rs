@@ -165,3 +165,24 @@ fn zomboid_rules_flag_mod_lines_and_known_issues() {
         ]
     );
 }
+
+#[test]
+fn bannerlord_rules_flag_data_conflicts_and_missing_references() {
+    let rules = oxisort_bannerlord::Bannerlord.log_rules();
+    let log = "[12:00:00.000] Error: There is a duplicate key sequence 'test_piece' for the 'CraftingPiece_unique_attribute' key
+[12:00:01.000] Unable to find item to add dependency(depender test_dress)
+[12:00:02.000] Unable to find particle system with name test_fire
+";
+    let entries = entries(log, 1, &Matcher::new(&rules, &[]));
+    let known: Vec<(u64, &str)> = entries
+        .iter()
+        .flat_map(|entry| {
+            entry
+                .known_issues
+                .iter()
+                .map(|id| (entry.line, id.as_str()))
+        })
+        .collect();
+    assert_eq!(known, [(1, "duplicate_def"), (2, "cross_reference")]);
+    assert!(!entries[2].mod_problem);
+}
