@@ -129,5 +129,6 @@
   "openChangelog": "打开更新日志",
   "openWorkshop": "打开 Workshop 页面",
   "updatedAgo_other": "{{count}} 天前更新",
-  "crashFile": "崩溃"
+  "crashFile": "崩溃",
+  "closedCrash": "游戏已崩溃"
 }
