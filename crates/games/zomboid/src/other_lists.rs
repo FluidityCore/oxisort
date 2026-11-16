@@ -34,6 +34,16 @@ pub(crate) fn parse(text: &str) -> Result<Vec<String>, String> {
 /// Workshop items a server must download. A file that is neither is left
 /// untouched.
 pub(crate) fn write_into(path: &Path, ids: &[String], mods: &[Mod]) -> Result<(), AdapterError> {
+    // The main menu's list goes through Save, which keeps its history and backups in step.
+    if path
+        .file_name()
+        .is_some_and(|name| name.eq_ignore_ascii_case("default.txt"))
+    {
+        return Err(malformed(
+            path,
+            "this is the main mod list: use Save instead".into(),
+        ));
+    }
     let text = fs::read_to_string(path).map_err(|e| io_error(path, e))?;
     let updated = if default_txt::parse(&text).is_ok() {
         default_txt::replace(&text, ids)
@@ -224,5 +234,20 @@ mod tests {
             Err(AdapterError::Malformed { .. })
         ));
         assert_eq!(fs::read_to_string(&notes).expect("untouched"), "hello");
+
+        tmp.write(
+            "mods/default.txt",
+            "VERSION = 1,
+
+mods
+{
+}
+",
+        );
+        let main_list = tmp.path().join("mods/default.txt");
+        assert!(matches!(
+            write_into(&main_list, &ids(&["TestA"]), &mods),
+            Err(AdapterError::Malformed { .. })
+        ));
     }
 }

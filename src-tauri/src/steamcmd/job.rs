@@ -293,6 +293,17 @@ fn apply(job: &DownloadJob, planned: &Planned) {
             let note = "already in the mods folder".to_string();
             job.mark(id, ItemState::Downloaded, Some(note));
         }
+        Action::NameTaken => {
+            let note = format!(
+                "a different folder named {} is already in the mods folder and stays in use",
+                planned
+                    .link
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+            );
+            job.mark(id, ItemState::Downloaded, Some(note));
+        }
         Action::NoContent => {
             let reason =
                 "SteamCMD reported success but its folder is missing or holds no mods".to_string();
