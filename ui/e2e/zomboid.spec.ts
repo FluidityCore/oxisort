@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { button, chooseMenuItem, listIds, menuItem, modRow } from "./ui";
+import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from "./ui";
 
 const USER_DIR = "home/Zomboid";
 const SERVER_INI = `${USER_DIR}/Server/test.ini`;
@@ -12,6 +12,10 @@ const SERVER_INI = `${USER_DIR}/Server/test.ini`;
  * local mod inactive, and a server whose list names them the other way round.
  */
 const ZOMBOID_FILES = {
+  // A JVM crash report in the game folder, and the session log in the user folder.
+  "steam-library/steamapps/common/ProjectZomboid/hs_err_pid4242.log":
+    "# A fatal error has been detected by the Java Runtime Environment\n",
+  [`home/Zomboid/console.txt`]: "LOG  : General      f:0> loading world\n",
   "steam-library/steamapps/common/ProjectZomboid/media/lua/shared/readme.txt":
     "Fake game folder.\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/mod.info":
@@ -75,6 +79,15 @@ test("RimWorld lists no file conflicts", async ({ app }) => {
   const item = await menuItem(app.page, "Mods", "Check for mod updates");
   await expect(item).toBeVisible();
   await expect(app.page.getByRole("menuitem", { name: "File conflicts…" })).toHaveCount(0);
+});
+
+test("the log viewer lists the JVM crash report from the game folder", async ({ app }) => {
+  await openZomboid(app);
+  await openLogTab(app.page);
+  const files = app.page.getByLabel("Log file");
+  await expect(files.locator("option", { hasText: "Crash · hs_err_pid4242.log" })).toHaveCount(1);
+  await files.selectOption("hs_err_pid4242.log");
+  await expect(app.page.getByTestId("log-view")).toContainText("A fatal error has been detected");
 });
 
 test("RimWorld has no saves or servers to save the list into", async ({ app }) => {

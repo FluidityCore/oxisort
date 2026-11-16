@@ -148,3 +148,6 @@ The adapter's `LogRules` set `error_level` (`^ERROR\s*:`) and
 `warning_level` (`^WARN\s*:`), so the viewer reads the level from the
 prefix instead of from words: `fmod: … No errors.` on a `LOG  :` line is
 info, and `WARN :` lines are warnings.
+
+`crash_files()` points the viewer at the JVM's `hs_err_pid*.log` in the
+game folder; they are listed with the logs, marked as crashes.

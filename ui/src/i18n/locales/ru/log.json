@@ -131,5 +131,6 @@
   "updatedAgo_one": "Обновлён {{count}} день назад",
   "updatedAgo_few": "Обновлён {{count}} дня назад",
   "updatedAgo_many": "Обновлён {{count}} дней назад",
-  "updatedAgo_other": "Обновлён {{count}} дня назад"
+  "updatedAgo_other": "Обновлён {{count}} дня назад",
+  "crashFile": "Сбой"
 }

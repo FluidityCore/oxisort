@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod, Pull,
-    RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules, Tier,
+    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod,
+    Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules, Tier,
 };
 
 use crate::{
@@ -42,6 +42,14 @@ impl GameAdapter for Zomboid {
 
     fn log_extensions(&self) -> &'static [&'static str] {
         &["txt", "log"]
+    }
+
+    /// The JVM's `hs_err_pid<n>.log`, written to the game folder when it crashes.
+    fn crash_files(&self, paths: &GamePaths) -> Option<CrashFiles> {
+        Some(CrashFiles {
+            dir: paths.game_dir.clone(),
+            prefix: "hs_err_pid",
+        })
     }
 
     fn log_rules(&self) -> LogRules {

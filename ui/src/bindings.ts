@@ -1520,6 +1520,8 @@ export type LogFile = {
 	modified: number,
 	/**  Milliseconds since the Unix epoch, for comparing against a launch time. */
 	modified_ms: number,
+	/**  A crash report from outside the log folder (see [`CrashFiles`]). */
+	crash: boolean,
 };
 
 /**

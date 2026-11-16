@@ -130,5 +130,6 @@
   "openWorkshop": "Abrir página del Workshop",
   "updatedAgo_one": "Actualizado hace {{count}} día",
   "updatedAgo_many": "Actualizado hace {{count}} días",
-  "updatedAgo_other": "Actualizado hace {{count}} días"
+  "updatedAgo_other": "Actualizado hace {{count}} días",
+  "crashFile": "Crash"
 }

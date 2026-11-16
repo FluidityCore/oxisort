@@ -128,5 +128,6 @@
   "updatedAfterSave": "在最後一次存檔後更新",
   "openChangelog": "開啟更新日誌",
   "openWorkshop": "開啟 Workshop 頁面",
-  "updatedAgo_other": "{{count}} 天前更新"
+  "updatedAgo_other": "{{count}} 天前更新",
+  "crashFile": "當機"
 }

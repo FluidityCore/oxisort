@@ -130,5 +130,6 @@
   "openWorkshop": "Ouvrir la page du Workshop",
   "updatedAgo_one": "Mis à jour il y a {{count}} jour",
   "updatedAgo_many": "Mis à jour il y a {{count}} jours",
-  "updatedAgo_other": "Mis à jour il y a {{count}} jours"
+  "updatedAgo_other": "Mis à jour il y a {{count}} jours",
+  "crashFile": "Plantage"
 }

@@ -129,5 +129,6 @@
   "openChangelog": "Änderungsprotokoll öffnen",
   "openWorkshop": "Workshop-Seite öffnen",
   "updatedAgo_one": "Vor {{count}} Tag aktualisiert",
-  "updatedAgo_other": "Vor {{count}} Tagen aktualisiert"
+  "updatedAgo_other": "Vor {{count}} Tagen aktualisiert",
+  "crashFile": "Absturz"
 }
