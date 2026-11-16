@@ -27,6 +27,7 @@ oxisort-core.workspace = true
 oxisort-rimworld.workspace = true
 oxisort-steam.workspace = true
 oxisort-zomboid.workspace = true
+oxisort-bannerlord.workspace = true
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-log = "2"

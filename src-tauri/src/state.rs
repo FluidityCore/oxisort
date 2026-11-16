@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use oxisort_bannerlord::Bannerlord;
 use oxisort_core::{GameAdapter, GamePaths, Mod, RuleSet, SortRules};
 use oxisort_rimworld::RimWorld;
 use oxisort_zomboid::Zomboid;
@@ -116,7 +117,7 @@ pub enum StatsLookup {
 /// Every compiled game adapter, in the order the UI lists them. Adding a game
 /// is one line here.
 fn registry() -> Vec<Arc<dyn GameAdapter>> {
-    vec![Arc::new(RimWorld), Arc::new(Zomboid)]
+    vec![Arc::new(RimWorld), Arc::new(Zomboid), Arc::new(Bannerlord)]
 }
 
 pub struct AppState {
