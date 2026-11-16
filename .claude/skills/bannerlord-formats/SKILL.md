@@ -176,3 +176,12 @@ Bannerlord.exe /singleplayer _MODULES_*Bannerlord.Harmony*Native*SandBoxCore*…
 
 Not verified yet: what happens with a module id that contains a space, and
 whether starting the exe directly (without Steam running) keeps the arguments.
+
+## Workshop downloads
+
+`appworkshop_261550.acf` holds each item's `timeupdated`
+(`installed_remote_versions`). A SteamCMD download is one module, linked
+into `Modules/` under its `Id` (`workshop_item_links`), because the game
+finds modules by folder name. Seen on the real install: Workshop items that
+hold only logs or saves (no `SubModule.xml`) and an `.acf` with no installed
+items.
