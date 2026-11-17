@@ -7,6 +7,7 @@ mod log;
 mod notes;
 mod package;
 mod patches;
+mod rules;
 mod search;
 mod session;
 #[cfg(test)]
