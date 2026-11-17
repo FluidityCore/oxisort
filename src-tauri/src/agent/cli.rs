@@ -24,7 +24,10 @@ The workshop commands act on the user's Steam account through Steam, which must 
 `workshop subscribe <workshop ids>`, `workshop unsubscribe <mod ids>`, and \
 `workshop export-collection --title <title>` to publish the draft's Workshop mods, in load \
 order, as a Workshop collection. Ids that aren't Workshop items are refused before Steam is \
-asked.";
+asked.\n\n\
+`rules add <id> incompatible <other ids>` records an incompatibility that only a mod's \
+description mentions, so `list validate` reports it; `after` and `before` add load-order rules. \
+They are the app's rule-editor rules and are saved at once.";
 
 #[derive(Parser)]
 #[command(name = "oxisort-cli", version, about = ABOUT, long_about = LONG_ABOUT)]
@@ -55,6 +58,38 @@ enum Command {
     /// Workshop subscriptions and collections on the user's Steam account (Steam must be running).
     #[command(subcommand)]
     Workshop(WorkshopCommand),
+    /// The user's own rules: load order and incompatibilities a mod's files don't declare.
+    #[command(subcommand)]
+    Rules(RulesCommand),
+}
+
+#[derive(Subcommand)]
+enum RulesCommand {
+    /// The user's rules of this game or instance.
+    List,
+    /// Add rules from a mod to each of the others; saved at once, used by sort and validate.
+    Add(RuleArgs),
+    /// Remove rules given the same way as `add`.
+    Remove(RuleArgs),
+}
+
+#[derive(Args)]
+struct RuleArgs {
+    /// The installed mod the rules belong to.
+    id: String,
+    /// `after` / `before`: it loads after / before each other mod; `incompatible`: it can't be
+    /// active with them.
+    #[arg(value_enum)]
+    kind: RuleKind,
+    #[arg(required = true)]
+    others: Vec<String>,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum RuleKind {
+    After,
+    Before,
+    Incompatible,
 }
 
 #[derive(Subcommand)]
@@ -354,7 +389,23 @@ fn tool_call(command: Command) -> Result<(&'static str, Map<String, Value>), Str
         Command::Patches(command) => patches_call(command),
         Command::Log(command) => Ok(log_call(command)),
         Command::Workshop(command) => Ok(workshop_call(command)),
+        Command::Rules(command) => Ok(rules_call(command)),
     }
+}
+
+fn rules_call(command: RulesCommand) -> (&'static str, Map<String, Value>) {
+    let (tool, args) = match command {
+        RulesCommand::List => return ("user_rules", Map::new()),
+        RulesCommand::Add(args) => ("add_rules", args),
+        RulesCommand::Remove(args) => ("remove_rules", args),
+    };
+    let kind = match args.kind {
+        RuleKind::After => "load_after",
+        RuleKind::Before => "load_before",
+        RuleKind::Incompatible => "incompatible_with",
+    };
+    let change = json!({ "id": args.id, "kind": kind, "others": args.others });
+    (tool, object(change))
 }
 
 fn workshop_call(command: WorkshopCommand) -> (&'static str, Map<String, Value>) {
