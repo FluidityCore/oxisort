@@ -74,6 +74,9 @@ impl Session {
                 &self.drafts[key].active,
             )? })),
             "save" => self.save(key),
+            "test_list" => Ok(json!(
+                crate::list_probe::setup(&self.state, key)?.run(&self.drafts[key].active)?
+            )),
             "status" | "discard" => self.status(key),
             name if super::log::TOOLS.contains(&name) => {
                 super::log::execute(&self.state, key, name, args)
