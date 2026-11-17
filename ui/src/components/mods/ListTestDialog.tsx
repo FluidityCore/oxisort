@@ -86,7 +86,7 @@ function Pending({ tested }: { tested: Exclude<Tested, ProbeReport> }) {
 function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) => string }) {
   const { t } = useTranslation();
   const loaded = report.outcome === "loaded";
-  const Icon = loaded ? CircleCheck : CircleAlert;
+  const Icon = loaded && report.not_loaded.length === 0 ? CircleCheck : CircleAlert;
   const outcome = {
     loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
     closed: t("integrity.listTest.closed"),
@@ -102,6 +102,23 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
         <Icon className="size-4" />
         {outcome}
       </p>
+      {report.not_loaded.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="font-medium">
+            {t("integrity.listTest.notLoaded", { count: report.not_loaded.length })}
+          </p>
+          <ul
+            className="flex max-h-40 flex-col gap-1 overflow-y-auto"
+            data-testid="list-test-missing"
+          >
+            {report.not_loaded.map((id) => (
+              <li key={id} data-mod={id}>
+                {nameOf(id)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {report.mods_with_errors.length === 0 ? (
         <p className="text-muted-foreground">{t("integrity.listTest.noErrors")}</p>
       ) : (

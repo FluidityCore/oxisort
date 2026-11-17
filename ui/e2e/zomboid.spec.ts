@@ -151,19 +151,20 @@ test("a Zomboid instance with its own data keeps its own local mods and launches
 });
 
 /**
- * Node standing in for the game: it finds its `-cachedir` folder, logs a Lua error from
- * TestPzA there and, if the list ends with the probe mod, leaves the note the probe writes.
+ * Node standing in for the game: it finds its `-cachedir` folder, logs that it loaded TestPzA
+ * (not TestPzWs) and a Lua error from it there and, if the list ends with the probe mod, leaves
+ * the note the probe writes.
  */
 const FAKE_GAME =
   "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
   "const dir=process.argv.find((a)=>a.startsWith('-cachedir=')).slice(10);" +
   "const list=fs.readFileSync(p.join(dir,'mods','default.txt'),'utf8');" +
-  "fs.writeFileSync(p.join(dir,'console.txt'),['LOG  : Mod          f:0> loading TestPzA'," +
+  "fs.writeFileSync(p.join(dir,'console.txt'),['LOG  : Mod          f:0> loading TestPzA','LOG  : Mod          f:0> loading OxiAgentBridge'," +
   "'ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown',''].join(n));" +
   "const ready=list.includes('mod = OxiAgentBridge,')&&fs.existsSync(p.join(dir,'mods','TestPzA'));" +
   "if(ready){fs.mkdirSync(p.join(dir,'Lua'));fs.writeFileSync(p.join(dir,'Lua','oxi_agent_bridge_ready.txt'),'loaded')}";
 
-test("testing the list runs the game in its own folder and names the mods with errors", async ({
+test("testing the list runs the game in its own folder and names the mods that failed", async ({
   app,
 }) => {
   await openZomboid(app);
@@ -177,6 +178,7 @@ test("testing the list runs the game in its own folder and names the mods with e
   const report = app.page.getByTestId("list-test");
   await expect(report).toHaveAttribute("data-outcome", "loaded", { timeout: 30_000 });
   await expect(report.getByTestId("list-test-mods")).toHaveText("Test PZ A (1)");
+  await expect(report.getByTestId("list-test-missing")).toHaveText("Test PZ Workshop");
 
   const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
   expect(userList).not.toContain("OxiAgentBridge");

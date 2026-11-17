@@ -68,6 +68,9 @@ pub struct ListProbe {
     pub ready_file: PathBuf,
     /// The game's log, relative to the data folder.
     pub log_file: PathBuf,
+    /// Regular expression for the log line of each mod the game loads; its
+    /// first group is the mod's id.
+    pub loaded_pattern: &'static str,
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.

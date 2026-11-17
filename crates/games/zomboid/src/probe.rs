@@ -27,6 +27,8 @@ pub(crate) fn list_probe() -> ListProbe {
         ],
         ready_file: PathBuf::from("Lua/oxi_agent_bridge_ready.txt"),
         log_file: PathBuf::from("console.txt"),
+        // e.g. `LOG  : Mod          f:0> loading ProjectALifeNPCs` (checked on 42.22.2).
+        loaded_pattern: r"^LOG\s*:\s*Mod\s+f:\d+>\s*loading (.+?)\s*$",
     }
 }
 
