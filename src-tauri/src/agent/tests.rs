@@ -774,3 +774,41 @@ fn testing_the_list_of_a_game_without_a_probe_is_refused_without_launching_it() 
     ));
     assert!(!fixture.config.join(GAME).join("list-test").exists());
 }
+
+/// Each refusal names the bad input, so it came before the Steam helper was looked for.
+#[test]
+fn workshop_tools_refuse_items_that_are_not_on_the_workshop_before_asking_steam() {
+    let fixture = Fixture::new();
+    for (tool, args, refusal) in [
+        (
+            "workshop_subscribe",
+            json!({ "ids": ["11", "abc"] }),
+            "abc isn't a Workshop item id",
+        ),
+        (
+            "workshop_unsubscribe",
+            json!({ "ids": [A] }),
+            "isn't a Workshop mod",
+        ),
+        (
+            "export_collection",
+            json!({ "title": "Pack", "description": "", "visibility": "private" }),
+            "no Workshop mods",
+        ),
+    ] {
+        let mut args = args;
+        args["game_id"] = json!(GAME);
+        let result = fixture.server.execute(tool, args);
+        assert!(
+            matches!(&result, Err(crate::error::CommandError::Unavailable(message)) if message.contains(refusal)),
+            "{tool}: {result:?}"
+        );
+    }
+    assert!(
+        !fixture
+            .config
+            .join(GAME)
+            .join("workshop-collection.json")
+            .exists()
+    );
+}
