@@ -40,6 +40,11 @@ The game's install also has `mods/examplemod`; it is not a user mod.
 - **Build 42:** `common/` (shared files) plus one folder per game version,
   named `42`, `42.20`…, each with its own `mod.info` and `media/`. The game
   uses the newest version folder not above its own version.
+- The version folder needs no `mod.info` of its own: the game reads
+  `<version folder>/mod.info`, and if it isn't there, `common/mod.info`
+  (posters the same way). It picks the folder by name alone
+  (`ZomboidFileSystem.getModVersionDirName`). Seen on 42.22.2: Viewpoint ships
+  `common/mod.info` plus a `42/` without one; others ship only `common/`.
 - A mod may ship both: root `mod.info` for B41 and `42/` for B42.
 - Map folders live in `media/maps/<MapName>/` of the chosen folder or of
   `common/`; server `Map=` names them.
