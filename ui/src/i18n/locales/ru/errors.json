@@ -20,6 +20,7 @@
     "duplicate_many": "Установлен {{count}} раз",
     "duplicate_other": "Установлен {{count}} раза",
     "unsupportedVersion": "Не заявляет поддержку версии игры: {{versions}}",
+    "versionRejected": "Игра не загрузит его: диапазон версий мода не включает {{versions}}",
     "orderViolation": "Должен загружаться после: {{mods}}",
     "dependencyVersion": "Требуется {{mods}} версии {{required}} или новее (активная: {{actual}})",
     "game": {

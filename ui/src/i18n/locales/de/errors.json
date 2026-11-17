@@ -18,6 +18,7 @@
     "duplicate_one": "{{count}}-mal installiert",
     "duplicate_other": "{{count}}-mal installiert",
     "unsupportedVersion": "Gibt keine Unterstützung für Spielversion {{versions}} an",
+    "versionRejected": "Das Spiel lädt es nicht: sein Versionsbereich schließt {{versions}} aus",
     "orderViolation": "Sollte nach {{mods}} geladen werden",
     "dependencyVersion": "{{mods}} benötigt Version {{required}} oder neuer (aktiv: {{actual}})",
     "game": {

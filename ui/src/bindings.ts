@@ -219,7 +219,7 @@ export const commands = {
 	 *  Tests `ids` (the active list, in load order, saved or not) by starting the
 	 *  game in a throwaway folder until it has loaded every mod. Waits for the game.
 	 */
-	testModList: (gameId: string, ids: string[]) => typedError<ProbeReport, CommandError>(__TAURI_INVOKE("test_mod_list", { gameId, ids })),
+	testModList: (gameId: string, ids: string[]) => typedError<ProbeReport_Serialize, CommandError>(__TAURI_INVOKE("test_mod_list", { gameId, ids })),
 	/**
 	 *  Folder stats of the scanned mods at `paths`, by path. Paths that aren't a
 	 *  scanned mod's folder are left out, so the UI can't have others measured.
@@ -990,6 +990,29 @@ export type Dependency_Serialize = {
 	optional: boolean,
 	/**  Minimum mod version, interpreted only by the game's version comparator. */
 	required_version: string | null,
+};
+
+/**  A mod that said in the log that it turned itself off while loading. */
+export type DisabledMod = DisabledMod_Serialize | DisabledMod_Deserialize;
+
+/**  A mod that said in the log that it turned itself off while loading. */
+export type DisabledMod_Deserialize = {
+	/**  The label the mod gives itself in the log, which isn't always its id. */
+	tag: string,
+	/**  The installed mod the label names exactly (id, name, or name without spaces). */
+	id?: string | null,
+	/**  What the mod said. */
+	text: string,
+};
+
+/**  A mod that said in the log that it turned itself off while loading. */
+export type DisabledMod_Serialize = {
+	/**  The label the mod gives itself in the log, which isn't always its id. */
+	tag: string,
+	/**  The installed mod the label names exactly (id, name, or name without spaces). */
+	id: string | null,
+	/**  What the mod said. */
+	text: string,
 };
 
 /**  A named separator in the active list. */
@@ -1949,7 +1972,9 @@ export type ProbeOutcome =
 /**  Oxisort closed the game after [`TIMEOUT`]. */
 "timed_out";
 
-export type ProbeReport = {
+export type ProbeReport = ProbeReport_Serialize | ProbeReport_Deserialize;
+
+export type ProbeReport_Deserialize = {
 	outcome: ProbeOutcome,
 	seconds: number,
 	mods_with_errors: ModErrors[],
@@ -1959,6 +1984,24 @@ export type ProbeReport = {
 	 *  version, a missing dependency…). Only when it reached the end.
 	 */
 	not_loaded: string[],
+	/**  Mods that turned themselves off. Only when it reached the end. */
+	disabled: DisabledMod_Deserialize[],
+	/**  The folder the test ran in; it keeps the game's log until the next test. */
+	folder: string,
+};
+
+export type ProbeReport_Serialize = {
+	outcome: ProbeOutcome,
+	seconds: number,
+	mods_with_errors: ModErrors[],
+	errors: ProbeError[],
+	/**
+	 *  Ids of the list the game didn't load (not installed, not for this
+	 *  version, a missing dependency…). Only when it reached the end.
+	 */
+	not_loaded: string[],
+	/**  Mods that turned themselves off. Only when it reached the end. */
+	disabled: DisabledMod_Serialize[],
 	/**  The folder the test ran in; it keeps the game's log until the next test. */
 	folder: string,
 };

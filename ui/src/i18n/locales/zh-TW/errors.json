@@ -17,6 +17,7 @@
     "incompatible": "與 {{mods}} 不相容",
     "duplicate_other": "已安裝 {{count}} 次",
     "unsupportedVersion": "未宣告支援遊戲版本 {{versions}}",
+    "versionRejected": "遊戲不會載入它：其版本範圍不包含 {{versions}}",
     "orderViolation": "應在 {{mods}} 之後載入",
     "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更新版本（已啟用：{{actual}}）",
     "game": {

@@ -19,7 +19,12 @@ at once. Patches are written only inside the instance's own patch mod, never in 
 Typical flow: `mods list --text <name>` to find ids, `list activate <id>`, `list sort`, \
 `list validate`, `list save`. To find what breaks the game: `log problems`, then \
 `log read --kind error --text <mod>`, or `list test` to start the game with the draft and see \
-which mods fail or don't load (games that support it, such as Project Zomboid).";
+which mods fail or don't load (games that support it, such as Project Zomboid).\n\n\
+The workshop commands act on the user's Steam account through Steam, which must be running: \
+`workshop subscribe <workshop ids>`, `workshop unsubscribe <mod ids>`, and \
+`workshop export-collection --title <title>` to publish the draft's Workshop mods, in load \
+order, as a Workshop collection. Ids that aren't Workshop items are refused before Steam is \
+asked.";
 
 #[derive(Parser)]
 #[command(name = "oxisort-cli", version, about = ABOUT, long_about = LONG_ABOUT)]
@@ -47,6 +52,47 @@ enum Command {
     /// The game's log files: errors, warnings and the mods they name.
     #[command(subcommand)]
     Log(LogCommand),
+    /// Workshop subscriptions and collections on the user's Steam account (Steam must be running).
+    #[command(subcommand)]
+    Workshop(WorkshopCommand),
+}
+
+#[derive(Subcommand)]
+enum WorkshopCommand {
+    /// Subscribe to Workshop items by published file id; Steam downloads them itself.
+    Subscribe {
+        #[arg(required = true)]
+        ids: Vec<String>,
+    },
+    /// Unsubscribe from installed Workshop mods by mod id; Steam removes their files itself.
+    Unsubscribe {
+        #[arg(required = true)]
+        ids: Vec<String>,
+    },
+    /// Publish the draft's active Workshop mods, in load order, as a Workshop collection.
+    /// Local and official mods are left out.
+    ExportCollection(CollectionArgs),
+}
+
+#[derive(Args)]
+struct CollectionArgs {
+    /// The collection's title (up to 128 bytes).
+    #[arg(long)]
+    title: String,
+    #[arg(long, default_value = "")]
+    description: String,
+    #[arg(long, value_enum, default_value_t = Visibility::Private)]
+    visibility: Visibility,
+    /// Update this collection instead of creating a new one.
+    #[arg(long)]
+    collection_id: Option<String>,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Visibility {
+    Public,
+    Friends,
+    Private,
 }
 
 #[derive(Subcommand)]
@@ -307,6 +353,26 @@ fn tool_call(command: Command) -> Result<(&'static str, Map<String, Value>), Str
         Command::Search(args) => Ok(("search_files", search_args(args))),
         Command::Patches(command) => patches_call(command),
         Command::Log(command) => Ok(log_call(command)),
+        Command::Workshop(command) => Ok(workshop_call(command)),
+    }
+}
+
+fn workshop_call(command: WorkshopCommand) -> (&'static str, Map<String, Value>) {
+    match command {
+        WorkshopCommand::Subscribe { ids } => ("workshop_subscribe", object(json!({ "ids": ids }))),
+        WorkshopCommand::Unsubscribe { ids } => {
+            ("workshop_unsubscribe", object(json!({ "ids": ids })))
+        }
+        WorkshopCommand::ExportCollection(args) => {
+            let visibility = match args.visibility {
+                Visibility::Public => "public",
+                Visibility::Friends => "friends_only",
+                Visibility::Private => "private",
+            };
+            let args = json!({ "title": args.title, "description": args.description,
+                "visibility": visibility, "collection_id": args.collection_id });
+            ("export_collection", without_nulls(args))
+        }
     }
 }
 

@@ -44,7 +44,7 @@ fn help_describes_the_commands() {
     let output = run(Path::new("."), &["--help"]);
     assert!(output.status.success());
     let help = String::from_utf8_lossy(&output.stdout);
-    for command in ["mods", "list", "search", "patches"] {
+    for command in ["mods", "list", "search", "patches", "workshop"] {
         assert!(help.contains(command), "{command} in {help}");
     }
 }

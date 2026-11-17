@@ -37,14 +37,24 @@ pub async fn export_workshop_collection(
     active_ids: Vec<String>,
     details: CollectionDetails,
 ) -> Result<CollectionOutcome, CommandError> {
+    export_collection(&state, &game_id, &active_ids, details).await
+}
+
+/// [`export_workshop_collection`] for any caller, including `oxisort-cli`.
+pub(crate) async fn export_collection(
+    state: &AppState,
+    game_id: &str,
+    active_ids: &[String],
+    details: CollectionDetails,
+) -> Result<CollectionOutcome, CommandError> {
     let app = state
-        .adapter(&game_id)?
+        .adapter(game_id)?
         .steam_app_id()
         .ok_or_else(|| CommandError::Unavailable("This game has no Steam Workshop".into()))?;
-    let selection = state.with_game(&game_id, |game| {
-        workshop_collection::select(&game.mods, &active_ids)
+    let selection = state.with_game(game_id, |game| {
+        workshop_collection::select(&game.mods, active_ids)
     })?;
-    workshop_collection::export(&state.config_dir, &game_id, app, details, selection).await
+    workshop_collection::export(&state.config_dir, game_id, app, details, selection).await
 }
 
 /// Opens the game's Workshop in its own window, where the user can browse and

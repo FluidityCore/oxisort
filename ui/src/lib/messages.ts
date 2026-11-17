@@ -70,8 +70,11 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
       return t("errors.issue.incompatible", { mods: related });
     case "Duplicate":
       return t("errors.issue.duplicate", { count: issue.related.length });
-    case "UnsupportedVersion":
-      return t("errors.issue.unsupportedVersion", { versions: issue.related.join(", ") });
+    case "UnsupportedVersion": {
+      // An error means the game itself refuses the mod (e.g. a version range that leaves it out).
+      const key = issue.severity === "Error" ? "versionRejected" : "unsupportedVersion";
+      return t(`errors.issue.${key}`, { versions: issue.related.join(", ") });
+    }
     case "DependencyVersion":
       return t("errors.issue.dependencyVersion", {
         mods: names(issue.related.slice(0, 1), mods, catalog),

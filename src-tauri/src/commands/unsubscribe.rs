@@ -43,11 +43,20 @@ pub async fn unsubscribe_mods(
     game_id: String,
     mod_ids: Vec<String>,
 ) -> Result<UnsubscribeResult, CommandError> {
+    unsubscribe(&state, &game_id, &mod_ids).await
+}
+
+/// [`unsubscribe_mods`] for any caller, including `oxisort-cli`.
+pub(crate) async fn unsubscribe(
+    state: &AppState,
+    game_id: &str,
+    mod_ids: &[String],
+) -> Result<UnsubscribeResult, CommandError> {
     let app_id = state
-        .adapter(&game_id)?
+        .adapter(game_id)?
         .steam_app_id()
         .ok_or_else(|| CommandError::Unavailable(format!("{game_id} isn't on Steam")))?;
-    let items = state.with_game(&game_id, |game| plan(&game.mods, &mod_ids))??;
+    let items = state.with_game(game_id, |game| plan(&game.mods, mod_ids))??;
     let item_ids = items.iter().map(|item| item.item_id.clone()).collect();
     let outcome = steam_helper::run(Request::Unsubscribe, app_id, item_ids).await?;
     Ok(per_mod(&items, &outcome))
