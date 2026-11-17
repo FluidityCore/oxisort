@@ -156,6 +156,7 @@ pub fn resolve_paths(
         .and_then(|dir| adapter.instance_data(dir))
     {
         paths.config_dir = Some(data.config_dir);
+        replace_roots(&mut paths.mod_roots, data.mod_roots);
     }
     for root in &settings.extra_mod_roots {
         if !paths
@@ -167,6 +168,12 @@ pub fn resolve_paths(
         }
     }
     Ok(paths)
+}
+
+/// Puts each instance root in place of the game's root with its label.
+fn replace_roots(roots: &mut Vec<ModRoot>, own: Vec<ModRoot>) {
+    roots.retain(|root| !own.iter().any(|mine| mine.label == root.label));
+    roots.extend(own);
 }
 
 pub(crate) fn read_json<T: DeserializeOwned + Default>(path: &Path) -> T {

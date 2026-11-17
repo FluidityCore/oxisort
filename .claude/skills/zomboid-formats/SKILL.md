@@ -23,7 +23,7 @@ Verified against Build 42.21.0 (Steam, Windows), 2026-11-15.
 |---|---|
 | Steam app id | `108600` |
 | Game folder | `<library>/steamapps/common/ProjectZomboid` (has `media/lua`, `projectzomboid.jar`, `ProjectZomboid64.exe` on Windows) |
-| User folder | `~/Zomboid` (all OSes; the game's `-cachedir=` can move it — not handled yet) |
+| User folder | `~/Zomboid` (all OSes); `-cachedir=<folder>` moves it, see Instances |
 | Game version | `~/Zomboid/version.txt`, first word: `42.21.0 4a0e9546ec`. Written by the game; absent before the first run |
 | Local mods | `~/Zomboid/mods/<folder>/` |
 | Workshop mods | `<library>/steamapps/workshop/content/108600/<item id>/mods/<folder>/` — **one item can hold several mods** |
@@ -151,3 +151,16 @@ info, and `WARN :` lines are warnings.
 
 `crash_files()` points the viewer at the JVM's `hs_err_pid*.log` in the
 game folder; they are listed with the logs, marked as crashes.
+
+## Instances (`-cachedir`)
+
+`-cachedir=<folder>` moves the whole user folder. Checked on 42.22.2
+(Windows) with an empty folder: the game created `mods/default.txt`,
+`mods/examplemod`, `version.txt`, `Saves/`, `Logs/`, `console.txt` and
+`options.ini` there, loaded a local mod from `<folder>/mods` (`loading
+<id>` in the log) and left `~/Zomboid` untouched. So an instance with
+private data (`instance_data`) uses that folder as its config folder and
+its `local` mod root; Workshop mods stay shared.
+
+Not verified yet: whether launching through Steam keeps the argument
+(Oxisort launches instances directly).
