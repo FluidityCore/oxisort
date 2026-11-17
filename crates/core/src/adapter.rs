@@ -241,6 +241,12 @@ pub trait GameAdapter: Send + Sync {
     fn additional_version_issues(&self, _active: &[Mod], _version: &str) -> Vec<Issue> {
         Vec::new()
     }
+    /// Game-specific checks of the active list against the game's files and
+    /// the user's (e.g. a mod loader the list needs). Reads files, so it
+    /// may be slow; run it outside locks.
+    fn install_issues(&self, _paths: &GamePaths, _active: &[Mod]) -> Vec<Issue> {
+        Vec::new()
+    }
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None

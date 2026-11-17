@@ -19,6 +19,12 @@
     "duplicate_other": "{{count}} kez kurulu",
     "unsupportedVersion": "{{versions}} oyun sürümünü desteklediğini belirtmiyor",
     "orderViolation": "Şundan sonra yüklenmeli: {{mods}}",
-    "dependencyVersion": "{{mods}} için {{required}} veya daha yeni bir sürüm gerekli (etkin: {{actual}})"
+    "dependencyVersion": "{{mods}} için {{required}} veya daha yeni bir sürüm gerekli (etkin: {{actual}})",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy oyun klasörüne kurulu değil ({{detail}} eksik), bu yüzden Java modları yüklenmeyecek. ZombieBuddy yükleyicisini çalıştırın.",
+      "zombiebuddy_outdated": "Oyun klasöründeki ZombieBuddy, Workshop modu ile eşleşmiyor (muhtemelen eski). ZombieBuddy yükleyicisini yeniden çalıştırın.",
+      "java_mod_not_approved": "ZombieBuddy bu modun Java kodunu ({{detail}}) onaylamadı: oyun onay penceresinde duracak.",
+      "java_mod_rejected": "ZombieBuddy bu modun Java kodunu ({{detail}}) reddetti, bu yüzden yüklenmeyecek."
+    }
   }
 }

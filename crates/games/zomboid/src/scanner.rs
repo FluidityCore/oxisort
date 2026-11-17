@@ -17,7 +17,7 @@ use crate::game_id;
 use crate::layout::{self, Layout, MOD_INFO};
 use crate::modinfo::{ModInfo, parse_mod_info};
 use crate::paths::{WORKSHOP_SOURCE, game_version};
-use crate::versions;
+use crate::{versions, zombie_buddy};
 
 /// A mod folder to scan, with its root's label and Workshop item id.
 struct Candidate<'a> {
@@ -123,6 +123,10 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         .as_ref()
         .map(|poster| layout.manifest_dir.join(poster))
         .filter(|path| path.is_file());
+    let java_jar = info
+        .java_jar_file
+        .as_deref()
+        .map(|file| zombie_buddy::jar_in_mod(&candidate.dir, &layout, file));
     let extra = json!({
         "workshop_id": candidate.workshop_id,
         "version_dir": layout.version_dir,
@@ -130,6 +134,7 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         "maps": layout::maps(&candidate.dir, &layout),
         "version_min": info.version_min,
         "version_max": info.version_max,
+        "java_jar": java_jar,
     });
     let summary = info.description.as_deref().and_then(summarize);
     Mod {

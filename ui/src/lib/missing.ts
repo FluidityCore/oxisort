@@ -5,9 +5,12 @@ export type MissingDependency = { id: string; requiredBy: string[] };
 
 /** Whether some issue is a dependency that is installed but not active. */
 export function hasInactiveDependencies(issues: Issue[]): boolean {
-  return issues.some(
-    (issue) => typeof issue.kind === "object" && issue.kind.MissingDependency.installed,
-  );
+  return issues.some((issue) => missingDependency(issue)?.installed);
+}
+
+/** The details of a missing-dependency issue, or `undefined` for other kinds. */
+export function missingDependency(issue: Issue): { installed: boolean } | undefined {
+  return typeof issue.kind === "object" ? issue.kind.MissingDependency : undefined;
 }
 
 /**
@@ -22,7 +25,7 @@ export function missingDependencies(
 ): MissingDependency[] {
   const byId = new Map<string, Set<string>>();
   for (const issue of issues) {
-    if (typeof issue.kind !== "object" || issue.kind.MissingDependency.installed) continue;
+    if (missingDependency(issue)?.installed !== false) continue;
     const name = mods[issue.mod_id.id]?.name ?? issue.mod_id.id;
     for (const id of issue.related.filter((related) => !alreadyMissing.includes(related))) {
       const requiredBy = byId.get(id) ?? new Set<string>();

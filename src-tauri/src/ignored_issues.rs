@@ -36,9 +36,11 @@ pub fn save(base: &Path, game_id: &str, ignored: &[IgnoredIssue]) -> Result<(), 
 }
 
 /// The tag [`IgnoredIssue::kind`] uses for `kind`, ignoring its details (a
-/// missing dependency is one kind whether or not it is installed).
-pub fn kind_tag(kind: &IssueKind) -> &'static str {
+/// missing dependency is one kind whether or not it is installed). A
+/// game-specific issue goes by its code.
+pub fn kind_tag(kind: &IssueKind) -> &str {
     match kind {
+        IssueKind::GameSpecific { code } => code,
         IssueKind::MissingDependency { .. } => "MissingDependency",
         IssueKind::Incompatible => "Incompatible",
         IssueKind::Duplicate => "Duplicate",
@@ -116,6 +118,14 @@ mod tests {
     fn the_details_of_a_kind_do_not_matter() {
         let kept = without_ignored(sample(), &[entry("a", "MissingDependency")]);
         assert_eq!(kept, [sample()[0].clone(), sample()[2].clone()]);
+    }
+
+    #[test]
+    fn a_game_specific_issue_is_hidden_by_its_code() {
+        let game = |code: &str| IssueKind::GameSpecific { code: code.into() };
+        let issues = vec![issue("a", game("first")), issue("a", game("second"))];
+        let kept = without_ignored(issues.clone(), &[entry("a", "first")]);
+        assert_eq!(kept, issues[1..]);
     }
 
     #[test]

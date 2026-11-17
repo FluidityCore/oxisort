@@ -109,7 +109,7 @@ pub(crate) fn validate_order(
 ) -> Result<Vec<Issue>, CommandError> {
     let use_alternatives = use_alternatives(state, game_id);
     let adapter = state.adapter(game_id)?;
-    let issues = state.with_game(game_id, |game| {
+    let (mut issues, active, paths) = state.with_game(game_id, |game| {
         let active = game.select_with_rules(active_ids);
         let mut issues = validate_with_versions(
             &active,
@@ -121,8 +121,10 @@ pub(crate) fn validate_order(
         if let Some(version) = &game.version {
             issues.extend(adapter.additional_version_issues(&active, version));
         }
-        issues
+        (issues, active, game.paths.clone())
     })?;
+    // Reads files, so it runs outside the lock.
+    issues.extend(adapter.install_issues(&paths, &active));
     let ignored = ignored_issues::load(&state.config_dir, game_id);
     let issues = ignored_issues::without_ignored(issues, &ignored);
     Ok(without_listed_versions(state, game_id, issues))

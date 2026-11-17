@@ -51,7 +51,15 @@ function names(ids: string[], mods: ModsById, catalog: CatalogEntries): string {
 export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntries = {}): string {
   const related = names(issue.related, mods, catalog);
   const kind = issue.kind;
-  if (typeof kind === "object") {
+  if (typeof kind === "object" && kind.GameSpecific) {
+    const { code } = kind.GameSpecific;
+    const detail = issue.related.join(", ");
+    return t(`errors.issue.game.${code}`, {
+      detail,
+      defaultValue: [code, detail].filter(Boolean).join(": "),
+    });
+  }
+  if (typeof kind === "object" && kind.MissingDependency) {
     const where = kind.MissingDependency.installed
       ? t("errors.issue.installedInactive")
       : t("errors.issue.notInstalled");

@@ -14,7 +14,7 @@ pub enum Severity {
     Warning,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub enum IssueKind {
     /// `installed` tells whether the dependency is installed but inactive.
     MissingDependency {
@@ -28,6 +28,12 @@ pub enum IssueKind {
     DependencyVersion,
     /// The mod is placed before a mod it must load after (or vice versa).
     OrderViolation,
+    /// A problem only one game has, found by its adapter. `code` names it
+    /// and the UI words it in its own language (like [`crate::KnownIssue`]);
+    /// `related` holds its details.
+    GameSpecific {
+        code: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -260,7 +266,7 @@ mod tests {
     use crate::test_support::{ModBuilder, test_mod};
 
     fn kinds(issues: &[Issue]) -> Vec<IssueKind> {
-        issues.iter().map(|i| i.kind).collect()
+        issues.iter().map(|i| i.kind.clone()).collect()
     }
 
     #[test]
