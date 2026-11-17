@@ -45,5 +45,18 @@
     "none": "Aynı dosyayı getiren iki etkin mod yok.",
     "winner": "{{mod}} kullanılıyor",
     "overrides": "({{mods}} yerine)"
+  },
+  "listTest": {
+    "menu": "Listeyi test et…",
+    "title": "Listeyi test et",
+    "description": "Oxisort oyunu etkin listeyle ayrı bir klasörde başlatır; tüm modlar yüklendiğinde oyun kendiliğinden kapanır. Kayıtlarınıza ve ayarlarınıza dokunulmaz.",
+    "running": "Test ediliyor… oyun kendiliğinden açılıp kapanır. Bu birkaç dakika sürebilir.",
+    "loaded": "Tüm modlar yüklendi ({{seconds}} sn).",
+    "closed": "Oyun, modları yüklemeyi bitirmeden kapandı.",
+    "timedOut": "Oyun 10 dakikadan uzun sürdüğü için Oxisort onu kapattı.",
+    "noErrors": "Hiçbir mod hata bildirmedi.",
+    "modsTitle": "Hata veren modlar",
+    "scope": "Yalnızca ana menüye kadar: oyun içinde çalışan kod (ör. haritalar) test edilmez.",
+    "folder": "Oyunun günlüğü bir sonraki teste kadar {{folder}} içinde kalır."
   }
 }

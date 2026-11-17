@@ -55,6 +55,21 @@ pub struct InstanceData {
     pub mod_roots: Vec<ModRoot>,
 }
 
+/// A mod that tests a list: loaded last in a private data folder (see
+/// [`InstanceData`]), it writes `ready_file` once the game has loaded every
+/// mod, then closes the game.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ListProbe {
+    /// Id added at the end of the active list.
+    pub mod_id: String,
+    /// The mod's files, relative to the data folder, with their contents.
+    pub files: Vec<(PathBuf, &'static str)>,
+    /// Written by the mod, relative to the data folder.
+    pub ready_file: PathBuf,
+    /// The game's log, relative to the data folder.
+    pub log_file: PathBuf,
+}
+
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 pub struct ConfigReset {
@@ -212,6 +227,11 @@ pub trait GameAdapter: Send + Sync {
     /// Private data support, or `None` if this game cannot isolate its data.
     /// Describes paths and arguments only; it must not create files.
     fn instance_data(&self, _data_dir: &Path) -> Option<InstanceData> {
+        None
+    }
+    /// The mod that tests a list without playing, or `None` if the game has
+    /// none. Needs [`GameAdapter::instance_data`] too.
+    fn list_probe(&self) -> Option<ListProbe> {
         None
     }
     /// Game-specific version checks beyond the generic declared-version validator.

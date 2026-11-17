@@ -46,5 +46,18 @@
     "none": "Nenhum par de mods ativos traz o mesmo arquivo.",
     "winner": "{{mod}} é usado",
     "overrides": "no lugar de {{mods}}"
+  },
+  "listTest": {
+    "menu": "Testar a lista…",
+    "title": "Testar a lista",
+    "description": "O Oxisort abre o jogo com a lista ativa em uma pasta separada, e o jogo fecha sozinho quando todos os mods terminam de carregar. Seus saves e configurações não são alterados.",
+    "running": "Testando… o jogo abre e fecha sozinho. Isso pode levar alguns minutos.",
+    "loaded": "Todos os mods carregaram ({{seconds}} s).",
+    "closed": "O jogo fechou antes de terminar de carregar os mods.",
+    "timedOut": "O jogo levou mais de 10 minutos, então o Oxisort o fechou.",
+    "noErrors": "Nenhum mod relatou erros.",
+    "modsTitle": "Mods com erros",
+    "scope": "Só até o menu principal: o código que roda dentro de uma partida, como mapas, não é testado.",
+    "folder": "O log do jogo fica em {{folder}} até o próximo teste."
   }
 }

@@ -216,6 +216,11 @@ export const commands = {
 	 */
 	listFileConflicts: (gameId: string, ids: string[]) => typedError<FileConflict[], CommandError>(__TAURI_INVOKE("list_file_conflicts", { gameId, ids })),
 	/**
+	 *  Tests `ids` (the active list, in load order, saved or not) by starting the
+	 *  game in a throwaway folder until it has loaded every mod. Waits for the game.
+	 */
+	testModList: (gameId: string, ids: string[]) => typedError<ProbeReport, CommandError>(__TAURI_INVOKE("test_mod_list", { gameId, ids })),
+	/**
 	 *  Folder stats of the scanned mods at `paths`, by path. Paths that aren't a
 	 *  scanned mod's folder are left out, so the UI can't have others measured.
 	 */
@@ -1169,6 +1174,8 @@ export type GameInfo = {
 	other_lists: boolean,
 	/**  Whether mods can conflict over files the game merges by path. */
 	file_conflicts: boolean,
+	/**  Whether the game can test the mod list by itself (see `test_mod_list`). */
+	list_probe: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -1576,6 +1583,12 @@ export type ModActionResult = {
 	failed: ModActionFailure[],
 };
 
+export type ModErrors = {
+	/**  A mod id, or `label:<text>` for a name the log gives that isn't a mod. */
+	id: string,
+	errors: number,
+};
+
 /**  A mod id namespaced by its game, so ids from different games never collide. */
 export type ModId = {
 	game: GameId,
@@ -1913,6 +1926,29 @@ export type Preset =
 "Optimize" | 
 /**  Delete the DDS files todds made. */
 "Clean";
+
+export type ProbeError = {
+	text: string,
+	count: number,
+	mods: string[],
+};
+
+export type ProbeOutcome = 
+/**  The game loaded every mod and closed itself. */
+"loaded" | 
+/**  The game closed before it finished loading (a crash, or closed by hand). */
+"closed" | 
+/**  Oxisort closed the game after [`TIMEOUT`]. */
+"timed_out";
+
+export type ProbeReport = {
+	outcome: ProbeOutcome,
+	seconds: number,
+	mods_with_errors: ModErrors[],
+	errors: ProbeError[],
+	/**  The folder the test ran in; it keeps the game's log until the next test. */
+	folder: string,
+};
 
 /**  A published release that has at least one zip asset. */
 export type Release = {
