@@ -1946,6 +1946,11 @@ export type ProbeReport = {
 	seconds: number,
 	mods_with_errors: ModErrors[],
 	errors: ProbeError[],
+	/**
+	 *  Ids of the list the game didn't load (not installed, not for this
+	 *  version, a missing dependency…). Only when it reached the end.
+	 */
+	not_loaded: string[],
 	/**  The folder the test ran in; it keeps the game's log until the next test. */
 	folder: string,
 };

@@ -2,6 +2,7 @@
 //! throwaway folder, loads the list plus the adapter's probe mod, and closes
 //! itself once every mod has loaded. Its log then says which mods failed.
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 use std::process::{Child, Stdio};
@@ -9,13 +10,14 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use oxisort_core::{GameAdapter, GamePaths, InstanceData, ListProbe, Mod};
+use regex::RegexBuilder;
 use serde::Serialize;
 
 use crate::commands::launch::launch_command;
 use crate::error::CommandError;
 use crate::launch_options::with_managed_args;
 use crate::log_analysis::{self, Entry, Level, LogMod, Matcher};
-use crate::logs::{self, LogDir};
+use crate::logs::{self, LogContent, LogDir};
 use crate::mod_actions::files::copy_folder;
 use crate::separate_version::seed_config;
 use crate::settings::{self, GameSettings};
@@ -56,6 +58,9 @@ pub struct ProbeReport {
     pub seconds: u32,
     pub mods_with_errors: Vec<ModErrors>,
     pub errors: Vec<ProbeError>,
+    /// Ids of the list the game didn't load (not installed, not for this
+    /// version, a missing dependency…). Only when it reached the end.
+    pub not_loaded: Vec<String>,
     /// The folder the test ran in; it keeps the game's log until the next test.
     pub folder: String,
 }
@@ -89,7 +94,7 @@ pub fn run(
         ProbeOutcome::TimedOut
     };
     let seconds = u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX);
-    Ok(report(game, dir, &probe, outcome, seconds))
+    Ok(report(game, dir, &probe, ids, outcome, seconds))
 }
 
 /// The test folder with the game's config, the active mods that live in the
@@ -202,19 +207,44 @@ fn report(
     game: &ProbeGame,
     dir: &Path,
     probe: &ListProbe,
+    ids: &[String],
     outcome: ProbeOutcome,
     seconds: u32,
 ) -> ProbeReport {
-    let entries = log_entries(game, &dir.join(&probe.log_file));
+    let log = read_log(game, &dir.join(&probe.log_file));
+    let entries = log
+        .as_ref()
+        .map(|content| log_entries(game, content))
+        .unwrap_or_default();
+    let not_loaded = match &log {
+        // A cut log may have lost the start, where the game names what it loads.
+        Some(content) if outcome == ProbeOutcome::Loaded && !content.truncated => {
+            not_loaded(&content.text, probe.loaded_pattern, ids)
+        }
+        _ => Vec::new(),
+    };
+    let (mods_with_errors, errors) = summarize(&entries);
+    ProbeReport {
+        outcome,
+        seconds,
+        mods_with_errors,
+        errors,
+        not_loaded,
+        folder: dir.display().to_string(),
+    }
+}
+
+/// The mods errors name, and the distinct errors, most frequent first.
+fn summarize(entries: &[Entry]) -> (Vec<ModErrors>, Vec<ProbeError>) {
     let count = |value: usize| u32::try_from(value).unwrap_or(u32::MAX);
-    let mods_with_errors = log_analysis::mods_with_errors(&entries)
+    let mods = log_analysis::mods_with_errors(entries)
         .into_iter()
         .map(|(id, errors)| ModErrors {
             id,
             errors: count(errors),
         })
         .collect();
-    let errors = log_analysis::problems(&entries)
+    let errors = log_analysis::problems(entries)
         .into_iter()
         .filter(|problem| problem.level == Level::Error)
         .take(ERRORS_SHOWN)
@@ -224,28 +254,38 @@ fn report(
             mods: problem.mods,
         })
         .collect();
-    ProbeReport {
-        outcome,
-        seconds,
-        mods_with_errors,
-        errors,
-        folder: dir.display().to_string(),
-    }
+    (mods, errors)
 }
 
-/// The game's log read the way the Log tab reads it; none if it is missing.
-fn log_entries(game: &ProbeGame, log: &Path) -> Vec<Entry> {
-    let (Some(folder), Some(name)) = (log.parent(), log.file_name()) else {
+/// The ids of `ids` that no line of `log` matching `pattern` names.
+fn not_loaded(log: &str, pattern: &str, ids: &[String]) -> Vec<String> {
+    let Ok(regex) = RegexBuilder::new(pattern).multi_line(true).build() else {
         return Vec::new();
     };
+    let loaded: HashSet<&str> = regex
+        .captures_iter(log)
+        .filter_map(|found| found.get(1))
+        .map(|id| id.as_str())
+        .collect();
+    ids.iter()
+        .filter(|id| !loaded.contains(id.as_str()))
+        .cloned()
+        .collect()
+}
+
+/// The game's log (its end, if it is very large); none if it is missing.
+fn read_log(game: &ProbeGame, log: &Path) -> Option<LogContent> {
+    let (folder, name) = (log.parent()?, log.file_name()?);
     let source = LogDir {
         path: folder.to_path_buf(),
         extensions: game.adapter.log_extensions(),
         crashes: None,
     };
-    let Ok(content) = logs::read(&source, &name.to_string_lossy()) else {
-        return Vec::new();
-    };
+    logs::read(&source, &name.to_string_lossy()).ok()
+}
+
+/// The log read the way the Log tab reads it.
+fn log_entries(game: &ProbeGame, content: &LogContent) -> Vec<Entry> {
     let mods: Vec<LogMod> = game
         .mods
         .iter()
