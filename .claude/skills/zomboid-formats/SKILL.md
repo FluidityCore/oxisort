@@ -176,6 +176,9 @@ on 42.22.2 (Windows, without `-debug`):
 - `Events.OnMainMenuEnter` fires once every mod's client and shared Lua has
   loaded; `getFileWriter(name, true, false)` writes to `<folder>/Lua/name`;
   `getCore():quitToDesktop()` closes the game with exit code 0 (about 40 s).
+- `console.txt` has `LOG  : Mod          f:0> loading <id>` for each mod the
+  game loads. A listed mod it can't find (not installed or unsubscribed) is
+  skipped without any line, so the test compares these lines with the list.
 - Lua errors land in `console.txt` as `Lua((MOD:<mod name>))…`, so the log
   rules name the mod. `getLuaDebuggerErrors()` lists them too, without `-debug`.
 - A fresh folder passed the terms of service screen by itself; acceptance is
