@@ -116,6 +116,15 @@ impl Matcher {
             aliases,
         }
     }
+
+    /// The installed mod whose id, name or name without spaces is `label`.
+    pub fn mod_for(&self, label: &str) -> Option<&str> {
+        let label = label.to_lowercase();
+        self.aliases
+            .iter()
+            .find(|(alias, _)| *alias == label)
+            .map(|(_, id)| id.as_str())
+    }
 }
 
 /// The log's entries; `first_line` numbers the text's first line.
@@ -210,14 +219,9 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
         }
     }
     if let Some(label) = label_of(&entry.text) {
-        let known = matcher
-            .aliases
-            .iter()
-            .find(|(alias, _)| *alias == label.to_lowercase());
-        let id = known.map_or_else(
-            || format!("label:{}", label.to_lowercase()),
-            |(_, id)| id.clone(),
-        );
+        let id = matcher
+            .mod_for(label)
+            .map_or_else(|| format!("label:{}", label.to_lowercase()), str::to_string);
         if !found.contains(&id) {
             found.push(id);
         }

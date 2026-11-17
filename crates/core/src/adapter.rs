@@ -71,6 +71,10 @@ pub struct ListProbe {
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id.
     pub loaded_pattern: &'static str,
+    /// Case-insensitive regular expressions for the log lines of a mod that
+    /// turned itself off while loading; group 1 is the label the mod gives
+    /// itself, group 2 its message.
+    pub disabled_patterns: &'static [&'static str],
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
