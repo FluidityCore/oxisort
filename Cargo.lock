@@ -2926,9 +2926,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxisort-adapter-kit"
+version = "0.1.1"
+dependencies = [
+ "oxisort-core",
+ "oxisort-steam",
+]
+
+[[package]]
 name = "oxisort-bannerlord"
 version = "0.1.1"
 dependencies = [
+ "oxisort-adapter-kit",
  "oxisort-core",
  "oxisort-steam",
  "rayon",
@@ -2960,6 +2969,7 @@ name = "oxisort-rimworld"
 version = "0.1.1"
 dependencies = [
  "flate2",
+ "oxisort-adapter-kit",
  "oxisort-core",
  "oxisort-gog",
  "oxisort-steam",
@@ -2991,6 +3001,7 @@ dependencies = [
 name = "oxisort-zomboid"
 version = "0.1.1"
 dependencies = [
+ "oxisort-adapter-kit",
  "oxisort-core",
  "oxisort-steam",
  "rayon",

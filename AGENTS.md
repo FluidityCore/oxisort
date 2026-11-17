@@ -17,6 +17,7 @@ Tauri, with an architecture ready for more games later (e.g. Project Zomboid).
 
 ```
 crates/core            # generic domain: Mod, Dependency, LoadOrder, SortRules
+crates/adapter-kit     # file writes, mod folder listing, Workshop times shared by games
 crates/platforms/steam  # Steam detection shared by games
 crates/games/rimworld  # RimWorld adapter, implements GameAdapter
 crates/games/bannerlord  # Bannerlord adapter, implements GameAdapter

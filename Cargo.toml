@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/adapter-kit",
     "crates/core",
     "crates/games/bannerlord",
     "crates/games/rimworld",
@@ -18,6 +19,7 @@ license = "GPL-3.0-only"
 repository = "https://github.com/FluidityCore/oxisort"
 
 [workspace.dependencies]
+oxisort-adapter-kit = { path = "crates/adapter-kit" }
 oxisort-core = { path = "crates/core" }
 oxisort-bannerlord = { path = "crates/games/bannerlord" }
 oxisort-gog = { path = "crates/platforms/gog" }
