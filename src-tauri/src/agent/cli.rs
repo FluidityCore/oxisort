@@ -18,7 +18,8 @@ between commands; nothing reaches the game until `list save`. Notes, tags and pa
 at once. Patches are written only inside the instance's own patch mod, never in other mods.\n\n\
 Typical flow: `mods list --text <name>` to find ids, `list activate <id>`, `list sort`, \
 `list validate`, `list save`. To find what breaks the game: `log problems`, then \
-`log read --kind error --text <mod>`.";
+`log read --kind error --text <mod>`, or `list test` to start the game with the draft and see \
+which mods fail or don't load (games that support it, such as Project Zomboid).";
 
 #[derive(Parser)]
 #[command(name = "oxisort-cli", version, about = ABOUT, long_about = LONG_ABOUT)]
@@ -174,6 +175,9 @@ enum ListCommand {
     Validate,
     /// Write the draft to the game. Refuses if the game's list changed outside the draft.
     Save,
+    /// Start the game with the draft in a throwaway folder until every mod has loaded, then
+    /// report the mods that failed or didn't load. Waits for the game (up to 10 minutes).
+    Test,
     /// Drop the draft and start again from the saved list.
     Discard,
 }
@@ -359,6 +363,7 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
         ListCommand::Sort => ("sort", Map::new()),
         ListCommand::Validate => ("validate", Map::new()),
         ListCommand::Save => ("save", Map::new()),
+        ListCommand::Test => ("test_list", Map::new()),
         ListCommand::Discard => ("discard", Map::new()),
     }
 }
