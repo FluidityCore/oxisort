@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -116,4 +116,36 @@ test.describe("with a server list chosen in the dialog", () => {
     await chooseMenuItem(app.page, "File", "Import from a save…");
     await expect.poll(() => listIds(app.page, "active")).toEqual(["TestPzB", "TestPzA"]);
   });
+});
+
+test("a Zomboid instance with its own data keeps its own local mods and launches with -cachedir", async ({
+  app,
+}) => {
+  const page = app.page;
+  await openZomboid(app);
+  const gameDir = join(app.sandbox.root, "steam-library/steamapps/common/ProjectZomboid");
+  await writeFile(join(gameDir, "ProjectZomboid64.exe"), "fake executable fixture");
+
+  const navigation = page.getByRole("navigation", { name: "Navigation" });
+  await navigation.getByRole("button", { name: "Instance", exact: true }).click();
+  await page.getByRole("menuitem", { name: "New instance…" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Instance name" }).fill("Own data");
+  await dialog.getByRole("checkbox", { name: "Separate game version" }).check();
+  await dialog.getByRole("textbox", { name: "Game copy folder" }).fill(gameDir);
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(dialog).toBeHidden();
+
+  // The copied list keeps TestPzA, but the instance has no local mods yet: only the Workshop one exists.
+  await expect.poll(() => listIds(page, "inactive")).toEqual([]);
+  await expect(modRow(page, "active", "TestPzWs")).toBeVisible();
+  const data = join(app.sandbox.configDir, "zomboid@own-data", "game-data");
+  const settings = JSON.parse(
+    await readFile(join(app.sandbox.configDir, "zomboid@own-data", "settings.json"), "utf8"),
+  ) as { launch_args: string };
+  expect(settings.launch_args).toContain("-cachedir=");
+  expect(settings.launch_args).toContain("game-data");
+  await expect
+    .poll(() => readFile(join(data, "mods", "default.txt"), "utf8"))
+    .toContain("mod = TestPzA,");
 });

@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, Issue, LogRules, Mod,
-    Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules, Tier,
+    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
+    LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules, Tier,
 };
 
 use crate::{
@@ -32,6 +32,10 @@ impl GameAdapter for Zomboid {
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
+    }
+
+    fn instance_data(&self, data_dir: &Path) -> Option<InstanceData> {
+        Some(paths::instance_data(data_dir))
     }
 
     /// `~/Zomboid` holds `console.txt`, the log of the last session; older

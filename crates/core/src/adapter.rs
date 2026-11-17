@@ -50,6 +50,9 @@ pub struct InstanceData {
     pub launch_args: Vec<String>,
     /// Relative config file names that can seed a new instance from existing config.
     pub seed_files: Vec<PathBuf>,
+    /// Mod roots inside the private folder. Each replaces the game's root
+    /// with the same label (e.g. local mods the game reads from there).
+    pub mod_roots: Vec<ModRoot>,
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
