@@ -19,6 +19,7 @@
     "duplicate_many": "Installé {{count}} de fois",
     "duplicate_other": "Installé {{count}} fois",
     "unsupportedVersion": "Ne déclare pas la prise en charge de la version du jeu {{versions}}",
+    "versionRejected": "Le jeu ne le chargera pas : sa plage de versions exclut {{versions}}",
     "orderViolation": "Doit se charger après {{mods}}",
     "dependencyVersion": "Nécessite {{mods}} en version {{required}} ou ultérieure (active : {{actual}})"
   }

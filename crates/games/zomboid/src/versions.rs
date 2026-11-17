@@ -20,14 +20,15 @@ pub(crate) fn supported_majors(builds: &[String]) -> Vec<String> {
     majors
 }
 
-/// Active mods whose `versionMin` / `versionMax` leave out `version`.
+/// Active mods whose `versionMin` / `versionMax` leave out `version`. These
+/// are errors: the game hides such a mod from its list and never loads it.
 pub(crate) fn out_of_range(active: &[Mod], version: &str) -> Vec<Issue> {
     active
         .iter()
         .filter(|found| !in_range(found, version))
         .map(|found| Issue {
             kind: IssueKind::UnsupportedVersion,
-            severity: Severity::Warning,
+            severity: Severity::Error,
             mod_id: found.id.clone(),
             related: vec![version.to_string()],
         })
@@ -99,6 +100,8 @@ mod tests {
             .map(|issue| issue.mod_id.id)
             .collect();
         assert_eq!(flagged, ["TestNew", "TestOld"]);
+        let issues = out_of_range(&active, "42.21.0");
+        assert!(issues.iter().all(|issue| issue.severity == Severity::Error));
     }
 
     #[test]
