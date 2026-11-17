@@ -761,3 +761,16 @@ fn discarding_a_draft_starts_again_from_the_saved_list() {
     assert_eq!(discarded, json!({"active": [B], "unsaved": false}));
     assert!(!fixture.config.join(GAME).join("agent-draft.json").exists());
 }
+
+#[test]
+fn testing_the_list_of_a_game_without_a_probe_is_refused_without_launching_it() {
+    let fixture = Fixture::new();
+    let result = fixture
+        .server
+        .execute("test_list", json!({ "game_id": GAME }));
+    assert!(matches!(
+        result,
+        Err(crate::error::CommandError::Unavailable(_))
+    ));
+    assert!(!fixture.config.join(GAME).join("list-test").exists());
+}

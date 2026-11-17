@@ -69,6 +69,7 @@ fn load_order_commands_map_to_the_draft_tools() {
         ("sort", "sort"),
         ("validate", "validate"),
         ("save", "save"),
+        ("test", "test_list"),
         ("discard", "discard"),
     ] {
         assert_eq!(call(&["list", command]).0, tool);
