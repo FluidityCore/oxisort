@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FileConflictsDialog } from "@/components/mods/FileConflictsDialog";
+import { ListTestDialog } from "@/components/mods/ListTestDialog";
 import { ReplacementsDialog } from "@/components/replacements/ReplacementsDialog";
 import {
   ClearRestoreDialogs,
@@ -18,6 +19,7 @@ import {
   MenubarSeparator,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import type { Mod } from "@/bindings";
 import type { GithubMods } from "@/hooks/useGithubMods";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
 import type { Replacements } from "@/hooks/useReplacements";
@@ -28,6 +30,10 @@ type ModsMenuProps = {
   active: string[];
   /** Whether the game's mods can conflict over files, so the list of conflicts applies. */
   fileConflicts: boolean;
+  /** Whether the game can test the list by starting itself (see `test_mod_list`). */
+  listTest: boolean;
+  /** Installed mods, to name the ones a list test blames. */
+  mods: Mod[];
   disabled: boolean;
   onModInstalled: () => void;
   replacements: Replacements;
@@ -47,6 +53,7 @@ export function ModsMenu(props: ModsMenuProps) {
   const { disabled, replacements } = props;
   const [replacementsOpen, setReplacementsOpen] = useState(false);
   const [conflictsOpen, setConflictsOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
   const [asking, setAsking] = useState<Asking>(null);
   const add = useAddMod(props.gameId, props.onModInstalled);
   const count = replacements.list.length;
@@ -92,6 +99,11 @@ export function ModsMenu(props: ModsMenuProps) {
               {t("integrity.conflicts.menu")}
             </MenubarItem>
           )}
+          {props.listTest && (
+            <MenubarItem disabled={disabled} onSelect={() => setTestOpen(true)}>
+              {t("integrity.listTest.menu")}
+            </MenubarItem>
+          )}
           <MenubarSeparator />
           <ClearRestoreItems
             disabled={disabled}
@@ -115,6 +127,15 @@ export function ModsMenu(props: ModsMenuProps) {
           active={props.active}
           open
           onOpenChange={setConflictsOpen}
+        />
+      )}
+      {testOpen && (
+        <ListTestDialog
+          gameId={props.gameId}
+          active={props.active}
+          mods={props.mods}
+          open
+          onOpenChange={setTestOpen}
         />
       )}
       <ReplacementsDialog

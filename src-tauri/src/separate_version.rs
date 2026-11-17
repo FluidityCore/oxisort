@@ -135,7 +135,7 @@ pub fn launch_options(adapter: &dyn GameAdapter, settings: &GameSettings, text: 
     format_launch(&with_managed_args(text, &layout.launch_args))
 }
 
-fn seed_config(source: &Path, layout: &InstanceData) -> Result<(), CommandError> {
+pub(crate) fn seed_config(source: &Path, layout: &InstanceData) -> Result<(), CommandError> {
     for name in &layout.seed_files {
         let from = source.join(name);
         let to = layout.config_dir.join(name);

@@ -167,5 +167,22 @@ On its first run in a folder the game also writes `mods/reset-mods-42_00.txt`
 it, a `default.txt` placed there beforehand is emptied (seen on 42.22.2), so a
 copied list is seeded together with the marker.
 
+### Testing a list (Oxi Agent Bridge)
+
+"Test the list" runs the game with `-cachedir` in a throwaway folder, with
+the list plus `OxiAgentBridge` (`crates/games/zomboid/probe/`) last. Checked
+on 42.22.2 (Windows, without `-debug`):
+
+- `Events.OnMainMenuEnter` fires once every mod's client and shared Lua has
+  loaded; `getFileWriter(name, true, false)` writes to `<folder>/Lua/name`;
+  `getCore():quitToDesktop()` closes the game with exit code 0 (about 40 s).
+- Lua errors land in `console.txt` as `Lua((MOD:<mod name>))…`, so the log
+  rules name the mod. `getLuaDebuggerErrors()` lists them too, without `-debug`.
+- A fresh folder passed the terms of service screen by itself; acceptance is
+  `termsOfServiceVersion` in `options.ini`, which is seeded anyway.
+- Server Lua and maps only load inside a game. Starting one from Lua works
+  (`createWorld` + `LoadingQueueState`), but after loading the game waits on
+  "Click to start" with Lua events suppressed, so the test stops at the menu.
+
 Not verified yet: whether launching through Steam keeps the argument
 (Oxisort launches instances directly).
