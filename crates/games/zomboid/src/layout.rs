@@ -2,8 +2,9 @@
 //!
 //! Build 41 puts it at the folder's root. Build 42 adds `common/` plus one
 //! folder per game version (`42`, `42.20`…), each with its own `mod.info`;
-//! the game uses the newest one not above its own version. A mod can ship
-//! both layouts to support both builds.
+//! the game uses the newest one not above its own version. When that folder
+//! has no `mod.info`, the game reads `common/mod.info`. A mod can ship both
+//! layouts to support both builds.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -45,25 +46,57 @@ pub(crate) fn resolve(dir: &Path, game_version: Option<&str>) -> Option<Layout> 
             version_dir: None,
             builds,
         }),
-        None => None,
+        None => common_layout(dir, game.as_deref()),
     }
+}
+
+/// Build 42 mods may keep `mod.info` only in `common/`. The game still picks
+/// the newest version folder it supports (with or without a `mod.info`) for
+/// the media, and reads `common/mod.info` when that folder has none.
+fn common_layout(dir: &Path, game: Option<&[u32]>) -> Option<Layout> {
+    let common = dir.join("common");
+    if !common.join(MOD_INFO).is_file() {
+        return None;
+    }
+    let versions: Vec<(Vec<u32>, String)> = version_named_dirs(dir).collect();
+    let version_dir = versions
+        .iter()
+        .rev()
+        .find(|(version, _)| game.is_none_or(|game| not_above(version, game)))
+        .map(|(_, name)| name.clone());
+    let mut builds: Vec<String> = versions.into_iter().map(|(_, name)| name).collect();
+    if builds.is_empty() {
+        builds.push("42".to_string());
+    }
+    Some(Layout {
+        manifest_dir: common,
+        version_dir,
+        builds,
+    })
 }
 
 /// Subfolders named like a version that hold a `mod.info`, oldest first.
 fn version_dirs(dir: &Path) -> Vec<(Vec<u32>, String)> {
+    version_named_dirs(dir)
+        .filter(|(_, name)| dir.join(name).join(MOD_INFO).is_file())
+        .collect()
+}
+
+/// Subfolders named like a version, oldest first.
+fn version_named_dirs(dir: &Path) -> impl Iterator<Item = (Vec<u32>, String)> {
     let Ok(entries) = fs::read_dir(dir) else {
-        return Vec::new();
+        return Vec::new().into_iter();
     };
     let mut found: Vec<(Vec<u32>, String)> = entries
         .flatten()
-        .filter(|entry| entry.path().join(MOD_INFO).is_file())
+        .filter(|entry| entry.path().is_dir())
         .filter_map(|entry| {
             let name = entry.file_name().to_string_lossy().into_owned();
             parse_version(&name).map(|version| (version, name))
         })
         .collect();
     found.sort();
-    found
+    found.into_iter()
 }
 
 /// `version` is at most `game`, missing parts counting as 0 (`42.0` fits `42`).
@@ -149,6 +182,25 @@ mod tests {
         let tmp = TempDir::new("layout-none");
         tmp.write("Empty/media/readme.txt", "test");
         assert_eq!(resolve(&tmp.path().join("Empty"), Some("42.21.0")), None);
+    }
+
+    #[test]
+    fn mod_info_only_in_common_is_read_from_there() {
+        let tmp = TempDir::new("layout-common");
+        tmp.write("TestCommon/common/mod.info", "id=TestCommon");
+        tmp.write("TestCommon/42/media/readme.txt", "no mod.info here");
+        tmp.write("TestCommon/42.30/media/readme.txt", "too new");
+        let dir = tmp.path().join("TestCommon");
+        let layout = resolve(&dir, Some("42.22.2")).expect("resolves");
+        assert_eq!(layout.manifest_dir, dir.join("common"));
+        assert_eq!(layout.version_dir.as_deref(), Some("42"));
+        assert_eq!(layout.builds, ["42", "42.30"]);
+        tmp.write("TestOnlyCommon/common/mod.info", "id=TestOnlyCommon");
+        let only = resolve(&tmp.path().join("TestOnlyCommon"), None).expect("resolves");
+        assert_eq!(
+            (only.version_dir, only.builds),
+            (None, vec!["42".to_string()])
+        );
     }
 
     #[test]
