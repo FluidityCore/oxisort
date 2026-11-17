@@ -19,6 +19,12 @@
     "duplicate_other": "{{count}}-mal installiert",
     "unsupportedVersion": "Gibt keine Unterstützung für Spielversion {{versions}} an",
     "orderViolation": "Sollte nach {{mods}} geladen werden",
-    "dependencyVersion": "{{mods}} benötigt Version {{required}} oder neuer (aktiv: {{actual}})"
+    "dependencyVersion": "{{mods}} benötigt Version {{required}} oder neuer (aktiv: {{actual}})",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy ist nicht im Spielordner installiert ({{detail}} fehlt), daher werden Java-Mods nicht geladen. Führe den Installer von ZombieBuddy aus.",
+      "zombiebuddy_outdated": "Das ZombieBuddy im Spielordner stimmt nicht mit der Workshop-Mod überein (wahrscheinlich veraltet). Führe den Installer von ZombieBuddy erneut aus.",
+      "java_mod_not_approved": "ZombieBuddy hat den Java-Code dieser Mod ({{detail}}) nicht freigegeben: Das Spiel bleibt bei seinem Freigabedialog stehen.",
+      "java_mod_rejected": "ZombieBuddy hat den Java-Code dieser Mod ({{detail}}) abgelehnt, daher wird er nicht geladen."
+    }
   }
 }

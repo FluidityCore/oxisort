@@ -54,7 +54,13 @@
     "duplicate": "Installé plusieurs fois",
     "unsupportedVersion": "Version du jeu non prise en charge",
     "orderViolation": "Mauvais ordre de chargement",
-    "dependencyVersion": "Version de dépendance insuffisante"
+    "dependencyVersion": "Version de dépendance insuffisante",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy non installé",
+      "zombiebuddy_outdated": "ZombieBuddy obsolète",
+      "java_mod_not_approved": "Code Java non approuvé",
+      "java_mod_rejected": "Code Java refusé"
+    }
   },
   "community": {
     "notDownloaded": "Règles de la communauté pas encore téléchargées.",
