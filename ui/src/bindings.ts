@@ -1442,15 +1442,23 @@ export type Issue = {
 
 export type IssueKind = 
 /**  `installed` tells whether the dependency is installed but inactive. */
-{ MissingDependency: {
+({ MissingDependency: {
 	installed: boolean,
-} } | "Incompatible" | 
+} }) & { GameSpecific?: never } | "Incompatible" | 
 /**  The same id is installed more than once; `related` holds the paths. */
 "Duplicate" | "UnsupportedVersion" | 
 /**  `related` holds the dependency id, required version and active version. */
 "DependencyVersion" | 
 /**  The mod is placed before a mod it must load after (or vice versa). */
-"OrderViolation";
+"OrderViolation" | 
+/**
+ *  A problem only one game has, found by its adapter. `code` names it
+ *  and the UI words it in its own language (like [`crate::KnownIssue`]);
+ *  `related` holds its details.
+ */
+({ GameSpecific: {
+	code: string,
+} }) & { MissingDependency?: never };
 
 export type ItemState = "Pending" | 
 /**  Downloaded, and linked where the game loads mods from. */

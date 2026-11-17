@@ -10,6 +10,7 @@ import type { GithubMod } from "@/bindings";
 import { useModPreview } from "@/hooks/useModPreview";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
+import { missingDependency } from "@/lib/missing";
 import { extraFields, formatBytes } from "@/lib/modDetails";
 import { sourceLabel } from "@/lib/sourceLabel";
 import type {
@@ -152,7 +153,7 @@ function WorkshopLinks(props: {
 }) {
   const { t } = useTranslation();
   const { issue, catalog, onOpen } = props;
-  if (typeof issue.kind !== "object" || issue.kind.MissingDependency.installed) return null;
+  if (missingDependency(issue)?.installed !== false) return null;
   return issue.related
     .filter((id) => catalog[id])
     .map((id) => (

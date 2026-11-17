@@ -15,6 +15,7 @@ mod probe;
 mod scanner;
 mod versions;
 mod workshop;
+mod zombie_buddy;
 
 use oxisort_adapter_kit::files;
 use oxisort_core::GameId;

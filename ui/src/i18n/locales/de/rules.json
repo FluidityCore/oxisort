@@ -54,7 +54,13 @@
     "duplicate": "Mehrfach installiert",
     "unsupportedVersion": "Nicht unterstützte Spielversion",
     "orderViolation": "Falsche Ladereihenfolge",
-    "dependencyVersion": "Unzureichende Abhängigkeitsversion"
+    "dependencyVersion": "Unzureichende Abhängigkeitsversion",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy nicht installiert",
+      "zombiebuddy_outdated": "ZombieBuddy veraltet",
+      "java_mod_not_approved": "Java-Code nicht freigegeben",
+      "java_mod_rejected": "Java-Code abgelehnt"
+    }
   },
   "community": {
     "notDownloaded": "Community-Regeln noch nicht heruntergeladen.",

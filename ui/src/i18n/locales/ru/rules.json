@@ -54,7 +54,13 @@
     "duplicate": "Установлен более одного раза",
     "unsupportedVersion": "Неподдерживаемая версия игры",
     "orderViolation": "Неверный порядок загрузки",
-    "dependencyVersion": "Недостаточная версия зависимости"
+    "dependencyVersion": "Недостаточная версия зависимости",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy не установлен",
+      "zombiebuddy_outdated": "ZombieBuddy устарел",
+      "java_mod_not_approved": "Java-код не одобрен",
+      "java_mod_rejected": "Java-код отклонён"
+    }
   },
   "community": {
     "notDownloaded": "Правила сообщества ещё не скачаны.",

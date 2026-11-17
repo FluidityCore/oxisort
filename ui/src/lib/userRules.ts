@@ -31,14 +31,18 @@ function isKnownKind(kind: string): kind is keyof typeof KIND_LABELS {
   return Object.hasOwn(KIND_LABELS, kind);
 }
 
+/** A game-specific kind goes by its code, named in `rules.kind.game`. */
 export function describeIgnoredKind(kind: string): string {
-  return isKnownKind(kind) ? t(KIND_LABELS[kind]) : kind;
+  return isKnownKind(kind)
+    ? t(KIND_LABELS[kind])
+    : t(`rules.kind.game.${kind}`, { defaultValue: kind });
 }
 
 /** The name of an issue's kind, without its details (what the backend ignores by). */
 export function issueKindTag(issue: Issue): string {
   const kind = issue.kind;
-  return typeof kind === "object" ? Object.keys(kind)[0] : kind;
+  if (typeof kind !== "object") return kind;
+  return kind.GameSpecific?.code ?? Object.keys(kind)[0];
 }
 
 /** What to ignore: just this kind of issue of the mod, or everything about the mod. */

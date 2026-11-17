@@ -53,7 +53,8 @@ The game's install also has `mods/examplemod`; it is not a user mod.
 
 The adapter stores in `Mod.extra`: `workshop_id`, `version_dir` (chosen
 version folder or `null` for the root), `builds` (`"41"` for a root
-`mod.info`, then each version folder), `maps`, `version_min`, `version_max`.
+`mod.info`, then each version folder), `maps`, `version_min`, `version_max`,
+`java_jar` (see ZombieBuddy).
 
 ## mod.info
 
@@ -72,6 +73,7 @@ are ignored. Keys read by the game:
 | `loadModAfter` / `loadModBefore` | Comma-separated ids (B42) |
 | `versionMin` / `versionMax` | Game versions, e.g. `42.21.0` |
 | `pack`, `tiledef` | Texture packs and tile definitions (not used by Oxisort) |
+| `javaJarFile` | The mod's Java code, loaded by ZombieBuddy (not the game); see below |
 
 B42 mods often prefix ids in lists with a backslash: `require=\ModA,\ModB`.
 The backslash is not part of the id; strip it.
@@ -148,6 +150,55 @@ minor`; the rest is a suffix it ignores). So `versionMax=42.22` covers
 it isn't in the mod menu and never loads, even if `default.txt` lists it. So
 a range that leaves out the game is an error ("the game won't load it"); the
 builds check stays a warning.
+
+## ZombieBuddy (Java mods)
+
+ZombieBuddy (mod id `ZombieBuddy`, Workshop item `3619862853`) is a Java
+agent that loads mods' Java code. Checked on 42.22.2 (Windows) with
+ZombieBuddy 2.3.4:
+
+- A Java mod's `mod.info` has `javaJarFile=<path>`, relative to the version
+  folder the game uses, or to the `mod.info` folder without one. Viewpoint
+  ships `common/mod.info` with `javaJarFile=media/java/client/Viewpoint.jar`
+  and the JAR in `42/media/…`; ViewpointRightClick ships a different JAR in
+  `42/` and `42.22/`, and 42.22.2 loads the `42.22/` one. ZombieBuddy's own
+  `42/mod.info` says `javaJarFile=../libs/ZombieBuddy.jar`, i.e.
+  `<mod>/libs/ZombieBuddy.jar`. The scanner stores that path, relative to the
+  mod folder with `/`, as `java_jar` in `Mod.extra`.
+- The game client skips JARs whose `javaJarFile` contains
+  `media/java/server/` (server-only); a dedicated server skips
+  `media/java/client/` ones (ZombieBuddy's `doc/ModdingGuide.md`, "Client/server
+  JAR paths"; on 42.22.2 `console.txt` shows `[ZB] … Skipping server-only mod`
+  for ViewpointAdvancedMovementServer). Oxisort runs the client, so
+  server-only JARs need no approval.
+- Its Windows installer copies `ZombieBuddy.jar` and `zbNative.dll` from the
+  mod's `libs/` into the game folder and adds `-agentlib:zbNative` to
+  `vmArgs` in `ProjectZomboid64.json` (`-agentlib:zbNative=<options>` is
+  valid too). It can also use Steam launch options or
+  `ProjectZomboid64.bat` instead; Oxisort only reads the JSON. Linux and
+  macOS use `-javaagent:ZombieBuddy.jar` with the JAR in other folders (not
+  checked on an install, so Oxisort skips the agent checks there).
+- The game folder's `ZombieBuddy.jar` equals the Workshop mod's
+  `libs/ZombieBuddy.jar` when up to date; a different one means the
+  installer must run again (3D Doors wanted 2.3.4 while 2.3.2 was installed).
+- Before loading a JAR it hasn't seen, ZombieBuddy shows a blocking dialog.
+  Answers are kept in `~/.zombie_buddy/mod_approvals.json` (all OSes):
+
+  ```json
+  {"formatVersion": 2, "mods": [
+    {"id": "Viewpoint", "workshop_id": 3809306528, "jar_hash": "8d0d…", "decision": true}
+  ]}
+  ```
+
+  `jar_hash` is the SHA-256 of the JAR file, lowercase hex; `decision` false
+  is a rejection. Its docs describe an older nested `mods` object; 2.3.4
+  writes the array above. Trusted authors (`authors.json`, `.zbs`
+  signatures) are not read by Oxisort.
+
+`install_issues` reports these as `IssueKind::GameSpecific` codes:
+`zombiebuddy_not_installed` (error), `zombiebuddy_outdated` (warning),
+`java_mod_not_approved` (warning) and `java_mod_rejected` (error). The UI
+words them in `errors.issue.game.<code>` and `rules.kind.game.<code>`.
 
 ## Saved games
 

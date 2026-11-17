@@ -20,6 +20,12 @@
     "unsupportedVersion": "Doesn't declare support for game version {{versions}}",
     "versionRejected": "The game won't load it: its version range leaves out {{versions}}",
     "orderViolation": "Should load after {{mods}}",
-    "dependencyVersion": "Requires {{mods}} version {{required}} or newer (active: {{actual}})"
+    "dependencyVersion": "Requires {{mods}} version {{required}} or newer (active: {{actual}})",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy isn't installed in the game folder ({{detail}} missing), so Java mods won't load. Run ZombieBuddy's installer.",
+      "zombiebuddy_outdated": "The game folder's ZombieBuddy doesn't match the Workshop mod (probably outdated). Run ZombieBuddy's installer again.",
+      "java_mod_not_approved": "ZombieBuddy hasn't approved this mod's Java code ({{detail}}): the game will stop at its approval dialog.",
+      "java_mod_rejected": "ZombieBuddy rejected this mod's Java code ({{detail}}), so it won't load."
+    }
   }
 }
