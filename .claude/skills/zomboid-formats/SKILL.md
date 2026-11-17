@@ -144,7 +144,10 @@ adapter also flags active mods whose `versionMin` / `versionMax` leave out
 the installed version, comparing dotted numbers (`42.9` < `42.21`) by major
 and minor only, like the game's `zombie.core.GameVersion` (`major * 1000 +
 minor`; the rest is a suffix it ignores). So `versionMax=42.22` covers
-42.22.2, and the game hides a `versionMax=42.21` mod on 42.22 (seen on 42.22.2).
+42.22.2, and the game hides a `versionMax=42.21` mod on 42.22 (seen on 42.22.2):
+it isn't in the mod menu and never loads, even if `default.txt` lists it. So
+a range that leaves out the game is an error ("the game won't load it"); the
+builds check stays a warning.
 
 ## Saved games
 

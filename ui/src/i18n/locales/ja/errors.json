@@ -17,6 +17,7 @@
     "incompatible": "{{mods}}と互換性がありません",
     "duplicate_other": "{{count}}回インストールされています",
     "unsupportedVersion": "ゲームバージョン{{versions}}への対応が宣言されていません",
+    "versionRejected": "ゲームはこれを読み込みません：対応バージョン範囲に{{versions}}が含まれていません",
     "orderViolation": "{{mods}}の後に読み込む必要があります",
     "dependencyVersion": "{{mods}} のバージョン {{required}} 以降が必要です（有効: {{actual}}）"
   }
