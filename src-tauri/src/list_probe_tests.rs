@@ -86,9 +86,11 @@ fn a_report_names_the_mods_whose_lua_failed() {
     )
     .unwrap();
     let probe = Zomboid.list_probe().unwrap();
-    let report = report(&game, &dir, &probe, ProbeOutcome::Loaded, 45);
+    let ids = ["TestLocal".to_string(), "TestGone".to_string()];
+    let report = report(&game, &dir, &probe, &ids, ProbeOutcome::Loaded, 45);
 
     assert_eq!(report.outcome, ProbeOutcome::Loaded);
+    assert_eq!(report.not_loaded, ["TestGone"]);
     assert_eq!(report.mods_with_errors.len(), 1);
     assert_eq!(report.mods_with_errors[0].id, "TestLocal");
     assert_eq!(report.mods_with_errors[0].errors, 1);
@@ -114,5 +116,42 @@ fn a_game_without_a_probe_cannot_test_its_list() {
     let result = run(&game, &base.join("list-test"), &[], Duration::from_secs(1));
     assert!(matches!(result, Err(CommandError::Unavailable(_))));
     assert!(!base.join("list-test").exists());
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn the_zomboid_pattern_finds_each_loaded_mod_even_with_spaces_and_crlf() {
+    let pattern = Zomboid.list_probe().unwrap().loaded_pattern;
+    let log = "LOG  : General      f:0> Loading Mods\r\n\
+               LOG  : Mod          f:0> loading TestLocal\r\n\
+               LOG  : Mod          f:0> loading Mod With Spaces\r\n\
+               LOG  : Mod          f:0> mod \"TestLocal\" overrides media/x.json\r\n";
+    let ids: Vec<String> = ["TestLocal", "Mod With Spaces", "TestGone"]
+        .map(String::from)
+        .to_vec();
+    assert_eq!(not_loaded(log, pattern, &ids), ["TestGone"]);
+}
+
+#[test]
+fn a_test_that_did_not_reach_the_menu_names_no_missing_mods() {
+    let base = sandbox("closed");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let game = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let dir = base.join("list-test");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("console.txt"),
+        "LOG  : General      f:0> Loading Mods\n",
+    )
+    .unwrap();
+    let probe = Zomboid.list_probe().unwrap();
+    let ids = ["TestLocal".to_string()];
+    let report = report(&game, &dir, &probe, &ids, ProbeOutcome::Closed, 3);
+    assert!(report.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
