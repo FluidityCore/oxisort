@@ -165,6 +165,21 @@ fn without_an_approvals_file_every_java_mod_but_the_agent_is_unapproved() {
 }
 
 #[test]
+fn server_only_jars_need_no_approval() {
+    let (tmp, paths) = fixture("zb-server-only");
+    tmp.write(
+        "Zomboid/mods/TestServer/42/mod.info",
+        "id=TestServer\njavaJarFile=media/java/server/TestServer.jar",
+    );
+    tmp.write(
+        "Zomboid/mods/TestServer/42/media/java/server/TestServer.jar",
+        "server jar",
+    );
+    let approvals = write_approvals(&tmp, &[("jar 42.22", true), ("common jar", true)]);
+    assert_eq!(found(&paths, &approvals), []);
+}
+
+#[test]
 fn an_unreadable_approvals_file_is_skipped() {
     let (tmp, paths) = fixture("zb-bad-approvals");
     tmp.write("approvals.json", "not json");

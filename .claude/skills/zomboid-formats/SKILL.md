@@ -165,6 +165,12 @@ ZombieBuddy 2.3.4:
   `42/mod.info` says `javaJarFile=../libs/ZombieBuddy.jar`, i.e.
   `<mod>/libs/ZombieBuddy.jar`. The scanner stores that path, relative to the
   mod folder with `/`, as `java_jar` in `Mod.extra`.
+- The game client skips JARs whose `javaJarFile` contains
+  `media/java/server/` (server-only); a dedicated server skips
+  `media/java/client/` ones (ZombieBuddy's `doc/ModdingGuide.md`, "Client/server
+  JAR paths"; on 42.22.2 `console.txt` shows `[ZB] … Skipping server-only mod`
+  for ViewpointAdvancedMovementServer). Oxisort runs the client, so
+  server-only JARs need no approval.
 - Its Windows installer copies `ZombieBuddy.jar` and `zbNative.dll` from the
   mod's `libs/` into the game folder and adds `-agentlib:zbNative` to
   `vmArgs` in `ProjectZomboid64.json` (`-agentlib:zbNative=<options>` is
