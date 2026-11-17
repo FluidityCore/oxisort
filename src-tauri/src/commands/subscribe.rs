@@ -31,11 +31,20 @@ pub async fn subscribe_mods(
     game_id: String,
     workshop_ids: Vec<String>,
 ) -> Result<SubscribeResult, CommandError> {
+    subscribe(&state, &game_id, &workshop_ids).await
+}
+
+/// [`subscribe_mods`] for any caller, including `oxisort-cli`.
+pub(crate) async fn subscribe(
+    state: &AppState,
+    game_id: &str,
+    workshop_ids: &[String],
+) -> Result<SubscribeResult, CommandError> {
     let app_id = state
-        .adapter(&game_id)?
+        .adapter(game_id)?
         .steam_app_id()
         .ok_or_else(|| CommandError::Unavailable(format!("{game_id} isn't on Steam")))?;
-    let items = plan(&workshop_ids)?;
+    let items = plan(workshop_ids)?;
     let outcome = steam_helper::run(Request::Subscribe, app_id, items.clone()).await?;
     Ok(result(&items, &outcome))
 }
