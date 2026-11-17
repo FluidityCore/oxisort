@@ -19,6 +19,12 @@
     "unsupportedVersion": "ゲームバージョン{{versions}}への対応が宣言されていません",
     "versionRejected": "ゲームはこれを読み込みません：対応バージョン範囲に{{versions}}が含まれていません",
     "orderViolation": "{{mods}}の後に読み込む必要があります",
-    "dependencyVersion": "{{mods}} のバージョン {{required}} 以降が必要です（有効: {{actual}}）"
+    "dependencyVersion": "{{mods}} のバージョン {{required}} 以降が必要です（有効: {{actual}}）",
+    "game": {
+      "zombiebuddy_not_installed": "ゲームフォルダーにZombieBuddyがインストールされていません（{{detail}}がありません）。Java MODは読み込まれません。ZombieBuddyのインストーラーを実行してください。",
+      "zombiebuddy_outdated": "ゲームフォルダーのZombieBuddyがWorkshopのMODと一致しません（古い可能性があります）。ZombieBuddyのインストーラーをもう一度実行してください。",
+      "java_mod_not_approved": "ZombieBuddyはこのMODのJavaコード（{{detail}}）を承認していません。ゲームは承認ダイアログで止まります。",
+      "java_mod_rejected": "ZombieBuddyはこのMODのJavaコード（{{detail}}）を拒否したため、読み込まれません。"
+    }
   }
 }

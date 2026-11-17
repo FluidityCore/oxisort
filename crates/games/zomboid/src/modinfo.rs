@@ -20,6 +20,8 @@ pub struct ModInfo {
     pub load_before: Vec<String>,
     pub version_min: Option<String>,
     pub version_max: Option<String>,
+    /// The mod's Java code, which ZombieBuddy loads.
+    pub java_jar_file: Option<String>,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -55,6 +57,7 @@ fn apply(info: &mut ModInfo, key: &str, value: &str) {
         "loadModBefore" => info.load_before = id_list(value),
         "versionMin" => set(&mut info.version_min, value),
         "versionMax" => set(&mut info.version_max, value),
+        "javaJarFile" => set(&mut info.java_jar_file, value),
         _ => {}
     }
 }
@@ -84,7 +87,7 @@ mod tests {
             url=https://example.com\nposter=poster.png\nposter=poster2.png\n\
             require=\\TestLib, \\TestCore\nincompatible=TestBad\nloadModAfter=TestLib\n\
             loadModBefore=TestLast\nversionMin=42.0.0\nversionMax=42.99.0\n\
-            description=Fake mod = for tests\npack=ignored\n";
+            javaJarFile=media/java/client/Test.jar\ndescription=Fake mod = for tests\npack=ignored\n";
         let info = parse_mod_info(text).expect("valid mod.info");
         assert_eq!(info.id, "TestModA");
         assert_eq!(info.name.as_deref(), Some("Test Mod A"));
@@ -94,6 +97,10 @@ mod tests {
         assert_eq!(info.load_after, ["TestLib"]);
         assert_eq!(info.load_before, ["TestLast"]);
         assert_eq!(info.version_min.as_deref(), Some("42.0.0"));
+        assert_eq!(
+            info.java_jar_file.as_deref(),
+            Some("media/java/client/Test.jar")
+        );
         assert_eq!(info.description.as_deref(), Some("Fake mod = for tests"));
     }
 

@@ -10,7 +10,7 @@ use oxisort_core::{
 
 use crate::{
     STEAM_APP_ID, default_txt, game_id, logs, other_lists, paths, probe, scanner, versions,
-    workshop,
+    workshop, zombie_buddy,
 };
 
 /// Launchers in the game folder.
@@ -70,6 +70,13 @@ impl GameAdapter for Zomboid {
     /// for are checked by core through `supported_versions`.
     fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {
         versions::out_of_range(active, version)
+    }
+
+    /// ZombieBuddy, which loads Java mods: whether it is set up in the game,
+    /// and whether the user approved each active Java mod's JAR.
+    fn install_issues(&self, paths: &GamePaths, active: &[Mod]) -> Vec<Issue> {
+        let approvals = zombie_buddy::approvals_file();
+        zombie_buddy::issues(paths, active, zombie_buddy::this_os(), approvals.as_deref())
     }
 
     fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {

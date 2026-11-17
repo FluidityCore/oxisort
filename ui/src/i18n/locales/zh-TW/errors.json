@@ -19,6 +19,12 @@
     "unsupportedVersion": "未宣告支援遊戲版本 {{versions}}",
     "versionRejected": "遊戲不會載入它：其版本範圍不包含 {{versions}}",
     "orderViolation": "應在 {{mods}} 之後載入",
-    "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更新版本（已啟用：{{actual}}）"
+    "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更新版本（已啟用：{{actual}}）",
+    "game": {
+      "zombiebuddy_not_installed": "遊戲資料夾中未安裝 ZombieBuddy（缺少 {{detail}}），因此 Java 模組不會載入。請執行 ZombieBuddy 的安裝程式。",
+      "zombiebuddy_outdated": "遊戲資料夾中的 ZombieBuddy 與 Workshop 模組不一致（可能已過時）。請重新執行 ZombieBuddy 的安裝程式。",
+      "java_mod_not_approved": "ZombieBuddy 尚未核准此模組的 Java 程式碼（{{detail}}）：遊戲會停在它的核准對話框。",
+      "java_mod_rejected": "ZombieBuddy 已拒絕此模組的 Java 程式碼（{{detail}}），因此不會載入。"
+    }
   }
 }
