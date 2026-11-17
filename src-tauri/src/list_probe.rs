@@ -4,8 +4,9 @@
 
 use std::collections::HashSet;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Stdio};
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -15,12 +16,14 @@ use serde::Serialize;
 
 use crate::commands::launch::launch_command;
 use crate::error::CommandError;
+use crate::game_process;
 use crate::launch_options::with_managed_args;
 use crate::log_analysis::{self, Entry, Level, LogMod, Matcher};
 use crate::logs::{self, LogContent, LogDir};
 use crate::mod_actions::files::copy_folder;
 use crate::separate_version::seed_config;
 use crate::settings::{self, GameSettings};
+use crate::state::AppState;
 
 /// How long the game may take to load the list before Oxisort closes it.
 pub const TIMEOUT: Duration = Duration::from_secs(10 * 60);
@@ -71,6 +74,50 @@ pub struct ProbeGame<'a> {
     pub settings: &'a GameSettings,
     pub paths: &'a GamePaths,
     pub mods: &'a [Mod],
+}
+
+/// A test of one game or instance, taken from Oxisort's state so it can run
+/// on another thread: the game, and its `list-test` folder.
+pub struct ProbeSetup {
+    adapter: Arc<dyn GameAdapter>,
+    settings: GameSettings,
+    paths: GamePaths,
+    mods: Vec<Mod>,
+    dir: PathBuf,
+    running: bool,
+}
+
+/// What testing the list of `key` (a game or instance) needs.
+pub fn setup(state: &AppState, key: &str) -> Result<ProbeSetup, CommandError> {
+    let (paths, mods) = state.with_game(key, |game| (game.paths.clone(), game.mods.clone()))?;
+    Ok(ProbeSetup {
+        adapter: state.adapter(key)?,
+        settings: settings::load(&state.config_dir, key),
+        paths,
+        mods,
+        dir: state.config_dir.join(key).join("list-test"),
+        running: state.running.is_running(key),
+    })
+}
+
+impl ProbeSetup {
+    /// Tests `ids` (the active list, in load order, saved or not). Refuses
+    /// while the game runs; waits for the game otherwise.
+    pub fn run(self, ids: &[String]) -> Result<ProbeReport, CommandError> {
+        let executable = self.adapter.executable(&self.paths);
+        if self.running || executable.is_some_and(|exe| game_process::executable_is_running(&exe)) {
+            return Err(CommandError::Unavailable(
+                "close the game before testing the list".into(),
+            ));
+        }
+        let game = ProbeGame {
+            adapter: self.adapter.as_ref(),
+            settings: &self.settings,
+            paths: &self.paths,
+            mods: &self.mods,
+        };
+        run(&game, &self.dir, ids, TIMEOUT)
+    }
 }
 
 /// Tests `ids` (the active list, in load order) in `dir`, emptied first.
