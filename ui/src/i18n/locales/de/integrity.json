@@ -56,6 +56,7 @@
     "timedOut": "Das Spiel brauchte länger als 10 Minuten, daher hat Oxisort es geschlossen.",
     "noErrors": "Kein Mod hat Fehler gemeldet.",
     "notLoaded": "Nicht geladene Mods ({{count}}): nicht installiert, nicht für diese Spielversion oder mit fehlender Abhängigkeit",
+    "disabled": "Mods, die sich beim Laden selbst deaktiviert haben ({{count}})",
     "modsTitle": "Mods mit Fehlern",
     "scope": "Nur bis zum Hauptmenü: Code, der erst im laufenden Spiel ausgeführt wird (etwa Karten), wird nicht getestet.",
     "folder": "Das Spielprotokoll bleibt bis zum nächsten Test in {{folder}}."

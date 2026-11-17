@@ -56,6 +56,7 @@
     "timedOut": "Oyun 10 dakikadan uzun sürdüğü için Oxisort onu kapattı.",
     "noErrors": "Hiçbir mod hata bildirmedi.",
     "notLoaded": "Yüklenmeyen modlar ({{count}}): yüklü değil, bu oyun sürümü için değil ya da bir bağımlılığı eksik",
+    "disabled": "Yüklenirken kendini kapatan modlar ({{count}})",
     "modsTitle": "Hata veren modlar",
     "scope": "Yalnızca ana menüye kadar: oyun içinde çalışan kod (ör. haritalar) test edilmez.",
     "folder": "Oyunun günlüğü bir sonraki teste kadar {{folder}} içinde kalır."

@@ -155,3 +155,66 @@ fn a_test_that_did_not_reach_the_menu_names_no_missing_mods() {
     assert!(report.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
+
+/// Lines from a 42.22.2 `console.txt`: two Java mods turning themselves off,
+/// and three that only mention something disabled or unavailable.
+const DISABLED_LOG: &str = "\
+LOG  : General      f:0> [TrueBallistics] ERROR True Ballistics disabled: a required game method is missing (game update?). Vanilla firearm combat is used.\r\n\
+LOG  : General      f:0> [ViewpointHeadlightPlacement] Disabled after API error: java.lang.ExceptionInInitializerError\r\n\
+LOG  : General      f:0> [ViewpointBarricades] 1.0.11 ready: fitted barricade artwork and blank stack layers supported; debug probes disabled.\r\n\
+LOG  : General      f:0> [ViewpointHeadlightPlacement] 1.4.18 loaded; owner-aware headlight shadows including captured vehicle keys; terrain-aligned lamps and floor detail normals; diagnostics disabled; Nyx Ifrit front and side lights.\r\n\
+LOG  : General      f:0> [TrueLighting] ready: flashlight rig, eye adaptation, shader uniforms v3, camera state | unavailable: scene feed, fire flicker\r\n\
+LOG  : General      f:0> [ViewpointHeadlightPlacement] Disabled after API error: java.lang.ExceptionInInitializerError\r\n";
+
+#[test]
+fn the_zomboid_patterns_find_mods_that_turned_themselves_off() {
+    let patterns = Zomboid.list_probe().unwrap().disabled_patterns;
+    let mods = [LogMod {
+        id: "TrueBallisticsMod".into(),
+        name: "True Ballistics".into(),
+    }];
+    let matcher = Matcher::new(&Zomboid.log_rules(), &mods);
+    let found = disabled(DISABLED_LOG, patterns, &matcher);
+    assert_eq!(
+        found,
+        [
+            DisabledMod {
+                tag: "TrueBallistics".into(),
+                id: Some("TrueBallisticsMod".into()),
+                text: "ERROR True Ballistics disabled: a required game method is missing \
+                       (game update?). Vanilla firearm combat is used."
+                    .into(),
+            },
+            DisabledMod {
+                tag: "ViewpointHeadlightPlacement".into(),
+                id: None,
+                text: "Disabled after API error: java.lang.ExceptionInInitializerError".into(),
+            },
+        ]
+    );
+}
+
+#[test]
+fn only_a_test_that_reached_the_menu_names_disabled_mods() {
+    let base = sandbox("disabled");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let game = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let dir = base.join("list-test");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("console.txt"), DISABLED_LOG).unwrap();
+    let probe = Zomboid.list_probe().unwrap();
+    let loaded = report(&game, &dir, &probe, &[], ProbeOutcome::Loaded, 30);
+    assert_eq!(loaded.disabled.len(), 2);
+    assert!(
+        loaded.mods_with_errors.is_empty(),
+        "LOG lines aren't errors"
+    );
+    let closed = report(&game, &dir, &probe, &[], ProbeOutcome::Closed, 3);
+    assert!(closed.disabled.is_empty());
+    fs::remove_dir_all(base).unwrap();
+}

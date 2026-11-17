@@ -29,6 +29,13 @@ pub(crate) fn list_probe() -> ListProbe {
         log_file: PathBuf::from("console.txt"),
         // e.g. `LOG  : Mod          f:0> loading ProjectALifeNPCs` (checked on 42.22.2).
         loaded_pattern: r"^LOG\s*:\s*Mod\s+f:\d+>\s*loading (.+?)\s*$",
+        // Java mods log it themselves, at any level (checked on 42.22.2), e.g.
+        // `LOG  : General      f:0> [ViewpointHeadlightPlacement] Disabled after API error: …`
+        // or `[TrueBallistics] ERROR True Ballistics disabled: a required game method is missing`.
+        // "disabled" needs a ":" or "after" so `debug probes disabled.` doesn't count.
+        disabled_patterns: &[
+            r"^[a-z]+\s*:\s*\w+\s+f:\d+>\s*\[([^\]]+)\]\s*(.*\bdisabled\b(?::|\s+after\b).*?)\s*$",
+        ],
     }
 }
 
