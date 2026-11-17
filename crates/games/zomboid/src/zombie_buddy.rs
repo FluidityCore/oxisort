@@ -19,6 +19,9 @@ use crate::layout::Layout;
 /// The agent's own mod id. Its JAR is the agent, not a mod to approve.
 const MOD_ID: &str = "ZombieBuddy";
 const AGENT_JAR: &str = "ZombieBuddy.jar";
+/// ZombieBuddy skips JARs whose path has this on the game client (its
+/// ModdingGuide, "Client/server JAR paths"; seen in console.txt on 42.22.2).
+const SERVER_ONLY: &str = "media/java/server/";
 
 /// [`IssueKind::GameSpecific`] codes, worded by the UI.
 const NOT_INSTALLED: &str = "zombiebuddy_not_installed";
@@ -161,13 +164,16 @@ fn read_approvals(path: &Path) -> Option<HashMap<String, bool>> {
     )
 }
 
-/// Active Java mods whose JAR the user hasn't approved, or rejected.
+/// Active Java mods whose JAR the user hasn't approved, or rejected. The
+/// game client skips server-only JARs, so they need no approval.
 fn jar_issues(active: &[Mod], decisions: &HashMap<String, bool>) -> Vec<Issue> {
     active
         .iter()
         .filter(|found| found.id.id != MOD_ID)
         .filter_map(|found| {
-            let jar = found.extra["java_jar"].as_str()?;
+            let jar = found.extra["java_jar"]
+                .as_str()
+                .filter(|jar| !jar.contains(SERVER_ONLY))?;
             let (code, severity) = match decisions.get(&sha256(&found.path.join(jar))?) {
                 Some(true) => return None,
                 Some(false) => (REJECTED, Severity::Error),
