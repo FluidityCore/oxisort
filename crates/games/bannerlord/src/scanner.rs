@@ -3,13 +3,15 @@
 //! left out, since Oxisort manages the singleplayer list.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use oxisort_core::{
-    GamePaths, Mod, ModId, ModRoot, OfficialContent, ScanIssue, ScanIssueKind, ScanReport,
-};
+use oxisort_core::{GamePaths, Mod, ModId, OfficialContent, ScanIssue, ScanReport};
 use rayon::prelude::*;
 use serde_json::json;
+
+use oxisort_adapter_kit::scan::{
+    entry_ignoring_case, failed as issue, folder_name, missing_manifest, mod_dirs,
+};
 
 use crate::game_id;
 use crate::paths::LOCAL_SOURCE;
@@ -19,7 +21,7 @@ use crate::submodule::{SubModule, parse_submodule};
 const BASE_MODULE: &str = "Native";
 
 pub fn scan(paths: &GamePaths) -> ScanReport {
-    let (dirs, mut issues) = collect_mod_dirs(&paths.mod_roots);
+    let (dirs, mut issues) = mod_dirs(&paths.mod_roots, |_| true);
     let results: Vec<Result<Option<Mod>, ScanIssue>> = dirs
         .par_iter()
         .map(|(dir, source)| scan_module(dir, source))
@@ -64,36 +66,13 @@ fn official_content(mods: &[Mod]) -> Vec<OfficialContent> {
     content
 }
 
-/// Every subfolder of every existing root, paired with the root's label.
-/// Missing roots (e.g. no Workshop folder) are skipped silently.
-// ponytail: copy of RimWorld's collect_mod_dirs without its scenario filter; sharing it is #189.
-fn collect_mod_dirs(roots: &[ModRoot]) -> (Vec<(PathBuf, &str)>, Vec<ScanIssue>) {
-    let mut dirs = Vec::new();
-    let mut issues = Vec::new();
-    for root in roots.iter().filter(|root| root.path.is_dir()) {
-        match fs::read_dir(&root.path) {
-            Ok(entries) => {
-                let mut found: Vec<PathBuf> = entries
-                    .flatten()
-                    .map(|entry| entry.path())
-                    .filter(|path| path.is_dir())
-                    .collect();
-                found.sort();
-                dirs.extend(found.into_iter().map(|dir| (dir, root.label.as_str())));
-            }
-            Err(error) => issues.push(issue(&root.path, error.to_string())),
-        }
-    }
-    (dirs, issues)
-}
-
 /// The module in `dir`, or `None` if it is multiplayer-only.
 fn scan_module(dir: &Path, source: &str) -> Result<Option<Mod>, ScanIssue> {
     let exact = dir.join("SubModule.xml");
     let path = Some(exact)
         .filter(|path| path.is_file())
         .or_else(|| entry_ignoring_case(dir, "SubModule.xml").filter(|path| path.is_file()))
-        .ok_or_else(|| missing_manifest(dir))?;
+        .ok_or_else(|| missing_manifest(dir, "missing SubModule.xml"))?;
     let xml = fs::read_to_string(&path).map_err(|e| issue(&path, e.to_string()))?;
     let module = parse_submodule(&xml).map_err(|e| issue(&path, e.to_string()))?;
     Ok((!module.multiplayer_only).then(|| to_mod(module, dir, source)))
@@ -123,36 +102,6 @@ fn to_mod(module: SubModule, dir: &Path, source: &str) -> Mod {
         load_before: module.load_before,
         incompatible_with: module.incompatible_with,
         extra,
-    }
-}
-
-fn entry_ignoring_case(dir: &Path, name: &str) -> Option<PathBuf> {
-    fs::read_dir(dir)
-        .ok()?
-        .flatten()
-        .find(|entry| entry.file_name().eq_ignore_ascii_case(name))
-        .map(|entry| entry.path())
-}
-
-fn folder_name(dir: &Path) -> String {
-    dir.file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-fn issue(path: &Path, message: String) -> ScanIssue {
-    ScanIssue {
-        path: path.to_path_buf(),
-        kind: ScanIssueKind::Failed,
-        message,
-    }
-}
-
-fn missing_manifest(dir: &Path) -> ScanIssue {
-    ScanIssue {
-        path: dir.to_path_buf(),
-        kind: ScanIssueKind::MissingManifest,
-        message: "missing SubModule.xml".into(),
     }
 }
 

@@ -7,11 +7,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{
-    Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport, summarize,
-};
+use oxisort_core::{Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanReport, summarize};
 use rayon::prelude::*;
 use serde_json::json;
+
+use oxisort_adapter_kit::scan::{failed as issue, folder_name, missing_manifest};
 
 use crate::game_id;
 use crate::layout::{self, Layout, MOD_INFO};
@@ -150,27 +150,5 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         load_before: info.load_before,
         incompatible_with: info.incompatible,
         extra,
-    }
-}
-
-fn folder_name(dir: &Path) -> String {
-    dir.file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-fn issue(path: &Path, message: String) -> ScanIssue {
-    ScanIssue {
-        path: path.to_path_buf(),
-        kind: ScanIssueKind::Failed,
-        message,
-    }
-}
-
-fn missing_manifest(dir: &Path, message: &str) -> ScanIssue {
-    ScanIssue {
-        path: dir.to_path_buf(),
-        kind: ScanIssueKind::MissingManifest,
-        message: message.into(),
     }
 }
