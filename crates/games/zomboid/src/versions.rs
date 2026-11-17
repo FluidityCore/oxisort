@@ -20,11 +20,6 @@ pub(crate) fn supported_majors(builds: &[String]) -> Vec<String> {
     majors
 }
 
-/// Dotted numeric comparison: `42.9` < `42.21`; missing parts count as 0.
-pub(crate) fn compare(a: &str, b: &str) -> Option<Ordering> {
-    Some(compare_parts(&parse_version(a)?, &parse_version(b)?))
-}
-
 /// Active mods whose `versionMin` / `versionMax` leave out `version`.
 pub(crate) fn out_of_range(active: &[Mod], version: &str) -> Vec<Issue> {
     active
@@ -39,8 +34,15 @@ pub(crate) fn out_of_range(active: &[Mod], version: &str) -> Vec<Issue> {
         .collect()
 }
 
+/// Like the game's `GameVersion`, only the major and minor parts count:
+/// `versionMax=42.22` covers 42.22.2.
 fn in_range(found: &Mod, version: &str) -> bool {
-    let bound = |key: &str| found.extra[key].as_str().and_then(|b| compare(version, b));
+    let minor = |text: &str| Some(parse_version(text)?.into_iter().take(2).collect::<Vec<_>>());
+    let game = minor(version);
+    let bound = |key: &str| {
+        let bound = minor(found.extra[key].as_str()?)?;
+        Some(compare_parts(game.as_deref()?, &bound))
+    };
     let above_min = bound("version_min").is_none_or(|o| o != Ordering::Less);
     let below_max = bound("version_max").is_none_or(|o| o != Ordering::Greater);
     above_min && below_max
@@ -81,13 +83,6 @@ mod tests {
     }
 
     #[test]
-    fn compares_dotted_versions_numerically() {
-        assert_eq!(compare("42.9", "42.21"), Some(Ordering::Less));
-        assert_eq!(compare("42.21", "42.21.0"), Some(Ordering::Equal));
-        assert_eq!(compare("42.x", "42"), None);
-    }
-
-    #[test]
     fn flags_mods_outside_their_range() {
         let active = [
             test_mod("TestNew", json!({ "version_min": "42.30.0" })),
@@ -104,5 +99,19 @@ mod tests {
             .map(|issue| issue.mod_id.id)
             .collect();
         assert_eq!(flagged, ["TestNew", "TestOld"]);
+    }
+
+    #[test]
+    fn the_range_ignores_the_patch_number_like_the_game() {
+        let active = [
+            test_mod("TestMax", json!({ "version_max": "42.22" })),
+            test_mod("TestMin", json!({ "version_min": "42.22.5" })),
+            test_mod("TestOld", json!({ "version_max": "42.21" })),
+        ];
+        let flagged: Vec<String> = out_of_range(&active, "42.22.2")
+            .into_iter()
+            .map(|issue| issue.mod_id.id)
+            .collect();
+        assert_eq!(flagged, ["TestOld"]);
     }
 }
