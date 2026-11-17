@@ -57,6 +57,7 @@
     "timedOut": "Le jeu a mis plus de 10 minutes, Oxisort l'a donc fermé.",
     "noErrors": "Aucun mod n'a signalé d'erreur.",
     "notLoaded": "Mods non chargés ({{count}}) : non installés, pas pour cette version du jeu, ou dépendance manquante",
+    "disabled": "Mods qui se sont désactivés d'eux-mêmes au chargement ({{count}})",
     "modsTitle": "Mods avec des erreurs",
     "scope": "Seulement jusqu'au menu principal : le code qui s'exécute en partie, comme les cartes, n'est pas testé.",
     "folder": "Le journal du jeu reste dans {{folder}} jusqu'au prochain test."

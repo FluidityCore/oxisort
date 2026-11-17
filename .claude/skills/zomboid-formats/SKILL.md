@@ -194,6 +194,14 @@ on 42.22.2 (Windows, without `-debug`):
   skipped without any line, so the test compares these lines with the list.
 - Lua errors land in `console.txt` as `Lua((MOD:<mod name>))…`, so the log
   rules name the mod. `getLuaDebuggerErrors()` lists them too, without `-debug`.
+- Java mods that switch themselves off say so at `LOG` level,
+  under a `[Tag]` of their own choosing (not always the mod id), e.g.
+  `[TrueBallistics] ERROR True Ballistics disabled: a required game method is missing`
+  or `[ViewpointHeadlightPlacement] Disabled after API error: …`. The probe's
+  `disabled_patterns` want "disabled" followed by `:` or "after", so
+  `debug probes disabled.` and `diagnostics disabled;` don't count, nor does
+  a partial `unavailable: scene feed` (the mod still runs). The report maps
+  the tag to a mod only when it equals a mod's id, name, or name without spaces.
 - A fresh folder passed the terms of service screen by itself; acceptance is
   `termsOfServiceVersion` in `options.ini`, which is seeded anyway.
 - Server Lua and maps only load inside a game. Starting one from Lua works

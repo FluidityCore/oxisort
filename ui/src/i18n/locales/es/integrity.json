@@ -57,6 +57,7 @@
     "timedOut": "El juego tardó más de 10 minutos y Oxisort lo cerró.",
     "noErrors": "Ningún mod dio errores.",
     "notLoaded": "Mods que no cargaron ({{count}}): no instalados, no son para esta versión del juego o les falta una dependencia",
+    "disabled": "Mods que se desactivaron solos al cargar ({{count}})",
     "modsTitle": "Mods con errores",
     "scope": "Solo llega al menú principal: no prueba el código que corre dentro de una partida, como los mapas.",
     "folder": "El log del juego queda en {{folder}} hasta la próxima prueba."

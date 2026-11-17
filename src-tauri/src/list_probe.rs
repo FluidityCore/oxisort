@@ -55,6 +55,17 @@ pub struct ProbeError {
     pub mods: Vec<String>,
 }
 
+/// A mod that said in the log that it turned itself off while loading.
+#[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
+pub struct DisabledMod {
+    /// The label the mod gives itself in the log, which isn't always its id.
+    pub tag: String,
+    /// The installed mod the label names exactly (id, name, or name without spaces).
+    pub id: Option<String>,
+    /// What the mod said.
+    pub text: String,
+}
+
 #[derive(Debug, Serialize, specta::Type)]
 pub struct ProbeReport {
     pub outcome: ProbeOutcome,
@@ -64,6 +75,8 @@ pub struct ProbeReport {
     /// Ids of the list the game didn't load (not installed, not for this
     /// version, a missing dependency…). Only when it reached the end.
     pub not_loaded: Vec<String>,
+    /// Mods that turned themselves off. Only when it reached the end.
+    pub disabled: Vec<DisabledMod>,
     /// The folder the test ran in; it keeps the game's log until the next test.
     pub folder: String,
 }
@@ -259,17 +272,20 @@ fn report(
     seconds: u32,
 ) -> ProbeReport {
     let log = read_log(game, &dir.join(&probe.log_file));
+    let matcher = matcher(game);
     let entries = log
         .as_ref()
-        .map(|content| log_entries(game, content))
+        .map(|content| log_analysis::entries(&content.text, content.first_line, &matcher))
         .unwrap_or_default();
-    let not_loaded = match &log {
+    let finished = log.as_ref().filter(|_| outcome == ProbeOutcome::Loaded);
+    let not_loaded = match finished {
         // A cut log may have lost the start, where the game names what it loads.
-        Some(content) if outcome == ProbeOutcome::Loaded && !content.truncated => {
-            not_loaded(&content.text, probe.loaded_pattern, ids)
-        }
+        Some(content) if !content.truncated => not_loaded(&content.text, probe.loaded_pattern, ids),
         _ => Vec::new(),
     };
+    let disabled = finished
+        .map(|content| disabled(&content.text, probe.disabled_patterns, &matcher))
+        .unwrap_or_default();
     let (mods_with_errors, errors) = summarize(&entries);
     ProbeReport {
         outcome,
@@ -277,6 +293,7 @@ fn report(
         mods_with_errors,
         errors,
         not_loaded,
+        disabled,
         folder: dir.display().to_string(),
     }
 }
@@ -320,6 +337,39 @@ fn not_loaded(log: &str, pattern: &str, ids: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// The mods `log` says turned themselves off, by `patterns` (group 1 the
+/// mod's label, group 2 its message), each once.
+fn disabled(log: &str, patterns: &[&str], matcher: &Matcher) -> Vec<DisabledMod> {
+    let build = |pattern: &&str| {
+        RegexBuilder::new(pattern)
+            .multi_line(true)
+            .case_insensitive(true)
+            .build()
+            .ok()
+    };
+    let mut found: Vec<DisabledMod> = Vec::new();
+    for regex in patterns.iter().filter_map(build) {
+        for line in regex.captures_iter(log) {
+            let (Some(tag), Some(text)) = (line.get(1), line.get(2)) else {
+                continue;
+            };
+            let (tag, text) = (tag.as_str().trim(), text.as_str());
+            if found
+                .iter()
+                .any(|seen| seen.tag == tag && seen.text == text)
+            {
+                continue;
+            }
+            found.push(DisabledMod {
+                tag: tag.to_string(),
+                id: matcher.mod_for(tag).map(str::to_string),
+                text: text.to_string(),
+            });
+        }
+    }
+    found
+}
+
 /// The game's log (its end, if it is very large); none if it is missing.
 fn read_log(game: &ProbeGame, log: &Path) -> Option<LogContent> {
     let (folder, name) = (log.parent()?, log.file_name()?);
@@ -331,8 +381,8 @@ fn read_log(game: &ProbeGame, log: &Path) -> Option<LogContent> {
     logs::read(&source, &name.to_string_lossy()).ok()
 }
 
-/// The log read the way the Log tab reads it.
-fn log_entries(game: &ProbeGame, content: &LogContent) -> Vec<Entry> {
+/// Reads the log the way the Log tab does: the game's rules and its installed mods.
+fn matcher(game: &ProbeGame) -> Matcher {
     let mods: Vec<LogMod> = game
         .mods
         .iter()
@@ -341,8 +391,7 @@ fn log_entries(game: &ProbeGame, content: &LogContent) -> Vec<Entry> {
             name: found.name.clone(),
         })
         .collect();
-    let matcher = Matcher::new(&game.adapter.log_rules(), &mods);
-    log_analysis::entries(&content.text, content.first_line, &matcher)
+    Matcher::new(&game.adapter.log_rules(), &mods)
 }
 
 fn file_error(path: &Path, error: std::io::Error) -> CommandError {

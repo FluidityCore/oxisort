@@ -86,7 +86,8 @@ function Pending({ tested }: { tested: Exclude<Tested, ProbeReport> }) {
 function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) => string }) {
   const { t } = useTranslation();
   const loaded = report.outcome === "loaded";
-  const Icon = loaded && report.not_loaded.length === 0 ? CircleCheck : CircleAlert;
+  const clean = report.not_loaded.length === 0 && report.disabled.length === 0;
+  const Icon = loaded && clean ? CircleCheck : CircleAlert;
   const outcome = {
     loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
     closed: t("integrity.listTest.closed"),
@@ -114,6 +115,26 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
             {report.not_loaded.map((id) => (
               <li key={id} data-mod={id}>
                 {nameOf(id)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {report.disabled.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="font-medium">
+            {t("integrity.listTest.disabled", { count: report.disabled.length })}
+          </p>
+          <ul
+            className="flex max-h-40 flex-col gap-1 overflow-y-auto"
+            data-testid="list-test-disabled"
+          >
+            {report.disabled.map((found) => (
+              <li key={`${found.tag}\n${found.text}`} data-mod={found.id ?? `label:${found.tag}`}>
+                {found.id ? nameOf(found.id) : found.tag}
+                <span className="block break-all font-mono text-xs text-muted-foreground">
+                  {found.text}
+                </span>
               </li>
             ))}
           </ul>
