@@ -35,25 +35,28 @@ pub(crate) fn resolve(dir: &Path, game_version: Option<&str>) -> Option<Layout> 
 
     let mut builds: Vec<String> = has_root.then(|| "41".to_string()).into_iter().collect();
     builds.extend(versions.iter().map(|(_, name)| name.clone()));
+    let root = has_root.then(|| Layout {
+        manifest_dir: dir.to_path_buf(),
+        version_dir: None,
+        builds: builds.clone(),
+    });
+    let build_41 = game.as_ref().is_some_and(|game| game.first() < Some(&42));
     match chosen {
         Some((_, name)) => Some(Layout {
             manifest_dir: dir.join(name),
             version_dir: Some(name.clone()),
             builds,
         }),
-        None if has_root => Some(Layout {
-            manifest_dir: dir.to_path_buf(),
-            version_dir: None,
-            builds,
-        }),
-        None => common_layout(dir, game.as_deref()),
+        None if build_41 => root,
+        None => common_layout(dir, game.as_deref(), has_root).or(root),
     }
 }
 
 /// Build 42 mods may keep `mod.info` only in `common/`. The game still picks
 /// the newest version folder it supports (with or without a `mod.info`) for
-/// the media, and reads `common/mod.info` when that folder has none.
-fn common_layout(dir: &Path, game: Option<&[u32]>) -> Option<Layout> {
+/// the media, and reads `common/mod.info` when that folder has none; it never
+/// reads a root `mod.info`, which only Build 41 uses.
+fn common_layout(dir: &Path, game: Option<&[u32]>, has_root: bool) -> Option<Layout> {
     let common = dir.join("common");
     if !common.join(MOD_INFO).is_file() {
         return None;
@@ -64,10 +67,12 @@ fn common_layout(dir: &Path, game: Option<&[u32]>) -> Option<Layout> {
         .rev()
         .find(|(version, _)| game.is_none_or(|game| not_above(version, game)))
         .map(|(_, name)| name.clone());
-    let mut builds: Vec<String> = versions.into_iter().map(|(_, name)| name).collect();
-    if builds.is_empty() {
-        builds.push("42".to_string());
+    let mut names: Vec<String> = versions.into_iter().map(|(_, name)| name).collect();
+    if names.is_empty() {
+        names.push("42".to_string());
     }
+    let mut builds: Vec<String> = has_root.then(|| "41".to_string()).into_iter().collect();
+    builds.extend(names);
     Some(Layout {
         manifest_dir: common,
         version_dir,
@@ -201,6 +206,21 @@ mod tests {
             (only.version_dir, only.builds),
             (None, vec!["42".to_string()])
         );
+    }
+
+    #[test]
+    fn build_42_prefers_common_over_a_root_mod_info() {
+        let tmp = TempDir::new("layout-root-common");
+        tmp.write("TestBoth/mod.info", "id=TestBoth");
+        tmp.write("TestBoth/common/mod.info", "id=TestBoth");
+        tmp.write("TestBoth/42/media/readme.txt", "no mod.info here");
+        let dir = tmp.path().join("TestBoth");
+        let b42 = resolve(&dir, Some("42.22.2")).expect("resolves");
+        assert_eq!(b42.manifest_dir, dir.join("common"));
+        assert_eq!(b42.version_dir.as_deref(), Some("42"));
+        assert_eq!(b42.builds, ["41", "42"]);
+        let b41 = resolve(&dir, Some("41.78.16")).expect("resolves");
+        assert_eq!((b41.manifest_dir, b41.version_dir), (dir, None));
     }
 
     #[test]
