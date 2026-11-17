@@ -45,5 +45,18 @@
     "none": "No two active mods provide the same file.",
     "winner": "{{mod}} is used",
     "overrides": "over {{mods}}"
+  },
+  "listTest": {
+    "menu": "Test the list…",
+    "title": "Test the list",
+    "description": "Oxisort starts the game with the active list in a separate folder, and the game closes by itself once every mod has loaded. Your own saves and settings aren't touched.",
+    "running": "Testing… the game opens and closes by itself. This can take a few minutes.",
+    "loaded": "Every mod loaded ({{seconds}} s).",
+    "closed": "The game closed before it finished loading the mods.",
+    "timedOut": "The game took more than 10 minutes, so Oxisort closed it.",
+    "noErrors": "No mod reported errors.",
+    "modsTitle": "Mods with errors",
+    "scope": "Only up to the main menu: code that runs inside a game, such as maps, isn't tested.",
+    "folder": "The game's log stays in {{folder}} until the next test."
   }
 }

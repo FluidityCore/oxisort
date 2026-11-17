@@ -11,6 +11,7 @@ mod logs;
 mod modinfo;
 mod other_lists;
 mod paths;
+mod probe;
 mod scanner;
 mod versions;
 mod workshop;

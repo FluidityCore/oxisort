@@ -25,6 +25,7 @@ pub mod instances;
 pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
+pub mod list_probe;
 pub mod log_analysis;
 pub mod log_watch;
 pub mod logs;
@@ -72,6 +73,7 @@ use tauri_specta::{Builder, collect_commands};
 use crate::commands::databases as database_commands;
 use crate::commands::editor as editor_commands;
 use crate::commands::github_mods as github_commands;
+use crate::commands::list_probe as list_probe_commands;
 use crate::commands::load_times as load_time_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::mod_watch as mod_watch_commands;
@@ -171,6 +173,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mod_action_commands::steamcmd_mods,
             integrity::delete_mod_folders,
             conflicts::list_file_conflicts,
+            list_probe_commands::test_mod_list,
             integrity::copy_stats,
             integrity::choose_mod_copy,
             patch_commands::patch_overview,

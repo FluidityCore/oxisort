@@ -1,0 +1,134 @@
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { commands, type Mod, type ProbeReport } from "@/bindings";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { describeError } from "@/lib/messages";
+
+type ListTestDialogProps = {
+  gameId: string;
+  /** The active list, in load order. */
+  active: string[];
+  /** Installed mods, to name the ones the log blames. */
+  mods: Mod[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+type Tested = { status: "running" } | { status: "error"; message: string } | ProbeReport;
+
+/**
+ * Starts the game with the active list in a separate folder until every mod has loaded,
+ * then shows which mods' code failed. Mount it only while open: it tests once, when it mounts.
+ */
+export function ListTestDialog({ gameId, active, mods, open, onOpenChange }: ListTestDialogProps) {
+  const { t } = useTranslation();
+  const tested = useListTest(gameId, active);
+  const nameOf = (id: string) =>
+    id.startsWith("label:") ? id.slice(6) : (mods.find((found) => found.id.id === id)?.name ?? id);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t("integrity.listTest.title")}</DialogTitle>
+          <DialogDescription>{t("integrity.listTest.description")}</DialogDescription>
+        </DialogHeader>
+        {"status" in tested ? (
+          <Pending tested={tested} />
+        ) : (
+          <Report report={tested} nameOf={nameOf} />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function useListTest(gameId: string, active: string[]): Tested {
+  const [tested, setTested] = useState<Tested>({ status: "running" });
+  // The list as it was when the dialog opened: one test, however often the parent renders.
+  const [ids] = useState(active);
+  useEffect(() => {
+    let current = true;
+    void commands.testModList(gameId, ids).then((result) => {
+      if (!current) return;
+      setTested(
+        result.status === "ok"
+          ? result.data
+          : { status: "error", message: describeError(result.error) },
+      );
+    });
+    return () => {
+      current = false;
+    };
+  }, [gameId, ids]);
+  return tested;
+}
+
+function Pending({ tested }: { tested: Exclude<Tested, ProbeReport> }) {
+  const { t } = useTranslation();
+  return tested.status === "running" ? (
+    <p className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+      <LoaderCircle className="size-4 animate-spin" />
+      {t("integrity.listTest.running")}
+    </p>
+  ) : (
+    <p className="py-4 text-sm text-destructive">{tested.message}</p>
+  );
+}
+
+function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) => string }) {
+  const { t } = useTranslation();
+  const loaded = report.outcome === "loaded";
+  const Icon = loaded ? CircleCheck : CircleAlert;
+  const outcome = {
+    loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
+    closed: t("integrity.listTest.closed"),
+    timed_out: t("integrity.listTest.timedOut"),
+  }[report.outcome];
+  return (
+    <div
+      className="flex flex-col gap-3 text-sm"
+      data-testid="list-test"
+      data-outcome={report.outcome}
+    >
+      <p className={`flex items-center gap-2 ${loaded ? "" : "text-destructive"}`}>
+        <Icon className="size-4" />
+        {outcome}
+      </p>
+      {report.mods_with_errors.length === 0 ? (
+        <p className="text-muted-foreground">{t("integrity.listTest.noErrors")}</p>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <p className="font-medium">{t("integrity.listTest.modsTitle")}</p>
+          <ul className="flex flex-col gap-1" data-testid="list-test-mods">
+            {report.mods_with_errors.map((found) => (
+              <li key={found.id} data-mod={found.id}>
+                {nameOf(found.id)} ({found.errors})
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {report.errors.length > 0 && (
+        <ul className="max-h-60 divide-y overflow-y-auto">
+          {report.errors.map((error) => (
+            <li key={error.text} className="break-all py-1 font-mono text-xs">
+              {error.count > 1 ? `${error.count}× ` : ""}
+              {error.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">
+        {t("integrity.listTest.scope")} {t("integrity.listTest.folder", { folder: report.folder })}
+      </p>
+    </div>
+  );
+}

@@ -137,6 +137,8 @@ function ToolbarMenus(props: ToolbarProps) {
         fileConflicts={props.games.some(
           (game) => game.id === gameOf(props.gameId) && game.file_conflicts,
         )}
+        listTest={props.games.some((game) => game.id === gameOf(props.gameId) && game.list_probe)}
+        mods={scan?.report.mods ?? []}
         disabled={disabled}
         onModInstalled={props.onModInstalled}
         replacements={props.replacements}
