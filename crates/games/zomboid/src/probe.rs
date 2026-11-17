@@ -1,0 +1,46 @@
+//! Oxi Agent Bridge: the mod Oxisort loads last to test a list. At the main
+//! menu every mod's client and shared Lua has loaded, so it writes
+//! `Lua/oxi_agent_bridge_ready.txt` (the game's `getFileWriter` folder) and
+//! closes the game (checked on 42.22.2). The game also logs to `console.txt`
+//! in the data folder.
+
+use std::path::{Path, PathBuf};
+
+use oxisort_core::ListProbe;
+
+const MOD_ID: &str = "OxiAgentBridge";
+const MOD_INFO: &str = include_str!("../probe/mod.info");
+const LUA: &str = include_str!("../probe/OxiAgentBridge.lua");
+
+pub(crate) fn list_probe() -> ListProbe {
+    let root = Path::new("mods").join(MOD_ID);
+    let lua = Path::new("media/lua/client/OxiAgentBridge.lua");
+    // ponytail: Build 41 reads the root copy, Build 42 the `42` one; only 42 is checked.
+    ListProbe {
+        mod_id: MOD_ID.into(),
+        files: vec![
+            (root.join("mod.info"), MOD_INFO),
+            (root.join(lua), LUA),
+            (root.join("42/mod.info"), MOD_INFO),
+            (root.join("42").join(lua), LUA),
+        ],
+        ready_file: PathBuf::from("Lua/oxi_agent_bridge_ready.txt"),
+        log_file: PathBuf::from("console.txt"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_mod_info;
+
+    #[test]
+    fn the_probe_mod_declares_its_id_and_writes_the_ready_file() {
+        let probe = list_probe();
+        let info = parse_mod_info(MOD_INFO).unwrap();
+        assert_eq!(info.id, probe.mod_id);
+        let name = probe.ready_file.file_name().unwrap().to_str().unwrap();
+        assert!(LUA.contains(name));
+        assert!(LUA.contains("getCore():quitToDesktop()"));
+    }
+}

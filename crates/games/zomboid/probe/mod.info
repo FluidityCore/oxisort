@@ -1,0 +1,3 @@
+name=Oxi Agent Bridge
+id=OxiAgentBridge
+description=Oxisort loads it last to test a mod list: once every mod has loaded, it leaves a note for Oxisort and closes the game.

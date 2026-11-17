@@ -125,7 +125,7 @@ fn launch_via_steam(
 /// The game's command with the user's variables, and behind their wrapper
 /// (`wrapper args... game game_args...`) except on macOS, where wrappers are
 /// ignored.
-fn launch_command(
+pub(crate) fn launch_command(
     program: &Path,
     game_args: &[String],
     macos: bool,

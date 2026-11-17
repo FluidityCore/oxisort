@@ -25,20 +25,24 @@ pub struct GameInfo {
     pub other_lists: bool,
     /// Whether mods can conflict over files the game merges by path.
     pub file_conflicts: bool,
+    /// Whether the game can test the mod list by itself (see `test_mod_list`).
+    pub list_probe: bool,
 }
 
 impl GameInfo {
     pub fn of(adapter: &dyn GameAdapter) -> Self {
+        let private_data = adapter
+            .instance_data(std::path::Path::new("data"))
+            .is_some();
         Self {
             id: adapter.id().as_str().to_string(),
             name: adapter.display_name().to_string(),
             steam: adapter.steam_app_id().is_some(),
             textures: adapter.texture_folder().is_some(),
-            private_data: adapter
-                .instance_data(std::path::Path::new("data"))
-                .is_some(),
+            private_data,
             other_lists: adapter.other_list_filter().is_some(),
             file_conflicts: adapter.has_file_conflicts(),
+            list_probe: adapter.list_probe().is_some() && private_data,
         }
     }
 }

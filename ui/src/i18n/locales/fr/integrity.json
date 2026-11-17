@@ -46,5 +46,18 @@
     "none": "Aucun mod actif ne fournit le même fichier qu'un autre.",
     "winner": "{{mod}} est utilisé",
     "overrides": "à la place de {{mods}}"
+  },
+  "listTest": {
+    "menu": "Tester la liste…",
+    "title": "Tester la liste",
+    "description": "Oxisort lance le jeu avec la liste active dans un dossier à part, et le jeu se ferme de lui-même une fois tous les mods chargés. Vos sauvegardes et réglages ne sont pas touchés.",
+    "running": "Test en cours… le jeu s'ouvre et se ferme tout seul. Cela peut prendre quelques minutes.",
+    "loaded": "Tous les mods ont été chargés ({{seconds}} s).",
+    "closed": "Le jeu s'est fermé avant d'avoir fini de charger les mods.",
+    "timedOut": "Le jeu a mis plus de 10 minutes, Oxisort l'a donc fermé.",
+    "noErrors": "Aucun mod n'a signalé d'erreur.",
+    "modsTitle": "Mods avec des erreurs",
+    "scope": "Seulement jusqu'au menu principal : le code qui s'exécute en partie, comme les cartes, n'est pas testé.",
+    "folder": "Le journal du jeu reste dans {{folder}} jusqu'au prochain test."
   }
 }

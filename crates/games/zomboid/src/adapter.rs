@@ -4,11 +4,13 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{
     AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
-    LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules, Tier,
+    ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
+    Tier,
 };
 
 use crate::{
-    STEAM_APP_ID, default_txt, game_id, logs, other_lists, paths, scanner, versions, workshop,
+    STEAM_APP_ID, default_txt, game_id, logs, other_lists, paths, probe, scanner, versions,
+    workshop,
 };
 
 /// Launchers in the game folder.
@@ -36,6 +38,10 @@ impl GameAdapter for Zomboid {
 
     fn instance_data(&self, data_dir: &Path) -> Option<InstanceData> {
         Some(paths::instance_data(data_dir))
+    }
+
+    fn list_probe(&self) -> Option<ListProbe> {
+        Some(probe::list_probe())
     }
 
     /// `~/Zomboid` holds `console.txt`, the log of the last session; older

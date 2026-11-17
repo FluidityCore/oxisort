@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -148,4 +148,42 @@ test("a Zomboid instance with its own data keeps its own local mods and launches
   await expect
     .poll(() => readFile(join(data, "mods", "default.txt"), "utf8"))
     .toContain("mod = TestPzA,");
+});
+
+/**
+ * Node standing in for the game: it finds its `-cachedir` folder, logs a Lua error from
+ * TestPzA there and, if the list ends with the probe mod, leaves the note the probe writes.
+ */
+const FAKE_GAME =
+  "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
+  "const dir=process.argv.find((a)=>a.startsWith('-cachedir=')).slice(10);" +
+  "const list=fs.readFileSync(p.join(dir,'mods','default.txt'),'utf8');" +
+  "fs.writeFileSync(p.join(dir,'console.txt'),['LOG  : Mod          f:0> loading TestPzA'," +
+  "'ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown',''].join(n));" +
+  "const ready=list.includes('mod = OxiAgentBridge,')&&fs.existsSync(p.join(dir,'mods','TestPzA'));" +
+  "if(ready){fs.mkdirSync(p.join(dir,'Lua'));fs.writeFileSync(p.join(dir,'Lua','oxi_agent_bridge_ready.txt'),'loaded')}";
+
+test("testing the list runs the game in its own folder and names the mods with errors", async ({
+  app,
+}) => {
+  await openZomboid(app);
+  const gameDir = join(app.sandbox.root, "steam-library/steamapps/common/ProjectZomboid");
+  await copyFile(process.execPath, join(gameDir, "ProjectZomboid64.exe"));
+  const settingsFile = join(app.sandbox.configDir, "zomboid", "settings.json");
+  const saved = JSON.parse(await readFile(settingsFile, "utf8").catch(() => "{}")) as object;
+  await writeFile(settingsFile, JSON.stringify({ ...saved, launch_args: `-e "${FAKE_GAME}" --` }));
+
+  await chooseMenuItem(app.page, "Mods", "Test the list…");
+  const report = app.page.getByTestId("list-test");
+  await expect(report).toHaveAttribute("data-outcome", "loaded", { timeout: 30_000 });
+  await expect(report.getByTestId("list-test-mods")).toHaveText("Test PZ A (1)");
+
+  const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
+  expect(userList).not.toContain("OxiAgentBridge");
+});
+
+test("RimWorld can't test its list", async ({ app }) => {
+  const item = await menuItem(app.page, "Mods", "Check for mod updates");
+  await expect(item).toBeVisible();
+  await expect(app.page.getByRole("menuitem", { name: "Test the list…" })).toHaveCount(0);
 });
