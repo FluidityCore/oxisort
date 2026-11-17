@@ -63,14 +63,23 @@ pub fn game_version(user_dir: &Path) -> Option<String> {
     text.split_whitespace().next().map(String::from)
 }
 
+/// The game empties `default.txt` on its first run in a folder without this
+/// marker (checked on 42.22.2), so a copied list needs it too.
+const RESET_MODS_MARKER: &str = "reset-mods-42_00.txt";
+
 /// A private `~/Zomboid` for an instance. With `-cachedir=<folder>` the game
 /// keeps everything there: local mods in `mods/`, `mods/default.txt`, saves,
 /// logs and `version.txt` (checked on 42.22.2).
 pub(crate) fn instance_data(data_dir: &Path) -> InstanceData {
+    let mods = Path::new("mods");
     InstanceData {
         config_dir: data_dir.to_path_buf(),
         launch_args: vec![format!("-cachedir={}", data_dir.display())],
-        seed_files: vec![Path::new("mods").join("default.txt"), "options.ini".into()],
+        seed_files: vec![
+            mods.join("default.txt"),
+            mods.join(RESET_MODS_MARKER),
+            "options.ini".into(),
+        ],
         mod_roots: vec![mod_root(LOCAL_SOURCE, data_dir.join("mods"))],
     }
 }
@@ -101,11 +110,9 @@ mod tests {
             layout.mod_roots,
             [mod_root(LOCAL_SOURCE, data.join("mods"))]
         );
-        assert!(
-            layout
-                .seed_files
-                .contains(&Path::new("mods").join("default.txt"))
-        );
+        for name in ["default.txt", RESET_MODS_MARKER] {
+            assert!(layout.seed_files.contains(&Path::new("mods").join(name)));
+        }
     }
 
     #[test]

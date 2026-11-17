@@ -224,6 +224,7 @@ fn a_zomboid_instance_owns_its_local_mods_list_and_cachedir() {
         "VERSION = 1,\nmods\n{\n}\n",
     )
     .unwrap();
+    fs::write(source.join("mods/reset-mods-42_00.txt"), "marker").unwrap();
     let saved = GameSettings {
         game_dir: Some(game.clone()),
         config_dir: Some(source.clone()),
@@ -248,6 +249,8 @@ fn a_zomboid_instance_owns_its_local_mods_list_and_cachedir() {
     assert_eq!(local.len(), 1);
     assert_eq!(local[0].path, data.join("mods"));
     assert!(data.join("mods/default.txt").is_file());
+    // Without the marker the game empties the copied list on its first run.
+    assert!(data.join("mods/reset-mods-42_00.txt").is_file());
     assert!(!data.join("mods/TestLocal").exists());
     let args = parse_launch(&own.launch_args).args;
     assert_eq!(args, [format!("-cachedir={}", data.display())]);

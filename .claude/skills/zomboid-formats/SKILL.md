@@ -162,5 +162,10 @@ game folder; they are listed with the logs, marked as crashes.
 private data (`instance_data`) uses that folder as its config folder and
 its `local` mod root; Workshop mods stay shared.
 
+On its first run in a folder the game also writes `mods/reset-mods-42_00.txt`
+("If this file does not exist, default.txt will be reset to empty"). Without
+it, a `default.txt` placed there beforehand is emptied (seen on 42.22.2), so a
+copied list is seeded together with the marker.
+
 Not verified yet: whether launching through Steam keeps the argument
 (Oxisort launches instances directly).
