@@ -13,6 +13,7 @@ pub fn layout(data_dir: &Path) -> InstanceData {
             .into_iter()
             .map(Into::into)
             .collect(),
+        mod_roots: Vec::new(),
     }
 }
 
