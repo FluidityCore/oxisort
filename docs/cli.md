@@ -56,7 +56,7 @@ como `rimworld@medieval`.
 | `list validate` | Problemas de dependencias, orden y versiones, con las mismas preferencias que la app. |
 | `list save` | **Único comando que escribe la lista del juego**; también guarda el historial. |
 | `list discard` | Tira el borrador y vuelve a la lista guardada. |
-| `list test` | Abre el juego con el borrador en una carpeta aparte hasta que carga todos los mods, lo cierra y devuelve el informe: si llegó al menú, los mods que dieron errores y los que no cargaron. Espera al juego (hasta 10 minutos). Solo en juegos que lo soportan, como Project Zomboid. No toca la lista ni las partidas del juego. |
+| `list test` | Abre el juego con el borrador en una carpeta aparte hasta que carga todos los mods, lo cierra y devuelve el informe: si llegó al menú, los mods que dieron errores, los que no cargaron y los que se desactivaron solos (`disabled`, con la etiqueta que el mod usa en el log). Espera al juego (hasta 10 minutos). Solo en juegos que lo soportan, como Project Zomboid. No toca la lista ni las partidas del juego. |
 | `search <texto> [--regex] [--case-sensitive] [--scope all\|active\|inactive\|config] [filtros] [--offset N] [--limit N]` | Busca en los archivos de los mods (o en la configuración del juego) con el motor de la app. Solo lectura. |
 | `patches list` | Parches de la instancia y su estado: `ok`, `review` (un mod parcheado cambió), `broken` (un XPath no encuentra nada) o `missingTargets`. |
 | `patches defs <mod>` / `patches def <mod> <tipo> <nombre>` | Definiciones de un mod, y el XML de una. |
