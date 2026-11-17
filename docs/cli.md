@@ -83,6 +83,19 @@ Steam da error. Solo el CLI los ofrece.
 | `workshop unsubscribe <ids…>` | Anula la suscripción a mods instalados del Workshop, por **id de mod** (el de `mods list`); Steam borra sus archivos. Un mod local, oficial o desconocido rechaza todo. Devuelve `unsubscribed` (ids de mod) y `failed` (`mod_id`, `reason`). |
 | `workshop export-collection --title T [--description D] [--visibility public\|friends\|private] [--collection-id ID]` | Publica como colección del Workshop los mods del Workshop activos **en el borrador** (como el diálogo de la app, que usa la lista que se está editando), en orden de carga; los locales y oficiales quedan fuera. Por defecto es privada y crea una colección nueva; `--collection-id` actualiza una existente. El id queda guardado como en la app. Devuelve `collection_id`, `error` (si algún ítem falló) y `needs_legal_agreement`. |
 
+### Reglas del usuario
+
+Son las reglas del editor de reglas de la app (`user-rules.json` del juego o
+la instancia): se guardan al momento y las usan `list sort` y `list validate`.
+Sirven para lo que los archivos de un mod no declaran, como una
+incompatibilidad que solo aparece en su descripción.
+
+| Comando | Qué hace |
+| --- | --- |
+| `rules list` | Las reglas del usuario, por id de mod. |
+| `rules add <id> after\|before\|incompatible <otros…>` | `<id>` (un mod instalado) carga después o antes de cada uno de los otros, o no puede estar activo con ellos. Repetir una regla no la duplica. |
+| `rules remove <id> after\|before\|incompatible <otros…>` | Quita esas reglas. |
+
 ### Ejemplos
 
 ```sh
@@ -105,6 +118,10 @@ oxisort-cli --game zomboid list test
 # Suscribirse a dos ítems del Workshop y publicar la lista como colección
 oxisort-cli --game zomboid workshop subscribe 2392709985 2169435993
 oxisort-cli --game zomboid workshop export-collection --title "Mi lista" --visibility friends
+
+# Una incompatibilidad que solo dice la descripción del Workshop
+oxisort-cli --game zomboid rules add EscapeFromZomboidFirearms incompatible ProjectViewpointADS ViewpointTrueBallistics
+oxisort-cli --game zomboid list validate
 
 # Un parche desde la entrada estándar
 oxisort-cli patches check --xpath 'Defs/ThingDef[defName="Gun_Revolver"]/statBases/Mass' --target ludeon.rimworld

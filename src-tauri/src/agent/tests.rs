@@ -229,6 +229,33 @@ fn rejects_unknown_ids_invalid_colors_and_invalid_reorders_atomically() {
 }
 
 #[test]
+fn rules_from_the_cli_are_the_apps_and_validate_reports_them() {
+    let fixture = Fixture::new();
+    fixture.call("set_active", json!({"ids": [A, B], "active": true}));
+    let incompatible = json!({"id": A, "kind": "incompatible_with", "others": [B]});
+    fixture.call("add_rules", incompatible.clone());
+    fixture.call("add_rules", incompatible.clone());
+    let rules = crate::user_rules::load(&fixture.config, GAME);
+    assert_eq!(rules.relations[A].incompatible_with, [B]);
+    let issues = fixture.call("validate", json!({}))["issues"].to_string();
+    assert!(issues.contains("Incompatible"), "{issues}");
+    fixture.call("remove_rules", incompatible);
+    assert_eq!(
+        fixture.call("user_rules", json!({}))["rules"]["relations"],
+        json!({})
+    );
+    for args in [
+        json!({"id": "unknown", "kind": "load_after", "others": [B]}),
+        json!({"id": A, "kind": "load_after", "others": [A]}),
+        json!({"id": A, "kind": "sideways", "others": [B]}),
+    ] {
+        let mut args = args;
+        args["game_id"] = json!(GAME);
+        assert!(fixture.server.execute("add_rules", args).is_err());
+    }
+}
+
+#[test]
 fn pagination_and_named_instances_share_the_apps_files() {
     let fixture = Fixture::new();
     let page = fixture.call("list_mods", json!({"limit": 1}));

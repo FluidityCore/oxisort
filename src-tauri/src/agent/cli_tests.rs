@@ -77,6 +77,26 @@ fn load_order_commands_map_to_the_draft_tools() {
 }
 
 #[test]
+fn rule_commands_map_to_the_rule_tools() {
+    assert_eq!(call(&["rules", "list"]).0, "user_rules");
+    assert_eq!(
+        call(&["rules", "add", "a", "incompatible", "b", "c"]),
+        (
+            "add_rules",
+            json!({ "id": "a", "kind": "incompatible_with", "others": ["b", "c"] })
+        )
+    );
+    assert_eq!(
+        call(&["rules", "remove", "a", "after", "b"]),
+        (
+            "remove_rules",
+            json!({ "id": "a", "kind": "load_after", "others": ["b"] })
+        )
+    );
+    assert!(Cli::try_parse_from(["oxisort-cli", "rules", "add", "a", "incompatible"]).is_err());
+}
+
+#[test]
 fn search_and_patch_commands_map_to_their_tools() {
     let (tool, args) = call(&["search", "Gun_Revolver", "--scope", "active", "--regex"]);
     assert_eq!(tool, "search_files");
