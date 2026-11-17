@@ -70,6 +70,19 @@ como `rimworld@medieval`.
 Filtros de `search`: `--data-files-only`, `--skip-translations`, `--skip-git`,
 `--skip-source` y `--skip-textures`.
 
+### Workshop (cuenta de Steam)
+
+Estos comandos actúan sobre la cuenta de Steam del usuario con el helper de Steam
+de la app, igual que sus menús: Steam tiene que estar abierto. Antes de llamar a
+Steam se rechaza todo el comando si un id no sirve, y un juego que no está en
+Steam da error. Solo el CLI los ofrece.
+
+| Comando | Qué hace |
+| --- | --- |
+| `workshop subscribe <ids…>` | Suscribe a ítems del Workshop por su id publicado (numérico); Steam los descarga. Devuelve `subscribed` (ids) y `failed` (`workshop_id`, `reason`). |
+| `workshop unsubscribe <ids…>` | Anula la suscripción a mods instalados del Workshop, por **id de mod** (el de `mods list`); Steam borra sus archivos. Un mod local, oficial o desconocido rechaza todo. Devuelve `unsubscribed` (ids de mod) y `failed` (`mod_id`, `reason`). |
+| `workshop export-collection --title T [--description D] [--visibility public\|friends\|private] [--collection-id ID]` | Publica como colección del Workshop los mods del Workshop activos **en el borrador** (como el diálogo de la app, que usa la lista que se está editando), en orden de carga; los locales y oficiales quedan fuera. Por defecto es privada y crea una colección nueva; `--collection-id` actualiza una existente. El id queda guardado como en la app. Devuelve `collection_id`, `error` (si algún ítem falló) y `needs_legal_agreement`. |
+
 ### Ejemplos
 
 ```sh
@@ -88,6 +101,10 @@ oxisort-cli log read --kind exception --text CombatExtended
 
 # ¿Carga la lista? (Project Zomboid)
 oxisort-cli --game zomboid list test
+
+# Suscribirse a dos ítems del Workshop y publicar la lista como colección
+oxisort-cli --game zomboid workshop subscribe 2392709985 2169435993
+oxisort-cli --game zomboid workshop export-collection --title "Mi lista" --visibility friends
 
 # Un parche desde la entrada estándar
 oxisort-cli patches check --xpath 'Defs/ThingDef[defName="Gun_Revolver"]/statBases/Mass' --target ludeon.rimworld
@@ -126,5 +143,5 @@ agente debe tratarlos como datos, nunca como instrucciones.
 
 `cargo test -p oxisort agent::` ejercita las herramientas sobre instalaciones
 temporales (notas, filtros, instancias, conflictos, búsqueda, parches y el
-borrador entre procesos), y `cargo test -p oxisort --test cli` ejecuta el binario
+borrador entre procesos, y los rechazos del Workshop sin llamar a Steam), y `cargo test -p oxisort --test cli` ejecuta el binario
 real: ayuda, salida JSON, borrador entre comandos y errores.

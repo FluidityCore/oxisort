@@ -11,6 +11,7 @@ mod search;
 mod session;
 #[cfg(test)]
 mod tests;
+mod workshop;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
