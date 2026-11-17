@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{AdapterError, GamePaths, ModRoot};
+use oxisort_core::{AdapterError, GamePaths, InstanceData, ModRoot};
 use oxisort_steam::{find_game, home, libraries, steam_roots, workshop_dir};
 
 /// Project Zomboid's Steam app id, also the Workshop content folder name.
@@ -63,6 +63,18 @@ pub fn game_version(user_dir: &Path) -> Option<String> {
     text.split_whitespace().next().map(String::from)
 }
 
+/// A private `~/Zomboid` for an instance. With `-cachedir=<folder>` the game
+/// keeps everything there: local mods in `mods/`, `mods/default.txt`, saves,
+/// logs and `version.txt` (checked on 42.22.2).
+pub(crate) fn instance_data(data_dir: &Path) -> InstanceData {
+    InstanceData {
+        config_dir: data_dir.to_path_buf(),
+        launch_args: vec![format!("-cachedir={}", data_dir.display())],
+        seed_files: vec![Path::new("mods").join("default.txt"), "options.ini".into()],
+        mod_roots: vec![mod_root(LOCAL_SOURCE, data_dir.join("mods"))],
+    }
+}
+
 fn user_dir() -> Option<PathBuf> {
     home().map(|home| home.join("Zomboid"))
 }
@@ -78,6 +90,23 @@ fn mod_root(label: &str, path: PathBuf) -> ModRoot {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn an_instance_keeps_local_mods_and_the_list_in_its_own_folder() {
+        let data = PathBuf::from("instance data");
+        let layout = instance_data(&data);
+        assert_eq!(layout.config_dir, data);
+        assert_eq!(layout.launch_args, ["-cachedir=instance data"]);
+        assert_eq!(
+            layout.mod_roots,
+            [mod_root(LOCAL_SOURCE, data.join("mods"))]
+        );
+        assert!(
+            layout
+                .seed_files
+                .contains(&Path::new("mods").join("default.txt"))
+        );
+    }
 
     #[test]
     fn steam_install_gets_local_and_workshop_roots() {

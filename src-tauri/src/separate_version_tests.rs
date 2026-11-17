@@ -207,3 +207,49 @@ fn edits_cannot_redirect_the_managed_data_argument() {
     assert!(parsed.args[1].contains(&made.key));
     fs::remove_dir_all(base).unwrap();
 }
+
+/// A Project Zomboid instance keeps the game's whole user folder, local mods
+/// included, in its own data: the game reads all of it from `-cachedir`.
+#[test]
+fn a_zomboid_instance_owns_its_local_mods_list_and_cachedir() {
+    use oxisort_zomboid::Zomboid;
+    let base = sandbox("zomboid");
+    let game = base.join("pz copy");
+    fs::create_dir_all(game.join("media/lua")).unwrap();
+    fs::write(game.join("ProjectZomboid64.exe"), "fake executable fixture").unwrap();
+    let source = base.join("source Zomboid");
+    fs::create_dir_all(source.join("mods/TestLocal")).unwrap();
+    fs::write(
+        source.join("mods/default.txt"),
+        "VERSION = 1,\nmods\n{\n}\n",
+    )
+    .unwrap();
+    let saved = GameSettings {
+        game_dir: Some(game.clone()),
+        config_dir: Some(source.clone()),
+        ..GameSettings::default()
+    };
+    settings::save(&base, "zomboid", &saved).unwrap();
+    let seed = Seed::Separate {
+        from: "zomboid".into(),
+        game_dir: game,
+        copy_config: true,
+    };
+    let made = create(&base, &Zomboid, "Own", &seed).unwrap();
+    let own = settings::load(&base, &made.key);
+    let paths = settings::resolve_paths(&Zomboid, &own).unwrap();
+    let data = base.join(&made.key).join("game-data");
+    assert_eq!(paths.config_dir.as_deref(), Some(data.as_path()));
+    let local: Vec<_> = paths
+        .mod_roots
+        .iter()
+        .filter(|r| r.label == "local")
+        .collect();
+    assert_eq!(local.len(), 1);
+    assert_eq!(local[0].path, data.join("mods"));
+    assert!(data.join("mods/default.txt").is_file());
+    assert!(!data.join("mods/TestLocal").exists());
+    let args = parse_launch(&own.launch_args).args;
+    assert_eq!(args, [format!("-cachedir={}", data.display())]);
+    fs::remove_dir_all(base).unwrap();
+}
