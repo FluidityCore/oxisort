@@ -84,6 +84,9 @@ impl Session {
             name if super::patches::TOOLS.contains(&name) => {
                 super::patches::execute(&self.state, key, name, args)
             }
+            name if super::rules::TOOLS.contains(&name) => {
+                super::rules::execute(&self.state, key, name, args)
+            }
             name if super::workshop::TOOLS.contains(&name) => {
                 super::workshop::execute(&self.state, key, &self.drafts[key].active, name, args)
             }
