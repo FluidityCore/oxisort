@@ -1,5 +1,6 @@
-//! Oxi Agent Bridge: the mod Oxisort loads last to test a list. At the main
-//! menu every mod's client and shared Lua has loaded, so it writes
+//! Oxi Agent Bridge, by BMarin2003 and contributed to Oxisort: the mod Oxisort
+//! loads last to test a list. At the main menu every mod's client and shared
+//! Lua has loaded, so it writes
 //! `Lua/oxi_agent_bridge_ready.txt` (the game's `getFileWriter` folder) and
 //! closes the game (checked on 42.22.2). The game also logs to `console.txt`
 //! in the data folder.
@@ -39,6 +40,7 @@ mod tests {
         let probe = list_probe();
         let info = parse_mod_info(MOD_INFO).unwrap();
         assert_eq!(info.id, probe.mod_id);
+        assert_eq!(info.author.as_deref(), Some("BMarin2003"));
         let name = probe.ready_file.file_name().unwrap().to_str().unwrap();
         assert!(LUA.contains(name));
         assert!(LUA.contains("getCore():quitToDesktop()"));
