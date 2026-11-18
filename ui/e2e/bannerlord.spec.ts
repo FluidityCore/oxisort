@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { button, listIds, modRow, openLogTab } from "./ui";
+import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from "./ui";
 
 const GAME = "steam-library/steamapps/common/Mount & Blade II Bannerlord";
 const LAUNCHER_DATA = "home/Documents/Mount and Blade II Bannerlord/Configs/LauncherData.xml";
@@ -70,4 +70,62 @@ test("the log viewer reads rgl_log and explains a data conflict between mods", a
   await expect(
     app.page.getByTestId("log-view").getByRole("button", { name: "Duplicate definition" }),
   ).toBeVisible();
+});
+
+const SAVE = "home/Documents/Mount and Blade II Bannerlord/Game Saves/Test.sav";
+
+/**
+ * A `.sav` listing `modules`: its 4-byte little-endian header length, the JSON
+ * header and some binary data. Headers stay under 128 bytes, so every length
+ * byte is written as itself.
+ */
+function save(modules: string): string {
+  const json = JSON.stringify({ List: { Modules: modules, CharacterName: "Test" } });
+  return String.fromCharCode(json.length, 0, 0, 0) + json + "\u0000\u0001\u0002data";
+}
+
+test.describe("with a save chosen in the dialog", () => {
+  test.use({
+    dialogFile: SAVE,
+    seedFiles: { ...BANNERLORD_FILES, [SAVE]: save("Native;test.module;SandBoxCore;Gone Mod") },
+  });
+
+  test("Import from a save loads its modules in order and warns about the missing one", async ({
+    app,
+  }) => {
+    await openBannerlord(app);
+    await chooseMenuItem(app.page, "File", "Import from a save…");
+    await expect
+      .poll(() => listIds(app.page, "active"))
+      .toEqual(["Native", "test.module", "SandBoxCore"]);
+    await expect(app.page.getByText("aren't installed: Gone Mod")).toBeVisible();
+  });
+
+  test("Bannerlord offers no saving the list into a save", async ({ app }) => {
+    await openBannerlord(app);
+    await expect(await menuItem(app.page, "File", "Export list…")).toBeVisible();
+    await expect(
+      app.page.getByRole("menuitem", { name: "Save list into a save or server…" }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("comparing with the latest save", () => {
+  test.use({
+    seedFiles: {
+      ...BANNERLORD_FILES,
+      [SAVE]: save("Native;test.module"),
+      "oxisort/bannerlord/settings.json": JSON.stringify({ compare_last_save: true }),
+    },
+  });
+
+  test("the list marks the modules that differ from the newest .sav", async ({ app }) => {
+    await openBannerlord(app);
+    const mark = (list: "active" | "inactive", id: string) =>
+      modRow(app.page, list, id).getByTestId("save-mark");
+    await expect(mark("active", "SandBoxCore")).toHaveText("new");
+    await expect(mark("inactive", "test.module")).toHaveText("in last save");
+    await expect(mark("active", "Native")).toHaveCount(0);
+    await expect(app.page.getByTestId("save-counter")).toHaveText("2 differ from the last save");
+  });
 });

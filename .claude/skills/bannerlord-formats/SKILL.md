@@ -210,9 +210,28 @@ items.
 | What | Where |
 |---|---|
 | Logs | `%PROGRAMDATA%/Mount and Blade II Bannerlord/logs/rgl_log_<pid>.txt` (and `rgl_log_errors_<pid>.txt`) |
-| Saved games | `<Documents>/Mount and Blade II Bannerlord/Game Saves/*.sav` (binary: the module list can't be read) |
+| Saved games | `<Documents>/Mount and Blade II Bannerlord/Game Saves/*.sav` (binary, with a JSON header that lists the modules) |
 
 With `OXISORT_HOME` set, the logs resolve under `<home>/ProgramData`. Seen in
 the real install: 15 log files and 12 saves. Data conflicts between mods
 show as `There is a duplicate key sequence …`, and a missing reference as
 `Unable to find item to add dependency`.
+
+### The `.sav` header (verified on v1.4.8)
+
+A save starts with a 4-byte little-endian length (seen: `0f 0c 00 00` = 3087),
+then that many bytes of UTF-8 JSON, then binary game data:
+
+```json
+{"List":{"Modules":"Bannerlord.Harmony;Bannerlord.ButterLib;…;Native;SandBoxCore;…;Heal on Kill;…",
+  "Module_Bannerlord.Harmony":"v2.4.2.248","Module_Native":"v1.4.8.119303",…,
+  "ApplicationVersion":…,"CreationTime":…,"CharacterName":…,"Version":…}}
+```
+
+- `List.Modules` is the load order, separated by `;`. Ids may contain spaces
+  (`Heal on Kill`, `swadian armoury`).
+- `Module_<id>` holds each module's version, four parts like `LastKnownVersion`.
+- `save_file.rs` reads only the header (`parse_save_list`): importing a list
+  from a save and comparing with the newest `.sav` work; writing a list into a
+  save doesn't (the rest of the file is binary), so Bannerlord has no
+  `other_list_filter`.

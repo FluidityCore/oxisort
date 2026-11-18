@@ -51,6 +51,22 @@ impl GameAdapter for Bannerlord {
         Some(paths.config_dir.as_deref()?.parent()?.join("Game Saves"))
     }
 
+    /// Saves are `.sav` files; a list can be read from them, not written into them.
+    fn save_filter(&self) -> FileFilter {
+        FileFilter {
+            name: "Bannerlord saved game",
+            extensions: &["sav"],
+            default_file_name: "save.sav",
+        }
+    }
+
+    fn parse_save_list(&self, bytes: &[u8]) -> Result<Vec<String>, AdapterError> {
+        crate::save_file::modules(bytes).map_err(|error| AdapterError::Malformed {
+            path: PathBuf::from("saved game"),
+            message: error.to_string(),
+        })
+    }
+
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         paths::logs_dir()
     }
