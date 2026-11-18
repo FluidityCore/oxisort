@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FileConflictsDialog } from "@/components/mods/FileConflictsDialog";
-import { ListTestDialog } from "@/components/mods/ListTestDialog";
+import { ListTestDialog, type ListTestFolder } from "@/components/mods/ListTestDialog";
 import { ReplacementsDialog } from "@/components/replacements/ReplacementsDialog";
 import {
   ClearRestoreDialogs,
@@ -30,8 +30,8 @@ type ModsMenuProps = {
   active: string[];
   /** Whether the game's mods can conflict over files, so the list of conflicts applies. */
   fileConflicts: boolean;
-  /** Whether the game can test the list by starting itself (see `test_mod_list`). */
-  listTest: boolean;
+  /** Where the game tests the list by starting itself (see `test_mod_list`); null if it can't. */
+  listTest: ListTestFolder | null;
   /** Installed mods, to name the ones a list test blames. */
   mods: Mod[];
   disabled: boolean;
@@ -129,9 +129,10 @@ export function ModsMenu(props: ModsMenuProps) {
           onOpenChange={setConflictsOpen}
         />
       )}
-      {testOpen && (
+      {testOpen && props.listTest && (
         <ListTestDialog
           gameId={props.gameId}
+          folder={props.listTest}
           active={props.active}
           mods={props.mods}
           open

@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
+use oxisort_bannerlord::Bannerlord;
 use oxisort_core::GameAdapter;
 use oxisort_zomboid::Zomboid;
 
@@ -37,6 +38,16 @@ fn zomboid_fixture(base: &Path) -> (GameSettings, GamePaths, Vec<Mod>) {
     let paths = oxisort_zomboid::paths_for_game(game, Some(user));
     let mods = Zomboid.scan_mods(&paths).mods;
     (settings, paths, mods)
+}
+
+/// A Zomboid run in `dir`, which holds its `console.txt`.
+fn ran(dir: &Path, outcome: ProbeOutcome, seconds: u32) -> Ran {
+    Ran {
+        outcome,
+        seconds,
+        log: Some(dir.join("console.txt")),
+        folder: Some(dir.to_path_buf()),
+    }
 }
 
 #[test]
@@ -87,7 +98,7 @@ fn a_report_names_the_mods_whose_lua_failed() {
     .unwrap();
     let probe = Zomboid.list_probe().unwrap();
     let ids = ["TestLocal".to_string(), "TestGone".to_string()];
-    let report = report(&game, &dir, &probe, &ids, ProbeOutcome::Loaded, 45);
+    let report = report(&game, &probe, &ids, ran(&dir, ProbeOutcome::Loaded, 45));
 
     assert_eq!(report.outcome, ProbeOutcome::Loaded);
     assert_eq!(report.not_loaded, ["TestGone"]);
@@ -129,7 +140,7 @@ fn the_zomboid_pattern_finds_each_loaded_mod_even_with_spaces_and_crlf() {
     let ids: Vec<String> = ["TestLocal", "Mod With Spaces", "TestGone"]
         .map(String::from)
         .to_vec();
-    assert_eq!(not_loaded(log, pattern, &ids), ["TestGone"]);
+    assert_eq!(not_loaded(log, pattern, &ids, &[]), ["TestGone"]);
 }
 
 #[test]
@@ -151,7 +162,7 @@ fn a_test_that_did_not_reach_the_menu_names_no_missing_mods() {
     .unwrap();
     let probe = Zomboid.list_probe().unwrap();
     let ids = ["TestLocal".to_string()];
-    let report = report(&game, &dir, &probe, &ids, ProbeOutcome::Closed, 3);
+    let report = report(&game, &probe, &ids, ran(&dir, ProbeOutcome::Closed, 3));
     assert!(report.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
@@ -208,13 +219,179 @@ fn only_a_test_that_reached_the_menu_names_disabled_mods() {
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("console.txt"), DISABLED_LOG).unwrap();
     let probe = Zomboid.list_probe().unwrap();
-    let loaded = report(&game, &dir, &probe, &[], ProbeOutcome::Loaded, 30);
+    let loaded = report(&game, &probe, &[], ran(&dir, ProbeOutcome::Loaded, 30));
     assert_eq!(loaded.disabled.len(), 2);
     assert!(
         loaded.mods_with_errors.is_empty(),
         "LOG lines aren't errors"
     );
-    let closed = report(&game, &dir, &probe, &[], ProbeOutcome::Closed, 3);
+    let closed = report(&game, &probe, &[], ran(&dir, ProbeOutcome::Closed, 3));
     assert!(closed.disabled.is_empty());
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// A Bannerlord copy: `Native`, `Sandbox` in its `SandBox` folder and
+/// `test.module` in `TestModule`.
+fn bannerlord_fixture(base: &Path) -> (GamePaths, Vec<Mod>) {
+    let game = base.join("bannerlord copy");
+    for (folder, id) in [
+        ("Native", "Native"),
+        ("SandBox", "Sandbox"),
+        ("TestModule", "test.module"),
+    ] {
+        fs::create_dir_all(game.join("Modules").join(folder)).unwrap();
+        fs::write(
+            game.join("Modules").join(folder).join("SubModule.xml"),
+            format!(r#"<Module><Id value="{id}"/><Name value="{id}"/></Module>"#),
+        )
+        .unwrap();
+    }
+    let paths = oxisort_bannerlord::paths_for_game(game, None);
+    let mods = Bannerlord.scan_mods(&paths).mods;
+    (paths, mods)
+}
+
+/// Lines from a v1.4.8 `rgl_log_<pid>.txt` up to the main menu (CRLF and the
+/// trailing spaces the game writes), with `TestModule` not found.
+const RGL_LOG: &str = "\
+[21:25:47.668] Command Args: /singleplayer _MODULES_*Native*Sandbox*test.module*_MODULES_ \r\n\
+[21:25:55.035] Module Initialize begin... \r\n\
+[21:25:55.226] LoadWithFullPath  subModulePath = ..\\..\\Modules\\Native/SubModule.xml \r\n\
+[21:25:55.244] LoadWithFullPath  subModulePath = ..\\..\\Modules\\SandBox/SubModule.xml \r\n\
+[21:25:55.250] Error: There is a duplicate key sequence 'test_piece' for the 'CraftingPiece_unique_attribute' key\r\n\
+[21:26:11.877] Module Initialize end... \r\n\
+[21:26:44.422] Initial Screen: Video is playing after refresh: True ..\\..\\Modules\\Native\\Videos\\initial_menu\\vlandia\\1440p_pc.ivf::..\\..\\Modules\\Native\\Videos\\initial_menu\\vlandia\\Main_Menu_Videos_Vlandia_Final.ogg \r\n";
+
+/// A run that hung while loading: it never reached the main menu.
+const RGL_LOG_HUNG: &str = "\
+[21:25:47.668] Command Args: /singleplayer _MODULES_*Native*_MODULES_ \r\n\
+[21:25:55.226] LoadWithFullPath  subModulePath = ..\\..\\Modules\\Native/SubModule.xml \r\n\
+[21:26:01.000] TopScreen: GameLoadingScreen\r\n";
+
+#[test]
+fn bannerlord_tests_its_list_without_a_private_folder() {
+    let probe = Bannerlord.list_probe().unwrap();
+    assert!(!probe.needs_private_data());
+    assert!(probe.probe_mod.is_none());
+    assert!(crate::commands::settings::GameInfo::of(&Bannerlord).list_probe);
+    assert!(Zomboid.list_probe().unwrap().needs_private_data());
+}
+
+#[test]
+fn the_bannerlord_pattern_maps_loaded_folders_to_module_ids() {
+    let base = sandbox("bannerlord-folders");
+    let (_, mods) = bannerlord_fixture(&base);
+    let pattern = Bannerlord.list_probe().unwrap().loaded_pattern;
+    let ids: Vec<String> = ["Native", "Sandbox", "test.module", "Gone"]
+        .map(String::from)
+        .to_vec();
+    assert_eq!(
+        not_loaded(RGL_LOG, pattern, &ids, &mods),
+        ["test.module", "Gone"]
+    );
+    // An absolute path, and a folder name in another case.
+    let other = "[01:00:00.000] LoadWithFullPath  subModulePath = D:\\Games\\Modules\\native/SubModule.xml\n";
+    assert!(not_loaded(other, pattern, &ids[..1], &mods).is_empty());
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// A Bannerlord run whose log is in `logs`, as [`run`] watches it.
+fn bannerlord_watch<'a>(
+    game: &'a ProbeGame<'a>,
+    probe: &'a ListProbe,
+    logs: &'a Path,
+) -> RunLog<'a> {
+    RunLog {
+        game,
+        probe,
+        dir: logs,
+        log_dir: Some(logs.to_path_buf()),
+        since_ms: 0,
+    }
+}
+
+#[test]
+fn bannerlord_reached_the_menu_only_when_its_log_says_so() {
+    let base = sandbox("bannerlord-ready");
+    let (paths, mods) = bannerlord_fixture(&base);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &Bannerlord,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = Bannerlord.list_probe().unwrap();
+    let logs = base.join("logs");
+    fs::create_dir_all(&logs).unwrap();
+    let watch = bannerlord_watch(&game, &probe, &logs);
+    assert!(!watch.shows_ready(), "no log yet");
+    assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
+
+    fs::write(logs.join("rgl_log_4242.txt"), RGL_LOG_HUNG).unwrap();
+    assert!(!watch.shows_ready());
+    assert_eq!(outcome(&watch, Waited::TimedOut), ProbeOutcome::TimedOut);
+
+    fs::write(logs.join("rgl_log_4242.txt"), RGL_LOG).unwrap();
+    assert!(watch.shows_ready());
+    assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Loaded);
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn the_run_log_is_the_newest_rgl_log_written_since_the_launch() {
+    let base = sandbox("bannerlord-newest");
+    let pattern = r"(?i)^rgl_log_\d+\.txt$";
+    let extensions: &'static [&'static str] = &["txt", "log"];
+    let now = SystemTime::now();
+    let old = now - Duration::from_secs(3600);
+    let write = |name: &str, modified: SystemTime| {
+        let file = fs::File::create(base.join(name)).unwrap();
+        file.set_modified(modified).unwrap();
+    };
+    write("rgl_log_100.txt", old);
+    let launched = old + Duration::from_secs(60);
+    let since = launched.duration_since(UNIX_EPOCH).unwrap().as_millis() as u64;
+    assert_eq!(newest_log(&base, pattern, extensions, since), None);
+
+    write("rgl_log_errors_200.txt", now);
+    write("watchdog_log_200.txt", now);
+    write("rgl_log_200.txt", launched + Duration::from_secs(5));
+    assert_eq!(
+        newest_log(&base, pattern, extensions, since),
+        Some(base.join("rgl_log_200.txt"))
+    );
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn a_bannerlord_report_names_the_modules_it_did_not_find_and_no_folder() {
+    let base = sandbox("bannerlord-report");
+    let (paths, mods) = bannerlord_fixture(&base);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &Bannerlord,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let log = base.join("rgl_log_4242.txt");
+    fs::write(&log, RGL_LOG).unwrap();
+    let probe = Bannerlord.list_probe().unwrap();
+    let ids: Vec<String> = ["Native", "Sandbox", "test.module"]
+        .map(String::from)
+        .to_vec();
+    let ran = Ran {
+        outcome: ProbeOutcome::Loaded,
+        seconds: 57,
+        log: Some(log.clone()),
+        folder: None,
+    };
+    let report = report(&game, &probe, &ids, ran);
+    assert_eq!(report.not_loaded, ["test.module"]);
+    assert_eq!(report.errors.len(), 1);
+    assert!(report.errors[0].text.contains("duplicate key sequence"));
+    assert_eq!(report.folder, None);
+    assert_eq!(report.log, Some(log.display().to_string()));
     fs::remove_dir_all(base).unwrap();
 }

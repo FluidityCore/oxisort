@@ -50,6 +50,7 @@
     "menu": "Test the list…",
     "title": "Test the list",
     "description": "Oxisort starts the game with the active list in a separate folder, and the game closes by itself once every mod has loaded. Your own saves and settings aren't touched.",
+    "descriptionShared": "Oxisort starts the game with the active list and closes it once it reaches the main menu. The game's saved mod list and your saves aren't touched.",
     "running": "Testing… the game opens and closes by itself. This can take a few minutes.",
     "loaded": "The game loaded the list and reached the main menu ({{seconds}} s).",
     "closed": "The game closed before it finished loading the mods.",
@@ -59,6 +60,7 @@
     "disabled": "Mods that turned themselves off while loading ({{count}})",
     "modsTitle": "Mods with errors",
     "scope": "Only up to the main menu: code that runs inside a game, such as maps, isn't tested.",
-    "folder": "The game's log stays in {{folder}} until the next test."
+    "folder": "The game's log stays in {{folder}} until the next test.",
+    "log": "The game's log of this test: {{log}}"
   }
 }

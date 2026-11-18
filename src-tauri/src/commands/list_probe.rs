@@ -5,7 +5,8 @@ use crate::list_probe::{self, ProbeReport};
 use crate::state::AppState;
 
 /// Tests `ids` (the active list, in load order, saved or not) by starting the
-/// game in a throwaway folder until it has loaded every mod. Waits for the game.
+/// game until it has loaded every mod (in a throwaway folder, for games that
+/// keep their data in one). Waits for the game.
 #[tauri::command]
 #[specta::specta]
 pub async fn test_mod_list(

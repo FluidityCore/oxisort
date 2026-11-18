@@ -256,8 +256,9 @@ enum ListCommand {
     Validate,
     /// Write the draft to the game. Refuses if the game's list changed outside the draft.
     Save,
-    /// Start the game with the draft in a throwaway folder until every mod has loaded, then
-    /// report the mods that failed or didn't load. Waits for the game (up to 10 minutes).
+    /// Start the game with the draft (in a throwaway folder, for games that have one) until
+    /// every mod has loaded, then close it and report the mods that failed or didn't load.
+    /// Waits for the game (up to 10 minutes). Never writes the game's list.
     Test,
     /// Drop the draft and start again from the saved list.
     Discard,

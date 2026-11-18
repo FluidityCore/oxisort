@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -70,6 +70,48 @@ test("the log viewer reads rgl_log and explains a data conflict between mods", a
   await expect(
     app.page.getByTestId("log-view").getByRole("button", { name: "Duplicate definition" }),
   ).toBeVisible();
+});
+
+/**
+ * Node standing in for the game: in `rgl_log_<pid>.txt`, next to the seeded log, it repeats its
+ * arguments, finds the Native and TestModule folders (not SandBoxCore) and logs a data conflict;
+ * a second later it reaches the main menu, then runs until it is asked to close.
+ */
+const FAKE_BANNERLORD =
+  "const fs=require('fs'),p=require('path'),n=String.fromCharCode(13,10);" +
+  "const dir=p.join(process.env.OXISORT_HOME,'ProgramData','Mount and Blade II Bannerlord','logs');" +
+  "const file=p.join(dir,'rgl_log_'+process.pid+'.txt');" +
+  "const line=(text)=>fs.appendFileSync(file,'[12:00:00.000] '+text+' '+n);" +
+  "line('Command Args: '+process.argv.slice(1).join(' '));" +
+  "for(const folder of ['Native','TestModule'])line('LoadWithFullPath  subModulePath = ..\\\\..\\\\Modules\\\\'+folder+'/SubModule.xml');" +
+  "line('Error: There is a duplicate key sequence for the CraftingPiece key');" +
+  "setTimeout(()=>line('Initial Screen: Video is playing after refresh: True'),1000);" +
+  "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +
+  "setInterval(()=>{},1000);setTimeout(()=>process.exit(1),120000);";
+
+test("testing the list reads the run's rgl_log, closes the game and leaves LauncherData.xml alone", async ({
+  app,
+}) => {
+  test.setTimeout(120_000);
+  await openBannerlord(app);
+  await modRow(app.page, "inactive", "test.module").dblclick();
+  const settingsFile = join(app.sandbox.configDir, "bannerlord", "settings.json");
+  const saved = JSON.parse(await readFile(settingsFile, "utf8").catch(() => "{}")) as object;
+  // The game takes its list first, so Node runs as a wrapper: `node -e <code> <exe> <args>`.
+  const launchArgs = `"${process.execPath}" -e "${FAKE_BANNERLORD}" %command%`;
+  await writeFile(settingsFile, JSON.stringify({ ...saved, launch_args: launchArgs }));
+  await writeFile(join(app.sandbox.root, GAME, "bin/Win64_Shipping_Client/Bannerlord.exe"), "");
+
+  await chooseMenuItem(app.page, "Mods", "Test the list…");
+  await expect(app.page.getByText("closes it once it reaches the main menu")).toBeVisible();
+  const report = app.page.getByTestId("list-test");
+  await expect(report).toHaveAttribute("data-outcome", "loaded", { timeout: 60_000 });
+  await expect(report.getByTestId("list-test-missing")).toHaveText("SandBoxCore");
+  await expect(report).toContainText("duplicate key sequence");
+  await expect(report).toContainText("rgl_log_");
+
+  const list = await readFile(join(app.sandbox.root, LAUNCHER_DATA), "utf8");
+  expect(list).toBe(BANNERLORD_FILES[LAUNCHER_DATA]);
 });
 
 const SAVE = "home/Documents/Mount and Blade II Bannerlord/Game Saves/Test.sav";

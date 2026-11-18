@@ -50,6 +50,7 @@
     "menu": "Liste testen…",
     "title": "Liste testen",
     "description": "Oxisort startet das Spiel mit der aktiven Liste in einem eigenen Ordner, und das Spiel schließt sich von selbst, sobald alle Mods geladen sind. Deine Spielstände und Einstellungen bleiben unberührt.",
+    "descriptionShared": "Oxisort startet das Spiel mit der aktiven Liste und schließt es, sobald es das Hauptmenü erreicht. Die gespeicherte Modliste des Spiels und deine Spielstände bleiben unberührt.",
     "running": "Test läuft… das Spiel öffnet und schließt sich von selbst. Das kann einige Minuten dauern.",
     "loaded": "Das Spiel hat die Liste geladen und das Hauptmenü erreicht ({{seconds}} s).",
     "closed": "Das Spiel wurde geschlossen, bevor alle Mods geladen waren.",
@@ -59,6 +60,7 @@
     "disabled": "Mods, die sich beim Laden selbst deaktiviert haben ({{count}})",
     "modsTitle": "Mods mit Fehlern",
     "scope": "Nur bis zum Hauptmenü: Code, der erst im laufenden Spiel ausgeführt wird (etwa Karten), wird nicht getestet.",
-    "folder": "Das Spielprotokoll bleibt bis zum nächsten Test in {{folder}}."
+    "folder": "Das Spielprotokoll bleibt bis zum nächsten Test in {{folder}}.",
+    "log": "Das Spielprotokoll dieses Tests: {{log}}"
   }
 }

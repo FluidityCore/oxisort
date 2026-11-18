@@ -42,7 +42,9 @@ impl GameInfo {
             private_data,
             other_lists: adapter.other_list_filter().is_some(),
             file_conflicts: adapter.has_file_conflicts(),
-            list_probe: adapter.list_probe().is_some() && private_data,
+            list_probe: adapter
+                .list_probe()
+                .is_some_and(|probe| private_data || !probe.needs_private_data()),
         }
     }
 }

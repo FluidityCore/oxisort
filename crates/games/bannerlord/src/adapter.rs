@@ -4,8 +4,8 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, LogRules,
-    RemoteVersion, RuleSet, ScanReport, SortRules,
+    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, ListProbe,
+    LogRules, ProbeLog, ProbeReady, RemoteVersion, RuleSet, ScanReport, SortRules,
 };
 
 use crate::{
@@ -73,6 +73,25 @@ impl GameAdapter for Bannerlord {
 
     fn log_extensions(&self) -> &'static [&'static str] {
         &["txt", "log"]
+    }
+
+    /// No probe module: the list goes on the command line and the run's
+    /// `rgl_log_<pid>.txt` says what loaded and when the main menu showed up
+    /// (lines seen in real logs, game v1.4.8).
+    fn list_probe(&self) -> Option<ListProbe> {
+        Some(ListProbe {
+            probe_mod: None,
+            // `[21:26:44.422] Initial Screen: Video is playing after refresh: True ..\..\Modules\Native\Videos\…`
+            ready: ProbeReady::LogLine(r"^\[[\d:.]+\]\s*Initial Screen:"),
+            // Not `rgl_log_errors_<pid>.txt`. The newest rather than the pid's:
+            // a wrapper in the launch options starts the game under another pid.
+            log: ProbeLog::NewestInLogDir(r"(?i)^rgl_log_\d+\.txt$"),
+            // `[21:25:55.244] LoadWithFullPath  subModulePath = ..\..\Modules\SandBox/SubModule.xml `
+            // names the folder, not the id. The game logs it for every module it
+            // finds, listed or not, so a listed module missing here wasn't found.
+            loaded_pattern: r"^\[[\d:.]+\]\s*LoadWithFullPath\s+subModulePath\s*=.*?(?P<folder>[^\\/]+)[\\/]SubModule\.xml\s*$",
+            disabled_patterns: &[],
+        })
     }
 
     /// Patterns seen in real `rgl_log_*.txt` files (game v1.4.8).

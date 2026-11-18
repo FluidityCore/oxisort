@@ -1,17 +1,21 @@
-//! Tests a mod list without playing: the game starts with its own data in a
-//! throwaway folder, loads the list plus the adapter's probe mod, and closes
-//! itself once every mod has loaded. Its log then says which mods failed.
+//! Tests a mod list without playing: the game starts with the list and loads
+//! it until it says it reached the end (its main menu). Its log then says which
+//! mods failed. A game with a probe mod runs with its own data in a throwaway
+//! folder and closes itself; one without runs with its own folders, the list on
+//! the command line, and Oxisort closes it once its log shows the end.
 
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use oxisort_core::{GameAdapter, GamePaths, InstanceData, ListProbe, Mod};
-use regex::RegexBuilder;
+use oxisort_core::{
+    GameAdapter, GamePaths, InstanceData, ListProbe, Mod, ProbeLog, ProbeMod, ProbeReady,
+};
+use regex::{Regex, RegexBuilder};
 use serde::Serialize;
 
 use crate::commands::launch::launch_command;
@@ -27,13 +31,20 @@ use crate::state::AppState;
 
 /// How long the game may take to load the list before Oxisort closes it.
 pub const TIMEOUT: Duration = Duration::from_secs(10 * 60);
+/// How long the game may take to close when asked before it is killed.
+const CLOSE_GRACE: Duration = Duration::from_secs(30);
+/// How often the game and its log are checked while it loads.
+const POLL: Duration = Duration::from_millis(500);
+/// A log written this long before the launch still counts as the run's, for
+/// file systems that keep coarse modification times.
+const LOG_TIME_SLACK: Duration = Duration::from_secs(2);
 /// Distinct errors returned, most frequent first.
 const ERRORS_SHOWN: usize = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
 #[serde(rename_all = "snake_case")]
 pub enum ProbeOutcome {
-    /// The game loaded every mod and closed itself.
+    /// The game loaded every mod and reached its main menu.
     Loaded,
     /// The game closed before it finished loading (a crash, or closed by hand).
     Closed,
@@ -77,8 +88,11 @@ pub struct ProbeReport {
     pub not_loaded: Vec<String>,
     /// Mods that turned themselves off. Only when it reached the end.
     pub disabled: Vec<DisabledMod>,
-    /// The folder the test ran in; it keeps the game's log until the next test.
-    pub folder: String,
+    /// The throwaway folder the test ran in, which keeps the game's log until
+    /// the next test. None when the game ran with its own folders.
+    pub folder: Option<String>,
+    /// The game's log of the test, if it wrote one.
+    pub log: Option<String>,
 }
 
 /// The game a list is tested on, as Oxisort knows it.
@@ -133,7 +147,29 @@ impl ProbeSetup {
     }
 }
 
-/// Tests `ids` (the active list, in load order) in `dir`, emptied first.
+/// How waiting for the game ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Waited {
+    /// It exited by itself.
+    Exited,
+    /// Its log showed the end of loading, and Oxisort closed it.
+    Ready,
+    /// Oxisort killed it after the timeout.
+    TimedOut,
+}
+
+/// What the test's run left behind, for the report.
+struct Ran {
+    outcome: ProbeOutcome,
+    seconds: u32,
+    /// The game's log of the run.
+    log: Option<PathBuf>,
+    /// The throwaway folder, for a game that ran in one.
+    folder: Option<PathBuf>,
+}
+
+/// Tests `ids` (the active list, in load order) in `dir`, emptied first, or
+/// with the game's own folders when the game's probe needs no private data.
 pub fn run(
     game: &ProbeGame,
     dir: &Path,
@@ -142,19 +178,125 @@ pub fn run(
 ) -> Result<ProbeReport, CommandError> {
     let unsupported = || CommandError::Unavailable("this game can't test a mod list".into());
     let probe = game.adapter.list_probe().ok_or_else(unsupported)?;
-    let layout = game.adapter.instance_data(dir).ok_or_else(unsupported)?;
-    let paths = prepare(game, dir, &layout, &probe, ids)?;
+    let private = probe.needs_private_data();
+    let layout = game.adapter.instance_data(dir).filter(|_| private);
+    let paths = match &layout {
+        Some(layout) => prepare(game, dir, layout, &probe, ids)?,
+        // The list goes on the command line: the game's own list stays as it is.
+        None if !private => game.paths.clone(),
+        None => return Err(unsupported()),
+    };
+    let managed = layout.as_ref().map(|layout| layout.launch_args.clone());
+    let folder = layout.map(|_| dir.to_path_buf());
+    let watch = RunLog::new(game, &paths, dir, &probe);
     let started = Instant::now();
-    let exited = launch_and_wait(game, &layout, &paths, ids, timeout)?;
-    let outcome = if dir.join(&probe.ready_file).is_file() {
+    let mut child = launch(game, &managed.unwrap_or_default(), &paths, ids)?;
+    let waited = wait(&mut child, timeout, &|| watch.shows_ready())
+        .map_err(|error| CommandError::File(format!("the game: {error}")))?;
+    let seconds = u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX);
+    let outcome = outcome(&watch, waited);
+    let log = watch.path();
+    let ran = Ran {
+        outcome,
+        seconds,
+        log,
+        folder,
+    };
+    Ok(report(game, &probe, ids, ran))
+}
+
+fn outcome(watch: &RunLog, waited: Waited) -> ProbeOutcome {
+    if waited == Waited::Ready || watch.reached_end() {
         ProbeOutcome::Loaded
-    } else if exited {
+    } else if waited == Waited::Exited {
         ProbeOutcome::Closed
     } else {
         ProbeOutcome::TimedOut
+    }
+}
+
+/// Where a run writes its log and says it reached the end, found as it goes.
+struct RunLog<'a> {
+    game: &'a ProbeGame<'a>,
+    probe: &'a ListProbe,
+    dir: &'a Path,
+    /// The game's log folder, for logs kept there.
+    log_dir: Option<PathBuf>,
+    /// Logs modified before this, in milliseconds since the epoch, are older runs'.
+    since_ms: u64,
+}
+
+impl<'a> RunLog<'a> {
+    fn new(game: &'a ProbeGame, paths: &GamePaths, dir: &'a Path, probe: &'a ListProbe) -> Self {
+        let since = SystemTime::now()
+            .checked_sub(LOG_TIME_SLACK)
+            .and_then(|time| time.duration_since(UNIX_EPOCH).ok());
+        Self {
+            game,
+            probe,
+            dir,
+            log_dir: game.adapter.log_dir(paths),
+            since_ms: since.map_or(0, |since| since.as_millis() as u64),
+        }
+    }
+
+    /// The run's log, once the game has written it.
+    fn path(&self) -> Option<PathBuf> {
+        match &self.probe.log {
+            ProbeLog::DataFile(file) => Some(self.dir.join(file)),
+            ProbeLog::NewestInLogDir(pattern) => {
+                let folder = self.log_dir.as_deref()?;
+                newest_log(
+                    folder,
+                    pattern,
+                    self.game.adapter.log_extensions(),
+                    self.since_ms,
+                )
+            }
+        }
+    }
+
+    /// Whether the log shows the end of loading, for games that say it there.
+    fn shows_ready(&self) -> bool {
+        let ProbeReady::LogLine(pattern) = &self.probe.ready else {
+            return false;
+        };
+        let Some(content) = self.path().and_then(|log| read_log(self.game, &log)) else {
+            return false;
+        };
+        RegexBuilder::new(pattern)
+            .multi_line(true)
+            .build()
+            .is_ok_and(|regex| regex.is_match(&content.text))
+    }
+
+    /// Whether the game reached the end of loading, by the probe's signal.
+    fn reached_end(&self) -> bool {
+        match &self.probe.ready {
+            ProbeReady::File(file) => self.dir.join(file).is_file(),
+            ProbeReady::LogLine(_) => self.shows_ready(),
+        }
+    }
+}
+
+/// The newest log of `folder` whose name matches `pattern`, modified at or
+/// after `since_ms`.
+fn newest_log(
+    folder: &Path,
+    pattern: &str,
+    extensions: &'static [&'static str],
+    since_ms: u64,
+) -> Option<PathBuf> {
+    let regex = Regex::new(pattern).ok()?;
+    let source = LogDir {
+        path: folder.to_path_buf(),
+        extensions,
+        crashes: None,
     };
-    let seconds = u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX);
-    Ok(report(game, dir, &probe, ids, outcome, seconds))
+    logs::list(&source)
+        .into_iter()
+        .find(|log| regex.is_match(&log.name) && log.modified_ms >= since_ms)
+        .map(|log| folder.join(log.name))
 }
 
 /// The test folder with the game's config, the active mods that live in the
@@ -174,14 +316,16 @@ fn prepare(
         seed_config(config, layout)?;
     }
     copy_own_mods(game.mods, ids, layout)?;
-    for (name, text) in &probe.files {
-        write_file(&dir.join(name), text)?;
+    let mut list = ids.to_vec();
+    if let Some(ProbeMod { id, files }) = &probe.probe_mod {
+        for (name, text) in files {
+            write_file(&dir.join(name), text)?;
+        }
+        list.push(id.clone());
     }
     let mut settings = game.settings.clone();
     settings.private_data_dir = Some(dir.to_path_buf());
     let paths = settings::resolve_paths(game.adapter, &settings)?;
-    let mut list = ids.to_vec();
-    list.push(probe.mod_id.clone());
     game.adapter.write_active(&paths, &list)?;
     Ok(paths)
 }
@@ -218,69 +362,107 @@ fn write_file(path: &Path, text: &str) -> Result<(), CommandError> {
     fs::write(path, text).map_err(|error| file_error(path, error))
 }
 
-/// Starts the game directly with the test folder's arguments and the user's
-/// launch options. True if it exited by itself before `timeout`.
-fn launch_and_wait(
+/// Starts the game directly with the list, the `managed` arguments (the test
+/// folder's) and the user's launch options.
+fn launch(
     game: &ProbeGame,
-    layout: &InstanceData,
+    managed: &[String],
     paths: &GamePaths,
     ids: &[String],
-    timeout: Duration,
-) -> Result<bool, CommandError> {
+) -> Result<Child, CommandError> {
     let program = game.adapter.executable(paths).ok_or_else(|| {
         CommandError::GameNotFound(format!(
             "no game executable found in {}",
             paths.game_dir.display()
         ))
     })?;
-    let launch = with_managed_args(&game.settings.launch_args, &layout.launch_args);
+    let launch = with_managed_args(&game.settings.launch_args, managed);
     let mut args = game.adapter.launch_args(paths, ids);
     args.extend(launch.args.iter().cloned());
     let mut command = launch_command(&program, &args, cfg!(target_os = "macos"), &launch);
-    let mut child = command
+    command
         .current_dir(program.parent().unwrap_or(&paths.game_dir))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|error| file_error(&program, error))?;
-    wait(&mut child, timeout).map_err(|error| file_error(&program, error))
+        .map_err(|error| file_error(&program, error))
 }
 
-/// Waits for `child` to exit; past `timeout` it is killed and this returns false.
-fn wait(child: &mut Child, timeout: Duration) -> std::io::Result<bool> {
+/// Waits for `child` to exit or for `ready`, then asks it to close. Past
+/// `timeout` it is killed.
+fn wait(child: &mut Child, timeout: Duration, ready: &dyn Fn() -> bool) -> std::io::Result<Waited> {
     let deadline = Instant::now() + timeout;
     loop {
         if child.try_wait()?.is_some() {
-            return Ok(true);
+            return Ok(Waited::Exited);
+        }
+        if ready() {
+            close(child);
+            return Ok(Waited::Ready);
         }
         if Instant::now() >= deadline {
             let _ = child.kill();
             let _ = child.wait();
-            return Ok(false);
+            return Ok(Waited::TimedOut);
         }
-        thread::sleep(Duration::from_millis(500));
+        thread::sleep(POLL);
     }
 }
 
-fn report(
-    game: &ProbeGame,
-    dir: &Path,
-    probe: &ListProbe,
-    ids: &[String],
-    outcome: ProbeOutcome,
-    seconds: u32,
-) -> ProbeReport {
-    let log = read_log(game, &dir.join(&probe.log_file));
+/// Asks the game to close as its window's close button would: a killed game
+/// may offer a safe mode on its next start. Kills it past [`CLOSE_GRACE`].
+fn close(child: &mut Child) {
+    ask_to_close(child.id());
+    let deadline = Instant::now() + CLOSE_GRACE;
+    while Instant::now() < deadline {
+        if !matches!(child.try_wait(), Ok(None)) {
+            return;
+        }
+        thread::sleep(POLL);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// `taskkill` without `/F` sends the windows of `pid` and its children
+/// (`/T`, for a wrapper in the launch options) a close message.
+#[cfg(windows)]
+fn ask_to_close(pid: u32) {
+    let mut command = Command::new("taskkill");
+    command.args(["/PID", &pid.to_string(), "/T"]);
+    crate::process::hide_console(&mut command);
+    quietly(&mut command);
+}
+
+#[cfg(not(windows))]
+fn ask_to_close(pid: u32) {
+    quietly(Command::new("kill").args(["-TERM", &pid.to_string()]));
+}
+
+/// Runs `command` and waits for it, ignoring what it says: a failure leaves
+/// the game running, and [`close`] kills it later.
+fn quietly(command: &mut Command) {
+    let _ = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> ProbeReport {
+    let log = ran.log.as_deref().and_then(|log| read_log(game, log));
     let matcher = matcher(game);
     let entries = log
         .as_ref()
         .map(|content| log_analysis::entries(&content.text, content.first_line, &matcher))
         .unwrap_or_default();
-    let finished = log.as_ref().filter(|_| outcome == ProbeOutcome::Loaded);
+    let finished = log.as_ref().filter(|_| ran.outcome == ProbeOutcome::Loaded);
     let not_loaded = match finished {
         // A cut log may have lost the start, where the game names what it loads.
-        Some(content) if !content.truncated => not_loaded(&content.text, probe.loaded_pattern, ids),
+        Some(content) if !content.truncated => {
+            not_loaded(&content.text, probe.loaded_pattern, ids, game.mods)
+        }
         _ => Vec::new(),
     };
     let disabled = finished
@@ -288,13 +470,14 @@ fn report(
         .unwrap_or_default();
     let (mods_with_errors, errors) = summarize(&entries);
     ProbeReport {
-        outcome,
-        seconds,
+        outcome: ran.outcome,
+        seconds: ran.seconds,
         mods_with_errors,
         errors,
         not_loaded,
         disabled,
-        folder: dir.display().to_string(),
+        folder: ran.folder.map(|folder| folder.display().to_string()),
+        log: log.and(ran.log).map(|log| log.display().to_string()),
     }
 }
 
@@ -322,18 +505,37 @@ fn summarize(entries: &[Entry]) -> (Vec<ModErrors>, Vec<ProbeError>) {
 }
 
 /// The ids of `ids` that no line of `log` matching `pattern` names.
-fn not_loaded(log: &str, pattern: &str, ids: &[String]) -> Vec<String> {
+fn not_loaded(log: &str, pattern: &str, ids: &[String], mods: &[Mod]) -> Vec<String> {
     let Ok(regex) = RegexBuilder::new(pattern).multi_line(true).build() else {
         return Vec::new();
     };
-    let loaded: HashSet<&str> = regex
-        .captures_iter(log)
-        .filter_map(|found| found.get(1))
-        .map(|id| id.as_str())
-        .collect();
+    let loaded = loaded_ids(log, &regex, mods);
     ids.iter()
         .filter(|id| !loaded.contains(id.as_str()))
         .cloned()
+        .collect()
+}
+
+/// The ids `regex` finds in `log`: group 1, or the installed mods in the
+/// folders a group named `folder` gives (compared ignoring case, as Windows does).
+fn loaded_ids(log: &str, regex: &Regex, mods: &[Mod]) -> HashSet<String> {
+    let by_folder = regex.capture_names().flatten().any(|name| name == "folder");
+    let names = regex
+        .captures_iter(log)
+        .filter_map(|found| found.name("folder").or_else(|| found.get(1)))
+        .map(|name| name.as_str().to_string());
+    if !by_folder {
+        return names.collect();
+    }
+    let folders: HashSet<String> = names.map(|name| name.to_lowercase()).collect();
+    mods.iter()
+        .filter(|found| {
+            found
+                .path
+                .file_name()
+                .is_some_and(|folder| folders.contains(&folder.to_string_lossy().to_lowercase()))
+        })
+        .map(|found| found.id.id.clone())
         .collect()
 }
 
