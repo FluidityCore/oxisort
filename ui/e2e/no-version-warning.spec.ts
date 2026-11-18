@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 
 import { expect, test, type App } from "./app";
 import { INITIAL_ACTIVE, addMod, modsConfigXml } from "./sandbox";
-import { button, chooseMenuItem, issuesToggle, settingsDialog, settingsTab } from "./ui";
+import { button, chooseMenuItem, issuesToggle, listIds, settingsDialog, settingsTab } from "./ui";
 
 const WARNING = "Doesn't declare support for game version";
 
@@ -16,6 +16,10 @@ function versionWarnings(app: App) {
 }
 
 async function withOutdatedMods(app: App) {
+  // Oxisort keeps its own active list and only adopts a ModsConfig.xml changed
+  // from outside (as the game does) once it published that file itself.
+  await button(app.page, /^Save/).click();
+  await expect(app.page.getByText(/^Saved \d+ active mods$/)).toBeVisible();
   await addMod(app.sandbox, "listed", {
     name: "Listed Mod",
     packageId: "test.mod.listed",
@@ -32,6 +36,8 @@ async function withOutdatedMods(app: App) {
     "utf8",
   );
   await button(app.page, "Rescan").click();
+  const added = ["test.mod.listed", "test.mod.unlisted"];
+  await expect.poll(() => listIds(app.page, "active")).toEqual(expect.arrayContaining(added));
   await issuesToggle(app.page).click();
 }
 
