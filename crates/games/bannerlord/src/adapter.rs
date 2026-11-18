@@ -115,6 +115,14 @@ impl GameAdapter for Bannerlord {
         None
     }
 
+    /// Most modules come from Nexus Mods (often through Vortex), not the Workshop.
+    fn mod_search_url(&self, mod_id: &str) -> Option<String> {
+        let keyword = oxisort_steam::encode_search_text(mod_id);
+        Some(format!(
+            "https://www.nexusmods.com/games/mountandblade2bannerlord/mods?keyword={keyword}"
+        ))
+    }
+
     fn parse_community_rules(&self, _text: &str) -> Result<RuleSet, AdapterError> {
         Ok(RuleSet::default())
     }
@@ -218,5 +226,20 @@ mod tests {
         let names: Vec<&str> = rules.tiers.iter().map(|tier| tier.name.as_str()).collect();
         assert_eq!(names, ["libraries", "official", "default"]);
         assert_eq!(rules.default_tier, 2);
+    }
+
+    #[test]
+    fn missing_modules_are_searched_on_nexus() {
+        for (id, encoded) in [
+            ("Bannerlord.Harmony", "Bannerlord.Harmony"),
+            ("Heal on Kill", "Heal%20on%20Kill"),
+        ] {
+            assert_eq!(
+                Bannerlord.mod_search_url(id),
+                Some(format!(
+                    "https://www.nexusmods.com/games/mountandblade2bannerlord/mods?keyword={encoded}"
+                ))
+            );
+        }
     }
 }
