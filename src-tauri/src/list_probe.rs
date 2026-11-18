@@ -411,9 +411,10 @@ fn wait(child: &mut Child, timeout: Duration, ready: &dyn Fn() -> bool) -> std::
 }
 
 /// Asks the game to close as its window's close button would: a killed game
-/// may offer a safe mode on its next start. Kills it past [`CLOSE_GRACE`].
+/// may offer a safe mode on its next start. Past [`CLOSE_GRACE`] it is killed,
+/// with the processes it started (the game itself, under a wrapper).
 fn close(child: &mut Child) {
-    ask_to_close(child.id());
+    signal_close(child.id(), false);
     let deadline = Instant::now() + CLOSE_GRACE;
     while Instant::now() < deadline {
         if !matches!(child.try_wait(), Ok(None)) {
@@ -421,23 +422,36 @@ fn close(child: &mut Child) {
         }
         thread::sleep(POLL);
     }
+    signal_close(child.id(), true);
     let _ = child.kill();
     let _ = child.wait();
 }
 
-/// `taskkill` without `/F` sends the windows of `pid` and its children
-/// (`/T`, for a wrapper in the launch options) a close message.
+/// `taskkill` for `pid` and its children (`/T`, for a wrapper in the launch
+/// options). Without `force` (`/F`) their windows only get a close message.
 #[cfg(windows)]
-fn ask_to_close(pid: u32) {
+fn taskkill_args(pid: u32, force: bool) -> Vec<String> {
+    let mut args = vec!["/PID".to_string(), pid.to_string(), "/T".to_string()];
+    if force {
+        args.push("/F".to_string());
+    }
+    args
+}
+
+#[cfg(windows)]
+fn signal_close(pid: u32, force: bool) {
     let mut command = Command::new("taskkill");
-    command.args(["/PID", &pid.to_string(), "/T"]);
+    command.args(taskkill_args(pid, force));
     crate::process::hide_console(&mut command);
     quietly(&mut command);
 }
 
+/// SIGTERM to ask; forcing is left to [`Child::kill`].
 #[cfg(not(windows))]
-fn ask_to_close(pid: u32) {
-    quietly(Command::new("kill").args(["-TERM", &pid.to_string()]));
+fn signal_close(pid: u32, force: bool) {
+    if !force {
+        quietly(Command::new("kill").args(["-TERM", &pid.to_string()]));
+    }
 }
 
 /// Runs `command` and waits for it, ignoring what it says: a failure leaves

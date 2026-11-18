@@ -295,6 +295,13 @@ fn the_bannerlord_pattern_maps_loaded_folders_to_module_ids() {
     fs::remove_dir_all(base).unwrap();
 }
 
+#[cfg(windows)]
+#[test]
+fn the_game_is_asked_to_close_with_its_children_before_it_is_forced() {
+    assert_eq!(taskkill_args(4242, false), ["/PID", "4242", "/T"]);
+    assert_eq!(taskkill_args(4242, true), ["/PID", "4242", "/T", "/F"]);
+}
+
 /// A Bannerlord run whose log is in `logs`, as [`run`] watches it.
 fn bannerlord_watch<'a>(
     game: &'a ProbeGame<'a>,
