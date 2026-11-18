@@ -107,6 +107,11 @@ Seen in the real install and left uncompared (`compare_versions` returns
 | Game version | `<game>/bin/Win64_Shipping_Client/Version.xml`: `<Version><Singleplayer Value="v1.4.8"/></Version>` |
 | Launcher settings | `<Documents>/Mount and Blade II Bannerlord/Configs/LauncherData.xml` |
 
+Most modules come from Nexus Mods (often through Vortex, which leaves
+`__folder_managed_by_vortex` in each folder); a missing module is searched at
+`https://www.nexusmods.com/games/mountandblade2bannerlord/mods?keyword=<id>`
+(checked 2026-11-17).
+
 Steam app id: `261550`. The Documents folder can be redirected and localized
 (seen: `C:\Users\<user>\OneDrive\Documentos`), so it comes from the system's
 known folder, never `~/Documents`: the adapter reads the `Personal` value of
