@@ -16,6 +16,7 @@ pub mod file_search;
 pub mod folder_stats;
 mod folders;
 pub mod game_process;
+pub mod game_windows;
 pub mod github_mods;
 pub mod github_releases;
 pub mod history;

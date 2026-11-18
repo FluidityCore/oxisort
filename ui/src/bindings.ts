@@ -1971,10 +1971,15 @@ export type ProbeOutcome =
 /**  The game closed before it finished loading (a crash, or closed by hand). */
 "closed" | 
 /**
- *  The game's log showed a crash before it finished loading, and Oxisort
- *  closed it.
+ *  The game's log or a crash window showed a crash before it finished
+ *  loading, and Oxisort closed it.
  */
 "crashed" | 
+/**
+ *  The game stopped at a window that waits for the user (see `dialog`),
+ *  and Oxisort closed it.
+ */
+"blocked" | 
 /**  Oxisort closed the game after [`TIMEOUT`]. */
 "timed_out";
 
@@ -1999,6 +2004,11 @@ export type ProbeReport_Deserialize = {
 	folder?: string | null,
 	/**  The game's log of the test, if it wrote one. */
 	log?: string | null,
+	/**
+	 *  The title the game's window had when the test ended at it (a crash
+	 *  report, or a question nobody answered).
+	 */
+	dialog?: string | null,
 };
 
 export type ProbeReport_Serialize = {
@@ -2020,6 +2030,11 @@ export type ProbeReport_Serialize = {
 	folder: string | null,
 	/**  The game's log of the test, if it wrote one. */
 	log: string | null,
+	/**
+	 *  The title the game's window had when the test ended at it (a crash
+	 *  report, or a question nobody answered).
+	 */
+	dialog: string | null,
 };
 
 /**  A published release that has at least one zip asset. */

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{
     AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, ListProbe,
-    LogRules, ProbeLog, ProbeReady, RemoteVersion, RuleSet, ScanReport, SortRules,
+    LogRules, ProbeLog, ProbeReady, ProbeWindows, RemoteVersion, RuleSet, ScanReport, SortRules,
 };
 
 use crate::{
@@ -89,6 +89,15 @@ impl GameAdapter for Bannerlord {
             // A line of its own, after a blank one (v1.5.7): `Unhandled Exception Code
             // 0xE0434352 at adress 0x7FFF42F2569A`. ButterLib's crash window then waits.
             crashed_pattern: Some(r"^Unhandled Exception Code"),
+            windows: ProbeWindows {
+                // ButterLib's crash report (BUTR.CrashReport: `{GameName} Crash Report`). The
+                // log's Unhandled line only comes once the user closes it.
+                crash: &["Bannerlord Crash Report"],
+                // The engine asks it at start after a session that didn't close cleanly
+                // (`safely_exited = 0` in `Configs/engine_config.txt`): "Game shut down
+                // unexpectedly on previous session. Would you like to enable safe mode?"
+                prompt: &["Safe Mode"],
+            },
             // `[21:25:55.244] LoadWithFullPath  subModulePath = ..\..\Modules\SandBox/SubModule.xml `
             // names the folder, not the id. The game logs it for every module it
             // finds, listed or not, so a listed module missing here wasn't found.

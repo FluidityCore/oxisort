@@ -110,6 +110,7 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
     loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
     closed: t("integrity.listTest.closed"),
     crashed: t("integrity.listTest.crashed"),
+    blocked: t("integrity.listTest.blocked", { title: report.dialog ?? "" }),
     timed_out: t("integrity.listTest.timedOut"),
   }[report.outcome];
   return (

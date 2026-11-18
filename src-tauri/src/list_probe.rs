@@ -14,6 +14,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{
     GameAdapter, GamePaths, InstanceData, ListProbe, Mod, ProbeLog, ProbeMod, ProbeReady,
+    ProbeWindows,
 };
 use regex::{Regex, RegexBuilder};
 use serde::Serialize;
@@ -21,6 +22,7 @@ use serde::Serialize;
 use crate::commands::launch::launch_command;
 use crate::error::CommandError;
 use crate::game_process;
+use crate::game_windows::{self, WindowOwner};
 use crate::launch_options::with_managed_args;
 use crate::log_analysis::{self, Entry, Level, LogMod, Matcher};
 use crate::logs::{self, LogContent, LogDir};
@@ -48,9 +50,12 @@ pub enum ProbeOutcome {
     Loaded,
     /// The game closed before it finished loading (a crash, or closed by hand).
     Closed,
-    /// The game's log showed a crash before it finished loading, and Oxisort
-    /// closed it.
+    /// The game's log or a crash window showed a crash before it finished
+    /// loading, and Oxisort closed it.
     Crashed,
+    /// The game stopped at a window that waits for the user (see `dialog`),
+    /// and Oxisort closed it.
+    Blocked,
     /// Oxisort closed the game after [`TIMEOUT`].
     TimedOut,
 }
@@ -96,6 +101,9 @@ pub struct ProbeReport {
     pub folder: Option<String>,
     /// The game's log of the test, if it wrote one.
     pub log: Option<String>,
+    /// The title the game's window had when the test ended at it (a crash
+    /// report, or a question nobody answered).
+    pub dialog: Option<String>,
 }
 
 /// The game a list is tested on, as Oxisort knows it.
@@ -159,18 +167,33 @@ enum Waited {
     Ready,
     /// Its log showed a crash, and Oxisort killed it.
     Crashed,
+    /// It showed a window that waits for the user, and Oxisort killed it.
+    Window(Stopper),
     /// Oxisort killed it after the timeout.
     TimedOut,
 }
 
-/// What the run's log shows so far.
+/// What the run's log, or the game's windows, show so far.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Seen {
     Nothing,
     /// The end of loading.
     Ready,
-    /// A crash, before the end of loading.
+    /// A crash in the log, before the end of loading.
     Crashed,
+    /// A window that waits for the user.
+    Window(Stopper),
+}
+
+/// A window of the game that stops the test (see [`ProbeWindows`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Stopper {
+    /// The start of its title, as the probe gives it.
+    title: &'static str,
+    /// The process showing it.
+    pid: u32,
+    /// A crash report, rather than a question.
+    crash: bool,
 }
 
 /// What the test's run left behind, for the report.
@@ -181,6 +204,8 @@ struct Ran {
     log: Option<PathBuf>,
     /// The throwaway folder, for a game that ran in one.
     folder: Option<PathBuf>,
+    /// The title of the window the run stopped at.
+    dialog: Option<&'static str>,
 }
 
 /// Tests `ids` (the active list, in load order) in `dir`, emptied first, or
@@ -205,30 +230,102 @@ pub fn run(
     let folder = layout.map(|_| dir.to_path_buf());
     let watch = RunLog::new(game, &paths, dir, &probe);
     let started = Instant::now();
-    let mut child = launch(game, &managed.unwrap_or_default(), &paths, ids)?;
-    let waited = wait(&mut child, timeout, &|| watch.seen())
-        .map_err(|error| CommandError::File(format!("the game: {error}")))?;
-    let seconds = u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX);
-    let outcome = outcome(&watch, waited);
-    let log = watch.path();
+    let managed = managed.unwrap_or_default();
+    let waited = launch_and_wait(game, &managed, &paths, ids, &watch, timeout)?;
     let ran = Ran {
-        outcome,
-        seconds,
-        log,
+        outcome: outcome(&watch, waited),
+        seconds: u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX),
+        log: watch.path(),
         folder,
+        dialog: match waited {
+            Waited::Window(stopper) => Some(stopper.title),
+            _ => None,
+        },
     };
     Ok(report(game, &probe, ids, ran))
+}
+
+/// Starts the game and waits for it, watching its log and its windows.
+fn launch_and_wait(
+    game: &ProbeGame,
+    managed: &[String],
+    paths: &GamePaths,
+    ids: &[String],
+    watch: &RunLog,
+    timeout: Duration,
+) -> Result<Waited, CommandError> {
+    let mut child = launch(game, managed, paths, ids)?;
+    let shown = GameProcess {
+        pid: child.id(),
+        image: game
+            .adapter
+            .executable(paths)
+            .and_then(|program| Some(program.file_name()?.to_string_lossy().into_owned())),
+    };
+    let seen = || match watch.seen() {
+        Seen::Nothing => shown
+            .stopper(&watch.probe.windows, game_windows::owners)
+            .map_or(Seen::Nothing, Seen::Window),
+        seen => seen,
+    };
+    wait(&mut child, timeout, &seen)
+        .map_err(|error| CommandError::File(format!("the game: {error}")))
+}
+
+/// The launched game, to find the windows it shows.
+struct GameProcess {
+    pid: u32,
+    /// The image name of the game's executable, e.g. `Bannerlord.exe`.
+    image: Option<String>,
+}
+
+impl GameProcess {
+    /// The first of `windows` the game shows, crash reports first, as
+    /// `owners` finds the processes showing a window by title.
+    fn stopper(
+        &self,
+        windows: &ProbeWindows,
+        owners: impl Fn(&str) -> Vec<WindowOwner>,
+    ) -> Option<Stopper> {
+        let crash = windows.crash.iter().map(|title| (*title, true));
+        let prompt = windows.prompt.iter().map(|title| (*title, false));
+        crash.chain(prompt).find_map(|(title, crash)| {
+            let owner = owners(title).into_iter().find(|owner| self.owns(owner))?;
+            Some(Stopper {
+                title,
+                pid: owner.pid,
+                crash,
+            })
+        })
+    }
+
+    /// The launched process, or one with the game's image name: the game
+    /// under a wrapper. Oxisort doesn't test while the game already runs.
+    fn owns(&self, owner: &WindowOwner) -> bool {
+        owner.pid == self.pid
+            || self
+                .image
+                .as_deref()
+                .is_some_and(|image| owner.image.eq_ignore_ascii_case(image))
+    }
 }
 
 fn outcome(watch: &RunLog, waited: Waited) -> ProbeOutcome {
     let seen = match waited {
         Waited::Ready => Seen::Ready,
         Waited::Crashed => Seen::Crashed,
+        Waited::Window(stopper) => Seen::Window(stopper),
         // The game may have written it between the last check and its exit.
         Waited::Exited | Waited::TimedOut => watch.seen(),
     };
     if seen == Seen::Ready || watch.ready_file_written() {
         ProbeOutcome::Loaded
+    } else if let Seen::Window(stopper) = seen {
+        if stopper.crash {
+            ProbeOutcome::Crashed
+        } else {
+            ProbeOutcome::Blocked
+        }
     } else if seen == Seen::Crashed {
         ProbeOutcome::Crashed
     } else if waited == Waited::Exited {
@@ -431,9 +528,9 @@ fn launch(
         .map_err(|error| file_error(&program, error))
 }
 
-/// Waits for `child` to exit or for its log to show the end of loading (then
-/// asks it to close) or a crash (then kills it: a crash window would keep it
-/// open). Past `timeout` it is killed.
+/// Waits for `child` to exit or for `seen` to show the end of loading (then
+/// asks it to close), a crash or a window waiting for the user (then kills
+/// it: that window would keep it open). Past `timeout` it is killed.
 fn wait(child: &mut Child, timeout: Duration, seen: &dyn Fn() -> Seen) -> std::io::Result<Waited> {
     let deadline = Instant::now() + timeout;
     loop {
@@ -448,6 +545,12 @@ fn wait(child: &mut Child, timeout: Duration, seen: &dyn Fn() -> Seen) -> std::i
             Seen::Crashed => {
                 kill_tree(child);
                 return Ok(Waited::Crashed);
+            }
+            Seen::Window(stopper) => {
+                // Not always the launched process: the game, under a wrapper.
+                signal_close(stopper.pid, true);
+                kill_tree(child);
+                return Ok(Waited::Window(stopper));
             }
             Seen::Nothing => {}
         }
@@ -547,6 +650,7 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         disabled,
         folder: ran.folder.map(|folder| folder.display().to_string()),
         log: log.and(ran.log).map(|log| log.display().to_string()),
+        dialog: ran.dialog.map(str::to_string),
     }
 }
 

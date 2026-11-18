@@ -70,6 +70,8 @@ pub struct ListProbe {
     /// when it crashes, if it writes one. Seeing it ends the test and closes
     /// the game by force: a crash window would keep it from closing politely.
     pub crashed_pattern: Option<&'static str>,
+    /// Windows of the game that wait for the user, so nobody would answer them.
+    pub windows: ProbeWindows,
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
     /// name of the mod's folder.
@@ -89,6 +91,22 @@ impl ListProbe {
         self.probe_mod.is_some()
             || matches!(self.ready, ProbeReady::File(_))
             || matches!(self.log, ProbeLog::DataFile(_))
+    }
+}
+
+/// Windows that stop a list test, by the start of their titles (ignoring
+/// case). Seeing one ends the test and closes the game by force.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ProbeWindows {
+    /// A crash report (the game's or a mod's): the game crashed.
+    pub crash: &'static [&'static str],
+    /// A question asked before loading (e.g. an offer of a safe mode).
+    pub prompt: &'static [&'static str],
+}
+
+impl ProbeWindows {
+    pub fn is_empty(&self) -> bool {
+        self.crash.is_empty() && self.prompt.is_empty()
     }
 }
 

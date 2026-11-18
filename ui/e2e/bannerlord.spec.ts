@@ -138,6 +138,23 @@ test("a crash in the run's rgl_log ends the test without waiting for the crash w
   await expect(report.getByTestId("list-test-missing")).toHaveCount(0);
 });
 
+// Its console window's title stands in for ButterLib's crash report and the engine's question.
+for (const [title, outcome, text] of [
+  ["Bannerlord Crash Report", "crashed", "closed because of an error"],
+  ["Safe Mode", "blocked", "waits for an answer (“Safe Mode”)"],
+] as const) {
+  test(`a "${title}" window ends the test as ${outcome} without waiting for the user`, async ({
+    app,
+  }) => {
+    await withFakeGame(app, fakeBannerlord(`process.title='${title}'`));
+
+    await chooseMenuItem(app.page, "Mods", "Test the list…");
+    const report = app.page.getByTestId("list-test");
+    await expect(report).toHaveAttribute("data-outcome", outcome, { timeout: 30_000 });
+    await expect(report).toContainText(text);
+  });
+}
+
 const SAVE = "home/Documents/Mount and Blade II Bannerlord/Game Saves/Test.sav";
 
 /**
