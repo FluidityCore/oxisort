@@ -217,6 +217,75 @@ the real install: 15 log files and 12 saves. Data conflicts between mods
 show as `There is a duplicate key sequence …`, and a missing reference as
 `Unable to find item to add dependency`.
 
+### Testing a list (no probe module)
+
+"Test the list" needs no module of its own and no private folder: Oxisort
+starts the game with the list on the command line (`launch_args`, so
+`LauncherData.xml` isn't written) and watches the run's log. Lines seen in
+6 of 6 real `rgl_log_<pid>.txt` (v1.4.8):
+
+- `[21:25:47.668] Command Args: /singleplayer _MODULES_*…*_MODULES_` repeats the list it got.
+- Between `Module Initialize begin...` and `Module Initialize end...`:
+  `LoadWithFullPath  subModulePath = ..\..\Modules\<folder>/SubModule.xml `
+  (trailing space, CRLF). It names the **folder**, not the id (the official
+  `Sandbox` lives in `Modules/SandBox`), and it is written for **every**
+  module the game finds, listed or not (e.g. `Multiplayer`). So `not_loaded`
+  (the probe's `(?P<folder>…)` group, mapped to ids by the scanned modules'
+  folder names, ignoring case) means "listed but not found", not "found but
+  rejected".
+- At the main menu, after a ~20 s intro video:
+  `Initial Screen: Video is playing after refresh: True ..\..\Modules\Native\Videos\…`
+  (the folder may be another module's, e.g. `NavalDLC`). A run that hung while
+  loading ended at `TopScreen: GameLoadingScreen` without it.
+
+- A crash before the menu (seen on v1.5.7 with Harmony 2.4.2): after the last
+  normal line (e.g. `AddGlobalLayer`) comes a timestamp with nothing after
+  it, a blank line, then `Unhandled Exception Code 0xE0434352 at adress 0x…`
+  (sic, "adress") on a line of its own, `<####…####>`, a stack of
+  `@unknown_module@unknown_source …` and `…/MonoMod.Utils.pdb@{…}` lines and
+  `Dump generation canceled by the user.`; the same Unhandled line is in
+  `rgl_log_errors_<pid>.txt`. ButterLib then shows its own window ("Bannerlord
+  Crash Report – Intercepted an exception!", "Close Report and Continue"…),
+  and the game stays open until the user answers it. **The Unhandled line is
+  only written once the user closes that window** (second real run: crash
+  window at 20:54:30, line at 20:58:11). So the probe watches both: its
+  `crashed_pattern` is `^Unhandled Exception Code` (case-insensitive) and its
+  `windows.crash` is the title `Bannerlord Crash Report` (BUTR.CrashReport's
+  ImGui window, `{GameName} Crash Report`, shown by ButterLib's
+  `ExceptionReporter` inside the game's process). On either the test ends as
+  `crashed` and Oxisort kills the game (`taskkill /T /F`), since that window
+  would ignore a polite close.
+- After a session that didn't close cleanly (a crash, or killed),
+  `Configs/engine_config.txt` keeps `safely_exited = 0`, and the engine
+  (`TaleWorlds.Native.dll`) asks at the next start, before `Command Args` is
+  logged, in a window titled `Safe Mode`: "Game shut down unexpectedly on
+  previous session. Would you like to enable safe mode?" (a 2-minute gap in
+  the second run's log). No launch argument skips it, and Oxisort doesn't
+  edit the user's `engine_config.txt`, so the probe's `windows.prompt` is
+  `Safe Mode`: the test ends as `blocked` (with the title in `dialog`) and
+  the user is told to start the game once and answer it. A clean exit writes
+  `safely_exited = 1` again.
+
+Windows are found with `tasklist /FI "WINDOWTITLE eq <title>*" /FO CSV /NH`
+(`"image","pid",…` rows; the no-match message is localized and unquoted),
+counting only the launched process or one with the game executable's image
+name (the game under a wrapper). Not verified with the real game: that
+tasklist reports the crash window's title rather than the main window's, and
+the `Safe Mode` caption.
+
+The run's log is the newest `rgl_log_<digits>.txt` (never `rgl_log_errors_`)
+modified since the launch, not the one named after the launched pid: BLSE
+Standalone runs the game in its own process (its loader calls the shared
+`Program.Main`), but a wrapper in the launch options starts it under another
+pid. Once the menu line shows, Oxisort closes the game with `taskkill /PID
+<pid> /T` (no `/F`, so the window gets a close message) and kills the tree
+(`/T /F`) only if it is still running 30 s later: a killed game may offer
+safe mode on its next start. The game may still rewrite `Configs/BannerlordConfig.txt` on exit, as
+after any session.
+
+Not verified yet with the real game: that it closes on that message at the
+main menu without asking, and that it then starts without offering safe mode.
+
 ### The `.sav` header (verified on v1.4.8)
 
 A save starts with a 4-byte little-endian length (seen: `0f 0c 00 00` = 3087),

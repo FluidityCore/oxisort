@@ -55,26 +55,88 @@ pub struct InstanceData {
     pub mod_roots: Vec<ModRoot>,
 }
 
-/// A mod that tests a list: loaded last in a private data folder (see
-/// [`InstanceData`]), it writes `ready_file` once the game has loaded every
-/// mod, then closes the game.
+/// How a game tests a list without playing: it starts with the list, Oxisort
+/// waits until the game says it reached the end of loading, and its log then
+/// says which mods failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ListProbe {
-    /// Id added at the end of the active list.
-    pub mod_id: String,
-    /// The mod's files, relative to the data folder, with their contents.
-    pub files: Vec<(PathBuf, &'static str)>,
-    /// Written by the mod, relative to the data folder.
-    pub ready_file: PathBuf,
-    /// The game's log, relative to the data folder.
-    pub log_file: PathBuf,
+    /// A mod loaded last that reports back, or `None` when the log is enough.
+    pub probe_mod: Option<ProbeMod>,
+    /// How the test knows the game reached the end of loading.
+    pub ready: ProbeReady,
+    /// Where the game logs the test's run.
+    pub log: ProbeLog,
+    /// Case-insensitive regular expression for the log line the game writes
+    /// when it crashes, if it writes one. Seeing it ends the test and closes
+    /// the game by force: a crash window would keep it from closing politely.
+    pub crashed_pattern: Option<&'static str>,
+    /// Windows of the game that wait for the user, so nobody would answer them.
+    pub windows: ProbeWindows,
     /// Regular expression for the log line of each mod the game loads; its
-    /// first group is the mod's id.
+    /// first group is the mod's id or, when the group is named `folder`, the
+    /// name of the mod's folder.
     pub loaded_pattern: &'static str,
     /// Case-insensitive regular expressions for the log lines of a mod that
     /// turned itself off while loading; group 1 is the label the mod gives
     /// itself, group 2 its message.
     pub disabled_patterns: &'static [&'static str],
+}
+
+impl ListProbe {
+    /// Whether the test runs in a private data folder (see
+    /// [`GameAdapter::instance_data`]). Otherwise it uses the game's own
+    /// folders and leaves its saved list alone, so the game must take the
+    /// list on the command line ([`GameAdapter::launch_args`]).
+    pub fn needs_private_data(&self) -> bool {
+        self.probe_mod.is_some()
+            || matches!(self.ready, ProbeReady::File(_))
+            || matches!(self.log, ProbeLog::DataFile(_))
+    }
+}
+
+/// Windows that stop a list test, by the start of their titles (ignoring
+/// case). Seeing one ends the test and closes the game by force.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ProbeWindows {
+    /// A crash report (the game's or a mod's): the game crashed.
+    pub crash: &'static [&'static str],
+    /// A question asked before loading (e.g. an offer of a safe mode).
+    pub prompt: &'static [&'static str],
+}
+
+impl ProbeWindows {
+    pub fn is_empty(&self) -> bool {
+        self.crash.is_empty() && self.prompt.is_empty()
+    }
+}
+
+/// A mod that tests a list, added at the end of it in a private data folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProbeMod {
+    pub id: String,
+    /// The mod's files, relative to the data folder, with their contents.
+    pub files: Vec<(PathBuf, &'static str)>,
+}
+
+/// How a list test knows the game reached the end of loading.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProbeReady {
+    /// A file the probe mod writes, relative to the data folder. The game
+    /// then closes itself.
+    File(PathBuf),
+    /// Regular expression for a line of the run's log. Oxisort then closes
+    /// the game.
+    LogLine(&'static str),
+}
+
+/// Where the game logs a list test's run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProbeLog {
+    /// A file in the private data folder, relative to it.
+    DataFile(PathBuf),
+    /// One file per run in [`GameAdapter::log_dir`]: the newest whose name
+    /// matches this regular expression, written since the game started.
+    NewestInLogDir(&'static str),
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
@@ -236,8 +298,9 @@ pub trait GameAdapter: Send + Sync {
     fn instance_data(&self, _data_dir: &Path) -> Option<InstanceData> {
         None
     }
-    /// The mod that tests a list without playing, or `None` if the game has
-    /// none. Needs [`GameAdapter::instance_data`] too.
+    /// How the game tests a list without playing, or `None` if it can't. One
+    /// that [needs private data](ListProbe::needs_private_data) needs
+    /// [`GameAdapter::instance_data`] too.
     fn list_probe(&self) -> Option<ListProbe> {
         None
     }

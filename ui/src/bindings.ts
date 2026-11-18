@@ -217,7 +217,8 @@ export const commands = {
 	listFileConflicts: (gameId: string, ids: string[]) => typedError<FileConflict[], CommandError>(__TAURI_INVOKE("list_file_conflicts", { gameId, ids })),
 	/**
 	 *  Tests `ids` (the active list, in load order, saved or not) by starting the
-	 *  game in a throwaway folder until it has loaded every mod. Waits for the game.
+	 *  game until it has loaded every mod (in a throwaway folder, for games that
+	 *  keep their data in one). Waits for the game.
 	 */
 	testModList: (gameId: string, ids: string[]) => typedError<ProbeReport_Serialize, CommandError>(__TAURI_INVOKE("test_mod_list", { gameId, ids })),
 	/**
@@ -1965,10 +1966,20 @@ export type ProbeError = {
 };
 
 export type ProbeOutcome = 
-/**  The game loaded every mod and closed itself. */
+/**  The game loaded every mod and reached its main menu. */
 "loaded" | 
 /**  The game closed before it finished loading (a crash, or closed by hand). */
 "closed" | 
+/**
+ *  The game's log or a crash window showed a crash before it finished
+ *  loading, and Oxisort closed it.
+ */
+"crashed" | 
+/**
+ *  The game stopped at a window that waits for the user (see `dialog`),
+ *  and Oxisort closed it.
+ */
+"blocked" | 
 /**  Oxisort closed the game after [`TIMEOUT`]. */
 "timed_out";
 
@@ -1986,8 +1997,18 @@ export type ProbeReport_Deserialize = {
 	not_loaded: string[],
 	/**  Mods that turned themselves off. Only when it reached the end. */
 	disabled: DisabledMod_Deserialize[],
-	/**  The folder the test ran in; it keeps the game's log until the next test. */
-	folder: string,
+	/**
+	 *  The throwaway folder the test ran in, which keeps the game's log until
+	 *  the next test. None when the game ran with its own folders.
+	 */
+	folder?: string | null,
+	/**  The game's log of the test, if it wrote one. */
+	log?: string | null,
+	/**
+	 *  The title the game's window had when the test ended at it (a crash
+	 *  report, or a question nobody answered).
+	 */
+	dialog?: string | null,
 };
 
 export type ProbeReport_Serialize = {
@@ -2002,8 +2023,18 @@ export type ProbeReport_Serialize = {
 	not_loaded: string[],
 	/**  Mods that turned themselves off. Only when it reached the end. */
 	disabled: DisabledMod_Serialize[],
-	/**  The folder the test ran in; it keeps the game's log until the next test. */
-	folder: string,
+	/**
+	 *  The throwaway folder the test ran in, which keeps the game's log until
+	 *  the next test. None when the game ran with its own folders.
+	 */
+	folder: string | null,
+	/**  The game's log of the test, if it wrote one. */
+	log: string | null,
+	/**
+	 *  The title the game's window had when the test ended at it (a crash
+	 *  report, or a question nobody answered).
+	 */
+	dialog: string | null,
 };
 
 /**  A published release that has at least one zip asset. */

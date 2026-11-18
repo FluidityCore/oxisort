@@ -20,8 +20,9 @@ mod test_support;
 
 pub use adapter::{
     AdapterError, CatalogMod, ConfigReset, CrashFiles, FileFilter, GameAdapter, GamePaths,
-    InstanceData, KnownIssue, ListProbe, LogRules, ModRoot, OfficialContent, RemoteVersion,
-    Replacement, SaveFolders, ScanIssue, ScanIssueKind, ScanReport, SearchLayout,
+    InstanceData, KnownIssue, ListProbe, LogRules, ModRoot, OfficialContent, ProbeLog, ProbeMod,
+    ProbeReady, ProbeWindows, RemoteVersion, Replacement, SaveFolders, ScanIssue, ScanIssueKind,
+    ScanReport, SearchLayout,
 };
 pub use conflicts::{FileConflict, file_conflicts};
 pub use dependencies::inactive_dependencies;
