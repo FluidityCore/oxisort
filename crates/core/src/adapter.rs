@@ -284,6 +284,22 @@ pub trait GameAdapter: Send + Sync {
     fn save_folders(&self) -> Option<SaveFolders> {
         None
     }
+    /// File type of the saves (or save lists) the user picks to import a list
+    /// from, and of the files in [`Self::saves_dir`] when each save is a file.
+    /// By default the other lists' type, else the mod list's.
+    fn save_filter(&self) -> FileFilter {
+        self.other_list_filter()
+            .unwrap_or_else(|| self.mod_list_filter())
+    }
+    /// Mod ids in load order from a save's file, which may be binary. By
+    /// default it is read as text with [`Self::parse_mod_list`].
+    fn parse_save_list(&self, bytes: &[u8]) -> Result<Vec<String>, AdapterError> {
+        let text = std::str::from_utf8(bytes).map_err(|error| AdapterError::Malformed {
+            path: PathBuf::from("saved game"),
+            message: error.to_string(),
+        })?;
+        self.parse_mod_list(text)
+    }
     /// Folder where mods installed outside the platform's workshop go so the game loads them
     /// (e.g. downloaded archives, cloned repositories, links to SteamCMD downloads). None if unknown.
     fn install_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {

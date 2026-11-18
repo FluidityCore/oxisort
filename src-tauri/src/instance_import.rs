@@ -21,7 +21,7 @@ use crate::list_notes::ListNotes;
 use crate::mod_lists::{self, ImportedList};
 use crate::settings::write_json;
 use crate::shared_lists::{self, LinkedList, NoteConflict};
-use crate::{active_list, link_lists, separate_version};
+use crate::{active_list, link_lists, saves, separate_version};
 
 /// Holds a list's notes until the new instance is first opened.
 pub const PENDING: &str = "pending-import.json";
@@ -46,6 +46,7 @@ pub enum Source {
     Link(String),
     Collection(String),
     File(PathBuf),
+    Save(PathBuf),
 }
 
 /// What a list is matched against: the instance the new one takes its folders from.
@@ -86,6 +87,8 @@ pub fn read(source: &Source, context: &Context) -> Result<LinkedList, CommandErr
         )
         .map(plain),
         Source::File(path) => mod_lists::import(path, adapter, is_installed).map(plain),
+        Source::Save(path) => saves::read_save_list(path, adapter)
+            .map(|ids| plain(mod_lists::resolve(ids, adapter, is_installed))),
     }
 }
 

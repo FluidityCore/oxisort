@@ -88,7 +88,7 @@ fn latest_mod_list(dir: &Path, adapter: &dyn GameAdapter) -> Option<PathBuf> {
             .next()
             .map(|save| save.join(folders.mod_list))
             .filter(|path| path.is_file()),
-        None => latest_save(dir, adapter.mod_list_filter().extensions),
+        None => latest_save(dir, adapter.save_filter().extensions),
     }
 }
 
@@ -111,15 +111,20 @@ pub fn latest_save_mods(
     let Some(path) = latest_mod_list(dir, adapter) else {
         return Ok(None);
     };
-    let text = fs::read_to_string(&path)
-        .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))?;
     Ok(Some(
-        adapter
-            .parse_mod_list(&text)?
+        read_save_list(&path, adapter)?
             .iter()
             .map(|id| adapter.canonical_mod_id(id))
             .collect(),
     ))
+}
+
+/// Mod ids of the save (or save's list file) at `path`, as the file lists them.
+/// Read as bytes: some games' saves are binary.
+pub fn read_save_list(path: &Path, adapter: &dyn GameAdapter) -> Result<Vec<String>, CommandError> {
+    let bytes = fs::read(path)
+        .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))?;
+    Ok(adapter.parse_save_list(&bytes)?)
 }
 
 #[cfg(test)]
@@ -256,6 +261,41 @@ mods
             latest_save_mods(&dir.join("missing"), &RimWorld).expect("no save is not an error"),
             None
         );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn reads_the_modules_of_the_newest_binary_save() {
+        let dir = temp_dir("binary");
+        let save = |modules: &str| {
+            let json = format!(r#"{{"List":{{"Modules":"{modules}"}}}}"#);
+            let length = u32::try_from(json.len()).expect("small header");
+            let mut bytes = length.to_le_bytes().to_vec();
+            bytes.extend_from_slice(json.as_bytes());
+            bytes.extend_from_slice(&[0x00, 0xff, 0x8b]);
+            bytes
+        };
+        let write_save = |name: &str, bytes: Vec<u8>, age_secs: u64| {
+            fs::write(dir.join(name), bytes).expect("write save");
+            let time = SystemTime::now() - Duration::from_secs(age_secs);
+            File::options()
+                .write(true)
+                .open(dir.join(name))
+                .and_then(|file| file.set_modified(time))
+                .expect("set modified");
+        };
+        write_save("old.sav", save("TestOld"), 100);
+        write_save("new.sav", save("TestModA;Test Mod With Spaces"), 10);
+        // Newer, but not a save.
+        write(&dir, "LauncherData.xml", 1);
+        let bannerlord = oxisort_bannerlord::Bannerlord;
+        let ids = latest_save_mods(&dir, &bannerlord).expect("save is readable");
+        assert_eq!(
+            ids,
+            Some(vec!["TestModA".to_string(), "Test Mod With Spaces".into()])
+        );
+        write_save("new.sav", vec![0x40, 0x00], 10);
+        assert!(latest_save_mods(&dir, &bannerlord).is_err());
         let _ = fs::remove_dir_all(dir);
     }
 
