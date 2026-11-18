@@ -88,6 +88,18 @@
       "description": "Löscht ModsConfig.xml, Prefs.xml und KeyPrefs.xml, wodurch Spieloptionen, Tastenbelegung und aktive Mod-Liste zurückgesetzt werden. Starte das Spiel danach einmal über Steam, um ModsConfig.xml neu zu erzeugen.",
       "button": "Spieleinstellungen zurücksetzen",
       "confirm": "Spieleinstellungen zurücksetzen?"
+    },
+    "bannerlord-game-options": {
+      "label": "Spieleinstellungen",
+      "description": "Löscht BannerlordConfig.txt, engine_config.txt und BannerlordGameKeys.xml, sodass Optionen, Grafik und Tastenbelegung des Spiels auf die Standardwerte zurückgehen. Deine aktive Modliste (LauncherData.xml) bleibt erhalten.",
+      "button": "Spieleinstellungen zurücksetzen",
+      "confirm": "Spieleinstellungen zurücksetzen?"
+    },
+    "bannerlord-module-settings": {
+      "label": "Moduleinstellungen",
+      "description": "Löscht die Einstellungen, die Module im Ordner Configs gespeichert haben (ModSettings von MCM und der eigene Ordner jedes Moduls), sodass jedes Modul mit seinen Standardwerten startet. Die Spieleinstellungen und deine aktive Modliste bleiben erhalten.",
+      "button": "Moduleinstellungen zurücksetzen",
+      "confirm": "Moduleinstellungen zurücksetzen?"
     }
   }
 }

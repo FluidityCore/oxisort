@@ -88,6 +88,18 @@
       "description": "ModsConfig.xml, Prefs.xml ve KeyPrefs.xml dosyalarını siler; bu da oyunun seçeneklerini, tuş atamalarını ve etkin mod listesini sıfırlar. ModsConfig.xml'i yeniden oluşturmak için sonrasında oyunu bir kez Steam üzerinden başlatın.",
       "button": "Oyun ayarlarını sıfırla",
       "confirm": "Oyun ayarları sıfırlansın mı?"
+    },
+    "bannerlord-game-options": {
+      "label": "Oyun ayarları",
+      "description": "BannerlordConfig.txt, engine_config.txt ve BannerlordGameKeys.xml dosyalarını siler; oyunun seçenekleri, grafikleri ve tuş atamaları varsayılana döner. Etkin mod listeniz (LauncherData.xml) korunur.",
+      "button": "Oyun ayarlarını sıfırla",
+      "confirm": "Oyun ayarları sıfırlansın mı?"
+    },
+    "bannerlord-module-settings": {
+      "label": "Modül ayarları",
+      "description": "Modüllerin Configs klasörüne kaydettiği ayarları siler (MCM'nin ModSettings klasörü ve her modülün kendi klasörü); böylece her modül varsayılan ayarlarıyla başlar. Oyun ayarları ve etkin mod listeniz korunur.",
+      "button": "Modül ayarlarını sıfırla",
+      "confirm": "Modül ayarları sıfırlansın mı?"
     }
   }
 }
