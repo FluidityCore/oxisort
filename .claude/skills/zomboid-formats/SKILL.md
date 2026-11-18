@@ -95,6 +95,16 @@ the `mods` block (backup first, keeping the file's line endings) and
 creates the file as above when the game never wrote it. Shared mod lists
 (import/export) use this same format, as `.txt`.
 
+## The game's saved mod lists (Build 42)
+
+Starting a new game, the player picks a mod list saved in
+`~/Zomboid/Lua/pz_modlist_settings.cfg`: one `name:Id1;Id2;…;` line per
+list, LF line endings, the first line `!fav!:` (checked on 42.22.2, where the
+player had to build the list again in the game's menu). A saved game then
+keeps its own `mods.txt`, so `default.txt` alone doesn't reach either. When
+Oxisort saves the active list it also writes an `Oxisort:` line there (after
+a backup), leaving the player's other lists alone.
+
 ## Load order
 
 No official mods. Order comes only from `require`, `loadModAfter` and
