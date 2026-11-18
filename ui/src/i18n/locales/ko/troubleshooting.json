@@ -82,6 +82,18 @@
       "description": "ModsConfig.xml, Prefs.xml, KeyPrefs.xml을 삭제하여 게임 옵션, 키 설정, 활성 모드 목록을 초기화합니다. 이후 Steam으로 게임을 한 번 실행하면 ModsConfig.xml이 다시 생성됩니다.",
       "button": "게임 설정 초기화",
       "confirm": "게임 설정을 초기화할까요?"
+    },
+    "bannerlord-game-options": {
+      "label": "게임 설정",
+      "description": "BannerlordConfig.txt, engine_config.txt, BannerlordGameKeys.xml을 삭제하여 게임의 옵션, 그래픽, 키 설정을 기본값으로 되돌립니다. 활성 모드 목록(LauncherData.xml)은 유지됩니다.",
+      "button": "게임 설정 초기화",
+      "confirm": "게임 설정을 초기화할까요?"
+    },
+    "bannerlord-module-settings": {
+      "label": "모듈 설정",
+      "description": "모듈이 Configs 폴더에 저장한 설정(MCM의 ModSettings와 각 모듈의 폴더)을 삭제하여 모든 모듈이 기본값으로 시작하게 합니다. 게임 설정과 활성 모드 목록은 유지됩니다.",
+      "button": "모듈 설정 초기화",
+      "confirm": "모듈 설정을 초기화할까요?"
     }
   }
 }

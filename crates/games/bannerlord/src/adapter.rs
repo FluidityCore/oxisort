@@ -4,11 +4,13 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, LogRules, RemoteVersion,
-    RuleSet, ScanReport, SortRules,
+    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, LogRules,
+    RemoteVersion, RuleSet, ScanReport, SortRules,
 };
 
-use crate::{STEAM_APP_ID, game_id, launcher_data, paths, rules, scanner, version, workshop};
+use crate::{
+    STEAM_APP_ID, config_resets, game_id, launcher_data, paths, rules, scanner, version, workshop,
+};
 
 /// In `bin/Win64_Shipping_Client`, the first one present wins.
 const EXECUTABLES: [&str; 2] = ["Bannerlord.BLSE.Standalone.exe", "Bannerlord.exe"];
@@ -109,6 +111,14 @@ impl GameAdapter for Bannerlord {
     /// Versions for new entries come from the installed modules.
     fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
         launcher_data::write(paths, ids, &scanner::scan(paths).mods)
+    }
+
+    fn config_resets(&self, paths: &GamePaths) -> Vec<ConfigReset> {
+        paths
+            .config_dir
+            .as_deref()
+            .map(config_resets::config_resets)
+            .unwrap_or_default()
     }
 
     fn community_rules_url(&self) -> Option<&'static str> {

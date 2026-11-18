@@ -82,6 +82,18 @@
       "description": "ModsConfig.xml、Prefs.xml、KeyPrefs.xmlを削除し、ゲームのオプション、キー割り当て、アクティブなMODリストをリセットします。その後、ModsConfig.xmlを再生成するため、Steam経由でゲームを一度起動してください。",
       "button": "ゲームの設定をリセット",
       "confirm": "ゲームの設定をリセットしますか？"
+    },
+    "bannerlord-game-options": {
+      "label": "ゲーム設定",
+      "description": "BannerlordConfig.txt、engine_config.txt、BannerlordGameKeys.xml を削除し、ゲームのオプション、グラフィック、キー設定を初期値に戻します。有効なMODリスト（LauncherData.xml）は残ります。",
+      "button": "ゲーム設定をリセット",
+      "confirm": "ゲーム設定をリセットしますか？"
+    },
+    "bannerlord-module-settings": {
+      "label": "モジュール設定",
+      "description": "モジュールが Configs フォルダーに保存した設定（MCM の ModSettings と各モジュール専用のフォルダー）を削除し、各モジュールを初期値で起動させます。ゲーム設定と有効なMODリストは残ります。",
+      "button": "モジュール設定をリセット",
+      "confirm": "モジュール設定をリセットしますか？"
     }
   }
 }

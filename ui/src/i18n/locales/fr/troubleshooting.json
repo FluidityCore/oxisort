@@ -94,6 +94,18 @@
       "description": "Supprime ModsConfig.xml, Prefs.xml et KeyPrefs.xml, ce qui réinitialise les options du jeu, les raccourcis clavier et la liste de mods actifs. Lancez ensuite le jeu une fois via Steam pour régénérer ModsConfig.xml.",
       "button": "Réinitialiser les réglages du jeu",
       "confirm": "Réinitialiser les réglages du jeu ?"
+    },
+    "bannerlord-game-options": {
+      "label": "Paramètres du jeu",
+      "description": "Supprime BannerlordConfig.txt, engine_config.txt et BannerlordGameKeys.xml : les options, les graphismes et les touches du jeu reviennent par défaut. Votre liste de mods active (LauncherData.xml) est conservée.",
+      "button": "Réinitialiser les paramètres du jeu",
+      "confirm": "Réinitialiser les paramètres du jeu ?"
+    },
+    "bannerlord-module-settings": {
+      "label": "Paramètres des modules",
+      "description": "Supprime les paramètres que les modules ont enregistrés dans le dossier Configs (ModSettings de MCM et le dossier propre à chaque module), pour que chaque module reparte de ses valeurs par défaut. Les paramètres du jeu et votre liste de mods active sont conservés.",
+      "button": "Réinitialiser les paramètres des modules",
+      "confirm": "Réinitialiser les paramètres des modules ?"
     }
   }
 }

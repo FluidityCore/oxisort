@@ -88,6 +88,18 @@
       "description": "Deletes ModsConfig.xml, Prefs.xml and KeyPrefs.xml, which resets the game's options, key bindings and active mod list. Launch the game once through Steam afterwards to regenerate ModsConfig.xml.",
       "button": "Reset game settings",
       "confirm": "Reset game settings?"
+    },
+    "bannerlord-game-options": {
+      "label": "Game settings",
+      "description": "Deletes BannerlordConfig.txt, engine_config.txt and BannerlordGameKeys.xml, so the game's options, graphics and key bindings go back to their defaults. Your active mod list (LauncherData.xml) stays.",
+      "button": "Reset game settings",
+      "confirm": "Reset game settings?"
+    },
+    "bannerlord-module-settings": {
+      "label": "Module settings",
+      "description": "Deletes the settings modules saved in the Configs folder (MCM's ModSettings and each module's own folder), so every module starts with its defaults. The game's settings and your active mod list stay.",
+      "button": "Reset module settings",
+      "confirm": "Reset module settings?"
     }
   }
 }
