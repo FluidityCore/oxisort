@@ -51,6 +51,7 @@
     "menu": "Tester la liste…",
     "title": "Tester la liste",
     "description": "Oxisort lance le jeu avec la liste active dans un dossier à part, et le jeu se ferme de lui-même une fois tous les mods chargés. Vos sauvegardes et réglages ne sont pas touchés.",
+    "descriptionShared": "Oxisort lance le jeu avec la liste active et le ferme dès qu'il atteint le menu principal. La liste de mods enregistrée du jeu et vos sauvegardes ne sont pas touchées.",
     "running": "Test en cours… le jeu s'ouvre et se ferme tout seul. Cela peut prendre quelques minutes.",
     "loaded": "Le jeu a chargé la liste et atteint le menu principal ({{seconds}} s).",
     "closed": "Le jeu s'est fermé avant d'avoir fini de charger les mods.",
@@ -60,6 +61,7 @@
     "disabled": "Mods qui se sont désactivés d'eux-mêmes au chargement ({{count}})",
     "modsTitle": "Mods avec des erreurs",
     "scope": "Seulement jusqu'au menu principal : le code qui s'exécute en partie, comme les cartes, n'est pas testé.",
-    "folder": "Le journal du jeu reste dans {{folder}} jusqu'au prochain test."
+    "folder": "Le journal du jeu reste dans {{folder}} jusqu'au prochain test.",
+    "log": "Le journal du jeu pour ce test : {{log}}"
   }
 }

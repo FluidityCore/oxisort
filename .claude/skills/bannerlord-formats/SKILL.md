@@ -217,6 +217,40 @@ the real install: 15 log files and 12 saves. Data conflicts between mods
 show as `There is a duplicate key sequence …`, and a missing reference as
 `Unable to find item to add dependency`.
 
+### Testing a list (no probe module)
+
+"Test the list" needs no module of its own and no private folder: Oxisort
+starts the game with the list on the command line (`launch_args`, so
+`LauncherData.xml` isn't written) and watches the run's log. Lines seen in
+6 of 6 real `rgl_log_<pid>.txt` (v1.4.8):
+
+- `[21:25:47.668] Command Args: /singleplayer _MODULES_*…*_MODULES_` repeats the list it got.
+- Between `Module Initialize begin...` and `Module Initialize end...`:
+  `LoadWithFullPath  subModulePath = ..\..\Modules\<folder>/SubModule.xml `
+  (trailing space, CRLF). It names the **folder**, not the id (the official
+  `Sandbox` lives in `Modules/SandBox`), and it is written for **every**
+  module the game finds, listed or not (e.g. `Multiplayer`). So `not_loaded`
+  (the probe's `(?P<folder>…)` group, mapped to ids by the scanned modules'
+  folder names, ignoring case) means "listed but not found", not "found but
+  rejected".
+- At the main menu, after a ~20 s intro video:
+  `Initial Screen: Video is playing after refresh: True ..\..\Modules\Native\Videos\…`
+  (the folder may be another module's, e.g. `NavalDLC`). A run that hung while
+  loading ended at `TopScreen: GameLoadingScreen` without it.
+
+The run's log is the newest `rgl_log_<digits>.txt` (never `rgl_log_errors_`)
+modified since the launch, not the one named after the launched pid: BLSE
+Standalone runs the game in its own process (its loader calls the shared
+`Program.Main`), but a wrapper in the launch options starts it under another
+pid. Once the menu line shows, Oxisort closes the game with `taskkill /PID
+<pid> /T` (no `/F`, so the window gets a close message) and kills it only if
+it is still running 30 s later: a killed game may offer safe mode on its next
+start. The game may still rewrite `Configs/BannerlordConfig.txt` on exit, as
+after any session.
+
+Not verified yet with the real game: that it closes on that message at the
+main menu without asking, and that it then starts without offering safe mode.
+
 ### The `.sav` header (verified on v1.4.8)
 
 A save starts with a 4-byte little-endian length (seen: `0f 0c 00 00` = 3087),
