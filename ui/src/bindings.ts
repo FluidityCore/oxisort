@@ -1970,6 +1970,11 @@ export type ProbeOutcome =
 "loaded" | 
 /**  The game closed before it finished loading (a crash, or closed by hand). */
 "closed" | 
+/**
+ *  The game's log showed a crash before it finished loading, and Oxisort
+ *  closed it.
+ */
+"crashed" | 
 /**  Oxisort closed the game after [`TIMEOUT`]. */
 "timed_out";
 

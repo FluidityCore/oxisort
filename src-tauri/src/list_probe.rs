@@ -48,6 +48,9 @@ pub enum ProbeOutcome {
     Loaded,
     /// The game closed before it finished loading (a crash, or closed by hand).
     Closed,
+    /// The game's log showed a crash before it finished loading, and Oxisort
+    /// closed it.
+    Crashed,
     /// Oxisort closed the game after [`TIMEOUT`].
     TimedOut,
 }
@@ -154,8 +157,20 @@ enum Waited {
     Exited,
     /// Its log showed the end of loading, and Oxisort closed it.
     Ready,
+    /// Its log showed a crash, and Oxisort killed it.
+    Crashed,
     /// Oxisort killed it after the timeout.
     TimedOut,
+}
+
+/// What the run's log shows so far.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Seen {
+    Nothing,
+    /// The end of loading.
+    Ready,
+    /// A crash, before the end of loading.
+    Crashed,
 }
 
 /// What the test's run left behind, for the report.
@@ -191,7 +206,7 @@ pub fn run(
     let watch = RunLog::new(game, &paths, dir, &probe);
     let started = Instant::now();
     let mut child = launch(game, &managed.unwrap_or_default(), &paths, ids)?;
-    let waited = wait(&mut child, timeout, &|| watch.shows_ready())
+    let waited = wait(&mut child, timeout, &|| watch.seen())
         .map_err(|error| CommandError::File(format!("the game: {error}")))?;
     let seconds = u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX);
     let outcome = outcome(&watch, waited);
@@ -206,8 +221,16 @@ pub fn run(
 }
 
 fn outcome(watch: &RunLog, waited: Waited) -> ProbeOutcome {
-    if waited == Waited::Ready || watch.reached_end() {
+    let seen = match waited {
+        Waited::Ready => Seen::Ready,
+        Waited::Crashed => Seen::Crashed,
+        // The game may have written it between the last check and its exit.
+        Waited::Exited | Waited::TimedOut => watch.seen(),
+    };
+    if seen == Seen::Ready || watch.ready_file_written() {
         ProbeOutcome::Loaded
+    } else if seen == Seen::Crashed {
+        ProbeOutcome::Crashed
     } else if waited == Waited::Exited {
         ProbeOutcome::Closed
     } else {
@@ -256,25 +279,44 @@ impl<'a> RunLog<'a> {
         }
     }
 
-    /// Whether the log shows the end of loading, for games that say it there.
-    fn shows_ready(&self) -> bool {
-        let ProbeReady::LogLine(pattern) = &self.probe.ready else {
-            return false;
+    /// Whether the log shows the end of loading or a crash, for games that
+    /// say them there. The end wins: a crash after the menu isn't the list's.
+    fn seen(&self) -> Seen {
+        let ready = match &self.probe.ready {
+            ProbeReady::LogLine(pattern) => Some(*pattern),
+            ProbeReady::File(_) => None,
         };
+        if ready.is_none() && self.probe.crashed_pattern.is_none() {
+            return Seen::Nothing;
+        }
         let Some(content) = self.path().and_then(|log| read_log(self.game, &log)) else {
-            return false;
+            return Seen::Nothing;
         };
-        RegexBuilder::new(pattern)
-            .multi_line(true)
-            .build()
-            .is_ok_and(|regex| regex.is_match(&content.text))
+        let shows = |pattern: &str, ignore_case: bool| {
+            RegexBuilder::new(pattern)
+                .multi_line(true)
+                .case_insensitive(ignore_case)
+                .build()
+                .is_ok_and(|regex| regex.is_match(&content.text))
+        };
+        if ready.is_some_and(|pattern| shows(pattern, false)) {
+            Seen::Ready
+        } else if self
+            .probe
+            .crashed_pattern
+            .is_some_and(|pattern| shows(pattern, true))
+        {
+            Seen::Crashed
+        } else {
+            Seen::Nothing
+        }
     }
 
-    /// Whether the game reached the end of loading, by the probe's signal.
-    fn reached_end(&self) -> bool {
+    /// Whether the probe mod wrote its file, for games that say it that way.
+    fn ready_file_written(&self) -> bool {
         match &self.probe.ready {
             ProbeReady::File(file) => self.dir.join(file).is_file(),
-            ProbeReady::LogLine(_) => self.shows_ready(),
+            ProbeReady::LogLine(_) => false,
         }
     }
 }
@@ -389,21 +431,28 @@ fn launch(
         .map_err(|error| file_error(&program, error))
 }
 
-/// Waits for `child` to exit or for `ready`, then asks it to close. Past
-/// `timeout` it is killed.
-fn wait(child: &mut Child, timeout: Duration, ready: &dyn Fn() -> bool) -> std::io::Result<Waited> {
+/// Waits for `child` to exit or for its log to show the end of loading (then
+/// asks it to close) or a crash (then kills it: a crash window would keep it
+/// open). Past `timeout` it is killed.
+fn wait(child: &mut Child, timeout: Duration, seen: &dyn Fn() -> Seen) -> std::io::Result<Waited> {
     let deadline = Instant::now() + timeout;
     loop {
         if child.try_wait()?.is_some() {
             return Ok(Waited::Exited);
         }
-        if ready() {
-            close(child);
-            return Ok(Waited::Ready);
+        match seen() {
+            Seen::Ready => {
+                close(child);
+                return Ok(Waited::Ready);
+            }
+            Seen::Crashed => {
+                kill_tree(child);
+                return Ok(Waited::Crashed);
+            }
+            Seen::Nothing => {}
         }
         if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+            kill_tree(child);
             return Ok(Waited::TimedOut);
         }
         thread::sleep(POLL);
@@ -422,6 +471,12 @@ fn close(child: &mut Child) {
         }
         thread::sleep(POLL);
     }
+    kill_tree(child);
+}
+
+/// Kills `child` with the processes it started (the game itself, under a
+/// wrapper), then `child` alone as a last resort.
+fn kill_tree(child: &mut Child) {
     signal_close(child.id(), true);
     let _ = child.kill();
     let _ = child.wait();
