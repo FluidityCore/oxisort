@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -96,7 +96,7 @@ const CRASHES =
   "line('');fs.appendFileSync(file,n+'Unhandled Exception Code 0xE0434352 at adress 0x7FFF42F2569A'+n)";
 
 /** Opens Bannerlord with test.module active and `code` standing in for the game. */
-async function withFakeGame(app: App, code: string): Promise<void> {
+async function withFakeGame(app: App, code: string, exe?: string): Promise<void> {
   await openBannerlord(app);
   await modRow(app.page, "inactive", "test.module").dblclick();
   const settingsFile = join(app.sandbox.configDir, "bannerlord", "settings.json");
@@ -104,7 +104,26 @@ async function withFakeGame(app: App, code: string): Promise<void> {
   // The game takes its list first, so Node runs as a wrapper: `node -e <code> <exe> <args>`.
   const launchArgs = `"${process.execPath}" -e "${code}" %command%`;
   await writeFile(settingsFile, JSON.stringify({ ...saved, launch_args: launchArgs }));
-  await writeFile(join(app.sandbox.root, GAME, "bin/Win64_Shipping_Client/Bannerlord.exe"), "");
+  const target = join(app.sandbox.root, GAME, "bin/Win64_Shipping_Client/Bannerlord.exe");
+  await (exe ? copyFile(exe, target) : writeFile(target, ""));
+}
+
+/** Windows PowerShell, copied as the game's executable so its window belongs to "Bannerlord.exe". */
+const POWERSHELL = join(
+  process.env.SystemRoot ?? "C:/Windows",
+  "System32/WindowsPowerShell/v1.0/powershell.exe",
+);
+
+/** Makes the fake game start "Bannerlord.exe" (PowerShell) with a window titled `title`. */
+function opensWindow(title: string): string {
+  const script =
+    "Add-Type -AssemblyName System.Windows.Forms;" +
+    `$f=New-Object Windows.Forms.Form;$f.Text='${title}';[void]$f.ShowDialog()`;
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return (
+    "require('child_process').spawn(process.argv[1]," +
+    `['-NoProfile','-EncodedCommand','${encoded}'],{stdio:'ignore'})`
+  );
 }
 
 test("testing the list reads the run's rgl_log, closes the game and leaves LauncherData.xml alone", async ({
@@ -138,7 +157,8 @@ test("a crash in the run's rgl_log ends the test without waiting for the crash w
   await expect(report.getByTestId("list-test-missing")).toHaveCount(0);
 });
 
-// Its console window's title stands in for ButterLib's crash report and the engine's question.
+// A real window with that title, owned by "Bannerlord.exe", stands in for ButterLib's crash
+// report and the engine's question.
 for (const [title, outcome, text] of [
   ["Bannerlord Crash Report", "crashed", "closed because of an error"],
   ["Safe Mode", "blocked", "waits for an answer (“Safe Mode”)"],
@@ -146,7 +166,7 @@ for (const [title, outcome, text] of [
   test(`a "${title}" window ends the test as ${outcome} without waiting for the user`, async ({
     app,
   }) => {
-    await withFakeGame(app, fakeBannerlord(`process.title='${title}'`));
+    await withFakeGame(app, fakeBannerlord(opensWindow(title)), POWERSHELL);
 
     await chooseMenuItem(app.page, "Mods", "Test the list…");
     const report = app.page.getByTestId("list-test");
