@@ -115,3 +115,13 @@ fn default_adapter_keeps_external_ids_without_copy_preferences() {
 fn default_adapter_has_no_patch_format() {
     assert!(ExampleGame.patches().is_none());
 }
+
+#[test]
+fn default_saves_are_text_mod_lists() {
+    assert_eq!(ExampleGame.save_filter(), ExampleGame.mod_list_filter());
+    assert_eq!(
+        ExampleGame.parse_save_list(b"a\nb").expect("text list"),
+        ["a", "b"]
+    );
+    assert!(ExampleGame.parse_save_list(&[0xff, 0xfe]).is_err());
+}

@@ -194,18 +194,19 @@ async fn pick_source(
     paths: &GamePaths,
     origin: ListOrigin,
 ) -> Result<Option<Source>, CommandError> {
-    let picked = match origin {
-        ListOrigin::Link { link } => return Ok(Some(Source::Link(link.trim().into()))),
-        ListOrigin::Collection { link } => {
-            return Ok(Some(Source::Collection(link.trim().into())));
+    match origin {
+        ListOrigin::Link { link } => Ok(Some(Source::Link(link.trim().into()))),
+        ListOrigin::Collection { link } => Ok(Some(Source::Collection(link.trim().into()))),
+        ListOrigin::File => {
+            let picked = ask_path(app, adapter.mod_list_filter(), Dialog::Open).await?;
+            Ok(picked.map(Source::File))
         }
-        ListOrigin::File => ask_path(app, adapter.mod_list_filter(), Dialog::Open).await?,
         ListOrigin::Save => {
             let start = adapter.saves_dir(paths);
-            ask_path_in(app, adapter.mod_list_filter(), Dialog::Open, start).await?
+            let picked = ask_path_in(app, adapter.save_filter(), Dialog::Open, start).await?;
+            Ok(picked.map(Source::Save))
         }
-    };
-    Ok(picked.map(Source::File))
+    }
 }
 
 /// What the instance `game_id` imported from a list still has to review, once.

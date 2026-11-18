@@ -8,6 +8,7 @@ mod documents;
 mod launcher_data;
 mod paths;
 mod rules;
+mod save_file;
 mod scanner;
 mod submodule;
 mod version;
