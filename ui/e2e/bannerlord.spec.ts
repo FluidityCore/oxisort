@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
@@ -71,6 +71,109 @@ test("the log viewer reads rgl_log and explains a data conflict between mods", a
     app.page.getByTestId("log-view").getByRole("button", { name: "Duplicate definition" }),
   ).toBeVisible();
 });
+
+/**
+ * Node standing in for the game: in `rgl_log_<pid>.txt`, next to the seeded log, it repeats its
+ * arguments, finds the Native and TestModule folders (not SandBoxCore) and logs a data conflict;
+ * a second later it runs `end` (reaching the main menu, or crashing), then runs until it is
+ * asked to close.
+ */
+const fakeBannerlord = (end: string) =>
+  "const fs=require('fs'),p=require('path'),n=String.fromCharCode(13,10);" +
+  "const dir=p.join(process.env.OXISORT_HOME,'ProgramData','Mount and Blade II Bannerlord','logs');" +
+  "const file=p.join(dir,'rgl_log_'+process.pid+'.txt');" +
+  "const line=(text)=>fs.appendFileSync(file,'[12:00:00.000] '+text+' '+n);" +
+  "line('Command Args: '+process.argv.slice(1).join(' '));" +
+  "for(const folder of ['Native','TestModule'])line('LoadWithFullPath  subModulePath = ..\\\\..\\\\Modules\\\\'+folder+'/SubModule.xml');" +
+  "line('Error: There is a duplicate key sequence for the CraftingPiece key');" +
+  `setTimeout(()=>{${end}},1000);` +
+  "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +
+  "setInterval(()=>{},1000);setTimeout(()=>process.exit(1),120000);";
+
+const REACHES_MENU = "line('Initial Screen: Video is playing after refresh: True')";
+// As in a real v1.5.7 log: a line of its own after a blank one, then the crash window waits.
+const CRASHES =
+  "line('');fs.appendFileSync(file,n+'Unhandled Exception Code 0xE0434352 at adress 0x7FFF42F2569A'+n)";
+
+/** Opens Bannerlord with test.module active and `code` standing in for the game. */
+async function withFakeGame(app: App, code: string, exe?: string): Promise<void> {
+  await openBannerlord(app);
+  await modRow(app.page, "inactive", "test.module").dblclick();
+  const settingsFile = join(app.sandbox.configDir, "bannerlord", "settings.json");
+  const saved = JSON.parse(await readFile(settingsFile, "utf8").catch(() => "{}")) as object;
+  // The game takes its list first, so Node runs as a wrapper: `node -e <code> <exe> <args>`.
+  const launchArgs = `"${process.execPath}" -e "${code}" %command%`;
+  await writeFile(settingsFile, JSON.stringify({ ...saved, launch_args: launchArgs }));
+  const target = join(app.sandbox.root, GAME, "bin/Win64_Shipping_Client/Bannerlord.exe");
+  await (exe ? copyFile(exe, target) : writeFile(target, ""));
+}
+
+/** Windows PowerShell, copied as the game's executable so its window belongs to "Bannerlord.exe". */
+const POWERSHELL = join(
+  process.env.SystemRoot ?? "C:/Windows",
+  "System32/WindowsPowerShell/v1.0/powershell.exe",
+);
+
+/** Makes the fake game start "Bannerlord.exe" (PowerShell) with a window titled `title`. */
+function opensWindow(title: string): string {
+  const script =
+    "Add-Type -AssemblyName System.Windows.Forms;" +
+    `$f=New-Object Windows.Forms.Form;$f.Text='${title}';[void]$f.ShowDialog()`;
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return (
+    "require('child_process').spawn(process.argv[1]," +
+    `['-NoProfile','-EncodedCommand','${encoded}'],{stdio:'ignore'})`
+  );
+}
+
+test("testing the list reads the run's rgl_log, closes the game and leaves LauncherData.xml alone", async ({
+  app,
+}) => {
+  test.setTimeout(120_000);
+  await withFakeGame(app, fakeBannerlord(REACHES_MENU));
+
+  await chooseMenuItem(app.page, "Mods", "Test the list…");
+  await expect(app.page.getByText("closes it once it reaches the main menu")).toBeVisible();
+  const report = app.page.getByTestId("list-test");
+  await expect(report).toHaveAttribute("data-outcome", "loaded", { timeout: 60_000 });
+  await expect(report.getByTestId("list-test-missing")).toHaveText("SandBoxCore");
+  await expect(report).toContainText("duplicate key sequence");
+  await expect(report).toContainText("rgl_log_");
+
+  const list = await readFile(join(app.sandbox.root, LAUNCHER_DATA), "utf8");
+  expect(list).toBe(BANNERLORD_FILES[LAUNCHER_DATA]);
+});
+
+test("a crash in the run's rgl_log ends the test without waiting for the crash window", async ({
+  app,
+}) => {
+  await withFakeGame(app, fakeBannerlord(CRASHES));
+
+  await chooseMenuItem(app.page, "Mods", "Test the list…");
+  const report = app.page.getByTestId("list-test");
+  await expect(report).toHaveAttribute("data-outcome", "crashed", { timeout: 30_000 });
+  await expect(report).toContainText("closed because of an error");
+  await expect(report).toContainText("Unhandled Exception Code 0xE0434352");
+  await expect(report.getByTestId("list-test-missing")).toHaveCount(0);
+});
+
+// A real window with that title, owned by "Bannerlord.exe", stands in for ButterLib's crash
+// report and the engine's question.
+for (const [title, outcome, text] of [
+  ["Bannerlord Crash Report", "crashed", "closed because of an error"],
+  ["Safe Mode", "blocked", "waits for an answer (“Safe Mode”)"],
+] as const) {
+  test(`a "${title}" window ends the test as ${outcome} without waiting for the user`, async ({
+    app,
+  }) => {
+    await withFakeGame(app, fakeBannerlord(opensWindow(title)), POWERSHELL);
+
+    await chooseMenuItem(app.page, "Mods", "Test the list…");
+    const report = app.page.getByTestId("list-test");
+    await expect(report).toHaveAttribute("data-outcome", outcome, { timeout: 30_000 });
+    await expect(report).toContainText(text);
+  });
+}
 
 const SAVE = "home/Documents/Mount and Blade II Bannerlord/Game Saves/Test.sav";
 

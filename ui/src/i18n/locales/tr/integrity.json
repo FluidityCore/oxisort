@@ -50,15 +50,19 @@
     "menu": "Listeyi test et…",
     "title": "Listeyi test et",
     "description": "Oxisort oyunu etkin listeyle ayrı bir klasörde başlatır; tüm modlar yüklendiğinde oyun kendiliğinden kapanır. Kayıtlarınıza ve ayarlarınıza dokunulmaz.",
+    "descriptionShared": "Oxisort oyunu etkin listeyle başlatır ve ana menüye ulaştığında kapatır. Oyunun kayıtlı mod listesine ve kayıtlarınıza dokunulmaz.",
     "running": "Test ediliyor… oyun kendiliğinden açılıp kapanır. Bu birkaç dakika sürebilir.",
     "loaded": "Oyun listeyi yükledi ve ana menüye ulaştı ({{seconds}} sn).",
     "closed": "Oyun, modları yüklemeyi bitirmeden kapandı.",
+    "crashed": "Oyun ana menüye ulaşmadan bir hata nedeniyle kapandı.",
+    "blocked": "Oyun yanıt bekleyen bir pencerede durdu (“{{title}}”), bu yüzden Oxisort onu kapattı. Oyunu bir kez kendiniz başlatıp yanıtlayın ve yeniden test edin.",
     "timedOut": "Oyun 10 dakikadan uzun sürdüğü için Oxisort onu kapattı.",
     "noErrors": "Hiçbir mod hata bildirmedi.",
     "notLoaded": "Yüklenmeyen modlar ({{count}}): yüklü değil, bu oyun sürümü için değil ya da bir bağımlılığı eksik",
     "disabled": "Yüklenirken kendini kapatan modlar ({{count}})",
     "modsTitle": "Hata veren modlar",
     "scope": "Yalnızca ana menüye kadar: oyun içinde çalışan kod (ör. haritalar) test edilmez.",
-    "folder": "Oyunun günlüğü bir sonraki teste kadar {{folder}} içinde kalır."
+    "folder": "Oyunun günlüğü bir sonraki teste kadar {{folder}} içinde kalır.",
+    "log": "Bu testin oyun günlüğü: {{log}}"
   }
 }

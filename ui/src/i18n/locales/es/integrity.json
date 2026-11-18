@@ -51,15 +51,19 @@
     "menu": "Probar la lista…",
     "title": "Probar la lista",
     "description": "Oxisort abre el juego con la lista activa en una carpeta aparte, y el juego se cierra solo cuando cargaron todos los mods. Tus partidas y tu configuración no se tocan.",
+    "descriptionShared": "Oxisort abre el juego con la lista activa y lo cierra cuando llega al menú principal. La lista guardada del juego y tus partidas no se tocan.",
     "running": "Probando… el juego se abre y se cierra solo. Puede tardar unos minutos.",
     "loaded": "El juego cargó la lista y llegó al menú principal ({{seconds}} s).",
     "closed": "El juego se cerró antes de terminar de cargar los mods.",
+    "crashed": "El juego se cerró por un error antes de llegar al menú principal.",
+    "blocked": "El juego se detuvo en una ventana que espera una respuesta («{{title}}»), así que Oxisort lo cerró. Abre el juego una vez por tu cuenta, respóndela y vuelve a probar.",
     "timedOut": "El juego tardó más de 10 minutos y Oxisort lo cerró.",
     "noErrors": "Ningún mod dio errores.",
     "notLoaded": "Mods que no cargaron ({{count}}): no instalados, no son para esta versión del juego o les falta una dependencia",
     "disabled": "Mods que se desactivaron solos al cargar ({{count}})",
     "modsTitle": "Mods con errores",
     "scope": "Solo llega al menú principal: no prueba el código que corre dentro de una partida, como los mapas.",
-    "folder": "El log del juego queda en {{folder}} hasta la próxima prueba."
+    "folder": "El log del juego queda en {{folder}} hasta la próxima prueba.",
+    "log": "El log del juego de esta prueba: {{log}}"
   }
 }

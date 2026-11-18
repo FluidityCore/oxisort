@@ -20,6 +20,7 @@ import { TitleBarMenus } from "@/components/window/WindowFrame";
 import { gameOf } from "@/lib/games";
 import type { MainView } from "@/lib/viewNavigation";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
+import type { ListTestFolder } from "@/components/mods/ListTestDialog";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
 import { RulesMenu } from "@/components/toolbar/RulesMenu";
 import { ToolsMenu } from "@/components/toolbar/ToolsMenu";
@@ -137,7 +138,7 @@ function ToolbarMenus(props: ToolbarProps) {
         fileConflicts={props.games.some(
           (game) => game.id === gameOf(props.gameId) && game.file_conflicts,
         )}
-        listTest={props.games.some((game) => game.id === gameOf(props.gameId) && game.list_probe)}
+        listTest={listTestOf(props.games.find((game) => game.id === gameOf(props.gameId)))}
         mods={scan?.report.mods ?? []}
         disabled={disabled}
         onModInstalled={props.onModInstalled}
@@ -234,6 +235,12 @@ function ViewTabs({ view, onViewChange }: Pick<ToolbarProps, "view" | "onViewCha
 }
 
 /** Mods and Log share Ctrl+L, which the tab's tooltip names. */
+/** Whether `game` can test its list, and where: in its own private folder or the game's. */
+function listTestOf(game: GameEntry | undefined): ListTestFolder | null {
+  if (!game?.list_probe) return null;
+  return game.private_data ? "private" : "game";
+}
+
 function shortcutOf(view: MainView, label: string) {
   if (view !== "mods" && view !== "log") return {};
   return { title: `${label} (${SHORTCUTS.log.label})`, "aria-keyshortcuts": "Control+L" };

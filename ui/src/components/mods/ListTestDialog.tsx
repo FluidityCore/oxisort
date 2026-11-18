@@ -12,8 +12,12 @@ import {
 } from "@/components/ui/dialog";
 import { describeError } from "@/lib/messages";
 
+/** Where the game runs for the test: a private throwaway folder, or the game's own folders. */
+export type ListTestFolder = "private" | "game";
+
 type ListTestDialogProps = {
   gameId: string;
+  folder: ListTestFolder;
   /** The active list, in load order. */
   active: string[];
   /** Installed mods, to name the ones the log blames. */
@@ -25,10 +29,18 @@ type ListTestDialogProps = {
 type Tested = { status: "running" } | { status: "error"; message: string } | ProbeReport;
 
 /**
- * Starts the game with the active list in a separate folder until every mod has loaded,
- * then shows which mods' code failed. Mount it only while open: it tests once, when it mounts.
+ * Starts the game with the active list (in a separate folder, if the game has one) until every
+ * mod has loaded, then shows which mods' code failed. Mount it only while open: it tests once,
+ * when it mounts.
  */
-export function ListTestDialog({ gameId, active, mods, open, onOpenChange }: ListTestDialogProps) {
+export function ListTestDialog({
+  gameId,
+  folder,
+  active,
+  mods,
+  open,
+  onOpenChange,
+}: ListTestDialogProps) {
   const { t } = useTranslation();
   const tested = useListTest(gameId, active);
   const nameOf = (id: string) =>
@@ -38,7 +50,13 @@ export function ListTestDialog({ gameId, active, mods, open, onOpenChange }: Lis
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("integrity.listTest.title")}</DialogTitle>
-          <DialogDescription>{t("integrity.listTest.description")}</DialogDescription>
+          <DialogDescription>
+            {t(
+              folder === "private"
+                ? "integrity.listTest.description"
+                : "integrity.listTest.descriptionShared",
+            )}
+          </DialogDescription>
         </DialogHeader>
         {"status" in tested ? (
           <Pending tested={tested} />
@@ -91,6 +109,8 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
   const outcome = {
     loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
     closed: t("integrity.listTest.closed"),
+    crashed: t("integrity.listTest.crashed"),
+    blocked: t("integrity.listTest.blocked", { title: report.dialog ?? "" }),
     timed_out: t("integrity.listTest.timedOut"),
   }[report.outcome];
   return (
@@ -165,8 +185,15 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
         </ul>
       )}
       <p className="text-xs text-muted-foreground">
-        {t("integrity.listTest.scope")} {t("integrity.listTest.folder", { folder: report.folder })}
+        {t("integrity.listTest.scope")} <LogPlace report={report} />
       </p>
     </div>
   );
+}
+
+/** Where the game's log of the test is: its throwaway folder, or the log file itself. */
+function LogPlace({ report }: { report: ProbeReport }) {
+  const { t } = useTranslation();
+  if (report.folder) return t("integrity.listTest.folder", { folder: report.folder });
+  return report.log ? t("integrity.listTest.log", { log: report.log }) : null;
 }
