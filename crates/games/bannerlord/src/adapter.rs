@@ -115,12 +115,9 @@ impl GameAdapter for Bannerlord {
         None
     }
 
-    /// Most modules come from Nexus Mods (often through Vortex), not the Workshop.
+    /// The Workshop search; with no text it is also the app's Workshop browser.
     fn mod_search_url(&self, mod_id: &str) -> Option<String> {
-        let keyword = oxisort_steam::encode_search_text(mod_id);
-        Some(format!(
-            "https://www.nexusmods.com/games/mountandblade2bannerlord/mods?keyword={keyword}"
-        ))
+        Some(oxisort_steam::workshop_search_url(STEAM_APP_ID, mod_id))
     }
 
     fn parse_community_rules(&self, _text: &str) -> Result<RuleSet, AdapterError> {
@@ -229,7 +226,7 @@ mod tests {
     }
 
     #[test]
-    fn missing_modules_are_searched_on_nexus() {
+    fn missing_modules_are_searched_on_the_workshop() {
         for (id, encoded) in [
             ("Bannerlord.Harmony", "Bannerlord.Harmony"),
             ("Heal on Kill", "Heal%20on%20Kill"),
@@ -237,7 +234,7 @@ mod tests {
             assert_eq!(
                 Bannerlord.mod_search_url(id),
                 Some(format!(
-                    "https://www.nexusmods.com/games/mountandblade2bannerlord/mods?keyword={encoded}"
+                    "https://steamcommunity.com/workshop/browse/?appid=261550&searchtext={encoded}&browsesort=textsearch"
                 ))
             );
         }
