@@ -117,6 +117,19 @@ uses `<home>/Documents` instead, so the sandbox never reaches the real file.
 Not verified yet: Proton on Linux keeps Documents in the Wine prefix
 (`steamapps/compatdata/261550/pfx/drive_c/users/steamuser/Documents`).
 
+## Configs folder
+
+`<Documents>/Mount and Blade II Bannerlord/Configs/` (v1.4.8) holds:
+
+- the game's settings: `BannerlordConfig.txt` (options), `engine_config.txt`
+  (graphics) and `BannerlordGameKeys.xml` (key bindings);
+- module settings: `ModSettings/` (MCM, e.g. `ModSettings/Global/<mod>/`) and
+  folders modules create for themselves (`RBM`, `RTSCamera`, `ImprovedGarrisons`…);
+- `LauncherData.xml` (the active list), `ModLogs/` (logs) and `NewsFeedConfig.xml`.
+
+Troubleshooting resets (`config_resets`) send the first two groups to the
+trash and never touch the last line, nor Oxisort's `.oxisort-active.*` files.
+
 ## LauncherData.xml (active mod list)
 
 ```xml

@@ -94,6 +94,18 @@
       "description": "Exclui ModsConfig.xml, Prefs.xml e KeyPrefs.xml, o que redefine as opções do jogo, os atalhos de teclado e a lista de mods ativos. Inicie o jogo uma vez pela Steam depois para regenerar o ModsConfig.xml.",
       "button": "Redefinir configurações do jogo",
       "confirm": "Redefinir configurações do jogo?"
+    },
+    "bannerlord-game-options": {
+      "label": "Configurações do jogo",
+      "description": "Apaga BannerlordConfig.txt, engine_config.txt e BannerlordGameKeys.xml: as opções, os gráficos e os controles do jogo voltam ao padrão. Sua lista de mods ativa (LauncherData.xml) é mantida.",
+      "button": "Redefinir configurações do jogo",
+      "confirm": "Redefinir as configurações do jogo?"
+    },
+    "bannerlord-module-settings": {
+      "label": "Configurações dos módulos",
+      "description": "Apaga as configurações que os módulos salvaram na pasta Configs (ModSettings do MCM e a pasta própria de cada módulo), para que cada módulo comece com o padrão. As configurações do jogo e sua lista de mods ativa são mantidas.",
+      "button": "Redefinir configurações dos módulos",
+      "confirm": "Redefinir as configurações dos módulos?"
     }
   }
 }

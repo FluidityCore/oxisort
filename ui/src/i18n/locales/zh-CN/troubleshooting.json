@@ -82,6 +82,18 @@
       "description": "删除 ModsConfig.xml、Prefs.xml 和 KeyPrefs.xml，这会重置游戏选项、按键绑定和已启用模组列表。之后请通过 Steam 启动一次游戏以重新生成 ModsConfig.xml。",
       "button": "重置游戏设置",
       "confirm": "重置游戏设置？"
+    },
+    "bannerlord-game-options": {
+      "label": "游戏设置",
+      "description": "删除 BannerlordConfig.txt、engine_config.txt 和 BannerlordGameKeys.xml，让游戏的选项、画面和按键恢复默认。你的启用模组列表（LauncherData.xml）会保留。",
+      "button": "重置游戏设置",
+      "confirm": "要重置游戏设置吗？"
+    },
+    "bannerlord-module-settings": {
+      "label": "模块设置",
+      "description": "删除模块保存在 Configs 文件夹中的设置（MCM 的 ModSettings 和每个模块自己的文件夹），让每个模块以默认值启动。游戏设置和启用模组列表会保留。",
+      "button": "重置模块设置",
+      "confirm": "要重置模块设置吗？"
     }
   }
 }

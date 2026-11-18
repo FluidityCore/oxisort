@@ -1,6 +1,11 @@
 import { t } from "i18next";
 
-const RESET_IDS = ["mod-settings", "game-settings"] as const;
+const RESET_IDS = [
+  "mod-settings",
+  "game-settings",
+  "bannerlord-game-options",
+  "bannerlord-module-settings",
+] as const;
 type ResetId = (typeof RESET_IDS)[number];
 
 function isResetId(id: string): id is ResetId {
