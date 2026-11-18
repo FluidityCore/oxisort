@@ -1,7 +1,17 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { Page } from "@playwright/test";
 
 import { expect, test, type App } from "./app";
+import { REPO_ROOT } from "./paths";
 import { chooseMenuItem, menuBarItem, menuItem } from "./ui";
+
+/** The app's version: the workspace's, which the Tauri build uses. */
+function appVersion(): string {
+  const cargo = readFileSync(join(REPO_ROOT, "Cargo.toml"), "utf8");
+  return /^\[workspace\.package\][^[]*?^version = "([^"]+)"/m.exec(cargo)?.[1] ?? "unknown";
+}
 
 const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
   {
@@ -136,7 +146,7 @@ test("the Rules menu says how fresh the community rules are", async ({ app }) =>
 test("About shows the version and the license", async ({ app }) => {
   await chooseMenuItem(app.page, "Help", "About Oxisort…");
   const dialog = app.page.getByRole("dialog", { name: "About Oxisort" });
-  await expect(dialog).toContainText("Version 0.1.0");
+  await expect(dialog).toContainText(`Version ${appVersion()}`);
   await expect(dialog).toContainText("GPL-3.0");
 });
 
