@@ -17,6 +17,7 @@ const GAME_FILES: [&str; 3] = ["ModsConfig.xml", "Prefs.xml", "KeyPrefs.xml"];
 pub fn config_resets(config_dir: &Path) -> Vec<ConfigReset> {
     let (game, mods): (Vec<PathBuf>, Vec<PathBuf>) = files_in(config_dir)
         .into_iter()
+        .filter(|path| !is_oxisort_file(path))
         .partition(|path| is_game_file(path));
     [
         ConfigReset {
@@ -31,6 +32,13 @@ pub fn config_resets(config_dir: &Path) -> Vec<ConfigReset> {
     .into_iter()
     .filter(|reset| !reset.files.is_empty())
     .collect()
+}
+
+/// Oxisort keeps its own files next to the list (`.oxisort-active.lock`, `.json`).
+fn is_oxisort_file(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.starts_with(".oxisort"))
 }
 
 fn is_game_file(path: &Path) -> bool {
@@ -75,6 +83,7 @@ mod tests {
             "KeyPrefs.xml",
             "Mod_Harmony_Settings.xml",
             "Mod_A_Settings.xml",
+            ".oxisort-active.lock",
         ] {
             tmp.write(name, "<x/>");
         }

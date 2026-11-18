@@ -12,8 +12,10 @@ async function openTroubleshooting(app: App) {
   return dialog;
 }
 
-function configFiles(app: App): Promise<string[]> {
-  return readdir(app.sandbox.configFolder);
+/** The game's config files; Oxisort's own (`.oxisort-active.*`) stay and aren't listed. */
+async function configFiles(app: App): Promise<string[]> {
+  const files = await readdir(app.sandbox.configFolder);
+  return files.filter((file) => !file.startsWith(".oxisort"));
 }
 
 test("resetting mod settings moves only the mods' files to the trash", async ({ app }) => {
