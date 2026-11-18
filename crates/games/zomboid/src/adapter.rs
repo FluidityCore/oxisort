@@ -9,8 +9,8 @@ use oxisort_core::{
 };
 
 use crate::{
-    STEAM_APP_ID, default_txt, game_id, logs, other_lists, paths, probe, scanner, versions,
-    workshop, zombie_buddy,
+    STEAM_APP_ID, default_txt, game_id, game_mod_lists, logs, other_lists, paths, probe, scanner,
+    versions, workshop, zombie_buddy,
 };
 
 /// Launchers in the game folder.
@@ -149,8 +149,10 @@ impl GameAdapter for Zomboid {
         default_txt::read(paths)
     }
 
+    /// `default.txt` (the main menu's list) and the "Oxisort" list a new game can start with.
     fn write_active(&self, paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
-        default_txt::write(paths, ids)
+        default_txt::write(paths, ids)?;
+        game_mod_lists::write(paths, ids)
     }
 
     fn community_rules_url(&self) -> Option<&'static str> {
