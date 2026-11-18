@@ -115,6 +115,11 @@ impl GameAdapter for Bannerlord {
         None
     }
 
+    /// The Workshop search; with no text it is also the app's Workshop browser.
+    fn mod_search_url(&self, mod_id: &str) -> Option<String> {
+        Some(oxisort_steam::workshop_search_url(STEAM_APP_ID, mod_id))
+    }
+
     fn parse_community_rules(&self, _text: &str) -> Result<RuleSet, AdapterError> {
         Ok(RuleSet::default())
     }
@@ -218,5 +223,20 @@ mod tests {
         let names: Vec<&str> = rules.tiers.iter().map(|tier| tier.name.as_str()).collect();
         assert_eq!(names, ["libraries", "official", "default"]);
         assert_eq!(rules.default_tier, 2);
+    }
+
+    #[test]
+    fn missing_modules_are_searched_on_the_workshop() {
+        for (id, encoded) in [
+            ("Bannerlord.Harmony", "Bannerlord.Harmony"),
+            ("Heal on Kill", "Heal%20on%20Kill"),
+        ] {
+            assert_eq!(
+                Bannerlord.mod_search_url(id),
+                Some(format!(
+                    "https://steamcommunity.com/workshop/browse/?appid=261550&searchtext={encoded}&browsesort=textsearch"
+                ))
+            );
+        }
     }
 }
