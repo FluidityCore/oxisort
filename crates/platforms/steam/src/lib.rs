@@ -177,9 +177,8 @@ pub fn workshop_search_url(app_id: u32, text: &str) -> String {
     )
 }
 
-/// Percent-encodes everything but unreserved URL characters, for a search
-/// query in a URL (the Workshop's, or another site's).
-pub fn encode_search_text(text: &str) -> String {
+/// Percent-encodes everything but unreserved URL characters.
+fn encode_search_text(text: &str) -> String {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     let mut encoded = String::new();
     for byte in text.bytes() {
