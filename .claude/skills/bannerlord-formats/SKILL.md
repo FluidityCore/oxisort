@@ -246,10 +246,32 @@ starts the game with the list on the command line (`launch_args`, so
   `Dump generation canceled by the user.`; the same Unhandled line is in
   `rgl_log_errors_<pid>.txt`. ButterLib then shows its own window ("Bannerlord
   Crash Report – Intercepted an exception!", "Close Report and Continue"…),
-  and the game stays open until the user answers it. So the probe's
-  `crashed_pattern` is `^Unhandled Exception Code` (case-insensitive): on it
-  the test ends as `crashed` and Oxisort kills the game (`taskkill /T /F`),
-  since that window would ignore a polite close.
+  and the game stays open until the user answers it. **The Unhandled line is
+  only written once the user closes that window** (second real run: crash
+  window at 20:54:30, line at 20:58:11). So the probe watches both: its
+  `crashed_pattern` is `^Unhandled Exception Code` (case-insensitive) and its
+  `windows.crash` is the title `Bannerlord Crash Report` (BUTR.CrashReport's
+  ImGui window, `{GameName} Crash Report`, shown by ButterLib's
+  `ExceptionReporter` inside the game's process). On either the test ends as
+  `crashed` and Oxisort kills the game (`taskkill /T /F`), since that window
+  would ignore a polite close.
+- After a session that didn't close cleanly (a crash, or killed),
+  `Configs/engine_config.txt` keeps `safely_exited = 0`, and the engine
+  (`TaleWorlds.Native.dll`) asks at the next start, before `Command Args` is
+  logged, in a window titled `Safe Mode`: "Game shut down unexpectedly on
+  previous session. Would you like to enable safe mode?" (a 2-minute gap in
+  the second run's log). No launch argument skips it, and Oxisort doesn't
+  edit the user's `engine_config.txt`, so the probe's `windows.prompt` is
+  `Safe Mode`: the test ends as `blocked` (with the title in `dialog`) and
+  the user is told to start the game once and answer it. A clean exit writes
+  `safely_exited = 1` again.
+
+Windows are found with `tasklist /FI "WINDOWTITLE eq <title>*" /FO CSV /NH`
+(`"image","pid",…` rows; the no-match message is localized and unquoted),
+counting only the launched process or one with the game executable's image
+name (the game under a wrapper). Not verified with the real game: that
+tasklist reports the crash window's title rather than the main window's, and
+the `Safe Mode` caption.
 
 The run's log is the newest `rgl_log_<digits>.txt` (never `rgl_log_errors_`)
 modified since the launch, not the one named after the launched pid: BLSE

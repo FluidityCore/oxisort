@@ -55,6 +55,7 @@
     "loaded": "Das Spiel hat die Liste geladen und das Hauptmenü erreicht ({{seconds}} s).",
     "closed": "Das Spiel wurde geschlossen, bevor alle Mods geladen waren.",
     "crashed": "Das Spiel wurde wegen eines Fehlers beendet, bevor es das Hauptmenü erreichte.",
+    "blocked": "Das Spiel blieb bei einem Fenster stehen, das auf eine Antwort wartet („{{title}}“), daher hat Oxisort es geschlossen. Starte das Spiel einmal selbst, beantworte es und teste erneut.",
     "timedOut": "Das Spiel brauchte länger als 10 Minuten, daher hat Oxisort es geschlossen.",
     "noErrors": "Kein Mod hat Fehler gemeldet.",
     "notLoaded": "Nicht geladene Mods ({{count}}): nicht installiert, nicht für diese Spielversion oder mit fehlender Abhängigkeit",

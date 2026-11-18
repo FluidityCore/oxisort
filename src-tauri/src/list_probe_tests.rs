@@ -47,6 +47,7 @@ fn ran(dir: &Path, outcome: ProbeOutcome, seconds: u32) -> Ran {
         seconds,
         log: Some(dir.join("console.txt")),
         folder: Some(dir.to_path_buf()),
+        dialog: None,
     }
 }
 
@@ -386,6 +387,7 @@ fn a_bannerlord_crash_ends_the_test_and_keeps_its_errors() {
         seconds: 127,
         log: Some(log),
         folder: None,
+        dialog: None,
     };
     let report = report(&game, &probe, &ids, ran);
     assert_eq!(report.outcome, ProbeOutcome::Crashed);
@@ -424,6 +426,7 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
     };
     let probe = Zomboid.list_probe().unwrap();
     assert_eq!(probe.crashed_pattern, None);
+    assert!(probe.windows.is_empty(), "no window to look for");
     let dir = base.join("list-test");
     fs::create_dir_all(dir.join("Lua")).unwrap();
     fs::write(dir.join("console.txt"), RGL_LOG_CRASHED).unwrap();
@@ -438,6 +441,94 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
     fs::write(dir.join("Lua/oxi_agent_bridge_ready.txt"), "loaded").unwrap();
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Loaded);
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// Who shows each window, as `tasklist /FI "WINDOWTITLE eq <title>*"` would say.
+fn shown<'a>(windows: &'a [(&'a str, &'a str, u32)]) -> impl Fn(&str) -> Vec<WindowOwner> + 'a {
+    move |title| {
+        windows
+            .iter()
+            .filter(|(shown, _, _)| shown.to_lowercase().starts_with(&title.to_lowercase()))
+            .map(|(_, image, pid)| WindowOwner {
+                image: (*image).into(),
+                pid: *pid,
+            })
+            .collect()
+    }
+}
+
+#[test]
+fn bannerlord_stops_at_the_crash_report_and_the_safe_mode_question() {
+    let windows = Bannerlord.list_probe().unwrap().windows;
+    let game = GameProcess {
+        pid: 31892,
+        image: Some("Bannerlord.BLSE.Standalone.exe".into()),
+    };
+    let crash = [(
+        "Bannerlord Crash Report",
+        "Bannerlord.BLSE.Standalone.exe",
+        31892,
+    )];
+    assert_eq!(
+        game.stopper(&windows, shown(&crash)),
+        Some(Stopper {
+            title: "Bannerlord Crash Report",
+            pid: 31892,
+            crash: true,
+        })
+    );
+    // The engine's question, from the game under a wrapper (another pid, the same image).
+    let prompt = [("Safe Mode", "bannerlord.blse.standalone.exe", 5150)];
+    let asked = game.stopper(&windows, shown(&prompt)).unwrap();
+    assert_eq!(
+        (asked.title, asked.pid, asked.crash),
+        ("Safe Mode", 5150, false)
+    );
+    // Another program's window with such a title isn't the game's.
+    let other = [("Safe Mode - Notepad", "notepad.exe", 777)];
+    assert_eq!(game.stopper(&windows, shown(&other)), None);
+    assert_eq!(game.stopper(&windows, shown(&[])), None);
+}
+
+#[test]
+fn a_window_ends_the_test_as_a_crash_or_as_blocked_and_names_it() {
+    let base = sandbox("bannerlord-window");
+    let (paths, mods) = bannerlord_fixture(&base);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &Bannerlord,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = Bannerlord.list_probe().unwrap();
+    let logs = base.join("logs");
+    fs::create_dir_all(&logs).unwrap();
+    let log = logs.join("rgl_log_31892.txt");
+    fs::write(&log, RGL_LOG_HUNG).unwrap();
+    let watch = bannerlord_watch(&game, &probe, &logs);
+    let window = |title, crash| {
+        Waited::Window(Stopper {
+            title,
+            pid: 31892,
+            crash,
+        })
+    };
+    let crashed = window("Bannerlord Crash Report", true);
+    assert_eq!(outcome(&watch, crashed), ProbeOutcome::Crashed);
+    let asked = window("Safe Mode", false);
+    assert_eq!(outcome(&watch, asked), ProbeOutcome::Blocked);
+
+    let ran = Ran {
+        outcome: ProbeOutcome::Blocked,
+        seconds: 9,
+        log: Some(log),
+        folder: None,
+        dialog: Some("Safe Mode"),
+    };
+    let report = report(&game, &probe, &[], ran);
+    assert_eq!(report.dialog.as_deref(), Some("Safe Mode"));
     fs::remove_dir_all(base).unwrap();
 }
 
@@ -489,6 +580,7 @@ fn a_bannerlord_report_names_the_modules_it_did_not_find_and_no_folder() {
         seconds: 57,
         log: Some(log.clone()),
         folder: None,
+        dialog: None,
     };
     let report = report(&game, &probe, &ids, ran);
     assert_eq!(report.not_loaded, ["test.module"]);
