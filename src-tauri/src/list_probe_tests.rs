@@ -332,15 +332,111 @@ fn bannerlord_reached_the_menu_only_when_its_log_says_so() {
     let logs = base.join("logs");
     fs::create_dir_all(&logs).unwrap();
     let watch = bannerlord_watch(&game, &probe, &logs);
-    assert!(!watch.shows_ready(), "no log yet");
+    assert_eq!(watch.seen(), Seen::Nothing, "no log yet");
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
 
     fs::write(logs.join("rgl_log_4242.txt"), RGL_LOG_HUNG).unwrap();
-    assert!(!watch.shows_ready());
+    assert_eq!(watch.seen(), Seen::Nothing);
     assert_eq!(outcome(&watch, Waited::TimedOut), ProbeOutcome::TimedOut);
 
     fs::write(logs.join("rgl_log_4242.txt"), RGL_LOG).unwrap();
-    assert!(watch.shows_ready());
+    assert_eq!(watch.seen(), Seen::Ready);
+    assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Loaded);
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// The end of a v1.5.7 `rgl_log_<pid>.txt` that crashed before the main menu,
+/// while ButterLib's crash window waited for the user.
+const RGL_LOG_CRASHED: &str = "\
+[20:37:55.102] LoadWithFullPath  subModulePath = ..\\..\\Modules\\Native/SubModule.xml \r\n\
+[20:37:58.344] AddGlobalLayer\r\n\
+[20:39:31.357] \r\n\
+\r\n\
+Unhandled Exception Code 0xE0434352 at adress 0x7FFF42F2569A\r\n\
+<#######################################################>\r\n\
+@unknown_module@unknown_source 0x7FFF42F2569A\r\n\
+#/_/artifacts/obj/MonoMod.Utils/release_net452/MonoMod.Utils.pdb@{5D3F1C2A-0000-0000-0000-000000000000}\r\n\
+[20:39:32.781] Dump generation canceled by the user.\r\n";
+
+#[test]
+fn a_bannerlord_crash_ends_the_test_and_keeps_its_errors() {
+    let base = sandbox("bannerlord-crash");
+    let (paths, mods) = bannerlord_fixture(&base);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &Bannerlord,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = Bannerlord.list_probe().unwrap();
+    let logs = base.join("logs");
+    fs::create_dir_all(&logs).unwrap();
+    let log = logs.join("rgl_log_32032.txt");
+    fs::write(&log, RGL_LOG_CRASHED).unwrap();
+    let watch = bannerlord_watch(&game, &probe, &logs);
+    assert_eq!(watch.seen(), Seen::Crashed);
+    assert_eq!(outcome(&watch, Waited::Crashed), ProbeOutcome::Crashed);
+    // Closed by hand after the crash window: still a crash.
+    assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Crashed);
+
+    let ids = ["Native".to_string(), "test.module".to_string()];
+    let ran = Ran {
+        outcome: ProbeOutcome::Crashed,
+        seconds: 127,
+        log: Some(log),
+        folder: None,
+    };
+    let report = report(&game, &probe, &ids, ran);
+    assert_eq!(report.outcome, ProbeOutcome::Crashed);
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|error| error.text.contains("Unhandled Exception Code 0xE0434352")),
+        "{:?}",
+        report.errors
+    );
+    assert!(
+        report.not_loaded.is_empty(),
+        "only a run that reached the menu"
+    );
+
+    // Reaching the menu wins over a crash that comes after it.
+    fs::write(
+        logs.join("rgl_log_32032.txt"),
+        format!("{RGL_LOG}{RGL_LOG_CRASHED}"),
+    )
+    .unwrap();
+    assert_eq!(watch.seen(), Seen::Ready);
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
+    let base = sandbox("zomboid-seen");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let game = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = Zomboid.list_probe().unwrap();
+    assert_eq!(probe.crashed_pattern, None);
+    let dir = base.join("list-test");
+    fs::create_dir_all(dir.join("Lua")).unwrap();
+    fs::write(dir.join("console.txt"), RGL_LOG_CRASHED).unwrap();
+    let watch = RunLog {
+        game: &game,
+        probe: &probe,
+        dir: &dir,
+        log_dir: None,
+        since_ms: 0,
+    };
+    assert_eq!(watch.seen(), Seen::Nothing);
+    assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
+    fs::write(dir.join("Lua/oxi_agent_bridge_ready.txt"), "loaded").unwrap();
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Loaded);
     fs::remove_dir_all(base).unwrap();
 }

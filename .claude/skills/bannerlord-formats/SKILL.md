@@ -238,14 +238,27 @@ starts the game with the list on the command line (`launch_args`, so
   (the folder may be another module's, e.g. `NavalDLC`). A run that hung while
   loading ended at `TopScreen: GameLoadingScreen` without it.
 
+- A crash before the menu (seen on v1.5.7 with Harmony 2.4.2): after the last
+  normal line (e.g. `AddGlobalLayer`) comes a timestamp with nothing after
+  it, a blank line, then `Unhandled Exception Code 0xE0434352 at adress 0x…`
+  (sic, "adress") on a line of its own, `<####…####>`, a stack of
+  `@unknown_module@unknown_source …` and `…/MonoMod.Utils.pdb@{…}` lines and
+  `Dump generation canceled by the user.`; the same Unhandled line is in
+  `rgl_log_errors_<pid>.txt`. ButterLib then shows its own window ("Bannerlord
+  Crash Report – Intercepted an exception!", "Close Report and Continue"…),
+  and the game stays open until the user answers it. So the probe's
+  `crashed_pattern` is `^Unhandled Exception Code` (case-insensitive): on it
+  the test ends as `crashed` and Oxisort kills the game (`taskkill /T /F`),
+  since that window would ignore a polite close.
+
 The run's log is the newest `rgl_log_<digits>.txt` (never `rgl_log_errors_`)
 modified since the launch, not the one named after the launched pid: BLSE
 Standalone runs the game in its own process (its loader calls the shared
 `Program.Main`), but a wrapper in the launch options starts it under another
 pid. Once the menu line shows, Oxisort closes the game with `taskkill /PID
-<pid> /T` (no `/F`, so the window gets a close message) and kills it only if
-it is still running 30 s later: a killed game may offer safe mode on its next
-start. The game may still rewrite `Configs/BannerlordConfig.txt` on exit, as
+<pid> /T` (no `/F`, so the window gets a close message) and kills the tree
+(`/T /F`) only if it is still running 30 s later: a killed game may offer
+safe mode on its next start. The game may still rewrite `Configs/BannerlordConfig.txt` on exit, as
 after any session.
 
 Not verified yet with the real game: that it closes on that message at the

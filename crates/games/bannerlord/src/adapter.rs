@@ -86,6 +86,9 @@ impl GameAdapter for Bannerlord {
             // Not `rgl_log_errors_<pid>.txt`. The newest rather than the pid's:
             // a wrapper in the launch options starts the game under another pid.
             log: ProbeLog::NewestInLogDir(r"(?i)^rgl_log_\d+\.txt$"),
+            // A line of its own, after a blank one (v1.5.7): `Unhandled Exception Code
+            // 0xE0434352 at adress 0x7FFF42F2569A`. ButterLib's crash window then waits.
+            crashed_pattern: Some(r"^Unhandled Exception Code"),
             // `[21:25:55.244] LoadWithFullPath  subModulePath = ..\..\Modules\SandBox/SubModule.xml `
             // names the folder, not the id. The game logs it for every module it
             // finds, listed or not, so a listed module missing here wasn't found.

@@ -55,6 +55,7 @@
     "running": "Test en cours… le jeu s'ouvre et se ferme tout seul. Cela peut prendre quelques minutes.",
     "loaded": "Le jeu a chargé la liste et atteint le menu principal ({{seconds}} s).",
     "closed": "Le jeu s'est fermé avant d'avoir fini de charger les mods.",
+    "crashed": "Le jeu s'est fermé à cause d'une erreur avant d'atteindre le menu principal.",
     "timedOut": "Le jeu a mis plus de 10 minutes, Oxisort l'a donc fermé.",
     "noErrors": "Aucun mod n'a signalé d'erreur.",
     "notLoaded": "Mods non chargés ({{count}}) : non installés, pas pour cette version du jeu, ou dépendance manquante",

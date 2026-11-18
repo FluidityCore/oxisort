@@ -54,6 +54,7 @@
     "running": "Test ediliyor… oyun kendiliğinden açılıp kapanır. Bu birkaç dakika sürebilir.",
     "loaded": "Oyun listeyi yükledi ve ana menüye ulaştı ({{seconds}} sn).",
     "closed": "Oyun, modları yüklemeyi bitirmeden kapandı.",
+    "crashed": "Oyun ana menüye ulaşmadan bir hata nedeniyle kapandı.",
     "timedOut": "Oyun 10 dakikadan uzun sürdüğü için Oxisort onu kapattı.",
     "noErrors": "Hiçbir mod hata bildirmedi.",
     "notLoaded": "Yüklenmeyen modlar ({{count}}): yüklü değil, bu oyun sürümü için değil ya da bir bağımlılığı eksik",

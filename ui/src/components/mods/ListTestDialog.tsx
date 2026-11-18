@@ -109,6 +109,7 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
   const outcome = {
     loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
     closed: t("integrity.listTest.closed"),
+    crashed: t("integrity.listTest.crashed"),
     timed_out: t("integrity.listTest.timedOut"),
   }[report.outcome];
   return (

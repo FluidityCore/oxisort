@@ -66,6 +66,10 @@ pub struct ListProbe {
     pub ready: ProbeReady,
     /// Where the game logs the test's run.
     pub log: ProbeLog,
+    /// Case-insensitive regular expression for the log line the game writes
+    /// when it crashes, if it writes one. Seeing it ends the test and closes
+    /// the game by force: a crash window would keep it from closing politely.
+    pub crashed_pattern: Option<&'static str>,
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
     /// name of the mod's folder.
