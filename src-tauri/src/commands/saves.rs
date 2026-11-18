@@ -90,14 +90,12 @@ pub async fn import_save_list(
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
     let start = saves_dir(&state, &game_id)?;
-    // Games that keep lists in saves and servers read them in their own format.
-    let filter = adapter
-        .other_list_filter()
-        .unwrap_or_else(|| adapter.mod_list_filter());
+    let filter = adapter.save_filter();
     let Some(path) = ask_path_in(app.clone(), filter, Dialog::Open, start).await? else {
         return Ok(None);
     };
-    let imported = mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id))?;
+    let ids = saves::read_save_list(&path, adapter.as_ref())?;
+    let imported = mod_lists::resolve(ids, adapter.as_ref(), |id| installed.contains(id));
     super::integrity::import_copies(&app, &state, &game_id, &imported.copy_ids)?;
     Ok(Some(imported))
 }
