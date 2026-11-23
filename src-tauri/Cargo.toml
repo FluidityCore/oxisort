@@ -42,6 +42,7 @@ pbkdf2 = "0.12"
 flate2 = "1.1.10"
 bs58 = "0.5.1"
 sha2 = "0.10.9"
+zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 getrandom = "0.4"
 notify = "8.2.1"
 clap = { version = "4", features = ["derive"] }
