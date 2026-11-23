@@ -1,7 +1,6 @@
-import { writeFile } from "node:fs/promises";
-
 import { expect, test, type App } from "./app";
-import { INITIAL_ACTIVE, addMod, modsConfigXml } from "./sandbox";
+import { changeGameList } from "./game-list";
+import { INITIAL_ACTIVE, addMod } from "./sandbox";
 import { button, chooseMenuItem, issuesToggle, listIds } from "./ui";
 
 /** An active mod requires an inactive one, which requires another inactive one. */
@@ -14,12 +13,7 @@ async function withDependencyChain(app: App) {
   for (const { folder, name, dependency } of chain) {
     await addMod(app.sandbox, folder, { name, packageId: `test.mod.${folder}`, dependency });
   }
-  await writeFile(
-    app.sandbox.modsConfigPath,
-    modsConfigXml([...INITIAL_ACTIVE, "test.mod.chain-a"]),
-    "utf8",
-  );
-  await button(app.page, "Rescan").click();
+  await changeGameList(app, [...INITIAL_ACTIVE, "test.mod.chain-a"]);
   await expect(button(app.page, "Activate dependencies")).toBeVisible();
 }
 
