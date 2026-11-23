@@ -1,7 +1,6 @@
-import { writeFile } from "node:fs/promises";
-
 import { expect, type App } from "./app";
-import { INITIAL_ACTIVE, addMod, modsConfigXml } from "./sandbox";
+import { changeGameList } from "./game-list";
+import { INITIAL_ACTIVE, addMod } from "./sandbox";
 import { button } from "./ui";
 
 /** The game's list names an uninstalled mod, and an installed mod needs another one. */
@@ -11,12 +10,7 @@ export async function withMissingMods(app: App) {
     packageId: "test.mod.needy",
     dependency: "test.mod.absent",
   });
-  await writeFile(
-    app.sandbox.modsConfigPath,
-    modsConfigXml([...INITIAL_ACTIVE, "test.mod.gone", "test.mod.needy"]),
-    "utf8",
-  );
-  await button(app.page, "Rescan").click();
+  await changeGameList(app, [...INITIAL_ACTIVE, "test.mod.gone", "test.mod.needy"]);
   await expect(app.page.getByText("aren't installed: test.mod.gone")).toBeVisible();
 }
 

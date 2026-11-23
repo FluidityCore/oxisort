@@ -1,7 +1,6 @@
-import { writeFile } from "node:fs/promises";
-
 import { expect, test, type App } from "./app";
-import { INITIAL_ACTIVE, addMod, modsConfigXml, readSettings } from "./sandbox";
+import { changeGameList } from "./game-list";
+import { INITIAL_ACTIVE, addMod, readSettings } from "./sandbox";
 import { button, chooseMenuItem, listIds, settingsDialog, settingsTab } from "./ui";
 
 const REVIEW_SETTING = "Review missing dependencies before sorting";
@@ -33,8 +32,7 @@ async function withMissingDependency(app: App) {
 }
 
 async function rescanWith(app: App, activeId: string) {
-  await writeFile(app.sandbox.modsConfigPath, modsConfigXml([...INITIAL_ACTIVE, activeId]), "utf8");
-  await button(app.page, "Rescan").click();
+  await changeGameList(app, [...INITIAL_ACTIVE, activeId]);
   await expect.poll(() => listIds(app.page, "active")).toContain(activeId);
 }
 
