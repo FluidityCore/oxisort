@@ -2,7 +2,7 @@
 // Adapted from RimSort app/views/main_content_panel.py and app/windows/github_mods_panel.py (GPL-3.0).
 
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -11,6 +11,7 @@ use oxisort_core::{GameAdapter, GamePaths, ModRoot};
 use crate::error::CommandError;
 use crate::process::tar_program;
 use crate::remote_db;
+use crate::zip_archive::{self, safe_entry};
 
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -78,16 +79,6 @@ fn folder_name(name: &str) -> Result<String, CommandError> {
     } else {
         Ok(name.to_owned())
     }
-}
-
-fn safe_entry(name: &str) -> bool {
-    let path = Path::new(name);
-    !name.contains('\\')
-        && !name.contains(':')
-        && !path.is_absolute()
-        && path
-            .components()
-            .all(|part| matches!(part, Component::Normal(_) | Component::CurDir))
 }
 
 fn run(tool: &Path, args: &[&str], cwd: Option<&Path>) -> Result<Output, CommandError> {
@@ -237,9 +228,16 @@ fn archive_file(source: &str, is_url: bool, staging: &Staging) -> Result<PathBuf
     Ok(archive)
 }
 
+/// Zips are read in process; other formats (e.g. a `.7z` that Windows' bsdtar
+/// reads) still go through the system's `tar`, after the same safety checks.
 fn extract_archive(archive: &Path, staging: &Staging) -> Result<PathBuf, CommandError> {
-    safe_archive(archive)?;
     let extracted = staging.0.join("extracted");
+    if zip_archive::is_zip(archive) {
+        fs::create_dir(&extracted).map_err(file_error)?;
+        zip_archive::extract(archive, &extracted)?;
+        return Ok(extracted);
+    }
+    safe_archive(archive)?;
     fs::create_dir(&extracted).map_err(file_error)?;
     run(
         &tar_program(),

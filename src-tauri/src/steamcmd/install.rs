@@ -1,5 +1,5 @@
-//! Downloads SteamCMD from Valve into Oxisort's folder and unpacks it with the
-//! system's `tar` (Windows 10+ ships one that also reads `.zip`).
+//! Downloads SteamCMD from Valve into Oxisort's folder and unpacks it: the
+//! Windows `.zip` in process, the Linux and macOS `.tar.gz` with the system's `tar`.
 
 use std::fs;
 use std::time::Duration;
