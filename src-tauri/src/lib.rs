@@ -67,6 +67,7 @@ pub mod workshop_acf;
 pub mod workshop_browser;
 pub mod workshop_collection;
 pub mod workshop_downloads;
+pub mod zip_archive;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
