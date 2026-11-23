@@ -74,8 +74,8 @@ pub struct ListProbe {
     pub windows: ProbeWindows,
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
-    /// name of the mod's folder.
-    pub loaded_pattern: &'static str,
+    /// name of the mod's folder. `None` when the game doesn't log what it loads.
+    pub loaded_pattern: Option<&'static str>,
     /// Case-insensitive regular expressions for the log lines of a mod that
     /// turned itself off while loading; group 1 is the label the mod gives
     /// itself, group 2 its message.

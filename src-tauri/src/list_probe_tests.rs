@@ -111,7 +111,7 @@ fn a_report_names_the_mods_whose_lua_failed() {
 }
 
 #[test]
-fn a_game_without_a_probe_cannot_test_its_list() {
+fn rimworld_without_agent_bridge_refuses_before_touching_anything() {
     let base = sandbox("unsupported");
     let settings = GameSettings::default();
     let paths = GamePaths {
@@ -126,14 +126,37 @@ fn a_game_without_a_probe_cannot_test_its_list() {
         mods: &[],
     };
     let result = run(&game, &base.join("list-test"), &[], Duration::from_secs(1));
-    assert!(matches!(result, Err(CommandError::Unavailable(_))));
+    let Err(CommandError::Unavailable(message)) = result else {
+        panic!("refused");
+    };
+    assert!(message.contains("akseleron.agentbridge"), "{message}");
     assert!(!base.join("list-test").exists());
     fs::remove_dir_all(base).unwrap();
 }
 
 #[test]
+fn agent_bridges_startup_line_marks_the_end_of_a_rimworld_load() {
+    let probe = oxisort_rimworld::RimWorld.list_probe().unwrap();
+    let ProbeReady::LogLine(pattern) = probe.ready else {
+        panic!("a log line");
+    };
+    let ready = Regex::new(pattern).unwrap();
+    // Waylith's Player.log (RimWorld 1.7.5014) with Agent Bridge 1.1.7.
+    for line in [
+        "2026-11-23 12:30:01.512  INFO [Verse] [AgentBridge] 1.1.7: 110 commands (0 from other mods), Harmony on, listening on 127.0.0.1:8765",
+        "2026-11-23 12:30:01.512  INFO [Verse] [AgentBridge] 1.1.7: 110 commands (2 from other mods), Harmony off, server disabled",
+    ] {
+        assert!(ready.is_match(line), "{line}");
+    }
+    assert!(!ready.is_match(
+        "2026-11-23 12:31:00.000  WARN [Verse] [AgentBridge] connection dropped: IOException"
+    ));
+    assert_eq!(probe.loaded_pattern, None);
+}
+
+#[test]
 fn the_zomboid_pattern_finds_each_loaded_mod_even_with_spaces_and_crlf() {
-    let pattern = Zomboid.list_probe().unwrap().loaded_pattern;
+    let pattern = Zomboid.list_probe().unwrap().loaded_pattern.unwrap();
     let log = "LOG  : General      f:0> Loading Mods\r\n\
                LOG  : Mod          f:0> loading TestLocal\r\n\
                LOG  : Mod          f:0> loading Mod With Spaces\r\n\
@@ -282,7 +305,7 @@ fn bannerlord_tests_its_list_without_a_private_folder() {
 fn the_bannerlord_pattern_maps_loaded_folders_to_module_ids() {
     let base = sandbox("bannerlord-folders");
     let (_, mods) = bannerlord_fixture(&base);
-    let pattern = Bannerlord.list_probe().unwrap().loaded_pattern;
+    let pattern = Bannerlord.list_probe().unwrap().loaded_pattern.unwrap();
     let ids: Vec<String> = ["Native", "Sandbox", "test.module", "Gone"]
         .map(String::from)
         .to_vec();

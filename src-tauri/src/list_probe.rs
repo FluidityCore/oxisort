@@ -218,6 +218,11 @@ pub fn run(
 ) -> Result<ProbeReport, CommandError> {
     let unsupported = || CommandError::Unavailable("this game can't test a mod list".into());
     let probe = game.adapter.list_probe().ok_or_else(unsupported)?;
+    if let Some(id) = missing_probe_mod(&probe, game.mods) {
+        return Err(CommandError::Unavailable(format!(
+            "testing the list needs the mod {id}, which isn't installed"
+        )));
+    }
     let private = probe.needs_private_data();
     let layout = game.adapter.instance_data(dir).filter(|_| private);
     let paths = match &layout {
@@ -228,7 +233,7 @@ pub fn run(
     };
     let managed = layout.as_ref().map(|layout| layout.launch_args.clone());
     let folder = layout.map(|_| dir.to_path_buf());
-    let watch = RunLog::new(game, &paths, dir, &probe);
+    let watch = RunLog::new(game, dir, &probe);
     let started = Instant::now();
     let managed = managed.unwrap_or_default();
     let waited = launch_and_wait(game, &managed, &paths, ids, &watch, timeout)?;
@@ -243,6 +248,16 @@ pub fn run(
         },
     };
     Ok(report(game, &probe, ids, ran))
+}
+
+/// The id of a probe mod the game must already have (one Oxisort doesn't write
+/// itself) when it isn't installed.
+fn missing_probe_mod<'p>(probe: &'p ListProbe, mods: &[Mod]) -> Option<&'p str> {
+    let ProbeMod { id, files } = probe.probe_mod.as_ref()?;
+    let installed = mods
+        .iter()
+        .any(|found| found.id.id.eq_ignore_ascii_case(id));
+    (files.is_empty() && !installed).then_some(id.as_str())
 }
 
 /// Starts the game and waits for it, watching its log and its windows.
@@ -347,7 +362,7 @@ struct RunLog<'a> {
 }
 
 impl<'a> RunLog<'a> {
-    fn new(game: &'a ProbeGame, paths: &GamePaths, dir: &'a Path, probe: &'a ListProbe) -> Self {
+    fn new(game: &'a ProbeGame, dir: &'a Path, probe: &'a ListProbe) -> Self {
         let since = SystemTime::now()
             .checked_sub(LOG_TIME_SLACK)
             .and_then(|time| time.duration_since(UNIX_EPOCH).ok());
@@ -355,7 +370,9 @@ impl<'a> RunLog<'a> {
             game,
             probe,
             dir,
-            log_dir: game.adapter.log_dir(paths),
+            // The game's own log folder: a game may keep logging there even when
+            // its data goes to the test's folder (RimWorld 1.7 does).
+            log_dir: game.adapter.log_dir(game.paths),
             since_ms: since.map_or(0, |since| since.as_millis() as u64),
         }
     }
@@ -632,9 +649,10 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
     let finished = log.as_ref().filter(|_| ran.outcome == ProbeOutcome::Loaded);
     let not_loaded = match finished {
         // A cut log may have lost the start, where the game names what it loads.
-        Some(content) if !content.truncated => {
-            not_loaded(&content.text, probe.loaded_pattern, ids, game.mods)
-        }
+        Some(content) if !content.truncated => probe
+            .loaded_pattern
+            .map(|pattern| not_loaded(&content.text, pattern, ids, game.mods))
+            .unwrap_or_default(),
         _ => Vec::new(),
     };
     let disabled = finished
