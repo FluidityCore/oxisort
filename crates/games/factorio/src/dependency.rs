@@ -10,7 +10,8 @@ use crate::version::compare;
 pub enum DependencyKind {
     /// No prefix: must be active, and loads first.
     Required,
-    /// `?`: loads first when active.
+    /// `?`: loads first when active. Also `+`, which official 2.1 mods use
+    /// (`+ quality >= 2.1.0`) with no documented meaning.
     Optional,
     /// `(?)`: like `?`, but the game doesn't show it.
     HiddenOptional,
@@ -87,7 +88,8 @@ const OPERATORS: [(&str, Operator); 5] = [
     ("=", Operator::Equal),
 ];
 
-/// `None` when the entry names no mod or its constraint has no version.
+/// `None` when the entry names no mod, its constraint has no version, or it
+/// starts with a prefix Oxisort doesn't know: an id never holds a prefix.
 pub fn parse_dependency(entry: &str) -> Option<FactorioDependency> {
     let (kind, rest) = split_prefix(entry.trim());
     let (name, constraint) = match rest.find(['<', '>', '=']) {
@@ -95,7 +97,11 @@ pub fn parse_dependency(entry: &str) -> Option<FactorioDependency> {
         None => (rest, None),
     };
     let name = name.trim();
-    (!name.is_empty()).then(|| FactorioDependency {
+    let valid = name
+        .chars()
+        .next()
+        .is_some_and(|first| first.is_alphanumeric() || first == '_' || first == '-');
+    valid.then(|| FactorioDependency {
         kind,
         name: name.to_string(),
         constraint,
@@ -106,6 +112,7 @@ fn split_prefix(entry: &str) -> (DependencyKind, &str) {
     let prefixes = [
         ("(?)", DependencyKind::HiddenOptional),
         ("?", DependencyKind::Optional),
+        ("+", DependencyKind::Optional),
         ("!", DependencyKind::Incompatible),
         ("~", DependencyKind::Unordered),
     ];
@@ -150,6 +157,20 @@ mod tests {
                 DependencyKind::Incompatible,
             ]
         );
+    }
+
+    #[test]
+    fn plus_is_optional() {
+        let dependency = parsed("+ quality >= 2.1.0");
+        assert_eq!(dependency.kind, DependencyKind::Optional);
+        assert_eq!(dependency.name, "quality");
+    }
+
+    #[test]
+    fn unknown_prefixes_are_not_part_of_the_id() {
+        assert_eq!(parse_dependency("* test-mod-b"), None);
+        assert_eq!(parse_dependency("& test-mod-b >= 1.0.0"), None);
+        assert_eq!(parse_dependency("? ? test-mod-b"), None);
     }
 
     #[test]
