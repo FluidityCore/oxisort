@@ -15,6 +15,7 @@ mod file_lock;
 pub mod file_search;
 pub mod folder_stats;
 mod folders;
+mod game_order;
 pub mod game_process;
 pub mod game_windows;
 pub mod github_mods;

@@ -9,7 +9,7 @@ use oxisort_core::{
     ScanReport, SortRules, Tier,
 };
 
-use crate::{STEAM_APP_ID, checks, game_id, mod_list, paths, scanner, version};
+use crate::{STEAM_APP_ID, checks, game_id, load_order, mod_list, paths, scanner, version};
 
 pub struct Factorio;
 
@@ -56,8 +56,8 @@ impl GameAdapter for Factorio {
         Some(paths.config_dir.as_deref()?.join("mods"))
     }
 
-    /// The game orders mods itself, by dependencies and then by name; the
-    /// active list comes sorted by name, so no tier is needed.
+    /// The game orders mods itself (see `game_decides_order`), so no tier
+    /// is needed.
     fn sort_rules(&self) -> SortRules {
         SortRules {
             tiers: vec![Tier {
@@ -67,6 +67,11 @@ impl GameAdapter for Factorio {
             }],
             default_tier: 0,
         }
+    }
+
+    /// Dependencies first, then mods with no relation by name.
+    fn game_decides_order(&self, ids: &[String]) -> Option<Vec<String>> {
+        Some(load_order::by_name(ids.to_vec()))
     }
 
     fn compare_versions(&self, installed: &str, required: &str) -> Option<Ordering> {
