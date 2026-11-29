@@ -1,0 +1,20 @@
+[package]
+name = "oxisort-factorio"
+description = "Factorio adapter for Oxisort"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+oxisort-adapter-kit.workspace = true
+oxisort-core.workspace = true
+oxisort-steam.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror = "2.0.21"
+# Same version and features as src-tauri's, so no new crate enters the lockfile.
+zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[dev-dependencies]
+oxisort-adapter-kit = { workspace = true, features = ["test-support"] }
