@@ -55,7 +55,7 @@ fn a_game_that_exited_can_be_launched_again() {
 #[test]
 fn monitored_process_closes_its_session_without_a_frontend_poll() {
     let base = std::env::temp_dir().join(format!("oxisort-running-{}", std::process::id()));
-    let running = RunningGames::new(&base);
+    let running = RunningGames::new(&base, None);
     running
         .start_tracked(&base, "example@played", short_lived)
         .expect("launch");
@@ -82,7 +82,7 @@ fn monitored_process_closes_its_session_without_a_frontend_poll() {
 #[test]
 fn a_failed_spawn_never_records_a_play_session() {
     let base = std::env::temp_dir().join(format!("oxisort-running-failed-{}", std::process::id()));
-    let running = RunningGames::new(&base);
+    let running = RunningGames::new(&base, None);
     let result = running.start_tracked(&base, "example", || {
         Err(CommandError::File("spawn failed".into()))
     });
