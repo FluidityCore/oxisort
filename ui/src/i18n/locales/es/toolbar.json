@@ -80,6 +80,10 @@
   "rescan": "Volver a escanear",
   "sort": "Ordenar",
   "play": "Jugar",
+  "memory": {
+    "usage": "{{current}} · pico {{peak}}",
+    "label": "Memoria que usa el juego"
+  },
   "settings": "Configuración…",
   "myRules": "Mis reglas",
   "log": "Registro",
