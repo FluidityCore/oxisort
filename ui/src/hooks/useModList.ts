@@ -10,8 +10,11 @@ import { loadSort } from "@/lib/sortPreference";
 import type { Mod, ScanResult } from "@/lib/types";
 import { initialModListState, missingActive, modListReducer } from "@/state/modListReducer";
 
-/** Scans a game's mods and keeps the active/inactive lists. */
-export function useModList(gameId: string, onShowMissing: () => void) {
+/**
+ * Scans a game's mods and keeps the active/inactive lists. With `fixedOrder`
+ * the game decides the load order, so the active list follows it.
+ */
+export function useModList(gameId: string, onShowMissing: () => void, fixedOrder = false) {
   const [state, dispatch] = useReducer(modListReducer, initialModListState);
 
   const scan = useCallback(async () => {
@@ -61,9 +64,39 @@ export function useModList(gameId: string, onShowMissing: () => void) {
     [gameId],
   );
 
+  useGameOrder(gameId, fixedOrder, active, dispatch);
   const saving = useSaveList(gameId, state, dispatch);
 
   return { state, dispatch, scan, sort, ...saving };
+}
+
+/** Puts the active list back in the game's order whenever mods are enabled or disabled. */
+function useGameOrder(
+  gameId: string,
+  fixedOrder: boolean,
+  active: string[] | null,
+  dispatch: React.Dispatch<Parameters<typeof modListReducer>[1]>,
+) {
+  const latest = useRef(active);
+  useEffect(() => {
+    latest.current = active;
+  }, [active]);
+  // The set of active mods, not their order: reordering alone doesn't sort again.
+  const members = active ? [...active].sort().join("\n") : null;
+  useEffect(() => {
+    const list = latest.current;
+    if (!fixedOrder || members === null || !list) return;
+    let stale = false;
+    void commands.sortMods(gameId, list).then((result) => {
+      if (stale || result.status !== "ok") return;
+      if (result.data.join("\n") !== list.join("\n")) {
+        dispatch({ type: "reorder", active: result.data });
+      }
+    });
+    return () => {
+      stale = true;
+    };
+  }, [gameId, fixedOrder, members, dispatch]);
 }
 
 async function notifyIndependentList(gameId: string): Promise<void> {

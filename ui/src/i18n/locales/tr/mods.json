@@ -167,6 +167,7 @@
     "openPage": "Sayfayı aç"
   },
   "listPanel": {
+    "gameDecidesOrder": "Yükleme sırasına oyun karar verir; yalnızca modları etkinleştirir ve devre dışı bırakırsınız.",
     "addDividerLabel": "Ayırıcı ekle",
     "addDivider": "Ayırıcı",
     "search": "Ara…"

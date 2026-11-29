@@ -64,6 +64,8 @@ export type ModListPanelProps = {
   onToggle: (id: string) => void;
   /** What the keyboard does to the mods of this list. */
   keys: ListKeyActions;
+  /** A line shown under the header, e.g. why the list can't be reordered. */
+  note?: string;
 };
 
 export function ModListPanel(props: ModListPanelProps) {
@@ -157,6 +159,9 @@ export function ModListPanel(props: ModListPanelProps) {
         recentDays={props.recentDays}
         onChange={setFilter}
       />
+      {props.note && (
+        <p className="border-b px-2 py-1 text-xs text-muted-foreground">{props.note}</p>
+      )}
       {/* Dragging within a filtered view would be ambiguous, so filters disable it. */}
       {filtering ? (
         <Virtuoso

@@ -167,6 +167,7 @@
     "openPage": "Seite öffnen"
   },
   "listPanel": {
+    "gameDecidesOrder": "Das Spiel bestimmt die Ladereihenfolge; du aktivierst und deaktivierst nur Mods.",
     "addDividerLabel": "Trenner hinzufügen",
     "addDivider": "Trenner",
     "search": "Suchen…"
