@@ -24,8 +24,6 @@ pub enum InfoError {
     Json(String),
     #[error("info.json has an empty name")]
     EmptyName,
-    #[error("invalid dependency {0:?}")]
-    Dependency(String),
 }
 
 #[derive(Deserialize)]
@@ -52,10 +50,11 @@ pub fn parse_info(text: &str) -> Result<ModInfo, InfoError> {
     let listed = raw
         .dependencies
         .unwrap_or_else(|| vec![DEFAULT_DEPENDENCY.to_string()]);
+    // An entry Oxisort can't read is skipped rather than guessed at.
     let dependencies = listed
         .iter()
-        .map(|entry| parse_dependency(entry).ok_or_else(|| InfoError::Dependency(entry.clone())))
-        .collect::<Result<_, _>>()?;
+        .filter_map(|entry| parse_dependency(entry))
+        .collect();
     Ok(ModInfo {
         name: raw.name,
         version: raw.version,
@@ -115,6 +114,39 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_space_age_dependencies_of_2_1() {
+        let info = parse_info(
+            r#"{"name":"space-age","version":"2.1.25","dependencies":["base >= 2.1.0",
+                "elevated-rails >= 2.1.0","+ quality >= 2.1.0","recycler >= 2.1.0"]}"#,
+        )
+        .expect("valid info.json");
+        let deps: Vec<(&str, DependencyKind)> = info
+            .dependencies
+            .iter()
+            .map(|d| (d.name.as_str(), d.kind))
+            .collect();
+        assert_eq!(
+            deps,
+            [
+                ("base", DependencyKind::Required),
+                ("elevated-rails", DependencyKind::Required),
+                ("quality", DependencyKind::Optional),
+                ("recycler", DependencyKind::Required),
+            ]
+        );
+    }
+
+    #[test]
+    fn skips_dependencies_it_cannot_read() {
+        let info = parse_info(
+            r#"{"name":"a","version":"1.0.0","dependencies":["! ","* test-x","test-mod-b"]}"#,
+        )
+        .expect("valid info.json");
+        let names: Vec<&str> = info.dependencies.iter().map(|d| d.name.as_str()).collect();
+        assert_eq!(names, ["test-mod-b"]);
+    }
+
+    #[test]
     fn rejects_broken_files() {
         assert!(matches!(parse_info("{not json"), Err(InfoError::Json(_))));
         assert!(matches!(
@@ -124,10 +156,6 @@ mod tests {
         assert_eq!(
             parse_info(r#"{"name":" ","version":"1.0.0"}"#),
             Err(InfoError::EmptyName)
-        );
-        assert_eq!(
-            parse_info(r#"{"name":"a","version":"1.0.0","dependencies":["! "]}"#),
-            Err(InfoError::Dependency("! ".into()))
         );
     }
 }

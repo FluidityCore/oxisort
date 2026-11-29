@@ -46,6 +46,12 @@ From documentation or assumption; confirm on an install before relying on more.
   optional, `(?)` hidden optional, `~` required without affecting the load
   order), the mod name (may contain spaces), then an optional constraint
   `< <= = >= >` and a version. Versions are dot-separated numbers.
+- `+` prefix: official 2.1 mods use it (verified on 2.1.25:
+  `data/space-age/info.json` has `"+ quality >= 2.1.0"`), but its meaning
+  is not documented and not verified. The adapter treats it like `?`
+  (optional, loads first when active), so it never raises a missing
+  dependency. Entries with any other unknown prefix are skipped, so an id
+  never starts with a prefix.
 - Load order: the game decides it — dependencies first, then mods with no
   relation by name (natural order, ignoring case). The adapter's
   `game_decides_order` gives that name order; `src-tauri/src/game_order.rs`
