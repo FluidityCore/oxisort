@@ -27,7 +27,8 @@
       "zombiebuddy_not_installed": "ZombieBuddy не установлен в папке игры (нет {{detail}}), поэтому Java-моды не загрузятся. Запустите установщик ZombieBuddy.",
       "zombiebuddy_outdated": "ZombieBuddy в папке игры не совпадает с модом из Workshop (скорее всего, устарел). Запустите установщик ZombieBuddy ещё раз.",
       "java_mod_not_approved": "ZombieBuddy не одобрил Java-код этого мода ({{detail}}): игра остановится на его окне подтверждения.",
-      "java_mod_rejected": "ZombieBuddy отклонил Java-код этого мода ({{detail}}), поэтому он не загрузится."
+      "java_mod_rejected": "ZombieBuddy отклонил Java-код этого мода ({{detail}}), поэтому он не загрузится.",
+      "factorio_version_constraint": "Требуется {{detail}}, но активная версия не подходит."
     }
   }
 }

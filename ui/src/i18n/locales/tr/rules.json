@@ -59,7 +59,8 @@
       "zombiebuddy_not_installed": "ZombieBuddy kurulu değil",
       "zombiebuddy_outdated": "ZombieBuddy eski",
       "java_mod_not_approved": "Java kodu onaylanmadı",
-      "java_mod_rejected": "Java kodu reddedildi"
+      "java_mod_rejected": "Java kodu reddedildi",
+      "factorio_version_constraint": "Bağımlılık sürümü aralık dışında"
     }
   },
   "community": {
