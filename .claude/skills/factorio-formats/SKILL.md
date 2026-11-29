@@ -47,9 +47,10 @@ From documentation or assumption; confirm on an install before relying on more.
   order), the mod name (may contain spaces), then an optional constraint
   `< <= = >= >` and a version. Versions are dot-separated numbers.
 - Load order: the game decides it — dependencies first, then mods with no
-  relation by name (natural order, ignoring case). Oxisort reproduces it by
-  sorting the active list by name before core's sort, whose ties keep the
-  current order.
+  relation by name (natural order, ignoring case). The adapter's
+  `game_decides_order` gives that name order; `src-tauri/src/game_order.rs`
+  runs core's sort over it (ties keep the current order), and the UI can't
+  reorder the active list.
 - `factorio_version` must match the game's major.minor (it is mapped to
   `supported_versions`, so other versions get the generic warning).
 - `thumbnail.png` in an unpacked mod's folder is its preview (zipped mods

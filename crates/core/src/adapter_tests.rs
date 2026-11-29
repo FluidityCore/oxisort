@@ -112,6 +112,11 @@ fn default_adapter_keeps_external_ids_without_copy_preferences() {
 }
 
 #[test]
+fn default_adapter_lets_the_user_order_mods() {
+    assert_eq!(ExampleGame.game_decides_order(&["a".into()]), None);
+}
+
+#[test]
 fn default_adapter_has_no_patch_format() {
     assert!(ExampleGame.patches().is_none());
 }
