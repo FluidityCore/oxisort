@@ -22,16 +22,20 @@ type ModDndProps = {
   /** Every selected mod: dragging one of them drags them all. */
   selection: string[];
   dispatch: Dispatch<ModListAction>;
+  /** Nothing can be dragged (the game decides the load order). */
+  disabled?: boolean;
   children: ReactNode;
 };
 
 /** One drag context for both lists, so mods can be dragged between them. */
-export function ModDnd({ active, inactive, dividers, selection, dispatch, children }: ModDndProps) {
+export function ModDnd(props: ModDndProps) {
+  const { active, inactive, dividers, selection, dispatch, disabled, children } = props;
   const { t } = useTranslation();
   // How many mods the current drag carries; the overlay shows it when it is several.
   const [carrying, setCarrying] = useState(0);
   // A small distance keeps plain clicks (select) from starting a drag.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const noSensors = useSensors();
   const lists = { active, inactive, dividers };
 
   const onDragStart = ({ active: dragged }: DragStartEvent) =>
@@ -46,7 +50,7 @@ export function ModDnd({ active, inactive, dividers, selection, dispatch, childr
 
   return (
     <DndContext
-      sensors={sensors}
+      sensors={disabled ? noSensors : sensors}
       collisionDetection={closestCenter}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
