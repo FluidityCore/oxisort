@@ -38,6 +38,10 @@
   "update": {
     "available": "Oxisort {{version}}が利用可能です",
     "openRelease": "リリースを開く",
+    "installNow": "今すぐ更新",
+    "downloading": "アップデートをダウンロード中…",
+    "downloadingPercent": "アップデートをダウンロード中… {{percent}}%",
+    "installFailed": "Oxisort を更新できませんでした",
     "saveFailed": "更新設定を保存できませんでした",
     "checkFailed": "更新を確認できませんでした",
     "upToDate": "Oxisortは最新です"

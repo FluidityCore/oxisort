@@ -35,6 +35,10 @@
   "update": {
     "available": "Oxisort {{version}} 已推出",
     "openRelease": "開啟發行版本",
+    "installNow": "立即更新",
+    "downloading": "正在下載更新…",
+    "downloadingPercent": "正在下載更新… {{percent}}%",
+    "installFailed": "無法更新 Oxisort",
     "saveFailed": "無法儲存更新設定",
     "checkFailed": "無法檢查更新",
     "upToDate": "Oxisort 已是最新版本"

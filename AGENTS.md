@@ -63,6 +63,13 @@ registry.
 - Never use `any`. Named exports only. Functional components only.
 - Don't edit generated shadcn files in `ui/src/components/ui/` except for styling.
 
+**Installer tests**
+- Never install a test build under the real product name `Oxisort`: the NSIS installer remembers its folder in
+  `HKCU\Software\FluidityCore\Oxisort` and offers it to the user's next real install. A test install into a temp folder
+  left the user's Oxisort inside `%TEMP%`, and it vanished when the temp folder was cleaned.
+- Give test builds their own `productName` (e.g. `OxisortTest`) and install them outside `%TEMP%` and session scratchpads.
+- Uninstall them with their `uninstall.exe` (it also takes the folder out of the user's PATH); don't just delete the folder.
+
 ## RimSort reference
 
 - RimSort is a permitted reference (GPL-3.0). A local clone lives at
