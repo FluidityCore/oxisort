@@ -195,9 +195,11 @@ function DailyActions(props: ToolbarProps) {
         <RefreshCw /> {t("toolbar.rescan")}
       </Button>
       <Separator orientation="vertical" className="h-5 self-center" />
-      <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
-        <ArrowDownUp /> {t("toolbar.sort")}
-      </Button>
+      {!fixedOrder(props) && (
+        <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
+          <ArrowDownUp /> {t("toolbar.sort")}
+        </Button>
+      )}
       <SaveButton canSave={!busy && scan !== null} unsaved={props.unsaved} onSave={props.onSave} />
       <Separator orientation="vertical" className="h-5 self-center" />
       <GameMemoryMeter gameId={props.gameId} />
@@ -234,6 +236,11 @@ function ViewTabs({ view, onViewChange }: Pick<ToolbarProps, "view" | "onViewCha
       </TabsList>
     </Tabs>
   );
+}
+
+/** Whether the game decides the load order, so there is nothing to sort. */
+function fixedOrder(props: ToolbarProps): boolean {
+  return props.games.some((game) => game.id === gameOf(props.gameId) && game.fixed_order);
 }
 
 /** Mods and Log share Ctrl+L, which the tab's tooltip names. */

@@ -153,6 +153,7 @@
     "openPage": "ページを開く"
   },
   "listPanel": {
+    "gameDecidesOrder": "読み込み順はゲームが決めます。MODの有効化・無効化のみ行えます。",
     "addDividerLabel": "区切り線を追加",
     "addDivider": "区切り線",
     "search": "検索…"

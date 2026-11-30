@@ -2924,6 +2924,7 @@ dependencies = [
  "notify",
  "oxisort-bannerlord",
  "oxisort-core",
+ "oxisort-factorio",
  "oxisort-rimworld",
  "oxisort-steam",
  "oxisort-zomboid",
@@ -2978,6 +2979,19 @@ dependencies = [
  "serde_json",
  "specta",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "oxisort-factorio"
+version = "0.1.1"
+dependencies = [
+ "oxisort-adapter-kit",
+ "oxisort-core",
+ "oxisort-steam",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zip",
 ]
 
 [[package]]

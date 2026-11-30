@@ -59,7 +59,8 @@
       "zombiebuddy_not_installed": "ZombieBuddy não instalado",
       "zombiebuddy_outdated": "ZombieBuddy desatualizado",
       "java_mod_not_approved": "Código Java não aprovado",
-      "java_mod_rejected": "Código Java rejeitado"
+      "java_mod_rejected": "Código Java rejeitado",
+      "factorio_version_constraint": "Versão da dependência fora do intervalo"
     }
   },
   "community": {

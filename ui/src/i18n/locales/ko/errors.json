@@ -24,7 +24,8 @@
       "zombiebuddy_not_installed": "게임 폴더에 ZombieBuddy가 설치되어 있지 않아({{detail}} 없음) Java 모드가 로드되지 않습니다. ZombieBuddy 설치 프로그램을 실행하세요.",
       "zombiebuddy_outdated": "게임 폴더의 ZombieBuddy가 Workshop 모드와 다릅니다(오래된 버전일 가능성이 높음). ZombieBuddy 설치 프로그램을 다시 실행하세요.",
       "java_mod_not_approved": "ZombieBuddy가 이 모드의 Java 코드({{detail}})를 승인하지 않았습니다. 게임이 승인 대화 상자에서 멈춥니다.",
-      "java_mod_rejected": "ZombieBuddy가 이 모드의 Java 코드({{detail}})를 거부했으므로 로드되지 않습니다."
+      "java_mod_rejected": "ZombieBuddy가 이 모드의 Java 코드({{detail}})를 거부했으므로 로드되지 않습니다.",
+      "factorio_version_constraint": "{{detail}}이(가) 필요하지만 활성 버전이 조건을 충족하지 않습니다."
     }
   }
 }

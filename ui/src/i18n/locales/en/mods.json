@@ -167,6 +167,7 @@
     "openPage": "Open page"
   },
   "listPanel": {
+    "gameDecidesOrder": "The game decides the load order; you only enable and disable mods.",
     "addDividerLabel": "Add divider",
     "addDivider": "Divider",
     "search": "Search…"
