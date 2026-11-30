@@ -4,6 +4,7 @@ members = [
     "crates/adapter-kit",
     "crates/core",
     "crates/games/bannerlord",
+    "crates/games/factorio",
     "crates/games/rimworld",
     "crates/games/zomboid",
     "crates/platforms/gog",
@@ -22,6 +23,7 @@ repository = "https://github.com/FluidityCore/oxisort"
 oxisort-adapter-kit = { path = "crates/adapter-kit" }
 oxisort-core = { path = "crates/core" }
 oxisort-bannerlord = { path = "crates/games/bannerlord" }
+oxisort-factorio = { path = "crates/games/factorio" }
 oxisort-gog = { path = "crates/platforms/gog" }
 oxisort-rimworld = { path = "crates/games/rimworld" }
 oxisort-steam = { path = "crates/platforms/steam" }

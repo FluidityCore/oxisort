@@ -59,7 +59,8 @@
       "zombiebuddy_not_installed": "ZombieBuddy未インストール",
       "zombiebuddy_outdated": "ZombieBuddyが古い",
       "java_mod_not_approved": "Javaコード未承認",
-      "java_mod_rejected": "Javaコード拒否"
+      "java_mod_rejected": "Javaコード拒否",
+      "factorio_version_constraint": "依存MODのバージョンが範囲外"
     }
   },
   "community": {
