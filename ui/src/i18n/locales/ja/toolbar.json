@@ -80,6 +80,10 @@
   "rescan": "再スキャン",
   "sort": "並べ替え",
   "play": "プレイ",
+  "memory": {
+    "usage": "{{current}} · ピーク {{peak}}",
+    "label": "ゲームのメモリ使用量"
+  },
   "settings": "設定…",
   "myRules": "マイルール",
   "log": "ログ",
