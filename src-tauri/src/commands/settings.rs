@@ -27,6 +27,9 @@ pub struct GameInfo {
     pub file_conflicts: bool,
     /// Whether the game can test the mod list by itself (see `test_mod_list`).
     pub list_probe: bool,
+    /// Whether the game decides the load order, so the user only enables and
+    /// disables mods (see `GameAdapter::game_decides_order`).
+    pub fixed_order: bool,
 }
 
 impl GameInfo {
@@ -45,6 +48,7 @@ impl GameInfo {
             list_probe: adapter
                 .list_probe()
                 .is_some_and(|probe| private_data || !probe.needs_private_data()),
+            fixed_order: adapter.game_decides_order(&[]).is_some(),
         }
     }
 }

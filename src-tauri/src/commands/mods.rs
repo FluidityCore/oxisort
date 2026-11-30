@@ -84,7 +84,14 @@ pub(crate) fn sort_order(
     game_id: &str,
     active_ids: &[String],
 ) -> Result<Vec<String>, CommandError> {
-    let base = state.adapter(game_id)?.sort_rules();
+    let adapter = state.adapter(game_id)?;
+    let fixed = state.with_game(game_id, |game| {
+        crate::game_order::apply(adapter.as_ref(), &game.mods, active_ids)
+    })?;
+    if let Some(order) = fixed {
+        return Ok(order);
+    }
+    let base = adapter.sort_rules();
     let (active, rules) = state.with_game(game_id, |game| {
         (game.select_with_rules(active_ids), game.sort_rules(base))
     })?;
@@ -352,7 +359,7 @@ fn load_active(
         mod_copies::apply_entries(adapter, &ids, &mut report.mods);
     }
     mod_copies::apply_saved(base, game_id, &mut report.mods);
-    active
+    active.map(|ids| crate::game_order::apply(adapter, &report.mods, &ids).unwrap_or(ids))
 }
 
 /// Writes what the scan couldn't read, so a user report shows which folders failed.

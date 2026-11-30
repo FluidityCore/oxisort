@@ -427,6 +427,13 @@ pub trait GameAdapter: Send + Sync {
         HashMap::new()
     }
     fn sort_rules(&self) -> SortRules;
+    /// Set when the game decides the load order and the user only enables or
+    /// disables mods: `ids` in the order the game loads mods with no relation
+    /// between them, for [`crate::sort`] to place dependencies around.
+    /// `None` (the default) when the user orders mods.
+    fn game_decides_order(&self, _ids: &[String]) -> Option<Vec<String>> {
+        None
+    }
     /// Compare mod versions using this game's syntax. `None` means unknown or
     /// unsupported; core never guesses an ordering for free-form versions.
     fn compare_versions(&self, _installed: &str, _required: &str) -> Option<std::cmp::Ordering> {

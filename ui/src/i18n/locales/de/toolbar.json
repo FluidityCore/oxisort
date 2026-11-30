@@ -80,6 +80,10 @@
   "rescan": "Neu scannen",
   "sort": "Sortieren",
   "play": "Spielen",
+  "memory": {
+    "usage": "{{current}} · Spitze {{peak}}",
+    "label": "Arbeitsspeicher des Spiels"
+  },
   "settings": "Einstellungen…",
   "myRules": "Meine Regeln",
   "log": "Log",

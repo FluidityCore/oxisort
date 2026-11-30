@@ -80,6 +80,10 @@
   "rescan": "Réanalyser",
   "sort": "Trier",
   "play": "Jouer",
+  "memory": {
+    "usage": "{{current}} · pic {{peak}}",
+    "label": "Mémoire utilisée par le jeu"
+  },
   "settings": "Paramètres…",
   "myRules": "Mes règles",
   "log": "Journal",

@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use oxisort_bannerlord::Bannerlord;
 use oxisort_core::{GameAdapter, GamePaths, Mod, RuleSet, SortRules};
+use oxisort_factorio::Factorio;
 use oxisort_rimworld::RimWorld;
 use oxisort_zomboid::Zomboid;
 
@@ -12,9 +13,11 @@ use crate::error::CommandError;
 use crate::file_search::FileSearches;
 use crate::folder_stats::FolderStats;
 use crate::instances;
+use crate::memory::{self, Emitter};
 use crate::running::RunningGames;
 use crate::steamcmd::job::DownloadJob;
 use crate::todds::job::ToddsJob;
+use tauri::AppHandle;
 
 /// The last scan of a game, kept so sort and validate only need mod ids.
 pub struct LoadedGame {
@@ -117,7 +120,12 @@ pub enum StatsLookup {
 /// Every compiled game adapter, in the order the UI lists them. Adding a game
 /// is one line here.
 fn registry() -> Vec<Arc<dyn GameAdapter>> {
-    vec![Arc::new(RimWorld), Arc::new(Zomboid), Arc::new(Bannerlord)]
+    vec![
+        Arc::new(RimWorld),
+        Arc::new(Zomboid),
+        Arc::new(Bannerlord),
+        Arc::new(Factorio),
+    ]
 }
 
 pub struct AppState {
@@ -146,17 +154,26 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(config_dir: PathBuf) -> Self {
-        Self::build(config_dir, registry())
+        Self::build(config_dir, registry(), None)
+    }
+
+    /// A state whose running games report their memory use through `app`.
+    pub fn with_app(config_dir: PathBuf, app: AppHandle) -> Self {
+        Self::build(config_dir, registry(), Some(memory::tauri_emitter(app)))
     }
 
     /// A state with the given adapters instead of the registry's.
     #[cfg(test)]
     pub fn with_adapters(config_dir: PathBuf, adapters: Vec<Arc<dyn GameAdapter>>) -> Self {
-        Self::build(config_dir, adapters)
+        Self::build(config_dir, adapters, None)
     }
 
-    fn build(config_dir: PathBuf, registered: Vec<Arc<dyn GameAdapter>>) -> Self {
-        let running = RunningGames::new(&config_dir);
+    fn build(
+        config_dir: PathBuf,
+        registered: Vec<Arc<dyn GameAdapter>>,
+        emit: Option<Emitter>,
+    ) -> Self {
+        let running = RunningGames::new(&config_dir, emit);
         let game_ids = registered
             .iter()
             .map(|adapter| adapter.id().as_str().to_string())

@@ -59,7 +59,8 @@
       "zombiebuddy_not_installed": "ZombieBuddy not installed",
       "zombiebuddy_outdated": "ZombieBuddy outdated",
       "java_mod_not_approved": "Java code not approved",
-      "java_mod_rejected": "Java code rejected"
+      "java_mod_rejected": "Java code rejected",
+      "factorio_version_constraint": "Dependency version out of range"
     }
   },
   "community": {

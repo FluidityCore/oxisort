@@ -26,7 +26,8 @@
       "zombiebuddy_not_installed": "ZombieBuddy no está instalado en la carpeta del juego (falta {{detail}}), así que los mods Java no van a cargar. Ejecuta el instalador de ZombieBuddy.",
       "zombiebuddy_outdated": "El ZombieBuddy de la carpeta del juego no coincide con el mod del Workshop (probablemente está desactualizado). Vuelve a ejecutar el instalador de ZombieBuddy.",
       "java_mod_not_approved": "ZombieBuddy no aprobó el código Java de este mod ({{detail}}): el juego se detendrá en su diálogo de aprobación.",
-      "java_mod_rejected": "ZombieBuddy rechazó el código Java de este mod ({{detail}}), así que no va a cargar."
+      "java_mod_rejected": "ZombieBuddy rechazó el código Java de este mod ({{detail}}), así que no va a cargar.",
+      "factorio_version_constraint": "Necesita {{detail}}, y la versión activa no lo cumple."
     }
   }
 }
