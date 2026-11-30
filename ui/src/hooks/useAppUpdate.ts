@@ -1,18 +1,48 @@
 import { useEffect, useState } from "react";
 import { t } from "i18next";
+import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
 
 import { commands } from "@/bindings";
+import { describeError } from "@/lib/messages";
+
+/** What `install_app_update` reports while it downloads (`app-update-progress`). */
+interface UpdateProgress {
+  downloaded: number;
+  total: number | null;
+}
 
 let startupCheckStarted = false;
 
 function announce(latest: string): void {
   toast(t("app.update.available", { version: latest }), {
     action: {
+      label: t("app.update.installNow"),
+      onClick: () => void install(),
+    },
+    cancel: {
       label: t("app.update.openRelease"),
       onClick: () => void commands.openAppRelease(),
     },
   });
+}
+
+function progressText({ downloaded, total }: UpdateProgress): string {
+  if (!total) return t("app.update.downloading");
+  return t("app.update.downloadingPercent", { percent: Math.floor((downloaded / total) * 100) });
+}
+
+/** Downloads and installs the update; on success the app closes and restarts. */
+async function install(): Promise<void> {
+  const id = toast.loading(t("app.update.downloading"));
+  const unlisten = await listen<UpdateProgress>("app-update-progress", (event) => {
+    toast.loading(progressText(event.payload), { id });
+  });
+  const result = await commands.installAppUpdate();
+  unlisten();
+  if (result.status === "error") {
+    toast.error(t("app.update.installFailed"), { id, description: describeError(result.error) });
+  }
 }
 
 export function useStartupAppUpdate(): void {
