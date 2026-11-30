@@ -178,8 +178,8 @@ const NO_ACTIVE: string[] = [];
 const NO_MODS: ModsById = {};
 
 /** Every hook the mod manager screen needs, wired together. */
-function useModManager(gameId: string, onShowMissing: () => void) {
-  const list = useModList(gameId, onShowMissing);
+function useModManager(gameId: string, onShowMissing: () => void, fixedOrder: boolean) {
+  const list = useModList(gameId, onShowMissing, fixedOrder);
   const unsaved = hasUnsavedChanges(list.state);
   const unsavedGuard = useUnsavedGuard(unsaved);
   const rescan = () => unsavedGuard.guard(() => void list.scan());
@@ -277,6 +277,7 @@ function ModManager({
   const [view, setView] = useState<MainView>("mods");
   const [logTarget, setLogTarget] = useState<{ name: string; at: number } | null>(null);
   const showMissing = useCallback(() => setMissingOpen(true), []);
+  const fixedOrder = games.some((game) => game.id === gameOf(gameId) && game.fixed_order);
   const {
     state,
     dispatch,
@@ -308,7 +309,7 @@ function ModManager({
     lastSave,
     recentDays,
     ...discard
-  } = useModManager(gameId, showMissing);
+  } = useModManager(gameId, showMissing, fixedOrder);
   useLaunchLogNotice(gameId, launch.lastLaunch, (name) => {
     setLogTarget({ name, at: Date.now() });
     changeView("log");
@@ -493,6 +494,7 @@ function ModManager({
             lastSave={lastSave.ids}
             recentDays={recentDays.days}
             updates={updates.updates}
+            fixedOrder={fixedOrder}
           />
         )}
       </ViewErrorBoundary>
@@ -588,6 +590,7 @@ type BodyProps = {
   lastSave: ReadonlySet<string> | null;
   recentDays: number;
   updates: ModUpdate[];
+  fixedOrder: boolean;
 };
 
 function Body({ gameId, state, dispatch, onRescan, onSettings, ...missing }: BodyProps) {

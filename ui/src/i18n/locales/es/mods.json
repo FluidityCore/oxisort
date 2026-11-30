@@ -181,6 +181,7 @@
     "openPage": "Abrir página"
   },
   "listPanel": {
+    "gameDecidesOrder": "El juego decide el orden de carga; solo activas y desactivas mods.",
     "addDividerLabel": "Agregar divisor",
     "addDivider": "Divisor",
     "search": "Buscar…"

@@ -1205,6 +1205,11 @@ export type GameInfo = {
 	file_conflicts: boolean,
 	/**  Whether the game can test the mod list by itself (see `test_mod_list`). */
 	list_probe: boolean,
+	/**
+	 *  Whether the game decides the load order, so the user only enables and
+	 *  disables mods (see `GameAdapter::game_decides_order`).
+	 */
+	fixed_order: boolean,
 };
 
 /**  Where a game and its mods live on disk. */

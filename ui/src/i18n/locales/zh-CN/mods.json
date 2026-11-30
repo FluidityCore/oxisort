@@ -153,6 +153,7 @@
     "openPage": "打开页面"
   },
   "listPanel": {
+    "gameDecidesOrder": "加载顺序由游戏决定；你只需启用或停用模组。",
     "addDividerLabel": "添加分隔线",
     "addDivider": "分隔线",
     "search": "搜索…"

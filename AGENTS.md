@@ -22,6 +22,7 @@ crates/platforms/steam  # Steam detection shared by games
 crates/games/rimworld  # RimWorld adapter, implements GameAdapter
 crates/games/bannerlord  # Bannerlord adapter, implements GameAdapter
 crates/games/zomboid   # Project Zomboid adapter, implements GameAdapter
+crates/games/factorio  # Factorio adapter, implements GameAdapter
 crates/tools/steam-helper  # oxisort-steam-helper: MIT, the only Steamworks user
 src-tauri              # thin Tauri commands
 ui                     # React frontend
@@ -88,6 +89,7 @@ Skills live in `.claude/skills/`. Use them when they apply:
 - `rimworld-formats` — RimWorld file formats and paths (adapter reference)
 - `bannerlord-formats` — Bannerlord file formats and paths (adapter reference)
 - `zomboid-formats` — Project Zomboid file formats and paths (adapter reference)
+- `factorio-formats` — Factorio file formats and paths (adapter reference)
 - `core-module` — create a module in `core` or a game crate
 - `tauri-command` — expose backend logic to the frontend
 - `ui-component` — add or compose UI components
