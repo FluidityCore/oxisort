@@ -7,6 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use crate::error::CommandError;
+use crate::game_process;
+use crate::memory::{self, Emitter, GameMemory, MemoryEvent, PeakMeter};
 use crate::playtime::{self, Playtime};
 
 enum Process {
@@ -17,6 +19,9 @@ enum Process {
 struct RunningGame {
     process: Process,
     history: Option<(PathBuf, Playtime)>,
+    /// Process id found for an external game; a child's is its own.
+    pid: Option<u32>,
+    peak: PeakMeter,
 }
 
 impl RunningGame {
@@ -26,7 +31,7 @@ impl RunningGame {
                 Ok(status) => Some(status.is_none()),
                 Err(_) => None,
             },
-            Process::External(path) => Some(crate::game_process::executable_is_running(path)),
+            Process::External(path) => Some(game_process::executable_is_running(path)),
         };
         if let Some((dir, history)) = self.history.as_mut() {
             if alive.is_some() {
@@ -41,13 +46,63 @@ impl RunningGame {
         }
         alive == Some(true)
     }
+
+    fn new(process: Process, history: Option<(PathBuf, Playtime)>) -> Self {
+        Self {
+            process,
+            history,
+            pid: None,
+            peak: PeakMeter::default(),
+        }
+    }
+
+    /// The game's working set now, or `None` when it can't be read.
+    fn read_memory(&mut self) -> Option<u64> {
+        let known = match &self.process {
+            Process::Child(child) => Some(child.id()),
+            Process::External(_) => self.pid,
+        };
+        if let Some(bytes) = known.and_then(memory::working_set) {
+            return Some(bytes);
+        }
+        let Process::External(path) = &self.process else {
+            return None;
+        };
+        self.pid = game_process::running_pid(path);
+        self.pid.and_then(memory::working_set)
+    }
+
+    fn sample(&mut self, key: &str) -> Option<MemoryEvent> {
+        let bytes = self.read_memory()?;
+        Some(MemoryEvent::Sample(GameMemory {
+            game_id: key.into(),
+            bytes,
+            peak_bytes: self.peak.record(bytes),
+        }))
+    }
+}
+
+/// One pass of the monitor: forgets the games that closed, and reads the
+/// memory of those still running. Returns what to tell the UI.
+fn tick(games: &mut HashMap<String, RunningGame>) -> Vec<MemoryEvent> {
+    let mut events = Vec::new();
+    games.retain(|key, game| {
+        let alive = game.refresh();
+        if !alive {
+            events.push(MemoryEvent::Stopped(key.clone()));
+        }
+        alive
+    });
+    events.extend(games.iter_mut().filter_map(|(key, game)| game.sample(key)));
+    events
 }
 
 #[derive(Clone, Default)]
 pub struct RunningGames(Arc<Mutex<HashMap<String, RunningGame>>>);
 
 impl RunningGames {
-    pub fn new(base: &Path) -> Self {
+    /// `emit` gets the memory events of the games running; `None` skips them.
+    pub fn new(base: &Path, emit: Option<Emitter>) -> Self {
         playtime::recover(base);
         let running = Self::default();
         let weak = Arc::downgrade(&running.0);
@@ -57,8 +112,15 @@ impl RunningGames {
                 loop {
                     std::thread::sleep(Duration::from_secs(1));
                     let Some(shared) = weak.upgrade() else { break };
-                    if let Ok(mut games) = shared.lock() {
-                        games.retain(|_, game| game.refresh());
+                    let events = match shared.lock() {
+                        Ok(mut games) => tick(&mut games),
+                        Err(_) => Vec::new(),
+                    };
+                    drop(shared);
+                    for event in events {
+                        if let Some(emit) = &emit {
+                            emit(event);
+                        }
                     }
                 }
             });
@@ -117,7 +179,7 @@ impl RunningGames {
             }
             (dir, history)
         });
-        games.insert(key.into(), RunningGame { process, history });
+        games.insert(key.into(), RunningGame::new(process, history));
         Ok(())
     }
 
@@ -131,7 +193,7 @@ impl RunningGames {
                     let Some(shared) = running.upgrade() else {
                         break;
                     };
-                    if crate::game_process::executable_is_running(&executable) {
+                    if game_process::executable_is_running(&executable) {
                         let _ = Self(shared).insert(&key, Some(base.join(&key)), || {
                             Ok(Process::External(executable.clone()))
                         });
@@ -144,5 +206,25 @@ impl RunningGames {
         if let Err(error) = started {
             log::error!("Steam game monitor: {error}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_game_that_closed_is_forgotten_and_announced() {
+        let mut games = HashMap::new();
+        let gone = PathBuf::from("oxisort-no-such-game.exe");
+        games.insert(
+            "rimworld".to_string(),
+            RunningGame::new(Process::External(gone), None),
+        );
+        assert_eq!(
+            tick(&mut games),
+            vec![MemoryEvent::Stopped("rimworld".into())]
+        );
+        assert!(games.is_empty());
     }
 }

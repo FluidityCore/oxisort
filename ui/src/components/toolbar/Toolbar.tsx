@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { FileMenu } from "@/components/toolbar/FileMenu";
+import { GameMemoryMeter } from "@/components/toolbar/GameMemoryMeter";
 import { Breadcrumbs } from "@/components/library/Breadcrumbs";
 import { TitleBarMenus } from "@/components/window/WindowFrame";
 import { gameOf } from "@/lib/games";
@@ -199,6 +200,7 @@ function DailyActions(props: ToolbarProps) {
       </Button>
       <SaveButton canSave={!busy && scan !== null} unsaved={props.unsaved} onSave={props.onSave} />
       <Separator orientation="vertical" className="h-5 self-center" />
+      <GameMemoryMeter gameId={props.gameId} />
       <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
         <Play /> {t("toolbar.play")}
       </Button>
