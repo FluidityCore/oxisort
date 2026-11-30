@@ -80,6 +80,10 @@
   "rescan": "Yeniden tara",
   "sort": "Sırala",
   "play": "Oyna",
+  "memory": {
+    "usage": "{{current}} · en yüksek {{peak}}",
+    "label": "Oyunun kullandığı bellek"
+  },
   "settings": "Ayarlar…",
   "myRules": "Kurallarım",
   "log": "Günlük",

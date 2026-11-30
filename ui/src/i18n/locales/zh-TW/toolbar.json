@@ -80,6 +80,10 @@
   "rescan": "重新掃描",
   "sort": "排序",
   "play": "開始遊戲",
+  "memory": {
+    "usage": "{{current}} · 峰值 {{peak}}",
+    "label": "遊戲佔用的記憶體"
+  },
   "settings": "設定…",
   "myRules": "我的規則",
   "log": "日誌",

@@ -31,6 +31,7 @@ pub mod list_probe;
 pub mod log_analysis;
 pub mod log_watch;
 pub mod logs;
+pub mod memory;
 pub mod mod_actions;
 pub mod mod_copies;
 pub mod mod_exchange;
@@ -333,7 +334,7 @@ pub fn run() {
             };
             let diagnostic = settings::load_app(&config_dir).diagnostic_log;
             diagnostic_log::start(app.handle(), &config_dir, diagnostic);
-            app.manage(AppState::new(config_dir));
+            app.manage(AppState::with_app(config_dir, app.handle().clone()));
             if window_state::enabled() {
                 window_state::maximize_on_first_run(app)?;
             }
