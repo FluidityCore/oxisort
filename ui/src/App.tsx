@@ -410,7 +410,7 @@ function ModManager({
         unsaved={unsaved}
         onRescan={rescan}
         onModInstalled={rescan}
-        onModPortal={() => portal.setOpen(true)}
+        onModPortal={portal.show}
         onSort={() => void sortReview.request()}
         onSave={saveList}
         onSettings={openSettings}
@@ -537,8 +537,13 @@ function ModManager({
       />
       <SteamCmdDialog download={steamcmd} />
       <DownloadListDialog downloads={downloads} />
-      {portal.open && (
-        <PortalDialog gameId={gameId} onOpenChange={portal.setOpen} onInstalled={rescan} />
+      {portal.tab && (
+        <PortalDialog
+          gameId={gameId}
+          tab={portal.tab}
+          onOpenChange={(open) => !open && portal.show(null)}
+          onInstalled={rescan}
+        />
       )}
       {portal.dropping && <DropOverlay />}
       <GithubModsDialog github={github} />

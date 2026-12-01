@@ -59,5 +59,19 @@
       "File": "无法安装（{{detail}}）"
     }
   },
-  "dropOverlay": "松开以安装 .zip 文件"
+  "dropOverlay": "松开以安装 .zip 文件",
+  "menuUpdates": "门户更新…",
+  "tabs": {
+    "search": "搜索",
+    "updates": "更新"
+  },
+  "updates": {
+    "failed": "无法检查更新：{{detail}}",
+    "checking": "正在检查更新…",
+    "none": "你的所有模组都是最新的。",
+    "check": "检查更新",
+    "updateAll": "全部更新",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "更新"
+  }
 }

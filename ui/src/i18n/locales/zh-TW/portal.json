@@ -59,5 +59,19 @@
       "File": "無法安裝（{{detail}}）"
     }
   },
-  "dropOverlay": "放開以安裝 .zip 檔案"
+  "dropOverlay": "放開以安裝 .zip 檔案",
+  "menuUpdates": "入口網站更新…",
+  "tabs": {
+    "search": "搜尋",
+    "updates": "更新"
+  },
+  "updates": {
+    "failed": "無法檢查更新：{{detail}}",
+    "checking": "正在檢查更新…",
+    "none": "你的所有模組都是最新的。",
+    "check": "檢查更新",
+    "updateAll": "全部更新",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "更新"
+  }
 }

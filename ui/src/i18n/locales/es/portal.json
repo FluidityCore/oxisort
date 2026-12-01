@@ -59,5 +59,19 @@
       "File": "no se pudo instalar ({{detail}})"
     }
   },
-  "dropOverlay": "Suelta los archivos .zip para instalarlos"
+  "dropOverlay": "Suelta los archivos .zip para instalarlos",
+  "menuUpdates": "Actualizaciones del portal…",
+  "tabs": {
+    "search": "Buscar",
+    "updates": "Actualizaciones"
+  },
+  "updates": {
+    "failed": "No se pudo buscar actualizaciones: {{detail}}",
+    "checking": "Buscando actualizaciones…",
+    "none": "Todos tus mods están al día.",
+    "check": "Buscar actualizaciones",
+    "updateAll": "Actualizar todo",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Actualizar"
+  }
 }

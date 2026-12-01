@@ -2,7 +2,12 @@ import { t } from "i18next";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { commands } from "@/bindings";
+import {
+  commands,
+  type CommandError,
+  type InstalledMod,
+  type PortalInstall_Serialize,
+} from "@/bindings";
 import { describeError } from "@/lib/messages";
 import {
   fileLabel,
@@ -39,6 +44,16 @@ export async function installZips(
   return summary;
 }
 
+/** How a one-click install or update ended, and what it put in `mods` before that. */
+export type InstallEnd = {
+  kind: "done" | "needsSession" | "failed";
+  installed: InstalledMod[];
+};
+
+type InstallCall = Promise<
+  { status: "ok"; data: PortalInstall_Serialize } | { status: "error"; error: CommandError }
+>;
+
 /** The ways of installing from the portal: one click with the game's session, or dropped zips. */
 export function usePortalInstall(gameId: string, onInstalled: () => void) {
   const [busy, setBusy] = useState(false);
@@ -63,13 +78,13 @@ export function usePortalInstall(gameId: string, onInstalled: () => void) {
     else if (result.data.length > 0) await drop(result.data, expected);
   };
 
-  const install = async (name: string) => {
+  const run = async (call: () => InstallCall): Promise<InstallEnd> => {
     setBusy(true);
     try {
-      const result = await commands.portalInstall(gameId, name);
+      const result = await call();
       if (result.status === "error") {
         toast.error(describeError(result.error));
-        return;
+        return { kind: "failed", installed: [] };
       }
       const outcome = installOutcome(result.data);
       if (outcome.installed.length > 0) {
@@ -80,12 +95,28 @@ export function usePortalInstall(gameId: string, onInstalled: () => void) {
         setExpired(true);
         toast.warning(t("portal.sessionExpired"));
       }
+      return {
+        kind: outcome.kind === "done" ? "done" : "needsSession",
+        installed: outcome.installed,
+      };
     } finally {
       setBusy(false);
     }
   };
 
-  return { busy, dropped, expired, drop, choose, install, clearDropped: () => setDropped(null) };
+  const install = (name: string) => run(() => commands.portalInstall(gameId, name));
+  const update = (names: string[]) => run(() => commands.portalUpdate(gameId, names));
+
+  return {
+    busy,
+    dropped,
+    expired,
+    drop,
+    choose,
+    install,
+    update,
+    clearDropped: () => setDropped(null),
+  };
 }
 
 /** Rescans after the zips dropped on the main window are installed. */

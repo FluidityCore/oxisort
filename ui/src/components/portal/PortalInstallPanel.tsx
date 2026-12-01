@@ -1,7 +1,7 @@
 import { Check, LoaderCircle, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { PortalModDetails_Serialize } from "@/bindings";
+import type { InstallPlan_Serialize, PortalModDetails_Serialize } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import type { usePortalInstall } from "@/hooks/usePortalInstall";
 import { useOpenWebUrl } from "@/hooks/useModPages";
@@ -35,7 +35,7 @@ export function PortalInstallPanel({ details, install }: PanelProps) {
   if (session && !actions.expired) {
     return <OneClickInstall name={details.info.name} actions={actions} />;
   }
-  return <ZipsToDrop details={details} install={install} />;
+  return <ZipsToDrop plan={details.plan} install={install} />;
 }
 
 function OneClickInstall({
@@ -59,17 +59,24 @@ function OneClickInstall({
   );
 }
 
-function ZipsToDrop({ details, install }: PanelProps) {
+/** The zips of `plan` to get by hand, with a place to drop them and what came of it. */
+export function ZipsToDrop({
+  plan,
+  install,
+}: {
+  plan: InstallPlan_Serialize;
+  install: PortalInstallState;
+}) {
   const { t } = useTranslation();
   const { actions, hovering } = install;
-  const expected = details.plan.mods.map((mod) => mod.file_name);
+  const expected = plan.mods.map((mod) => mod.file_name);
   return (
     <section className="flex flex-col gap-3" data-testid="portal-zips">
       <h4 className="text-sm font-medium">{t("portal.noSession.title")}</h4>
       <p className="text-sm text-muted-foreground">
         {actions.expired ? t("portal.sessionExpired") : t("portal.noSession.explain")}
       </p>
-      <NeededList details={details} dropped={actions.dropped} />
+      <NeededList plan={plan} dropped={actions.dropped} />
       <div
         className={cn(
           "flex flex-col items-center gap-2 rounded-lg border-2 border-dashed p-4 text-center text-sm",
@@ -93,17 +100,17 @@ function ZipsToDrop({ details, install }: PanelProps) {
 }
 
 function NeededList({
-  details,
+  plan,
   dropped,
 }: {
-  details: PortalModDetails_Serialize;
+  plan: InstallPlan_Serialize;
   dropped: DropSummary | null;
 }) {
   const openUrl = useOpenWebUrl();
   const { t } = useTranslation();
   return (
     <ul className="flex flex-col gap-1" aria-label={t("portal.noSession.needed")}>
-      {neededZips(details.plan.mods).map(({ fileName, pageUrl }) => {
+      {neededZips(plan.mods).map(({ fileName, pageUrl }) => {
         const done = dropped !== null && !dropped.missing.includes(fileName);
         return (
           <li key={fileName} className="flex items-center gap-2 text-sm">
