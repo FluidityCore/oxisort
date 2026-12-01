@@ -59,5 +59,19 @@
       "File": "konnte nicht installiert werden ({{detail}})"
     }
   },
-  "dropOverlay": ".zip-Dateien ablegen, um sie zu installieren"
+  "dropOverlay": ".zip-Dateien ablegen, um sie zu installieren",
+  "menuUpdates": "Portal-Updates…",
+  "tabs": {
+    "search": "Suchen",
+    "updates": "Updates"
+  },
+  "updates": {
+    "failed": "Updates konnten nicht gesucht werden: {{detail}}",
+    "checking": "Suche nach Updates…",
+    "none": "Alle deine Mods sind auf dem neuesten Stand.",
+    "check": "Nach Updates suchen",
+    "updateAll": "Alle aktualisieren",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Aktualisieren"
+  }
 }

@@ -32,6 +32,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GithubMods } from "@/hooks/useGithubMods";
+import type { PortalTab } from "@/hooks/usePortalDialog";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
 import { SHORTCUTS } from "@/lib/shortcuts";
@@ -85,7 +86,7 @@ type ToolbarProps = ModExchangeProps & {
   replacements: Replacements;
   github: GithubMods;
   /** Opens the game's mod portal; the menu offers it only to games that have one. */
-  onModPortal: () => void;
+  onModPortal: (tab: PortalTab) => void;
   textures: ToddsRun;
 };
 

@@ -59,5 +59,19 @@
       "File": "설치할 수 없습니다 ({{detail}})"
     }
   },
-  "dropOverlay": ".zip 파일을 놓으면 설치합니다"
+  "dropOverlay": ".zip 파일을 놓으면 설치합니다",
+  "menuUpdates": "포털 업데이트…",
+  "tabs": {
+    "search": "검색",
+    "updates": "업데이트"
+  },
+  "updates": {
+    "failed": "업데이트를 확인할 수 없습니다: {{detail}}",
+    "checking": "업데이트 확인 중…",
+    "none": "모든 모드가 최신 상태입니다.",
+    "check": "업데이트 확인",
+    "updateAll": "모두 업데이트",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "업데이트"
+  }
 }

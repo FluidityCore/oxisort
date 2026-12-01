@@ -59,5 +59,19 @@
       "File": "installation impossible ({{detail}})"
     }
   },
-  "dropOverlay": "Déposez les fichiers .zip pour les installer"
+  "dropOverlay": "Déposez les fichiers .zip pour les installer",
+  "menuUpdates": "Mises à jour du portail…",
+  "tabs": {
+    "search": "Rechercher",
+    "updates": "Mises à jour"
+  },
+  "updates": {
+    "failed": "Impossible de chercher les mises à jour : {{detail}}",
+    "checking": "Recherche des mises à jour…",
+    "none": "Tous vos mods sont à jour.",
+    "check": "Rechercher des mises à jour",
+    "updateAll": "Tout mettre à jour",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Mettre à jour"
+  }
 }

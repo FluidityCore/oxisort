@@ -59,5 +59,19 @@
       "File": "インストールできませんでした ({{detail}})"
     }
   },
-  "dropOverlay": ".zip ファイルをドロップしてインストール"
+  "dropOverlay": ".zip ファイルをドロップしてインストール",
+  "menuUpdates": "ポータルの更新…",
+  "tabs": {
+    "search": "検索",
+    "updates": "更新"
+  },
+  "updates": {
+    "failed": "更新を確認できませんでした: {{detail}}",
+    "checking": "更新を確認中…",
+    "none": "すべての Mod は最新です。",
+    "check": "更新を確認",
+    "updateAll": "すべて更新",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "更新"
+  }
 }

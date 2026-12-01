@@ -59,5 +59,19 @@
       "File": "yüklenemedi ({{detail}})"
     }
   },
-  "dropOverlay": ".zip dosyalarını bırakarak yükleyin"
+  "dropOverlay": ".zip dosyalarını bırakarak yükleyin",
+  "menuUpdates": "Portal güncellemeleri…",
+  "tabs": {
+    "search": "Ara",
+    "updates": "Güncellemeler"
+  },
+  "updates": {
+    "failed": "Güncellemeler aranamadı: {{detail}}",
+    "checking": "Güncellemeler aranıyor…",
+    "none": "Tüm modlarınız güncel.",
+    "check": "Güncellemeleri denetle",
+    "updateAll": "Tümünü güncelle",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Güncelle"
+  }
 }

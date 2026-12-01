@@ -59,5 +59,19 @@
       "File": "couldn't be installed ({{detail}})"
     }
   },
-  "dropOverlay": "Drop the .zip files to install them"
+  "dropOverlay": "Drop the .zip files to install them",
+  "menuUpdates": "Portal updates…",
+  "tabs": {
+    "search": "Search",
+    "updates": "Updates"
+  },
+  "updates": {
+    "failed": "Couldn't look for updates: {{detail}}",
+    "checking": "Looking for updates…",
+    "none": "All your mods are up to date.",
+    "check": "Check for updates",
+    "updateAll": "Update all",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Update"
+  }
 }
