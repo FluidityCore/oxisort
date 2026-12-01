@@ -1,7 +1,8 @@
 //! A game's official mod portal (`GameInfo::mod_portal`) and dropped mod
 //! zips. Only Factorio has one today; other games get `Unavailable`.
 
-use tauri::State;
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
 
 use oxisort_factorio::portal::{DropReport, PortalSearchPage};
 
@@ -95,4 +96,31 @@ pub async fn install_dropped_mods(
     })
     .await
     .map_err(blocking_error)?
+}
+
+/// Asks for mod zips to hand to `install_dropped_mods`; empty if the user
+/// cancels. `OXISORT_DIALOG_PATH` (paths separated like `PATH`) stands in
+/// for the dialog in tests.
+#[tauri::command]
+#[specta::specta]
+pub async fn pick_mod_zips(app: AppHandle) -> Result<Vec<String>, CommandError> {
+    let picked = tauri::async_runtime::spawn_blocking(move || {
+        if let Some(paths) = std::env::var_os("OXISORT_DIALOG_PATH").filter(|v| !v.is_empty()) {
+            return std::env::split_paths(&paths).collect();
+        }
+        app.dialog()
+            .file()
+            .add_filter("Zip archive", &["zip"])
+            .blocking_pick_files()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|path| path.into_path().ok())
+            .collect::<Vec<_>>()
+    })
+    .await
+    .map_err(blocking_error)?;
+    Ok(picked
+        .into_iter()
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect())
 }
