@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry 不會再次顯示此代碼。請保存它：沒有它就無法編輯或刪除此清單。",
     "shareTagged": "分享清單（含標籤）",
     "includeComments": "包含評論",
+    "includePatches": "包含該實例的模組修補",
     "privateTitle": "已分享到 PrivateBin",
     "privateHelp": "上傳前加密。持有完整連結的任何人都可以在一週內開啟。請保留連結中 # 後面的金鑰。"
   },

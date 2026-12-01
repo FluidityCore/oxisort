@@ -2,8 +2,9 @@ import type { Dispatch } from "react";
 import { t } from "i18next";
 import { toast } from "sonner";
 
-import { commands, type ImportedList, type SharedList } from "@/bindings";
+import { commands, type ImportedList, type PatchImport, type SharedList } from "@/bindings";
 import { describeError } from "@/lib/messages";
+import { reportPatchImport } from "@/lib/patchImport";
 import { buildListReport } from "@/lib/modListReport";
 import { useSharedNotes, type SharedNotes } from "@/hooks/useSharedNotes";
 import { appendable, listToSave } from "@/state/modListReducer";
@@ -39,7 +40,8 @@ export function useModListFiles(
     importSave: () => importFile(context, commands.importSaveList),
     importLink: (link: string) => importLink(context, link),
     shareRentry: () => shareRentry(context),
-    shareAnnotated: (comments: boolean) => shareAnnotated(context, comments),
+    shareAnnotated: (comments: boolean, patches: boolean) =>
+      shareAnnotated(context, comments, patches),
     appendList: () => appendList(context),
     exportList: () => exportList(context),
     saveInto: () => saveInto(context),
@@ -81,15 +83,26 @@ async function importLink(context: ListContext, link: string): Promise<boolean> 
   }
   applyImport(context, result.data.list);
   await context.sharedNotes.stage(result.data, context.ready.notes);
+  activatePatchMod(context, result.data.patch_import);
   return true;
+}
+
+/** Reports the imported patches and activates their patch mod when the scan already has it. */
+function activatePatchMod({ ready, dispatch }: ListContext, report: PatchImport | null) {
+  reportPatchImport(report);
+  const id = report?.patch_mod_id;
+  if (!id) return;
+  if (ready && id in ready.mods) dispatch({ type: "activate", id });
+  else toast.info(t("patches.import.activate", { id }));
 }
 
 async function shareAnnotated(
   { gameId, ready }: ListContext,
   comments: boolean,
+  patches: boolean,
 ): Promise<SharedList | null> {
   if (!ready) return null;
-  const result = await commands.shareAnnotatedList(gameId, listToSave(ready), comments);
+  const result = await commands.shareAnnotatedList(gameId, listToSave(ready), comments, patches);
   if (result.status === "error") {
     toast.error(describeError(result.error));
     return null;
