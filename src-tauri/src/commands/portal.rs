@@ -1,0 +1,98 @@
+//! A game's official mod portal (`GameInfo::mod_portal`) and dropped mod
+//! zips. Only Factorio has one today; other games get `Unavailable`.
+
+use tauri::State;
+
+use oxisort_factorio::portal::{DropReport, PortalSearchPage};
+
+use crate::error::CommandError;
+use crate::portal_install::{self, PortalGame, PortalInstall, PortalModDetails};
+use crate::state::AppState;
+
+fn blocking_error(error: tauri::Error) -> CommandError {
+    CommandError::Internal(error.to_string())
+}
+
+/// One page (from 1, 50 per page) of portal mods matching `query` in name,
+/// title, author or summary; an empty query lists them by downloads. The
+/// portal's list is cached for a day; `refresh` fetches it again.
+#[tauri::command]
+#[specta::specta]
+pub async fn portal_search(
+    state: State<'_, AppState>,
+    game_id: String,
+    query: String,
+    page: u32,
+    refresh: bool,
+) -> Result<PortalSearchPage, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        portal_install::search(&base, &game, &query, page, refresh)
+    })
+    .await
+    .map_err(blocking_error)?
+}
+
+/// A portal mod's details, the release that fits the game, and the plan to
+/// install it (with its required dependencies).
+#[tauri::command]
+#[specta::specta]
+pub async fn portal_mod(
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+) -> Result<PortalModDetails, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        portal_install::details(&base, &game_id, &game, &name)
+    })
+    .await
+    .map_err(blocking_error)?
+}
+
+/// Whether the game holds a portal session, so `portal_install` can download.
+#[tauri::command]
+#[specta::specta]
+pub fn portal_session(state: State<'_, AppState>, game_id: String) -> Result<bool, CommandError> {
+    Ok(PortalGame::load(&state, &game_id)?.has_session())
+}
+
+/// Downloads `name` and its required dependencies with the game's portal
+/// session, installs and enables them. Rescan the game afterwards.
+#[tauri::command]
+#[specta::specta]
+pub async fn portal_install(
+    state: State<'_, AppState>,
+    game_id: String,
+    name: String,
+) -> Result<PortalInstall, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        portal_install::install(&base, &game_id, &game, &name)
+    })
+    .await
+    .map_err(blocking_error)?
+}
+
+/// Installs and enables the dropped files that are mod zips. `expected`
+/// holds the file names a plan still needed; the report says which are
+/// still missing. Rescan the game afterwards.
+#[tauri::command]
+#[specta::specta]
+pub async fn install_dropped_mods(
+    state: State<'_, AppState>,
+    game_id: String,
+    paths: Vec<String>,
+    expected: Vec<String>,
+) -> Result<DropReport, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        portal_install::install_dropped(&base, &game_id, &game, &paths, &expected)
+    })
+    .await
+    .map_err(blocking_error)?
+}

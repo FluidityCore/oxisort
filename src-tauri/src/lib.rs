@@ -41,6 +41,8 @@ pub mod mod_patches;
 pub mod mod_watch;
 pub mod no_version_warning;
 pub mod playtime;
+pub mod portal;
+pub mod portal_install;
 pub mod privatebin;
 pub mod process;
 pub mod remote_db;
@@ -89,10 +91,11 @@ use crate::commands::{
     app_update as app_update_commands, catalog as catalog_commands, community, conflicts, deletion,
     details, file_search as file_search_commands, files, game_process as game_process_commands,
     games, history as history_commands, ignored, install, instances as instance_commands,
-    integrity, launch, lists, logs as log_commands, mods, notes, recent_updates,
-    replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
-    steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
-    unsubscribe, updates, user_rules as user_rules_commands, workshop,
+    integrity, launch, lists, logs as log_commands, mods, notes, portal as portal_commands,
+    recent_updates, replacements as replacement_commands, saves as saves_commands,
+    settings as settings_commands, steamcmd as steamcmd_commands, subscribe,
+    todds as todds_commands, troubleshooting, unsubscribe, updates,
+    user_rules as user_rules_commands, workshop,
 };
 use crate::state::AppState;
 
@@ -196,6 +199,11 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             install::install_git,
             install::git_backed_mods,
             install::update_git_mod,
+            portal_commands::portal_search,
+            portal_commands::portal_mod,
+            portal_commands::portal_session,
+            portal_commands::portal_install,
+            portal_commands::install_dropped_mods,
             github_commands::github_releases,
             github_commands::github_mods,
             github_commands::github_install_release,
