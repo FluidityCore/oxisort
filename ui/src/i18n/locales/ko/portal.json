@@ -73,5 +73,15 @@
     "updateAll": "모두 업데이트",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "업데이트"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}}이(가) 다운로드 폴더에 저장되었습니다. 설치할까요?",
+    "install": "설치",
+    "ignore": "무시",
+    "settings": {
+      "title": "모드 다운로드",
+      "offer": "다운로드 폴더에 나타난 모드 설치 제안",
+      "help": "이 게임이 열려 있는 동안 Oxisort는 다운로드 폴더에서 모드 zip을 찾고, 설치하기 전에 먼저 물어봅니다. 확인 없이는 아무것도 설치되지 않으며 zip 파일은 다운로드 폴더에 그대로 남습니다."
+    }
   }
 }

@@ -73,5 +73,15 @@
     "updateAll": "Alle aktualisieren",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "Aktualisieren"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} ist in deinem Download-Ordner gelandet. Installieren?",
+    "install": "Installieren",
+    "ignore": "Ignorieren",
+    "settings": {
+      "title": "Mod-Downloads",
+      "offer": "Anbieten, Mods aus dem Download-Ordner zu installieren",
+      "help": "Solange dieses Spiel geöffnet ist, sucht Oxisort in deinem Download-Ordner nach Mod-Zips und fragt, bevor es eines installiert. Ohne deine Bestätigung wird nichts installiert, und die Zip-Datei bleibt im Download-Ordner."
+    }
   }
 }

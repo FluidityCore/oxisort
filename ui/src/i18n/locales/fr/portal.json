@@ -73,5 +73,15 @@
     "updateAll": "Tout mettre à jour",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "Mettre à jour"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} est arrivé dans votre dossier Téléchargements. L'installer ?",
+    "install": "Installer",
+    "ignore": "Ignorer",
+    "settings": {
+      "title": "Téléchargements de mods",
+      "offer": "Proposer d'installer les mods qui apparaissent dans Téléchargements",
+      "help": "Tant que ce jeu est ouvert, Oxisort cherche des zips de mods dans votre dossier Téléchargements et demande avant d'en installer un. Rien n'est installé sans votre confirmation, et le zip reste dans Téléchargements."
+    }
   }
 }

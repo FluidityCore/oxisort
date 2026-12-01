@@ -73,5 +73,15 @@
     "updateAll": "全部更新",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "更新"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} 出现在你的“下载”文件夹中。要安装吗？",
+    "install": "安装",
+    "ignore": "忽略",
+    "settings": {
+      "title": "模组下载",
+      "offer": "提示安装出现在“下载”文件夹中的模组",
+      "help": "此游戏打开期间，Oxisort 会在你的“下载”文件夹中查找模组 zip，并在安装前询问。未经你确认不会安装任何内容，zip 文件会保留在“下载”文件夹中。"
+    }
   }
 }
