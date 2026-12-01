@@ -74,8 +74,9 @@ pub struct ListProbe {
     pub windows: ProbeWindows,
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
-    /// name of the mod's folder.
-    pub loaded_pattern: &'static str,
+    /// name of the mod's folder. `None` when the game doesn't log them: the
+    /// test then can't say which mods of the list weren't loaded.
+    pub loaded_pattern: Option<&'static str>,
     /// Case-insensitive regular expressions for the log lines of a mod that
     /// turned itself off while loading; group 1 is the label the mod gives
     /// itself, group 2 its message.
@@ -115,7 +116,16 @@ impl ProbeWindows {
 pub struct ProbeMod {
     pub id: String,
     /// The mod's files, relative to the data folder, with their contents.
+    /// Empty when Oxisort doesn't ship the mod but needs the user to have it
+    /// installed: the test then refuses to start the game without it.
     pub files: Vec<(PathBuf, &'static str)>,
+}
+
+impl ProbeMod {
+    /// The user has to install the mod: Oxisort doesn't write it.
+    pub fn is_external(&self) -> bool {
+        self.files.is_empty()
+    }
 }
 
 /// How a list test knows the game reached the end of loading.
@@ -134,8 +144,10 @@ pub enum ProbeReady {
 pub enum ProbeLog {
     /// A file in the private data folder, relative to it.
     DataFile(PathBuf),
-    /// One file per run in [`GameAdapter::log_dir`]: the newest whose name
-    /// matches this regular expression, written since the game started.
+    /// One file per run in [`GameAdapter::log_dir`] of the game's own
+    /// folders, even when the test runs in a private data folder (the game
+    /// may keep its log in the shared one): the newest whose name matches
+    /// this regular expression, written since the game started.
     NewestInLogDir(&'static str),
 }
 

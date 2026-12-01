@@ -894,6 +894,8 @@ export type CommandError =
 	path: string,
 	message: string,
 } } | 
+/**  Testing a list needs this mod (by id), which the user hasn't installed. */
+{ kind: "ProbeModMissing"; detail: string } | 
 /**  The copy of this game (by id) that Oxisort started is still running. */
 { kind: "AlreadyRunning"; detail: string } | 
 /**  A download failed (no connection, timeout, HTTP error…). */
