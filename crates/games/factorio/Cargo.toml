@@ -12,6 +12,9 @@ oxisort-core.workspace = true
 oxisort-steam.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+# Checks downloads from the mod portal against their sha1.
+sha1 = { version = "0.10.6", default-features = false }
+specta.workspace = true
 thiserror = "2.0.21"
 # Same version and features as src-tauri's, so no new crate enters the lockfile.
 zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }

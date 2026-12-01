@@ -4,6 +4,7 @@
 //! a folder the user picks), the user data folder from `config-path.cfg` and
 //! `config.ini`, mod scanning (zipped and unpacked) and the active list
 //! (`mods/mod-list.json`). Registered in `src-tauri/src/state.rs`.
+//! [`portal`] browses and installs from the official mod portal.
 
 mod adapter;
 mod archive;
@@ -13,6 +14,7 @@ mod info;
 mod load_order;
 mod mod_list;
 mod paths;
+pub mod portal;
 mod scanner;
 mod version;
 
