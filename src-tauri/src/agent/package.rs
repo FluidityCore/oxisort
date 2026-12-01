@@ -1,5 +1,5 @@
 //! Whether Windows redirects the CLI's file writes, as it does for commands
-//! run from a packaged (MSIX) app such as Claude Desktop: new files under
+//! run from a packaged (MSIX) desktop app: new files under
 //! AppData land in the package's private copy
 //! (`%LOCALAPPDATA%\Packages\<package>\LocalCache\...`), so Oxisort and the
 //! game would never see them. Those commands don't get the package identity,
@@ -39,10 +39,10 @@ fn package_holding(packages: &Path, relative: &Path) -> Option<String> {
 /// Why the CLI refuses to run when `package` redirects its writes.
 pub(super) fn refusal(package: &str) -> String {
     format!(
-        "oxisort-cli is running inside the packaged Windows app {package} (for example Claude \
-         Desktop): Windows redirects the files it writes to a private copy, so Oxisort and the \
-         game would never see its changes, and it could read stale copies. Run it from a \
-         regular terminal instead, such as Claude Code or Codex in Windows Terminal."
+        "oxisort-cli is running inside the packaged Windows app {package}: Windows redirects \
+         the files it writes to a private copy, so Oxisort and the game would never see its \
+         changes, and it could read stale copies. Run it from a regular terminal instead, such \
+         as Windows Terminal."
     )
 }
 
