@@ -1,0 +1,63 @@
+{
+  "menu": "Mod portalı…",
+  "title": "Mod portalı",
+  "description": "Resmî mod portalında arayın ve bu oyun için mod yükleyin.",
+  "searchLabel": "Mod portalında ara",
+  "searchPlaceholder": "Ada, başlığa veya yazara göre ara",
+  "refresh": "Portal listesini yeniden yükle",
+  "loading": "Mod portalı listesi yükleniyor…",
+  "loadingHint": "İlk seferde listenin tamamı indirilir, bu biraz sürebilir.",
+  "searchFailed": "Mod portalına ulaşılamadı: {{detail}}",
+  "retry": "Yeniden dene",
+  "noResults": "Aramanıza uyan mod yok.",
+  "page": "Sayfa {{page}} / {{pages}} · {{total}} mod",
+  "previousPage": "Önceki sayfa",
+  "nextPage": "Sonraki sayfa",
+  "badge": {
+    "update": "Güncelleme var",
+    "installed": "v{{version}} yüklü"
+  },
+  "selectMod": "Ayrıntılarını görmek için bir mod seçin.",
+  "loadingDetails": "Mod ayrıntıları yükleniyor…",
+  "detailsFailed": "Mod yüklenemedi: {{detail}}",
+  "by": "yazar: {{owner}}",
+  "downloads": "{{amount}} indirme",
+  "openPage": "Mod portalında aç",
+  "chosenVersion": "Oyununuz için sürüm: {{version}}",
+  "noRelease": "Bu modun hiçbir sürümü oyununuzun sürümüne uymuyor.",
+  "missing": {
+    "NotOnPortal": "{{name}}, {{by}} için gerekli ama mod portalında yok.",
+    "NoCompatibleRelease": "{{name}}, {{by}} için gerekli ama hiçbir sürümü oyununuza uymuyor."
+  },
+  "conflict": "{{name}}, {{other}} ile birlikte çalışamaz.",
+  "required": "Yüklenecek dosyalar (bu mod ve gerektirdiği modlar)",
+  "replaces": "v{{version}} sürümünün yerine geçer",
+  "nothingToInstall": "Başka bir şey gerekmiyor: bu mod zaten yüklü.",
+  "install": "Yükle",
+  "installing": "Yükleniyor…",
+  "installingHint": "Mod ve gerektirdiği modlar indirilip yükleniyor.",
+  "installed": "Yüklendi: {{names}}",
+  "sessionExpired": "Oyunun mod portalı oturumu artık geçerli değil. Oyunda yeniden giriş yapın veya zip dosyalarını kendiniz ekleyin.",
+  "noSession": {
+    "title": "Gereken zip dosyaları",
+    "explain": "Mod portalından indirmek için portalda kendi hesabınız gerekir. Oyunda bir kez giriş yapın, Oxisort tek tıkla yükleyebilsin; ya da zip dosyalarını kendiniz indirip buraya bırakın.",
+    "needed": "Gereken zip dosyaları",
+    "openPage": "Sayfayı aç",
+    "done": "Yüklendi",
+    "drop": ".zip dosyalarını buraya bırakın",
+    "choose": "Dosya seç…"
+  },
+  "drop": {
+    "installed": "Yüklendi: {{names}}",
+    "notInstalled": "Yüklenmedi: {{files}}",
+    "stillMissing": "Hâlâ eksik: {{files}}",
+    "failedFile": "{{file}}: {{reason}}",
+    "error": {
+      "NotAZip": "zip dosyası değil",
+      "Broken": "dosya okunamıyor ({{detail}})",
+      "NotAMod": "geçerli bir mod değil ({{detail}})",
+      "File": "yüklenemedi ({{detail}})"
+    }
+  },
+  "dropOverlay": ".zip dosyalarını bırakarak yükleyin"
+}

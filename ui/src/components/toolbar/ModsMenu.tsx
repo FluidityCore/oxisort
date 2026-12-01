@@ -38,6 +38,9 @@ type ModsMenuProps = {
   onModInstalled: () => void;
   replacements: Replacements;
   github: GithubMods;
+  /** Whether the game has an official mod portal to search and install from. */
+  modPortal: boolean;
+  onModPortal: () => void;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   updatingAll: boolean;
@@ -67,6 +70,11 @@ export function ModsMenu(props: ModsMenuProps) {
             disabled={disabled}
             onGithub={(repo) => props.github.setTarget({ kind: "install", repo })}
           />
+          {props.modPortal && (
+            <MenubarItem disabled={disabled} onSelect={props.onModPortal}>
+              {t("portal.menu")}
+            </MenubarItem>
+          )}
           <MenubarSeparator />
           <MenubarItem disabled={disabled} onSelect={() => setReplacementsOpen(true)}>
             {t("toolbar.replacements")}

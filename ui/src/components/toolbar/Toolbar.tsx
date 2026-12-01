@@ -84,6 +84,8 @@ type ToolbarProps = ModExchangeProps & {
   downloadList: { count: number; onOpen: () => void };
   replacements: Replacements;
   github: GithubMods;
+  /** Opens the game's mod portal; the menu offers it only to games that have one. */
+  onModPortal: () => void;
   textures: ToddsRun;
 };
 
@@ -145,6 +147,8 @@ function ToolbarMenus(props: ToolbarProps) {
         onModInstalled={props.onModInstalled}
         replacements={props.replacements}
         github={props.github}
+        modPortal={props.games.some((game) => game.id === gameOf(props.gameId) && game.mod_portal)}
+        onModPortal={props.onModPortal}
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
         updatingAll={props.updatingAll}

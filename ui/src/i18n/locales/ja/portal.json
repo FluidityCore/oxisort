@@ -1,0 +1,63 @@
+{
+  "menu": "Mod ポータル…",
+  "title": "Mod ポータル",
+  "description": "公式の Mod ポータルを検索して、このゲーム用の Mod をインストールします。",
+  "searchLabel": "Mod ポータルを検索",
+  "searchPlaceholder": "名前、タイトル、作者で検索",
+  "refresh": "ポータルの一覧を再読み込み",
+  "loading": "Mod ポータルの一覧を読み込み中…",
+  "loadingHint": "初回は一覧全体をダウンロードするため、少し時間がかかることがあります。",
+  "searchFailed": "Mod ポータルに接続できませんでした: {{detail}}",
+  "retry": "再試行",
+  "noResults": "検索に一致する Mod はありません。",
+  "page": "{{page}} / {{pages}} ページ · {{total}} 件の Mod",
+  "previousPage": "前のページ",
+  "nextPage": "次のページ",
+  "badge": {
+    "update": "更新あり",
+    "installed": "v{{version}} をインストール済み"
+  },
+  "selectMod": "Mod を選ぶと詳細が表示されます。",
+  "loadingDetails": "Mod の詳細を読み込み中…",
+  "detailsFailed": "Mod を読み込めませんでした: {{detail}}",
+  "by": "作者: {{owner}}",
+  "downloads": "ダウンロード数 {{amount}}",
+  "openPage": "Mod ポータルで開く",
+  "chosenVersion": "お使いのゲーム用のバージョン: {{version}}",
+  "noRelease": "この Mod には、お使いのゲームのバージョンに合うリリースがありません。",
+  "missing": {
+    "NotOnPortal": "{{by}} には {{name}} が必要ですが、Mod ポータルにありません。",
+    "NoCompatibleRelease": "{{by}} には {{name}} が必要ですが、お使いのゲームに合うリリースがありません。"
+  },
+  "conflict": "{{name}} は {{other}} と同時に動作できません。",
+  "required": "インストールするファイル (この Mod と必要な Mod)",
+  "replaces": "v{{version}} を置き換えます",
+  "nothingToInstall": "ほかに必要なものはありません。この Mod はすでにインストール済みです。",
+  "install": "インストール",
+  "installing": "インストール中…",
+  "installingHint": "Mod と必要な Mod をダウンロードしてインストールしています。",
+  "installed": "インストールしました: {{names}}",
+  "sessionExpired": "ゲームの Mod ポータルへのログインが無効になりました。ゲームで再度ログインするか、zip ファイルを自分で追加してください。",
+  "noSession": {
+    "title": "必要な zip ファイル",
+    "explain": "Mod ポータルからのダウンロードには、ポータルのご自身のアカウントが必要です。ゲームで一度ログインすると Oxisort がワンクリックでインストールできます。または zip ファイルを自分でダウンロードして、ここにドロップしてください。",
+    "needed": "必要な zip ファイル",
+    "openPage": "ページを開く",
+    "done": "インストール済み",
+    "drop": ".zip ファイルをここにドロップ",
+    "choose": "ファイルを選択…"
+  },
+  "drop": {
+    "installed": "インストールしました: {{names}}",
+    "notInstalled": "インストールされなかったもの: {{files}}",
+    "stillMissing": "まだ足りないもの: {{files}}",
+    "failedFile": "{{file}}: {{reason}}",
+    "error": {
+      "NotAZip": "zip ファイルではありません",
+      "Broken": "ファイルを読み取れません ({{detail}})",
+      "NotAMod": "有効な Mod ではありません ({{detail}})",
+      "File": "インストールできませんでした ({{detail}})"
+    }
+  },
+  "dropOverlay": ".zip ファイルをドロップしてインストール"
+}

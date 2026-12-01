@@ -1,0 +1,63 @@
+{
+  "menu": "Mod portal…",
+  "title": "Mod portal",
+  "description": "Search the official mod portal and install mods for this game.",
+  "searchLabel": "Search the mod portal",
+  "searchPlaceholder": "Search by name, title or author",
+  "refresh": "Reload the portal list",
+  "loading": "Loading the mod portal list…",
+  "loadingHint": "The first time it downloads the whole list and can take a moment.",
+  "searchFailed": "The mod portal couldn't be reached: {{detail}}",
+  "retry": "Try again",
+  "noResults": "No mods match your search.",
+  "page": "Page {{page}} of {{pages}} · {{total}} mods",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "badge": {
+    "update": "Update available",
+    "installed": "Installed v{{version}}"
+  },
+  "selectMod": "Select a mod to see its details.",
+  "loadingDetails": "Loading mod details…",
+  "detailsFailed": "Couldn't load the mod: {{detail}}",
+  "by": "by {{owner}}",
+  "downloads": "{{amount}} downloads",
+  "openPage": "Open on the mod portal",
+  "chosenVersion": "Version for your game: {{version}}",
+  "noRelease": "No release of this mod fits your game version.",
+  "missing": {
+    "NotOnPortal": "{{name}} is required by {{by}} but isn't on the mod portal.",
+    "NoCompatibleRelease": "{{name}} is required by {{by}} but no release fits your game version."
+  },
+  "conflict": "{{name}} can't run together with {{other}}.",
+  "required": "Files to install (this mod and the mods it requires)",
+  "replaces": "replaces v{{version}}",
+  "nothingToInstall": "Nothing more is needed: this mod is already installed.",
+  "install": "Install",
+  "installing": "Installing…",
+  "installingHint": "Downloading and installing the mod and the mods it requires.",
+  "installed": "Installed: {{names}}",
+  "sessionExpired": "The game's mod portal login is no longer valid. Log in again in the game, or add the zip files yourself.",
+  "noSession": {
+    "title": "Zip files needed",
+    "explain": "Downloading from the mod portal needs your own account there. Log in once in the game and Oxisort can install with one click, or download the zip files yourself and drop them here.",
+    "needed": "Zip files needed",
+    "openPage": "Open page",
+    "done": "Installed",
+    "drop": "Drop the .zip files here",
+    "choose": "Choose files…"
+  },
+  "drop": {
+    "installed": "Installed: {{names}}",
+    "notInstalled": "Not installed: {{files}}",
+    "stillMissing": "Still missing: {{files}}",
+    "failedFile": "{{file}}: {{reason}}",
+    "error": {
+      "NotAZip": "not a zip file",
+      "Broken": "the file can't be read ({{detail}})",
+      "NotAMod": "not a valid mod ({{detail}})",
+      "File": "couldn't be installed ({{detail}})"
+    }
+  },
+  "dropOverlay": "Drop the .zip files to install them"
+}

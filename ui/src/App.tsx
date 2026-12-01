@@ -33,6 +33,8 @@ import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { DownloadListDialog } from "@/components/workshop/DownloadListDialog";
 import { ToddsDialog } from "@/components/textures/ToddsDialog";
 import { GithubModsDialog } from "@/components/github/GithubModsDialog";
+import { DropOverlay } from "@/components/portal/DropOverlay";
+import { PortalDialog } from "@/components/portal/PortalDialog";
 import { GithubReleaseDialog } from "@/components/github/GithubReleaseDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
@@ -49,6 +51,7 @@ import { gameOf } from "@/lib/games";
 import { useLaunchOnReady } from "@/hooks/useLaunchOnReady";
 import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
+import { useModPortal } from "@/hooks/useModPortal";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useLaunchLogNotice } from "@/hooks/useLaunchLogNotice";
@@ -278,6 +281,7 @@ function ModManager({
   const [logTarget, setLogTarget] = useState<{ name: string; at: number } | null>(null);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const fixedOrder = games.some((game) => game.id === gameOf(gameId) && game.fixed_order);
+  const hasPortal = games.some((game) => game.id === gameOf(gameId) && game.mod_portal);
   const {
     state,
     dispatch,
@@ -314,6 +318,7 @@ function ModManager({
     setLogTarget({ name, at: Date.now() });
     changeView("log");
   });
+  const portal = useModPortal(gameId, hasPortal, rescan);
   const listReady = state.status === "ready";
   /** The Files tab keeps its results while hidden, but a search still running stops. */
   function changeView(next: MainView) {
@@ -405,6 +410,7 @@ function ModManager({
         unsaved={unsaved}
         onRescan={rescan}
         onModInstalled={rescan}
+        onModPortal={() => portal.setOpen(true)}
         onSort={() => void sortReview.request()}
         onSave={saveList}
         onSettings={openSettings}
@@ -531,6 +537,10 @@ function ModManager({
       />
       <SteamCmdDialog download={steamcmd} />
       <DownloadListDialog downloads={downloads} />
+      {portal.open && (
+        <PortalDialog gameId={gameId} onOpenChange={portal.setOpen} onInstalled={rescan} />
+      )}
+      {portal.dropping && <DropOverlay />}
       <GithubModsDialog github={github} />
       <GithubReleaseDialog github={github} />
       {state.status === "ready" && (
