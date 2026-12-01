@@ -1,5 +1,6 @@
 import type { GameInfo, GamePaths_Serialize, GameSettings_Serialize } from "@/bindings";
 import { ConfigFolderSection } from "@/components/settings/ConfigFolderSection";
+import { DownloadsSection } from "@/components/settings/DownloadsSection";
 import { DatabasesSection } from "@/components/settings/DatabasesSection";
 import { GameFolderSection } from "@/components/settings/GameFolderSection";
 import { IntegritySection } from "@/components/settings/IntegritySection";
@@ -87,6 +88,7 @@ function GamePage({ gameId, settings, game, onCompareSaveChanged }: PageProps) {
       <LastSaveSection gameId={gameId} saved={settings} onChanged={onCompareSaveChanged} />
       <LoadTimesSection gameId={gameId} saved={settings} />
       <SavesBackupSection gameId={gameId} saved={settings} />
+      {game.mod_portal && <DownloadsSection gameId={gameId} saved={settings} />}
     </>
   );
 }

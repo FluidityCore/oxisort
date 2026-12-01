@@ -9,7 +9,9 @@ use oxisort_core::{
     ScanReport, SortRules, Tier,
 };
 
-use crate::{STEAM_APP_ID, checks, game_id, load_order, mod_list, paths, scanner, version};
+use crate::{
+    STEAM_APP_ID, checks, game_id, load_order, mod_list, paths, scanner, thumbnails, version,
+};
 
 pub struct Factorio;
 
@@ -38,6 +40,10 @@ impl GameAdapter for Factorio {
         scanner::scan(paths)
     }
 
+    fn cache_previews(&self, mods: &mut [Mod], cache_dir: &Path) {
+        thumbnails::cache(mods, cache_dir);
+    }
+
     /// `~` dependencies and version constraints other than `>=`, which core
     /// doesn't check for Factorio.
     fn install_issues(&self, paths: &GamePaths, active: &[Mod]) -> Vec<Issue> {
@@ -50,6 +56,11 @@ impl GameAdapter for Factorio {
         let mut issues = checks::missing_unordered(active, &installed);
         issues.extend(checks::broken_constraints(active));
         issues
+    }
+
+    /// mods.factorio.com, see [`crate::portal`].
+    fn has_mod_portal(&self) -> bool {
+        true
     }
 
     fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {

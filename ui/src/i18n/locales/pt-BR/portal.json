@@ -1,0 +1,87 @@
+{
+  "menu": "Portal de mods…",
+  "title": "Portal de mods",
+  "description": "Pesquise no portal oficial de mods e instale mods para este jogo.",
+  "searchLabel": "Pesquisar no portal de mods",
+  "searchPlaceholder": "Pesquisar por nome, título ou autor",
+  "refresh": "Recarregar a lista do portal",
+  "loading": "Carregando a lista do portal de mods…",
+  "loadingHint": "Na primeira vez, a lista inteira é baixada e pode levar um momento.",
+  "searchFailed": "Não foi possível acessar o portal de mods: {{detail}}",
+  "retry": "Tentar de novo",
+  "noResults": "Nenhum mod corresponde à pesquisa.",
+  "page": "Página {{page}} de {{pages}} · {{total}} mods",
+  "previousPage": "Página anterior",
+  "nextPage": "Próxima página",
+  "badge": {
+    "update": "Atualização disponível",
+    "installed": "Instalado v{{version}}"
+  },
+  "selectMod": "Escolha um mod para ver os detalhes.",
+  "loadingDetails": "Carregando os detalhes do mod…",
+  "detailsFailed": "Não foi possível carregar o mod: {{detail}}",
+  "by": "por {{owner}}",
+  "downloads": "{{amount}} downloads",
+  "openPage": "Abrir no portal de mods",
+  "chosenVersion": "Versão para o seu jogo: {{version}}",
+  "noRelease": "Nenhuma versão deste mod é compatível com a versão do seu jogo.",
+  "missing": {
+    "NotOnPortal": "{{name}} é exigido por {{by}}, mas não está no portal de mods.",
+    "NoCompatibleRelease": "{{name}} é exigido por {{by}}, mas nenhuma versão é compatível com o seu jogo."
+  },
+  "conflict": "{{name}} não pode funcionar junto com {{other}}.",
+  "required": "Arquivos a instalar (este mod e os mods que ele exige)",
+  "replaces": "substitui a v{{version}}",
+  "nothingToInstall": "Não é preciso mais nada: este mod já está instalado.",
+  "install": "Instalar",
+  "installing": "Instalando…",
+  "installingHint": "Baixando e instalando o mod e os mods que ele exige.",
+  "installed": "Instalado: {{names}}",
+  "sessionExpired": "O login do jogo no portal de mods não é mais válido. Entre de novo no jogo ou adicione os arquivos zip por conta própria.",
+  "noSession": {
+    "title": "Arquivos zip necessários",
+    "explain": "Baixar do portal de mods exige a sua própria conta lá. Entre uma vez no jogo e o Oxisort poderá instalar com um clique, ou baixe os arquivos zip por conta própria e solte-os aqui.",
+    "needed": "Arquivos zip necessários",
+    "openPage": "Abrir página",
+    "done": "Instalado",
+    "drop": "Solte os arquivos .zip aqui",
+    "choose": "Escolher arquivos…"
+  },
+  "drop": {
+    "installed": "Instalado: {{names}}",
+    "notInstalled": "Não instalados: {{files}}",
+    "stillMissing": "Ainda faltam: {{files}}",
+    "failedFile": "{{file}}: {{reason}}",
+    "error": {
+      "NotAZip": "não é um arquivo zip",
+      "Broken": "não foi possível ler o arquivo ({{detail}})",
+      "NotAMod": "não é um mod válido ({{detail}})",
+      "File": "não foi possível instalar ({{detail}})"
+    }
+  },
+  "dropOverlay": "Solte os arquivos .zip para instalá-los",
+  "menuUpdates": "Atualizações do portal…",
+  "tabs": {
+    "search": "Pesquisar",
+    "updates": "Atualizações"
+  },
+  "updates": {
+    "failed": "Não foi possível procurar atualizações: {{detail}}",
+    "checking": "Procurando atualizações…",
+    "none": "Todos os seus mods estão atualizados.",
+    "check": "Procurar atualizações",
+    "updateAll": "Atualizar tudo",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Atualizar"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} apareceu na sua pasta Downloads. Instalar?",
+    "install": "Instalar",
+    "ignore": "Ignorar",
+    "settings": {
+      "title": "Downloads de mods",
+      "offer": "Oferecer a instalação dos mods que aparecerem em Downloads",
+      "help": "Enquanto este jogo estiver aberto, o Oxisort procura zips de mods na sua pasta Downloads e pergunta antes de instalar um. Nada é instalado sem a sua confirmação, e o zip continua em Downloads."
+    }
+  }
+}

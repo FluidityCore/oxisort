@@ -7,6 +7,7 @@
   "unavailable": "無法使用：{{detail}}",
   "cycle": "循環相依：{{cycles}}",
   "alreadyRunning": "遊戲已在執行中。",
+  "probeModMissing": "測試清單需要先安裝模組 {{id}}：它會在遊戲載入完成時發出通知。請安裝後再測試。",
   "damagedGameFile": "{{path}} 已損壞，無法讀取：{{detail}}",
   "network": "下載失敗：{{detail}}",
   "internal": "發生未預期的錯誤：{{detail}}",

@@ -32,7 +32,7 @@ pub(crate) fn list_probe() -> ListProbe {
         crashed_pattern: None,
         windows: ProbeWindows::default(),
         // e.g. `LOG  : Mod          f:0> loading ProjectALifeNPCs` (checked on 42.22.2).
-        loaded_pattern: r"^LOG\s*:\s*Mod\s+f:\d+>\s*loading (.+?)\s*$",
+        loaded_pattern: Some(r"^LOG\s*:\s*Mod\s+f:\d+>\s*loading (.+?)\s*$"),
         // Java mods log it themselves, at any level (checked on 42.22.2), e.g.
         // `LOG  : General      f:0> [ViewpointHeadlightPlacement] Disabled after API error: …`
         // or `[TrueBallistics] ERROR True Ballistics disabled: a required game method is missing`.

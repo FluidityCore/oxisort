@@ -50,6 +50,7 @@
     "editCodeWarning": "O Rentry não mostrará este código de novo. Guarde-o: sem ele você não poderá editar nem excluir esta lista.",
     "shareTagged": "Compartilhar lista (com etiquetas)",
     "includeComments": "Incluir comentários",
+    "includePatches": "Incluir os patches de mods da instância",
     "privateTitle": "Compartilhado no PrivateBin",
     "privateHelp": "Criptografado antes do envio. Qualquer pessoa com o link completo pode abri-lo por uma semana. Mantenha a chave após # no link."
   },

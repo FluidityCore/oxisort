@@ -1,0 +1,87 @@
+{
+  "menu": "模组门户…",
+  "title": "模组门户",
+  "description": "在官方模组门户中搜索，并为此游戏安装模组。",
+  "searchLabel": "搜索模组门户",
+  "searchPlaceholder": "按名称、标题或作者搜索",
+  "refresh": "重新加载门户列表",
+  "loading": "正在加载模组门户列表…",
+  "loadingHint": "首次会下载完整列表，可能需要一些时间。",
+  "searchFailed": "无法连接模组门户：{{detail}}",
+  "retry": "重试",
+  "noResults": "没有符合搜索的模组。",
+  "page": "第 {{page}} / {{pages}} 页 · 共 {{total}} 个模组",
+  "previousPage": "上一页",
+  "nextPage": "下一页",
+  "badge": {
+    "update": "有可用更新",
+    "installed": "已安装 v{{version}}"
+  },
+  "selectMod": "选择一个模组以查看详情。",
+  "loadingDetails": "正在加载模组详情…",
+  "detailsFailed": "无法加载该模组：{{detail}}",
+  "by": "作者：{{owner}}",
+  "downloads": "{{amount}} 次下载",
+  "openPage": "在模组门户中打开",
+  "chosenVersion": "适用于你的游戏的版本：{{version}}",
+  "noRelease": "此模组没有适合你游戏版本的发布版本。",
+  "missing": {
+    "NotOnPortal": "{{by}} 需要 {{name}}，但它不在模组门户上。",
+    "NoCompatibleRelease": "{{by}} 需要 {{name}}，但没有适合你游戏版本的发布版本。"
+  },
+  "conflict": "{{name}} 无法与 {{other}} 同时运行。",
+  "required": "要安装的文件（此模组及其所需模组）",
+  "replaces": "将替换 v{{version}}",
+  "nothingToInstall": "无需其他操作：此模组已安装。",
+  "install": "安装",
+  "installing": "正在安装…",
+  "installingHint": "正在下载并安装该模组及其所需模组。",
+  "installed": "已安装：{{names}}",
+  "sessionExpired": "游戏在模组门户的登录已失效。请在游戏中重新登录，或自行添加 zip 文件。",
+  "noSession": {
+    "title": "需要的 zip 文件",
+    "explain": "从模组门户下载需要你自己的门户账号。在游戏中登录一次后，Oxisort 即可一键安装；你也可以自行下载 zip 文件并拖放到这里。",
+    "needed": "需要的 zip 文件",
+    "openPage": "打开页面",
+    "done": "已安装",
+    "drop": "将 .zip 文件拖放到这里",
+    "choose": "选择文件…"
+  },
+  "drop": {
+    "installed": "已安装：{{names}}",
+    "notInstalled": "未安装：{{files}}",
+    "stillMissing": "仍然缺少：{{files}}",
+    "failedFile": "{{file}}：{{reason}}",
+    "error": {
+      "NotAZip": "不是 zip 文件",
+      "Broken": "无法读取该文件（{{detail}}）",
+      "NotAMod": "不是有效的模组（{{detail}}）",
+      "File": "无法安装（{{detail}}）"
+    }
+  },
+  "dropOverlay": "松开以安装 .zip 文件",
+  "menuUpdates": "门户更新…",
+  "tabs": {
+    "search": "搜索",
+    "updates": "更新"
+  },
+  "updates": {
+    "failed": "无法检查更新：{{detail}}",
+    "checking": "正在检查更新…",
+    "none": "你的所有模组都是最新的。",
+    "check": "检查更新",
+    "updateAll": "全部更新",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "更新"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} 出现在你的“下载”文件夹中。要安装吗？",
+    "install": "安装",
+    "ignore": "忽略",
+    "settings": {
+      "title": "模组下载",
+      "offer": "提示安装出现在“下载”文件夹中的模组",
+      "help": "此游戏打开期间，Oxisort 会在你的“下载”文件夹中查找模组 zip，并在安装前询问。未经你确认不会安装任何内容，zip 文件会保留在“下载”文件夹中。"
+    }
+  }
+}

@@ -8,6 +8,7 @@ use tauri_plugin_dialog::DialogExt;
 use crate::error::CommandError;
 use crate::link_lists::{self, SharedList};
 use crate::mod_lists::{self, ImportedList};
+use crate::patch_sharing::{self, SharedPatch};
 use crate::shared_lists::LinkedList;
 use crate::state::AppState;
 use crate::{list_notes, privatebin, shared_lists};
@@ -46,7 +47,7 @@ pub async fn import_rentry_list(
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
     let base = state.config_dir.clone();
     let key = game_id.clone();
-    let imported = tauri::async_runtime::spawn_blocking(move || {
+    let mut imported = tauri::async_runtime::spawn_blocking(move || {
         let current = list_notes::load(&base, &key);
         shared_lists::import_link(&link, adapter.as_ref(), &current, |id| {
             installed.contains(id)
@@ -54,11 +55,17 @@ pub async fn import_rentry_list(
     })
     .await
     .map_err(|error| CommandError::Internal(error.to_string()))??;
+    let patches = std::mem::take(&mut imported.patches);
+    if !patches.is_empty() {
+        imported.patch_import = Some(patch_sharing::install_loaded(&state, &game_id, &patches)?);
+    }
     super::integrity::import_copies(&app, &state, &game_id, &imported.list.copy_ids)?;
     Ok(imported)
 }
 
-/// Shares the unsaved order with annotations, encrypted before upload.
+/// Shares the unsaved order with annotations, encrypted before upload. With
+/// `include_patches` the instance's mod patches travel in the list too, and
+/// its patch mod is left out of the mods: the receiver gets its own.
 #[tauri::command]
 #[specta::specta]
 pub async fn share_annotated_list(
@@ -66,14 +73,22 @@ pub async fn share_annotated_list(
     game_id: String,
     active: Vec<String>,
     include_comments: bool,
+    include_patches: bool,
 ) -> Result<SharedList, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let mods = state.with_game(&game_id, |game| game.mods.clone())?;
+    let (patches, active) = patches_to_share(&state, &game_id, include_patches, active)?;
     let base = state.config_dir.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let notes = list_notes::load(&base, &game_id);
-        let text =
-            shared_lists::export(adapter.as_ref(), &active, &mods, &notes, include_comments)?;
+        let text = shared_lists::export_with_patches(
+            adapter.as_ref(),
+            &active,
+            &mods,
+            &notes,
+            include_comments,
+            patches,
+        )?;
         let url = privatebin::upload(&privatebin::server(), &text)?;
         Ok(SharedList {
             url,
@@ -82,6 +97,26 @@ pub async fn share_annotated_list(
     })
     .await
     .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// The instance's patches when they are to be shared, and `active` without its patch mod then.
+fn patches_to_share(
+    state: &AppState,
+    key: &str,
+    include: bool,
+    mut active: Vec<String>,
+) -> Result<(Vec<SharedPatch>, Vec<String>), CommandError> {
+    if !include {
+        return Ok((Vec::new(), active));
+    }
+    let exported = patch_sharing::export(state, key)?;
+    if let Some(patch_mod) = exported
+        .patch_mod_id
+        .filter(|_| !exported.patches.is_empty())
+    {
+        active.retain(|id| *id != patch_mod);
+    }
+    Ok((exported.patches, active))
 }
 
 /// Imports Steam collection children by installed Workshop metadata and catalog ids.

@@ -19,6 +19,8 @@ use crate::error::CommandError;
 use crate::instances::{self, Instance, Seed};
 use crate::list_notes::ListNotes;
 use crate::mod_lists::{self, ImportedList};
+use crate::mod_patches::Context as PatchContext;
+use crate::patch_sharing::{self, PatchImport};
 use crate::settings::write_json;
 use crate::shared_lists::{self, LinkedList, NoteConflict};
 use crate::{active_list, link_lists, saves, separate_version};
@@ -66,6 +68,9 @@ pub struct PendingImport {
     pub missing_count: u32,
     pub notes: ListNotes,
     pub conflicts: Vec<NoteConflict>,
+    /// What installing the list's mod patches did; lists from before they were shared have none.
+    #[serde(default)]
+    pub patch_import: PatchImport,
 }
 
 /// Reads the list `source` names, matching it with the installed mods.
@@ -97,20 +102,25 @@ fn plain(list: ImportedList) -> LinkedList {
         list,
         notes: ListNotes::default(),
         conflicts: Vec::new(),
+        patches: Vec::new(),
+        patch_import: None,
     }
 }
 
-/// Makes the instance `name` with the folders of `from` and `imported` as its list.
+/// Makes the instance `name` with the folders of `from` and `imported` as its
+/// list. The list's patches go into the new instance's patch mod, matched
+/// against the mods in `source`, the scan of `from`.
 pub fn create(
     base: &Path,
     adapter: &dyn GameAdapter,
     name: &str,
     from: &str,
     imported: &LinkedList,
+    source: &PatchContext,
 ) -> Result<Instance, CommandError> {
     let seed = Seed::Paths { from: from.into() };
     let instance = separate_version::create(base, adapter, name, &seed)?;
-    if let Err(error) = save_list(base, adapter, &instance.key, imported) {
+    if let Err(error) = save_list(base, adapter, &instance.key, imported, source) {
         let _ = instances::delete(base, &instance.key);
         return Err(error);
     }
@@ -122,12 +132,18 @@ fn save_list(
     adapter: &dyn GameAdapter,
     key: &str,
     imported: &LinkedList,
+    source: &PatchContext,
 ) -> Result<(), CommandError> {
-    let entries = entries(adapter, &imported.list);
+    let mut entries = entries(adapter, &imported.list);
     if entries.is_empty() {
         return Err(CommandError::Unavailable("the list has no mods".into()));
     }
-    active_list::assign(base, key, entries)?;
+    active_list::assign(base, key, entries.clone())?;
+    let patch_import = patch_sharing::install(adapter, base, key, source, &imported.patches);
+    if let Some(id) = &patch_import.patch_mod_id {
+        entries.push(id.clone());
+        active_list::assign(base, key, entries)?;
+    }
     let list = &imported.list;
     write_json(
         &base.join(key).join(PENDING),
@@ -136,6 +152,7 @@ fn save_list(
             missing_count: count(&list.missing),
             notes: imported.notes.clone(),
             conflicts: imported.conflicts.clone(),
+            patch_import,
         },
     )
 }
@@ -203,6 +220,19 @@ mod tests {
         .unwrap()
     }
 
+    /// A scan of the source instance that found no mods.
+    fn no_mods() -> PatchContext {
+        PatchContext {
+            paths: GamePaths {
+                game_dir: PathBuf::new(),
+                mod_roots: vec![],
+                config_dir: None,
+            },
+            mods: vec![],
+            version: None,
+        }
+    }
+
     fn keys(base: &Path) -> Vec<String> {
         instances::list(base, GAME)
             .into_iter()
@@ -218,7 +248,15 @@ mod tests {
             ..GameSettings::default()
         };
         save(&base, GAME, &source).unwrap();
-        let made = create(&base, &RimWorld, "Shared", GAME, &shared(SHARED)).unwrap();
+        let made = create(
+            &base,
+            &RimWorld,
+            "Shared",
+            GAME,
+            &shared(SHARED),
+            &no_mods(),
+        )
+        .unwrap();
         let own = active_list::saved(&base, &made.key).unwrap().unwrap();
         assert_eq!(own.ids.unwrap(), ["Ludeon.RimWorld", "test.gone"]);
         assert_eq!(
@@ -231,7 +269,15 @@ mod tests {
     #[test]
     fn notes_wait_in_the_instance_until_they_are_taken_once() {
         let base = temp("pending");
-        let made = create(&base, &RimWorld, "Shared", GAME, &shared(SHARED)).unwrap();
+        let made = create(
+            &base,
+            &RimWorld,
+            "Shared",
+            GAME,
+            &shared(SHARED),
+            &no_mods(),
+        )
+        .unwrap();
         let pending = take_pending(&base, &made.key).unwrap().unwrap();
         assert_eq!((pending.active_count, pending.missing_count), (1, 1));
         assert_eq!(
@@ -254,7 +300,7 @@ mod tests {
             missing: vec!["Workshop 7".into()],
             copy_ids: vec![],
         });
-        let made = create(&base, &RimWorld, "Collection", GAME, &list).unwrap();
+        let made = create(&base, &RimWorld, "Collection", GAME, &list, &no_mods()).unwrap();
         let own = active_list::saved(&base, &made.key).unwrap().unwrap();
         assert_eq!(own.ids.unwrap(), ["ludeon.rimworld", "Workshop 7"]);
     }
@@ -304,7 +350,7 @@ mod tests {
             missing: vec![],
             copy_ids: vec![],
         });
-        assert!(create(&base, &RimWorld, "Empty", GAME, &empty).is_err());
+        assert!(create(&base, &RimWorld, "Empty", GAME, &empty, &no_mods()).is_err());
         assert_eq!(keys(&base), [GAME]);
         assert!(!base.join("rimworld@empty").exists());
     }
@@ -314,15 +360,33 @@ mod tests {
         let base = temp("refused");
         instances::create(&base, GAME, "Taken", &Seed::Empty).unwrap();
         let list = shared(SHARED);
-        assert!(create(&base, &RimWorld, "taken", GAME, &list).is_err());
-        assert!(create(&base, &RimWorld, "Other", "rimworld@missing", &list).is_err());
+        assert!(create(&base, &RimWorld, "taken", GAME, &list, &no_mods()).is_err());
+        assert!(
+            create(
+                &base,
+                &RimWorld,
+                "Other",
+                "rimworld@missing",
+                &list,
+                &no_mods()
+            )
+            .is_err()
+        );
         assert_eq!(keys(&base), [GAME, "rimworld@taken"]);
     }
 
     #[test]
     fn a_clone_of_a_new_instance_does_not_copy_the_pending_review() {
         let base = temp("clone");
-        let made = create(&base, &RimWorld, "Shared", GAME, &shared(SHARED)).unwrap();
+        let made = create(
+            &base,
+            &RimWorld,
+            "Shared",
+            GAME,
+            &shared(SHARED),
+            &no_mods(),
+        )
+        .unwrap();
         let seed = Seed::Clone {
             from: made.key.clone(),
         };

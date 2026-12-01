@@ -146,3 +146,22 @@ fn conflicts_do_not_prevent_applying_other_notes_and_empty_notes_never_clear_own
     assert_eq!(result.notes.mods["b"].color.as_deref(), Some("green"));
     assert_eq!(current, notes());
 }
+
+#[test]
+fn lists_shared_before_patches_existed_still_import_and_new_ones_say_nothing_without_them() {
+    let old = r#"{"version":1,"game_id":"rimworld","mods":[{"id":"a"},{"id":"b"}]}"#;
+    let result = shared_lists::import(old, &RimWorld, &ListNotes::default(), |_| true).unwrap();
+    assert_eq!(result.list.active, ["a", "b"]);
+    assert!(result.patches.is_empty());
+    assert!(!export(true).contains("patches"));
+}
+
+#[test]
+fn shared_patches_come_back_with_their_targets_canonicalised() {
+    let text = r#"{"version":1,"game_id":"rimworld","mods":[{"id":"a"}],
+        "patches":[{"title":"Cheaper","targets":[{"id":"Test.Mod.A","name":"A"}],"operations":"<li/>"}]}"#;
+    let result = shared_lists::import(text, &RimWorld, &ListNotes::default(), |_| true).unwrap();
+    assert_eq!(result.patches.len(), 1);
+    assert_eq!(result.patches[0].targets[0].id, "test.mod.a");
+    assert!(result.patch_import.is_none());
+}

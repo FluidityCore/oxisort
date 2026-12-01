@@ -101,7 +101,9 @@ impl GameAdapter for Bannerlord {
             // `[21:25:55.244] LoadWithFullPath  subModulePath = ..\..\Modules\SandBox/SubModule.xml `
             // names the folder, not the id. The game logs it for every module it
             // finds, listed or not, so a listed module missing here wasn't found.
-            loaded_pattern: r"^\[[\d:.]+\]\s*LoadWithFullPath\s+subModulePath\s*=.*?(?P<folder>[^\\/]+)[\\/]SubModule\.xml\s*$",
+            loaded_pattern: Some(
+                r"^\[[\d:.]+\]\s*LoadWithFullPath\s+subModulePath\s*=.*?(?P<folder>[^\\/]+)[\\/]SubModule\.xml\s*$",
+            ),
             disabled_patterns: &[],
         })
     }

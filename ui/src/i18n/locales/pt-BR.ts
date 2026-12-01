@@ -28,6 +28,7 @@ import instances from "./pt-BR/instances.json";
 import appearance from "./pt-BR/appearance.json";
 import editor from "./pt-BR/editor.json";
 import patches from "./pt-BR/patches.json";
+import portal from "./pt-BR/portal.json";
 
 /** Brazilian Portuguese. Must define exactly the keys of `en`. */
 export const ptBR = defineLocale<"one" | "many" | "other">()({
@@ -60,4 +61,5 @@ export const ptBR = defineLocale<"one" | "many" | "other">()({
   appearance,
   editor,
   patches,
+  portal,
 });

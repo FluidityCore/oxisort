@@ -1,0 +1,87 @@
+{
+  "menu": "Mod-Portal…",
+  "title": "Mod-Portal",
+  "description": "Durchsuche das offizielle Mod-Portal und installiere Mods für dieses Spiel.",
+  "searchLabel": "Mod-Portal durchsuchen",
+  "searchPlaceholder": "Nach Name, Titel oder Autor suchen",
+  "refresh": "Portalliste neu laden",
+  "loading": "Liste des Mod-Portals wird geladen…",
+  "loadingHint": "Beim ersten Mal wird die gesamte Liste heruntergeladen, das kann einen Moment dauern.",
+  "searchFailed": "Das Mod-Portal ist nicht erreichbar: {{detail}}",
+  "retry": "Erneut versuchen",
+  "noResults": "Keine Mods passen zur Suche.",
+  "page": "Seite {{page}} von {{pages}} · {{total}} Mods",
+  "previousPage": "Vorherige Seite",
+  "nextPage": "Nächste Seite",
+  "badge": {
+    "update": "Update verfügbar",
+    "installed": "Installiert v{{version}}"
+  },
+  "selectMod": "Wähle einen Mod, um Details zu sehen.",
+  "loadingDetails": "Moddetails werden geladen…",
+  "detailsFailed": "Der Mod konnte nicht geladen werden: {{detail}}",
+  "by": "von {{owner}}",
+  "downloads": "{{amount}} Downloads",
+  "openPage": "Im Mod-Portal öffnen",
+  "chosenVersion": "Version für dein Spiel: {{version}}",
+  "noRelease": "Keine Version dieses Mods passt zu deiner Spielversion.",
+  "missing": {
+    "NotOnPortal": "{{name}} wird von {{by}} benötigt, ist aber nicht im Mod-Portal.",
+    "NoCompatibleRelease": "{{name}} wird von {{by}} benötigt, aber keine Version passt zu deiner Spielversion."
+  },
+  "conflict": "{{name}} kann nicht zusammen mit {{other}} laufen.",
+  "required": "Zu installierende Dateien (dieser Mod und die Mods, die er benötigt)",
+  "replaces": "ersetzt v{{version}}",
+  "nothingToInstall": "Nichts weiter nötig: Dieser Mod ist bereits installiert.",
+  "install": "Installieren",
+  "installing": "Wird installiert…",
+  "installingHint": "Der Mod und die benötigten Mods werden heruntergeladen und installiert.",
+  "installed": "Installiert: {{names}}",
+  "sessionExpired": "Die Anmeldung des Spiels beim Mod-Portal ist nicht mehr gültig. Melde dich im Spiel erneut an oder füge die Zip-Dateien selbst hinzu.",
+  "noSession": {
+    "title": "Benötigte Zip-Dateien",
+    "explain": "Zum Herunterladen vom Mod-Portal brauchst du dort ein eigenes Konto. Melde dich einmal im Spiel an, dann kann Oxisort mit einem Klick installieren – oder lade die Zip-Dateien selbst herunter und ziehe sie hierher.",
+    "needed": "Benötigte Zip-Dateien",
+    "openPage": "Seite öffnen",
+    "done": "Installiert",
+    "drop": ".zip-Dateien hier ablegen",
+    "choose": "Dateien auswählen…"
+  },
+  "drop": {
+    "installed": "Installiert: {{names}}",
+    "notInstalled": "Nicht installiert: {{files}}",
+    "stillMissing": "Es fehlen noch: {{files}}",
+    "failedFile": "{{file}}: {{reason}}",
+    "error": {
+      "NotAZip": "keine Zip-Datei",
+      "Broken": "Datei nicht lesbar ({{detail}})",
+      "NotAMod": "kein gültiger Mod ({{detail}})",
+      "File": "konnte nicht installiert werden ({{detail}})"
+    }
+  },
+  "dropOverlay": ".zip-Dateien ablegen, um sie zu installieren",
+  "menuUpdates": "Portal-Updates…",
+  "tabs": {
+    "search": "Suchen",
+    "updates": "Updates"
+  },
+  "updates": {
+    "failed": "Updates konnten nicht gesucht werden: {{detail}}",
+    "checking": "Suche nach Updates…",
+    "none": "Alle deine Mods sind auf dem neuesten Stand.",
+    "check": "Nach Updates suchen",
+    "updateAll": "Alle aktualisieren",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Aktualisieren"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} ist in deinem Download-Ordner gelandet. Installieren?",
+    "install": "Installieren",
+    "ignore": "Ignorieren",
+    "settings": {
+      "title": "Mod-Downloads",
+      "offer": "Anbieten, Mods aus dem Download-Ordner zu installieren",
+      "help": "Solange dieses Spiel geöffnet ist, sucht Oxisort in deinem Download-Ordner nach Mod-Zips und fragt, bevor es eines installiert. Ohne deine Bestätigung wird nichts installiert, und die Zip-Datei bleibt im Download-Ordner."
+    }
+  }
+}

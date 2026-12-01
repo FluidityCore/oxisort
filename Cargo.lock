@@ -2967,7 +2967,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aes-gcm",
  "bs58",
@@ -3006,7 +3006,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-adapter-kit"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "oxisort-core",
  "oxisort-steam",
@@ -3014,7 +3014,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-bannerlord"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "oxisort-adapter-kit",
  "oxisort-core",
@@ -3027,7 +3027,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "petgraph",
  "serde",
@@ -3038,27 +3038,29 @@ dependencies = [
 
 [[package]]
 name = "oxisort-factorio"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "oxisort-adapter-kit",
  "oxisort-core",
  "oxisort-steam",
  "serde",
  "serde_json",
+ "sha1",
+ "specta",
  "thiserror 2.0.21",
  "zip",
 ]
 
 [[package]]
 name = "oxisort-gog"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "winreg",
 ]
 
 [[package]]
 name = "oxisort-rimworld"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "flate2",
  "oxisort-adapter-kit",
@@ -3074,14 +3076,14 @@ dependencies = [
 
 [[package]]
 name = "oxisort-steam"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "winreg",
 ]
 
 [[package]]
 name = "oxisort-steam-helper"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3091,7 +3093,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-zomboid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "oxisort-adapter-kit",
  "oxisort-core",
@@ -4113,6 +4115,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "170fb83ab34de17dc69aa7c67482b22218ddb85da56546f9bd6b929e32a05930"
 dependencies = [
  "stable_deref_trait",
+]
+
+[[package]]
+name = "sha1"
+version = "0.10.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest",
 ]
 
 [[package]]

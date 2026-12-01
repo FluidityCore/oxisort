@@ -33,6 +33,8 @@ import { SteamCmdDialog } from "@/components/steamcmd/SteamCmdDialog";
 import { DownloadListDialog } from "@/components/workshop/DownloadListDialog";
 import { ToddsDialog } from "@/components/textures/ToddsDialog";
 import { GithubModsDialog } from "@/components/github/GithubModsDialog";
+import { DropOverlay } from "@/components/portal/DropOverlay";
+import { PortalDialog } from "@/components/portal/PortalDialog";
 import { GithubReleaseDialog } from "@/components/github/GithubReleaseDialog";
 import { UpdatesDialog } from "@/components/updates/UpdatesDialog";
 import { useActivateDependencies } from "@/hooks/useActivateDependencies";
@@ -49,6 +51,8 @@ import { gameOf } from "@/lib/games";
 import { useLaunchOnReady } from "@/hooks/useLaunchOnReady";
 import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
+import { useDownloadOffers } from "@/hooks/useDownloadOffers";
+import { useModPortal } from "@/hooks/useModPortal";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
 import { useLaunchLogNotice } from "@/hooks/useLaunchLogNotice";
@@ -278,6 +282,7 @@ function ModManager({
   const [logTarget, setLogTarget] = useState<{ name: string; at: number } | null>(null);
   const showMissing = useCallback(() => setMissingOpen(true), []);
   const fixedOrder = games.some((game) => game.id === gameOf(gameId) && game.fixed_order);
+  const hasPortal = games.some((game) => game.id === gameOf(gameId) && game.mod_portal);
   const {
     state,
     dispatch,
@@ -314,6 +319,8 @@ function ModManager({
     setLogTarget({ name, at: Date.now() });
     changeView("log");
   });
+  const portal = useModPortal(gameId, hasPortal, rescan);
+  useDownloadOffers(gameId, hasPortal, settingsOpen, rescan);
   const listReady = state.status === "ready";
   /** The Files tab keeps its results while hidden, but a search still running stops. */
   function changeView(next: MainView) {
@@ -321,7 +328,7 @@ function ModManager({
     fileSearch.setOpen(next === "files");
   }
   // A new patch mod isn't in any list: rescan (asking before dropping unsaved changes) and activate it.
-  const patches = usePatches(gameId, (id) =>
+  const patches = usePatches(gameId, state.status === "ready", (id) =>
     discard.guard(() => {
       void scan().then(() => {
         dispatch({ type: "activate", id });
@@ -332,6 +339,11 @@ function ModManager({
   usePatchReviewNotice(patches, state.status === "ready" ? state.scan : null, () =>
     changeView("patches"),
   );
+  // A list imported with patches installs them without telling the view.
+  const refreshPatches = patches.refresh;
+  useEffect(() => {
+    if (view === "patches") void refreshPatches();
+  }, [view, refreshPatches]);
   useWindowTitle(useInstanceTitle(gameId, true));
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
@@ -405,6 +417,7 @@ function ModManager({
         unsaved={unsaved}
         onRescan={rescan}
         onModInstalled={rescan}
+        onModPortal={portal.show}
         onSort={() => void sortReview.request()}
         onSave={saveList}
         onSettings={openSettings}
@@ -531,6 +544,15 @@ function ModManager({
       />
       <SteamCmdDialog download={steamcmd} />
       <DownloadListDialog downloads={downloads} />
+      {portal.tab && (
+        <PortalDialog
+          gameId={gameId}
+          tab={portal.tab}
+          onOpenChange={(open) => !open && portal.show(null)}
+          onInstalled={rescan}
+        />
+      )}
+      {portal.dropping && <DropOverlay />}
       <GithubModsDialog github={github} />
       <GithubReleaseDialog github={github} />
       {state.status === "ready" && (

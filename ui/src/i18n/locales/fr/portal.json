@@ -1,0 +1,87 @@
+{
+  "menu": "Portail de mods…",
+  "title": "Portail de mods",
+  "description": "Recherchez sur le portail officiel de mods et installez des mods pour ce jeu.",
+  "searchLabel": "Rechercher sur le portail de mods",
+  "searchPlaceholder": "Rechercher par nom, titre ou auteur",
+  "refresh": "Recharger la liste du portail",
+  "loading": "Chargement de la liste du portail de mods…",
+  "loadingHint": "La première fois, toute la liste est téléchargée, ce qui peut prendre un moment.",
+  "searchFailed": "Impossible de joindre le portail de mods : {{detail}}",
+  "retry": "Réessayer",
+  "noResults": "Aucun mod ne correspond à la recherche.",
+  "page": "Page {{page}} sur {{pages}} · {{total}} mods",
+  "previousPage": "Page précédente",
+  "nextPage": "Page suivante",
+  "badge": {
+    "update": "Mise à jour disponible",
+    "installed": "Installé v{{version}}"
+  },
+  "selectMod": "Choisissez un mod pour voir ses détails.",
+  "loadingDetails": "Chargement des détails du mod…",
+  "detailsFailed": "Impossible de charger le mod : {{detail}}",
+  "by": "par {{owner}}",
+  "downloads": "{{amount}} téléchargements",
+  "openPage": "Ouvrir sur le portail de mods",
+  "chosenVersion": "Version pour votre jeu : {{version}}",
+  "noRelease": "Aucune version de ce mod ne convient à la version de votre jeu.",
+  "missing": {
+    "NotOnPortal": "{{name}} est requis par {{by}}, mais n'est pas sur le portail de mods.",
+    "NoCompatibleRelease": "{{name}} est requis par {{by}}, mais aucune version ne convient à votre jeu."
+  },
+  "conflict": "{{name}} ne peut pas fonctionner avec {{other}}.",
+  "required": "Fichiers à installer (ce mod et les mods qu'il requiert)",
+  "replaces": "remplace la v{{version}}",
+  "nothingToInstall": "Rien d'autre n'est nécessaire : ce mod est déjà installé.",
+  "install": "Installer",
+  "installing": "Installation…",
+  "installingHint": "Téléchargement et installation du mod et des mods qu'il requiert.",
+  "installed": "Installé : {{names}}",
+  "sessionExpired": "La connexion du jeu au portail de mods n'est plus valide. Reconnectez-vous dans le jeu, ou ajoutez vous-même les fichiers zip.",
+  "noSession": {
+    "title": "Fichiers zip nécessaires",
+    "explain": "Télécharger depuis le portail de mods demande votre propre compte sur celui-ci. Connectez-vous une fois dans le jeu et Oxisort pourra installer en un clic, ou téléchargez vous-même les fichiers zip et déposez-les ici.",
+    "needed": "Fichiers zip nécessaires",
+    "openPage": "Ouvrir la page",
+    "done": "Installé",
+    "drop": "Déposez les fichiers .zip ici",
+    "choose": "Choisir des fichiers…"
+  },
+  "drop": {
+    "installed": "Installé : {{names}}",
+    "notInstalled": "Non installés : {{files}}",
+    "stillMissing": "Il manque encore : {{files}}",
+    "failedFile": "{{file}} : {{reason}}",
+    "error": {
+      "NotAZip": "ce n'est pas un fichier zip",
+      "Broken": "fichier illisible ({{detail}})",
+      "NotAMod": "mod non valide ({{detail}})",
+      "File": "installation impossible ({{detail}})"
+    }
+  },
+  "dropOverlay": "Déposez les fichiers .zip pour les installer",
+  "menuUpdates": "Mises à jour du portail…",
+  "tabs": {
+    "search": "Rechercher",
+    "updates": "Mises à jour"
+  },
+  "updates": {
+    "failed": "Impossible de chercher les mises à jour : {{detail}}",
+    "checking": "Recherche des mises à jour…",
+    "none": "Tous vos mods sont à jour.",
+    "check": "Rechercher des mises à jour",
+    "updateAll": "Tout mettre à jour",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "Mettre à jour"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} est arrivé dans votre dossier Téléchargements. L'installer ?",
+    "install": "Installer",
+    "ignore": "Ignorer",
+    "settings": {
+      "title": "Téléchargements de mods",
+      "offer": "Proposer d'installer les mods qui apparaissent dans Téléchargements",
+      "help": "Tant que ce jeu est ouvert, Oxisort cherche des zips de mods dans votre dossier Téléchargements et demande avant d'en installer un. Rien n'est installé sans votre confirmation, et le zip reste dans Téléchargements."
+    }
+  }
+}
