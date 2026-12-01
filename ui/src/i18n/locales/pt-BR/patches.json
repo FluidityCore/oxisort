@@ -32,6 +32,13 @@
   "saved": "Patch “{{title}}” salvo",
   "deleted": "Patch excluído",
   "activated": "O mod de patches foi adicionado à lista ativa. Salve a lista para o jogo carregá-lo.",
+  "import": {
+    "installed": "Patches instalados a partir da lista: {{titles}}",
+    "missingTargets": "Estes patches visam mods que não estão instalados: {{details}}",
+    "skipped": "Patches não instalados porque nenhum dos seus mods está instalado: {{titles}}",
+    "invalid": "Patches não instalados porque são inválidos: {{titles}}",
+    "activate": "O mod de patches {{id}} foi criado. Escaneie os mods novamente e ative-o para que os patches sejam aplicados."
+  },
   "state": {
     "ok": "OK",
     "review": "Revisar",

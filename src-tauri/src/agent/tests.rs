@@ -790,14 +790,14 @@ fn discarding_a_draft_starts_again_from_the_saved_list() {
 }
 
 #[test]
-fn testing_the_list_of_a_game_without_a_probe_is_refused_without_launching_it() {
+fn testing_the_list_without_the_probe_mod_installed_is_refused_without_launching_the_game() {
     let fixture = Fixture::new();
     let result = fixture
         .server
         .execute("test_list", json!({ "game_id": GAME }));
     assert!(matches!(
         result,
-        Err(crate::error::CommandError::Unavailable(_))
+        Err(crate::error::CommandError::ProbeModMissing(id)) if id == "akseleron.agentbridge"
     ));
     assert!(!fixture.config.join(GAME).join("list-test").exists());
 }

@@ -1,0 +1,87 @@
+{
+  "menu": "모드 포털…",
+  "title": "모드 포털",
+  "description": "공식 모드 포털에서 검색하고 이 게임용 모드를 설치합니다.",
+  "searchLabel": "모드 포털 검색",
+  "searchPlaceholder": "이름, 제목 또는 제작자로 검색",
+  "refresh": "포털 목록 다시 불러오기",
+  "loading": "모드 포털 목록을 불러오는 중…",
+  "loadingHint": "처음에는 전체 목록을 내려받으므로 시간이 조금 걸릴 수 있습니다.",
+  "searchFailed": "모드 포털에 연결할 수 없습니다: {{detail}}",
+  "retry": "다시 시도",
+  "noResults": "검색과 일치하는 모드가 없습니다.",
+  "page": "{{pages}}페이지 중 {{page}}페이지 · 모드 {{total}}개",
+  "previousPage": "이전 페이지",
+  "nextPage": "다음 페이지",
+  "badge": {
+    "update": "업데이트 있음",
+    "installed": "v{{version}} 설치됨"
+  },
+  "selectMod": "모드를 선택하면 자세한 정보를 볼 수 있습니다.",
+  "loadingDetails": "모드 정보를 불러오는 중…",
+  "detailsFailed": "모드를 불러올 수 없습니다: {{detail}}",
+  "by": "제작자: {{owner}}",
+  "downloads": "다운로드 {{amount}}회",
+  "openPage": "모드 포털에서 열기",
+  "chosenVersion": "내 게임용 버전: {{version}}",
+  "noRelease": "이 모드에는 내 게임 버전에 맞는 릴리스가 없습니다.",
+  "missing": {
+    "NotOnPortal": "{{by}}에 {{name}}이(가) 필요하지만 모드 포털에 없습니다.",
+    "NoCompatibleRelease": "{{by}}에 {{name}}이(가) 필요하지만 내 게임에 맞는 릴리스가 없습니다."
+  },
+  "conflict": "{{name}}은(는) {{other}}와(과) 함께 실행할 수 없습니다.",
+  "required": "설치할 파일 (이 모드와 필요한 모드)",
+  "replaces": "v{{version}}을(를) 대체합니다",
+  "nothingToInstall": "더 필요한 것이 없습니다. 이 모드는 이미 설치되어 있습니다.",
+  "install": "설치",
+  "installing": "설치하는 중…",
+  "installingHint": "모드와 필요한 모드를 내려받아 설치하는 중입니다.",
+  "installed": "설치됨: {{names}}",
+  "sessionExpired": "게임의 모드 포털 로그인이 더 이상 유효하지 않습니다. 게임에서 다시 로그인하거나 zip 파일을 직접 추가하세요.",
+  "noSession": {
+    "title": "필요한 zip 파일",
+    "explain": "모드 포털에서 내려받으려면 포털의 본인 계정이 필요합니다. 게임에서 한 번 로그인하면 Oxisort가 한 번의 클릭으로 설치할 수 있습니다. 또는 zip 파일을 직접 내려받아 여기에 끌어다 놓으세요.",
+    "needed": "필요한 zip 파일",
+    "openPage": "페이지 열기",
+    "done": "설치됨",
+    "drop": ".zip 파일을 여기에 놓으세요",
+    "choose": "파일 선택…"
+  },
+  "drop": {
+    "installed": "설치됨: {{names}}",
+    "notInstalled": "설치되지 않음: {{files}}",
+    "stillMissing": "아직 없는 파일: {{files}}",
+    "failedFile": "{{file}}: {{reason}}",
+    "error": {
+      "NotAZip": "zip 파일이 아닙니다",
+      "Broken": "파일을 읽을 수 없습니다 ({{detail}})",
+      "NotAMod": "올바른 모드가 아닙니다 ({{detail}})",
+      "File": "설치할 수 없습니다 ({{detail}})"
+    }
+  },
+  "dropOverlay": ".zip 파일을 놓으면 설치합니다",
+  "menuUpdates": "포털 업데이트…",
+  "tabs": {
+    "search": "검색",
+    "updates": "업데이트"
+  },
+  "updates": {
+    "failed": "업데이트를 확인할 수 없습니다: {{detail}}",
+    "checking": "업데이트 확인 중…",
+    "none": "모든 모드가 최신 상태입니다.",
+    "check": "업데이트 확인",
+    "updateAll": "모두 업데이트",
+    "versions": "v{{installed}} → v{{latest}}",
+    "update": "업데이트"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}}이(가) 다운로드 폴더에 저장되었습니다. 설치할까요?",
+    "install": "설치",
+    "ignore": "무시",
+    "settings": {
+      "title": "모드 다운로드",
+      "offer": "다운로드 폴더에 나타난 모드 설치 제안",
+      "help": "이 게임이 열려 있는 동안 Oxisort는 다운로드 폴더에서 모드 zip을 찾고, 설치하기 전에 먼저 물어봅니다. 확인 없이는 아무것도 설치되지 않으며 zip 파일은 다운로드 폴더에 그대로 남습니다."
+    }
+  }
+}

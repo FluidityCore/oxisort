@@ -31,6 +31,13 @@
   "saved": "\"{{title}}\" yaması kaydedildi",
   "deleted": "Yama silindi",
   "activated": "Yama modu etkin listeye eklendi. Oyunun yüklemesi için listeyi kaydet.",
+  "import": {
+    "installed": "Listeden yüklenen yamalar: {{titles}}",
+    "missingTargets": "Bu yamalar yüklü olmayan modları hedefliyor: {{details}}",
+    "skipped": "Hedef modlarından hiçbiri yüklü olmadığı için yüklenmeyen yamalar: {{titles}}",
+    "invalid": "Geçersiz oldukları için yüklenmeyen yamalar: {{titles}}",
+    "activate": "{{id}} yama modu oluşturuldu. Yamaların uygulanması için modları yeniden tarayın ve etkinleştirin."
+  },
   "state": {
     "ok": "Tamam",
     "review": "Gözden geçir",

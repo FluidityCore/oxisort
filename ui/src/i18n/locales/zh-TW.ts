@@ -28,6 +28,7 @@ import instances from "./zh-TW/instances.json";
 import appearance from "./zh-TW/appearance.json";
 import editor from "./zh-TW/editor.json";
 import patches from "./zh-TW/patches.json";
+import portal from "./zh-TW/portal.json";
 
 /** Traditional Chinese. Must define exactly the keys of `en`. */
 export const zhTW = defineLocale<"other">()({
@@ -60,4 +61,5 @@ export const zhTW = defineLocale<"other">()({
   appearance,
   editor,
   patches,
+  portal,
 });

@@ -18,7 +18,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 type LinkActionsProps = {
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
-  onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
+  onShareAnnotated: (
+    includeComments: boolean,
+    includePatches: boolean,
+  ) => Promise<SharedList | null>;
 };
 
 /** The state of importing a list from a link and of sharing it. */
@@ -49,7 +52,11 @@ export function useLinkActions(props: LinkActionsProps) {
 /** Shared feedback for uploading a list from the File menu or an instance. */
 export function useShareLinkActions<Args extends unknown[]>(
   onShare: (...args: Args) => Promise<SharedList | null>,
-  onTaggedShare: (includeComments: boolean, ...args: Args) => Promise<SharedList | null>,
+  onTaggedShare: (
+    includeComments: boolean,
+    includePatches: boolean,
+    ...args: Args
+  ) => Promise<SharedList | null>,
 ) {
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState<SharedList | null>(null);
@@ -67,24 +74,26 @@ export function useShareLinkActions<Args extends unknown[]>(
     }
   };
   const share = (...args: Args) => publish(() => onShare(...args));
-  const tagged = useTaggedShare((comments, ...args: Args) =>
-    publish(() => onTaggedShare(comments, ...args)),
+  const tagged = useTaggedShare((comments, patches, ...args: Args) =>
+    publish(() => onTaggedShare(comments, patches, ...args)),
   );
   return { shareOpen, setShareOpen, shared, busy, share, ...tagged };
 }
 
 function useTaggedShare<Args extends unknown[]>(
-  publish: (comments: boolean, ...args: Args) => Promise<void>,
+  publish: (comments: boolean, patches: boolean, ...args: Args) => Promise<void>,
 ) {
   const [pending, setPending] = useState<Args | null>(null);
   const [includeComments, setIncludeComments] = useState(false);
+  const [includePatches, setIncludePatches] = useState(false);
   const prepareShare = (...args: Args) => {
     setIncludeComments(false);
+    setIncludePatches(false);
     setPending(args);
   };
   const confirm = async () => {
     if (!pending) return;
-    await publish(includeComments, ...pending);
+    await publish(includeComments, includePatches, ...pending);
     setPending(null);
   };
   const tagged = {
@@ -92,6 +101,8 @@ function useTaggedShare<Args extends unknown[]>(
     close: () => setPending(null),
     includeComments,
     setIncludeComments,
+    includePatches,
+    setIncludePatches,
     confirm,
   };
   return { prepareShare, tagged };
@@ -200,6 +211,14 @@ function ShareOptionsDialog({ actions, busy }: { actions: LinkActions["tagged"];
             onCheckedChange={(checked) => actions.setIncludeComments(checked === true)}
           />
           {t("toolbar.list.includeComments")}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={actions.includePatches}
+            disabled={busy}
+            onCheckedChange={(checked) => actions.setIncludePatches(checked === true)}
+          />
+          {t("toolbar.list.includePatches")}
         </label>
         <DialogFooter>
           <Button disabled={busy} onClick={() => void actions.confirm()}>

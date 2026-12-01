@@ -10,6 +10,7 @@ use super::lists::{Dialog, ask_path, ask_path_in};
 use crate::error::CommandError;
 use crate::instance_import::{self, Context, ListOrigin, PendingImport, Source};
 use crate::instances::{self, Instance, InstanceSummary, Seed};
+use crate::mod_patches::Context as PatchContext;
 use crate::settings::{self, GameSettings};
 use crate::state::AppState;
 
@@ -147,40 +148,55 @@ pub async fn create_instance_from_list(
     if game_of(&state, &from)? != game || !instances::exists(&state.config_dir, &from) {
         return Err(CommandError::UnknownGame(from));
     }
-    let (paths, installed) = source_mods(&state, adapter.clone(), &from).await?;
-    let Some(source) = pick_source(app, adapter.as_ref(), &paths, origin).await? else {
+    let scanned = source_mods(&state, adapter.clone(), &from).await?;
+    let Some(source) = pick_source(app, adapter.as_ref(), &scanned.paths, origin).await? else {
         return Ok(None);
     };
     let (base, catalog) = (state.config_dir.clone(), state.catalog(&from)?);
     blocking(move || {
+        let installed: HashSet<String> = scanned
+            .mods
+            .iter()
+            .map(|found| found.id.id.clone())
+            .collect();
         let context = Context {
             adapter: adapter.as_ref(),
             base: &base,
             from: &from,
-            paths: &paths,
+            paths: &scanned.paths,
             installed: &installed,
             catalog,
         };
         let imported = instance_import::read(&source, &context)?;
-        instance_import::create(&base, adapter.as_ref(), &name, &from, &imported)
+        instance_import::create(&base, adapter.as_ref(), &name, &from, &imported, &scanned)
     })
     .await
     .map(Some)
 }
 
-/// The paths and installed mod ids of `from`, scanning it if the app hasn't yet.
+/// The paths, mods and game version of `from`, scanning it if the app hasn't yet.
 async fn source_mods(
     state: &AppState,
     adapter: Arc<dyn GameAdapter>,
     from: &str,
-) -> Result<(GamePaths, HashSet<String>), CommandError> {
-    match state.with_game(from, |game| (game.paths.clone(), game.installed_ids())) {
+) -> Result<PatchContext, CommandError> {
+    let known = state.with_game(from, |game| PatchContext {
+        paths: game.paths.clone(),
+        mods: game.mods.clone(),
+        version: game.version.clone(),
+    });
+    match known {
         Err(CommandError::NotScanned(_)) => {
             let found = settings::load(&state.config_dir, from);
             blocking(move || {
                 let paths = settings::resolve_paths(adapter.as_ref(), &found)?;
-                let ids = adapter.scan_mods(&paths).mods;
-                Ok((paths, ids.iter().map(|found| found.id.id.clone()).collect()))
+                let mods = adapter.scan_mods(&paths).mods;
+                let version = adapter.game_version(&paths);
+                Ok(PatchContext {
+                    paths,
+                    mods,
+                    version,
+                })
             })
             .await
         }

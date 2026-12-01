@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry zeigt diesen Code nicht noch einmal an. Speichere ihn: Ohne ihn kannst du diese Liste weder bearbeiten noch löschen.",
     "shareTagged": "Liste teilen (mit Tags)",
     "includeComments": "Kommentare einschließen",
+    "includePatches": "Mod-Patches der Instanz einschließen",
     "privateTitle": "Auf PrivateBin geteilt",
     "privateHelp": "Vor dem Hochladen verschlüsselt. Jeder mit dem vollständigen Link kann ihn eine Woche lang öffnen. Behalte den Schlüssel nach # im Link."
   },

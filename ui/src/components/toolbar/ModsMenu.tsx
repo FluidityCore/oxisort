@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/menubar";
 import type { Mod } from "@/bindings";
 import type { GithubMods } from "@/hooks/useGithubMods";
+import type { PortalTab } from "@/hooks/usePortalDialog";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
 import type { Replacements } from "@/hooks/useReplacements";
 
@@ -38,6 +39,9 @@ type ModsMenuProps = {
   onModInstalled: () => void;
   replacements: Replacements;
   github: GithubMods;
+  /** Whether the game has an official mod portal to search and install from. */
+  modPortal: boolean;
+  onModPortal: (tab: PortalTab) => void;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   updatingAll: boolean;
@@ -67,6 +71,16 @@ export function ModsMenu(props: ModsMenuProps) {
             disabled={disabled}
             onGithub={(repo) => props.github.setTarget({ kind: "install", repo })}
           />
+          {props.modPortal && (
+            <>
+              <MenubarItem disabled={disabled} onSelect={() => props.onModPortal("search")}>
+                {t("portal.menu")}
+              </MenubarItem>
+              <MenubarItem disabled={disabled} onSelect={() => props.onModPortal("updates")}>
+                {t("portal.menuUpdates")}
+              </MenubarItem>
+            </>
+          )}
           <MenubarSeparator />
           <MenubarItem disabled={disabled} onSelect={() => setReplacementsOpen(true)}>
             {t("toolbar.replacements")}

@@ -31,6 +31,13 @@
   "saved": "Patch \"{{title}}\" saved",
   "deleted": "Patch deleted",
   "activated": "The patch mod was added to the active list. Save the list so the game loads it.",
+  "import": {
+    "installed": "Patches installed from the list: {{titles}}",
+    "missingTargets": "These patches target mods that aren't installed: {{details}}",
+    "skipped": "Patches not installed because none of their mods is installed: {{titles}}",
+    "invalid": "Patches not installed because they are invalid: {{titles}}",
+    "activate": "The patch mod {{id}} was created. Rescan the mods and activate it so the patches apply."
+  },
   "state": {
     "ok": "OK",
     "review": "Review",

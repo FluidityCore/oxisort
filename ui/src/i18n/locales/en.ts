@@ -27,6 +27,7 @@ import instances from "./en/instances.json";
 import appearance from "./en/appearance.json";
 import editor from "./en/editor.json";
 import patches from "./en/patches.json";
+import portal from "./en/portal.json";
 
 /** The source language: every key the interface uses is defined here. */
 export const en = {
@@ -59,4 +60,5 @@ export const en = {
   appearance,
   editor,
   patches,
+  portal,
 };

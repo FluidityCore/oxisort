@@ -32,6 +32,13 @@
   "saved": "Patch « {{title}} » enregistré",
   "deleted": "Patch supprimé",
   "activated": "Le mod de patchs a été ajouté à la liste active. Enregistrez la liste pour que le jeu le charge.",
+  "import": {
+    "installed": "Correctifs installés depuis la liste : {{titles}}",
+    "missingTargets": "Ces correctifs visent des mods qui ne sont pas installés : {{details}}",
+    "skipped": "Correctifs non installés car aucun de leurs mods n'est installé : {{titles}}",
+    "invalid": "Correctifs non installés car ils sont invalides : {{titles}}",
+    "activate": "Le mod de correctifs {{id}} a été créé. Relancez l'analyse des mods et activez-le pour appliquer les correctifs."
+  },
   "state": {
     "ok": "OK",
     "review": "À revoir",

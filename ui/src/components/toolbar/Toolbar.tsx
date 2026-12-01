@@ -32,6 +32,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { GithubMods } from "@/hooks/useGithubMods";
+import type { PortalTab } from "@/hooks/usePortalDialog";
 import type { Replacements } from "@/hooks/useReplacements";
 import type { ToddsRun } from "@/hooks/useToddsRun";
 import { SHORTCUTS } from "@/lib/shortcuts";
@@ -65,7 +66,10 @@ type ToolbarProps = ModExchangeProps & {
   onHistory: () => void;
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
-  onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
+  onShareAnnotated: (
+    includeComments: boolean,
+    includePatches: boolean,
+  ) => Promise<SharedList | null>;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   updatingAll: boolean;
@@ -84,6 +88,8 @@ type ToolbarProps = ModExchangeProps & {
   downloadList: { count: number; onOpen: () => void };
   replacements: Replacements;
   github: GithubMods;
+  /** Opens the game's mod portal; the menu offers it only to games that have one. */
+  onModPortal: (tab: PortalTab) => void;
   textures: ToddsRun;
 };
 
@@ -145,6 +151,8 @@ function ToolbarMenus(props: ToolbarProps) {
         onModInstalled={props.onModInstalled}
         replacements={props.replacements}
         github={props.github}
+        modPortal={props.games.some((game) => game.id === gameOf(props.gameId) && game.mod_portal)}
+        onModPortal={props.onModPortal}
         checkingUpdates={props.checkingUpdates}
         onCheckUpdates={props.onCheckUpdates}
         updatingAll={props.updatingAll}

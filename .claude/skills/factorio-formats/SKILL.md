@@ -34,8 +34,8 @@ From documentation or assumption; confirm on an install before relying on more.
 
 - Steam app id `427520`; installs to `<library>\steamapps\common\Factorio` with
   the same layout and the same `%APPDATA%\Factorio` data folder.
-- Factorio has no Steam Workshop; mods come from mods.factorio.com
-  (downloading is out of scope).
+- Factorio has no Steam Workshop; mods come from mods.factorio.com (see
+  "Mod portal" below).
 - `config.ini` keeps these keys under its `[path]` section.
 - Placeholders: `__PATH__executable__` is `<game>\bin\x64`; relative paths in
   `config-path.cfg` / `config.ini` are taken from the game folder. Without
@@ -61,6 +61,49 @@ From documentation or assumption; confirm on an install before relying on more.
   `supported_versions`, so other versions get the generic warning).
 - `thumbnail.png` in an unpacked mod's folder is its preview (zipped mods
   get none).
+
+## Mod portal
+
+From the official wiki page `Mod_portal_API`, read but not checked against
+the live portal. Code: `crates/games/factorio/src/portal/`, HTTP in
+`src-tauri/src/portal.rs`.
+
+- Reading needs no account:
+  - `GET https://mods.factorio.com/api/mods` with `page`, `page_size`
+    (number or `max`), `sort` (`name`, `created_at`, `updated_at`),
+    `sort_order`, `namelist`, `version`, `hide_deprecated` (default true).
+    Answer `{pagination, results[]}`; each result has `name`, `title`,
+    `owner`, `summary`, `downloads_count`, `category`, `score`, `thumbnail`
+    (a path on `https://assets-mod.factorio.com`) and `latest_release`.
+  - `GET /api/mods/{name}/full` adds `description`, `changelog`, `homepage`,
+    `source_url`, `tags`, `license`, `deprecated`, `created_at`,
+    `updated_at` and `releases[]`: `download_url` (starts with
+    `/download/`), `file_name` (`{name}_{version}.zip`), `version`, `sha1`,
+    `released_at`, `info_json {factorio_version, dependencies[]}`.
+- Text search (`POST /api/search`) needs a username and token, so Oxisort
+  doesn't use it: it caches the whole list (`/api/mods?page_size=max`) in
+  `<oxisort data>/factorio/portal-mods.json` for 24 h and searches it
+  locally (exact name > name prefix > title > name/owner/summary, then
+  downloads).
+- Download: `https://mods.factorio.com{download_url}?username=U&token=T`.
+  Without valid credentials the portal redirects to `/login`; that (or any
+  answer that isn't a zip) means "needs a session", never success.
+- Session: `<write data>/player-data.json`, keys `service-username` and
+  `service-token`, written by the game when the user logs in. **Not
+  verified on a real file.** Read only in memory when downloading, sent
+  only to mods.factorio.com, never logged, cached or shown.
+- Release choice (Oxisort's rule, not verified in game): a release fits when
+  its `factorio_version` is the game's major.minor, or, from 2.0 on, an
+  older minor of the same major (`2.0` on 2.1). Note that core's generic
+  `UnsupportedVersion` check still wants an exact major.minor match.
+- Installing keeps the zip as `<write data>/mods/{name}_{version}.zip`
+  (checked against `sha1` and its own `info.json`), moves other copies of
+  the same mod to the recycle bin, and enables it in `mod-list.json`.
+  Required (and `~`) dependencies are resolved in chain; `?`/`(?)` are
+  skipped; official mods and installed fitting versions are skipped; `!`
+  conflicts are reported.
+- Oxisort never checks the game's licence or origin, and never downloads
+  without the user's own session (no mirrors, no shared tokens).
 
 ## How the adapter maps it
 

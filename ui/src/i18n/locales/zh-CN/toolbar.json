@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry 不会再次显示此代码。请保存它：没有它就无法编辑或删除此列表。",
     "shareTagged": "分享列表（含标签）",
     "includeComments": "包含评论",
+    "includePatches": "包含该实例的模组补丁",
     "privateTitle": "已分享到 PrivateBin",
     "privateHelp": "上传前加密。持有完整链接的任何人都可以在一周内打开。请保留链接中 # 后面的密钥。"
   },

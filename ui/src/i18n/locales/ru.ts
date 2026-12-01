@@ -28,6 +28,7 @@ import instances from "./ru/instances.json";
 import appearance from "./ru/appearance.json";
 import editor from "./ru/editor.json";
 import patches from "./ru/patches.json";
+import portal from "./ru/portal.json";
 
 /** Russian. Must define exactly the keys of `en`. */
 export const ru = defineLocale<"one" | "few" | "many" | "other">()({
@@ -60,4 +61,5 @@ export const ru = defineLocale<"one" | "few" | "many" | "other">()({
   appearance,
   editor,
   patches,
+  portal,
 });
