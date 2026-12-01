@@ -218,6 +218,7 @@ pub fn run(
 ) -> Result<ProbeReport, CommandError> {
     let unsupported = || CommandError::Unavailable("this game can't test a mod list".into());
     let probe = game.adapter.list_probe().ok_or_else(unsupported)?;
+    require_probe_mod(game, &probe)?;
     let private = probe.needs_private_data();
     let layout = game.adapter.instance_data(dir).filter(|_| private);
     let paths = match &layout {
@@ -227,8 +228,11 @@ pub fn run(
         None => return Err(unsupported()),
     };
     let managed = layout.as_ref().map(|layout| layout.launch_args.clone());
-    let folder = layout.map(|_| dir.to_path_buf());
-    let watch = RunLog::new(game, &paths, dir, &probe);
+    // The folder is named when it keeps the log; a log kept in the game's own folder says its path.
+    let folder = layout
+        .filter(|_| matches!(probe.log, ProbeLog::DataFile(_)))
+        .map(|_| dir.to_path_buf());
+    let watch = RunLog::new(game, dir, &probe);
     let started = Instant::now();
     let managed = managed.unwrap_or_default();
     let waited = launch_and_wait(game, &managed, &paths, ids, &watch, timeout)?;
@@ -347,7 +351,7 @@ struct RunLog<'a> {
 }
 
 impl<'a> RunLog<'a> {
-    fn new(game: &'a ProbeGame, paths: &GamePaths, dir: &'a Path, probe: &'a ListProbe) -> Self {
+    fn new(game: &'a ProbeGame, dir: &'a Path, probe: &'a ListProbe) -> Self {
         let since = SystemTime::now()
             .checked_sub(LOG_TIME_SLACK)
             .and_then(|time| time.duration_since(UNIX_EPOCH).ok());
@@ -355,7 +359,8 @@ impl<'a> RunLog<'a> {
             game,
             probe,
             dir,
-            log_dir: game.adapter.log_dir(paths),
+            // The game's own: it may keep its log there even when it runs in the test folder.
+            log_dir: game.adapter.log_dir(game.paths),
             since_ms: since.map_or(0, |since| since.as_millis() as u64),
         }
     }
@@ -454,19 +459,46 @@ fn prepare(
     if let Some(config) = game.paths.config_dir.as_deref() {
         seed_config(config, layout)?;
     }
-    copy_own_mods(game.mods, ids, layout)?;
-    let mut list = ids.to_vec();
-    if let Some(ProbeMod { id, files }) = &probe.probe_mod {
-        for (name, text) in files {
-            write_file(&dir.join(name), text)?;
-        }
-        list.push(id.clone());
-    }
+    let list = list_with_probe(dir, probe, ids)?;
+    copy_own_mods(game.mods, &list, layout)?;
     let mut settings = game.settings.clone();
     settings.private_data_dir = Some(dir.to_path_buf());
     let paths = settings::resolve_paths(game.adapter, &settings)?;
     game.adapter.write_active(&paths, &list)?;
     Ok(paths)
+}
+
+/// `ids` with the probe mod last, after writing its files if Oxisort ships it.
+/// A list that already has it keeps it where it is.
+fn list_with_probe(
+    dir: &Path,
+    probe: &ListProbe,
+    ids: &[String],
+) -> Result<Vec<String>, CommandError> {
+    let mut list = ids.to_vec();
+    if let Some(ProbeMod { id, files }) = &probe.probe_mod {
+        for (name, text) in files {
+            write_file(&dir.join(name), text)?;
+        }
+        if !list.iter().any(|listed| listed.eq_ignore_ascii_case(id)) {
+            list.push(id.clone());
+        }
+    }
+    Ok(list)
+}
+
+/// A probe mod the user has to install must be installed: otherwise the game
+/// would start for a test that can't end.
+fn require_probe_mod(game: &ProbeGame, probe: &ListProbe) -> Result<(), CommandError> {
+    let Some(probe_mod) = probe.probe_mod.as_ref().filter(|found| found.is_external()) else {
+        return Ok(());
+    };
+    let id = game.adapter.canonical_mod_id(&probe_mod.id);
+    if game.mods.iter().any(|found| found.id.id == id) {
+        Ok(())
+    } else {
+        Err(CommandError::ProbeModMissing(probe_mod.id.clone()))
+    }
 }
 
 /// Copies each active mod from a root the test folder replaces (e.g. local
@@ -630,10 +662,10 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         .map(|content| log_analysis::entries(&content.text, content.first_line, &matcher))
         .unwrap_or_default();
     let finished = log.as_ref().filter(|_| ran.outcome == ProbeOutcome::Loaded);
-    let not_loaded = match finished {
+    let not_loaded = match (finished, probe.loaded_pattern) {
         // A cut log may have lost the start, where the game names what it loads.
-        Some(content) if !content.truncated => {
-            not_loaded(&content.text, probe.loaded_pattern, ids, game.mods)
+        (Some(content), Some(pattern)) if !content.truncated => {
+            not_loaded(&content.text, pattern, ids, game.mods)
         }
         _ => Vec::new(),
     };

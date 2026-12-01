@@ -120,7 +120,7 @@ fn a_game_without_a_probe_cannot_test_its_list() {
         mod_roots: Vec::new(),
     };
     let game = ProbeGame {
-        adapter: &oxisort_rimworld::RimWorld,
+        adapter: &oxisort_factorio::Factorio,
         settings: &settings,
         paths: &paths,
         mods: &[],
@@ -133,7 +133,7 @@ fn a_game_without_a_probe_cannot_test_its_list() {
 
 #[test]
 fn the_zomboid_pattern_finds_each_loaded_mod_even_with_spaces_and_crlf() {
-    let pattern = Zomboid.list_probe().unwrap().loaded_pattern;
+    let pattern = Zomboid.list_probe().unwrap().loaded_pattern.unwrap();
     let log = "LOG  : General      f:0> Loading Mods\r\n\
                LOG  : Mod          f:0> loading TestLocal\r\n\
                LOG  : Mod          f:0> loading Mod With Spaces\r\n\
@@ -282,7 +282,7 @@ fn bannerlord_tests_its_list_without_a_private_folder() {
 fn the_bannerlord_pattern_maps_loaded_folders_to_module_ids() {
     let base = sandbox("bannerlord-folders");
     let (_, mods) = bannerlord_fixture(&base);
-    let pattern = Bannerlord.list_probe().unwrap().loaded_pattern;
+    let pattern = Bannerlord.list_probe().unwrap().loaded_pattern.unwrap();
     let ids: Vec<String> = ["Native", "Sandbox", "test.module", "Gone"]
         .map(String::from)
         .to_vec();
@@ -588,5 +588,181 @@ fn a_bannerlord_report_names_the_modules_it_did_not_find_and_no_folder() {
     assert!(report.errors[0].text.contains("duplicate key sequence"));
     assert_eq!(report.folder, None);
     assert_eq!(report.log, Some(log.display().to_string()));
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// A RimWorld copy with Agent Bridge (unless `bridge` is false) and one mod, and
+/// the user's config folder with a list and a `Logs` folder next to it.
+fn rimworld_fixture(base: &Path, bridge: bool) -> (GamePaths, Vec<Mod>) {
+    let game = base.join("RimWorld");
+    let about = |id: &str, name: &str| {
+        format!("<ModMetaData><packageId>{id}</packageId><name>{name}</name></ModMetaData>")
+    };
+    fs::create_dir_all(game.join("Data/Core/About")).unwrap();
+    fs::write(
+        game.join("Data/Core/About/About.xml"),
+        about("ludeon.rimworld", "Core"),
+    )
+    .unwrap();
+    fs::create_dir_all(game.join("Mods/TestMod/About")).unwrap();
+    fs::write(
+        game.join("Mods/TestMod/About/About.xml"),
+        about("test.mod", "Test Mod"),
+    )
+    .unwrap();
+    if bridge {
+        fs::create_dir_all(game.join("Mods/AgentBridge/About")).unwrap();
+        fs::write(
+            game.join("Mods/AgentBridge/About/About.xml"),
+            about("Akseleron.AgentBridge", "Agent Bridge"),
+        )
+        .unwrap();
+    }
+    let data = base.join("RimWorld by Ludeon Studios");
+    fs::create_dir_all(data.join("Config")).unwrap();
+    fs::create_dir_all(data.join("Logs")).unwrap();
+    fs::write(
+        data.join("Config/ModsConfig.xml"),
+        "<ModsConfigData><version>1.6.4633 rev1261</version><activeMods><li>test.mod</li></activeMods></ModsConfigData>",
+    )
+    .unwrap();
+    let paths = oxisort_rimworld::paths_for_game(game, Some(data.join("Config")));
+    let mods = oxisort_rimworld::RimWorld.scan_mods(&paths).mods;
+    (paths, mods)
+}
+
+const BRIDGE_READY: &str = "Initializing engine\r\n\
+    [AgentBridge] 1.2.0: 54 commands registered, listening on 127.0.0.1:41999\r\n";
+
+#[test]
+fn rimworld_refuses_to_open_the_game_without_agent_bridge_installed() {
+    let base = sandbox("rimworld-no-bridge");
+    let (paths, mods) = rimworld_fixture(&base, false);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &oxisort_rimworld::RimWorld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let dir = base.join("list-test");
+    let result = run(&game, &dir, &["test.mod".into()], Duration::from_secs(1));
+    assert!(
+        matches!(&result, Err(CommandError::ProbeModMissing(id)) if id == "akseleron.agentbridge"),
+        "{result:?}"
+    );
+    assert!(!dir.exists(), "nothing is prepared and no game starts");
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn a_rimworld_test_folder_lists_agent_bridge_last_and_once() {
+    let base = sandbox("rimworld-prepare");
+    let (paths, mods) = rimworld_fixture(&base, true);
+    let settings = GameSettings {
+        game_dir: Some(paths.game_dir.clone()),
+        config_dir: paths.config_dir.clone(),
+        ..GameSettings::default()
+    };
+    let rimworld = oxisort_rimworld::RimWorld;
+    let game = ProbeGame {
+        adapter: &rimworld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = rimworld.list_probe().unwrap();
+    let dir = base.join("list-test");
+    let layout = rimworld.instance_data(&dir).unwrap();
+    assert_eq!(
+        layout.launch_args,
+        [format!("-savedatafolder={}", dir.display())]
+    );
+    let used = prepare(&game, &dir, &layout, &probe, &["test.mod".into()]).unwrap();
+    assert_eq!(
+        rimworld.read_active(&used).unwrap().unwrap(),
+        ["test.mod", "akseleron.agentbridge"]
+    );
+    // Already in the list: it stays where it is.
+    let ids = ["Akseleron.AgentBridge".to_string(), "test.mod".to_string()];
+    let used = prepare(&game, &dir, &layout, &probe, &ids).unwrap();
+    assert_eq!(
+        rimworld.read_active(&used).unwrap().unwrap(),
+        ["akseleron.agentbridge", "test.mod"]
+    );
+    let own = rimworld.read_active(&paths).unwrap().unwrap();
+    assert_eq!(own, ["test.mod"], "the user's own list stays as it was");
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn rimworld_is_ready_when_the_shared_player_log_shows_agent_bridge_listening() {
+    let base = sandbox("rimworld-ready");
+    let (paths, mods) = rimworld_fixture(&base, true);
+    let settings = GameSettings::default();
+    let rimworld = oxisort_rimworld::RimWorld;
+    let game = ProbeGame {
+        adapter: &rimworld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = rimworld.list_probe().unwrap();
+    let dir = base.join("list-test");
+    fs::create_dir_all(&dir).unwrap();
+    let player = base.join("RimWorld by Ludeon Studios/Logs/Player.log");
+    // A log from an earlier run is not this run's.
+    fs::write(&player, BRIDGE_READY).unwrap();
+    let hour_ago = std::time::SystemTime::now() - Duration::from_secs(3600);
+    fs::File::options()
+        .write(true)
+        .open(&player)
+        .and_then(|file| file.set_modified(hour_ago))
+        .unwrap();
+    let watch = RunLog::new(&game, &dir, &probe);
+    assert_eq!(watch.seen(), Seen::Nothing);
+
+    // The run's log, in the shared folder although the game runs in `dir`.
+    fs::write(
+        &player,
+        "Initializing engine\r\n[AgentBridge] consent pending\r\n",
+    )
+    .unwrap();
+    assert_eq!(
+        watch.seen(),
+        Seen::Nothing,
+        "Agent Bridge isn't listening yet"
+    );
+    fs::write(&player, BRIDGE_READY).unwrap();
+    assert_eq!(watch.seen(), Seen::Ready);
+    assert_eq!(watch.path(), Some(player));
+    assert_eq!(outcome(&watch, Waited::Ready), ProbeOutcome::Loaded);
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn a_rimworld_report_cannot_name_unloaded_mods_because_the_game_doesnt_log_them() {
+    let base = sandbox("rimworld-report");
+    let (paths, mods) = rimworld_fixture(&base, true);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &oxisort_rimworld::RimWorld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = oxisort_rimworld::RimWorld.list_probe().unwrap();
+    let log = base.join("Player.log");
+    fs::write(&log, BRIDGE_READY).unwrap();
+    let ran = Ran {
+        outcome: ProbeOutcome::Loaded,
+        seconds: 30,
+        log: Some(log),
+        folder: Some(base.join("list-test")),
+        dialog: None,
+    };
+    let report = report(&game, &probe, &["test.mod".into(), "gone.mod".into()], ran);
+    assert_eq!(report.outcome, ProbeOutcome::Loaded);
+    assert!(report.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
