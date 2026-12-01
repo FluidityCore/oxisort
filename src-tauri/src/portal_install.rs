@@ -267,6 +267,16 @@ fn download_all(
     (placed, None)
 }
 
+/// The mod zips that appeared in `downloads` since `since` and aren't in the
+/// game's `mods` folder yet.
+pub(crate) fn downloaded(
+    game: &PortalGame,
+    downloads: &Path,
+    since: u64,
+) -> Vec<portal::DownloadedMod> {
+    portal::new_mod_zips(downloads, since, &game.mods_dir)
+}
+
 /// Installs the dropped `files` that are Factorio mod zips and enables them.
 /// `expected` are file names the user still had to bring (a plan's).
 pub(crate) fn install_dropped(

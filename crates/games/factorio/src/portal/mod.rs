@@ -9,6 +9,7 @@
 
 mod api;
 mod compat;
+mod downloads;
 mod install;
 mod plan;
 mod search;
@@ -19,6 +20,7 @@ use std::path::Path;
 
 pub use api::{PortalLicense, PortalMod, PortalModFull, PortalRelease, ReleaseInfo};
 pub use compat::{is_compatible, newest_release};
+pub use downloads::{DownloadedMod, new_mod_zips};
 pub use install::{
     DropError, DropReport, DroppedFile, InstalledMod, Placed, check_download, download_release,
     install_dropped, still_missing, validate_zip,

@@ -1,13 +1,16 @@
 //! A game's official mod portal (`GameInfo::mod_portal`) and dropped mod
 //! zips. Only Factorio has one today; other games get `Unavailable`.
 
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
-use oxisort_factorio::portal::{DropReport, InstallPlan, PortalSearchPage, PortalUpdate};
+use oxisort_factorio::portal::{
+    DownloadedMod, DropReport, InstallPlan, PortalSearchPage, PortalUpdate,
+};
 
 use crate::error::CommandError;
 use crate::portal_install::{self, PortalGame, PortalInstall, PortalModDetails};
+use crate::settings::{self, GameSettings};
 use crate::state::AppState;
 
 fn blocking_error(error: tauri::Error) -> CommandError {
@@ -174,4 +177,38 @@ pub async fn pick_mod_zips(app: AppHandle) -> Result<Vec<String>, CommandError> 
         .into_iter()
         .map(|path| path.to_string_lossy().into_owned())
         .collect())
+}
+
+/// Saves whether Oxisort offers to install the mod zips that land in Downloads.
+#[tauri::command]
+#[specta::specta]
+pub fn set_offer_downloads(
+    state: State<'_, AppState>,
+    game_id: String,
+    enabled: bool,
+) -> Result<GameSettings, CommandError> {
+    PortalGame::load(&state, &game_id)?;
+    let mut current = settings::load(&state.config_dir, &game_id);
+    current.offer_downloads = enabled;
+    settings::save(&state.config_dir, &game_id, &current)?;
+    Ok(current)
+}
+
+/// The mod zips in the user's Downloads folder changed since `since` (seconds
+/// since the epoch) that the game doesn't have yet. Nothing is installed.
+#[tauri::command]
+#[specta::specta]
+pub async fn scan_downloads(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    since: u64,
+) -> Result<Vec<DownloadedMod>, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let Ok(folder) = app.path().download_dir() else {
+        return Ok(Vec::new());
+    };
+    tauri::async_runtime::spawn_blocking(move || portal_install::downloaded(&game, &folder, since))
+        .await
+        .map_err(blocking_error)
 }

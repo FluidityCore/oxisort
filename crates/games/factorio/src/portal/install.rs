@@ -186,7 +186,7 @@ pub fn place(staged: &Path, info: &ModInfo, mods_dir: &Path) -> Result<Placed, P
     })
 }
 
-fn zip_name(info: &ModInfo) -> String {
+pub(super) fn zip_name(info: &ModInfo) -> String {
     format!("{}_{}.zip", info.name, info.version)
 }
 
