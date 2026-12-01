@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry no vuelve a mostrar este código. Guárdalo: sin él no podrás editar ni borrar esta lista.",
     "shareTagged": "Compartir lista (con etiquetas)",
     "includeComments": "Incluir comentarios",
+    "includePatches": "Incluir los parches de mods de la instancia",
     "privateTitle": "Compartido en PrivateBin",
     "privateHelp": "Se cifra antes de subir. Cualquiera con el enlace completo puede abrirlo durante una semana. Conserva la clave tras # en el enlace."
   },

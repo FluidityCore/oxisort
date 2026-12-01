@@ -188,9 +188,3 @@ test("testing the list runs the game in its own folder and names the mods that f
   const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
   expect(userList).not.toContain("OxiAgentBridge");
 });
-
-test("RimWorld can't test its list", async ({ app }) => {
-  const item = await menuItem(app.page, "Mods", "Check for mod updates");
-  await expect(item).toBeVisible();
-  await expect(app.page.getByRole("menuitem", { name: "Test the list…" })).toHaveCount(0);
-});

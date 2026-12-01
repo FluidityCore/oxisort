@@ -6,7 +6,11 @@ import { describeError } from "@/lib/messages";
 import { buildListReport } from "@/lib/modListReport";
 import { indexMods, missingActive } from "@/state/modListReducer";
 
-async function shareInstance(key: string, includeComments?: boolean): Promise<SharedList | null> {
+async function shareInstance(
+  key: string,
+  includeComments?: boolean,
+  includePatches = false,
+): Promise<SharedList | null> {
   const scan = await commands.scanMods(key);
   if (scan.status === "error") {
     toast.error(describeError(scan.error));
@@ -18,7 +22,12 @@ async function shareInstance(key: string, includeComments?: boolean): Promise<Sh
   const result =
     includeComments === undefined
       ? await commands.shareRentryList(report)
-      : await commands.shareAnnotatedList(key, scan.data.active ?? active, includeComments);
+      : await commands.shareAnnotatedList(
+          key,
+          scan.data.active ?? active,
+          includeComments,
+          includePatches,
+        );
   if (result.status === "error") {
     toast.error(describeError(result.error));
     return null;
@@ -36,6 +45,6 @@ async function shareInstance(key: string, includeComments?: boolean): Promise<Sh
 export function useInstanceShare() {
   return useShareLinkActions(
     (key: string) => shareInstance(key),
-    (comments: boolean, key: string) => shareInstance(key, comments),
+    (comments: boolean, patches: boolean, key: string) => shareInstance(key, comments, patches),
   );
 }

@@ -42,6 +42,7 @@ const MENUS: Array<{ menu: string; items: Array<string | RegExp> }> = [
       "Check for mod updates",
       "Update all mods",
       "Activate dependencies",
+      "Test the list…",
       /^Duplicate mods…/,
       /^Unreadable mods…/,
       "Clear active list…",

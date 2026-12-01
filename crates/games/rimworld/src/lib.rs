@@ -13,6 +13,7 @@ mod no_version_warning;
 mod official;
 mod patches;
 mod paths;
+mod probe;
 mod replacements;
 mod rules;
 mod scanner;
@@ -24,7 +25,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::{
     AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
-    InstanceData, Issue, KnownIssue, LogRules, Mod, RemoteVersion, Replacement, RuleSet,
+    InstanceData, Issue, KnownIssue, ListProbe, LogRules, Mod, RemoteVersion, Replacement, RuleSet,
     ScanReport, SearchLayout, SortRules,
 };
 
@@ -65,6 +66,10 @@ impl GameAdapter for RimWorld {
 
     fn instance_data(&self, data_dir: &Path) -> Option<InstanceData> {
         Some(instance_data::layout(data_dir))
+    }
+
+    fn list_probe(&self) -> Option<ListProbe> {
+        Some(probe::list_probe())
     }
 
     fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {

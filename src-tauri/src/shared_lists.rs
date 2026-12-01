@@ -8,12 +8,16 @@ use crate::error::CommandError;
 use crate::list_notes::{self, ListNotes, ModNote};
 use crate::mod_exchange::{self, NotePatch};
 use crate::mod_lists::ImportedList;
+use crate::patch_sharing::{PatchImport, SharedPatch};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SharedDocument {
     pub version: u32,
     pub game_id: String,
     pub mods: Vec<SharedMod>,
+    /// Mod patches of the sharing instance; lists from before they were shared have none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub patches: Vec<SharedPatch>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -50,6 +54,11 @@ pub struct LinkedList {
     pub list: ImportedList,
     pub notes: ListNotes,
     pub conflicts: Vec<NoteConflict>,
+    /// The list's patches, installed by whoever imports it.
+    #[serde(skip)]
+    pub patches: Vec<SharedPatch>,
+    /// What installing them did, once it has.
+    pub patch_import: Option<PatchImport>,
 }
 
 pub fn export(
@@ -58,6 +67,18 @@ pub fn export(
     mods: &[Mod],
     notes: &ListNotes,
     include_comments: bool,
+) -> Result<String, CommandError> {
+    export_with_patches(adapter, active, mods, notes, include_comments, Vec::new())
+}
+
+/// [`export`] carrying `patches` for whoever imports the list.
+pub fn export_with_patches(
+    adapter: &dyn GameAdapter,
+    active: &[String],
+    mods: &[Mod],
+    notes: &ListNotes,
+    include_comments: bool,
+    patches: Vec<SharedPatch>,
 ) -> Result<String, CommandError> {
     let external_ids = adapter.mod_list_ids(active, mods);
     let mods = active
@@ -85,6 +106,7 @@ pub fn export(
         version: 1,
         game_id: adapter.id().as_str().into(),
         mods,
+        patches,
     })
     .map_err(|error| CommandError::Internal(error.to_string()))
 }
@@ -103,6 +125,8 @@ pub fn import(
         },
         notes: current.clone(),
         conflicts: vec![],
+        patches: vec![],
+        patch_import: None,
     };
     let ids = if text.trim_start().starts_with('{') {
         let mut document = parse(text, adapter.id().as_str())?;
@@ -111,6 +135,7 @@ pub fn import(
             found.id = adapter.canonical_mod_id(&found.id);
         }
         merge(&document, &mut result)?;
+        result.patches = canonical_patches(document.patches, adapter);
         ids
     } else {
         adapter.parse_mod_list(text)?
@@ -153,6 +178,14 @@ pub fn parse(text: &str, game_id: &str) -> Result<SharedDocument, CommandError> 
         ));
     }
     Ok(document)
+}
+
+/// The patches' targets named the way the adapter names its own mods.
+fn canonical_patches(mut patches: Vec<SharedPatch>, adapter: &dyn GameAdapter) -> Vec<SharedPatch> {
+    for target in patches.iter_mut().flat_map(|patch| &mut patch.targets) {
+        target.id = adapter.canonical_mod_id(&target.id);
+    }
+    patches
 }
 
 fn merge(document: &SharedDocument, result: &mut LinkedList) -> Result<(), CommandError> {

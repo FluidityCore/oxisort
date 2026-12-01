@@ -462,8 +462,12 @@ export const commands = {
 	importWorkshopCollection: (gameId: string, link: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_workshop_collection", { gameId, link })),
 	/**  Publishes the report currently shown in the UI. */
 	shareRentryList: (text: string) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_rentry_list", { text })),
-	/**  Shares the unsaved order with annotations, encrypted before upload. */
-	shareAnnotatedList: (gameId: string, active: string[], includeComments: boolean) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_annotated_list", { gameId, active, includeComments })),
+	/**
+	 *  Shares the unsaved order with annotations, encrypted before upload. With
+	 *  `include_patches` the instance's mod patches travel in the list too, and
+	 *  its patch mod is left out of the mods: the receiver gets its own.
+	 */
+	shareAnnotatedList: (gameId: string, active: string[], includeComments: boolean, includePatches: boolean) => typedError<SharedList, CommandError>(__TAURI_INVOKE("share_annotated_list", { gameId, active, includeComments, includePatches })),
 	/**
 	 *  Asks where to save and writes `ids` as a mod list file. Returns the file's
 	 *  path, or `None` if the user cancelled.
@@ -943,6 +947,8 @@ export type CommandError =
 	path: string,
 	message: string,
 } } | 
+/**  Testing a list needs this mod (by id), which the user hasn't installed. */
+{ kind: "ProbeModMissing"; detail: string } | 
 /**  The copy of this game (by id) that Oxisort started is still running. */
 { kind: "AlreadyRunning"; detail: string } | 
 /**  A download failed (no connection, timeout, HTTP error…). */
@@ -1524,6 +1530,12 @@ export type ImportedList = {
 	missing: string[],
 };
 
+/**  A patch of an import, with the target mods the instance lacks. */
+export type ImportedPatch = {
+	title: string,
+	missing: string[],
+};
+
 /**  What an import replaced the user's data with. */
 export type ImportedRules = {
 	rules: number,
@@ -1662,12 +1674,16 @@ export type LinkedList_Deserialize = {
 	list: ImportedList,
 	notes: ListNotes_Deserialize,
 	conflicts: NoteConflict_Deserialize[],
+	/**  What installing them did, once it has. */
+	patch_import?: PatchImport_Deserialize | null,
 };
 
 export type LinkedList_Serialize = {
 	list: ImportedList,
 	notes: ListNotes_Serialize,
 	conflicts: NoteConflict_Serialize[],
+	/**  What installing them did, once it has. */
+	patch_import: PatchImport_Serialize | null,
 };
 
 export type ListNotes = ListNotes_Serialize | ListNotes_Deserialize;
@@ -2021,6 +2037,31 @@ export type PatchDraft_Serialize = {
 	operations: string,
 };
 
+/**  What importing a list's patches did. */
+export type PatchImport = PatchImport_Serialize | PatchImport_Deserialize;
+
+/**  What importing a list's patches did. */
+export type PatchImport_Deserialize = {
+	installed: ImportedPatch[],
+	/**  Not installed: none of their targets is installed, or they are invalid. */
+	skipped: ImportedPatch[],
+	/**  Patches the instance already had. */
+	unchanged: number,
+	/**  The instance's patch mod, when it now holds patches from the list. */
+	patch_mod_id?: string | null,
+};
+
+/**  What importing a list's patches did. */
+export type PatchImport_Serialize = {
+	installed: ImportedPatch[],
+	/**  Not installed: none of their targets is installed, or they are invalid. */
+	skipped: ImportedPatch[],
+	/**  Patches the instance already had. */
+	unchanged: number,
+	/**  The instance's patch mod, when it now holds patches from the list. */
+	patch_mod_id: string | null,
+};
+
 export type PatchInfo = PatchInfo_Serialize | PatchInfo_Deserialize;
 
 export type PatchInfo_Deserialize = {
@@ -2119,6 +2160,8 @@ export type PendingImport_Deserialize = {
 	missing_count: number,
 	notes: ListNotes_Deserialize,
 	conflicts: NoteConflict_Deserialize[],
+	/**  What installing the list's mod patches did; lists from before they were shared have none. */
+	patch_import?: PatchImport_Deserialize,
 };
 
 /**  What the imported list left to review when its instance is first opened. */
@@ -2127,6 +2170,8 @@ export type PendingImport_Serialize = {
 	missing_count: number,
 	notes: ListNotes_Serialize,
 	conflicts: NoteConflict_Serialize[],
+	/**  What installing the list's mod patches did; lists from before they were shared have none. */
+	patch_import: PatchImport_Serialize,
 };
 
 export type PendingNotes = PendingNotes_Serialize | PendingNotes_Deserialize;
