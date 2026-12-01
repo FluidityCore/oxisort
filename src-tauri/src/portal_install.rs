@@ -10,7 +10,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use oxisort_core::{GameAdapter, GamePaths, Mod};
 use oxisort_factorio::portal::{
     self, DropReport, DroppedFile, InstallPlan, InstalledMod, LocalMods, MissingDependency, Placed,
-    PlanConflict, PortalError, PortalModFull, PortalRelease, PortalSearchPage, Session,
+    PlanConflict, PortalError, PortalModFull, PortalRelease, PortalSearchPage, PortalUpdate,
+    Session,
 };
 use serde::Serialize;
 
@@ -104,12 +105,16 @@ impl PortalGame {
         LocalMods::from_mods(&self.mods, &active)
     }
 
-    pub fn has_session(&self) -> bool {
+    /// The session the game saved, read when needed and never kept.
+    fn session(&self) -> Option<Session> {
         self.paths
             .config_dir
             .as_deref()
             .and_then(portal::read_session)
-            .is_some()
+    }
+
+    pub fn has_session(&self) -> bool {
+        self.session().is_some()
     }
 }
 
@@ -163,12 +168,7 @@ pub(crate) fn install(
     game: &PortalGame,
     name: &str,
 ) -> Result<PortalInstall, CommandError> {
-    let session = game
-        .paths
-        .config_dir
-        .as_deref()
-        .and_then(portal::read_session);
-    let Some(session) = session else {
+    let Some(session) = game.session() else {
         return Ok(PortalInstall::NeedsSession {
             installed: Vec::new(),
         });
@@ -177,7 +177,67 @@ pub(crate) fn install(
     let info = portal::fetch_full(&http, name)?;
     let local = game.local(base, game_id);
     let plan = portal::resolve_plan(&http, &info, game.version.as_deref(), &local)?;
-    let (placed, failure) = download_all(&http, &plan, &session, &game.mods_dir);
+    run_plan(base, game_id, game, (&http, &session), plan)
+}
+
+/// The installed mods (not the game's own) with a newer release for the game.
+pub(crate) fn updates(game: &PortalGame) -> Result<Vec<PortalUpdate>, CommandError> {
+    let found = portal::find_updates(
+        &ReqwestPortal::new()?,
+        &game.installed_versions(),
+        game.version.as_deref(),
+    )?;
+    Ok(found)
+}
+
+/// The zips updating `names` takes, with the dependencies they add.
+pub(crate) fn update_plan(
+    base: &Path,
+    game_id: &str,
+    game: &PortalGame,
+    names: &[String],
+) -> Result<InstallPlan, CommandError> {
+    let local = game.local(base, game_id);
+    let plan = portal::plan_updates(
+        &ReqwestPortal::new()?,
+        names,
+        game.version.as_deref(),
+        &local,
+    )?;
+    Ok(plan)
+}
+
+/// Updates `names` with the game's portal session, like [`install`].
+pub(crate) fn update(
+    base: &Path,
+    game_id: &str,
+    game: &PortalGame,
+    names: &[String],
+) -> Result<PortalInstall, CommandError> {
+    let Some(session) = game.session() else {
+        return Ok(PortalInstall::NeedsSession {
+            installed: Vec::new(),
+        });
+    };
+    let plan = update_plan(base, game_id, game, names)?;
+    run_plan(
+        base,
+        game_id,
+        game,
+        (&ReqwestPortal::new()?, &session),
+        plan,
+    )
+}
+
+/// Downloads and installs the plan's zips, then enables what is new.
+fn run_plan(
+    base: &Path,
+    game_id: &str,
+    game: &PortalGame,
+    (http, session): (&ReqwestPortal, &Session),
+    plan: InstallPlan,
+) -> Result<PortalInstall, CommandError> {
+    let (placed, failure) = download_all(http, &plan, session, &game.mods_dir);
     let installed = finish(base, game_id, game, placed)?;
     match failure {
         None => Ok(PortalInstall::Installed {
@@ -234,7 +294,8 @@ pub(crate) fn install_dropped(
     })
 }
 
-/// Moves the replaced copies to the recycle bin and enables the installed mods.
+/// Moves the replaced copies to the recycle bin and enables the mods that
+/// are new; one that was already installed keeps being active or not.
 fn finish(
     base: &Path,
     game_id: &str,
@@ -251,7 +312,12 @@ fn finish(
         }
     }
     let installed: Vec<InstalledMod> = placed.into_iter().map(|done| done.installed).collect();
-    let names: Vec<String> = installed.iter().map(|m| m.name.clone()).collect();
+    let is_new = |name: &String| !game.mods.iter().any(|found| &found.id.id == name);
+    let names: Vec<String> = installed
+        .iter()
+        .map(|m| m.name.clone())
+        .filter(is_new)
+        .collect();
     enable(base, game_id, game, &names)?;
     Ok(installed)
 }

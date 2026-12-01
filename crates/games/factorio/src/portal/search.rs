@@ -87,7 +87,7 @@ pub fn fetch_full(http: &dyn PortalHttp, name: &str) -> Result<PortalModFull, Po
 }
 
 /// Percent-encodes a mod name for a URL path (names may hold spaces).
-fn encode(name: &str) -> String {
+pub(super) fn encode(name: &str) -> String {
     name.bytes()
         .map(|byte| match byte {
             b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
@@ -169,19 +169,25 @@ fn rank(found: &PortalMod, query: &str) -> Option<u8> {
     }
 }
 
+/// Whether the portal's latest release of `found` is newer than the
+/// `installed` version and fits the game.
+pub(super) fn has_update(installed: Option<&str>, found: &PortalMod, game: Option<&str>) -> bool {
+    match (installed, &found.latest_release) {
+        (Some(local), Some(latest)) => {
+            is_compatible(latest.info_json.factorio_version.as_deref(), game)
+                && compare(&latest.version, local).is_some_and(|o| o.is_gt())
+        }
+        _ => false,
+    }
+}
+
 fn hit(
     found: &PortalMod,
     installed: &HashMap<String, String>,
     game: Option<&str>,
 ) -> PortalSearchHit {
     let installed_version = installed.get(&found.name).cloned();
-    let update_available = match (&installed_version, &found.latest_release) {
-        (Some(local), Some(latest)) => {
-            is_compatible(latest.info_json.factorio_version.as_deref(), game)
-                && compare(&latest.version, local).is_some_and(|o| o.is_gt())
-        }
-        _ => false,
-    };
+    let update_available = has_update(installed_version.as_deref(), found, game);
     PortalSearchHit {
         item: found.clone(),
         thumbnail_url: found.thumbnail_url(),
