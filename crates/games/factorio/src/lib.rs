@@ -14,6 +14,7 @@ mod load_order;
 mod mod_list;
 mod paths;
 mod scanner;
+mod thumbnails;
 mod version;
 
 use oxisort_core::GameId;
