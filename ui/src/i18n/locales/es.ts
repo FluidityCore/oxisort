@@ -28,6 +28,7 @@ import instances from "./es/instances.json";
 import appearance from "./es/appearance.json";
 import editor from "./es/editor.json";
 import patches from "./es/patches.json";
+import portal from "./es/portal.json";
 
 /** Spanish (Latin American). Must define exactly the keys of `en`. */
 export const es = defineLocale<"one" | "many" | "other">()({
@@ -60,4 +61,5 @@ export const es = defineLocale<"one" | "many" | "other">()({
   appearance,
   editor,
   patches,
+  portal,
 });

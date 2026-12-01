@@ -28,6 +28,7 @@ import instances from "./de/instances.json";
 import appearance from "./de/appearance.json";
 import editor from "./de/editor.json";
 import patches from "./de/patches.json";
+import portal from "./de/portal.json";
 
 /** German. Must define exactly the keys of `en`. */
 export const de = defineLocale<"one" | "other">()({
@@ -60,4 +61,5 @@ export const de = defineLocale<"one" | "other">()({
   appearance,
   editor,
   patches,
+  portal,
 });

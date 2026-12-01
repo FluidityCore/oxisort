@@ -28,6 +28,7 @@ import instances from "./ko/instances.json";
 import appearance from "./ko/appearance.json";
 import editor from "./ko/editor.json";
 import patches from "./ko/patches.json";
+import portal from "./ko/portal.json";
 
 /** Korean. Must define exactly the keys of `en`. */
 export const ko = defineLocale<"other">()({
@@ -60,4 +61,5 @@ export const ko = defineLocale<"other">()({
   appearance,
   editor,
   patches,
+  portal,
 });

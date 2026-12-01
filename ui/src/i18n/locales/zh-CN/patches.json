@@ -30,6 +30,13 @@
   "saved": "补丁“{{title}}”已保存",
   "deleted": "补丁已删除",
   "activated": "补丁模组已加入启用列表。请保存列表，游戏才会加载它。",
+  "import": {
+    "installed": "已从列表安装的补丁：{{titles}}",
+    "missingTargets": "这些补丁针对未安装的模组：{{details}}",
+    "skipped": "因其目标模组均未安装而未安装的补丁：{{titles}}",
+    "invalid": "因无效而未安装的补丁：{{titles}}",
+    "activate": "已创建补丁模组 {{id}}。请重新扫描模组并启用它，补丁才会生效。"
+  },
   "state": {
     "ok": "正常",
     "review": "待检查",

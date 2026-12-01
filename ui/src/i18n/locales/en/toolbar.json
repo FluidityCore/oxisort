@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry won't show this code again. Save it: without it you can't edit or delete this list.",
     "shareTagged": "Share list (with tags)",
     "includeComments": "Include comments",
+    "includePatches": "Include the instance's mod patches",
     "privateTitle": "Shared on PrivateBin",
     "privateHelp": "Encrypted before uploading. Anyone with the complete link can open it for one week. Keep the key after # in the link."
   },

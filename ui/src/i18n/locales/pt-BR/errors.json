@@ -7,6 +7,7 @@
   "unavailable": "Indisponível: {{detail}}",
   "cycle": "Ciclos de dependência: {{cycles}}",
   "alreadyRunning": "O jogo já está em execução.",
+  "probeModMissing": "Para testar a lista, você precisa ter o mod {{id}} instalado: ele avisa quando o jogo terminou de carregar. Instale-o e teste novamente.",
   "damagedGameFile": "{{path}} está danificado e não pode ser lido: {{detail}}",
   "network": "Falha no download: {{detail}}",
   "internal": "Erro inesperado: {{detail}}",

@@ -30,6 +30,9 @@ pub struct GameInfo {
     /// Whether the game decides the load order, so the user only enables and
     /// disables mods (see `GameAdapter::game_decides_order`).
     pub fixed_order: bool,
+    /// Whether mods can be searched and installed from the game's official
+    /// mod portal (see `portal_search`).
+    pub mod_portal: bool,
 }
 
 impl GameInfo {
@@ -49,6 +52,7 @@ impl GameInfo {
                 .list_probe()
                 .is_some_and(|probe| private_data || !probe.needs_private_data()),
             fixed_order: adapter.game_decides_order(&[]).is_some(),
+            mod_portal: adapter.has_mod_portal(),
         }
     }
 }

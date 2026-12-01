@@ -30,6 +30,13 @@
   "saved": "修補「{{title}}」已儲存",
   "deleted": "修補已刪除",
   "activated": "修補模組已加入啟用清單。請儲存清單，遊戲才會載入它。",
+  "import": {
+    "installed": "已從清單安裝的修補：{{titles}}",
+    "missingTargets": "這些修補針對未安裝的模組：{{details}}",
+    "skipped": "因其目標模組皆未安裝而未安裝的修補：{{titles}}",
+    "invalid": "因無效而未安裝的修補：{{titles}}",
+    "activate": "已建立修補模組 {{id}}。請重新掃描模組並啟用它，修補才會生效。"
+  },
   "state": {
     "ok": "正常",
     "review": "待檢查",

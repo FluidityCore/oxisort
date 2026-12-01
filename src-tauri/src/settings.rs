@@ -62,6 +62,9 @@ pub struct GameSettings {
     /// Leave the mods' load times out of the list. Off by default, so they
     /// show when the game reports them.
     pub hide_load_times: bool,
+    /// Offer to install the mod zips that appear in the Downloads folder (games
+    /// with a mod portal). Off by default.
+    pub offer_downloads: bool,
 }
 
 /// Settings that belong to the app, not to one game.

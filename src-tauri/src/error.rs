@@ -31,6 +31,8 @@ pub enum CommandError {
         path: String,
         message: String,
     },
+    /// Testing a list needs this mod (by id), which the user hasn't installed.
+    ProbeModMissing(String),
     /// The copy of this game (by id) that Oxisort started is still running.
     AlreadyRunning(String),
     /// A download failed (no connection, timeout, HTTP error…).
