@@ -2248,6 +2248,8 @@ export type PortalModDetails_Deserialize = {
 	release?: PortalRelease_Deserialize | null,
 	plan: InstallPlan_Deserialize,
 	page_url: string,
+	/**  The mod's thumbnail; the portal's list has none, only a mod's own page. */
+	thumbnail_url?: string | null,
 };
 
 /**  A portal mod with the release that fits the game and what installing it takes. */
@@ -2257,6 +2259,8 @@ export type PortalModDetails_Serialize = {
 	release: PortalRelease_Serialize | null,
 	plan: InstallPlan_Serialize,
 	page_url: string,
+	/**  The mod's thumbnail; the portal's list has none, only a mod's own page. */
+	thumbnail_url: string | null,
 };
 
 /**  A mod with its details and every release (`GET /api/mods/{name}/full`). */

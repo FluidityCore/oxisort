@@ -31,6 +31,8 @@ pub struct PortalModDetails {
     pub release: Option<PortalRelease>,
     pub plan: InstallPlan,
     pub page_url: String,
+    /// The mod's thumbnail; the portal's list has none, only a mod's own page.
+    pub thumbnail_url: Option<String>,
 }
 
 /// The result of installing from the portal.
@@ -155,6 +157,7 @@ pub(crate) fn details(
     Ok(PortalModDetails {
         release: portal::newest_release(&info.releases, version, None).cloned(),
         page_url: portal::page_url(&info.summary.name),
+        thumbnail_url: info.summary.thumbnail_url(),
         info,
         plan,
     })

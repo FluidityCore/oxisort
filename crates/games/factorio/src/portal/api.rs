@@ -1,7 +1,46 @@
 //! The portal API's answers, with the fields Oxisort uses
 //! (wiki.factorio.com/Mod_portal_API). Unknown fields are ignored.
+//!
+//! The catalog holds some odd entries (no latest release, very old releases
+//! without dependencies), so a `null` reads as the field's default, and a
+//! release or mod that lacks what Oxisort needs is left out instead of
+//! failing the whole list.
 
-use serde::{Deserialize, Serialize};
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Deserializer, Serialize};
+
+/// `null` reads as the type's default.
+fn null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de> + Default,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
+}
+
+/// A value that doesn't have the expected shape reads as absent.
+fn lenient<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: DeserializeOwned,
+{
+    let value = Option::<serde_json::Value>::deserialize(deserializer)?;
+    Ok(value.and_then(|value| serde_json::from_value(value).ok()))
+}
+
+/// The items of a list that have the expected shape; the others are dropped.
+fn lenient_list<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: DeserializeOwned,
+{
+    let values = Option::<Vec<serde_json::Value>>::deserialize(deserializer)?;
+    Ok(values
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|value| serde_json::from_value(value).ok())
+        .collect())
+}
 
 /// One release of a mod.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -11,11 +50,13 @@ pub struct PortalRelease {
     /// `{name}_{version}.zip`.
     pub file_name: String,
     pub version: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = String)]
     pub sha1: String,
     #[serde(default)]
     pub released_at: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = ReleaseInfo)]
     pub info_json: ReleaseInfo,
 }
 
@@ -27,7 +68,8 @@ pub struct ReleaseInfo {
     pub factorio_version: Option<String>,
     /// As written in `info.json`, e.g. `? some-mod >= 1.2.0`. The mod list
     /// (`/api/mods`) leaves them out.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = Vec<String>)]
     pub dependencies: Vec<String>,
 }
 
@@ -35,13 +77,17 @@ pub struct ReleaseInfo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, specta::Type)]
 pub struct PortalMod {
     pub name: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = String)]
     pub title: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = String)]
     pub owner: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = String)]
     pub summary: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = u64)]
     pub downloads_count: u64,
     #[serde(default)]
     pub category: Option<String>,
@@ -50,7 +96,8 @@ pub struct PortalMod {
     /// Path on [`super::ASSETS_URL`].
     #[serde(default)]
     pub thumbnail: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient")]
+    #[specta(type = Option<PortalRelease>)]
     pub latest_release: Option<PortalRelease>,
 }
 
@@ -85,17 +132,20 @@ pub struct PortalModFull {
     pub homepage: Option<String>,
     #[serde(default)]
     pub source_url: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = Vec<String>)]
     pub tags: Vec<String>,
     #[serde(default)]
     pub license: Option<PortalLicense>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
+    #[specta(type = bool)]
     pub deprecated: bool,
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
     pub updated_at: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_list")]
+    #[specta(type = Vec<PortalRelease>)]
     pub releases: Vec<PortalRelease>,
 }
 
@@ -103,7 +153,7 @@ pub struct PortalModFull {
 /// mod at once.
 #[derive(Deserialize)]
 pub(crate) struct ModList {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_list")]
     pub results: Vec<PortalMod>,
 }
 
@@ -129,6 +179,47 @@ mod tests {
         let list: ModList = serde_json::from_str(fixtures::LIST).expect("valid fixture");
         assert_eq!(list.results.len(), 4);
         assert!(list.results[0].latest_release.is_some());
+    }
+
+    /// Shapes seen in the real catalog (25,539 mods, December 2026): no
+    /// latest release, a score of 0, fields Oxisort doesn't use, an old
+    /// release without `dependencies`; plus what a bad entry could be.
+    #[test]
+    fn reads_the_odd_entries_of_the_real_catalog() {
+        let list: ModList = serde_json::from_str(fixtures::ODD_LIST).expect("valid fixture");
+        let names: Vec<&str> = list.results.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, ["no-release", "null-fields", "extras"]);
+        assert_eq!(list.results[0].latest_release, None);
+        assert_eq!(list.results[0].score, Some(0.0));
+        assert_eq!(list.results[1].title, "");
+        assert_eq!(list.results[1].downloads_count, 0);
+        assert_eq!(
+            list.results[1].latest_release, None,
+            "a release without a zip is left out"
+        );
+        assert_eq!(
+            list.results[2]
+                .latest_release
+                .as_ref()
+                .map(|r| r.version.as_str()),
+            Some("1.0.0")
+        );
+    }
+
+    #[test]
+    fn reads_an_old_mod_without_dependencies_or_license() {
+        let full: PortalModFull = serde_json::from_str(fixtures::OLD_FULL).expect("valid fixture");
+        assert_eq!(
+            full.releases.len(),
+            2,
+            "the release without a version is left out"
+        );
+        assert!(full.releases[0].info_json.dependencies.is_empty());
+        assert_eq!(
+            full.releases[0].info_json.factorio_version.as_deref(),
+            Some("0.12")
+        );
+        assert!(full.tags.is_empty() && full.license.is_none() && !full.deprecated);
     }
 
     #[test]
