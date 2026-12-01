@@ -204,3 +204,31 @@ fn lists_planned_files_still_missing() {
         ["test-lib-b_1.3.0.zip"]
     );
 }
+
+#[test]
+fn an_update_download_replaces_the_previous_version() {
+    let tmp = TempDir::new("factorio-portal-update");
+    let mods = tmp.path().join("mods");
+    fs::create_dir_all(&mods).expect("mods");
+    let old = mods.join("test-mod-a_1.0.0.zip");
+    fs::write(&old, mod_zip("test-mod-a", "1.0.0")).expect("old");
+    let bytes = mod_zip("test-mod-a", "2.0.0");
+    let staged = tmp.path().join("hash.zip");
+    fs::write(&staged, &bytes).expect("write");
+    let sha1 = file_sha1(&staged).expect("hash");
+    let portal = FakePortal {
+        files: [("/download/test-mod-a/1".to_string(), bytes)].into(),
+        ..FakePortal::default()
+    };
+
+    let placed = download_release(
+        &portal,
+        &planned("test-mod-a", "2.0.0", &sha1),
+        &session(),
+        &mods,
+    )
+    .expect("updated");
+
+    assert_eq!(placed.installed.version, "2.0.0");
+    assert_eq!(placed.replaced, [old]);
+}

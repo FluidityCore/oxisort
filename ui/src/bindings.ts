@@ -268,6 +268,22 @@ export const commands = {
 	 */
 	portalInstall: (gameId: string, name: string) => typedError<PortalInstall_Serialize, CommandError>(__TAURI_INVOKE("portal_install", { gameId, name })),
 	/**
+	 *  The installed mods (not the game's own) the portal has a newer release
+	 *  of that fits the game. Only the installed mods are asked about.
+	 */
+	portalCheckUpdates: (gameId: string) => typedError<PortalUpdate[], CommandError>(__TAURI_INVOKE("portal_check_updates", { gameId })),
+	/**
+	 *  The zips updating `names` takes, with the dependencies the new versions
+	 *  add, to download by hand when the game holds no session.
+	 */
+	portalUpdatePlan: (gameId: string, names: string[]) => typedError<InstallPlan_Serialize, CommandError>(__TAURI_INVOKE("portal_update_plan", { gameId, names })),
+	/**
+	 *  Updates `names` with the game's portal session: the old versions go to
+	 *  the recycle bin and the active list keeps what was active. Rescan the
+	 *  game afterwards.
+	 */
+	portalUpdate: (gameId: string, names: string[]) => typedError<PortalInstall_Serialize, CommandError>(__TAURI_INVOKE("portal_update", { gameId, names })),
+	/**
 	 *  Installs and enables the dropped files that are mod zips. `expected`
 	 *  holds the file names a plan still needed; the report says which are
 	 *  still missing. Rescan the game afterwards.
@@ -2347,6 +2363,15 @@ export type PortalSearchPage_Serialize = {
 	page: number,
 	page_size: number,
 	total: number,
+};
+
+/**  An installed mod the portal has a newer, compatible release of. */
+export type PortalUpdate = {
+	name: string,
+	title: string,
+	installed_version: string,
+	latest_version: string,
+	page_url: string,
 };
 
 export type Preset = 

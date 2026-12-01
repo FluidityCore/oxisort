@@ -13,6 +13,7 @@ mod install;
 mod plan;
 mod search;
 mod session;
+mod updates;
 
 use std::path::Path;
 
@@ -31,6 +32,7 @@ pub use search::{
     read_cache, search, write_cache,
 };
 pub use session::{PLAYER_DATA, Session, read_session};
+pub use updates::{PortalUpdate, find_updates, plan_updates};
 
 /// The portal; the only host that ever receives the user's session.
 pub const PORTAL_HOST: &str = "mods.factorio.com";

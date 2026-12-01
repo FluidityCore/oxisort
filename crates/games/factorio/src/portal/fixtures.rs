@@ -58,6 +58,9 @@ pub struct FakePortal {
 
 impl FakePortal {
     pub fn page(path: &str) -> Option<&'static str> {
+        if path.starts_with("/api/mods?page_size=max&namelist=") {
+            return Some(LIST);
+        }
         match path {
             "/api/mods?page_size=max" => Some(LIST),
             "/api/mods/test-mod-a/full" => Some(FULL_A),

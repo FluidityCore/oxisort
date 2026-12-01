@@ -4,7 +4,7 @@
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
-use oxisort_factorio::portal::{DropReport, PortalSearchPage};
+use oxisort_factorio::portal::{DropReport, InstallPlan, PortalSearchPage, PortalUpdate};
 
 use crate::error::CommandError;
 use crate::portal_install::{self, PortalGame, PortalInstall, PortalModDetails};
@@ -73,6 +73,57 @@ pub async fn portal_install(
     let base = state.config_dir.clone();
     tauri::async_runtime::spawn_blocking(move || {
         portal_install::install(&base, &game_id, &game, &name)
+    })
+    .await
+    .map_err(blocking_error)?
+}
+
+/// The installed mods (not the game's own) the portal has a newer release
+/// of that fits the game. Only the installed mods are asked about.
+#[tauri::command]
+#[specta::specta]
+pub async fn portal_check_updates(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Vec<PortalUpdate>, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    tauri::async_runtime::spawn_blocking(move || portal_install::updates(&game))
+        .await
+        .map_err(blocking_error)?
+}
+
+/// The zips updating `names` takes, with the dependencies the new versions
+/// add, to download by hand when the game holds no session.
+#[tauri::command]
+#[specta::specta]
+pub async fn portal_update_plan(
+    state: State<'_, AppState>,
+    game_id: String,
+    names: Vec<String>,
+) -> Result<InstallPlan, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        portal_install::update_plan(&base, &game_id, &game, &names)
+    })
+    .await
+    .map_err(blocking_error)?
+}
+
+/// Updates `names` with the game's portal session: the old versions go to
+/// the recycle bin and the active list keeps what was active. Rescan the
+/// game afterwards.
+#[tauri::command]
+#[specta::specta]
+pub async fn portal_update(
+    state: State<'_, AppState>,
+    game_id: String,
+    names: Vec<String>,
+) -> Result<PortalInstall, CommandError> {
+    let game = PortalGame::load(&state, &game_id)?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        portal_install::update(&base, &game_id, &game, &names)
     })
     .await
     .map_err(blocking_error)?
