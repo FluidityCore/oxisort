@@ -274,6 +274,12 @@ export const commands = {
 	 */
 	installDroppedMods: (gameId: string, paths: string[], expected: string[]) => typedError<DropReport_Serialize, CommandError>(__TAURI_INVOKE("install_dropped_mods", { gameId, paths, expected })),
 	/**
+	 *  Asks for mod zips to hand to `install_dropped_mods`; empty if the user
+	 *  cancels. `OXISORT_DIALOG_PATH` (paths separated like `PATH`) stands in
+	 *  for the dialog in tests.
+	 */
+	pickModZips: () => typedError<string[], CommandError>(__TAURI_INVOKE("pick_mod_zips")),
+	/**
 	 *  The releases (with a zip asset) of the repository a GitHub URL or an
 	 *  `owner/name` names.
 	 */
