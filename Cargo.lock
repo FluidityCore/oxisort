@@ -2967,7 +2967,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "aes-gcm",
  "bs58",
@@ -3006,7 +3006,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-adapter-kit"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "oxisort-core",
  "oxisort-steam",
@@ -3014,7 +3014,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-bannerlord"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "oxisort-adapter-kit",
  "oxisort-core",
@@ -3027,7 +3027,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "petgraph",
  "serde",
@@ -3038,7 +3038,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-factorio"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "oxisort-adapter-kit",
  "oxisort-core",
@@ -3051,14 +3051,14 @@ dependencies = [
 
 [[package]]
 name = "oxisort-gog"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "winreg",
 ]
 
 [[package]]
 name = "oxisort-rimworld"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "oxisort-adapter-kit",
@@ -3074,14 +3074,14 @@ dependencies = [
 
 [[package]]
 name = "oxisort-steam"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "winreg",
 ]
 
 [[package]]
 name = "oxisort-steam-helper"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3091,7 +3091,7 @@ dependencies = [
 
 [[package]]
 name = "oxisort-zomboid"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "oxisort-adapter-kit",
  "oxisort-core",
