@@ -54,7 +54,14 @@
     "duplicate": "Birden fazla kez kurulu",
     "unsupportedVersion": "Desteklenmeyen oyun sürümü",
     "orderViolation": "Yanlış yükleme sırası",
-    "dependencyVersion": "Yetersiz bağımlılık sürümü"
+    "dependencyVersion": "Yetersiz bağımlılık sürümü",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy kurulu değil",
+      "zombiebuddy_outdated": "ZombieBuddy eski",
+      "java_mod_not_approved": "Java kodu onaylanmadı",
+      "java_mod_rejected": "Java kodu reddedildi",
+      "factorio_version_constraint": "Bağımlılık sürümü aralık dışında"
+    }
   },
   "community": {
     "notDownloaded": "Topluluk kuralları henüz indirilmedi.",

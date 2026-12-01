@@ -15,7 +15,9 @@ mod file_lock;
 pub mod file_search;
 pub mod folder_stats;
 mod folders;
+mod game_order;
 pub mod game_process;
+pub mod game_windows;
 pub mod github_mods;
 pub mod github_releases;
 pub mod history;
@@ -25,9 +27,11 @@ pub mod instances;
 pub mod launch_options;
 pub mod link_lists;
 pub mod list_notes;
+pub mod list_probe;
 pub mod log_analysis;
 pub mod log_watch;
 pub mod logs;
+pub mod memory;
 pub mod mod_actions;
 pub mod mod_copies;
 pub mod mod_exchange;
@@ -65,6 +69,7 @@ pub mod workshop_acf;
 pub mod workshop_browser;
 pub mod workshop_collection;
 pub mod workshop_downloads;
+pub mod zip_archive;
 
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands};
@@ -72,6 +77,7 @@ use tauri_specta::{Builder, collect_commands};
 use crate::commands::databases as database_commands;
 use crate::commands::editor as editor_commands;
 use crate::commands::github_mods as github_commands;
+use crate::commands::list_probe as list_probe_commands;
 use crate::commands::load_times as load_time_commands;
 use crate::commands::mod_actions as mod_action_commands;
 use crate::commands::mod_watch as mod_watch_commands;
@@ -80,10 +86,10 @@ use crate::commands::patches as patch_commands;
 use crate::commands::workshop_acf as workshop_acf_commands;
 use crate::commands::workshop_downloads as workshop_download_commands;
 use crate::commands::{
-    app_update as app_update_commands, catalog as catalog_commands, community, deletion, details,
-    file_search as file_search_commands, files, game_process as game_process_commands, games,
-    history as history_commands, ignored, install, instances as instance_commands, integrity,
-    launch, lists, logs as log_commands, mods, notes, recent_updates,
+    app_update as app_update_commands, catalog as catalog_commands, community, conflicts, deletion,
+    details, file_search as file_search_commands, files, game_process as game_process_commands,
+    games, history as history_commands, ignored, install, instances as instance_commands,
+    integrity, launch, lists, logs as log_commands, mods, notes, recent_updates,
     replacements as replacement_commands, saves as saves_commands, settings as settings_commands,
     steamcmd as steamcmd_commands, subscribe, todds as todds_commands, troubleshooting,
     unsubscribe, updates, user_rules as user_rules_commands, workshop,
@@ -138,6 +144,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             settings_commands::set_language,
             settings_commands::set_appearance,
             app_update_commands::check_app_update,
+            app_update_commands::install_app_update,
             app_update_commands::current_app_version,
             app_update_commands::open_app_release,
             settings_commands::set_game_dir,
@@ -170,6 +177,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mod_action_commands::redownload_steamcmd_mods,
             mod_action_commands::steamcmd_mods,
             integrity::delete_mod_folders,
+            conflicts::list_file_conflicts,
+            list_probe_commands::test_mod_list,
             integrity::copy_stats,
             integrity::choose_mod_copy,
             patch_commands::patch_overview,
@@ -244,6 +253,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             saves_commands::set_compare_last_save,
             saves_commands::latest_save_mods,
             saves_commands::import_save_list,
+            saves_commands::save_list_into,
             saves_commands::set_saves_backup,
             saves_commands::open_saves_backups,
             load_time_commands::get_mod_load_times,
@@ -311,7 +321,8 @@ pub fn run() {
     }
     app_builder = app_builder
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init());
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
     if window_state::enabled() {
         app_builder = app_builder.plugin(window_state::plugin());
     }
@@ -325,7 +336,7 @@ pub fn run() {
             };
             let diagnostic = settings::load_app(&config_dir).diagnostic_log;
             diagnostic_log::start(app.handle(), &config_dir, diagnostic);
-            app.manage(AppState::new(config_dir));
+            app.manage(AppState::with_app(config_dir, app.handle().clone()));
             if window_state::enabled() {
                 window_state::maximize_on_first_run(app)?;
             }

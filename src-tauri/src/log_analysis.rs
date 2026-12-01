@@ -68,6 +68,8 @@ pub struct Matcher {
     key_conflicts: Vec<Regex>,
     mod_problems: Vec<Regex>,
     known_issues: Vec<(String, Regex)>,
+    error_level: Option<Regex>,
+    warning_level: Option<Regex>,
     aliases: Vec<(String, String)>,
 }
 
@@ -109,8 +111,19 @@ impl Matcher {
                     insensitive(issue.pattern).map(|regex| (issue.id.to_string(), regex))
                 })
                 .collect(),
+            error_level: rules.error_level.and_then(insensitive),
+            warning_level: rules.warning_level.and_then(insensitive),
             aliases,
         }
+    }
+
+    /// The installed mod whose id, name or name without spaces is `label`.
+    pub fn mod_for(&self, label: &str) -> Option<&str> {
+        let label = label.to_lowercase();
+        self.aliases
+            .iter()
+            .find(|(alias, _)| *alias == label)
+            .map(|(_, id)| id.as_str())
     }
 }
 
@@ -140,13 +153,7 @@ pub fn entries(text: &str, first_line: u64, matcher: &Matcher) -> Vec<Entry> {
 
 fn classify(line: u64, text: &str, matcher: &Matcher) -> Entry {
     let lower = text.to_lowercase();
-    let level = if lower.contains("exception") || lower.contains("error") {
-        Level::Error
-    } else if lower.contains("warning") {
-        Level::Warning
-    } else {
-        Level::Info
-    };
+    let level = level_of(text, &lower, matcher);
     let mut entry = Entry {
         line,
         text: text.to_string(),
@@ -160,6 +167,25 @@ fn classify(line: u64, text: &str, matcher: &Matcher) -> Entry {
     };
     merge(&mut entry, text, matcher);
     entry
+}
+
+/// The game's own level patterns when it has them, else the generic words.
+fn level_of(text: &str, lower: &str, matcher: &Matcher) -> Level {
+    let error = match &matcher.error_level {
+        Some(regex) => regex.is_match(text),
+        None => lower.contains("exception") || lower.contains("error"),
+    };
+    let warning = match &matcher.warning_level {
+        Some(regex) => regex.is_match(text),
+        None => lower.contains("warning"),
+    };
+    if error {
+        Level::Error
+    } else if warning {
+        Level::Warning
+    } else {
+        Level::Info
+    }
 }
 
 /// Adds what one of the entry's lines says to the entry.
@@ -193,14 +219,9 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
         }
     }
     if let Some(label) = label_of(&entry.text) {
-        let known = matcher
-            .aliases
-            .iter()
-            .find(|(alias, _)| *alias == label.to_lowercase());
-        let id = known.map_or_else(
-            || format!("label:{}", label.to_lowercase()),
-            |(_, id)| id.clone(),
-        );
+        let id = matcher
+            .mod_for(label)
+            .map_or_else(|| format!("label:{}", label.to_lowercase()), str::to_string);
         if !found.contains(&id) {
             found.push(id);
         }

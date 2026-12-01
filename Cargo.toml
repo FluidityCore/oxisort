@@ -1,8 +1,12 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/adapter-kit",
     "crates/core",
+    "crates/games/bannerlord",
+    "crates/games/factorio",
     "crates/games/rimworld",
+    "crates/games/zomboid",
     "crates/platforms/gog",
     "crates/platforms/steam",
     "crates/tools/steam-helper",
@@ -10,16 +14,20 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
 repository = "https://github.com/FluidityCore/oxisort"
 
 [workspace.dependencies]
+oxisort-adapter-kit = { path = "crates/adapter-kit" }
 oxisort-core = { path = "crates/core" }
+oxisort-bannerlord = { path = "crates/games/bannerlord" }
+oxisort-factorio = { path = "crates/games/factorio" }
 oxisort-gog = { path = "crates/platforms/gog" }
 oxisort-rimworld = { path = "crates/games/rimworld" }
 oxisort-steam = { path = "crates/platforms/steam" }
+oxisort-zomboid = { path = "crates/games/zomboid" }
 # specta 2 is still a release candidate: keep it pinned together with
 # tauri-specta and specta-typescript (src-tauri/Cargo.toml).
 specta = { version = "=2.0.0-rc.26", features = ["derive"] }

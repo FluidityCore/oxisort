@@ -28,6 +28,7 @@
   "list": {
     "import": "İçe aktar",
     "export": "Listeyi dışa aktar…",
+    "saveInto": "Listeyi bir kayda veya sunucuya kaydet…",
     "history": "Geçmiş…",
     "append": "Dosyadan ekle…",
     "copy": "Listeyi panoya kopyala",
@@ -79,6 +80,10 @@
   "rescan": "Yeniden tara",
   "sort": "Sırala",
   "play": "Oyna",
+  "memory": {
+    "usage": "{{current}} · en yüksek {{peak}}",
+    "label": "Oyunun kullandığı bellek"
+  },
   "settings": "Ayarlar…",
   "myRules": "Kurallarım",
   "log": "Günlük",

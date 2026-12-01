@@ -18,7 +18,16 @@ between commands; nothing reaches the game until `list save`. Notes, tags and pa
 at once. Patches are written only inside the instance's own patch mod, never in other mods.\n\n\
 Typical flow: `mods list --text <name>` to find ids, `list activate <id>`, `list sort`, \
 `list validate`, `list save`. To find what breaks the game: `log problems`, then \
-`log read --kind error --text <mod>`.";
+`log read --kind error --text <mod>`, or `list test` to start the game with the draft and see \
+which mods fail or don't load (games that support it, such as Project Zomboid).\n\n\
+The workshop commands act on the user's Steam account through Steam, which must be running: \
+`workshop subscribe <workshop ids>`, `workshop unsubscribe <mod ids>`, and \
+`workshop export-collection --title <title>` to publish the draft's Workshop mods, in load \
+order, as a Workshop collection. Ids that aren't Workshop items are refused before Steam is \
+asked.\n\n\
+`rules add <id> incompatible <other ids>` records an incompatibility that only a mod's \
+description mentions, so `list validate` reports it; `after` and `before` add load-order rules. \
+They are the app's rule-editor rules and are saved at once.";
 
 #[derive(Parser)]
 #[command(name = "oxisort-cli", version, about = ABOUT, long_about = LONG_ABOUT)]
@@ -46,6 +55,79 @@ enum Command {
     /// The game's log files: errors, warnings and the mods they name.
     #[command(subcommand)]
     Log(LogCommand),
+    /// Workshop subscriptions and collections on the user's Steam account (Steam must be running).
+    #[command(subcommand)]
+    Workshop(WorkshopCommand),
+    /// The user's own rules: load order and incompatibilities a mod's files don't declare.
+    #[command(subcommand)]
+    Rules(RulesCommand),
+}
+
+#[derive(Subcommand)]
+enum RulesCommand {
+    /// The user's rules of this game or instance.
+    List,
+    /// Add rules from a mod to each of the others; saved at once, used by sort and validate.
+    Add(RuleArgs),
+    /// Remove rules given the same way as `add`.
+    Remove(RuleArgs),
+}
+
+#[derive(Args)]
+struct RuleArgs {
+    /// The installed mod the rules belong to.
+    id: String,
+    /// `after` / `before`: it loads after / before each other mod; `incompatible`: it can't be
+    /// active with them.
+    #[arg(value_enum)]
+    kind: RuleKind,
+    #[arg(required = true)]
+    others: Vec<String>,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum RuleKind {
+    After,
+    Before,
+    Incompatible,
+}
+
+#[derive(Subcommand)]
+enum WorkshopCommand {
+    /// Subscribe to Workshop items by published file id; Steam downloads them itself.
+    Subscribe {
+        #[arg(required = true)]
+        ids: Vec<String>,
+    },
+    /// Unsubscribe from installed Workshop mods by mod id; Steam removes their files itself.
+    Unsubscribe {
+        #[arg(required = true)]
+        ids: Vec<String>,
+    },
+    /// Publish the draft's active Workshop mods, in load order, as a Workshop collection.
+    /// Local and official mods are left out.
+    ExportCollection(CollectionArgs),
+}
+
+#[derive(Args)]
+struct CollectionArgs {
+    /// The collection's title (up to 128 bytes).
+    #[arg(long)]
+    title: String,
+    #[arg(long, default_value = "")]
+    description: String,
+    #[arg(long, value_enum, default_value_t = Visibility::Private)]
+    visibility: Visibility,
+    /// Update this collection instead of creating a new one.
+    #[arg(long)]
+    collection_id: Option<String>,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Visibility {
+    Public,
+    Friends,
+    Private,
 }
 
 #[derive(Subcommand)]
@@ -174,6 +256,10 @@ enum ListCommand {
     Validate,
     /// Write the draft to the game. Refuses if the game's list changed outside the draft.
     Save,
+    /// Start the game with the draft (in a throwaway folder, for games that have one) until
+    /// every mod has loaded, then close it and report the mods that failed or didn't load.
+    /// Waits for the game (up to 10 minutes). Never writes the game's list.
+    Test,
     /// Drop the draft and start again from the saved list.
     Discard,
 }
@@ -303,6 +389,42 @@ fn tool_call(command: Command) -> Result<(&'static str, Map<String, Value>), Str
         Command::Search(args) => Ok(("search_files", search_args(args))),
         Command::Patches(command) => patches_call(command),
         Command::Log(command) => Ok(log_call(command)),
+        Command::Workshop(command) => Ok(workshop_call(command)),
+        Command::Rules(command) => Ok(rules_call(command)),
+    }
+}
+
+fn rules_call(command: RulesCommand) -> (&'static str, Map<String, Value>) {
+    let (tool, args) = match command {
+        RulesCommand::List => return ("user_rules", Map::new()),
+        RulesCommand::Add(args) => ("add_rules", args),
+        RulesCommand::Remove(args) => ("remove_rules", args),
+    };
+    let kind = match args.kind {
+        RuleKind::After => "load_after",
+        RuleKind::Before => "load_before",
+        RuleKind::Incompatible => "incompatible_with",
+    };
+    let change = json!({ "id": args.id, "kind": kind, "others": args.others });
+    (tool, object(change))
+}
+
+fn workshop_call(command: WorkshopCommand) -> (&'static str, Map<String, Value>) {
+    match command {
+        WorkshopCommand::Subscribe { ids } => ("workshop_subscribe", object(json!({ "ids": ids }))),
+        WorkshopCommand::Unsubscribe { ids } => {
+            ("workshop_unsubscribe", object(json!({ "ids": ids })))
+        }
+        WorkshopCommand::ExportCollection(args) => {
+            let visibility = match args.visibility {
+                Visibility::Public => "public",
+                Visibility::Friends => "friends_only",
+                Visibility::Private => "private",
+            };
+            let args = json!({ "title": args.title, "description": args.description,
+                "visibility": visibility, "collection_id": args.collection_id });
+            ("export_collection", without_nulls(args))
+        }
     }
 }
 
@@ -359,6 +481,7 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
         ListCommand::Sort => ("sort", Map::new()),
         ListCommand::Validate => ("validate", Map::new()),
         ListCommand::Save => ("save", Map::new()),
+        ListCommand::Test => ("test_list", Map::new()),
         ListCommand::Discard => ("discard", Map::new()),
     }
 }

@@ -86,8 +86,10 @@ fn launch_directly(
     // stream into Oxisort's and keep its handles open.
     state.running.start_tracked(&state.config_dir, game_id, || {
         let mut command = launch_command(&program, args, cfg!(target_os = "macos"), launch);
+        // From the executable's own folder: Bannerlord's lives in bin/, and the
+        // others sit in the game folder, which stays their working directory.
         let started = command
-            .current_dir(&paths.game_dir)
+            .current_dir(program.parent().unwrap_or(&paths.game_dir))
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -123,7 +125,7 @@ fn launch_via_steam(
 /// The game's command with the user's variables, and behind their wrapper
 /// (`wrapper args... game game_args...`) except on macOS, where wrappers are
 /// ignored.
-fn launch_command(
+pub(crate) fn launch_command(
     program: &Path,
     game_args: &[String],
     macos: bool,

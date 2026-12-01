@@ -74,12 +74,21 @@ impl Session {
                 &self.drafts[key].active,
             )? })),
             "save" => self.save(key),
+            "test_list" => Ok(json!(
+                crate::list_probe::setup(&self.state, key)?.run(&self.drafts[key].active)?
+            )),
             "status" | "discard" => self.status(key),
             name if super::log::TOOLS.contains(&name) => {
                 super::log::execute(&self.state, key, name, args)
             }
             name if super::patches::TOOLS.contains(&name) => {
                 super::patches::execute(&self.state, key, name, args)
+            }
+            name if super::rules::TOOLS.contains(&name) => {
+                super::rules::execute(&self.state, key, name, args)
+            }
+            name if super::workshop::TOOLS.contains(&name) => {
+                super::workshop::execute(&self.state, key, &self.drafts[key].active, name, args)
             }
             _ => Err(invalid(format!("unknown tool: {name}"))),
         }

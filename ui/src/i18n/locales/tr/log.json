@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "Yama başarısız",
       "hint": "Bir yama (XML PatchOperation) değiştireceği şeyi bulamadı; genellikle yamalanan mod güncellendiği için. Oxisort yamalarından biriyse Yamalar'ı açıp gözden geçir; değilse yazarına bildir."
+    },
+    "lua_require_failed": {
+      "title": "Bir Lua dosyası yüklenemedi",
+      "hint": "Bir modun betiği yüklenmemiş başka bir Lua dosyası istiyor. Genellikle gerekli bir mod eksik, devre dışı ya da daha sonra yükleniyor; gereksinimlerini ve sırayı kontrol edin."
+    },
+    "missing_script": {
+      "title": "Betik veya şablon eksik",
+      "hint": "Bir mod, oyunun bulamadığı bir işleve, araç şablonuna veya parçaya başvuruyor. Bunu sağlayan modu kurun veya güncelleyin ya da başvuran modu güncelleyin."
     }
   },
   "minimap": "Günlük mini haritası",
@@ -121,5 +129,7 @@
   "openChangelog": "Değişiklik günlüğünü aç",
   "openWorkshop": "Workshop sayfasını aç",
   "updatedAgo_one": "{{count}} gün önce güncellendi",
-  "updatedAgo_other": "{{count}} gün önce güncellendi"
+  "updatedAgo_other": "{{count}} gün önce güncellendi",
+  "crashFile": "Çökme",
+  "closedCrash": "Oyun çöktü"
 }

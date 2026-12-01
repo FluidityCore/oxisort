@@ -168,6 +168,31 @@ fn platform_roots() -> Vec<PathBuf> {
     Vec::new()
 }
 
+// Adapted from RimSort app/windows/missing_mods_panel.py (GPL-3.0).
+/// The Steam Workshop search of `app_id` for `text`, e.g. a missing mod's id.
+pub fn workshop_search_url(app_id: u32, text: &str) -> String {
+    let search = encode_search_text(text);
+    format!(
+        "https://steamcommunity.com/workshop/browse/?appid={app_id}&searchtext={search}&browsesort=textsearch"
+    )
+}
+
+/// Percent-encodes everything but unreserved URL characters.
+fn encode_search_text(text: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push('%');
+            encoded.push(char::from(HEX[usize::from(byte >> 4)]));
+            encoded.push(char::from(HEX[usize::from(byte & 0x0f)]));
+        }
+    }
+    encoded
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

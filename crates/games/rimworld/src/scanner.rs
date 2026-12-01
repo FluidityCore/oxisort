@@ -4,11 +4,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{
-    Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanIssueKind, ScanReport, summarize,
-};
+use oxisort_core::{Dependency, GamePaths, Mod, ModId, ScanIssue, ScanReport, summarize};
 use rayon::prelude::*;
 use serde_json::json;
+
+use oxisort_adapter_kit::scan::{
+    entry_ignoring_case, failed as issue, folder_name, missing_manifest, mod_dirs,
+};
 
 use crate::about::{About, parse_about};
 use crate::assemblies::has_code;
@@ -17,7 +19,7 @@ use crate::modsconfig::EXPANSION_PREFIX;
 use crate::{mod_ids, modsconfig, official};
 
 pub fn scan(paths: &GamePaths, game_version: Option<&str>) -> ScanReport {
-    let (dirs, mut issues) = collect_mod_dirs(&paths.mod_roots);
+    let (dirs, mut issues) = mod_dirs(&paths.mod_roots, |dir| !is_scenario(dir));
     let results: Vec<Result<Mod, ScanIssue>> = dirs
         .par_iter()
         .map(|(dir, source)| scan_mod(dir, source, game_version))
@@ -41,28 +43,6 @@ pub fn scan(paths: &GamePaths, game_version: Option<&str>) -> ScanReport {
     }
 }
 
-/// Every subfolder of every existing root, paired with the root's label.
-/// Missing roots (e.g. no local `Mods` folder) are skipped silently.
-fn collect_mod_dirs(roots: &[ModRoot]) -> (Vec<(PathBuf, &str)>, Vec<ScanIssue>) {
-    let mut dirs = Vec::new();
-    let mut issues = Vec::new();
-    for root in roots.iter().filter(|root| root.path.is_dir()) {
-        match fs::read_dir(&root.path) {
-            Ok(entries) => {
-                let mut found: Vec<PathBuf> = entries
-                    .flatten()
-                    .map(|entry| entry.path())
-                    .filter(|path| path.is_dir() && !is_scenario(path))
-                    .collect();
-                found.sort();
-                dirs.extend(found.into_iter().map(|dir| (dir, root.label.as_str())));
-            }
-            Err(error) => issues.push(issue(&root.path, error.to_string())),
-        }
-    }
-    (dirs, issues)
-}
-
 /// A Workshop scenario: a `.rsc` file and no `About/About.xml`. It isn't a
 /// mod, so it is neither scanned nor reported as unreadable.
 /// Adapted from RimSort app/models/metadata/metadata_factory.py (GPL-3.0).
@@ -80,7 +60,8 @@ fn is_scenario(dir: &Path) -> bool {
 }
 
 fn scan_mod(dir: &Path, source: &str, game_version: Option<&str>) -> Result<Mod, ScanIssue> {
-    let about_path = find_about(dir).ok_or_else(|| missing_manifest(dir))?;
+    let about_path =
+        find_about(dir).ok_or_else(|| missing_manifest(dir, "missing About/About.xml"))?;
     let xml = fs::read_to_string(&about_path).map_err(|e| issue(&about_path, e.to_string()))?;
     let about = parse_about(&xml, game_version).map_err(|e| issue(&about_path, e.to_string()))?;
     Ok(to_mod(about, dir, source))
@@ -140,14 +121,6 @@ fn find_in_about(dir: &Path, file: &str) -> Option<PathBuf> {
     entry_ignoring_case(&about_dir, file).filter(|path| path.is_file())
 }
 
-fn entry_ignoring_case(dir: &Path, name: &str) -> Option<PathBuf> {
-    fs::read_dir(dir)
-        .ok()?
-        .flatten()
-        .find(|entry| entry.file_name().eq_ignore_ascii_case(name))
-        .map(|entry| entry.path())
-}
-
 /// From `About/PublishedFileId.txt`, or the folder name for Workshop mods.
 fn workshop_id(dir: &Path, source: &str) -> Option<String> {
     let from_file = fs::read_to_string(dir.join("About").join("PublishedFileId.txt"))
@@ -155,28 +128,6 @@ fn workshop_id(dir: &Path, source: &str) -> Option<String> {
         .map(|id| id.trim().to_string())
         .filter(|id| !id.is_empty());
     from_file.or_else(|| (source == "workshop").then(|| folder_name(dir)))
-}
-
-fn folder_name(dir: &Path) -> String {
-    dir.file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-fn issue(path: &Path, message: String) -> ScanIssue {
-    ScanIssue {
-        path: path.to_path_buf(),
-        kind: ScanIssueKind::Failed,
-        message,
-    }
-}
-
-fn missing_manifest(dir: &Path) -> ScanIssue {
-    ScanIssue {
-        path: dir.to_path_buf(),
-        kind: ScanIssueKind::MissingManifest,
-        message: "missing About/About.xml".into(),
-    }
 }
 
 #[cfg(test)]
@@ -187,7 +138,7 @@ mod tests {
     fn root_of(tmp: &TempDir) -> GamePaths {
         GamePaths {
             game_dir: tmp.path().to_path_buf(),
-            mod_roots: vec![ModRoot {
+            mod_roots: vec![oxisort_core::ModRoot {
                 label: "workshop".into(),
                 path: tmp.path().join("workshop"),
             }],

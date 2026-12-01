@@ -4,7 +4,8 @@ import { toast } from "sonner";
 
 import { commands } from "@/bindings";
 import type { GameLaunch } from "@/hooks/useLaunch";
-import { countLogErrors, updatedAfterLaunch } from "@/lib/logExit";
+import { countLogErrors, exitLog } from "@/lib/logExit";
+import { compileRules } from "@/lib/logLines";
 
 /** Steam may replace its child process: check the executable on returning to Oxisort. */
 export function useLaunchLogNotice(
@@ -25,7 +26,8 @@ export function useLaunchLogNotice(
         const result = await logAfterExit(gameId, launch.at);
         if (!active || !result) return;
         handled = true;
-        if (result.errors) showExitNotice(gameId, launch.at, result, () => openLog(result.name));
+        if (result.errors || result.crashed)
+          showExitNotice(gameId, launch.at, result, () => openLog(result.name));
       } finally {
         checking = false;
       }
@@ -53,27 +55,32 @@ function watchWindowReturn(check: () => Promise<void>, launchedAt: number) {
   };
 }
 
-function showExitNotice(
-  gameId: string,
-  at: number,
-  result: { name: string; errors: number },
-  onOpen: () => void,
-) {
-  toast.error(t("log.closedErrors", { total: result.errors }), {
+function showExitNotice(gameId: string, at: number, result: ExitResult, onOpen: () => void) {
+  const message = result.crashed
+    ? t("log.closedCrash")
+    : t("log.closedErrors", { total: result.errors });
+  toast.error(message, {
     id: `game-log:${gameId}:${at}`,
     duration: Infinity,
     action: { label: t("log.viewLog"), onClick: onOpen },
   });
 }
 
-async function logAfterExit(gameId: string, at: number) {
+type ExitResult = { name: string; errors: number; crashed: boolean };
+
+async function logAfterExit(gameId: string, at: number): Promise<ExitResult | null> {
   const running = await commands.isGameRunning(gameId);
   if (running.status !== "ok" || running.data) return null;
   const listed = await commands.listLogs(gameId);
   if (listed.status !== "ok") return null;
-  const latest = listed.data[0];
-  if (!latest || !updatedAfterLaunch(latest, at)) return { name: "", errors: 0 };
-  const content = await commands.readLog(gameId, latest.name);
+  const picked = exitLog(listed.data, at);
+  if (!picked) return { name: "", errors: 0, crashed: false };
+  if (picked.crashed) return { ...picked, errors: 0 };
+  const [content, rules] = await Promise.all([
+    commands.readLog(gameId, picked.name),
+    commands.logRules(gameId),
+  ]);
   if (content.status !== "ok") return null;
-  return { name: latest.name, errors: countLogErrors(content.data.text) };
+  const matcher = rules.status === "ok" ? compileRules(rules.data) : undefined;
+  return { ...picked, errors: countLogErrors(content.data.text, matcher) };
 }

@@ -128,6 +128,7 @@ impl GameAdapter for RimWorld {
                 r"could not resolve cross-reference",
                 r"config error in",
             ],
+            ..LogRules::default()
         }
     }
 
@@ -263,12 +264,8 @@ impl GameAdapter for RimWorld {
         paths::executable(&paths.game_dir)
     }
 
-    // Adapted from RimSort app/windows/missing_mods_panel.py (GPL-3.0).
     fn mod_search_url(&self, mod_id: &str) -> Option<String> {
-        let search = encode_search_text(mod_id);
-        Some(format!(
-            "https://steamcommunity.com/workshop/browse/?appid={STEAM_APP_ID}&searchtext={search}&browsesort=textsearch"
-        ))
+        Some(oxisort_steam::workshop_search_url(STEAM_APP_ID, mod_id))
     }
 
     fn mod_list_filter(&self) -> FileFilter {
@@ -291,55 +288,8 @@ impl GameAdapter for RimWorld {
     }
 }
 
-fn encode_search_text(text: &str) -> String {
-    const HEX: &[u8; 16] = b"0123456789ABCDEF";
-    let mut encoded = String::new();
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
-            encoded.push(char::from(byte));
-        } else {
-            encoded.push('%');
-            encoded.push(char::from(HEX[usize::from(byte >> 4)]));
-            encoded.push(char::from(HEX[usize::from(byte & 0x0f)]));
-        }
-    }
-    encoded
-}
-
 #[cfg(test)]
-pub(crate) mod test_support {
-    use std::fs;
-    use std::path::{Path, PathBuf};
-
-    /// A temporary folder removed on drop, unique per test name and process.
-    pub struct TempDir(PathBuf);
-
-    impl TempDir {
-        pub fn new(name: &str) -> Self {
-            let path = std::env::temp_dir().join(format!("oxisort-{name}-{}", std::process::id()));
-            let _ = fs::remove_dir_all(&path);
-            fs::create_dir_all(&path).expect("create temp dir");
-            Self(path)
-        }
-
-        pub fn path(&self) -> &Path {
-            &self.0
-        }
-
-        /// Writes `content` at `relative`, creating parent folders.
-        pub fn write(&self, relative: &str, content: &str) {
-            let path = self.0.join(relative);
-            fs::create_dir_all(path.parent().expect("file has a parent")).expect("create parents");
-            fs::write(path, content).expect("write file");
-        }
-    }
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
-    }
-}
+pub(crate) use oxisort_adapter_kit::test_support;
 
 #[cfg(test)]
 mod tests {

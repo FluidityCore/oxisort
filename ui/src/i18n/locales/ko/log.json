@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "패치 실패",
       "hint": "패치(XML PatchOperation)가 바꿀 대상을 찾지 못했습니다. 보통 패치 대상 모드가 업데이트되었기 때문입니다. Oxisort 패치라면 '패치'를 열어 검토하고, 아니면 작성자에게 알리세요."
+    },
+    "lua_require_failed": {
+      "title": "Lua 파일을 불러오지 못했습니다",
+      "hint": "모드의 스크립트가 불러오지 않은 다른 Lua 파일을 요구합니다. 필요한 모드가 없거나, 비활성화되었거나, 나중에 로드되는 경우가 많습니다. 요구 사항과 순서를 확인하세요."
+    },
+    "missing_script": {
+      "title": "스크립트 또는 템플릿이 없습니다",
+      "hint": "모드가 게임에서 찾을 수 없는 함수, 차량 템플릿 또는 부품을 참조합니다. 이를 제공하는 모드를 설치하거나 업데이트하거나, 참조하는 모드를 업데이트하세요."
     }
   },
   "minimap": "로그 미니맵",
@@ -120,5 +128,7 @@
   "updatedAfterSave": "마지막 저장 이후 업데이트됨",
   "openChangelog": "변경 내역 열기",
   "openWorkshop": "Workshop 페이지 열기",
-  "updatedAgo_other": "{{count}}일 전에 업데이트됨"
+  "updatedAgo_other": "{{count}}일 전에 업데이트됨",
+  "crashFile": "충돌",
+  "closedCrash": "게임이 충돌했습니다"
 }

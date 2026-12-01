@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "Parche fallido",
       "hint": "Un parche (PatchOperation de XML) no encontró lo que cambia, normalmente porque el mod parcheado se actualizó. Si es uno de tus parches de Oxisort, abre Parches para revisarlo; si no, avisa a su autor."
+    },
+    "lua_require_failed": {
+      "title": "No se pudo cargar un archivo Lua",
+      "hint": "El script de un mod pide otro archivo Lua que no se cargó. Suele faltar un mod requerido, estar desactivado o cargarse después; revisa sus requisitos y el orden."
+    },
+    "missing_script": {
+      "title": "Falta un script o una plantilla",
+      "hint": "Un mod hace referencia a una función, plantilla de vehículo o pieza que el juego no encuentra. Instala o actualiza el mod que la aporta, o actualiza el mod que la usa."
     }
   },
   "minimap": "Minimapa del registro",
@@ -122,5 +130,7 @@
   "openWorkshop": "Abrir página del Workshop",
   "updatedAgo_one": "Actualizado hace {{count}} día",
   "updatedAgo_many": "Actualizado hace {{count}} días",
-  "updatedAgo_other": "Actualizado hace {{count}} días"
+  "updatedAgo_other": "Actualizado hace {{count}} días",
+  "crashFile": "Crash",
+  "closedCrash": "El juego se cerró por un error"
 }

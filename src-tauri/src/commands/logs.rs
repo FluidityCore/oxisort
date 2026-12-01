@@ -1,4 +1,3 @@
-use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::thread;
 
@@ -12,7 +11,7 @@ use super::lists::{Dialog, ask_path};
 use crate::error::CommandError;
 use crate::file_search::FileSearches;
 use crate::log_watch::{self, LogEvent};
-use crate::logs::{self, LogContent, LogFile};
+use crate::logs::{self, LogContent, LogDir, LogFile};
 use crate::privatebin;
 use crate::state::AppState;
 
@@ -32,6 +31,9 @@ pub struct LogRules {
     pub key_conflicts: Vec<String>,
     pub mod_problems: Vec<String>,
     pub known_issues: Vec<KnownIssue>,
+    /// Lines at error level when the game marks levels itself; else the generic words.
+    pub error_level: Option<String>,
+    pub warning_level: Option<String>,
 }
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -79,6 +81,8 @@ pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules
                 pattern: issue.pattern.into(),
             })
             .collect(),
+        error_level: rules.error_level.map(String::from),
+        warning_level: rules.warning_level.map(String::from),
     })
 }
 
@@ -151,12 +155,17 @@ pub async fn export_log_lines(
     Ok(Some(shown))
 }
 
-pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<PathBuf, CommandError> {
+pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<LogDir, CommandError> {
     let adapter = state.adapter(game_id)?;
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
-    adapter
+    let path = adapter
         .log_dir(&paths)
-        .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no log folder")))
+        .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no log folder")))?;
+    Ok(LogDir {
+        path,
+        extensions: adapter.log_extensions(),
+        crashes: adapter.crash_files(&paths),
+    })
 }
 
 async fn blocking<T: Send + 'static>(

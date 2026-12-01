@@ -112,3 +112,77 @@ fn clocks_and_addresses_do_not_split_a_repeated_message() {
     );
     assert_ne!(normalize("Error in mod A"), normalize("Error in mod B"));
 }
+
+/// Lines shaped like build 42.21's `console.txt`, with fake mod names.
+const ZOMBOID_LOG: &str = r#"LOG  : General      f:0> 1793346069913 loading world
+WARN : Lua          f:0 at Lua((MOD:Test Mod A)).test.lua> require("TestLib") failed
+ERROR: General      f:0 at LuaManager.getFunctionObject > no such function "Test.OnCreate".
+LOG  : General      f:0> ERROR: template "TestTrunk" not found B
+ERROR: Lua          f:0 at Lua(Vanilla).test > ERROR: test zone missing properties
+"#;
+
+#[test]
+fn zomboid_rules_flag_mod_lines_and_known_issues() {
+    let rules = oxisort_zomboid::Zomboid.log_rules();
+    let mods = [LogMod {
+        id: "TestModA".into(),
+        name: "Test Mod A".into(),
+    }];
+    let entries = entries(ZOMBOID_LOG, 1, &Matcher::new(&rules, &mods));
+    let known: Vec<(u64, &str)> = entries
+        .iter()
+        .flat_map(|entry| {
+            entry
+                .known_issues
+                .iter()
+                .map(|id| (entry.line, id.as_str()))
+        })
+        .collect();
+    assert_eq!(
+        known,
+        [
+            (2, "lua_require_failed"),
+            (3, "missing_script"),
+            (4, "missing_script")
+        ]
+    );
+    let flagged: Vec<u64> = entries
+        .iter()
+        .filter(|entry| entry.mod_problem)
+        .map(|entry| entry.line)
+        .collect();
+    assert_eq!(flagged, [2, 5]);
+    assert_eq!(entries[1].mods, ["TestModA"]);
+    let levels: Vec<Level> = entries.iter().map(|entry| entry.level).collect();
+    assert_eq!(
+        levels,
+        [
+            Level::Info,
+            Level::Warning,
+            Level::Error,
+            Level::Info,
+            Level::Error
+        ]
+    );
+}
+
+#[test]
+fn bannerlord_rules_flag_data_conflicts_and_missing_references() {
+    let rules = oxisort_bannerlord::Bannerlord.log_rules();
+    let log = "[12:00:00.000] Error: There is a duplicate key sequence 'test_piece' for the 'CraftingPiece_unique_attribute' key
+[12:00:01.000] Unable to find item to add dependency(depender test_dress)
+[12:00:02.000] Unable to find particle system with name test_fire
+";
+    let entries = entries(log, 1, &Matcher::new(&rules, &[]));
+    let known: Vec<(u64, &str)> = entries
+        .iter()
+        .flat_map(|entry| {
+            entry
+                .known_issues
+                .iter()
+                .map(|id| (entry.line, id.as_str()))
+        })
+        .collect();
+    assert_eq!(known, [(1, "duplicate_def"), (2, "cross_reference")]);
+    assert!(!entries[2].mod_problem);
+}

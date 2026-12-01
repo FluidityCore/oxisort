@@ -36,5 +36,33 @@
     "title": "Doppelte und nicht lesbare Mods",
     "openAfterScan": "Nach jedem Scan überprüfen",
     "help": "Öffnet nach dem Scan das Fenster der doppelten oder nicht lesbaren Mods, sofern es solche gibt."
+  },
+  "conflicts": {
+    "menu": "Dateikonflikte…",
+    "title": "Dateikonflikte",
+    "description": "Dateien, die mehr als eine aktive Mod am selben Pfad mitbringt. Das Spiel nutzt die Kopie der Mod, die zuletzt lädt.",
+    "loading": "Suche nach Konflikten…",
+    "none": "Keine zwei aktiven Mods bringen dieselbe Datei mit.",
+    "winner": "{{mod}} wird verwendet",
+    "overrides": "statt {{mods}}"
+  },
+  "listTest": {
+    "menu": "Liste testen…",
+    "title": "Liste testen",
+    "description": "Oxisort startet das Spiel mit der aktiven Liste in einem eigenen Ordner, und das Spiel schließt sich von selbst, sobald alle Mods geladen sind. Deine Spielstände und Einstellungen bleiben unberührt.",
+    "descriptionShared": "Oxisort startet das Spiel mit der aktiven Liste und schließt es, sobald es das Hauptmenü erreicht. Die gespeicherte Modliste des Spiels und deine Spielstände bleiben unberührt.",
+    "running": "Test läuft… das Spiel öffnet und schließt sich von selbst. Das kann einige Minuten dauern.",
+    "loaded": "Das Spiel hat die Liste geladen und das Hauptmenü erreicht ({{seconds}} s).",
+    "closed": "Das Spiel wurde geschlossen, bevor alle Mods geladen waren.",
+    "crashed": "Das Spiel wurde wegen eines Fehlers beendet, bevor es das Hauptmenü erreichte.",
+    "blocked": "Das Spiel blieb bei einem Fenster stehen, das auf eine Antwort wartet („{{title}}“), daher hat Oxisort es geschlossen. Starte das Spiel einmal selbst, beantworte es und teste erneut.",
+    "timedOut": "Das Spiel brauchte länger als 10 Minuten, daher hat Oxisort es geschlossen.",
+    "noErrors": "Kein Mod hat Fehler gemeldet.",
+    "notLoaded": "Nicht geladene Mods ({{count}}): nicht installiert, nicht für diese Spielversion oder mit fehlender Abhängigkeit",
+    "disabled": "Mods, die sich beim Laden selbst deaktiviert haben ({{count}})",
+    "modsTitle": "Mods mit Fehlern",
+    "scope": "Nur bis zum Hauptmenü: Code, der erst im laufenden Spiel ausgeführt wird (etwa Karten), wird nicht getestet.",
+    "folder": "Das Spielprotokoll bleibt bis zum nächsten Test in {{folder}}.",
+    "log": "Das Spielprotokoll dieses Tests: {{log}}"
   }
 }

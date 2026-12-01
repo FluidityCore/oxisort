@@ -6,7 +6,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use oxisort_core::GameAdapter;
 
 use serde::Serialize;
 
@@ -59,6 +61,8 @@ pub struct Plan {
     pub validate: bool,
     /// Where the game loads mods from; downloaded items are linked here.
     pub install_dir: PathBuf,
+    /// Picks the folders of each item to link.
+    pub adapter: Arc<dyn GameAdapter>,
 }
 
 #[derive(Default)]
@@ -270,7 +274,7 @@ fn link_downloaded(job: &DownloadJob, plan: &Plan) {
         return;
     }
     let content = plan.layout.content_dir(plan.app_id);
-    for planned in link::plan(&content, &plan.install_dir, &done) {
+    for planned in link::plan(&content, &plan.install_dir, &done, plan.adapter.as_ref()) {
         apply(job, &planned);
     }
 }
@@ -289,8 +293,20 @@ fn apply(job: &DownloadJob, planned: &Planned) {
             let note = "already in the mods folder".to_string();
             job.mark(id, ItemState::Downloaded, Some(note));
         }
+        Action::NameTaken => {
+            let note = format!(
+                "a different folder named {} is already in the mods folder and stays in use",
+                planned
+                    .link
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+            );
+            job.mark(id, ItemState::Downloaded, Some(note));
+        }
         Action::NoContent => {
-            let reason = "SteamCMD reported success but its folder is missing".to_string();
+            let reason =
+                "SteamCMD reported success but its folder is missing or holds no mods".to_string();
             job.mark(id, ItemState::Failed, Some(reason));
         }
     }

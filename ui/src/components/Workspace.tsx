@@ -69,6 +69,8 @@ type WorkspaceProps = {
   recentDays: number;
   /** Mods the last update check found a newer Workshop version of. */
   updates: ModUpdate[];
+  /** The game decides the load order: the active list can't be reordered. */
+  fixedOrder: boolean;
 };
 
 /** Inactive and active lists, details of the selected mod and the issues panel. */
@@ -176,6 +178,7 @@ export function Workspace(props: WorkspaceProps) {
           dividers={state.dividers}
           selection={state.selection}
           dispatch={dispatch}
+          disabled={props.fixedOrder}
         >
           <WorkspacePanels
             inactive={
@@ -203,6 +206,7 @@ export function Workspace(props: WorkspaceProps) {
                   dividers={dividers}
                   toggle="deactivate"
                   keys={keys.active}
+                  note={props.fixedOrder ? t("mods.listPanel.gameDecidesOrder") : undefined}
                   onToggle={(id) => dispatch({ type: "deactivate", id })}
                 />
               </ModContextMenu>

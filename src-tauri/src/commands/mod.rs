@@ -1,6 +1,7 @@
 pub mod app_update;
 pub mod catalog;
 pub mod community;
+pub mod conflicts;
 pub mod databases;
 pub mod deletion;
 pub mod details;
@@ -16,6 +17,7 @@ pub mod install;
 pub mod instances;
 pub mod integrity;
 pub mod launch;
+pub mod list_probe;
 pub mod lists;
 pub mod load_times;
 pub mod logs;

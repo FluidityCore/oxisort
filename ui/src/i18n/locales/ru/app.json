@@ -38,6 +38,10 @@
   "update": {
     "available": "Доступна версия Oxisort {{version}}",
     "openRelease": "Открыть релиз",
+    "installNow": "Обновить сейчас",
+    "downloading": "Загрузка обновления…",
+    "downloadingPercent": "Загрузка обновления… {{percent}}%",
+    "installFailed": "Не удалось обновить Oxisort",
     "saveFailed": "Не удалось сохранить настройку обновлений",
     "checkFailed": "Не удалось проверить обновления",
     "upToDate": "Установлена последняя версия Oxisort"
@@ -60,6 +64,10 @@
     "exported_few": "Экспортировано {{count}} мода в {{path}}",
     "exported_many": "Экспортировано {{count}} модов в {{path}}",
     "exported_other": "Экспортировано {{count}} мода в {{path}}",
+    "savedInto_one": "Сохранён {{count}} мод в {{path}}",
+    "savedInto_few": "Сохранено {{count}} мода в {{path}}",
+    "savedInto_many": "Сохранено {{count}} модов в {{path}}",
+    "savedInto_other": "Сохранено {{count}} мода в {{path}}",
     "copied_one": "Скопирован {{count}} мод в буфер обмена",
     "copied_few": "Скопировано {{count}} мода в буфер обмена",
     "copied_many": "Скопировано {{count}} модов в буфер обмена",

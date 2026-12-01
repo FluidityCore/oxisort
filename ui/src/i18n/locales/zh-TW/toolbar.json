@@ -28,6 +28,7 @@
   "list": {
     "import": "匯入",
     "export": "匯出清單…",
+    "saveInto": "將清單儲存至存檔或伺服器…",
     "history": "歷史記錄…",
     "append": "從檔案附加…",
     "copy": "將清單複製到剪貼簿",
@@ -79,6 +80,10 @@
   "rescan": "重新掃描",
   "sort": "排序",
   "play": "開始遊戲",
+  "memory": {
+    "usage": "{{current}} · 峰值 {{peak}}",
+    "label": "遊戲佔用的記憶體"
+  },
   "settings": "設定…",
   "myRules": "我的規則",
   "log": "日誌",

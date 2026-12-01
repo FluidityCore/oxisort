@@ -23,6 +23,25 @@ pub struct GamePaths {
     pub config_dir: Option<PathBuf>,
 }
 
+/// Crash reports a game leaves outside its log folder: the files of `dir`
+/// whose names start with `prefix` and have one of the log extensions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CrashFiles {
+    pub dir: PathBuf,
+    /// Start of their file names, e.g. `hs_err_pid`.
+    pub prefix: &'static str,
+}
+
+/// How a game keeps each saved game in a folder of its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SaveFolders {
+    /// Folder levels from the saves folder to each save: 1 for `Saves/<save>`,
+    /// 2 for `Saves/<mode>/<save>`.
+    pub depth: usize,
+    /// File inside a save that lists its mods, read with `parse_mod_list`.
+    pub mod_list: &'static str,
+}
+
 /// How an adapter links a private data folder to configuration and launch options.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InstanceData {
@@ -31,6 +50,93 @@ pub struct InstanceData {
     pub launch_args: Vec<String>,
     /// Relative config file names that can seed a new instance from existing config.
     pub seed_files: Vec<PathBuf>,
+    /// Mod roots inside the private folder. Each replaces the game's root
+    /// with the same label (e.g. local mods the game reads from there).
+    pub mod_roots: Vec<ModRoot>,
+}
+
+/// How a game tests a list without playing: it starts with the list, Oxisort
+/// waits until the game says it reached the end of loading, and its log then
+/// says which mods failed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ListProbe {
+    /// A mod loaded last that reports back, or `None` when the log is enough.
+    pub probe_mod: Option<ProbeMod>,
+    /// How the test knows the game reached the end of loading.
+    pub ready: ProbeReady,
+    /// Where the game logs the test's run.
+    pub log: ProbeLog,
+    /// Case-insensitive regular expression for the log line the game writes
+    /// when it crashes, if it writes one. Seeing it ends the test and closes
+    /// the game by force: a crash window would keep it from closing politely.
+    pub crashed_pattern: Option<&'static str>,
+    /// Windows of the game that wait for the user, so nobody would answer them.
+    pub windows: ProbeWindows,
+    /// Regular expression for the log line of each mod the game loads; its
+    /// first group is the mod's id or, when the group is named `folder`, the
+    /// name of the mod's folder.
+    pub loaded_pattern: &'static str,
+    /// Case-insensitive regular expressions for the log lines of a mod that
+    /// turned itself off while loading; group 1 is the label the mod gives
+    /// itself, group 2 its message.
+    pub disabled_patterns: &'static [&'static str],
+}
+
+impl ListProbe {
+    /// Whether the test runs in a private data folder (see
+    /// [`GameAdapter::instance_data`]). Otherwise it uses the game's own
+    /// folders and leaves its saved list alone, so the game must take the
+    /// list on the command line ([`GameAdapter::launch_args`]).
+    pub fn needs_private_data(&self) -> bool {
+        self.probe_mod.is_some()
+            || matches!(self.ready, ProbeReady::File(_))
+            || matches!(self.log, ProbeLog::DataFile(_))
+    }
+}
+
+/// Windows that stop a list test, by the start of their titles (ignoring
+/// case). Seeing one ends the test and closes the game by force.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ProbeWindows {
+    /// A crash report (the game's or a mod's): the game crashed.
+    pub crash: &'static [&'static str],
+    /// A question asked before loading (e.g. an offer of a safe mode).
+    pub prompt: &'static [&'static str],
+}
+
+impl ProbeWindows {
+    pub fn is_empty(&self) -> bool {
+        self.crash.is_empty() && self.prompt.is_empty()
+    }
+}
+
+/// A mod that tests a list, added at the end of it in a private data folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProbeMod {
+    pub id: String,
+    /// The mod's files, relative to the data folder, with their contents.
+    pub files: Vec<(PathBuf, &'static str)>,
+}
+
+/// How a list test knows the game reached the end of loading.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProbeReady {
+    /// A file the probe mod writes, relative to the data folder. The game
+    /// then closes itself.
+    File(PathBuf),
+    /// Regular expression for a line of the run's log. Oxisort then closes
+    /// the game.
+    LogLine(&'static str),
+}
+
+/// Where the game logs a list test's run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProbeLog {
+    /// A file in the private data folder, relative to it.
+    DataFile(PathBuf),
+    /// One file per run in [`GameAdapter::log_dir`]: the newest whose name
+    /// matches this regular expression, written since the game started.
+    NewestInLogDir(&'static str),
 }
 
 /// A group of game config files the user can reset (move to the trash) when troubleshooting.
@@ -152,6 +258,11 @@ pub struct LogRules {
     pub mod_problems: &'static [&'static str],
     /// Known problems whose explanations are supplied by the UI's translations.
     pub known_issues: &'static [KnownIssue],
+    /// Lines at error level, for games that mark each line's level (e.g.
+    /// `^ERROR\s*:`). Unset, a line is an error when it says "error" or "exception".
+    pub error_level: Option<&'static str>,
+    /// Lines at warning level; unset, a line is a warning when it says "warning".
+    pub warning_level: Option<&'static str>,
 }
 
 /// A game-provided, case-insensitive regular expression identifying a known problem.
@@ -187,12 +298,32 @@ pub trait GameAdapter: Send + Sync {
     fn instance_data(&self, _data_dir: &Path) -> Option<InstanceData> {
         None
     }
+    /// How the game tests a list without playing, or `None` if it can't. One
+    /// that [needs private data](ListProbe::needs_private_data) needs
+    /// [`GameAdapter::instance_data`] too.
+    fn list_probe(&self) -> Option<ListProbe> {
+        None
+    }
     /// Game-specific version checks beyond the generic declared-version validator.
     fn additional_version_issues(&self, _active: &[Mod], _version: &str) -> Vec<Issue> {
         Vec::new()
     }
+    /// Game-specific checks of the active list against the game's files and
+    /// the user's (e.g. a mod loader the list needs). Reads files, so it
+    /// may be slow; run it outside locks.
+    fn install_issues(&self, _paths: &GamePaths, _active: &[Mod]) -> Vec<Issue> {
+        Vec::new()
+    }
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
+        None
+    }
+    /// Extensions of the log files in [`Self::log_dir`], without the dot.
+    fn log_extensions(&self) -> &'static [&'static str] {
+        &["log"]
+    }
+    /// Crash reports the game leaves outside [`Self::log_dir`], if any.
+    fn crash_files(&self, _paths: &GamePaths) -> Option<CrashFiles> {
         None
     }
     /// How to recognize the game's own kinds of log lines.
@@ -202,6 +333,35 @@ pub trait GameAdapter: Send + Sync {
     /// Folder holding the game's saved games, if known.
     fn saves_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
+    }
+    /// Folders inside `found` whose files the game takes by relative path, the
+    /// mod loaded last winning. Empty for games that don't load mods that way.
+    fn content_dirs(&self, _found: &Mod) -> Vec<PathBuf> {
+        Vec::new()
+    }
+    /// Whether [`Self::content_dirs`] names folders, so mods can conflict over files.
+    fn has_file_conflicts(&self) -> bool {
+        false
+    }
+    /// Set when each saved game is a folder rather than a file in [`Self::saves_dir`].
+    fn save_folders(&self) -> Option<SaveFolders> {
+        None
+    }
+    /// File type of the saves (or save lists) the user picks to import a list
+    /// from, and of the files in [`Self::saves_dir`] when each save is a file.
+    /// By default the other lists' type, else the mod list's.
+    fn save_filter(&self) -> FileFilter {
+        self.other_list_filter()
+            .unwrap_or_else(|| self.mod_list_filter())
+    }
+    /// Mod ids in load order from a save's file, which may be binary. By
+    /// default it is read as text with [`Self::parse_mod_list`].
+    fn parse_save_list(&self, bytes: &[u8]) -> Result<Vec<String>, AdapterError> {
+        let text = std::str::from_utf8(bytes).map_err(|error| AdapterError::Malformed {
+            path: PathBuf::from("saved game"),
+            message: error.to_string(),
+        })?;
+        self.parse_mod_list(text)
     }
     /// Folder where mods installed outside the platform's workshop go so the game loads them
     /// (e.g. downloaded archives, cloned repositories, links to SteamCMD downloads). None if unknown.
@@ -223,6 +383,12 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Paths for a game folder chosen by the user, if it really is this game.
     fn paths_from_game_dir(&self, game_dir: &Path) -> Result<GamePaths, AdapterError>;
+    /// The folders of a downloaded Workshop item to link into
+    /// [`Self::install_dir`], each with the name its link gets. By default
+    /// the item itself, named by its id; empty when it holds nothing to link.
+    fn workshop_item_links(&self, item_dir: &Path, item_id: &str) -> Vec<(PathBuf, String)> {
+        vec![(item_dir.to_path_buf(), item_id.to_string())]
+    }
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
     /// Installed mods that come from a remote catalog, with their local update time. Empty if the game has none.
     fn installed_remote_versions(
@@ -261,6 +427,13 @@ pub trait GameAdapter: Send + Sync {
         HashMap::new()
     }
     fn sort_rules(&self) -> SortRules;
+    /// Set when the game decides the load order and the user only enables or
+    /// disables mods: `ids` in the order the game loads mods with no relation
+    /// between them, for [`crate::sort`] to place dependencies around.
+    /// `None` (the default) when the user orders mods.
+    fn game_decides_order(&self, _ids: &[String]) -> Option<Vec<String>> {
+        None
+    }
     /// Compare mod versions using this game's syntax. `None` means unknown or
     /// unsupported; core never guesses an ordering for free-form versions.
     fn compare_versions(&self, _installed: &str, _required: &str) -> Option<std::cmp::Ordering> {
@@ -310,6 +483,24 @@ pub trait GameAdapter: Send + Sync {
     }
     /// File type for importing and exporting mod lists.
     fn mod_list_filter(&self) -> FileFilter;
+    /// File type of the other mod lists the game keeps besides its active one
+    /// (a saved game's, a server's), if it keeps any.
+    fn other_list_filter(&self) -> Option<FileFilter> {
+        None
+    }
+    /// Writes `ids` into one of those other lists at `path`, changing only its
+    /// mods; `mods` are the installed ones. A file it doesn't recognize is left untouched.
+    fn write_other_list(
+        &self,
+        path: &Path,
+        _ids: &[String],
+        _mods: &[Mod],
+    ) -> Result<(), AdapterError> {
+        Err(AdapterError::Malformed {
+            path: path.to_path_buf(),
+            message: "this game keeps no other mod lists".into(),
+        })
+    }
     /// Mod ids in load order from a shared mod list file.
     fn parse_mod_list(&self, text: &str) -> Result<Vec<String>, AdapterError>;
     /// A mod list file with `ids` in load order, readable by [`Self::parse_mod_list`].

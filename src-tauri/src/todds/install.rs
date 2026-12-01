@@ -1,5 +1,5 @@
 //! Downloads the latest todds release from GitHub into Oxisort's folder and
-//! unpacks it with the system's `tar` (which also reads `.zip`). The latest
+//! unpacks its `.zip` in process. The latest
 //! release is asked of GitHub rather than pinned, so installing again updates
 //! todds without a new Oxisort.
 

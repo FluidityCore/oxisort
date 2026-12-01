@@ -28,6 +28,7 @@
   "list": {
     "import": "가져오기",
     "export": "목록 내보내기…",
+    "saveInto": "목록을 세이브 또는 서버에 저장…",
     "history": "기록…",
     "append": "파일에서 추가…",
     "copy": "목록을 클립보드에 복사",
@@ -79,6 +80,10 @@
   "rescan": "다시 스캔",
   "sort": "정렬",
   "play": "플레이",
+  "memory": {
+    "usage": "{{current}} · 최대 {{peak}}",
+    "label": "게임 메모리 사용량"
+  },
   "settings": "설정…",
   "myRules": "내 규칙",
   "log": "로그",

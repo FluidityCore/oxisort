@@ -54,7 +54,14 @@
     "duplicate": "重复安装",
     "unsupportedVersion": "不支持的游戏版本",
     "orderViolation": "加载顺序错误",
-    "dependencyVersion": "依赖版本过低"
+    "dependencyVersion": "依赖版本过低",
+    "game": {
+      "zombiebuddy_not_installed": "未安装 ZombieBuddy",
+      "zombiebuddy_outdated": "ZombieBuddy 已过时",
+      "java_mod_not_approved": "Java 代码未批准",
+      "java_mod_rejected": "Java 代码已拒绝",
+      "factorio_version_constraint": "依赖模组版本超出范围"
+    }
   },
   "community": {
     "notDownloaded": "尚未下载社区规则。",

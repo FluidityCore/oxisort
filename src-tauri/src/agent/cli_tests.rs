@@ -69,10 +69,31 @@ fn load_order_commands_map_to_the_draft_tools() {
         ("sort", "sort"),
         ("validate", "validate"),
         ("save", "save"),
+        ("test", "test_list"),
         ("discard", "discard"),
     ] {
         assert_eq!(call(&["list", command]).0, tool);
     }
+}
+
+#[test]
+fn rule_commands_map_to_the_rule_tools() {
+    assert_eq!(call(&["rules", "list"]).0, "user_rules");
+    assert_eq!(
+        call(&["rules", "add", "a", "incompatible", "b", "c"]),
+        (
+            "add_rules",
+            json!({ "id": "a", "kind": "incompatible_with", "others": ["b", "c"] })
+        )
+    );
+    assert_eq!(
+        call(&["rules", "remove", "a", "after", "b"]),
+        (
+            "remove_rules",
+            json!({ "id": "a", "kind": "load_after", "others": ["b"] })
+        )
+    );
+    assert!(Cli::try_parse_from(["oxisort-cli", "rules", "add", "a", "incompatible"]).is_err());
 }
 
 #[test]
@@ -128,11 +149,57 @@ fn a_patch_reads_its_operations_from_a_file() {
 }
 
 #[test]
+fn workshop_commands_map_to_the_workshop_tools() {
+    assert_eq!(
+        call(&["workshop", "subscribe", "11", "22"]),
+        ("workshop_subscribe", json!({ "ids": ["11", "22"] }))
+    );
+    assert_eq!(
+        call(&["workshop", "unsubscribe", "a.b"]),
+        ("workshop_unsubscribe", json!({ "ids": ["a.b"] }))
+    );
+    assert_eq!(
+        call(&["workshop", "export-collection", "--title", "Pack"]),
+        (
+            "export_collection",
+            json!({ "title": "Pack", "description": "", "visibility": "private" })
+        )
+    );
+    let (_, args) = call(&[
+        "workshop",
+        "export-collection",
+        "--title",
+        "Pack",
+        "--description",
+        "D",
+        "--visibility",
+        "friends",
+        "--collection-id",
+        "33",
+    ]);
+    assert_eq!(
+        args,
+        json!({ "title": "Pack", "description": "D", "visibility": "friends_only",
+            "collection_id": "33" })
+    );
+}
+
+#[test]
 fn unknown_commands_and_missing_arguments_are_refused() {
     for args in [
         vec!["mods", "fly"],
         vec!["list", "activate"],
         vec!["patches", "check", "--xpath", "x"],
+        vec!["workshop", "subscribe"],
+        vec!["workshop", "export-collection"],
+        vec![
+            "workshop",
+            "export-collection",
+            "--title",
+            "T",
+            "--visibility",
+            "x",
+        ],
     ] {
         let parsed =
             Cli::try_parse_from(std::iter::once("oxisort-cli").chain(args.iter().copied()));

@@ -54,7 +54,14 @@
     "duplicate": "複数回インストール",
     "unsupportedVersion": "未対応のゲームバージョン",
     "orderViolation": "読み込み順の誤り",
-    "dependencyVersion": "依存MODのバージョン不足"
+    "dependencyVersion": "依存MODのバージョン不足",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy未インストール",
+      "zombiebuddy_outdated": "ZombieBuddyが古い",
+      "java_mod_not_approved": "Javaコード未承認",
+      "java_mod_rejected": "Javaコード拒否",
+      "factorio_version_constraint": "依存MODのバージョンが範囲外"
+    }
   },
   "community": {
     "notDownloaded": "コミュニティルールはまだダウンロードされていません。",

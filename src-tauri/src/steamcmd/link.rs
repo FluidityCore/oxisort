@@ -4,16 +4,22 @@
 //!
 //! Adapted from RimSort app/utils/steam/steamcmd/wrapper.py (GPL-3.0).
 
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+
+use oxisort_core::GameAdapter;
 
 /// What to do for one downloaded item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     Link,
-    /// Something already has the item's name in the mods folder: left alone.
+    /// The link already points at the downloaded folder.
     AlreadyThere,
-    /// SteamCMD has no folder for the item.
+    /// A different folder already has the name in the mods folder: left
+    /// alone, and that copy is the one the game keeps loading.
+    NameTaken,
+    /// SteamCMD has no folder for the item, or nothing in it to link.
     NoContent,
 }
 
@@ -27,32 +33,73 @@ pub struct Planned {
     pub action: Action,
 }
 
-fn decide(target_is_dir: bool, link_taken: bool) -> Action {
+fn decide(target_is_dir: bool, link_taken: bool, same_folder: bool) -> Action {
     if !target_is_dir {
         Action::NoContent
-    } else if link_taken {
+    } else if !link_taken {
+        Action::Link
+    } else if same_folder {
         Action::AlreadyThere
     } else {
-        Action::Link
+        Action::NameTaken
     }
 }
 
-/// One entry per id: what to do to link `content_dir/<id>` into `install_dir`.
-pub fn plan(content_dir: &Path, install_dir: &Path, ids: &[String]) -> Vec<Planned> {
+/// Whether `link` already leads to `target`.
+fn leads_to(link: &Path, target: &Path) -> bool {
+    match (fs::canonicalize(link), fs::canonicalize(target)) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => false,
+    }
+}
+
+/// What to do to link each id's folders (`content_dir/<id>`, or the ones the
+/// adapter picks inside it) into `install_dir`. At least one entry per id.
+pub fn plan(
+    content_dir: &Path,
+    install_dir: &Path,
+    ids: &[String],
+    adapter: &dyn GameAdapter,
+) -> Vec<Planned> {
     ids.iter()
-        .map(|id| {
-            let target = content_dir.join(id);
-            let link = install_dir.join(id);
-            // symlink_metadata sees a broken link too, which also blocks the name.
-            let taken = link.symlink_metadata().is_ok();
-            Planned {
-                id: id.clone(),
-                action: decide(target.is_dir(), taken),
-                link,
-                target,
-            }
-        })
+        .flat_map(|id| plan_item(content_dir.join(id), install_dir, id, adapter))
         .collect()
+}
+
+fn plan_item(
+    item: PathBuf,
+    install_dir: &Path,
+    id: &str,
+    adapter: &dyn GameAdapter,
+) -> Vec<Planned> {
+    let links = if item.is_dir() {
+        adapter.workshop_item_links(&item, id)
+    } else {
+        Vec::new()
+    };
+    if links.is_empty() {
+        return vec![Planned {
+            id: id.to_string(),
+            link: install_dir.join(id),
+            target: item,
+            action: Action::NoContent,
+        }];
+    }
+    links
+        .into_iter()
+        .map(|(target, name)| planned(id, install_dir.join(name), target))
+        .collect()
+}
+
+fn planned(id: &str, link: PathBuf, target: PathBuf) -> Planned {
+    // symlink_metadata sees a broken link too, which also blocks the name.
+    let taken = link.symlink_metadata().is_ok();
+    Planned {
+        id: id.to_string(),
+        action: decide(target.is_dir(), taken, leads_to(&link, &target)),
+        link,
+        target,
+    }
 }
 
 /// Links `link` to the folder `target`.
@@ -84,6 +131,9 @@ pub fn create(link: &Path, target: &Path) -> io::Result<()> {
 mod tests {
     use std::fs;
 
+    use oxisort_rimworld::RimWorld;
+    use oxisort_zomboid::Zomboid;
+
     use super::*;
 
     struct Temp(PathBuf);
@@ -114,10 +164,11 @@ mod tests {
 
     #[test]
     fn decides_by_what_exists() {
-        assert_eq!(decide(true, false), Action::Link);
-        assert_eq!(decide(true, true), Action::AlreadyThere);
-        assert_eq!(decide(false, false), Action::NoContent);
-        assert_eq!(decide(false, true), Action::NoContent);
+        assert_eq!(decide(true, false, false), Action::Link);
+        assert_eq!(decide(true, true, true), Action::AlreadyThere);
+        assert_eq!(decide(true, true, false), Action::NameTaken);
+        assert_eq!(decide(false, false, false), Action::NoContent);
+        assert_eq!(decide(false, true, false), Action::NoContent);
     }
 
     #[test]
@@ -128,15 +179,19 @@ mod tests {
             fs::create_dir_all(dir).expect("create dir");
         }
         let ids = ["1", "2", "3"].map(String::from);
-        let actions: Vec<Action> = plan(&content, &mods, &ids)
+        let actions: Vec<Action> = plan(&content, &mods, &ids, &RimWorld)
             .iter()
             .map(|planned| planned.action)
             .collect();
         assert_eq!(
             actions,
-            [Action::Link, Action::AlreadyThere, Action::NoContent]
+            // mods/2 is a folder of its own, not a link to the download.
+            [Action::Link, Action::NameTaken, Action::NoContent]
         );
-        assert_eq!(plan(&content, &mods, &ids)[0].link, mods.join("1"));
+        assert_eq!(
+            plan(&content, &mods, &ids, &RimWorld)[0].link,
+            mods.join("1")
+        );
     }
 
     #[test]
@@ -152,7 +207,34 @@ mod tests {
 
         let through_link = fs::read_to_string(mods.join("7").join("About").join("About.xml"));
         assert_eq!(through_link.ok().as_deref(), Some("<x/>"));
-        let again = plan(&temp.0.join("content"), &mods, &["7".to_string()]);
+        let again = plan(
+            &temp.0.join("content"),
+            &mods,
+            &["7".to_string()],
+            &RimWorld,
+        );
         assert_eq!(again[0].action, Action::AlreadyThere);
+    }
+
+    #[test]
+    fn a_zomboid_item_links_each_mod_it_holds() {
+        let temp = Temp::new("zomboid");
+        let (content, mods) = (temp.0.join("content"), temp.0.join("mods"));
+        for dir in ["1/mods/TestA", "1/mods/TestB", "2/readme"] {
+            fs::create_dir_all(content.join(dir)).expect("create dir");
+        }
+        let ids = ["1", "2"].map(String::from);
+        let planned: Vec<(PathBuf, Action)> = plan(&content, &mods, &ids, &Zomboid)
+            .into_iter()
+            .map(|planned| (planned.link, planned.action))
+            .collect();
+        assert_eq!(
+            planned,
+            [
+                (mods.join("TestA"), Action::Link),
+                (mods.join("TestB"), Action::Link),
+                (mods.join("2"), Action::NoContent),
+            ]
+        );
     }
 }

@@ -51,7 +51,15 @@ function names(ids: string[], mods: ModsById, catalog: CatalogEntries): string {
 export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntries = {}): string {
   const related = names(issue.related, mods, catalog);
   const kind = issue.kind;
-  if (typeof kind === "object") {
+  if (typeof kind === "object" && kind.GameSpecific) {
+    const { code } = kind.GameSpecific;
+    const detail = issue.related.join(", ");
+    return t(`errors.issue.game.${code}`, {
+      detail,
+      defaultValue: [code, detail].filter(Boolean).join(": "),
+    });
+  }
+  if (typeof kind === "object" && kind.MissingDependency) {
     const where = kind.MissingDependency.installed
       ? t("errors.issue.installedInactive")
       : t("errors.issue.notInstalled");
@@ -62,8 +70,11 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
       return t("errors.issue.incompatible", { mods: related });
     case "Duplicate":
       return t("errors.issue.duplicate", { count: issue.related.length });
-    case "UnsupportedVersion":
-      return t("errors.issue.unsupportedVersion", { versions: issue.related.join(", ") });
+    case "UnsupportedVersion": {
+      // An error means the game itself refuses the mod (e.g. a version range that leaves it out).
+      const key = issue.severity === "Error" ? "versionRejected" : "unsupportedVersion";
+      return t(`errors.issue.${key}`, { versions: issue.related.join(", ") });
+    }
     case "DependencyVersion":
       return t("errors.issue.dependencyVersion", {
         mods: names(issue.related.slice(0, 1), mods, catalog),

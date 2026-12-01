@@ -99,6 +99,7 @@ fn prepare_data(
             .mod_roots
             .into_iter()
             .filter(|root| !root.path.starts_with(&paths.game_dir))
+            .filter(|root| !layout.mod_roots.iter().any(|own| own.label == root.label))
             .collect();
     }
     Ok(())
@@ -134,11 +135,14 @@ pub fn launch_options(adapter: &dyn GameAdapter, settings: &GameSettings, text: 
     format_launch(&with_managed_args(text, &layout.launch_args))
 }
 
-fn seed_config(source: &Path, layout: &InstanceData) -> Result<(), CommandError> {
+pub(crate) fn seed_config(source: &Path, layout: &InstanceData) -> Result<(), CommandError> {
     for name in &layout.seed_files {
         let from = source.join(name);
         let to = layout.config_dir.join(name);
         if from.is_file() && !to.exists() {
+            if let Some(dir) = to.parent() {
+                fs::create_dir_all(dir).map_err(file_error)?;
+            }
             fs::copy(&from, &to).map_err(file_error)?;
         }
     }

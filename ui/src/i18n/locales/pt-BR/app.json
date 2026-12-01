@@ -38,6 +38,10 @@
   "update": {
     "available": "O Oxisort {{version}} está disponível",
     "openRelease": "Abrir versão",
+    "installNow": "Atualizar agora",
+    "downloading": "Baixando a atualização…",
+    "downloadingPercent": "Baixando a atualização… {{percent}}%",
+    "installFailed": "Não foi possível atualizar o Oxisort",
     "saveFailed": "Não foi possível salvar a configuração de atualização",
     "checkFailed": "Não foi possível verificar atualizações",
     "upToDate": "O Oxisort está atualizado"
@@ -56,6 +60,9 @@
     "exported_one": "{{count}} mod exportado para {{path}}",
     "exported_many": "{{count}} de mods exportados para {{path}}",
     "exported_other": "{{count}} mods exportados para {{path}}",
+    "savedInto_one": "{{count}} mod salvo em {{path}}",
+    "savedInto_many": "{{count}} de mods salvos em {{path}}",
+    "savedInto_other": "{{count}} mods salvos em {{path}}",
     "copied_one": "{{count}} mod copiado para a área de transferência",
     "copied_many": "{{count}} de mods copiados para a área de transferência",
     "copied_other": "{{count}} mods copiados para a área de transferência"

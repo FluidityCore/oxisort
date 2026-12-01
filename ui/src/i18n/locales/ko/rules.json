@@ -54,7 +54,14 @@
     "duplicate": "여러 번 설치됨",
     "unsupportedVersion": "지원하지 않는 게임 버전",
     "orderViolation": "잘못된 로드 순서",
-    "dependencyVersion": "의존 모드 버전 부족"
+    "dependencyVersion": "의존 모드 버전 부족",
+    "game": {
+      "zombiebuddy_not_installed": "ZombieBuddy 미설치",
+      "zombiebuddy_outdated": "ZombieBuddy 구버전",
+      "java_mod_not_approved": "Java 코드 미승인",
+      "java_mod_rejected": "Java 코드 거부됨",
+      "factorio_version_constraint": "종속 모드 버전 범위 벗어남"
+    }
   },
   "community": {
     "notDownloaded": "커뮤니티 규칙을 아직 다운로드하지 않았습니다.",

@@ -6,6 +6,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
+use oxisort_core::CrashFiles;
 use serde::Serialize;
 
 use crate::error::CommandError;
@@ -22,6 +23,8 @@ pub struct LogFile {
     pub modified: u64,
     /// Milliseconds since the Unix epoch, for comparing against a launch time.
     pub modified_ms: u64,
+    /// A crash report from outside the log folder (see [`CrashFiles`]).
+    pub crash: bool,
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
@@ -37,15 +40,26 @@ pub struct LogContent {
     pub first_line: u64,
 }
 
-/// The `.log` files directly inside `dir`, newest first. Empty if it can't be read.
-pub fn list(dir: &Path) -> Vec<LogFile> {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    let mut logs: Vec<LogFile> = entries
-        .filter_map(Result::ok)
-        .filter_map(|entry| log_file(&entry))
-        .collect();
+/// A game's log folder and the extensions its log files use.
+pub struct LogDir {
+    pub path: PathBuf,
+    /// Without the dot, e.g. `log`.
+    pub extensions: &'static [&'static str],
+    /// Crash reports listed with the logs, from another folder.
+    pub crashes: Option<CrashFiles>,
+}
+
+/// The log files directly inside `dir`, then its crash reports, newest first.
+/// A crash report named like a log is left out. Empty if nothing can be read.
+pub fn list(dir: &LogDir) -> Vec<LogFile> {
+    let mut logs = files_in(&dir.path, dir.extensions, None);
+    if let Some(crashes) = &dir.crashes {
+        for crash in files_in(&crashes.dir, dir.extensions, Some(crashes.prefix)) {
+            if !logs.iter().any(|log| log.name == crash.name) {
+                logs.push(crash);
+            }
+        }
+    }
     logs.sort_by(|a, b| {
         b.modified_ms
             .cmp(&a.modified_ms)
@@ -54,9 +68,31 @@ pub fn list(dir: &Path) -> Vec<LogFile> {
     logs
 }
 
-fn log_file(entry: &fs::DirEntry) -> Option<LogFile> {
+/// The files of `folder` with one of `extensions`; with `crash_prefix`, only
+/// those whose names start with it, marked as crash reports.
+fn files_in(folder: &Path, extensions: &[&str], crash_prefix: Option<&str>) -> Vec<LogFile> {
+    let Ok(entries) = fs::read_dir(folder) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            crash_prefix.is_none_or(|prefix| {
+                let name = entry.file_name().to_string_lossy().to_lowercase();
+                name.starts_with(&prefix.to_lowercase())
+            })
+        })
+        .filter_map(|entry| log_file(&entry, extensions, crash_prefix.is_some()))
+        .collect()
+}
+
+fn log_file(entry: &fs::DirEntry, extensions: &[&str], crash: bool) -> Option<LogFile> {
     let name = entry.file_name().into_string().ok()?;
-    if !name.to_ascii_lowercase().ends_with(".log") {
+    let extension = Path::new(&name).extension()?.to_str()?;
+    if !extensions
+        .iter()
+        .any(|wanted| wanted.eq_ignore_ascii_case(extension))
+    {
         return None;
     }
     let meta = entry.metadata().ok().filter(fs::Metadata::is_file)?;
@@ -66,11 +102,12 @@ fn log_file(entry: &fs::DirEntry) -> Option<LogFile> {
         size: meta.len(),
         modified: modified.as_secs(),
         modified_ms: modified.as_millis() as u64,
+        crash,
     })
 }
 
 /// Reads the listed log `name` in `dir` (the last [`MAX_LOG_BYTES`] if it's larger).
-pub fn read(dir: &Path, name: &str) -> Result<LogContent, CommandError> {
+pub fn read(dir: &LogDir, name: &str) -> Result<LogContent, CommandError> {
     let path = resolve(dir, name)?;
     let io = |error: std::io::Error| CommandError::File(format!("{}: {error}", path.display()));
     let mut file = File::open(&path).map_err(io)?;
@@ -105,13 +142,18 @@ fn count_newlines(file: &mut File, bytes: u64) -> std::io::Result<u64> {
 }
 
 /// The path of the listed log `name` in `dir`. Never a path outside it.
-pub fn resolve(dir: &Path, name: &str) -> Result<PathBuf, CommandError> {
-    if !list(dir).iter().any(|log| log.name == name) {
-        return Err(CommandError::Unavailable(format!(
+pub fn resolve(dir: &LogDir, name: &str) -> Result<PathBuf, CommandError> {
+    let listed = list(dir).into_iter().find(|log| log.name == name);
+    let crash_dir = dir.crashes.as_ref().map(|crashes| &crashes.dir);
+    match listed {
+        Some(log) if log.crash => crash_dir
+            .map(|folder| folder.join(name))
+            .ok_or_else(|| CommandError::Unavailable(format!("{name} is not a log file"))),
+        Some(_) => Ok(dir.path.join(name)),
+        None => Err(CommandError::Unavailable(format!(
             "{name} is not a log file"
-        )));
+        ))),
     }
-    Ok(dir.join(name))
 }
 
 /// Lossy UTF-8. A cut start drops its partial first line.
@@ -129,6 +171,14 @@ mod tests {
     use std::time::{Duration, SystemTime};
 
     use super::*;
+
+    fn log_dir(dir: &Path) -> LogDir {
+        LogDir {
+            path: dir.to_path_buf(),
+            extensions: &["log"],
+            crashes: None,
+        }
+    }
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("oxisort-logs-{name}-{}", std::process::id()));
@@ -155,11 +205,28 @@ mod tests {
         write(&dir, "Player.log", b"new!", 10);
         write(&dir, "notes.txt", b"x", 1);
         fs::create_dir(dir.join("folder.log")).expect("create folder");
-        let logs = list(&dir);
+        let logs = list(&log_dir(&dir));
         let names: Vec<&str> = logs.iter().map(|log| log.name.as_str()).collect();
         assert_eq!(names, ["Player.log", "Player-prev.log"]);
         assert_eq!(logs[0].size, 4);
-        assert!(list(&dir.join("missing")).is_empty());
+        assert!(list(&log_dir(&dir.join("missing"))).is_empty());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn lists_the_extensions_the_game_uses() {
+        let dir = temp_dir("extensions");
+        write(&dir, "console.txt", b"new", 10);
+        write(&dir, "ItemTracker.LOG", b"old", 100);
+        write(&dir, "notes.md", b"x", 1);
+        let txt_and_log = LogDir {
+            path: dir.clone(),
+            extensions: &["txt", "log"],
+            crashes: None,
+        };
+        let names: Vec<String> = list(&txt_and_log).into_iter().map(|log| log.name).collect();
+        assert_eq!(names, ["console.txt", "ItemTracker.LOG"]);
+        assert!(resolve(&txt_and_log, "notes.md").is_err());
         let _ = fs::remove_dir_all(dir);
     }
 
@@ -167,7 +234,7 @@ mod tests {
     fn reads_a_listed_log_with_lossy_decoding() {
         let dir = temp_dir("read");
         write(&dir, "Player.log", b"ok \xff line\n", 1);
-        let content = read(&dir, "Player.log").expect("listed log is readable");
+        let content = read(&log_dir(&dir), "Player.log").expect("listed log is readable");
         assert_eq!(content.text, "ok \u{fffd} line\n");
         assert!(!content.truncated);
         assert_eq!(content.offset, 10);
@@ -182,7 +249,7 @@ mod tests {
         write(&dir, "secret.txt", b"x", 1);
         for name in ["../Player.log", "secret.txt", "missing.log", ""] {
             assert!(matches!(
-                read(&dir, name),
+                read(&log_dir(&dir), name),
                 Err(CommandError::Unavailable(_))
             ));
         }
@@ -195,7 +262,7 @@ mod tests {
         let line = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n";
         let lines = (MAX_LOG_BYTES as usize / line.len()) + 2000;
         write(&dir, "Player.log", line.repeat(lines).as_bytes(), 1);
-        let content = read(&dir, "Player.log").expect("large log is readable");
+        let content = read(&log_dir(&dir), "Player.log").expect("large log is readable");
         assert!(content.truncated);
         assert_eq!(content.size, (line.len() * lines) as u64);
         assert!(content.text.len() as u64 <= MAX_LOG_BYTES);
@@ -230,8 +297,43 @@ mod tests {
                 .and_then(|file| file.set_modified(UNIX_EPOCH + Duration::from_millis(millis)))
                 .expect("set subsecond timestamp");
         }
-        assert_eq!(list(&dir)[0].name, "Player.log");
-        assert_eq!(list(&dir)[0].modified_ms, 100_750);
+        assert_eq!(list(&log_dir(&dir))[0].name, "Player.log");
+        assert_eq!(list(&log_dir(&dir))[0].modified_ms, 100_750);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn crash_reports_from_another_folder_are_listed_and_read_there() {
+        let dir = temp_dir("crashes");
+        let game = dir.join("game");
+        fs::create_dir_all(&game).expect("create game folder");
+        write(&dir, "console.txt", b"log", 10);
+        write(&game, "hs_err_pid123.log", b"crash", 5);
+        write(&game, "ProjectZomboid64.exe.log", b"not a crash", 1);
+        let logs = LogDir {
+            path: dir.clone(),
+            extensions: &["txt", "log"],
+            crashes: Some(CrashFiles {
+                dir: game.clone(),
+                prefix: "hs_err_pid",
+            }),
+        };
+        let listed: Vec<(String, bool)> = list(&logs)
+            .into_iter()
+            .map(|log| (log.name, log.crash))
+            .collect();
+        assert_eq!(
+            listed,
+            [
+                ("hs_err_pid123.log".to_string(), true),
+                ("console.txt".to_string(), false)
+            ]
+        );
+        assert_eq!(
+            resolve(&logs, "hs_err_pid123.log").expect("listed crash"),
+            game.join("hs_err_pid123.log")
+        );
+        assert!(resolve(&logs, "ProjectZomboid64.exe.log").is_err());
         let _ = fs::remove_dir_all(dir);
     }
 }

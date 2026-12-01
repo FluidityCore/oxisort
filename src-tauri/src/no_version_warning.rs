@@ -78,7 +78,7 @@ mod tests {
         let kept = without_listed(issues, &["listed".to_string()]);
         let summary: Vec<_> = kept
             .iter()
-            .map(|found| (found.mod_id.id.as_str(), found.kind))
+            .map(|found| (found.mod_id.id.as_str(), found.kind.clone()))
             .collect();
         assert_eq!(
             summary,

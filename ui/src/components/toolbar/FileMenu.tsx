@@ -40,6 +40,8 @@ type FileMenuProps = ModExchangeProps & {
   onImportSave: () => void;
   onAppend: () => void;
   onExport: () => void;
+  /** Saves the list into a saved game or server; absent when the game keeps no such lists. */
+  onSaveInto?: () => void;
   onCopy: () => void;
   onHistory: () => void;
   onImportLink: (link: string) => Promise<boolean>;
@@ -97,6 +99,11 @@ function ListFileItems(props: FileMenuProps) {
       <ShortcutItem shortcut="export" disabled={disabled} onSelect={props.onExport}>
         {t("toolbar.list.export")}
       </ShortcutItem>
+      {props.onSaveInto && (
+        <MenubarItem disabled={disabled} onSelect={props.onSaveInto}>
+          {t("toolbar.list.saveInto")}
+        </MenubarItem>
+      )}
     </>
   );
 }

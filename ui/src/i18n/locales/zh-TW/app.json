@@ -35,6 +35,10 @@
   "update": {
     "available": "Oxisort {{version}} 已推出",
     "openRelease": "開啟發行版本",
+    "installNow": "立即更新",
+    "downloading": "正在下載更新…",
+    "downloadingPercent": "正在下載更新… {{percent}}%",
+    "installFailed": "無法更新 Oxisort",
     "saveFailed": "無法儲存更新設定",
     "checkFailed": "無法檢查更新",
     "upToDate": "Oxisort 已是最新版本"
@@ -48,6 +52,7 @@
     "imported_other": "已匯入 {{count}} 個模組。請儲存以套用至遊戲。",
     "appended_other": "已附加 {{count}} 個模組。請儲存以套用至遊戲。",
     "exported_other": "已將 {{count}} 個模組匯出至 {{path}}",
+    "savedInto_other": "已將 {{count}} 個模組儲存至 {{path}}",
     "copied_other": "已將 {{count}} 個模組複製到剪貼簿"
   },
   "library": {

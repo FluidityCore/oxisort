@@ -229,6 +229,33 @@ fn rejects_unknown_ids_invalid_colors_and_invalid_reorders_atomically() {
 }
 
 #[test]
+fn rules_from_the_cli_are_the_apps_and_validate_reports_them() {
+    let fixture = Fixture::new();
+    fixture.call("set_active", json!({"ids": [A, B], "active": true}));
+    let incompatible = json!({"id": A, "kind": "incompatible_with", "others": [B]});
+    fixture.call("add_rules", incompatible.clone());
+    fixture.call("add_rules", incompatible.clone());
+    let rules = crate::user_rules::load(&fixture.config, GAME);
+    assert_eq!(rules.relations[A].incompatible_with, [B]);
+    let issues = fixture.call("validate", json!({}))["issues"].to_string();
+    assert!(issues.contains("Incompatible"), "{issues}");
+    fixture.call("remove_rules", incompatible);
+    assert_eq!(
+        fixture.call("user_rules", json!({}))["rules"]["relations"],
+        json!({})
+    );
+    for args in [
+        json!({"id": "unknown", "kind": "load_after", "others": [B]}),
+        json!({"id": A, "kind": "load_after", "others": [A]}),
+        json!({"id": A, "kind": "sideways", "others": [B]}),
+    ] {
+        let mut args = args;
+        args["game_id"] = json!(GAME);
+        assert!(fixture.server.execute("add_rules", args).is_err());
+    }
+}
+
+#[test]
 fn pagination_and_named_instances_share_the_apps_files() {
     let fixture = Fixture::new();
     let page = fixture.call("list_mods", json!({"limit": 1}));
@@ -760,4 +787,55 @@ fn discarding_a_draft_starts_again_from_the_saved_list() {
         .unwrap();
     assert_eq!(discarded, json!({"active": [B], "unsaved": false}));
     assert!(!fixture.config.join(GAME).join("agent-draft.json").exists());
+}
+
+#[test]
+fn testing_the_list_of_a_game_without_a_probe_is_refused_without_launching_it() {
+    let fixture = Fixture::new();
+    let result = fixture
+        .server
+        .execute("test_list", json!({ "game_id": GAME }));
+    assert!(matches!(
+        result,
+        Err(crate::error::CommandError::Unavailable(_))
+    ));
+    assert!(!fixture.config.join(GAME).join("list-test").exists());
+}
+
+/// Each refusal names the bad input, so it came before the Steam helper was looked for.
+#[test]
+fn workshop_tools_refuse_items_that_are_not_on_the_workshop_before_asking_steam() {
+    let fixture = Fixture::new();
+    for (tool, args, refusal) in [
+        (
+            "workshop_subscribe",
+            json!({ "ids": ["11", "abc"] }),
+            "abc isn't a Workshop item id",
+        ),
+        (
+            "workshop_unsubscribe",
+            json!({ "ids": [A] }),
+            "isn't a Workshop mod",
+        ),
+        (
+            "export_collection",
+            json!({ "title": "Pack", "description": "", "visibility": "private" }),
+            "no Workshop mods",
+        ),
+    ] {
+        let mut args = args;
+        args["game_id"] = json!(GAME);
+        let result = fixture.server.execute(tool, args);
+        assert!(
+            matches!(&result, Err(crate::error::CommandError::Unavailable(message)) if message.contains(refusal)),
+            "{tool}: {result:?}"
+        );
+    }
+    assert!(
+        !fixture
+            .config
+            .join(GAME)
+            .join("workshop-collection.json")
+            .exists()
+    );
 }

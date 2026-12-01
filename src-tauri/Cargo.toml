@@ -26,6 +26,9 @@ specta.workspace = true
 oxisort-core.workspace = true
 oxisort-rimworld.workspace = true
 oxisort-steam.workspace = true
+oxisort-zomboid.workspace = true
+oxisort-factorio.workspace = true
+oxisort-bannerlord.workspace = true
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-log = "2"
@@ -35,12 +38,16 @@ trash = "5.2.9"
 regex = "1"
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
 aes-gcm = "0.10"
 pbkdf2 = "0.12"
 flate2 = "1.1.10"
 bs58 = "0.5.1"
 sha2 = "0.10.9"
+zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 getrandom = "0.4"
 notify = "8.2.1"
 clap = { version = "4", features = ["derive"] }
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_ProcessStatus", "Win32_System_Threading"] }

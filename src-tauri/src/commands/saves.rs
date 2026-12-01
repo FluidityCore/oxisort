@@ -90,14 +90,42 @@ pub async fn import_save_list(
     let adapter = state.adapter(&game_id)?;
     let installed = state.with_game(&game_id, |game| game.installed_ids())?;
     let start = saves_dir(&state, &game_id)?;
-    let Some(path) =
-        ask_path_in(app.clone(), adapter.mod_list_filter(), Dialog::Open, start).await?
-    else {
+    let filter = adapter.save_filter();
+    let Some(path) = ask_path_in(app.clone(), filter, Dialog::Open, start).await? else {
         return Ok(None);
     };
-    let imported = mod_lists::import(&path, adapter.as_ref(), |id| installed.contains(id))?;
+    let ids = saves::read_save_list(&path, adapter.as_ref())?;
+    let imported = mod_lists::resolve(ids, adapter.as_ref(), |id| installed.contains(id));
     super::integrity::import_copies(&app, &state, &game_id, &imported.copy_ids)?;
     Ok(Some(imported))
+}
+
+/// Asks for one of the game's other mod lists (a saved game's, a server's) and
+/// writes `ids` into it. Returns the file's path, or `None` if the user cancelled.
+#[tauri::command]
+#[specta::specta]
+pub async fn save_list_into(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    game_id: String,
+    ids: Vec<String>,
+) -> Result<Option<String>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let filter = adapter.other_list_filter().ok_or_else(|| {
+        CommandError::Unavailable(format!(
+            "{} keeps no other mod lists",
+            adapter.display_name()
+        ))
+    })?;
+    let (mods, ids, start) = state.with_game(&game_id, |game| {
+        let ids = adapter.mod_list_ids(&ids, &game.mods);
+        (game.mods.clone(), ids, game.paths.config_dir.clone())
+    })?;
+    let Some(path) = ask_path_in(app, filter, Dialog::Open, start).await? else {
+        return Ok(None);
+    };
+    adapter.write_other_list(&path, &ids, &mods)?;
+    Ok(Some(path.display().to_string()))
 }
 
 /// The game's saves folder, if the game has one and its paths are known.

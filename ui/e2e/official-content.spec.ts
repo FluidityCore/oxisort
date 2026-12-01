@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
+import { changeGameList } from "./game-list";
 import { INITIAL_ACTIVE, activeIds, backups, modsConfigXml } from "./sandbox";
 import { button } from "./ui";
 
@@ -53,12 +54,7 @@ test("Save anyway writes the list without the base game", async ({ app }) => {
 });
 
 test("an active expansion that isn't installed warns too", async ({ app }) => {
-  await writeFile(
-    app.sandbox.modsConfigPath,
-    modsConfigXml([...INITIAL_ACTIVE, "ludeon.rimworld.royalty"]),
-    "utf8",
-  );
-  await button(app.page, "Rescan").click();
+  await changeGameList(app, [...INITIAL_ACTIVE, "ludeon.rimworld.royalty"]);
   await expect(app.page.getByText("aren't installed: ludeon.rimworld.royalty")).toBeVisible();
 
   await button(app.page, /^Save/).click();

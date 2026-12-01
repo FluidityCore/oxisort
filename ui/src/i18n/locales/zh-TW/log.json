@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "修補失敗",
       "hint": "某個修補（XML PatchOperation）找不到要修改的內容，通常是因為被修改的模組已更新。如果是你的 Oxisort 修補，請開啟「修補」檢查；否則請告知作者。"
+    },
+    "lua_require_failed": {
+      "title": "Lua 檔案載入失敗",
+      "hint": "某個模組的腳本需要另一個未載入的 Lua 檔案。通常是所需模組缺少、未啟用或載入順序較後；請檢查其前置需求與順序。"
+    },
+    "missing_script": {
+      "title": "缺少腳本或範本",
+      "hint": "某個模組參照了遊戲找不到的函式、載具範本或零件。請安裝或更新提供它的模組，或更新參照它的模組。"
     }
   },
   "minimap": "記錄縮圖",
@@ -120,5 +128,7 @@
   "updatedAfterSave": "在最後一次存檔後更新",
   "openChangelog": "開啟更新日誌",
   "openWorkshop": "開啟 Workshop 頁面",
-  "updatedAgo_other": "{{count}} 天前更新"
+  "updatedAgo_other": "{{count}} 天前更新",
+  "crashFile": "當機",
+  "closedCrash": "遊戲已當機"
 }

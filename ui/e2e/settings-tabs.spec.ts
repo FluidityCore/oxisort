@@ -18,12 +18,15 @@ test("the settings are grouped in sidebar pages and each one shows only its own 
   await chooseMenuItem(app.page, "File", "Settings…");
   const dialog = settingsDialog(app.page);
   const sidebar = dialog.getByRole("navigation", { name: "Settings" });
+  // One group of game pages per registered game: RimWorld, Project Zomboid, Bannerlord.
+  const gamePages = ["Default", ...PAGES.slice(4)];
   await expect(sidebar.getByRole("button")).toHaveText([
     ...PAGES.slice(0, 4),
-    "Default",
-    ...PAGES.slice(4),
+    ...gamePages,
+    ...gamePages,
+    ...gamePages,
   ]);
-  await expect(sidebar.getByRole("button", { name: "Folders" })).toHaveAttribute(
+  await expect(sidebar.getByRole("button", { name: "Folders" }).first()).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -70,7 +73,10 @@ test("the dialog keeps its header and sidebar on screen while a page scrolls", a
   if (box && viewport) expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
   await expect(dialog.getByRole("heading", { name: "Sorting", level: 2 })).toBeInViewport();
   await expect(
-    dialog.getByRole("navigation", { name: "Settings" }).getByRole("button", { name: "Sorting" }),
+    dialog
+      .getByRole("navigation", { name: "Settings" })
+      .getByRole("button", { name: "Sorting" })
+      .first(),
   ).toBeInViewport();
 });
 

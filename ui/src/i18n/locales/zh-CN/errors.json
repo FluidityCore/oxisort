@@ -17,7 +17,15 @@
     "incompatible": "与 {{mods}} 不兼容",
     "duplicate_other": "已安装 {{count}} 次",
     "unsupportedVersion": "未声明支持游戏版本 {{versions}}",
+    "versionRejected": "游戏不会加载它：其版本范围不包括 {{versions}}",
     "orderViolation": "应在 {{mods}} 之后加载",
-    "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更高版本（已启用：{{actual}}）"
+    "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更高版本（已启用：{{actual}}）",
+    "game": {
+      "zombiebuddy_not_installed": "游戏文件夹中未安装 ZombieBuddy（缺少 {{detail}}），因此 Java 模组不会加载。请运行 ZombieBuddy 的安装程序。",
+      "zombiebuddy_outdated": "游戏文件夹中的 ZombieBuddy 与 Workshop 模组不一致（可能已过时）。请重新运行 ZombieBuddy 的安装程序。",
+      "java_mod_not_approved": "ZombieBuddy 尚未批准此模组的 Java 代码（{{detail}}）：游戏会停在它的批准对话框。",
+      "java_mod_rejected": "ZombieBuddy 已拒绝此模组的 Java 代码（{{detail}}），因此不会加载。",
+      "factorio_version_constraint": "需要 {{detail}}，但已启用的版本不满足。"
+    }
   }
 }

@@ -28,6 +28,7 @@
   "list": {
     "import": "Importer",
     "export": "Exporter la liste…",
+    "saveInto": "Enregistrer la liste dans une partie ou un serveur…",
     "history": "Historique…",
     "append": "Ajouter depuis un fichier…",
     "copy": "Copier la liste dans le presse-papiers",
@@ -79,6 +80,10 @@
   "rescan": "Réanalyser",
   "sort": "Trier",
   "play": "Jouer",
+  "memory": {
+    "usage": "{{current}} · pic {{peak}}",
+    "label": "Mémoire utilisée par le jeu"
+  },
   "settings": "Paramètres…",
   "myRules": "Mes règles",
   "log": "Journal",

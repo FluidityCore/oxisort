@@ -90,6 +90,14 @@
     "patch_failed": {
       "title": "补丁失败",
       "hint": "某个补丁（XML PatchOperation）没有找到要修改的内容，通常是因为被修改的模组已更新。如果是你的 Oxisort 补丁，请打开“补丁”进行检查；否则请告知作者。"
+    },
+    "lua_require_failed": {
+      "title": "Lua 文件加载失败",
+      "hint": "某个模组的脚本需要另一个未加载的 Lua 文件。通常是所需模组缺失、未启用或加载顺序靠后；请检查其前置要求和顺序。"
+    },
+    "missing_script": {
+      "title": "缺少脚本或模板",
+      "hint": "某个模组引用了游戏找不到的函数、载具模板或部件。请安装或更新提供它的模组，或更新引用它的模组。"
     }
   },
   "minimap": "日志缩略图",
@@ -120,5 +128,7 @@
   "updatedAfterSave": "在最后一次存档后更新",
   "openChangelog": "打开更新日志",
   "openWorkshop": "打开 Workshop 页面",
-  "updatedAgo_other": "{{count}} 天前更新"
+  "updatedAgo_other": "{{count}} 天前更新",
+  "crashFile": "崩溃",
+  "closedCrash": "游戏已崩溃"
 }

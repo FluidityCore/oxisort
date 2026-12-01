@@ -2,6 +2,8 @@ import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { FileConflictsDialog } from "@/components/mods/FileConflictsDialog";
+import { ListTestDialog, type ListTestFolder } from "@/components/mods/ListTestDialog";
 import { ReplacementsDialog } from "@/components/replacements/ReplacementsDialog";
 import {
   ClearRestoreDialogs,
@@ -17,12 +19,21 @@ import {
   MenubarSeparator,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import type { Mod } from "@/bindings";
 import type { GithubMods } from "@/hooks/useGithubMods";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
 import type { Replacements } from "@/hooks/useReplacements";
 
 type ModsMenuProps = {
   gameId: string;
+  /** The active list, in load order. */
+  active: string[];
+  /** Whether the game's mods can conflict over files, so the list of conflicts applies. */
+  fileConflicts: boolean;
+  /** Where the game tests the list by starting itself (see `test_mod_list`); null if it can't. */
+  listTest: ListTestFolder | null;
+  /** Installed mods, to name the ones a list test blames. */
+  mods: Mod[];
   disabled: boolean;
   onModInstalled: () => void;
   replacements: Replacements;
@@ -41,6 +52,8 @@ export function ModsMenu(props: ModsMenuProps) {
   const { t } = useTranslation();
   const { disabled, replacements } = props;
   const [replacementsOpen, setReplacementsOpen] = useState(false);
+  const [conflictsOpen, setConflictsOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
   const [asking, setAsking] = useState<Asking>(null);
   const add = useAddMod(props.gameId, props.onModInstalled);
   const count = replacements.list.length;
@@ -81,6 +94,16 @@ export function ModsMenu(props: ModsMenuProps) {
             {t("integrity.menu.unreadable")}
             {props.integrity.unreadable > 0 ? ` (${props.integrity.unreadable})` : ""}
           </MenubarItem>
+          {props.fileConflicts && (
+            <MenubarItem disabled={disabled} onSelect={() => setConflictsOpen(true)}>
+              {t("integrity.conflicts.menu")}
+            </MenubarItem>
+          )}
+          {props.listTest && (
+            <MenubarItem disabled={disabled} onSelect={() => setTestOpen(true)}>
+              {t("integrity.listTest.menu")}
+            </MenubarItem>
+          )}
           <MenubarSeparator />
           <ClearRestoreItems
             disabled={disabled}
@@ -98,6 +121,24 @@ export function ModsMenu(props: ModsMenuProps) {
         asking={asking}
         onClose={() => setAsking(null)}
       />
+      {conflictsOpen && (
+        <FileConflictsDialog
+          gameId={props.gameId}
+          active={props.active}
+          open
+          onOpenChange={setConflictsOpen}
+        />
+      )}
+      {testOpen && props.listTest && (
+        <ListTestDialog
+          gameId={props.gameId}
+          folder={props.listTest}
+          active={props.active}
+          mods={props.mods}
+          open
+          onOpenChange={setTestOpen}
+        />
+      )}
       <ReplacementsDialog
         open={replacementsOpen}
         onOpenChange={setReplacementsOpen}

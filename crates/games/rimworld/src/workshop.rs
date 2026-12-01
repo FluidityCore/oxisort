@@ -1,66 +1,21 @@
 //! Installed Workshop mods and when Steam last updated each of them.
 
 use std::collections::HashSet;
-use std::fs;
-use std::io::ErrorKind;
-use std::path::PathBuf;
 
 use oxisort_core::{AdapterError, GamePaths, Mod, RemoteVersion};
 
 use crate::paths::STEAM_APP_ID;
-use oxisort_steam::{acf, appworkshop_acf_path};
 
-const WORKSHOP_LABEL: &str = "workshop";
-
-/// `<steamapps>/workshop/appworkshop_<app id>.acf`, two levels above the
-/// Workshop content folder `<steamapps>/workshop/content/<app id>`.
-fn acf_path(paths: &GamePaths) -> Option<PathBuf> {
-    let content = &paths
-        .mod_roots
-        .iter()
-        .find(|root| root.label == WORKSHOP_LABEL)?
-        .path;
-    appworkshop_acf_path(content, STEAM_APP_ID)
-}
-
-/// The scanned Workshop `mods` that Steam knows an update time for. Empty when
-/// there is no Workshop folder or no `.acf` yet; mods missing from the `.acf`
-/// are skipped.
+/// The scanned Workshop `mods` that Steam knows an update time for, one per
+/// Workshop item.
 pub fn remote_versions(
     paths: &GamePaths,
     mods: &[Mod],
 ) -> Result<Vec<RemoteVersion>, AdapterError> {
-    let Some(path) = acf_path(paths) else {
-        return Ok(Vec::new());
-    };
-    let text = match fs::read_to_string(&path) {
-        Ok(text) => text,
-        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => {
-            return Err(AdapterError::Io {
-                path,
-                message: error.to_string(),
-            });
-        }
-    };
-    let times = acf::workshop_times(&text).map_err(|message| AdapterError::Malformed {
-        path: path.clone(),
-        message,
-    })?;
+    let mut versions = oxisort_adapter_kit::workshop::remote_versions(paths, mods, STEAM_APP_ID)?;
     let mut seen = HashSet::new();
-    Ok(mods
-        .iter()
-        .filter(|found| found.source == WORKSHOP_LABEL)
-        .filter_map(|found| {
-            let remote_id = found.extra.get("workshop_id")?.as_str()?;
-            let local_updated = *times.get(remote_id)?;
-            seen.insert(remote_id).then(|| RemoteVersion {
-                mod_id: found.id.id.clone(),
-                remote_id: remote_id.to_string(),
-                local_updated,
-            })
-        })
-        .collect())
+    versions.retain(|version| seen.insert(version.remote_id.clone()));
+    Ok(versions)
 }
 
 #[cfg(test)]
@@ -149,7 +104,7 @@ mod tests {
 
     #[test]
     fn install_without_workshop_folder_has_no_versions() {
-        let paths = paths_for_game(PathBuf::from("manual").join("RimWorld"), None);
+        let paths = paths_for_game(std::path::PathBuf::from("manual").join("RimWorld"), None);
         assert_eq!(versions(&paths).expect("no workshop"), vec![]);
     }
 

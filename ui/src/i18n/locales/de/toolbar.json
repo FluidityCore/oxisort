@@ -28,6 +28,7 @@
   "list": {
     "import": "Importieren",
     "export": "Liste exportieren…",
+    "saveInto": "Liste in Spielstand oder Server speichern…",
     "history": "Verlauf…",
     "append": "Aus Datei anhängen…",
     "copy": "Liste in die Zwischenablage kopieren",
@@ -79,6 +80,10 @@
   "rescan": "Neu scannen",
   "sort": "Sortieren",
   "play": "Spielen",
+  "memory": {
+    "usage": "{{current}} · Spitze {{peak}}",
+    "label": "Arbeitsspeicher des Spiels"
+  },
   "settings": "Einstellungen…",
   "myRules": "Meine Regeln",
   "log": "Log",

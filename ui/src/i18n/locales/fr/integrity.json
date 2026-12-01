@@ -37,5 +37,33 @@
     "title": "Mods en double et illisibles",
     "openAfterScan": "Les examiner après chaque analyse",
     "help": "Après l'analyse, ouvre le panneau des mods en double ou illisibles s'il y en a."
+  },
+  "conflicts": {
+    "menu": "Conflits de fichiers…",
+    "title": "Conflits de fichiers",
+    "description": "Fichiers que plusieurs mods actifs fournissent au même chemin. Le jeu utilise la copie du mod chargé en dernier.",
+    "loading": "Recherche des conflits…",
+    "none": "Aucun mod actif ne fournit le même fichier qu'un autre.",
+    "winner": "{{mod}} est utilisé",
+    "overrides": "à la place de {{mods}}"
+  },
+  "listTest": {
+    "menu": "Tester la liste…",
+    "title": "Tester la liste",
+    "description": "Oxisort lance le jeu avec la liste active dans un dossier à part, et le jeu se ferme de lui-même une fois tous les mods chargés. Vos sauvegardes et réglages ne sont pas touchés.",
+    "descriptionShared": "Oxisort lance le jeu avec la liste active et le ferme dès qu'il atteint le menu principal. La liste de mods enregistrée du jeu et vos sauvegardes ne sont pas touchées.",
+    "running": "Test en cours… le jeu s'ouvre et se ferme tout seul. Cela peut prendre quelques minutes.",
+    "loaded": "Le jeu a chargé la liste et atteint le menu principal ({{seconds}} s).",
+    "closed": "Le jeu s'est fermé avant d'avoir fini de charger les mods.",
+    "crashed": "Le jeu s'est fermé à cause d'une erreur avant d'atteindre le menu principal.",
+    "blocked": "Le jeu s'est arrêté sur une fenêtre qui attend une réponse (« {{title}} »), Oxisort l'a donc fermé. Lancez le jeu une fois vous-même, répondez-y, puis testez à nouveau.",
+    "timedOut": "Le jeu a mis plus de 10 minutes, Oxisort l'a donc fermé.",
+    "noErrors": "Aucun mod n'a signalé d'erreur.",
+    "notLoaded": "Mods non chargés ({{count}}) : non installés, pas pour cette version du jeu, ou dépendance manquante",
+    "disabled": "Mods qui se sont désactivés d'eux-mêmes au chargement ({{count}})",
+    "modsTitle": "Mods avec des erreurs",
+    "scope": "Seulement jusqu'au menu principal : le code qui s'exécute en partie, comme les cartes, n'est pas testé.",
+    "folder": "Le journal du jeu reste dans {{folder}} jusqu'au prochain test.",
+    "log": "Le journal du jeu pour ce test : {{log}}"
   }
 }

@@ -6,16 +6,14 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
+use oxisort_adapter_kit::files::{io_error, malformed, write_with_backup};
 use oxisort_core::{AdapterError, GamePaths};
 use roxmltree::{Document, Node};
 
 use crate::{mod_ids, official, paths};
 
 const FILE_NAME: &str = "ModsConfig.xml";
-/// Timestamped backups kept next to the file; older ones are deleted.
-const BACKUPS_KEPT: usize = 10;
 /// Package ids of the official expansions (Royalty, Ideology…), not the base game.
 pub(crate) const EXPANSION_PREFIX: &str = "ludeon.rimworld.";
 /// Package id of the base game.
@@ -194,18 +192,12 @@ pub fn write(paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
     let xml = match fs::read_to_string(&path) {
         Ok(xml) => xml,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            persist(&path, &new_file(paths, ids))?;
-            prune_backups(&path);
-            return Ok(());
+            return write_with_backup(&path, &new_file(paths, ids));
         }
         Err(error) => return Err(io_error(&path, error)),
     };
     let updated = replace_active(&xml, ids).map_err(|message| malformed(&path, message))?;
-
-    backup(&path)?;
-    persist(&path, &updated)?;
-    prune_backups(&path);
-    Ok(())
+    write_with_backup(&path, &updated)
 }
 
 /// What the game would have written itself: its version and the expansions it has installed.
@@ -218,65 +210,8 @@ fn new_file(paths: &GamePaths, ids: &[String]) -> String {
     )
 }
 
-fn persist(path: &Path, content: &str) -> Result<(), AdapterError> {
-    if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(|e| io_error(dir, e))?;
-    }
-    let temp = path.with_extension("xml.tmp");
-    fs::write(&temp, content).map_err(|e| io_error(&temp, e))?;
-    fs::rename(&temp, path).map_err(|e| io_error(path, e))
-}
-
 fn file_path(paths: &GamePaths) -> Option<PathBuf> {
     paths.config_dir.as_ref().map(|dir| dir.join(FILE_NAME))
-}
-
-fn backup(path: &Path) -> Result<(), AdapterError> {
-    let stamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis());
-    let target = path.with_file_name(format!("{FILE_NAME}.{stamp}.bak"));
-    fs::copy(path, &target)
-        .map(|_| ())
-        .map_err(|e| io_error(&target, e))
-}
-
-/// Keeps the newest backups. Failing to delete an old one isn't an error.
-fn prune_backups(path: &Path) {
-    let Some(dir) = path.parent() else { return };
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
-    };
-    let prefix = format!("{FILE_NAME}.");
-    let mut backups: Vec<PathBuf> = entries
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&prefix) && n.ends_with(".bak"))
-        })
-        .collect();
-    // Timestamps have the same width for centuries, so names sort by age.
-    backups.sort();
-    let excess = backups.len().saturating_sub(BACKUPS_KEPT);
-    for old in backups.into_iter().take(excess) {
-        let _ = fs::remove_file(old);
-    }
-}
-
-fn io_error(path: &Path, error: std::io::Error) -> AdapterError {
-    AdapterError::Io {
-        path: path.to_path_buf(),
-        message: error.to_string(),
-    }
-}
-
-fn malformed(path: &Path, message: String) -> AdapterError {
-    AdapterError::Malformed {
-        path: path.to_path_buf(),
-        message,
-    }
 }
 
 #[cfg(test)]

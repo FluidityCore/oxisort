@@ -15,11 +15,13 @@ import { useTranslation } from "react-i18next";
 import type { GameEntry } from "@/bindings";
 import type { SharedList } from "@/bindings";
 import { FileMenu } from "@/components/toolbar/FileMenu";
+import { GameMemoryMeter } from "@/components/toolbar/GameMemoryMeter";
 import { Breadcrumbs } from "@/components/library/Breadcrumbs";
 import { TitleBarMenus } from "@/components/window/WindowFrame";
 import { gameOf } from "@/lib/games";
 import type { MainView } from "@/lib/viewNavigation";
 import { HelpMenu } from "@/components/toolbar/HelpMenu";
+import type { ListTestFolder } from "@/components/mods/ListTestDialog";
 import { ModsMenu } from "@/components/toolbar/ModsMenu";
 import { RulesMenu } from "@/components/toolbar/RulesMenu";
 import { ToolsMenu } from "@/components/toolbar/ToolsMenu";
@@ -56,6 +58,7 @@ type ToolbarProps = ModExchangeProps & {
   onEditRules: () => void;
   onImport: () => void;
   onImportSave: () => void;
+  onSaveInto?: () => void;
   onAppend: () => void;
   onExport: () => void;
   onCopy: () => void;
@@ -122,6 +125,7 @@ function ToolbarMenus(props: ToolbarProps) {
         onImportSave={props.onImportSave}
         onAppend={props.onAppend}
         onExport={props.onExport}
+        onSaveInto={props.onSaveInto}
         onCopy={props.onCopy}
         onHistory={props.onHistory}
         onImportLink={props.onImportLink}
@@ -131,6 +135,12 @@ function ToolbarMenus(props: ToolbarProps) {
       />
       <ModsMenu
         gameId={props.gameId}
+        active={props.active}
+        fileConflicts={props.games.some(
+          (game) => game.id === gameOf(props.gameId) && game.file_conflicts,
+        )}
+        listTest={listTestOf(props.games.find((game) => game.id === gameOf(props.gameId)))}
+        mods={scan?.report.mods ?? []}
         disabled={disabled}
         onModInstalled={props.onModInstalled}
         replacements={props.replacements}
@@ -185,11 +195,14 @@ function DailyActions(props: ToolbarProps) {
         <RefreshCw /> {t("toolbar.rescan")}
       </Button>
       <Separator orientation="vertical" className="h-5 self-center" />
-      <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
-        <ArrowDownUp /> {t("toolbar.sort")}
-      </Button>
+      {!fixedOrder(props) && (
+        <Button size="sm" onClick={props.onSort} disabled={busy || !scan}>
+          <ArrowDownUp /> {t("toolbar.sort")}
+        </Button>
+      )}
       <SaveButton canSave={!busy && scan !== null} unsaved={props.unsaved} onSave={props.onSave} />
       <Separator orientation="vertical" className="h-5 self-center" />
+      <GameMemoryMeter gameId={props.gameId} />
       <Button size="sm" onClick={props.onLaunch} disabled={busy || !scan || props.launching}>
         <Play /> {t("toolbar.play")}
       </Button>
@@ -225,7 +238,18 @@ function ViewTabs({ view, onViewChange }: Pick<ToolbarProps, "view" | "onViewCha
   );
 }
 
+/** Whether the game decides the load order, so there is nothing to sort. */
+function fixedOrder(props: ToolbarProps): boolean {
+  return props.games.some((game) => game.id === gameOf(props.gameId) && game.fixed_order);
+}
+
 /** Mods and Log share Ctrl+L, which the tab's tooltip names. */
+/** Whether `game` can test its list, and where: in its own private folder or the game's. */
+function listTestOf(game: GameEntry | undefined): ListTestFolder | null {
+  if (!game?.list_probe) return null;
+  return game.private_data ? "private" : "game";
+}
+
 function shortcutOf(view: MainView, label: string) {
   if (view !== "mods" && view !== "log") return {};
   return { title: `${label} (${SHORTCUTS.log.label})`, "aria-keyshortcuts": "Control+L" };

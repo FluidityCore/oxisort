@@ -28,6 +28,7 @@
   "list": {
     "import": "Import",
     "export": "Export list…",
+    "saveInto": "Save list into a save or server…",
     "history": "History…",
     "append": "Append from file…",
     "copy": "Copy list to clipboard",
@@ -79,6 +80,10 @@
   "rescan": "Rescan",
   "sort": "Sort",
   "play": "Play",
+  "memory": {
+    "usage": "{{current}} · peak {{peak}}",
+    "label": "Memory used by the game"
+  },
   "settings": "Settings…",
   "myRules": "My rules",
   "log": "Log",

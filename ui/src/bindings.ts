@@ -104,6 +104,11 @@ export const commands = {
 	/**  Saves how the app looks (theme, colors, font and font size). */
 	setAppearance: (appearance: Appearance_Deserialize) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_appearance", { appearance })),
 	checkAppUpdate: () => typedError<AppUpdate, CommandError>(__TAURI_INVOKE("check_app_update")),
+	/**
+	 *  Downloads the newer release, checks its signature, runs its installer and
+	 *  restarts Oxisort. On Windows the installer closes the app itself.
+	 */
+	installAppUpdate: () => typedError<null, CommandError>(__TAURI_INVOKE("install_app_update")),
 	currentAppVersion: () => __TAURI_INVOKE<string>("current_app_version"),
 	openAppRelease: () => typedError<null, CommandError>(__TAURI_INVOKE("open_app_release")),
 	/**  Sets (after checking it's really the game) or clears the manual game folder. */
@@ -210,6 +215,17 @@ export const commands = {
 	 *  in a protected source.
 	 */
 	deleteModFolders: (gameId: string, paths: string[]) => typedError<DeleteResult, CommandError>(__TAURI_INVOKE("delete_mod_folders", { gameId, paths })),
+	/**
+	 *  The files more than one mod of `ids` (the active list, in load order)
+	 *  provides, by the folders the game merges. Empty for games without them.
+	 */
+	listFileConflicts: (gameId: string, ids: string[]) => typedError<FileConflict[], CommandError>(__TAURI_INVOKE("list_file_conflicts", { gameId, ids })),
+	/**
+	 *  Tests `ids` (the active list, in load order, saved or not) by starting the
+	 *  game until it has loaded every mod (in a throwaway folder, for games that
+	 *  keep their data in one). Waits for the game.
+	 */
+	testModList: (gameId: string, ids: string[]) => typedError<ProbeReport_Serialize, CommandError>(__TAURI_INVOKE("test_mod_list", { gameId, ids })),
 	/**
 	 *  Folder stats of the scanned mods at `paths`, by path. Paths that aren't a
 	 *  scanned mod's folder are left out, so the UI can't have others measured.
@@ -417,6 +433,11 @@ export const commands = {
 	 */
 	importSaveList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_save_list", { gameId })),
 	/**
+	 *  Asks for one of the game's other mod lists (a saved game's, a server's) and
+	 *  writes `ids` into it. Returns the file's path, or `None` if the user cancelled.
+	 */
+	saveListInto: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("save_list_into", { gameId, ids })),
+	/**
 	 *  Saves the daily backup of the game's saves: whether it runs, how many of the
 	 *  newest saves each backup holds and how many backups are kept. Both numbers
 	 *  are limited to what the backup supports.
@@ -475,7 +496,7 @@ export const commands = {
 	listLogs: (gameId: string) => typedError<LogFile[], CommandError>(__TAURI_INVOKE("list_logs", { gameId })),
 	/**  One of the files [`list_logs`] returns. Only its end if it is very large. */
 	readLog: (gameId: string, name: string) => typedError<LogContent, CommandError>(__TAURI_INVOKE("read_log", { gameId, name })),
-	logRules: (gameId: string) => typedError<LogRules, CommandError>(__TAURI_INVOKE("log_rules", { gameId })),
+	logRules: (gameId: string) => typedError<LogRules_Serialize, CommandError>(__TAURI_INVOKE("log_rules", { gameId })),
 	/**
 	 *  Starts following the log `name` from byte `offset` (a [`read_log`] result's
 	 *  `offset`) and returns at once. The lines written since arrive on
@@ -977,6 +998,29 @@ export type Dependency_Serialize = {
 	required_version: string | null,
 };
 
+/**  A mod that said in the log that it turned itself off while loading. */
+export type DisabledMod = DisabledMod_Serialize | DisabledMod_Deserialize;
+
+/**  A mod that said in the log that it turned itself off while loading. */
+export type DisabledMod_Deserialize = {
+	/**  The label the mod gives itself in the log, which isn't always its id. */
+	tag: string,
+	/**  The installed mod the label names exactly (id, name, or name without spaces). */
+	id?: string | null,
+	/**  What the mod said. */
+	text: string,
+};
+
+/**  A mod that said in the log that it turned itself off while loading. */
+export type DisabledMod_Serialize = {
+	/**  The label the mod gives itself in the log, which isn't always its id. */
+	tag: string,
+	/**  The installed mod the label names exactly (id, name, or name without spaces). */
+	id: string | null,
+	/**  What the mod said. */
+	text: string,
+};
+
 /**  A named separator in the active list. */
 export type Divider = Divider_Serialize | Divider_Deserialize;
 
@@ -1047,6 +1091,14 @@ export type ExtraRelations = {
 	load_after: string[],
 	load_before: string[],
 	incompatible_with: string[],
+};
+
+/**  One path several active mods provide. */
+export type FileConflict = {
+	/**  Path relative to the game's content root, with `/` separators. */
+	path: string,
+	/**  Ids of the mods that provide it, in load order: the last one wins. */
+	mods: string[],
 };
 
 /**  What the search dialog can offer for a game. */
@@ -1147,6 +1199,17 @@ export type GameInfo = {
 	/**  Whether the game's textures can be optimized. */
 	textures: boolean,
 	private_data: boolean,
+	/**  Whether the game keeps other mod lists (saves, servers) the list can be saved into. */
+	other_lists: boolean,
+	/**  Whether mods can conflict over files the game merges by path. */
+	file_conflicts: boolean,
+	/**  Whether the game can test the mod list by itself (see `test_mod_list`). */
+	list_probe: boolean,
+	/**
+	 *  Whether the game decides the load order, so the user only enables and
+	 *  disables mods (see `GameAdapter::game_decides_order`).
+	 */
+	fixed_order: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -1390,15 +1453,23 @@ export type Issue = {
 
 export type IssueKind = 
 /**  `installed` tells whether the dependency is installed but inactive. */
-{ MissingDependency: {
+({ MissingDependency: {
 	installed: boolean,
-} } | "Incompatible" | 
+} }) & { GameSpecific?: never } | "Incompatible" | 
 /**  The same id is installed more than once; `related` holds the paths. */
 "Duplicate" | "UnsupportedVersion" | 
 /**  `related` holds the dependency id, required version and active version. */
 "DependencyVersion" | 
 /**  The mod is placed before a mod it must load after (or vice versa). */
-"OrderViolation";
+"OrderViolation" | 
+/**
+ *  A problem only one game has, found by its adapter. `code` names it
+ *  and the UI words it in its own language (like [`crate::KnownIssue`]);
+ *  `related` holds its details.
+ */
+({ GameSpecific: {
+	code: string,
+} }) & { MissingDependency?: never };
 
 export type ItemState = "Pending" | 
 /**  Downloaded, and linked where the game loads mods from. */
@@ -1498,16 +1569,40 @@ export type LogFile = {
 	modified: number,
 	/**  Milliseconds since the Unix epoch, for comparing against a launch time. */
 	modified_ms: number,
+	/**  A crash report from outside the log folder (see [`CrashFiles`]). */
+	crash: boolean,
 };
 
 /**
  *  The patterns (case-insensitive regular expressions) that recognize the
  *  game's own kinds of log lines.
  */
-export type LogRules = {
+export type LogRules = LogRules_Serialize | LogRules_Deserialize;
+
+/**
+ *  The patterns (case-insensitive regular expressions) that recognize the
+ *  game's own kinds of log lines.
+ */
+export type LogRules_Deserialize = {
 	key_conflicts: string[],
 	mod_problems: string[],
 	known_issues: KnownIssue[],
+	/**  Lines at error level when the game marks levels itself; else the generic words. */
+	error_level?: string | null,
+	warning_level?: string | null,
+};
+
+/**
+ *  The patterns (case-insensitive regular expressions) that recognize the
+ *  game's own kinds of log lines.
+ */
+export type LogRules_Serialize = {
+	key_conflicts: string[],
+	mod_problems: string[],
+	known_issues: KnownIssue[],
+	/**  Lines at error level when the game marks levels itself; else the generic words. */
+	error_level: string | null,
+	warning_level: string | null,
 };
 
 /**
@@ -1528,6 +1623,12 @@ export type ModActionResult = {
 	/**  Ids of the mods the action was done to. */
 	done: string[],
 	failed: ModActionFailure[],
+};
+
+export type ModErrors = {
+	/**  A mod id, or `label:<text>` for a name the log gives that isn't a mod. */
+	id: string,
+	errors: number,
 };
 
 /**  A mod id namespaced by its game, so ids from different games never collide. */
@@ -1867,6 +1968,84 @@ export type Preset =
 "Optimize" | 
 /**  Delete the DDS files todds made. */
 "Clean";
+
+export type ProbeError = {
+	text: string,
+	count: number,
+	mods: string[],
+};
+
+export type ProbeOutcome = 
+/**  The game loaded every mod and reached its main menu. */
+"loaded" | 
+/**  The game closed before it finished loading (a crash, or closed by hand). */
+"closed" | 
+/**
+ *  The game's log or a crash window showed a crash before it finished
+ *  loading, and Oxisort closed it.
+ */
+"crashed" | 
+/**
+ *  The game stopped at a window that waits for the user (see `dialog`),
+ *  and Oxisort closed it.
+ */
+"blocked" | 
+/**  Oxisort closed the game after [`TIMEOUT`]. */
+"timed_out";
+
+export type ProbeReport = ProbeReport_Serialize | ProbeReport_Deserialize;
+
+export type ProbeReport_Deserialize = {
+	outcome: ProbeOutcome,
+	seconds: number,
+	mods_with_errors: ModErrors[],
+	errors: ProbeError[],
+	/**
+	 *  Ids of the list the game didn't load (not installed, not for this
+	 *  version, a missing dependency…). Only when it reached the end.
+	 */
+	not_loaded: string[],
+	/**  Mods that turned themselves off. Only when it reached the end. */
+	disabled: DisabledMod_Deserialize[],
+	/**
+	 *  The throwaway folder the test ran in, which keeps the game's log until
+	 *  the next test. None when the game ran with its own folders.
+	 */
+	folder?: string | null,
+	/**  The game's log of the test, if it wrote one. */
+	log?: string | null,
+	/**
+	 *  The title the game's window had when the test ended at it (a crash
+	 *  report, or a question nobody answered).
+	 */
+	dialog?: string | null,
+};
+
+export type ProbeReport_Serialize = {
+	outcome: ProbeOutcome,
+	seconds: number,
+	mods_with_errors: ModErrors[],
+	errors: ProbeError[],
+	/**
+	 *  Ids of the list the game didn't load (not installed, not for this
+	 *  version, a missing dependency…). Only when it reached the end.
+	 */
+	not_loaded: string[],
+	/**  Mods that turned themselves off. Only when it reached the end. */
+	disabled: DisabledMod_Serialize[],
+	/**
+	 *  The throwaway folder the test ran in, which keeps the game's log until
+	 *  the next test. None when the game ran with its own folders.
+	 */
+	folder: string | null,
+	/**  The game's log of the test, if it wrote one. */
+	log: string | null,
+	/**
+	 *  The title the game's window had when the test ended at it (a crash
+	 *  report, or a question nobody answered).
+	 */
+	dialog: string | null,
+};
 
 /**  A published release that has at least one zip asset. */
 export type Release = {
