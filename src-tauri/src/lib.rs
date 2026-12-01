@@ -208,6 +208,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             portal_commands::portal_update,
             portal_commands::install_dropped_mods,
             portal_commands::pick_mod_zips,
+            portal_commands::set_offer_downloads,
+            portal_commands::scan_downloads,
             github_commands::github_releases,
             github_commands::github_mods,
             github_commands::github_install_release,

@@ -295,6 +295,13 @@ export const commands = {
 	 *  for the dialog in tests.
 	 */
 	pickModZips: () => typedError<string[], CommandError>(__TAURI_INVOKE("pick_mod_zips")),
+	/**  Saves whether Oxisort offers to install the mod zips that land in Downloads. */
+	setOfferDownloads: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_offer_downloads", { gameId, enabled })),
+	/**
+	 *  The mod zips in the user's Downloads folder changed since `since` (seconds
+	 *  since the epoch) that the game doesn't have yet. Nothing is installed.
+	 */
+	scanDownloads: (gameId: string, since: number) => typedError<DownloadedMod[], CommandError>(__TAURI_INVOKE("scan_downloads", { gameId, since })),
 	/**
 	 *  The releases (with a zip asset) of the repository a GitHub URL or an
 	 *  `owner/name` names.
@@ -1117,6 +1124,15 @@ export type DownloadStatus_Serialize = {
 	error: string | null,
 };
 
+/**  A zip in Downloads that is a mod the game doesn't have in that version. */
+export type DownloadedMod = {
+	path: string,
+	name: string,
+	version: string,
+	/**  `{name}_{version}.zip`, the name it gets in `mods`. */
+	file_name: string,
+};
+
 /**  Why a dropped file wasn't installed. */
 export type DropError = { kind: "NotAZip" } | 
 /**  The zip can't be read. */
@@ -1394,6 +1410,11 @@ export type GameSettings_Deserialize = {
 	 *  show when the game reports them.
 	 */
 	hide_load_times?: boolean,
+	/**
+	 *  Offer to install the mod zips that appear in the Downloads folder (games
+	 *  with a mod portal). Off by default.
+	 */
+	offer_downloads?: boolean,
 };
 
 export type GameSettings_Serialize = {
@@ -1452,6 +1473,11 @@ export type GameSettings_Serialize = {
 	 *  show when the game reports them.
 	 */
 	hide_load_times: boolean,
+	/**
+	 *  Offer to install the mod zips that appear in the Downloads folder (games
+	 *  with a mod portal). Off by default.
+	 */
+	offer_downloads: boolean,
 };
 
 /**  A mod installed from a release, as the panel shows it. */
