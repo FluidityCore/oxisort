@@ -66,7 +66,10 @@ type ToolbarProps = ModExchangeProps & {
   onHistory: () => void;
   onImportLink: (link: string) => Promise<boolean>;
   onShareRentry: () => Promise<SharedList | null>;
-  onShareAnnotated: (includeComments: boolean) => Promise<SharedList | null>;
+  onShareAnnotated: (
+    includeComments: boolean,
+    includePatches: boolean,
+  ) => Promise<SharedList | null>;
   checkingUpdates: boolean;
   onCheckUpdates: () => void;
   updatingAll: boolean;

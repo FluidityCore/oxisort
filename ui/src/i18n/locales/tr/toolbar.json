@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry bu kodu bir daha göstermeyecek. Sakla: o olmadan bu listeyi düzenleyemez veya silemezsin.",
     "shareTagged": "Listeyi paylaş (etiketlerle)",
     "includeComments": "Yorumları dahil et",
+    "includePatches": "Örneğin mod yamalarını dahil et",
     "privateTitle": "PrivateBin üzerinde paylaşıldı",
     "privateHelp": "Yüklemeden önce şifrelenir. Tam bağlantıya sahip herkes bir hafta boyunca açabilir. Bağlantıda # sonrasındaki anahtarı koruyun."
   },

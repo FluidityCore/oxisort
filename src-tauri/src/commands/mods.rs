@@ -306,6 +306,7 @@ pub(crate) fn load(
     })?;
     log::debug!("{game_id}: scanning {paths:?}");
     let mut report = adapter.scan_mods(&paths);
+    adapter.cache_previews(&mut report.mods, &base.join(game_id).join("previews"));
     log_scan_issues(game_id, &report);
     let game_version = adapter.game_version(&paths);
     // Broken optional files shouldn't hide the mods: report them and go on.

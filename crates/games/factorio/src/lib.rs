@@ -16,6 +16,7 @@ mod mod_list;
 mod paths;
 pub mod portal;
 mod scanner;
+mod thumbnails;
 mod version;
 
 use oxisort_core::GameId;

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { commands, type PendingImport_Serialize } from "@/bindings";
 import type { SharedNotes } from "@/hooks/useSharedNotes";
+import { reportPatchImport } from "@/lib/patchImport";
 import type { NotesById } from "@/lib/types";
 import type { ReadyState } from "@/state/modListReducer";
 
@@ -37,6 +38,7 @@ export function usePendingImport(gameId: string, ready: ReadyState | null, revie
 async function offer(data: PendingImport_Serialize, latest: { current: Latest }) {
   await latest.current.review.notes.stage(data, latest.current.mine);
   const { missing_count: missing } = data;
+  reportPatchImport(data.patch_import);
   toast.info(t("instances.fromList.imported", { active: data.active_count, missing }), {
     duration: 20000,
     action: { label: t("mods.toast.sortAction"), onClick: () => latest.current.review.onSort() },

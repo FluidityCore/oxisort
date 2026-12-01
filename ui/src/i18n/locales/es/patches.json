@@ -32,6 +32,13 @@
   "saved": "Parche «{{title}}» guardado",
   "deleted": "Parche borrado",
   "activated": "El mod de parches se añadió a la lista activa. Guarda la lista para que el juego lo cargue.",
+  "import": {
+    "installed": "Parches instalados desde la lista: {{titles}}",
+    "missingTargets": "Estos parches apuntan a mods que no están instalados: {{details}}",
+    "skipped": "Parches no instalados porque ninguno de sus mods está instalado: {{titles}}",
+    "invalid": "Parches no instalados porque no son válidos: {{titles}}",
+    "activate": "Se creó el mod de parches {{id}}. Vuelve a escanear los mods y actívalo para que se apliquen los parches."
+  },
   "state": {
     "ok": "Al día",
     "review": "Revisar",
