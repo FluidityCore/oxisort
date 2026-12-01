@@ -328,7 +328,7 @@ function ModManager({
     fileSearch.setOpen(next === "files");
   }
   // A new patch mod isn't in any list: rescan (asking before dropping unsaved changes) and activate it.
-  const patches = usePatches(gameId, (id) =>
+  const patches = usePatches(gameId, state.status === "ready", (id) =>
     discard.guard(() => {
       void scan().then(() => {
         dispatch({ type: "activate", id });
