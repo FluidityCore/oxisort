@@ -189,6 +189,8 @@ Oxisort doesn't bundle community data or third-party tools: it downloads them wh
 | [docs/cli.md](docs/cli.md) | Using `oxisort-cli` from a terminal or a script |
 | [docs/instance-active-lists.md](docs/instance-active-lists.md) | How instances keep their own active mod lists |
 | [docs/separate-game-versions.md](docs/separate-game-versions.md) | Instances that run their own copy of the game |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, checks and commit messages for contributors |
+| [SECURITY.md](SECURITY.md) | Reporting a vulnerability privately |
 
 ## Credits
 
