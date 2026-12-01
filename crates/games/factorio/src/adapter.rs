@@ -52,6 +52,11 @@ impl GameAdapter for Factorio {
         issues
     }
 
+    /// mods.factorio.com, see [`crate::portal`].
+    fn has_mod_portal(&self) -> bool {
+        true
+    }
+
     fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
         Some(paths.config_dir.as_deref()?.join("mods"))
     }

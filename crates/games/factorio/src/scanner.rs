@@ -60,7 +60,7 @@ fn read_entry(path: &Path, official: bool) -> Option<Result<ModInfo, ScanIssue>>
         }
         fs::read_to_string(&info).map_err(|e| failed(&info, e.to_string()))
     } else if !official && is_zip(path) {
-        archive::read_info(path).map_err(|message| failed(path, message))
+        archive::read_info(path).map_err(|e| failed(path, e.to_string()))
     } else {
         return None;
     };

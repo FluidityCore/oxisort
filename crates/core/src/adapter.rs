@@ -343,6 +343,11 @@ pub trait GameAdapter: Send + Sync {
     fn has_file_conflicts(&self) -> bool {
         false
     }
+    /// Whether the game has an official mod portal Oxisort can browse and
+    /// install from (the game crate provides it).
+    fn has_mod_portal(&self) -> bool {
+        false
+    }
     /// Set when each saved game is a folder rather than a file in [`Self::saves_dir`].
     fn save_folders(&self) -> Option<SaveFolders> {
         None

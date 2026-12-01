@@ -7,14 +7,24 @@ use std::path::Path;
 
 use zip::ZipArchive;
 
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum ArchiveError {
+    /// The file can't be opened or isn't a readable zip.
+    #[error("{0}")]
+    Broken(String),
+    #[error("no info.json in the zip's top folder")]
+    NoInfo,
+}
+
 /// The text of `<top folder>/info.json` inside the zip at `path`.
-pub fn read_info(path: &Path) -> Result<String, String> {
-    let file = File::open(path).map_err(|e| e.to_string())?;
-    let mut archive = ZipArchive::new(file).map_err(|e| e.to_string())?;
-    let index = info_index(&archive).ok_or("no info.json in the zip's top folder")?;
-    let mut entry = archive.by_index(index).map_err(|e| e.to_string())?;
+pub fn read_info(path: &Path) -> Result<String, ArchiveError> {
+    let broken = |error: &dyn std::fmt::Display| ArchiveError::Broken(error.to_string());
+    let file = File::open(path).map_err(|e| broken(&e))?;
+    let mut archive = ZipArchive::new(file).map_err(|e| broken(&e))?;
+    let index = info_index(&archive).ok_or(ArchiveError::NoInfo)?;
+    let mut entry = archive.by_index(index).map_err(|e| broken(&e))?;
     let mut text = String::new();
-    entry.read_to_string(&mut text).map_err(|e| e.to_string())?;
+    entry.read_to_string(&mut text).map_err(|e| broken(&e))?;
     Ok(text)
 }
 
