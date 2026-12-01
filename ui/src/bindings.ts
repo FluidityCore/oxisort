@@ -250,6 +250,30 @@ export const commands = {
 	gitBackedMods: (gameId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("git_backed_mods", { gameId })),
 	updateGitMod: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("update_git_mod", { gameId, modId })),
 	/**
+	 *  One page (from 1, 50 per page) of portal mods matching `query` in name,
+	 *  title, author or summary; an empty query lists them by downloads. The
+	 *  portal's list is cached for a day; `refresh` fetches it again.
+	 */
+	portalSearch: (gameId: string, query: string, page: number, refresh: boolean) => typedError<PortalSearchPage_Serialize, CommandError>(__TAURI_INVOKE("portal_search", { gameId, query, page, refresh })),
+	/**
+	 *  A portal mod's details, the release that fits the game, and the plan to
+	 *  install it (with its required dependencies).
+	 */
+	portalMod: (gameId: string, name: string) => typedError<PortalModDetails_Serialize, CommandError>(__TAURI_INVOKE("portal_mod", { gameId, name })),
+	/**  Whether the game holds a portal session, so `portal_install` can download. */
+	portalSession: (gameId: string) => typedError<boolean, CommandError>(__TAURI_INVOKE("portal_session", { gameId })),
+	/**
+	 *  Downloads `name` and its required dependencies with the game's portal
+	 *  session, installs and enables them. Rescan the game afterwards.
+	 */
+	portalInstall: (gameId: string, name: string) => typedError<PortalInstall_Serialize, CommandError>(__TAURI_INVOKE("portal_install", { gameId, name })),
+	/**
+	 *  Installs and enables the dropped files that are mod zips. `expected`
+	 *  holds the file names a plan still needed; the report says which are
+	 *  still missing. Rescan the game afterwards.
+	 */
+	installDroppedMods: (gameId: string, paths: string[], expected: string[]) => typedError<DropReport_Serialize, CommandError>(__TAURI_INVOKE("install_dropped_mods", { gameId, paths, expected })),
+	/**
 	 *  The releases (with a zip asset) of the repository a GitHub URL or an
 	 *  `owner/name` names.
 	 */
@@ -1071,6 +1095,54 @@ export type DownloadStatus_Serialize = {
 	error: string | null,
 };
 
+/**  Why a dropped file wasn't installed. */
+export type DropError = { kind: "NotAZip" } | 
+/**  The zip can't be read. */
+{ kind: "Broken"; detail: string } | 
+/**  A readable zip without a valid `info.json` in its top folder. */
+{ kind: "NotAMod"; detail: string } | { kind: "File"; detail: string };
+
+/**
+ *  What happened to dropped files, and which expected files (e.g. of a
+ *  plan) are still not in `mods`.
+ */
+export type DropReport = DropReport_Serialize | DropReport_Deserialize;
+
+/**
+ *  What happened to dropped files, and which expected files (e.g. of a
+ *  plan) are still not in `mods`.
+ */
+export type DropReport_Deserialize = {
+	files: DroppedFile_Deserialize[],
+	still_missing: string[],
+};
+
+/**
+ *  What happened to dropped files, and which expected files (e.g. of a
+ *  plan) are still not in `mods`.
+ */
+export type DropReport_Serialize = {
+	files: DroppedFile_Serialize[],
+	still_missing: string[],
+};
+
+/**  One dropped file and what happened to it. */
+export type DroppedFile = DroppedFile_Serialize | DroppedFile_Deserialize;
+
+/**  One dropped file and what happened to it. */
+export type DroppedFile_Deserialize = {
+	path: string,
+	installed?: InstalledMod | null,
+	error?: DropError | null,
+};
+
+/**  One dropped file and what happened to it. */
+export type DroppedFile_Serialize = {
+	path: string,
+	installed: InstalledMod | null,
+	error: DropError | null,
+};
+
 /**  A user rule that repeats another one. */
 export type DuplicateRule = {
 	mod_id: string,
@@ -1210,6 +1282,11 @@ export type GameInfo = {
 	 *  disables mods (see `GameAdapter::game_decides_order`).
 	 */
 	fixed_order: boolean,
+	/**
+	 *  Whether mods can be searched and installed from the game's official
+	 *  mod portal (see `portal_search`).
+	 */
+	mod_portal: boolean,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -1403,6 +1480,39 @@ export type ImportedList = {
 export type ImportedRules = {
 	rules: number,
 	ignored: number,
+};
+
+/**
+ *  Mods to install, in the order found (the asked-for mod first). Optional
+ *  dependencies (`?`, `(?)`) are left out.
+ */
+export type InstallPlan = InstallPlan_Serialize | InstallPlan_Deserialize;
+
+/**
+ *  Mods to install, in the order found (the asked-for mod first). Optional
+ *  dependencies (`?`, `(?)`) are left out.
+ */
+export type InstallPlan_Deserialize = {
+	mods: PlannedMod_Deserialize[],
+	missing: MissingDependency_Deserialize[],
+	conflicts: PlanConflict[],
+};
+
+/**
+ *  Mods to install, in the order found (the asked-for mod first). Optional
+ *  dependencies (`?`, `(?)`) are left out.
+ */
+export type InstallPlan_Serialize = {
+	mods: PlannedMod_Serialize[],
+	missing: MissingDependency_Serialize[],
+	conflicts: PlanConflict[],
+};
+
+/**  A mod that was put into `mods`. */
+export type InstalledMod = {
+	name: string,
+	version: string,
+	file_name: string,
 };
 
 /**
@@ -1604,6 +1714,31 @@ export type LogRules_Serialize = {
 	error_level: string | null,
 	warning_level: string | null,
 };
+
+/**  A required dependency the plan can't provide. */
+export type MissingDependency = MissingDependency_Serialize | MissingDependency_Deserialize;
+
+/**  A required dependency the plan can't provide. */
+export type MissingDependency_Deserialize = {
+	name: string,
+	required_by?: string | null,
+	/**  E.g. `>= 1.2.0`. */
+	constraint?: string | null,
+	reason: MissingReason,
+};
+
+/**  A required dependency the plan can't provide. */
+export type MissingDependency_Serialize = {
+	name: string,
+	required_by: string | null,
+	/**  E.g. `>= 1.2.0`. */
+	constraint: string | null,
+	reason: MissingReason,
+};
+
+export type MissingReason = "NotOnPortal" | 
+/**  No release fits the game version or the dependency's constraint. */
+"NoCompatibleRelease";
 
 /**
  *  A mod as seen by Oxisort, independent of the game it belongs to.
@@ -1963,6 +2098,251 @@ export type Phase =
 /**  Nothing was started yet. */
 "Idle" | "Running" | "Finished" | "Cancelled";
 
+/**
+ *  `name` can't run together with `conflicts_with`; one of them is in the
+ *  plan, the other planned or active.
+ */
+export type PlanConflict = {
+	name: string,
+	conflicts_with: string,
+};
+
+/**  A zip the plan needs. */
+export type PlannedMod = PlannedMod_Serialize | PlannedMod_Deserialize;
+
+/**  A zip the plan needs. */
+export type PlannedMod_Deserialize = {
+	name: string,
+	title: string,
+	version: string,
+	/**  `{name}_{version}.zip`, the name the file gets in `mods`. */
+	file_name: string,
+	download_url: string,
+	sha1: string,
+	/**  The mod's portal page, to download it by hand. */
+	page_url: string,
+	installed_version?: string | null,
+	/**  The mod that needs it; `None` for the mod asked for. */
+	required_by?: string | null,
+	/**  Mods this release can't run with (`!` dependencies). */
+	incompatible_with: string[],
+};
+
+/**  A zip the plan needs. */
+export type PlannedMod_Serialize = {
+	name: string,
+	title: string,
+	version: string,
+	/**  `{name}_{version}.zip`, the name the file gets in `mods`. */
+	file_name: string,
+	download_url: string,
+	sha1: string,
+	/**  The mod's portal page, to download it by hand. */
+	page_url: string,
+	installed_version: string | null,
+	/**  The mod that needs it; `None` for the mod asked for. */
+	required_by: string | null,
+	/**  Mods this release can't run with (`!` dependencies). */
+	incompatible_with: string[],
+};
+
+/**  The result of installing from the portal. */
+export type PortalInstall = PortalInstall_Serialize | PortalInstall_Deserialize;
+
+/**  The result of installing from the portal. */
+export type PortalInstall_Deserialize = 
+/**
+ *  Installed and enabled; `missing` and `conflicts` are what the plan
+ *  couldn't solve.
+ */
+{ kind: "Installed"; mods: InstalledMod[]; missing: MissingDependency_Deserialize[]; conflicts: PlanConflict[] } | 
+/**
+ *  The game holds no portal session (or the portal refused it): the
+ *  user downloads the plan's files by hand and drops them.
+ */
+{ kind: "NeedsSession"; installed: InstalledMod[] };
+
+/**  The result of installing from the portal. */
+export type PortalInstall_Serialize = 
+/**
+ *  Installed and enabled; `missing` and `conflicts` are what the plan
+ *  couldn't solve.
+ */
+{ kind: "Installed"; mods: InstalledMod[]; missing: MissingDependency_Serialize[]; conflicts: PlanConflict[] } | 
+/**
+ *  The game holds no portal session (or the portal refused it): the
+ *  user downloads the plan's files by hand and drops them.
+ */
+{ kind: "NeedsSession"; installed: InstalledMod[] };
+
+export type PortalLicense = PortalLicense_Serialize | PortalLicense_Deserialize;
+
+export type PortalLicense_Deserialize = {
+	title?: string,
+	url?: string | null,
+};
+
+export type PortalLicense_Serialize = {
+	title: string,
+	url: string | null,
+};
+
+/**  A mod as the portal lists it (`GET /api/mods`). */
+export type PortalMod = PortalMod_Serialize | PortalMod_Deserialize;
+
+/**  A portal mod with the release that fits the game and what installing it takes. */
+export type PortalModDetails = PortalModDetails_Serialize | PortalModDetails_Deserialize;
+
+/**  A portal mod with the release that fits the game and what installing it takes. */
+export type PortalModDetails_Deserialize = {
+	info: PortalModFull_Deserialize,
+	/**  The newest release that fits the installed game, if any. */
+	release?: PortalRelease_Deserialize | null,
+	plan: InstallPlan_Deserialize,
+	page_url: string,
+};
+
+/**  A portal mod with the release that fits the game and what installing it takes. */
+export type PortalModDetails_Serialize = {
+	info: PortalModFull_Serialize,
+	/**  The newest release that fits the installed game, if any. */
+	release: PortalRelease_Serialize | null,
+	plan: InstallPlan_Serialize,
+	page_url: string,
+};
+
+/**  A mod with its details and every release (`GET /api/mods/{name}/full`). */
+export type PortalModFull = PortalModFull_Serialize | PortalModFull_Deserialize;
+
+/**  A mod with its details and every release (`GET /api/mods/{name}/full`). */
+export type PortalModFull_Deserialize = {
+	description?: string | null,
+	changelog?: string | null,
+	homepage?: string | null,
+	source_url?: string | null,
+	tags?: string[],
+	license?: PortalLicense_Deserialize | null,
+	deprecated?: boolean,
+	created_at?: string | null,
+	updated_at?: string | null,
+	releases?: PortalRelease_Deserialize[],
+} & PortalMod_Deserialize;
+
+/**  A mod with its details and every release (`GET /api/mods/{name}/full`). */
+export type PortalModFull_Serialize = {
+	description: string | null,
+	changelog: string | null,
+	homepage: string | null,
+	source_url: string | null,
+	tags: string[],
+	license: PortalLicense_Serialize | null,
+	deprecated: boolean,
+	created_at: string | null,
+	updated_at: string | null,
+	releases: PortalRelease_Serialize[],
+} & PortalMod_Serialize;
+
+/**  A mod as the portal lists it (`GET /api/mods`). */
+export type PortalMod_Deserialize = {
+	name: string,
+	title?: string,
+	owner?: string,
+	summary?: string,
+	downloads_count?: number,
+	category?: string | null,
+	score?: number | null,
+	/**  Path on [`super::ASSETS_URL`]. */
+	thumbnail?: string | null,
+	latest_release?: PortalRelease_Deserialize | null,
+};
+
+/**  A mod as the portal lists it (`GET /api/mods`). */
+export type PortalMod_Serialize = {
+	name: string,
+	title: string,
+	owner: string,
+	summary: string,
+	downloads_count: number,
+	category: string | null,
+	score: number | null,
+	/**  Path on [`super::ASSETS_URL`]. */
+	thumbnail: string | null,
+	latest_release: PortalRelease_Serialize | null,
+};
+
+/**  One release of a mod. */
+export type PortalRelease = PortalRelease_Serialize | PortalRelease_Deserialize;
+
+/**  One release of a mod. */
+export type PortalRelease_Deserialize = {
+	/**  Portal path of the zip, starting with `/download/`. */
+	download_url: string,
+	/**  `{name}_{version}.zip`. */
+	file_name: string,
+	version: string,
+	sha1?: string,
+	released_at?: string | null,
+	info_json?: ReleaseInfo_Deserialize,
+};
+
+/**  One release of a mod. */
+export type PortalRelease_Serialize = {
+	/**  Portal path of the zip, starting with `/download/`. */
+	download_url: string,
+	/**  `{name}_{version}.zip`. */
+	file_name: string,
+	version: string,
+	sha1: string,
+	released_at: string | null,
+	info_json: ReleaseInfo_Serialize,
+};
+
+/**  A search result, with what is installed locally. */
+export type PortalSearchHit = PortalSearchHit_Serialize | PortalSearchHit_Deserialize;
+
+/**  A search result, with what is installed locally. */
+export type PortalSearchHit_Deserialize = {
+	item: PortalMod_Deserialize,
+	thumbnail_url?: string | null,
+	installed_version?: string | null,
+	/**
+	 *  The portal's latest release is newer than the installed one and fits
+	 *  the game.
+	 */
+	update_available: boolean,
+};
+
+/**  A search result, with what is installed locally. */
+export type PortalSearchHit_Serialize = {
+	item: PortalMod_Serialize,
+	thumbnail_url: string | null,
+	installed_version: string | null,
+	/**
+	 *  The portal's latest release is newer than the installed one and fits
+	 *  the game.
+	 */
+	update_available: boolean,
+};
+
+/**  One page of results; `page` counts from 1. */
+export type PortalSearchPage = PortalSearchPage_Serialize | PortalSearchPage_Deserialize;
+
+/**  One page of results; `page` counts from 1. */
+export type PortalSearchPage_Deserialize = {
+	hits: PortalSearchHit_Deserialize[],
+	page: number,
+	page_size: number,
+	total: number,
+};
+
+/**  One page of results; `page` counts from 1. */
+export type PortalSearchPage_Serialize = {
+	hits: PortalSearchHit_Serialize[],
+	page: number,
+	page_size: number,
+	total: number,
+};
+
 export type Preset = 
 /**  Encode PNG textures as DDS. */
 "Optimize" | 
@@ -2057,6 +2437,31 @@ export type Release = {
 	prerelease: boolean,
 	/**  Zip assets only. */
 	assets: Asset[],
+};
+
+/**  The parts of the release's `info.json` the portal repeats. */
+export type ReleaseInfo = ReleaseInfo_Serialize | ReleaseInfo_Deserialize;
+
+/**  The parts of the release's `info.json` the portal repeats. */
+export type ReleaseInfo_Deserialize = {
+	/**  The game's major.minor the release is made for, e.g. `2.0`. */
+	factorio_version?: string | null,
+	/**
+	 *  As written in `info.json`, e.g. `? some-mod >= 1.2.0`. The mod list
+	 *  (`/api/mods`) leaves them out.
+	 */
+	dependencies?: string[],
+};
+
+/**  The parts of the release's `info.json` the portal repeats. */
+export type ReleaseInfo_Serialize = {
+	/**  The game's major.minor the release is made for, e.g. `2.0`. */
+	factorio_version: string | null,
+	/**
+	 *  As written in `info.json`, e.g. `? some-mod >= 1.2.0`. The mod list
+	 *  (`/api/mods`) leaves them out.
+	 */
+	dependencies: string[],
 };
 
 /**  A file that couldn't be moved to the trash. */
