@@ -141,7 +141,9 @@ test.describe("with todds installed", () => {
     await settings
       .getByRole("textbox", { name: "Custom todds arguments" })
       .fill("-f BC7 -ss Sprites -o");
-    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    // Leaving the arguments box saves it too, and that answer can briefly put the box back,
+    // which `check()` would report as no change.
+    await settings.getByRole("checkbox", { name: /custom preset/ }).click();
     await expect(settings.getByRole("checkbox", { name: /custom preset/ })).toBeChecked();
     await app.page.keyboard.press("Escape");
 
@@ -158,7 +160,8 @@ test.describe("with todds installed", () => {
     await settingsTab(app.page, "Textures");
     const settings = settingsDialog(app.page);
     await settings.getByRole("button", { name: "Advanced" }).click();
-    await settings.getByRole("checkbox", { name: /custom preset/ }).check();
+    // The box is put back when the save is refused, so `check()` would see no change.
+    await settings.getByRole("checkbox", { name: /custom preset/ }).click();
 
     await expect(app.page.getByText(/needs at least one argument/)).toBeVisible();
     await expect(settings.getByRole("checkbox", { name: /custom preset/ })).not.toBeChecked();
