@@ -154,7 +154,15 @@ test.describe("removing", () => {
     await app.page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(app.page.getByText("to the recycle bin")).toBeVisible();
     await expect(modRow(app.page, "inactive", CMD_MOD_ID)).toHaveCount(0);
-    await expect(access(folder)).rejects.toThrow();
+    // Windows takes the folder out a moment after the move to the recycle bin returns.
+    await expect
+      .poll(() =>
+        access(folder).then(
+          () => true,
+          () => false,
+        ),
+      )
+      .toBe(false);
   });
 
   test("unsubscribes from the mod of a Steam item after asking", async ({ app }) => {

@@ -1,5 +1,5 @@
 import { readFile, readdir, rm } from "node:fs/promises";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { backups } from "./sandbox";
@@ -9,9 +9,14 @@ const NO_LIST_TOAST = "The game hasn't created its active mod list yet";
 /** What the fixture install's Version.txt says. */
 const GAME_VERSION = "1.7.9999 rev1";
 
-/** The game never created ModsConfig.xml: delete it and scan again. */
+/**
+ * The game never created ModsConfig.xml: delete it and scan again. The instance forgets the list it
+ * took from the file at startup, as one that never had a list would: until it saves, an instance
+ * keeps that copy whatever happens to the game's file (docs/instance-active-lists.md).
+ */
 async function withoutModsConfig(app: App) {
   await rm(app.sandbox.modsConfigPath);
+  await rm(join(app.sandbox.configDir, "rimworld", "active-list.json"));
   await button(app.page, "Rescan").click();
   await expect(app.page.getByText(NO_LIST_TOAST)).toBeVisible();
 }
