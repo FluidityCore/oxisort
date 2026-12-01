@@ -15,21 +15,21 @@ use crate::state::AppState;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
-struct Store {
-    patches: Vec<PatchRecord>,
+pub(crate) struct Store {
+    pub(crate) patches: Vec<PatchRecord>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct PatchRecord {
-    id: String,
-    title: String,
-    targets: Vec<TargetRecord>,
+pub(crate) struct PatchRecord {
+    pub(crate) id: String,
+    pub(crate) title: String,
+    pub(crate) targets: Vec<TargetRecord>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct TargetRecord {
-    mod_id: String,
-    name: String,
+pub(crate) struct TargetRecord {
+    pub(crate) mod_id: String,
+    pub(crate) name: String,
     version: Option<String>,
     fingerprint: String,
 }
@@ -109,17 +109,17 @@ pub struct SavedPatch {
 }
 
 /// What a patch operation needs from the loaded game, taken in one lock.
-struct Context {
-    paths: GamePaths,
-    mods: Vec<Mod>,
-    version: Option<String>,
+pub struct Context {
+    pub paths: GamePaths,
+    pub mods: Vec<Mod>,
+    pub version: Option<String>,
 }
 
-fn store_file(base: &Path, key: &str) -> PathBuf {
+pub(crate) fn store_file(base: &Path, key: &str) -> PathBuf {
     base.join(key).join("patches.json")
 }
 
-fn context(state: &AppState, key: &str) -> Result<Context, CommandError> {
+pub(crate) fn context(state: &AppState, key: &str) -> Result<Context, CommandError> {
     state.with_game(key, |game| Context {
         paths: game.paths.clone(),
         mods: game.mods.clone(),
@@ -141,19 +141,23 @@ fn with_format<T>(
 }
 
 /// The instance's slug: its id, or `default` for the game's default instance.
-fn slug(key: &str) -> &str {
+pub(crate) fn slug(key: &str) -> &str {
     instances::split_key(key)
         .and_then(|(_, id)| id)
         .unwrap_or("default")
 }
 
-fn patch_folder(format: &dyn PatchFormat, paths: &GamePaths, key: &str) -> Option<PathBuf> {
+pub(crate) fn patch_folder(
+    format: &dyn PatchFormat,
+    paths: &GamePaths,
+    key: &str,
+) -> Option<PathBuf> {
     format
         .patch_root(paths)
         .map(|root| root.join(format!("OxisortPatches_{}", slug(key))))
 }
 
-fn find<'m>(mods: &'m [Mod], id: &str) -> Option<&'m Mod> {
+pub(crate) fn find<'m>(mods: &'m [Mod], id: &str) -> Option<&'m Mod> {
     mods.iter().find(|found| found.id.id == id)
 }
 
@@ -315,34 +319,45 @@ pub fn read(state: &AppState, key: &str, id: &str) -> Result<PatchDraft, Command
 pub fn save(state: &AppState, key: &str, draft: PatchDraft) -> Result<SavedPatch, CommandError> {
     with_format(state, key, |format| {
         let context = context(state, key)?;
-        let targets = installed_targets(&context.mods, &draft.targets)?;
-        let folder = patch_folder(format, &context.paths, key)
-            .ok_or_else(|| CommandError::Unavailable("patch folder".into()))?;
-        let path = store_file(&state.config_dir, key);
-        let mut store: Store = read_json(&path);
-        let id = draft
-            .id
-            .clone()
-            .unwrap_or_else(|| unique_id(&store, &draft.title));
-        let created = !folder.exists();
-        write_patch_file(format, &folder, &id, &draft, &targets)?;
-        let record = PatchRecord {
-            id: id.clone(),
-            title: title_or_id(&draft.title, &id),
-            targets: targets
-                .iter()
-                .map(|found| target_record(format, found))
-                .collect(),
-        };
-        store.patches.retain(|existing| existing.id != id);
-        store.patches.push(record.clone());
-        write_mod_meta(format, &folder, key, &store, context.version.as_deref())?;
-        write_json(&path, &store)?;
-        Ok(SavedPatch {
-            patch: describe(format, &context, Some(&folder), &record),
-            patch_mod_id: format.patch_mod_id(slug(key)),
-            created,
-        })
+        save_in(format, &state.config_dir, key, &context, draft)
+    })
+}
+
+/// [`save`] for the instance `key` of `base`, against the mods in `context`.
+pub(crate) fn save_in(
+    format: &dyn PatchFormat,
+    base: &Path,
+    key: &str,
+    context: &Context,
+    draft: PatchDraft,
+) -> Result<SavedPatch, CommandError> {
+    let targets = installed_targets(&context.mods, &draft.targets)?;
+    let folder = patch_folder(format, &context.paths, key)
+        .ok_or_else(|| CommandError::Unavailable("patch folder".into()))?;
+    let path = store_file(base, key);
+    let mut store: Store = read_json(&path);
+    let id = draft
+        .id
+        .clone()
+        .unwrap_or_else(|| unique_id(&store, &draft.title));
+    let created = !folder.exists();
+    write_patch_file(format, &folder, &id, &draft, &targets)?;
+    let record = PatchRecord {
+        id: id.clone(),
+        title: title_or_id(&draft.title, &id),
+        targets: targets
+            .iter()
+            .map(|found| target_record(format, found))
+            .collect(),
+    };
+    store.patches.retain(|existing| existing.id != id);
+    store.patches.push(record.clone());
+    write_mod_meta(format, &folder, key, &store, context.version.as_deref())?;
+    write_json(&path, &store)?;
+    Ok(SavedPatch {
+        patch: describe(format, context, Some(&folder), &record),
+        patch_mod_id: format.patch_mod_id(slug(key)),
+        created,
     })
 }
 

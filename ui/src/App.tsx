@@ -332,6 +332,11 @@ function ModManager({
   usePatchReviewNotice(patches, state.status === "ready" ? state.scan : null, () =>
     changeView("patches"),
   );
+  // A list imported with patches installs them without telling the view.
+  const refreshPatches = patches.refresh;
+  useEffect(() => {
+    if (view === "patches") void refreshPatches();
+  }, [view, refreshPatches]);
   useWindowTitle(useInstanceTitle(gameId, true));
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);

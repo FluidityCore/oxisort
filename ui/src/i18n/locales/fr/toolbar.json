@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry n'affichera plus ce code. Conserve-le : sans lui, tu ne pourras ni modifier ni supprimer cette liste.",
     "shareTagged": "Partager la liste (avec étiquettes)",
     "includeComments": "Inclure les commentaires",
+    "includePatches": "Inclure les correctifs de mods de l'instance",
     "privateTitle": "Partagé sur PrivateBin",
     "privateHelp": "Chiffré avant envoi. Toute personne disposant du lien complet peut y accéder pendant une semaine. Garde la clé après # dans le lien."
   },

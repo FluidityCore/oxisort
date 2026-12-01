@@ -50,6 +50,7 @@
     "editCodeWarning": "Rentry는 이 코드를 다시 보여 주지 않습니다. 저장해 두세요. 코드가 없으면 이 목록을 수정하거나 삭제할 수 없습니다.",
     "shareTagged": "목록 공유 (태그 포함)",
     "includeComments": "댓글 포함",
+    "includePatches": "인스턴스의 모드 패치 포함",
     "privateTitle": "PrivateBin에 공유됨",
     "privateHelp": "업로드 전에 암호화됩니다. 전체 링크가 있으면 누구나 일주일 동안 열 수 있습니다. 링크의 # 뒤에 있는 키를 유지하세요."
   },
