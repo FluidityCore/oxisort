@@ -111,10 +111,12 @@ function ResultRow({ hit, selected, onSelect }: RowProps) {
   );
 }
 
+/** The portal's list carries no thumbnails, so without one there is no box. */
 function Thumbnail({ url }: { url: string | null }) {
+  if (!url) return null;
   return (
     <span className="size-12 shrink-0 overflow-hidden rounded-md bg-muted">
-      {url && <img src={url} alt="" loading="lazy" className="size-full object-cover" />}
+      <img src={url} alt="" loading="lazy" className="size-full object-cover" />
     </span>
   );
 }
