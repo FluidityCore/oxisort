@@ -29,9 +29,14 @@ function succeeded(result: Result<null>): boolean {
 
 /**
  * The instance's patches over other mods and the actions on them. `onPatchModCreated` runs with
- * the patch mod's id the first time a patch creates it, so the list can activate it.
+ * the patch mod's id the first time a patch creates it, so the list can activate it. Patches are
+ * judged against the scanned mods, so they are first read once `scanned`.
  */
-export function usePatches(gameId: string, onPatchModCreated: (id: string) => void) {
+export function usePatches(
+  gameId: string,
+  scanned: boolean,
+  onPatchModCreated: (id: string) => void,
+) {
   const [overview, setOverview] = useState<PatchOverview | null>(null);
 
   const refresh = useCallback(async () => {
@@ -41,6 +46,7 @@ export function usePatches(gameId: string, onPatchModCreated: (id: string) => vo
   }, [gameId]);
 
   useEffect(() => {
+    if (!scanned) return;
     let current = true;
     void commands.patchOverview(gameId).then((result) => {
       const data = current ? unwrap(result) : null;
@@ -49,7 +55,7 @@ export function usePatches(gameId: string, onPatchModCreated: (id: string) => vo
     return () => {
       current = false;
     };
-  }, [gameId]);
+  }, [gameId, scanned]);
 
   const save = async (draft: PatchDraft): Promise<string | null> => {
     const saved = unwrap(await commands.savePatch(gameId, draft));
