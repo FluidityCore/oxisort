@@ -390,6 +390,10 @@ pub trait GameAdapter: Send + Sync {
         vec![(item_dir.to_path_buf(), item_id.to_string())]
     }
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport;
+    /// Gives the scanned `mods` whose preview image sits inside an archive a
+    /// file to show, extracted to `cache_dir` (a folder of this game's own,
+    /// which the adapter may also prune). By default there is nothing to do.
+    fn cache_previews(&self, _mods: &mut [Mod], _cache_dir: &Path) {}
     /// Installed mods that come from a remote catalog, with their local update time. Empty if the game has none.
     fn installed_remote_versions(
         &self,
