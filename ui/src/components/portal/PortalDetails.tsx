@@ -58,6 +58,13 @@ function DetailsBody({
       data-testid="portal-details"
     >
       <div className="flex flex-col gap-1">
+        {details.thumbnail_url && (
+          <img
+            src={details.thumbnail_url}
+            alt=""
+            className="size-24 rounded-md bg-muted object-cover"
+          />
+        )}
         <h3 className="text-base font-semibold">{info.title || info.name}</h3>
         <p className="text-xs text-muted-foreground">
           {t("portal.by", { owner: info.owner })} ·{" "}

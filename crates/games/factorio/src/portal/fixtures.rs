@@ -19,6 +19,34 @@ pub const LIST: &str = r#"{"pagination":{"count":4,"page":1,"page_count":1,"page
  {"name":"rails","title":"Rails","owner":"someone","summary":"","downloads_count":10}
 ]}"#;
 
+/// Odd entries of the real catalog (`latest_release` is `null` for 21 of its
+/// 25,539 mods; the list has no `thumbnail`), a score of 0, fields Oxisort
+/// doesn't use, `null` instead of text, and entries that can't be read.
+pub const ODD_LIST: &str = r#"{"pagination":{"count":5},"results":[
+ {"name":"no-release","title":"No release","owner":"someone","summary":"","downloads_count":5962,
+  "category":"no-category","score":0,"latest_release":null},
+ {"name":"null-fields","title":null,"owner":null,"summary":null,"downloads_count":null,
+  "latest_release":{"download_url":"/download/null-fields/1","version":"1.0.0"}},
+ {"title":"No name at all","owner":"someone"},
+ {"name":"extras","title":"Extras","owner":"someone","summary":"s","downloads_count":3,
+  "last_highlighted_at":"2024-01-01T00:00:00Z","requires_space_age":true,
+  "latest_release":{"download_url":"/download/extras/1","file_name":"extras_1.0.0.zip",
+   "version":"1.0.0","sha1":"x","released_at":"2024-01-01T00:00:00Z","feature_flags":["quality"],
+   "info_json":{"factorio_version":"2.0"}}}
+]}"#;
+
+/// A mod from 2016: releases whose `info_json` has no dependencies, no tags,
+/// no license, and one release that can't be used.
+pub const OLD_FULL: &str = r#"{"name":"old-mod","title":"Old mod","owner":"someone",
+"summary":"From 2016","downloads_count":10,"description":null,"tags":null,
+"releases":[
+ {"download_url":"/download/old-mod/1","file_name":"old-mod_0.1.0.zip","version":"0.1.0",
+  "sha1":"o1","released_at":"2016-06-14T11:26:30.000000Z","info_json":{"factorio_version":"0.12"}},
+ {"download_url":"/download/old-mod/2","file_name":"old-mod_0.1.1.zip","version":"0.1.1",
+  "sha1":null,"info_json":{"dependencies":null,"factorio_version":"0.12"}},
+ {"download_url":"/download/old-mod/3","file_name":"old-mod_broken.zip"}
+]}"#;
+
 /// `test-mod-a`: one release per game version 1.1, 2.0 and 2.2.
 pub const FULL_A: &str = r#"{"name":"test-mod-a","title":"Test Mod A","owner":"tester",
 "summary":"Adds rails to the test","downloads_count":100,"description":"Long text",
