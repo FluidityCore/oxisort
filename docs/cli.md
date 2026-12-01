@@ -2,7 +2,7 @@
 
 `oxisort-cli` maneja los mods de un juego o instancia de Oxisort desde la terminal,
 con los mismos datos, reglas y adapters que la app. Cualquier agente con acceso a
-una terminal (Claude Code, Codex, Gemini CLI…) o un script puede usarlo sin
+una terminal o un script puede usarlo sin
 configurar nada: basta con que el ejecutable esté en el `PATH` o se llame por su
 ruta.
 
@@ -21,7 +21,7 @@ carpeta de configuración de la app (en Windows, `%APPDATA%\<identificador>`);
 
 ## Decirle a un agente que lo use
 
-Basta con una línea en el `CLAUDE.md`/`AGENTS.md` del proyecto o en la petición:
+Basta con una línea en las instrucciones del agente o en la petición:
 
 > Para ver o cambiar mods de RimWorld usa `oxisort-cli` (empieza por `oxisort-cli --help`).
 > Los cambios de orden son un borrador hasta `oxisort-cli list save`.
@@ -29,14 +29,13 @@ Basta con una línea en el `CLAUDE.md`/`AGENTS.md` del proyecto o en la petició
 `--help` en cada nivel (`oxisort-cli patches --help`, `oxisort-cli patches write --help`)
 describe los comandos y sus opciones.
 
-### Agentes dentro de apps empaquetadas (Claude Desktop)
+### Agentes dentro de apps empaquetadas (MSIX)
 
-Los comandos que lanza una app de paquete MSIX, como Claude Desktop (también su
-pestaña Claude Code), escriben en una copia privada de AppData
+Los comandos que lanza una app de escritorio empaquetada como MSIX escriben en una copia privada de AppData
 (`%LOCALAPPDATA%\Packages\<paquete>\LocalCache\...`) que ni Oxisort ni el juego
 leen. `oxisort-cli` lo detecta escribiendo un archivo de prueba y se niega a
 seguir con un error que nombra el paquete. Usa el agente desde una terminal
-normal (Claude Code o Codex en Windows Terminal o VS Code).
+normal (por ejemplo, Windows Terminal o la de VS Code).
 
 ## Comandos
 
