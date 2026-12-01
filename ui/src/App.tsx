@@ -51,6 +51,7 @@ import { gameOf } from "@/lib/games";
 import { useLaunchOnReady } from "@/hooks/useLaunchOnReady";
 import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
+import { useDownloadOffers } from "@/hooks/useDownloadOffers";
 import { useModPortal } from "@/hooks/useModPortal";
 import { useHistoryDialog } from "@/hooks/useHistoryDialog";
 import { useLaunch } from "@/hooks/useLaunch";
@@ -319,6 +320,7 @@ function ModManager({
     changeView("log");
   });
   const portal = useModPortal(gameId, hasPortal, rescan);
+  useDownloadOffers(gameId, hasPortal, settingsOpen, rescan);
   const listReady = state.status === "ready";
   /** The Files tab keeps its results while hidden, but a search still running stops. */
   function changeView(next: MainView) {

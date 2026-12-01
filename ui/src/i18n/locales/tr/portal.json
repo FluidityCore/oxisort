@@ -73,5 +73,15 @@
     "updateAll": "Tümünü güncelle",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "Güncelle"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} İndirilenler klasörünüze geldi. Yüklensin mi?",
+    "install": "Yükle",
+    "ignore": "Yoksay",
+    "settings": {
+      "title": "Mod indirmeleri",
+      "offer": "İndirilenler'de görünen modları yüklemeyi öner",
+      "help": "Bu oyun açıkken Oxisort, İndirilenler klasörünüzde mod zip dosyalarına bakar ve birini yüklemeden önce sorar. Onayınız olmadan hiçbir şey yüklenmez ve zip dosyası İndirilenler'de kalır."
+    }
   }
 }

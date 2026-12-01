@@ -73,5 +73,15 @@
     "updateAll": "Actualizar todo",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "Actualizar"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} apareció en tu carpeta Descargas. ¿Instalarlo?",
+    "install": "Instalar",
+    "ignore": "Ignorar",
+    "settings": {
+      "title": "Descargas de mods",
+      "offer": "Ofrecer instalar los mods que aparezcan en Descargas",
+      "help": "Mientras este juego está abierto, Oxisort busca zips de mods en tu carpeta Descargas y pregunta antes de instalar uno. No se instala nada sin tu confirmación y el zip se queda en Descargas."
+    }
   }
 }

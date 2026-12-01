@@ -73,5 +73,15 @@
     "updateAll": "Update all",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "Update"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} landed in your Downloads folder. Install it?",
+    "install": "Install",
+    "ignore": "Ignore",
+    "settings": {
+      "title": "Mod downloads",
+      "offer": "Offer to install the mods that appear in Downloads",
+      "help": "While this game is open, Oxisort looks in your Downloads folder for mod zips and asks before installing one. Nothing is installed without your confirmation, and the zip stays in Downloads."
+    }
   }
 }

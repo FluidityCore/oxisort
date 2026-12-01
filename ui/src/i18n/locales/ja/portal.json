@@ -73,5 +73,15 @@
     "updateAll": "すべて更新",
     "versions": "v{{installed}} → v{{latest}}",
     "update": "更新"
+  },
+  "offers": {
+    "offer": "{{name}} {{version}} が「ダウンロード」フォルダーに保存されました。インストールしますか？",
+    "install": "インストール",
+    "ignore": "無視",
+    "settings": {
+      "title": "Mod のダウンロード",
+      "offer": "「ダウンロード」に現れた Mod のインストールを提案する",
+      "help": "このゲームを開いている間、Oxisort は「ダウンロード」フォルダーの Mod の zip を確認し、インストールする前に確認します。確認なしにインストールされることはなく、zip は「ダウンロード」に残ります。"
+    }
   }
 }
