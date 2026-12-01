@@ -85,12 +85,13 @@ test("removing the editor hides the option again", async ({ app }) => {
   await settingsTab(app.page, "Application");
   const dialog = settingsDialog(app.page);
   await dialog.getByRole("button", { name: "Remove editor" }).click();
-  await app.page
-    .getByRole("alertdialog", { name: "Remove the editor?" })
-    .getByRole("button", { name: "Remove editor" })
-    .click();
+  const confirmation = app.page.getByRole("alertdialog", { name: "Remove the editor?" });
+  await confirmation.getByRole("button", { name: "Remove editor" }).click();
   await expect(app.page.getByText("Editor removed")).toBeVisible();
+  // Escape goes to the confirmation while it is still closing, not to Settings behind it.
+  await expect(confirmation).toBeHidden();
   await app.page.keyboard.press("Escape");
+  await expect(settingsDialog(app.page)).toBeHidden();
   expect((await savedEditor(app)).editor_path).toBeNull();
 
   await openMenu(app);
