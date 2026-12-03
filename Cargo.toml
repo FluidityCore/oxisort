@@ -34,6 +34,14 @@ specta = { version = "=2.0.0-rc.26", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
+# Smaller debug info: file and line in errors, much smaller .pdb files and
+# lighter links. The test profile inherits it.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 # See https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
 codegen-units = 1
