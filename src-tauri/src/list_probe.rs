@@ -13,11 +13,11 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{
-    GameAdapter, GamePaths, InstanceData, ListProbe, Mod, ProbeLog, ProbeMod, ProbeReady,
-    ProbeWindows,
+    GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, ProbeLog, ProbeMod,
+    ProbeReady, ProbeWindows,
 };
 use regex::{Regex, RegexBuilder};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::commands::launch::launch_command;
 use crate::error::CommandError;
@@ -40,6 +40,8 @@ const POLL: Duration = Duration::from_millis(500);
 /// A log written this long before the launch still counts as the run's, for
 /// file systems that keep coarse modification times.
 const LOG_TIME_SLACK: Duration = Duration::from_secs(2);
+/// How long the probe mod's server may take to answer one question.
+const SERVER_TIMEOUT: Duration = Duration::from_secs(2);
 /// Distinct errors returned, most frequent first.
 const ERRORS_SHOWN: usize = 20;
 
@@ -258,7 +260,7 @@ fn launch_and_wait(
     watch: &RunLog,
     timeout: Duration,
 ) -> Result<Waited, CommandError> {
-    let mut child = launch(game, managed, paths, ids)?;
+    let mut child = launch(game, managed, paths, ids, watch)?;
     let shown = GameProcess {
         pid: child.id(),
         image: game
@@ -386,7 +388,8 @@ impl<'a> RunLog<'a> {
     fn seen(&self) -> Seen {
         let ready = match &self.probe.ready {
             ProbeReady::LogLine(pattern) => Some(*pattern),
-            ProbeReady::File(_) => None,
+            ProbeReady::LocalServer(server) if self.server_ready(server) => return Seen::Ready,
+            ProbeReady::File(_) | ProbeReady::LocalServer(_) => None,
         };
         if ready.is_none() && self.probe.crashed_pattern.is_none() {
             return Seen::Nothing;
@@ -418,9 +421,59 @@ impl<'a> RunLog<'a> {
     fn ready_file_written(&self) -> bool {
         match &self.probe.ready {
             ProbeReady::File(file) => self.dir.join(file).is_file(),
-            ProbeReady::LogLine(_) => false,
+            ProbeReady::LogLine(_) | ProbeReady::LocalServer(_) => false,
         }
     }
+
+    /// Where the probe mod's server writes its descriptor, for games that say it that way.
+    fn descriptor(&self) -> Option<(&'static str, PathBuf)> {
+        match &self.probe.ready {
+            ProbeReady::LocalServer(server) => {
+                Some((server.descriptor_env, self.dir.join(server.descriptor)))
+            }
+            ProbeReady::File(_) | ProbeReady::LogLine(_) => None,
+        }
+    }
+
+    /// Whether the probe mod's server says the game has loaded. No answer
+    /// (the server isn't up yet) is a no.
+    fn server_ready(&self, server: &LocalServer) -> bool {
+        let reply = server_reply(&self.dir.join(server.descriptor), server);
+        reply.is_some_and(|reply| server_says_ready(server, &reply))
+    }
+}
+
+/// The port and token the probe mod's server writes to its descriptor.
+#[derive(Deserialize)]
+struct Descriptor {
+    port: u16,
+    token: String,
+}
+
+/// The server's answer to its `request`, once its descriptor is written.
+fn server_reply(descriptor: &Path, server: &LocalServer) -> Option<String> {
+    let text = fs::read_to_string(descriptor).ok()?;
+    let found: Descriptor = serde_json::from_str(&text).ok()?;
+    reqwest::blocking::Client::builder()
+        .timeout(SERVER_TIMEOUT)
+        // A proxy would get the token, and a local server never needs one.
+        .no_proxy()
+        .build()
+        .ok()?
+        .post(format!("http://127.0.0.1:{}/", found.port))
+        .header(server.token_header, found.token)
+        .body(server.request)
+        .send()
+        .and_then(reqwest::blocking::Response::error_for_status)
+        .ok()?
+        .text()
+        .ok()
+}
+
+/// Whether `reply` says the game has loaded: it matches `ready` and not `busy`.
+fn server_says_ready(server: &LocalServer, reply: &str) -> bool {
+    let shows = |pattern: &str| Regex::new(pattern).is_ok_and(|regex| regex.is_match(reply));
+    shows(server.ready) && !shows(server.busy)
 }
 
 /// The newest log of `folder` whose name matches `pattern`, modified at or
@@ -540,6 +593,7 @@ fn launch(
     managed: &[String],
     paths: &GamePaths,
     ids: &[String],
+    watch: &RunLog,
 ) -> Result<Child, CommandError> {
     let program = game.adapter.executable(paths).ok_or_else(|| {
         CommandError::GameNotFound(format!(
@@ -551,6 +605,9 @@ fn launch(
     let mut args = game.adapter.launch_args(paths, ids);
     args.extend(launch.args.iter().cloned());
     let mut command = launch_command(&program, &args, cfg!(target_os = "macos"), &launch);
+    if let Some((variable, descriptor)) = watch.descriptor() {
+        command.env(variable, descriptor);
+    }
     command
         .current_dir(program.parent().unwrap_or(&paths.game_dir))
         .stdin(Stdio::null())

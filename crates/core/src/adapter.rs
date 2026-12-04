@@ -90,7 +90,7 @@ impl ListProbe {
     /// list on the command line ([`GameAdapter::launch_args`]).
     pub fn needs_private_data(&self) -> bool {
         self.probe_mod.is_some()
-            || matches!(self.ready, ProbeReady::File(_))
+            || matches!(self.ready, ProbeReady::File(_) | ProbeReady::LocalServer(_))
             || matches!(self.log, ProbeLog::DataFile(_))
     }
 }
@@ -137,6 +137,24 @@ pub enum ProbeReady {
     /// Regular expression for a line of the run's log. Oxisort then closes
     /// the game.
     LogLine(&'static str),
+    /// A local server the probe mod runs inside the game. Oxisort asks it
+    /// until it says loading is over, then closes the game.
+    LocalServer(LocalServer),
+}
+
+/// A probe mod's server on `127.0.0.1`. The mod writes a JSON descriptor with
+/// `port` and `token` to the file the `descriptor_env` variable names, which
+/// Oxisort points at `descriptor` in the data folder. Oxisort POSTs `request`
+/// with the token in the `token_header` header; the game has loaded once the
+/// reply matches `ready` and doesn't match `busy` (regular expressions).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocalServer {
+    pub descriptor_env: &'static str,
+    pub descriptor: &'static str,
+    pub token_header: &'static str,
+    pub request: &'static str,
+    pub ready: &'static str,
+    pub busy: &'static str,
 }
 
 /// Where the game logs a list test's run.

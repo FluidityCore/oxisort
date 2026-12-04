@@ -11,9 +11,10 @@ const BRIDGE_FILE = "steam-library/steamapps/common/RimWorld/Mods/agent-bridge/A
 
 /**
  * Node standing in for RimWorld: like the game it moves the old Player.log aside and starts a
- * new one in the shared log folder (not in its -savedatafolder), records its arguments and the
- * list it was given, then logs an exception and, a second later, Agent Bridge's line. It runs
- * until it is asked to close.
+ * new one in the shared log folder (not in its -savedatafolder), records its arguments, the list
+ * it was given and where Agent Bridge's descriptor goes, then logs an exception and Agent Bridge's
+ * line. Like Agent Bridge it serves `state` on a local port written to that descriptor, and says
+ * it is loading for two seconds. It runs until it is asked to close.
  */
 const FAKE_GAME =
   "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
@@ -22,10 +23,17 @@ const FAKE_GAME =
   "const log=p.join(dir,'Player.log');" +
   "if(fs.existsSync(log))fs.renameSync(log,p.join(dir,'Player-prev.log'));" +
   "const data=process.argv.find((a)=>a.startsWith('-savedatafolder=')).slice(16);" +
-  "fs.writeFileSync(p.join(home,'fake-run.json'),JSON.stringify({args:process.argv.slice(1)," +
+  "const descriptor=process.env.RWB_DESCRIPTOR;" +
+  "fs.writeFileSync(p.join(home,'fake-run.json'),JSON.stringify({args:process.argv.slice(1),descriptor," +
   "config:fs.readFileSync(p.join(data,'Config','ModsConfig.xml'),'utf8')}));" +
   "fs.writeFileSync(log,'Initialized engine version: 6000.0.0f1'+n+'NullReferenceException: Object reference not set to an instance of an object'+n);" +
-  "setTimeout(()=>fs.appendFileSync(log,'[AgentBridge] 1.2.0: 54 commands registered, listening on 127.0.0.1:41999'+n),1000);" +
+  "fs.appendFileSync(log,'[AgentBridge] 1.1.11: 112 commands, listening on 127.0.0.1:8765'+n);" +
+  "const start=Date.now();" +
+  "const server=require('http').createServer((q,r)=>{" +
+  "r.statusCode=q.headers['x-token']==='t0k'?200:401;" +
+  "const result=Date.now()-start>2000?{programState:'Entry'}:{programState:'Entry',loading:true};" +
+  "r.end(JSON.stringify({ok:true,result}));});" +
+  "server.listen(0,'127.0.0.1',()=>fs.writeFileSync(descriptor,JSON.stringify({port:server.address().port,token:'t0k'})));" +
   "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +
   "setInterval(()=>{},1000);setTimeout(()=>process.exit(1),120000);";
 
@@ -43,7 +51,7 @@ const fakeRan = (app: App) => join(app.sandbox.homeDir, "fake-run.json");
 test.describe("with Agent Bridge installed", () => {
   test.use({ seedFiles: { [BRIDGE_FILE]: BRIDGE_ABOUT } });
 
-  test("testing the list waits for Agent Bridge in the shared Player.log and closes the game", async ({
+  test("testing the list waits for Agent Bridge to say the game loaded and closes the game", async ({
     app,
   }) => {
     test.setTimeout(120_000);
@@ -59,9 +67,13 @@ test.describe("with Agent Bridge installed", () => {
 
     const run = JSON.parse(await readFile(fakeRan(app), "utf8")) as {
       args: string[];
+      descriptor: string;
       config: string;
     };
-    expect(run.args.some((arg) => arg.startsWith("-savedatafolder="))).toBe(true);
+    const folder = run.args.find((arg) => arg.startsWith("-savedatafolder="))?.slice(16);
+    expect(folder).toBeTruthy();
+    // Agent Bridge's descriptor goes to the test folder, not the one the user's own game uses.
+    expect(run.descriptor.startsWith(folder ?? "?")).toBe(true);
     expect(activeIds(run.config)).toEqual([...INITIAL_ACTIVE, BRIDGE_ID]);
     // The user's own list stays as it was.
     expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(INITIAL_ACTIVE);

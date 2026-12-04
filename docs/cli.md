@@ -55,7 +55,7 @@ como `rimworld@medieval`.
 | `list validate` | Problemas de dependencias, orden y versiones, con las mismas preferencias que la app. |
 | `list save` | **Único comando que escribe la lista del juego**; también guarda el historial. |
 | `list discard` | Tira el borrador y vuelve a la lista guardada. |
-| `list test` | Abre el juego con el borrador hasta que carga todos los mods, lo cierra y devuelve el informe: si llegó al menú (`outcome`: `loaded`, `closed`, `crashed` si el log o una ventana de error mostraron un cierre por error, `blocked` si el juego se quedó en una ventana que espera una respuesta, con su título en `dialog`, o `timed_out`), los mods que dieron errores, los que no cargaron y los que se desactivaron solos (`disabled`, con la etiqueta que el mod usa en el log), y dónde quedó el log (`folder` o `log`). Espera al juego (hasta 10 minutos). Solo en juegos que lo soportan: Project Zomboid (en una carpeta aparte, con un mod de sonda) y Bannerlord (con sus carpetas de siempre y la lista por línea de comandos; Oxisort lo cierra al llegar al menú, o a la fuerza si aparece la ventana «Bannerlord Crash Report» de ButterLib o el log muestra `Unhandled Exception Code`, o si el motor pregunta por el modo seguro (ventana «Safe Mode», tras una sesión que no cerró bien: hay que abrir el juego una vez y responderla); `not_loaded` son los módulos de la lista que el juego no encontró). No toca la lista ni las partidas del juego. |
+| `list test` | Abre el juego con el borrador hasta que carga todos los mods, lo cierra y devuelve el informe: si llegó al menú (`outcome`: `loaded`, `closed`, `crashed` si el log o una ventana de error mostraron un cierre por error, `blocked` si el juego se quedó en una ventana que espera una respuesta, con su título en `dialog`, o `timed_out`), los mods que dieron errores, los que no cargaron y los que se desactivaron solos (`disabled`, con la etiqueta que el mod usa en el log), y dónde quedó el log (`folder` o `log`). Espera al juego (hasta 10 minutos). Solo en juegos que lo soportan: Project Zomboid (en una carpeta aparte, con un mod de sonda), RimWorld (en una carpeta aparte, con el mod Agent Bridge instalado: Oxisort le pregunta a su servidor local si el juego llegó al menú; el juego no dice qué mods cargó) y Bannerlord (con sus carpetas de siempre y la lista por línea de comandos; Oxisort lo cierra al llegar al menú, o a la fuerza si aparece la ventana «Bannerlord Crash Report» de ButterLib o el log muestra `Unhandled Exception Code`, o si el motor pregunta por el modo seguro (ventana «Safe Mode», tras una sesión que no cerró bien: hay que abrir el juego una vez y responderla); `not_loaded` son los módulos de la lista que el juego no encontró). No toca la lista ni las partidas del juego. |
 | `search <texto> [--regex] [--case-sensitive] [--scope all\|active\|inactive\|config] [filtros] [--offset N] [--limit N]` | Busca en los archivos de los mods (o en la configuración del juego) con el motor de la app. Solo lectura. |
 | `patches list` | Parches de la instancia y su estado: `ok`, `review` (un mod parcheado cambió), `broken` (un XPath no encuentra nada) o `missingTargets`. |
 | `patches defs <mod>` / `patches def <mod> <tipo> <nombre>` | Definiciones de un mod, y el XML de una. |
@@ -111,8 +111,9 @@ oxisort-cli list save
 oxisort-cli log problems
 oxisort-cli log read --kind exception --text CombatExtended
 
-# ¿Carga la lista? (Project Zomboid, Bannerlord)
+# ¿Carga la lista? (Project Zomboid, RimWorld, Bannerlord)
 oxisort-cli --game zomboid list test
+oxisort-cli list test
 oxisort-cli --game bannerlord list test
 
 # Suscribirse a dos ítems del Workshop y publicar la lista como colección
