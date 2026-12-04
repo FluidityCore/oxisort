@@ -456,6 +456,8 @@ fn server_reply(descriptor: &Path, server: &LocalServer) -> Option<String> {
     let found: Descriptor = serde_json::from_str(&text).ok()?;
     reqwest::blocking::Client::builder()
         .timeout(SERVER_TIMEOUT)
+        // A proxy would get the token, and a local server never needs one.
+        .no_proxy()
         .build()
         .ok()?
         .post(format!("http://127.0.0.1:{}/", found.port))
