@@ -1,15 +1,17 @@
 //! Testing a list with Agent Bridge (Akseleron, MIT, `akseleron.agentbridge`),
-//! a mod the user installs. It starts its server in a
-//! `[StaticConstructorOnStartup]`, once the game has loaded everything, and
-//! logs `[AgentBridge] <version>: N commands …, listening on 127.0.0.1:<port>`.
-//! RimWorld 1.7 (the Waylith engine) writes nothing to its log on reaching the
-//! menu, which is why a mod is needed. Its telemetry sends nothing until the
-//! player answers a consent question that a test folder never answers.
+//! a mod the user installs. It runs a local HTTP server and writes its port and
+//! token to the file `RWB_DESCRIPTOR` names; Oxisort points it at the test
+//! folder and asks the server `state` until the game reaches its menu
+//! (`programState` `Entry`, not `loading`). RimWorld 1.7 (the Waylith engine)
+//! writes nothing to its log on reaching the menu, which is why a mod is
+//! needed. Since 1.1.11 the server starts (and logs `listening on`) while mods
+//! still load, so that line doesn't say it either. Its telemetry sends nothing
+//! until the player answers a consent question that a test folder never answers.
 //!
 //! The game keeps `Player.log` in its shared log folder even with
-//! `-savedatafolder`, and doesn't log which mods it loaded (checked on 1.7.5014).
+//! `-savedatafolder`, and doesn't log which mods it loaded (checked on 1.7.5028).
 
-use oxisort_core::{ListProbe, ProbeLog, ProbeMod, ProbeReady, ProbeWindows};
+use oxisort_core::{ListProbe, LocalServer, ProbeLog, ProbeMod, ProbeReady, ProbeWindows};
 
 /// Agent Bridge's package id.
 pub(crate) const MOD_ID: &str = "akseleron.agentbridge";
@@ -20,7 +22,14 @@ pub(crate) fn list_probe() -> ListProbe {
             id: MOD_ID.into(),
             files: Vec::new(),
         }),
-        ready: ProbeReady::LogLine(r"^\[AgentBridge\].*\blistening on\b"),
+        ready: ProbeReady::LocalServer(LocalServer {
+            descriptor_env: "RWB_DESCRIPTOR",
+            descriptor: "agent-bridge.json",
+            token_header: "X-Token",
+            request: r#"{"cmd":"state","fields":["programState","loading"]}"#,
+            ready: r#""programState"\s*:\s*"Entry""#,
+            busy: r#""loading"\s*:\s*true"#,
+        }),
         log: ProbeLog::NewestInLogDir(r"(?i)^Player\.log$"),
         crashed_pattern: None,
         windows: ProbeWindows::default(),

@@ -695,8 +695,37 @@ fn a_rimworld_test_folder_lists_agent_bridge_last_and_once() {
     fs::remove_dir_all(base).unwrap();
 }
 
+/// Answers one connection per reply, in turn, as Agent Bridge's server would:
+/// a request without the token `secret` is refused. Returns its port.
+fn bridge_server(replies: Vec<&'static str>) -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    thread::spawn(move || {
+        for reply in replies {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0; 4096];
+            let read = std::io::Read::read(&mut stream, &mut request).unwrap();
+            let request = String::from_utf8_lossy(&request[..read]).to_lowercase();
+            let status = if request.contains("x-token: secret") {
+                "200 OK"
+            } else {
+                "401 Unauthorized"
+            };
+            let answer = format!(
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
+                reply.len()
+            );
+            std::io::Write::write_all(&mut stream, answer.as_bytes()).unwrap();
+        }
+    });
+    port
+}
+
+const BRIDGE_LOADING: &str = r#"{"ok":true,"result":{"programState":"Entry","loading":true}}"#;
+const BRIDGE_MENU: &str = r#"{"ok":true,"result":{"programState":"Entry"}}"#;
+
 #[test]
-fn rimworld_is_ready_when_the_shared_player_log_shows_agent_bridge_listening() {
+fn rimworld_is_ready_when_agent_bridge_says_the_game_reached_its_menu() {
     let base = sandbox("rimworld-ready");
     let (paths, mods) = rimworld_fixture(&base, true);
     let settings = GameSettings::default();
@@ -710,33 +739,26 @@ fn rimworld_is_ready_when_the_shared_player_log_shows_agent_bridge_listening() {
     let probe = rimworld.list_probe().unwrap();
     let dir = base.join("list-test");
     fs::create_dir_all(&dir).unwrap();
-    let player = base.join("RimWorld by Ludeon Studios/Logs/Player.log");
-    // A log from an earlier run is not this run's.
-    fs::write(&player, BRIDGE_READY).unwrap();
-    let hour_ago = std::time::SystemTime::now() - Duration::from_secs(3600);
-    fs::File::options()
-        .write(true)
-        .open(&player)
-        .and_then(|file| file.set_modified(hour_ago))
-        .unwrap();
     let watch = RunLog::new(&game, &dir, &probe);
-    assert_eq!(watch.seen(), Seen::Nothing);
+    let (variable, descriptor) = watch.descriptor().unwrap();
+    assert_eq!(variable, "RWB_DESCRIPTOR");
+    assert!(descriptor.starts_with(&dir), "in the test folder");
+    assert_eq!(watch.seen(), Seen::Nothing, "the server isn't up yet");
 
-    // The run's log, in the shared folder although the game runs in `dir`.
-    fs::write(
-        &player,
-        "Initializing engine\r\n[AgentBridge] consent pending\r\n",
-    )
-    .unwrap();
-    assert_eq!(
-        watch.seen(),
-        Seen::Nothing,
-        "Agent Bridge isn't listening yet"
-    );
+    // Its log line isn't the end: the server listens while mods still load.
+    let player = base.join("RimWorld by Ludeon Studios/Logs/Player.log");
     fs::write(&player, BRIDGE_READY).unwrap();
+    let port = bridge_server(vec![BRIDGE_MENU, BRIDGE_LOADING, BRIDGE_MENU]);
+    let written = |token: &str| {
+        let text = format!(r#"{{"protocol":1,"port":{port},"token":"{token}","pid":1}}"#);
+        fs::write(&descriptor, text).unwrap();
+    };
+    written("not-the-token");
+    assert_eq!(watch.seen(), Seen::Nothing, "a refused question is a no");
+    written("secret");
+    assert_eq!(watch.seen(), Seen::Nothing, "still loading");
     assert_eq!(watch.seen(), Seen::Ready);
     assert_eq!(watch.path(), Some(player));
-    assert_eq!(outcome(&watch, Waited::Ready), ProbeOutcome::Loaded);
     fs::remove_dir_all(base).unwrap();
 }
 
