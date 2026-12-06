@@ -4,6 +4,7 @@
 //! folder and closes itself; one without runs with its own folders, the list on
 //! the command line, and Oxisort closes it once its log shows the end.
 
+use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -208,6 +209,8 @@ struct Ran {
     folder: Option<PathBuf>,
     /// The title of the window the run stopped at.
     dialog: Option<&'static str>,
+    /// The probe server's reply naming the mods the game runs, for a probe that asks.
+    loaded: Option<String>,
 }
 
 /// Tests `ids` (the active list, in load order) in `dir`, emptied first, or
@@ -247,6 +250,7 @@ pub fn run(
             Waited::Window(stopper) => Some(stopper.title),
             _ => None,
         },
+        loaded: watch.loaded.get().cloned(),
     };
     Ok(report(game, &probe, ids, ran))
 }
@@ -350,6 +354,8 @@ struct RunLog<'a> {
     log_dir: Option<PathBuf>,
     /// Logs modified before this, in milliseconds since the epoch, are older runs'.
     since_ms: u64,
+    /// The probe server's answer to its `loaded_request`, once the game has loaded.
+    loaded: OnceCell<String>,
 }
 
 impl<'a> RunLog<'a> {
@@ -364,6 +370,7 @@ impl<'a> RunLog<'a> {
             // The game's own: it may keep its log there even when it runs in the test folder.
             log_dir: game.adapter.log_dir(game.paths),
             since_ms: since.map_or(0, |since| since.as_millis() as u64),
+            loaded: OnceCell::new(),
         }
     }
 
@@ -438,8 +445,17 @@ impl<'a> RunLog<'a> {
     /// Whether the probe mod's server says the game has loaded. No answer
     /// (the server isn't up yet) is a no.
     fn server_ready(&self, server: &LocalServer) -> bool {
-        let reply = server_reply(&self.dir.join(server.descriptor), server);
-        reply.is_some_and(|reply| server_says_ready(server, &reply))
+        let descriptor = self.dir.join(server.descriptor);
+        let reply = server_reply(&descriptor, server, server.request);
+        let ready = reply.is_some_and(|reply| server_says_ready(server, &reply));
+        // Now: Oxisort closes the game next.
+        let ask = server
+            .loaded_request
+            .filter(|_| ready && self.loaded.get().is_none());
+        if let Some(reply) = ask.and_then(|request| server_reply(&descriptor, server, request)) {
+            self.loaded.get_or_init(|| reply);
+        }
+        ready
     }
 }
 
@@ -450,8 +466,8 @@ struct Descriptor {
     token: String,
 }
 
-/// The server's answer to its `request`, once its descriptor is written.
-fn server_reply(descriptor: &Path, server: &LocalServer) -> Option<String> {
+/// The server's answer to `request`, once its descriptor is written.
+fn server_reply(descriptor: &Path, server: &LocalServer, request: &'static str) -> Option<String> {
     let text = fs::read_to_string(descriptor).ok()?;
     let found: Descriptor = serde_json::from_str(&text).ok()?;
     reqwest::blocking::Client::builder()
@@ -462,7 +478,7 @@ fn server_reply(descriptor: &Path, server: &LocalServer) -> Option<String> {
         .ok()?
         .post(format!("http://127.0.0.1:{}/", found.port))
         .header(server.token_header, found.token)
-        .body(server.request)
+        .body(request)
         .send()
         .and_then(reqwest::blocking::Response::error_for_status)
         .ok()?
@@ -719,11 +735,11 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         .map(|content| log_analysis::entries(&content.text, content.first_line, &matcher))
         .unwrap_or_default();
     let finished = log.as_ref().filter(|_| ran.outcome == ProbeOutcome::Loaded);
-    let not_loaded = match (finished, probe.loaded_pattern) {
-        // A cut log may have lost the start, where the game names what it loads.
-        (Some(content), Some(pattern)) if !content.truncated => {
-            not_loaded(&content.text, pattern, ids, game.mods)
-        }
+    let not_loaded = match (
+        loaded_source(probe, &ran, log.as_ref()),
+        probe.loaded_pattern,
+    ) {
+        (Some(text), Some(pattern)) => not_loaded(text, pattern, ids, game.mods),
         _ => Vec::new(),
     };
     let disabled = finished
@@ -740,6 +756,34 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         folder: ran.folder.map(|folder| folder.display().to_string()),
         log: log.and(ran.log).map(|log| log.display().to_string()),
         dialog: ran.dialog.map(str::to_string),
+    }
+}
+
+/// Where a test that reached the end reads which mods loaded: the probe
+/// server's reply when it names them, else the log unless it was cut (it may
+/// have lost the start, where the game names what it loads). A reply that
+/// names no mod is an error, not an empty game: it says nothing.
+fn loaded_source<'a>(
+    probe: &ListProbe,
+    ran: &'a Ran,
+    log: Option<&'a LogContent>,
+) -> Option<&'a str> {
+    if ran.outcome != ProbeOutcome::Loaded {
+        return None;
+    }
+    match &probe.ready {
+        ProbeReady::LocalServer(LocalServer {
+            loaded_request: Some(_),
+            ..
+        }) => ran.loaded.as_deref().filter(|reply| {
+            let pattern = probe
+                .loaded_pattern
+                .and_then(|pattern| Regex::new(pattern).ok());
+            pattern.is_some_and(|pattern| pattern.is_match(reply))
+        }),
+        _ => log
+            .filter(|content| !content.truncated)
+            .map(|content| content.text.as_str()),
     }
 }
 

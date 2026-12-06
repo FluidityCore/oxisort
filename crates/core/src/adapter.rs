@@ -75,7 +75,8 @@ pub struct ListProbe {
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
     /// name of the mod's folder. `None` when the game doesn't log them: the
-    /// test then can't say which mods of the list weren't loaded.
+    /// test then can't say which mods of the list weren't loaded. With a
+    /// [`LocalServer::loaded_request`] it reads that reply instead of the log.
     pub loaded_pattern: Option<&'static str>,
     /// Case-insensitive regular expressions for the log lines of a mod that
     /// turned itself off while loading; group 1 is the label the mod gives
@@ -155,6 +156,9 @@ pub struct LocalServer {
     pub request: &'static str,
     pub ready: &'static str,
     pub busy: &'static str,
+    /// Asked once the game has loaded: the reply names the mods it runs,
+    /// found with [`ListProbe::loaded_pattern`].
+    pub loaded_request: Option<&'static str>,
 }
 
 /// Where the game logs a list test's run.

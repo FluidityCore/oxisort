@@ -10,6 +10,8 @@
 //!
 //! The game keeps `Player.log` in its shared log folder even with
 //! `-savedatafolder`, and doesn't log which mods it loaded (checked on 1.7.5028).
+//! It drops the mods of its list it can't find without a word, so Oxisort asks
+//! Agent Bridge's `mods` (the running mods, `[{"order":0,"id":"ludeon.rimworld",…}]`).
 
 use oxisort_core::{ListProbe, LocalServer, ProbeLog, ProbeMod, ProbeReady, ProbeWindows};
 
@@ -29,11 +31,12 @@ pub(crate) fn list_probe() -> ListProbe {
             request: r#"{"cmd":"state","fields":["programState","loading"]}"#,
             ready: r#""programState"\s*:\s*"Entry""#,
             busy: r#""loading"\s*:\s*true"#,
+            loaded_request: Some(r#"{"cmd":"mods","fields":["id"]}"#),
         }),
         log: ProbeLog::NewestInLogDir(r"(?i)^Player\.log$"),
         crashed_pattern: None,
         windows: ProbeWindows::default(),
-        loaded_pattern: None,
+        loaded_pattern: Some(r#""id"\s*:\s*"([^"]+)""#),
         disabled_patterns: &[],
     }
 }
@@ -43,12 +46,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn agent_bridge_is_the_external_probe_mod_and_loaded_mods_are_not_logged() {
+    fn agent_bridge_is_the_external_probe_mod_and_names_the_loaded_mods() {
         let probe = list_probe();
         let probe_mod = probe.probe_mod.as_ref().unwrap();
         assert_eq!(probe_mod.id, "akseleron.agentbridge");
         assert!(probe_mod.is_external());
-        assert_eq!(probe.loaded_pattern, None);
+        let ProbeReady::LocalServer(server) = &probe.ready else {
+            panic!("Agent Bridge's server says when the game is ready");
+        };
+        assert!(server.loaded_request.is_some() && probe.loaded_pattern.is_some());
         assert!(probe.needs_private_data());
     }
 }
