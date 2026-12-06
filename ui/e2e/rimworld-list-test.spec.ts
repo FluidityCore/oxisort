@@ -14,7 +14,8 @@ const BRIDGE_FILE = "steam-library/steamapps/common/RimWorld/Mods/agent-bridge/A
  * new one in the shared log folder (not in its -savedatafolder), records its arguments, the list
  * it was given and where Agent Bridge's descriptor goes, then logs an exception and Agent Bridge's
  * line. Like Agent Bridge it serves `state` on a local port written to that descriptor, and says
- * it is loading for two seconds. It runs until it is asked to close.
+ * it is loading for two seconds; its `mods` names every mod of its list but test.mod.workshop, as
+ * the game does with a mod it can't find. It runs until it is asked to close.
  */
 const FAKE_GAME =
   "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
@@ -28,11 +29,14 @@ const FAKE_GAME =
   "config:fs.readFileSync(p.join(data,'Config','ModsConfig.xml'),'utf8')}));" +
   "fs.writeFileSync(log,'Initialized engine version: 6000.0.0f1'+n+'NullReferenceException: Object reference not set to an instance of an object'+n);" +
   "fs.appendFileSync(log,'[AgentBridge] 1.1.11: 112 commands, listening on 127.0.0.1:8765'+n);" +
+  "const ids=[...fs.readFileSync(p.join(data,'Config','ModsConfig.xml'),'utf8')" +
+  ".matchAll(new RegExp('<li>([^<]+)</li>','g'))].map((m)=>m[1]).filter((id)=>id!=='test.mod.workshop');" +
   "const start=Date.now();" +
-  "const server=require('http').createServer((q,r)=>{" +
+  "const server=require('http').createServer((q,r)=>{let body='';q.on('data',(c)=>body+=c);q.on('end',()=>{" +
   "r.statusCode=q.headers['x-token']==='t0k'?200:401;" +
-  "const result=Date.now()-start>2000?{programState:'Entry'}:{programState:'Entry',loading:true};" +
-  "r.end(JSON.stringify({ok:true,result}));});" +
+  "const state=Date.now()-start>2000?{programState:'Entry'}:{programState:'Entry',loading:true};" +
+  "const result=body.includes('mods')?ids.map((id)=>({id})):state;" +
+  "r.end(JSON.stringify({ok:true,result}));});});" +
   "server.listen(0,'127.0.0.1',()=>fs.writeFileSync(descriptor,JSON.stringify({port:server.address().port,token:'t0k'})));" +
   "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +
   "setInterval(()=>{},1000);setTimeout(()=>process.exit(1),120000);";
@@ -62,8 +66,10 @@ test.describe("with Agent Bridge installed", () => {
     await expect(report).toHaveAttribute("data-outcome", "loaded", { timeout: 60_000 });
     await expect(report).toContainText("NullReferenceException");
     await expect(report).toContainText("Player.log");
-    // The game can't say which mods it loaded, so none is reported as not loaded.
-    await expect(report.getByTestId("list-test-missing")).toHaveCount(0);
+    // Agent Bridge names the mods the game runs: the one it couldn't find is reported.
+    const missing = report.getByTestId("list-test-missing").locator("li");
+    await expect(missing).toHaveCount(1);
+    await expect(missing).toHaveAttribute("data-mod", "test.mod.workshop");
 
     const run = JSON.parse(await readFile(fakeRan(app), "utf8")) as {
       args: string[];
