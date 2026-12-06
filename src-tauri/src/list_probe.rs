@@ -761,7 +761,8 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
 
 /// Where a test that reached the end reads which mods loaded: the probe
 /// server's reply when it names them, else the log unless it was cut (it may
-/// have lost the start, where the game names what it loads).
+/// have lost the start, where the game names what it loads). A reply that
+/// names no mod is an error, not an empty game: it says nothing.
 fn loaded_source<'a>(
     probe: &ListProbe,
     ran: &'a Ran,
@@ -774,7 +775,12 @@ fn loaded_source<'a>(
         ProbeReady::LocalServer(LocalServer {
             loaded_request: Some(_),
             ..
-        }) => ran.loaded.as_deref(),
+        }) => ran.loaded.as_deref().filter(|reply| {
+            let pattern = probe
+                .loaded_pattern
+                .and_then(|pattern| Regex::new(pattern).ok());
+            pattern.is_some_and(|pattern| pattern.is_match(reply))
+        }),
         _ => log
             .filter(|content| !content.truncated)
             .map(|content| content.text.as_str()),

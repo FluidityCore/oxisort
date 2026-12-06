@@ -809,6 +809,17 @@ fn a_rimworld_report_names_the_mods_agent_bridge_says_the_game_does_not_run() {
     // Without its answer, or before the menu, the log can't say: none is named.
     let unknown = report(&game, &probe, &ids, ran(ProbeOutcome::Loaded, None));
     assert!(unknown.not_loaded.is_empty());
+    let refused = r#"{"ok":false,"error":"main thread did not answer"}"#;
+    let refused = report(
+        &game,
+        &probe,
+        &ids,
+        ran(ProbeOutcome::Loaded, Some(refused)),
+    );
+    assert!(
+        refused.not_loaded.is_empty(),
+        "an error isn't a game without mods"
+    );
     let timed_out = report(
         &game,
         &probe,
