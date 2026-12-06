@@ -7,6 +7,7 @@
   "unavailable": "Not available: {{detail}}",
   "cycle": "Dependency cycles: {{cycles}}",
   "alreadyRunning": "The game is already running.",
+  "needsElevation": "Windows won't start {{path}} because it is set to run as administrator. The game doesn't need it: in the file's Properties → Compatibility, uncheck “Run this program as an administrator” and try again.",
   "probeModMissing": "To test the list you need the mod {{id}} installed: it reports when the game has finished loading. Install it and test again.",
   "damagedGameFile": "{{path}} is damaged and can't be read: {{detail}}",
   "network": "Download failed: {{detail}}",

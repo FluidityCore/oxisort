@@ -38,6 +38,8 @@ export function describeError(error: CommandError): string {
       return t("errors.probeModMissing", { id: error.detail });
     case "AlreadyRunning":
       return t("errors.alreadyRunning");
+    case "NeedsElevation":
+      return t("errors.needsElevation", { path: error.detail });
     case "Network":
       return t("errors.network", { detail: error.detail });
     case "Internal":

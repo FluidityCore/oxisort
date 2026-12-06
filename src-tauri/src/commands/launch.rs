@@ -94,10 +94,7 @@ fn launch_directly(
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn();
-        started.map_err(|error| {
-            let name = Path::new(command.get_program()).display().to_string();
-            CommandError::File(format!("{name}: {error}"))
-        })
+        started.map_err(|error| CommandError::not_started(Path::new(command.get_program()), &error))
     })
 }
 

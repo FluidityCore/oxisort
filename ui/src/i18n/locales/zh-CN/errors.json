@@ -7,6 +7,7 @@
   "unavailable": "不可用：{{detail}}",
   "cycle": "依赖循环：{{cycles}}",
   "alreadyRunning": "游戏已在运行。",
+  "needsElevation": "{{path}} 被设置为以管理员身份运行，因此 Windows 不会启动它。游戏并不需要这项设置：请在该文件的“属性”→“兼容性”中取消勾选“以管理员身份运行此程序”，然后重试。",
   "probeModMissing": "测试列表需要先安装模组 {{id}}：它会在游戏加载完成时发出通知。请安装后再测试。",
   "damagedGameFile": "{{path}} 已损坏，无法读取：{{detail}}",
   "network": "下载失败：{{detail}}",

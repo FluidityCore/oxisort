@@ -7,6 +7,7 @@
   "unavailable": "Indisponível: {{detail}}",
   "cycle": "Ciclos de dependência: {{cycles}}",
   "alreadyRunning": "O jogo já está em execução.",
+  "needsElevation": "O Windows não inicia {{path}} porque ele está configurado para ser executado como administrador. O jogo não precisa disso: em Propriedades do arquivo → Compatibilidade, desmarque “Executar este programa como administrador” e tente novamente.",
   "probeModMissing": "Para testar a lista, você precisa ter o mod {{id}} instalado: ele avisa quando o jogo terminou de carregar. Instale-o e teste novamente.",
   "damagedGameFile": "{{path}} está danificado e não pode ser lido: {{detail}}",
   "network": "Falha no download: {{detail}}",
