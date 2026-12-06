@@ -557,7 +557,7 @@ fn launch(
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|error| file_error(&program, error))
+        .map_err(|error| CommandError::not_started(&program, &error))
 }
 
 /// Waits for `child` to exit or for `seen` to show the end of loading (then

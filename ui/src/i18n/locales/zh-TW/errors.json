@@ -7,6 +7,7 @@
   "unavailable": "無法使用：{{detail}}",
   "cycle": "循環相依：{{cycles}}",
   "alreadyRunning": "遊戲已在執行中。",
+  "needsElevation": "{{path}} 被設定為以系統管理員身分執行，因此 Windows 不會啟動它。遊戲並不需要這項設定：請在該檔案的「內容」→「相容性」中取消勾選「以系統管理員身分執行此程式」，然後再試一次。",
   "probeModMissing": "測試清單需要先安裝模組 {{id}}：它會在遊戲載入完成時發出通知。請安裝後再測試。",
   "damagedGameFile": "{{path}} 已損壞，無法讀取：{{detail}}",
   "network": "下載失敗：{{detail}}",

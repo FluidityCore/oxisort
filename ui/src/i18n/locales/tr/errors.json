@@ -7,6 +7,7 @@
   "unavailable": "Kullanılamıyor: {{detail}}",
   "cycle": "Bağımlılık döngüleri: {{cycles}}",
   "alreadyRunning": "Oyun zaten çalışıyor.",
+  "needsElevation": "{{path}} yönetici olarak çalışacak şekilde ayarlandığı için Windows onu başlatmıyor. Oyunun buna ihtiyacı yok: dosyanın Özellikler → Uyumluluk sekmesinde \"Bu programı yönetici olarak çalıştır\" seçeneğini kaldırıp yeniden deneyin.",
   "probeModMissing": "Listeyi test etmek için {{id}} modunun yüklü olması gerekir: oyunun yüklemeyi bitirdiğini bildirir. Modu yükleyip testi yeniden yapın.",
   "damagedGameFile": "{{path}} bozuk ve okunamıyor: {{detail}}",
   "network": "İndirme başarısız: {{detail}}",

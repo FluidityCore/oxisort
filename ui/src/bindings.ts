@@ -951,6 +951,11 @@ export type CommandError =
 { kind: "ProbeModMissing"; detail: string } | 
 /**  The copy of this game (by id) that Oxisort started is still running. */
 { kind: "AlreadyRunning"; detail: string } | 
+/**
+ *  Windows won't start this executable without elevation: it is marked
+ *  "Run this program as an administrator" (a compatibility flag).
+ */
+{ kind: "NeedsElevation"; detail: string } | 
 /**  A download failed (no connection, timeout, HTTP error…). */
 { kind: "Network"; detail: string } | { kind: "Internal"; detail: string };
 

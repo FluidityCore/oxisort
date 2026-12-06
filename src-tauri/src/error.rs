@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use oxisort_core::{AdapterError, SortError};
 use serde::Serialize;
 
@@ -35,9 +37,27 @@ pub enum CommandError {
     ProbeModMissing(String),
     /// The copy of this game (by id) that Oxisort started is still running.
     AlreadyRunning(String),
+    /// Windows won't start this executable without elevation: it is marked
+    /// "Run this program as an administrator" (a compatibility flag).
+    NeedsElevation(String),
     /// A download failed (no connection, timeout, HTTP error…).
     Network(String),
     Internal(String),
+}
+
+/// Windows' `ERROR_ELEVATION_REQUIRED`.
+const ELEVATION_REQUIRED: i32 = 740;
+
+impl CommandError {
+    /// `program` couldn't be started. `CreateProcess` refuses an executable
+    /// marked to run as administrator instead of asking for elevation.
+    pub fn not_started(program: &Path, error: &std::io::Error) -> Self {
+        if cfg!(windows) && error.raw_os_error() == Some(ELEVATION_REQUIRED) {
+            Self::NeedsElevation(program.display().to_string())
+        } else {
+            Self::File(format!("{}: {error}", program.display()))
+        }
+    }
 }
 
 impl From<AdapterError> for CommandError {
@@ -60,6 +80,29 @@ impl From<SortError> for CommandError {
                     .map(|cycle| cycle.into_iter().map(|id| id.id).collect())
                     .collect(),
             ),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_that_needs_elevation_says_so_and_other_failures_name_the_program() {
+        let program = Path::new("game.exe");
+        let refused = std::io::Error::from_raw_os_error(ELEVATION_REQUIRED);
+        let expected = if cfg!(windows) {
+            "NeedsElevation"
+        } else {
+            "File"
+        };
+        let kind = |error: CommandError| format!("{error:?}");
+        assert!(kind(CommandError::not_started(program, &refused)).starts_with(expected));
+        let missing = std::io::Error::from(std::io::ErrorKind::NotFound);
+        match CommandError::not_started(program, &missing) {
+            CommandError::File(detail) => assert!(detail.starts_with("game.exe: ")),
+            other => panic!("{other:?}"),
         }
     }
 }

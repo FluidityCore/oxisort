@@ -7,6 +7,7 @@
   "unavailable": "Nicht verfügbar: {{detail}}",
   "cycle": "Abhängigkeitszyklen: {{cycles}}",
   "alreadyRunning": "Das Spiel läuft bereits.",
+  "needsElevation": "Windows startet {{path}} nicht, weil die Datei als Administrator ausgeführt werden soll. Das Spiel braucht das nicht: Deaktiviere in den Eigenschaften der Datei → Kompatibilität „Programm als Administrator ausführen“ und versuche es erneut.",
   "probeModMissing": "Zum Testen der Liste muss der Mod {{id}} installiert sein: Er meldet, wann das Spiel fertig geladen hat. Installiere ihn und teste erneut.",
   "damagedGameFile": "{{path}} ist beschädigt und kann nicht gelesen werden: {{detail}}",
   "network": "Download fehlgeschlagen: {{detail}}",
