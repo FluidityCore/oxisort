@@ -2,7 +2,8 @@ import type { LogEntry } from "./logEntries";
 import type { StatsById } from "./modSort";
 import { errorUpdate, type ErrorUpdate } from "./recentUpdates";
 
-export type LogMod = { id: string; name: string };
+/** A mod a log entry can name: by id, by name, by name without spaces, or by its folder. */
+export type LogMod = { id: string; name: string; path?: string };
 export type ModErrors = LogMod & { errors: number; installed: boolean };
 export type UpdatedModErrors = ModErrors & { update?: ErrorUpdate };
 
@@ -24,7 +25,28 @@ export function prioritizeUpdatedErrors(
     }))
     .sort((a, b) => Number(!!b.update) - Number(!!a.update));
 }
-type ModIndex = { aliases: Map<string, LogMod[]>; pattern: RegExp | null };
+type ModIndex = {
+  aliases: Map<string, LogMod[]>;
+  pattern: RegExp | null;
+  folders: [string, LogMod][];
+};
+
+/** `text` with `/` for `\`, lowercase and without a final `/`, so a folder matches however the log writes it. */
+function folderKey(text: string): string {
+  return text.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase();
+}
+
+const WORD_CHAR = /[\p{L}\p{N}_]/u;
+
+/** Whether `text` has `word` with no letter, digit or `_` right before or after it. */
+function containsWord(text: string, word: string): boolean {
+  for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
+    const before = text[at - 1] ?? "";
+    const after = text[at + word.length] ?? "";
+    if (!WORD_CHAR.test(before) && !WORD_CHAR.test(after)) return true;
+  }
+  return false;
+}
 
 function aliasesFor(mod: LogMod): string[] {
   return [
@@ -44,7 +66,10 @@ export function indexLogMods(mods: LogMod[]): ModIndex {
   const pattern = escaped.length
     ? new RegExp(`(?<![\\p{L}\\p{N}_])(?:${escaped.join("|")})(?![\\p{L}\\p{N}_])`, "giu")
     : null;
-  return { aliases, pattern };
+  const folders = mods
+    .map((mod): [string, LogMod] => [folderKey(mod.path ?? ""), mod])
+    .filter(([folder]) => folder);
+  return { aliases, pattern, folders };
 }
 
 function entryMods(entry: LogEntry, index: ModIndex): Map<string, LogMod> {
@@ -52,6 +77,9 @@ function entryMods(entry: LogEntry, index: ModIndex): Map<string, LogMod> {
   for (const match of entry.lower.matchAll(index.pattern ?? /$^/g)) {
     for (const mod of index.aliases.get(match[0]) ?? []) found.set(mod.id, mod);
   }
+  const paths = folderKey(entry.lower);
+  for (const [folder, mod] of index.folders)
+    if (!found.has(mod.id) && containsWord(paths, folder)) found.set(mod.id, mod);
   const label = /^(?:\[\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]\s*)?\[([^\]]+)\]/.exec(entry.text)?.[1];
   if (label && !/^(?:\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?|0x[\da-f]+)$/i.test(label)) {
     const known = index.aliases.get(label.toLowerCase());

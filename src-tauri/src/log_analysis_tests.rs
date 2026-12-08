@@ -27,6 +27,7 @@ fn mods() -> Vec<LogMod> {
     .map(|(id, name)| LogMod {
         id: id.into(),
         name: name.into(),
+        path: PathBuf::new(),
     })
     .into()
 }
@@ -72,6 +73,36 @@ fn entries_name_the_mods_they_mention_and_their_label() {
     assert_eq!(
         entries.last().unwrap().mods,
         ["label:oxisort patches (default)"]
+    );
+}
+
+#[test]
+fn entries_name_the_mod_whose_folder_they_mention() {
+    let mods = [
+        LogMod {
+            id: "test.mod.workshop".into(),
+            name: "Workshop Mod".into(),
+            path: "D:/Steam/workshop/content/1/1000000001".into(),
+        },
+        LogMod {
+            id: "test.mod.a".into(),
+            name: "Test Mod A".into(),
+            path: r"D:\Games\Mods\TestModA\".into(),
+        },
+    ];
+    let log = r"Error: D:\STEAM\workshop\content\1\1000000001\Assets.zip could not be opened
+Error: could not read d:/games/mods/testmoda
+Error: D:/Steam/workshop/content/1/10000000012/Assets.zip is not this mod
+";
+    let entries = entries(log, 1, &Matcher::new(&rules(), &mods));
+    let named: Vec<&[String]> = entries.iter().map(|entry| entry.mods.as_slice()).collect();
+    assert_eq!(
+        named,
+        [
+            &["test.mod.workshop".to_string()][..],
+            &["test.mod.a".to_string()],
+            &[]
+        ]
     );
 }
 
@@ -127,6 +158,7 @@ fn zomboid_rules_flag_mod_lines_and_known_issues() {
     let mods = [LogMod {
         id: "TestModA".into(),
         name: "Test Mod A".into(),
+        path: PathBuf::new(),
     }];
     let entries = entries(ZOMBOID_LOG, 1, &Matcher::new(&rules, &mods));
     let known: Vec<(u64, &str)> = entries

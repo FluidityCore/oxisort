@@ -105,6 +105,7 @@ fn load(
             .map(|found| LogMod {
                 id: found.id.id.clone(),
                 name: found.name.clone(),
+                path: found.path.clone(),
             })
             .collect()
     })?;

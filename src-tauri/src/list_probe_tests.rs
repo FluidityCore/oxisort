@@ -184,6 +184,7 @@ fn the_zomboid_patterns_find_mods_that_turned_themselves_off() {
     let mods = [LogMod {
         id: "TrueBallisticsMod".into(),
         name: "True Ballistics".into(),
+        path: PathBuf::new(),
     }];
     let matcher = Matcher::new(&Zomboid.log_rules(), &mods);
     let found = disabled(DISABLED_LOG, patterns, &matcher);

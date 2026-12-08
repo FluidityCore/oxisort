@@ -111,6 +111,30 @@ test("mod names containing regex characters are literal aliases", () => {
   expect(source.errors[0]?.id).toBe("author.c++");
 });
 
+test("a line that names a mod's folder is attributed to the mod", () => {
+  const index = indexLogMods([
+    {
+      id: "test.mod.workshop",
+      name: "Workshop Mod",
+      path: "D:/Steam/workshop/content/1/1000000001",
+    },
+    { id: "test.mod.a", name: "Test Mod A", path: "D:\\Games\\Mods\\TestModA\\" },
+  ]);
+  const source = attributeEntries(
+    entries(
+      String.raw`Error: D:\STEAM\workshop\content\1\1000000001\Assets.zip could not be opened`,
+      "Error: could not read d:/games/mods/testmoda",
+      "Error: D:/Steam/workshop/content/1/10000000012/Assets.zip is not this mod",
+    ),
+    index,
+  );
+  expect(source.entries.map((entry) => entry.modIds)).toEqual([
+    ["test.mod.workshop"],
+    ["test.mod.a"],
+    [],
+  ]);
+});
+
 test("numeric mod labels are attributed without treating clocks or addresses as mods", () => {
   const source = attributeEntries(
     entries(
