@@ -4,6 +4,7 @@
 //! and `logAttribution.ts`.
 
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 
 use oxisort_core::LogRules;
 use regex::{Regex, RegexBuilder};
@@ -57,10 +58,12 @@ pub struct Problem {
     pub trace: Vec<String>,
 }
 
-/// A mod a log entry can name: by id, by name, or by name without spaces.
+/// A mod a log entry can name: by id, by name, by name without spaces, or
+/// by its folder (an empty path names nothing).
 pub struct LogMod {
     pub id: String,
     pub name: String,
+    pub path: PathBuf,
 }
 
 /// The game's patterns, compiled once.
@@ -71,6 +74,8 @@ pub struct Matcher {
     error_level: Option<Regex>,
     warning_level: Option<Regex>,
     aliases: Vec<(String, String)>,
+    /// Each mod's folder as [`folder_key`] writes it, and its id.
+    folders: Vec<(String, String)>,
 }
 
 const TRACE: &str = r"^(?:\s+at\s|\s*UnityEngine\.StackTraceUtility\b|\s*[\w.]+\.Log(?:\w*)?:|\s*[\w.+`<>]+[:.][\w`<>]+\s*\(|\s*(?:--->|--- End of))";
@@ -114,6 +119,11 @@ impl Matcher {
             error_level: rules.error_level.and_then(insensitive),
             warning_level: rules.warning_level.and_then(insensitive),
             aliases,
+            folders: mods
+                .iter()
+                .map(|found| (folder_key(&found.path.to_string_lossy()), found.id.clone()))
+                .filter(|(folder, _)| !folder.is_empty())
+                .collect(),
         }
     }
 
@@ -218,6 +228,12 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
             found.push(id.clone());
         }
     }
+    let paths = folder_key(&lower);
+    for (folder, id) in &matcher.folders {
+        if !found.contains(id) && contains_word(&paths, folder) {
+            found.push(id.clone());
+        }
+    }
     if let Some(label) = label_of(&entry.text) {
         let id = matcher
             .mod_for(label)
@@ -227,6 +243,12 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
         }
     }
     found
+}
+
+/// `text` with `/` for `\`, lowercase and without a final `/`, so a folder
+/// matches however the log writes it.
+fn folder_key(text: &str) -> String {
+    text.replace('\\', "/").trim_end_matches('/').to_lowercase()
 }
 
 fn contains_word(text: &str, word: &str) -> bool {

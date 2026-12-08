@@ -796,6 +796,7 @@ fn matcher(game: &ProbeGame) -> Matcher {
         .map(|found| LogMod {
             id: found.id.id.clone(),
             name: found.name.clone(),
+            path: found.path.clone(),
         })
         .collect();
     Matcher::new(&game.adapter.log_rules(), &mods)

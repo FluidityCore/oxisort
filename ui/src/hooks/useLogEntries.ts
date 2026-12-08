@@ -24,7 +24,10 @@ export function useLogEntries(
 ) {
   const [grouped, setGrouped] = useState(savedGrouping);
   const index = useMemo(
-    () => indexLogMods(Object.values(mods).map((mod) => ({ id: mod.id.id, name: mod.name }))),
+    () =>
+      indexLogMods(
+        Object.values(mods).map((mod) => ({ id: mod.id.id, name: mod.name, path: mod.path })),
+      ),
     [mods],
   );
   const attributed = useMemo(
