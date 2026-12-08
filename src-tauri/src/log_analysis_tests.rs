@@ -166,6 +166,36 @@ fn zomboid_rules_flag_mod_lines_and_known_issues() {
     );
 }
 
+// RimWorld 1.7 (Waylith, 1.7.5028) puts a level on each line and a stack
+// trace under every message, `INFO` included.
+const WAYLITH_LOG: &str = "2026-12-08 12:16:32.177  INFO [Verse] [LunarFramework v1.2.2] Processed 17 Harmony patches in 125 ms.
+    at Verse.Log.Message(String text) [0x19]
+    at LunarFramework.Logging.IngameLogContext.Log(LogLevel level, String message, Exception exception) [0xE1]
+2026-12-08 12:17:06.395  WARN [Verse] Translation data for language Latin American Spanish has 73 errors. Generate translation report for more info.
+2026-12-04 16:10:30.100 ERROR [Verse] Could not resolve cross-reference to Verse.ThingDef named TestThing
+    at Verse.Log.Error(String text) [0x1C]
+";
+
+#[test]
+fn rimworld_1_7_lines_take_the_level_the_game_gives_them() {
+    let entries = entries(WAYLITH_LOG, 1, &Matcher::new(&rules(), &mods()));
+    let levels: Vec<(u64, Level)> = entries
+        .iter()
+        .map(|entry| (entry.line, entry.level))
+        .collect();
+    assert_eq!(
+        levels,
+        [
+            (1, Level::Info),
+            (2, Level::Info),
+            (3, Level::Info),
+            (4, Level::Warning),
+            (5, Level::Error)
+        ]
+    );
+    assert_eq!(entries[4].trace.len(), 1);
+}
+
 #[test]
 fn bannerlord_rules_flag_data_conflicts_and_missing_references() {
     let rules = oxisort_bannerlord::Bannerlord.log_rules();

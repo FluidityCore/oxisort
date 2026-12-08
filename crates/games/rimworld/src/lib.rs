@@ -133,7 +133,14 @@ impl GameAdapter for RimWorld {
                 r"could not resolve cross-reference",
                 r"config error in",
             ],
-            ..LogRules::default()
+            // 1.7 (Waylith) starts each line with its time and level, and puts a
+            // stack trace under every message (`INFO` too), whose frames can say
+            // `Exception`. 1.6 (Unity) has no level: there, a line at column 0
+            // that names an error is one. Indented lines are trace frames.
+            error_level: Some(
+                r"^\d{4}-\d\d-\d\d [\d:.]+\s+error\b|^(?:[^\s\d].*)?(?:exception|error)",
+            ),
+            warning_level: Some(r"^\d{4}-\d\d-\d\d [\d:.]+\s+warn\b|^(?:[^\s\d].*)?warning"),
         }
     }
 
