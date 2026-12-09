@@ -75,7 +75,8 @@ pub struct ListProbe {
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
     /// name of the mod's folder. `None` when the game doesn't log them: the
-    /// test then can't say which mods of the list weren't loaded.
+    /// test then can't say which mods of the list weren't loaded. With a
+    /// [`LocalServer::loaded_request`] it reads that reply instead of the log.
     pub loaded_pattern: Option<&'static str>,
     /// Case-insensitive regular expressions for the log lines of a mod that
     /// turned itself off while loading; group 1 is the label the mod gives
@@ -90,7 +91,7 @@ impl ListProbe {
     /// list on the command line ([`GameAdapter::launch_args`]).
     pub fn needs_private_data(&self) -> bool {
         self.probe_mod.is_some()
-            || matches!(self.ready, ProbeReady::File(_))
+            || matches!(self.ready, ProbeReady::File(_) | ProbeReady::LocalServer(_))
             || matches!(self.log, ProbeLog::DataFile(_))
     }
 }
@@ -137,6 +138,27 @@ pub enum ProbeReady {
     /// Regular expression for a line of the run's log. Oxisort then closes
     /// the game.
     LogLine(&'static str),
+    /// A local server the probe mod runs inside the game. Oxisort asks it
+    /// until it says loading is over, then closes the game.
+    LocalServer(LocalServer),
+}
+
+/// A probe mod's server on `127.0.0.1`. The mod writes a JSON descriptor with
+/// `port` and `token` to the file the `descriptor_env` variable names, which
+/// Oxisort points at `descriptor` in the data folder. Oxisort POSTs `request`
+/// with the token in the `token_header` header; the game has loaded once the
+/// reply matches `ready` and doesn't match `busy` (regular expressions).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocalServer {
+    pub descriptor_env: &'static str,
+    pub descriptor: &'static str,
+    pub token_header: &'static str,
+    pub request: &'static str,
+    pub ready: &'static str,
+    pub busy: &'static str,
+    /// Asked once the game has loaded: the reply names the mods it runs,
+    /// found with [`ListProbe::loaded_pattern`].
+    pub loaded_request: Option<&'static str>,
 }
 
 /// Where the game logs a list test's run.

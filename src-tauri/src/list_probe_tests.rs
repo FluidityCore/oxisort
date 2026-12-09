@@ -48,6 +48,7 @@ fn ran(dir: &Path, outcome: ProbeOutcome, seconds: u32) -> Ran {
         log: Some(dir.join("console.txt")),
         folder: Some(dir.to_path_buf()),
         dialog: None,
+        loaded: None,
     }
 }
 
@@ -315,6 +316,7 @@ fn bannerlord_watch<'a>(
         dir: logs,
         log_dir: Some(logs.to_path_buf()),
         since_ms: 0,
+        loaded: OnceCell::new(),
     }
 }
 
@@ -388,6 +390,7 @@ fn a_bannerlord_crash_ends_the_test_and_keeps_its_errors() {
         log: Some(log),
         folder: None,
         dialog: None,
+        loaded: None,
     };
     let report = report(&game, &probe, &ids, ran);
     assert_eq!(report.outcome, ProbeOutcome::Crashed);
@@ -436,6 +439,7 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
         dir: &dir,
         log_dir: None,
         since_ms: 0,
+        loaded: OnceCell::new(),
     };
     assert_eq!(watch.seen(), Seen::Nothing);
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
@@ -526,6 +530,7 @@ fn a_window_ends_the_test_as_a_crash_or_as_blocked_and_names_it() {
         log: Some(log),
         folder: None,
         dialog: Some("Safe Mode"),
+        loaded: None,
     };
     let report = report(&game, &probe, &[], ran);
     assert_eq!(report.dialog.as_deref(), Some("Safe Mode"));
@@ -581,6 +586,7 @@ fn a_bannerlord_report_names_the_modules_it_did_not_find_and_no_folder() {
         log: Some(log.clone()),
         folder: None,
         dialog: None,
+        loaded: None,
     };
     let report = report(&game, &probe, &ids, ran);
     assert_eq!(report.not_loaded, ["test.module"]);
@@ -695,8 +701,39 @@ fn a_rimworld_test_folder_lists_agent_bridge_last_and_once() {
     fs::remove_dir_all(base).unwrap();
 }
 
+/// Answers one connection per reply, in turn, as Agent Bridge's server would:
+/// a request without the token `secret` is refused. Returns its port.
+fn bridge_server(replies: Vec<&'static str>) -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    thread::spawn(move || {
+        for reply in replies {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0; 4096];
+            let read = std::io::Read::read(&mut stream, &mut request).unwrap();
+            let request = String::from_utf8_lossy(&request[..read]).to_lowercase();
+            let status = if request.contains("x-token: secret") {
+                "200 OK"
+            } else {
+                "401 Unauthorized"
+            };
+            let answer = format!(
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
+                reply.len()
+            );
+            std::io::Write::write_all(&mut stream, answer.as_bytes()).unwrap();
+        }
+    });
+    port
+}
+
+const BRIDGE_LOADING: &str = r#"{"ok":true,"result":{"programState":"Entry","loading":true}}"#;
+const BRIDGE_MENU: &str = r#"{"ok":true,"result":{"programState":"Entry"}}"#;
+/// Agent Bridge's `mods` with `fields: ["id"]`: the mods the game runs.
+const BRIDGE_MODS: &str = r#"{"ok":true,"result":[{"id":"ludeon.rimworld"},{"id":"test.mod"},{"id":"akseleron.agentbridge"}]}"#;
+
 #[test]
-fn rimworld_is_ready_when_the_shared_player_log_shows_agent_bridge_listening() {
+fn rimworld_is_ready_when_agent_bridge_says_the_game_reached_its_menu() {
     let base = sandbox("rimworld-ready");
     let (paths, mods) = rimworld_fixture(&base, true);
     let settings = GameSettings::default();
@@ -710,38 +747,33 @@ fn rimworld_is_ready_when_the_shared_player_log_shows_agent_bridge_listening() {
     let probe = rimworld.list_probe().unwrap();
     let dir = base.join("list-test");
     fs::create_dir_all(&dir).unwrap();
-    let player = base.join("RimWorld by Ludeon Studios/Logs/Player.log");
-    // A log from an earlier run is not this run's.
-    fs::write(&player, BRIDGE_READY).unwrap();
-    let hour_ago = std::time::SystemTime::now() - Duration::from_secs(3600);
-    fs::File::options()
-        .write(true)
-        .open(&player)
-        .and_then(|file| file.set_modified(hour_ago))
-        .unwrap();
     let watch = RunLog::new(&game, &dir, &probe);
-    assert_eq!(watch.seen(), Seen::Nothing);
+    let (variable, descriptor) = watch.descriptor().unwrap();
+    assert_eq!(variable, "RWB_DESCRIPTOR");
+    assert!(descriptor.starts_with(&dir), "in the test folder");
+    assert_eq!(watch.seen(), Seen::Nothing, "the server isn't up yet");
 
-    // The run's log, in the shared folder although the game runs in `dir`.
-    fs::write(
-        &player,
-        "Initializing engine\r\n[AgentBridge] consent pending\r\n",
-    )
-    .unwrap();
-    assert_eq!(
-        watch.seen(),
-        Seen::Nothing,
-        "Agent Bridge isn't listening yet"
-    );
+    // Its log line isn't the end: the server listens while mods still load.
+    let player = base.join("RimWorld by Ludeon Studios/Logs/Player.log");
     fs::write(&player, BRIDGE_READY).unwrap();
+    let port = bridge_server(vec![BRIDGE_MENU, BRIDGE_LOADING, BRIDGE_MENU, BRIDGE_MODS]);
+    let written = |token: &str| {
+        let text = format!(r#"{{"protocol":1,"port":{port},"token":"{token}","pid":1}}"#);
+        fs::write(&descriptor, text).unwrap();
+    };
+    written("not-the-token");
+    assert_eq!(watch.seen(), Seen::Nothing, "a refused question is a no");
+    written("secret");
+    assert_eq!(watch.seen(), Seen::Nothing, "still loading");
     assert_eq!(watch.seen(), Seen::Ready);
     assert_eq!(watch.path(), Some(player));
-    assert_eq!(outcome(&watch, Waited::Ready), ProbeOutcome::Loaded);
+    // Asked at once, before Oxisort closes the game.
+    assert_eq!(watch.loaded.get().map(String::as_str), Some(BRIDGE_MODS));
     fs::remove_dir_all(base).unwrap();
 }
 
 #[test]
-fn a_rimworld_report_cannot_name_unloaded_mods_because_the_game_doesnt_log_them() {
+fn a_rimworld_report_names_the_mods_agent_bridge_says_the_game_does_not_run() {
     let base = sandbox("rimworld-report");
     let (paths, mods) = rimworld_fixture(&base, true);
     let settings = GameSettings::default();
@@ -754,16 +786,47 @@ fn a_rimworld_report_cannot_name_unloaded_mods_because_the_game_doesnt_log_them(
     let probe = oxisort_rimworld::RimWorld.list_probe().unwrap();
     let log = base.join("Player.log");
     fs::write(&log, BRIDGE_READY).unwrap();
-    let ran = Ran {
-        outcome: ProbeOutcome::Loaded,
+    let ran = |outcome, loaded: Option<&str>| Ran {
+        outcome,
         seconds: 30,
-        log: Some(log),
+        log: Some(log.clone()),
         folder: Some(base.join("list-test")),
         dialog: None,
+        loaded: loaded.map(str::to_string),
     };
-    let report = report(&game, &probe, &["test.mod".into(), "gone.mod".into()], ran);
-    assert_eq!(report.outcome, ProbeOutcome::Loaded);
-    assert!(report.not_loaded.is_empty());
+    let ids = [
+        "ludeon.rimworld".to_string(),
+        "test.mod".into(),
+        "gone.mod".into(),
+    ];
+    let named = report(
+        &game,
+        &probe,
+        &ids,
+        ran(ProbeOutcome::Loaded, Some(BRIDGE_MODS)),
+    );
+    assert_eq!(named.not_loaded, ["gone.mod"]);
+    // Without its answer, or before the menu, the log can't say: none is named.
+    let unknown = report(&game, &probe, &ids, ran(ProbeOutcome::Loaded, None));
+    assert!(unknown.not_loaded.is_empty());
+    let refused = r#"{"ok":false,"error":"main thread did not answer"}"#;
+    let refused = report(
+        &game,
+        &probe,
+        &ids,
+        ran(ProbeOutcome::Loaded, Some(refused)),
+    );
+    assert!(
+        refused.not_loaded.is_empty(),
+        "an error isn't a game without mods"
+    );
+    let timed_out = report(
+        &game,
+        &probe,
+        &ids,
+        ran(ProbeOutcome::TimedOut, Some(BRIDGE_MODS)),
+    );
+    assert!(timed_out.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
 
@@ -798,6 +861,7 @@ fn a_report_leaves_out_the_errors_of_the_probe_mod_oxisort_added() {
         log: Some(log.clone()),
         folder: None,
         dialog: None,
+        loaded: None,
     };
     let report_for = |ids: &[&str]| {
         let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
