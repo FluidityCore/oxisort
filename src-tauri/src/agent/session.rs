@@ -68,11 +68,7 @@ impl Session {
             "set_active" => self.set_active(key, decode(args)?),
             "reorder" => self.reorder(key, decode::<Ids>(args)?.ids),
             "sort" => self.sort(key),
-            "validate" => Ok(json!({ "issues": mods::validate_order(
-                &self.state,
-                key,
-                &self.drafts[key].active,
-            )? })),
+            "validate" => self.validate(key),
             "save" => self.save(key),
             "test_list" => Ok(json!(
                 crate::list_probe::setup(&self.state, key)?.run(&self.drafts[key].active)?
@@ -219,6 +215,23 @@ impl Session {
         require_ids(&self.state, key, &draft.active)?;
         draft.active = mods::sort_order(&self.state, key, &draft.active)?;
         Ok(json!({ "active": draft.active, "saved": false }))
+    }
+
+    /// The draft's problems, and the ids it has active that no installed mod
+    /// has (the game skips those without a word, as the app's list warns).
+    fn validate(&self, key: &str) -> Result<Value, CommandError> {
+        let active = &self.drafts[key].active;
+        let installed: HashSet<String> = self.state.with_game(key, |game| {
+            game.mods.iter().map(|found| found.id.id.clone()).collect()
+        })?;
+        let not_installed: Vec<&String> = active
+            .iter()
+            .filter(|id| !installed.contains(*id))
+            .collect();
+        Ok(json!({
+            "issues": mods::validate_order(&self.state, key, active)?,
+            "not_installed": not_installed,
+        }))
     }
 
     fn status(&self, key: &str) -> Result<Value, CommandError> {
