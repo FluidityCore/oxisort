@@ -98,6 +98,7 @@ impl GameAdapter for Bannerlord {
                 // unexpectedly on previous session. Would you like to enable safe mode?"
                 prompt: &["Safe Mode"],
             },
+            log_prompt: None,
             // `[21:25:55.244] LoadWithFullPath  subModulePath = ..\..\Modules\SandBox/SubModule.xml `
             // names the folder, not the id. The game logs it for every module it
             // finds, listed or not, so a listed module missing here wasn't found.

@@ -766,3 +766,48 @@ fn a_rimworld_report_cannot_name_unloaded_mods_because_the_game_doesnt_log_them(
     assert!(report.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
+
+// ZombieBuddy 2.3.4 on 42.22.2, while it waits and once the user answered.
+const ZB_ASKED: &str = "LOG  : General      f:0> [ZB] Java mod approvals read from C:/Users/u/.zombie_buddy/mod_approvals.json: 47 mod(s)
+LOG  : General      f:0> Waiting for Java mods approval…
+LOG  : General      f:0> Loading Mods
+";
+const ZB_ANSWERED: &str = "LOG  : General      f:0> [ZB] Java mod approvals written to C:/Users/u/.zombie_buddy/mod_approvals.json: 55 mod(s)
+";
+
+#[test]
+fn a_zomboid_test_that_times_out_on_zombie_buddy_s_question_is_blocked_by_it() {
+    let base = sandbox("zomboid-asked");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let game = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = Zomboid.list_probe().unwrap();
+    let dir = base.join("list-test");
+    fs::create_dir_all(&dir).unwrap();
+    let watch = RunLog {
+        game: &game,
+        probe: &probe,
+        dir: &dir,
+        log_dir: None,
+        since_ms: 0,
+    };
+    fs::write(dir.join("console.txt"), ZB_ASKED).unwrap();
+    assert_eq!(
+        ending(&watch, Waited::TimedOut),
+        (
+            ProbeOutcome::Blocked,
+            Some("ZombieBuddy — Java mod approval")
+        )
+    );
+    assert_eq!(ending(&watch, Waited::Exited), (ProbeOutcome::Closed, None));
+    fs::write(dir.join("console.txt"), format!("{ZB_ASKED}{ZB_ANSWERED}")).unwrap();
+    assert_eq!(
+        ending(&watch, Waited::TimedOut),
+        (ProbeOutcome::TimedOut, None)
+    );
+    fs::remove_dir_all(base).unwrap();
+}

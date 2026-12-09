@@ -7,11 +7,20 @@
 
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{ListProbe, ProbeLog, ProbeMod, ProbeReady, ProbeWindows};
+use oxisort_core::{ListProbe, LogPrompt, ProbeLog, ProbeMod, ProbeReady, ProbeWindows};
 
 const MOD_ID: &str = "OxiAgentBridge";
 const MOD_INFO: &str = include_str!("../probe/mod.info");
 const LUA: &str = include_str!("../probe/OxiAgentBridge.lua");
+
+/// ZombieBuddy (the Java mod loader) asks to approve each new or updated mod
+/// JAR before the mods load, in a window of its own or inside the game's
+/// (2.3.4 on 42.22.2). The log says when it asks and when the answer is saved.
+const ZOMBIE_BUDDY_APPROVAL: LogPrompt = LogPrompt {
+    asked: r"^LOG\s*:\s*\w+\s+f:\d+>\s*Waiting for Java mods approval",
+    answered: r"\[ZB\] Java mod approvals written to ",
+    dialog: "ZombieBuddy — Java mod approval",
+};
 
 pub(crate) fn list_probe() -> ListProbe {
     let root = Path::new("mods").join(MOD_ID);
@@ -31,6 +40,7 @@ pub(crate) fn list_probe() -> ListProbe {
         log: ProbeLog::DataFile(PathBuf::from("console.txt")),
         crashed_pattern: None,
         windows: ProbeWindows::default(),
+        log_prompt: Some(ZOMBIE_BUDDY_APPROVAL),
         // e.g. `LOG  : Mod          f:0> loading ProjectALifeNPCs` (checked on 42.22.2).
         loaded_pattern: Some(r"^LOG\s*:\s*Mod\s+f:\d+>\s*loading (.+?)\s*$"),
         // Java mods log it themselves, at any level (checked on 42.22.2), e.g.

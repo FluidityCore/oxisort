@@ -236,15 +236,13 @@ pub fn run(
     let started = Instant::now();
     let managed = managed.unwrap_or_default();
     let waited = launch_and_wait(game, &managed, &paths, ids, &watch, timeout)?;
+    let (outcome, dialog) = ending(&watch, waited);
     let ran = Ran {
-        outcome: outcome(&watch, waited),
+        outcome,
         seconds: u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX),
         log: watch.path(),
         folder,
-        dialog: match waited {
-            Waited::Window(stopper) => Some(stopper.title),
-            _ => None,
-        },
+        dialog,
     };
     Ok(report(game, &probe, ids, ran))
 }
@@ -311,6 +309,20 @@ impl GameProcess {
                 .image
                 .as_deref()
                 .is_some_and(|image| owner.image.eq_ignore_ascii_case(image))
+    }
+}
+
+/// How the run ended, and the question it stopped at: a window, or one the
+/// log shows the game still waited on when the time ran out.
+fn ending(watch: &RunLog, waited: Waited) -> (ProbeOutcome, Option<&'static str>) {
+    let outcome = outcome(watch, waited);
+    match waited {
+        Waited::Window(stopper) => (outcome, Some(stopper.title)),
+        _ if outcome == ProbeOutcome::TimedOut => match watch.unanswered() {
+            Some(dialog) => (ProbeOutcome::Blocked, Some(dialog)),
+            None => (outcome, None),
+        },
+        _ => (outcome, None),
     }
 }
 
@@ -412,6 +424,26 @@ impl<'a> RunLog<'a> {
         } else {
             Seen::Nothing
         }
+    }
+
+    /// The question the log shows the game asked last and no answer after it.
+    fn unanswered(&self) -> Option<&'static str> {
+        let prompt = self.probe.log_prompt?;
+        let content = self.path().and_then(|log| read_log(self.game, &log))?;
+        let last = |pattern: &str| {
+            let regex = RegexBuilder::new(pattern)
+                .multi_line(true)
+                .case_insensitive(true)
+                .build()
+                .ok()?;
+            regex
+                .find_iter(&content.text)
+                .last()
+                .map(|found| found.start())
+        };
+        let asked = last(prompt.asked)?;
+        let answered = last(prompt.answered).is_some_and(|answered| answered > asked);
+        (!answered).then_some(prompt.dialog)
     }
 
     /// Whether the probe mod wrote its file, for games that say it that way.

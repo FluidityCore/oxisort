@@ -24,6 +24,7 @@ pub(crate) fn list_probe() -> ListProbe {
         log: ProbeLog::NewestInLogDir(r"(?i)^Player\.log$"),
         crashed_pattern: None,
         windows: ProbeWindows::default(),
+        log_prompt: None,
         loaded_pattern: None,
         disabled_patterns: &[],
     }
