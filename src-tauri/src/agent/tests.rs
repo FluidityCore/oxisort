@@ -839,3 +839,11 @@ fn workshop_tools_refuse_items_that_are_not_on_the_workshop_before_asking_steam(
             .exists()
     );
 }
+
+#[test]
+fn validate_names_the_active_mods_that_are_not_installed() {
+    let fixture = Fixture::new();
+    fs::write(&fixture.active, xml(&[A, "test.mod.gone", B])).unwrap();
+    let validation = fixture.call("validate", json!({}));
+    assert_eq!(validation["not_installed"], json!(["test.mod.gone"]));
+}
