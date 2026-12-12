@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 
 use crate::todds::orphans::has_extension;
 
-/// The texture files todds writes: kept when a mod is cleared out.
+/// The texture files todds writes: kept when a mod of a game whose textures it
+/// optimizes is cleared out.
 pub const DDS: &str = "dds";
 
 /// What to remove from `dir` to leave only the files with extension `keep`
@@ -47,19 +48,26 @@ fn holds_file(dir: &Path, wanted: &str) -> io::Result<bool> {
     Ok(false)
 }
 
-/// Moves to the recycle bin everything in `dir` but the `.dds` files.
-pub fn trash_keeping_dds(dir: &Path) -> io::Result<()> {
-    remove_keeping_dds(dir, |paths| {
+/// Moves to the recycle bin everything in `dir`, but the `.dds` files when `keep_dds`.
+pub fn trash_contents(dir: &Path, keep_dds: bool) -> io::Result<()> {
+    remove_contents(dir, keep_dds, |paths| {
         trash::delete_all(paths).map_err(io::Error::other)
     })
 }
 
-/// Hands what `dir` holds but `.dds` files to `remove`.
-pub fn remove_keeping_dds(
+/// Hands what `dir` holds to `remove`, but the `.dds` files when `keep_dds`.
+pub fn remove_contents(
     dir: &Path,
+    keep_dds: bool,
     remove: impl FnOnce(Vec<PathBuf>) -> io::Result<()>,
 ) -> io::Result<()> {
-    let doomed = removable_keeping(dir, DDS)?;
+    let doomed = if keep_dds {
+        removable_keeping(dir, DDS)?
+    } else {
+        fs::read_dir(dir)?
+            .map(|entry| Ok(entry?.path()))
+            .collect::<io::Result<_>>()?
+    };
     if doomed.is_empty() {
         return Ok(());
     }
@@ -140,6 +148,16 @@ mod tests {
         }
     }
 
+    fn remove_all(paths: Vec<PathBuf>) -> io::Result<()> {
+        paths.iter().try_for_each(|path| {
+            if path.is_dir() {
+                fs::remove_dir_all(path)
+            } else {
+                fs::remove_file(path)
+            }
+        })
+    }
+
     fn relative(temp: &Temp, paths: Vec<PathBuf>) -> Vec<String> {
         let mut names: Vec<String> = paths
             .iter()
@@ -190,16 +208,7 @@ mod tests {
         ] {
             temp.file(file);
         }
-        remove_keeping_dds(&temp.0, |paths| {
-            paths.iter().try_for_each(|path| {
-                if path.is_dir() {
-                    fs::remove_dir_all(path)
-                } else {
-                    fs::remove_file(path)
-                }
-            })
-        })
-        .expect("cleared");
+        remove_contents(&temp.0, true, remove_all).expect("cleared");
         assert!(temp.0.join("Textures").join("a.dds").is_file());
         assert!(!temp.0.join("Textures").join("a.png").exists());
         assert!(!temp.0.join("About").exists());
@@ -207,10 +216,21 @@ mod tests {
     }
 
     #[test]
+    fn clearing_a_mod_without_keeping_textures_leaves_nothing() {
+        let temp = Temp::new("all");
+        for file in ["42/mod.info", "42/media/textures/a.dds", "poster.png"] {
+            temp.file(file);
+        }
+        remove_contents(&temp.0, false, remove_all).expect("cleared");
+        assert!(temp.0.is_dir());
+        assert_eq!(fs::read_dir(&temp.0).expect("readable").count(), 0);
+    }
+
+    #[test]
     fn a_mod_with_only_dds_files_has_nothing_to_remove() {
         let temp = Temp::new("only");
         temp.file("Textures/a.dds");
-        let removed = remove_keeping_dds(&temp.0, |_| Err(io::Error::other("nothing to do")));
+        let removed = remove_contents(&temp.0, true, |_| Err(io::Error::other("nothing to do")));
         assert!(removed.is_ok());
     }
 

@@ -21,7 +21,7 @@ use crate::steamcmd::job::{DownloadJob, ItemState};
 
 pub(crate) use self::steam::blocking;
 pub use self::steam::{
-    convert_to_local, convert_to_workshop, delete_and_unsubscribe, delete_keeping_dds, resubscribe,
+    clear_out, convert_to_local, convert_to_workshop, delete_and_unsubscribe, resubscribe,
 };
 
 /// A mod an action couldn't be done to.
