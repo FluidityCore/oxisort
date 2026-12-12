@@ -3,6 +3,7 @@
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
+use oxisort_core::ArchivedLogs;
 use oxisort_core::{
     AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, ListProbe,
     LogRules, ProbeLog, ProbeReady, ProbeWindows, RemoteVersion, RuleSet, ScanReport, SortRules,
@@ -75,6 +76,17 @@ impl GameAdapter for Bannerlord {
         &["txt", "log"]
     }
 
+    /// Mods' logs in `Configs/ModLogs`; seen on v1.4.8: `butterlib<date>.txt`,
+    /// `default<date>.log`, `trace<date>.txt` and `Diplomacy<date>.log`.
+    fn archived_logs(&self, paths: &GamePaths) -> Option<ArchivedLogs> {
+        Some(ArchivedLogs {
+            dir: paths.config_dir.as_deref()?.join("ModLogs"),
+            depth: 1,
+            // Every `.txt` and `.log` file there.
+            names: ".",
+        })
+    }
+
     /// No probe module: the list goes on the command line and the run's
     /// `rgl_log_<pid>.txt` says what loaded and when the main menu showed up
     /// (lines seen in real logs, game v1.4.8).
@@ -121,6 +133,11 @@ impl GameAdapter for Bannerlord {
                     pattern: r"Unable to find item to add dependency",
                 },
             ],
+            // `rgl_log` lines carry no level: the generic words mark them. The
+            // logs in `Configs/ModLogs` tag each line after its time and source,
+            // `[2026-11-17T20:37:57.8768972-05:00] [Some.Source] [ERR]: …`.
+            error_level: Some(r"\]\s*\[(?:ERR|FTL)\]:|exception|error"),
+            warning_level: Some(r"\]\s*\[WRN\]:|warning"),
             mod_problems: &[
                 r"duplicate key sequence",
                 r"Unable to find item to add dependency",
@@ -274,6 +291,16 @@ mod tests {
         let docs = PathBuf::from("Documents").join("Mount and Blade II Bannerlord");
         let paths = crate::paths_for_game("game".into(), Some(docs.join("Configs")));
         assert_eq!(Bannerlord.saves_dir(&paths), Some(docs.join("Game Saves")));
+    }
+
+    #[test]
+    fn mod_logs_are_listed_from_the_configs_folder() {
+        let configs = PathBuf::from("Documents").join("Configs");
+        let paths = crate::paths_for_game("game".into(), Some(configs.clone()));
+        let logs = Bannerlord.archived_logs(&paths).expect("a Configs folder");
+        assert_eq!((logs.dir, logs.depth), (configs.join("ModLogs"), 1));
+        let no_configs = crate::paths_for_game("game".into(), None);
+        assert_eq!(Bannerlord.archived_logs(&no_configs), None);
     }
 
     #[test]

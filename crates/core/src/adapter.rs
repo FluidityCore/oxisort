@@ -32,9 +32,10 @@ pub struct CrashFiles {
     pub prefix: &'static str,
 }
 
-/// Older sessions' logs a game moves out of its log folder: the files
-/// `depth` folder levels below `dir` whose names match `names` and have one
-/// of the log extensions.
+/// Logs a game keeps in a folder of their own, such as older sessions' logs
+/// it moves out of its log folder or mods' logs: the files `depth` folder
+/// levels below `dir` whose names match `names` and have one of the log
+/// extensions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArchivedLogs {
     pub dir: PathBuf,
@@ -355,7 +356,7 @@ pub trait GameAdapter: Send + Sync {
     fn crash_files(&self, _paths: &GamePaths) -> Option<CrashFiles> {
         None
     }
-    /// Older sessions' logs the game keeps outside [`Self::log_dir`], if any.
+    /// Older sessions' or mods' logs the game keeps outside [`Self::log_dir`], if any.
     fn archived_logs(&self, _paths: &GamePaths) -> Option<ArchivedLogs> {
         None
     }
