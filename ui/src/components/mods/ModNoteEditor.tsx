@@ -37,7 +37,7 @@ export function ModNoteEditor({ note = NO_NOTE, onChange }: ModNoteEditorProps) 
     >
       <h3 className="text-xs font-medium">{t("mods.notes.title")}</h3>
       <ColorPicker color={note.color} onPick={(color) => change({ color })} />
-      <Tags tags={note.tags} onChange={(tags) => change({ tags })} />
+      <Tags tags={note.tags} onChange={(update) => change({ tags: update(latest.current.tags) })} />
       <Comment
         key={note.comment}
         comment={note.comment}
@@ -75,13 +75,15 @@ function ColorPicker(props: { color: string | null; onPick: (color: string | nul
   );
 }
 
-function Tags(props: { tags: string[]; onChange: (tags: string[]) => void }) {
+/** `onChange` gets how to change the tags, applied to the latest ones: a tag added right after
+ * another, before the first is saved, must not drop it. */
+function Tags(props: { tags: string[]; onChange: (update: (tags: string[]) => string[]) => void }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState("");
   const add = () => {
     const tag = draft.trim();
     setDraft("");
-    if (tag && !props.tags.includes(tag)) props.onChange([...props.tags, tag]);
+    if (tag) props.onChange((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
   };
   return (
     <div className="flex flex-col gap-1">
@@ -92,7 +94,7 @@ function Tags(props: { tags: string[]; onChange: (tags: string[]) => void }) {
             <button
               type="button"
               aria-label={t("mods.notes.removeTag", { tag })}
-              onClick={() => props.onChange(props.tags.filter((other) => other !== tag))}
+              onClick={() => props.onChange((tags) => tags.filter((other) => other !== tag))}
             >
               <X />
             </button>
