@@ -42,6 +42,7 @@
   "databases": {
     "title": "Базы данных",
     "description": "База Workshop называет отсутствующие моды и ссылается на их страницы в Workshop. Это Steam Workshop Database от RimSort (CC0); скачивается по вашему запросу.",
+    "noneForGame": "Для этой игры нет баз данных для скачивания.",
     "status": "База Workshop: {{status}}",
     "checking": "проверка…",
     "update": "Обновить базу Workshop",

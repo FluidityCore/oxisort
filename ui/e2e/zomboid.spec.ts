@@ -91,6 +91,17 @@ test("the file conflicts dialog shows which active mod's copy the game uses", as
   await expect(row).toContainText("over TestPzA");
 });
 
+test("Project Zomboid has no type filter, since its mods don't say whether they have code", async ({
+  app,
+}) => {
+  const page = app.page;
+  await openZomboid(app);
+  await page.getByTestId("active-list").getByRole("button", { name: "More filters" }).click();
+  const panel = page.getByRole("dialog", { name: "Filters" });
+  await expect(panel.getByRole("group", { name: "Tags", exact: true })).toBeVisible();
+  await expect(panel.getByRole("group", { name: "Type", exact: true })).toHaveCount(0);
+});
+
 test("RimWorld lists no file conflicts", async ({ app }) => {
   const item = await menuItem(app.page, "Mods", "Check for mod updates");
   await expect(item).toBeVisible();

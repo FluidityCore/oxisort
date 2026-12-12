@@ -35,6 +35,9 @@ pub struct GameInfo {
     pub mod_portal: bool,
     /// How the game names a mod's manifest and id, for the UI's wording.
     pub terms: GameTerms,
+    /// The databases the game has its own source for; Settings shows the
+    /// others only once the user gives them a source.
+    pub databases: Vec<Database>,
 }
 
 impl GameInfo {
@@ -56,6 +59,7 @@ impl GameInfo {
             fixed_order: adapter.game_decides_order(&[]).is_some(),
             mod_portal: adapter.has_mod_portal(),
             terms: adapter.terms(),
+            databases: Database::offered_by(adapter),
         }
     }
 }

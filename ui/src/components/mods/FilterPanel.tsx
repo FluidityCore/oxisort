@@ -18,6 +18,8 @@ import {
 type FilterPanelProps = {
   /** Every tag in use, to choose from. */
   tags: string[];
+  /** Whether the game says which mods have code; without it there is no type filter. */
+  types: boolean;
   filter: ModFilter;
   onChange: (filter: ModFilter) => void;
 };
@@ -26,7 +28,7 @@ const TYPES: TypeFilter[] = ["all", "code", "data"];
 const TAG_MODES: TagMode[] = ["any", "all"];
 
 /** The advanced filters (type, tags, color) and whether filtered mods hide or dim, in a popover. */
-export function FilterPanel({ tags, filter, onChange }: FilterPanelProps) {
+export function FilterPanel({ tags, types, filter, onChange }: FilterPanelProps) {
   const { t } = useTranslation();
   const active = panelFilterCount(filter);
   return (
@@ -43,7 +45,7 @@ export function FilterPanel({ tags, filter, onChange }: FilterPanelProps) {
         </Button>
       </PopoverTrigger>
       <PopoverContent aria-label={t("mods.filter.panel.title")} className="flex flex-col gap-3">
-        <TypeSection filter={filter} onChange={onChange} />
+        {types && <TypeSection filter={filter} onChange={onChange} />}
         <TagsSection tags={tags} filter={filter} onChange={onChange} />
         <ColorSection filter={filter} onChange={onChange} />
         <DisplaySection filter={filter} onChange={onChange} />

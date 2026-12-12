@@ -98,14 +98,14 @@ const GAME_PAGES = ["Folders", "Game", "Sorting", "Databases"];
  * Opens a page of the open Settings dialog from its sidebar, by its exact name.
  * The pages are Appearance and Application (General); SteamCMD and
  * Textures (Tools); and Folders, Game, Sorting and Databases,
- * which the sidebar lists under each game, so those are RimWorld's.
+ * which the sidebar lists under each game, so those are `game`'s.
  */
-export async function settingsTab(page: Page, name: string): Promise<void> {
+export async function settingsTab(page: Page, name: string, game = "RimWorld"): Promise<void> {
   const nav = settingsDialog(page).getByRole("navigation");
-  const rimworld = nav
+  const group = nav
     .locator(":scope > div")
-    .filter({ has: page.getByRole("heading", { name: "RimWorld", exact: true }) });
-  const scope = GAME_PAGES.includes(name) ? rimworld : nav;
+    .filter({ has: page.getByRole("heading", { name: game, exact: true }) });
+  const scope = GAME_PAGES.includes(name) ? group : nav;
   await scope.getByRole("button", { name, exact: true }).click();
 }
 

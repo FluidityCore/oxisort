@@ -1347,6 +1347,11 @@ export type GameInfo_Deserialize = {
 	mod_portal: boolean,
 	/**  How the game names a mod's manifest and id, for the UI's wording. */
 	terms: GameTerms_Deserialize,
+	/**
+	 *  The databases the game has its own source for; Settings shows the
+	 *  others only once the user gives them a source.
+	 */
+	databases: Database[],
 };
 
 /**  What the UI shows to identify a game. */
@@ -1376,6 +1381,11 @@ export type GameInfo_Serialize = {
 	mod_portal: boolean,
 	/**  How the game names a mod's manifest and id, for the UI's wording. */
 	terms: GameTerms_Serialize,
+	/**
+	 *  The databases the game has its own source for; Settings shows the
+	 *  others only once the user gives them a source.
+	 */
+	databases: Database[],
 };
 
 /**  Where a game and its mods live on disk. */

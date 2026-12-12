@@ -42,6 +42,7 @@
   "databases": {
     "title": "データベース",
     "description": "Workshopデータベースは、不足しているMODの名前とWorkshopページへのリンクを提供します。RimSortのSteam Workshop Database（CC0）で、操作したときにダウンロードされます。",
+    "noneForGame": "このゲームにはダウンロードできるデータベースがありません。",
     "status": "Workshopデータベース：{{status}}",
     "checking": "確認中…",
     "update": "Workshopデータベースを更新",

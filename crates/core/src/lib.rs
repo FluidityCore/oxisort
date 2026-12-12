@@ -18,11 +18,12 @@ mod validate;
 #[cfg(test)]
 mod test_support;
 
+pub use adapter::GameTerms;
 pub use adapter::{
     AdapterError, CatalogMod, ConfigReset, CrashFiles, FileFilter, GameAdapter, GamePaths,
-    GameTerms, InstanceData, KnownIssue, ListProbe, LogRules, ModRoot, OfficialContent, ProbeLog,
-    ProbeMod, ProbeReady, ProbeWindows, RemoteVersion, Replacement, SaveFolders, ScanIssue,
-    ScanIssueKind, ScanReport, SearchLayout,
+    InstanceData, KnownIssue, ListProbe, LogRules, ModRoot, OfficialContent, ProbeLog, ProbeMod,
+    ProbeReady, ProbeWindows, RemoteVersion, Replacement, SaveFolders, ScanIssue, ScanIssueKind,
+    ScanReport, SearchLayout,
 };
 pub use conflicts::{FileConflict, file_conflicts};
 pub use dependencies::inactive_dependencies;

@@ -42,6 +42,7 @@
   "databases": {
     "title": "데이터베이스",
     "description": "Workshop 데이터베이스는 누락된 모드의 이름과 Workshop 페이지 링크를 제공합니다. RimSort의 Steam Workshop Database(CC0)이며 요청할 때 다운로드됩니다.",
+    "noneForGame": "이 게임에는 다운로드할 데이터베이스가 없습니다.",
     "status": "Workshop 데이터베이스: {{status}}",
     "checking": "확인 중…",
     "update": "Workshop 데이터베이스 업데이트",
