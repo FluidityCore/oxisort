@@ -47,7 +47,9 @@ test.describe("when Steam unsubscribes", () => {
     await expect(app.page.getByTestId("unsubscribe-list")).toHaveCount(0);
 
     await unsubscribe(app, WORKSHOP);
-    await expect(app.page.getByText("Steam will remove them shortly")).toBeVisible();
+    await expect(
+      app.page.getByText("Unsubscribed from 1 mod. Steam will remove it shortly."),
+    ).toBeVisible();
     expect(await steamHelperArgs(app.sandbox)).toEqual([
       "--steam-unsubscribe",
       "294100",
