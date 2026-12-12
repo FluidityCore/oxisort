@@ -117,12 +117,25 @@ fn scan_mod(candidate: &Candidate, game_version: Option<&str>) -> Result<Mod, Sc
     Ok(to_mod(info, candidate, layout))
 }
 
+/// The `poster` file of the mod in `dir`. Like `mod.info`, it is looked for
+/// in the version folder in use, then in `common/`, so a poster named in
+/// `common/mod.info` may sit in `42/`. Build 41 keeps it next to `mod.info`.
+fn poster_file(dir: &Path, layout: &Layout, poster: &str) -> Option<PathBuf> {
+    let folders = match &layout.version_dir {
+        Some(version) => vec![dir.join(version), dir.join("common")],
+        None => vec![layout.manifest_dir.clone()],
+    };
+    folders
+        .into_iter()
+        .map(|folder| folder.join(poster))
+        .find(|path| path.is_file())
+}
+
 fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
     let preview = info
         .poster
-        .as_ref()
-        .map(|poster| layout.manifest_dir.join(poster))
-        .filter(|path| path.is_file());
+        .as_deref()
+        .and_then(|poster| poster_file(&candidate.dir, &layout, poster));
     let java_jar = info
         .java_jar_file
         .as_deref()
