@@ -49,14 +49,16 @@
     "resubscribe": {
       "menu": "再購読…",
       "title_other": "{{count}}個のMODを再購読しますか？",
-      "description": "Steamで購読を解除してから再度購読し、最初からダウンロードし直します。先にフォルダーの中身が消去されますが、.ddsテクスチャは残ります。",
+      "description": "Steamで購読を解除してから再度購読し、最初からダウンロードし直します。先にフォルダーの中身が消去されます。",
+      "descriptionKeepDds": "Steamで購読を解除してから再度購読し、最初からダウンロードし直します。先にフォルダーの中身が消去されますが、.ddsテクスチャは残ります。",
       "confirm": "再購読",
       "done_other": "{{count}}個のMODを再購読しました。Steamがダウンロード中です。"
     },
     "redownload": {
       "menu": "SteamCMDで再ダウンロード…",
       "title_other": "{{count}}個のMODをSteamCMDで再ダウンロードしますか？",
-      "description": ".ddsテクスチャ以外のファイルがゴミ箱に移動され、SteamCMDが再度ダウンロードします。",
+      "description": "ファイルがゴミ箱に移動され、SteamCMDが再度ダウンロードします。",
+      "descriptionKeepDds": ".ddsテクスチャ以外のファイルがゴミ箱に移動され、SteamCMDが再度ダウンロードします。",
       "confirm": "再ダウンロード"
     },
     "toLocal": {

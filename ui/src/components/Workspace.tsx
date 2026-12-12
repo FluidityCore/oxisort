@@ -159,6 +159,7 @@ export function Workspace(props: WorkspaceProps) {
     modOptions: {
       steamcmdItems: modOptions.steamcmdItems,
       steam: steamcmd.supported,
+      textures: textures.supported,
       onOption: modOptions.request,
     },
   };
@@ -276,7 +277,12 @@ export function Workspace(props: WorkspaceProps) {
         mods={state.mods}
         active={state.active}
       />
-      <ModOptionsDialog options={modOptions} mods={state.mods} active={state.active} />
+      <ModOptionsDialog
+        options={modOptions}
+        mods={state.mods}
+        active={state.active}
+        textures={textures.supported}
+      />
       <CleanTexturesDialog run={textures} mods={state.mods} />
     </>
   );

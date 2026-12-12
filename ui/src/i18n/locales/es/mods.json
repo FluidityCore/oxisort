@@ -67,7 +67,8 @@
       "title_one": "¿Volver a suscribirse a este mod?",
       "title_other": "¿Volver a suscribirse a {{count}} mods?",
       "title_many": "¿Volver a suscribirse a {{count}} mods?",
-      "description": "Steam cancela la suscripción y se suscribe de nuevo, así los descarga otra vez. Antes se vacían sus carpetas, conservando solo las texturas .dds.",
+      "description": "Steam cancela la suscripción y se suscribe de nuevo, así los descarga otra vez. Antes se vacían sus carpetas.",
+      "descriptionKeepDds": "Steam cancela la suscripción y se suscribe de nuevo, así los descarga otra vez. Antes se vacían sus carpetas, conservando solo las texturas .dds.",
       "confirm": "Volver a suscribirse",
       "done_one": "Te suscribiste de nuevo a {{count}} mod. Steam lo está descargando.",
       "done_other": "Te suscribiste de nuevo a {{count}} mods. Steam los está descargando.",
@@ -78,7 +79,8 @@
       "title_one": "¿Volver a descargar este mod con SteamCMD?",
       "title_other": "¿Volver a descargar {{count}} mods con SteamCMD?",
       "title_many": "¿Volver a descargar {{count}} mods con SteamCMD?",
-      "description": "Sus archivos, salvo las texturas .dds, se mueven a la papelera de reciclaje y SteamCMD los descarga otra vez.",
+      "description": "Sus archivos se mueven a la papelera de reciclaje y SteamCMD los descarga otra vez.",
+      "descriptionKeepDds": "Sus archivos, salvo las texturas .dds, se mueven a la papelera de reciclaje y SteamCMD los descarga otra vez.",
       "confirm": "Volver a descargar"
     },
     "toLocal": {
