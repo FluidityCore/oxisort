@@ -18,6 +18,7 @@ import type { InactiveSort, StatsById } from "@/lib/modSort";
 import { recentMark } from "@/lib/recentUpdates";
 import type { TranslationNames } from "@/lib/translations";
 import type { Divider, IssuesById, ModsById, NotesById } from "@/lib/types";
+import type { SavedMods } from "@/lib/lastSave";
 import { rowsOf, visibleRows, type ActiveRow } from "@/state/dividers";
 import type { ListName, SelectMode } from "@/state/modListReducer";
 
@@ -39,8 +40,8 @@ export type ModListPanelProps = {
   mods: ModsById;
   /** The user's color, tags and comment per mod. */
   notes: NotesById;
-  /** Ids of the mods of the latest save, when it is compared with the list. */
-  lastSave?: ReadonlySet<string>;
+  /** The mods of the latest save, when it is compared with the list. */
+  lastSave?: SavedMods;
   /** Narrows the list to these mods, as a filter would. */
   onlyIds?: ReadonlySet<string>;
   /** Set only for the active list, the one that has dividers. */

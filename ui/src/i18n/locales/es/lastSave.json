@@ -2,6 +2,8 @@
   "mark": {
     "new": "nuevo",
     "newTitle": "Activo, pero no estaba en la última partida",
+    "changed": "otra versión",
+    "changedTitle": "Activo, pero la última partida tiene otra versión",
     "inSave": "en la última partida",
     "inSaveTitle": "Inactivo, pero estaba en la última partida"
   },

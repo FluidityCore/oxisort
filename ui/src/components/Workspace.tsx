@@ -35,7 +35,7 @@ import type { ToddsRun } from "@/hooks/useToddsRun";
 import type { UserRulesEditor } from "@/hooks/useUserRules";
 import { useUnsubscribeMods } from "@/hooks/useUnsubscribeMods";
 import { rulesForMod } from "@/lib/communityRules";
-import { savedDifferences } from "@/lib/lastSave";
+import { savedDifferences, type SavedMods } from "@/lib/lastSave";
 import { isDeletable, modsOf } from "@/lib/modActions";
 import { describeError, groupIssues } from "@/lib/messages";
 import { ignoreEntry } from "@/lib/userRules";
@@ -63,8 +63,8 @@ type WorkspaceProps = {
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;
-  /** Ids of the mods of the latest save, when the list is compared with it. */
-  lastSave: ReadonlySet<string> | null;
+  /** The mods of the latest save, when the list is compared with it. */
+  lastSave: SavedMods | null;
   /** How many days back a mod counts as recently updated. */
   recentDays: number;
   /** Mods the last update check found a newer Workshop version of. */
@@ -136,7 +136,7 @@ export function Workspace(props: WorkspaceProps) {
     selection,
     translations,
     onSelect: selectRow,
-    lastSave: save.ids,
+    lastSave: save.mods,
     onlyIds: intersection(save.onlyIds, recent.onlyIds),
   };
 
@@ -285,7 +285,7 @@ function intersection(a?: ReadonlySet<string>, b?: ReadonlySet<string>) {
 }
 
 /** The latest save's mods, how many of the list's differ from them, and the filter to those. */
-function useLastSaveView(state: ReadyState, ids: ReadonlySet<string> | null) {
+function useLastSaveView(state: ReadyState, saved: SavedMods | null) {
   const [only, setOnly] = useState(false);
   const { active, inactive, mods } = state;
   const differences = useMemo(
@@ -293,13 +293,13 @@ function useLastSaveView(state: ReadyState, ids: ReadonlySet<string> | null) {
       savedDifferences(
         active.filter((id) => id in mods),
         inactive,
-        ids ?? undefined,
+        saved ?? undefined,
       ),
-    [active, inactive, mods, ids],
+    [active, inactive, mods, saved],
   );
   const filtering = only && differences.size > 0;
   return {
-    ids: ids ?? undefined,
+    mods: saved ?? undefined,
     onlyIds: filtering ? differences : undefined,
     counter:
       differences.size > 0

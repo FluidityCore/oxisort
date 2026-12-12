@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { commands } from "@/bindings";
+import type { SavedMods } from "@/lib/lastSave";
 import type { ScanResult } from "@/lib/types";
 
 export type LastSave = {
-  /** Ids of the mods the latest save was made with; `null` while off or if the game has no save. */
-  ids: ReadonlySet<string> | null;
+  /** The mods the latest save was made with; `null` while off or if the game has no save. */
+  mods: SavedMods | null;
   /** Turns the comparison on or off after the setting was saved. */
   setEnabled: (enabled: boolean) => void;
 };
@@ -16,7 +17,7 @@ export type LastSave = {
  */
 export function useLastSave(gameId: string, scan: ScanResult | null): LastSave {
   const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [ids, setIds] = useState<ReadonlySet<string> | null>(null);
+  const [mods, setMods] = useState<SavedMods | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -33,12 +34,13 @@ export function useLastSave(gameId: string, scan: ScanResult | null): LastSave {
     let current = true;
     void commands.latestSaveMods(gameId).then((result) => {
       if (!current) return;
-      setIds(result.status === "ok" && result.data ? new Set(result.data) : null);
+      const save = result.status === "ok" ? result.data : null;
+      setMods(save ? { ids: new Set(save.ids), changed: new Set(save.changed) } : null);
     });
     return () => {
       current = false;
     };
   }, [gameId, enabled, scan]);
 
-  return { ids: enabled && scan ? ids : null, setEnabled };
+  return { mods: enabled && scan ? mods : null, setEnabled };
 }

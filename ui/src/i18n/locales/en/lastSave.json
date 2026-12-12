@@ -2,6 +2,8 @@
   "mark": {
     "new": "new",
     "newTitle": "Active, but not in the latest save",
+    "changed": "other version",
+    "changedTitle": "Active, but the latest save has another version of it",
     "inSave": "in last save",
     "inSaveTitle": "Inactive, but it was in the latest save"
   },

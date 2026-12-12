@@ -482,8 +482,8 @@ export const commands = {
 	openWorkshopChangelog: (gameId: string, modId: string) => typedError<null, CommandError>(__TAURI_INVOKE("open_workshop_changelog", { gameId, modId })),
 	/**  Saves whether the list marks the mods that differ from the latest saved game. */
 	setCompareLastSave: (gameId: string, enabled: boolean) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_compare_last_save", { gameId, enabled })),
-	/**  The mod ids of the game's latest saved game, or `None` if it has no saves. */
-	latestSaveMods: (gameId: string) => typedError<string[] | null, CommandError>(__TAURI_INVOKE("latest_save_mods", { gameId })),
+	/**  The mods of the game's latest saved game, or `None` if it has no saves. */
+	latestSaveMods: (gameId: string) => typedError<LatestSave | null, CommandError>(__TAURI_INVOKE("latest_save_mods", { gameId })),
 	/**
 	 *  The latest save that loads its own mod list when continued, named from the
 	 *  saves folder, if that list isn't the one a launch would use; `None` otherwise.
@@ -1677,6 +1677,14 @@ export type ItemStatus_Serialize = {
 export type KnownIssue = {
 	id: string,
 	pattern: string,
+};
+
+/**  The mods of a game's latest saved game. */
+export type LatestSave = {
+	/**  Ids in the order the save lists them. */
+	ids: string[],
+	/**  The ids the save has with another version than the installed mod's. */
+	changed: string[],
 };
 
 export type LinkedList = LinkedList_Serialize | LinkedList_Deserialize;

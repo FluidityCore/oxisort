@@ -2,6 +2,7 @@
 //! loads its own list in step with the launched one.
 
 use oxisort_core::{GameAdapter, GamePaths, Mod, SaveFolders};
+use serde::Serialize;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -124,19 +125,30 @@ fn has_extension(path: &Path, extensions: &[&str]) -> bool {
         })
 }
 
-/// Mod ids of the game's latest save, in the order the save lists them.
+/// The mods of a game's latest saved game.
+#[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
+pub struct LatestSave {
+    /// Ids in the order the save lists them.
+    pub ids: Vec<String>,
+    /// The ids the save has with another version than the installed mod's.
+    pub changed: Vec<String>,
+}
+
+/// The mods of the game's latest save, compared with the installed `mods`.
 /// `None` if there is no save.
 pub fn latest_save_mods(
     paths: &GamePaths,
     adapter: &dyn GameAdapter,
-) -> Result<Option<Vec<String>>, CommandError> {
+    mods: &[Mod],
+) -> Result<Option<LatestSave>, CommandError> {
     let Some(path) = latest_mod_list(paths, adapter) else {
         return Ok(None);
     };
-    Ok(Some(canonical_ids(
-        adapter,
-        &read_save_list(&path, adapter)?,
-    )))
+    let bytes = read_bytes(&path)?;
+    Ok(Some(LatestSave {
+        ids: canonical_ids(adapter, &adapter.parse_save_list(&bytes)?),
+        changed: canonical_ids(adapter, &adapter.save_version_changes(&bytes, mods)),
+    }))
 }
 
 /// The latest save that loads its own mod list when continued, named from the
@@ -188,9 +200,11 @@ fn save_name(dir: &Path, list: &Path) -> String {
 /// Mod ids of the save (or save's list file) at `path`, as the file lists them.
 /// Read as bytes: some games' saves are binary.
 pub fn read_save_list(path: &Path, adapter: &dyn GameAdapter) -> Result<Vec<String>, CommandError> {
-    let bytes = fs::read(path)
-        .map_err(|error| CommandError::File(format!("{}: {error}", path.display())))?;
-    Ok(adapter.parse_save_list(&bytes)?)
+    Ok(adapter.parse_save_list(&read_bytes(path)?)?)
+}
+
+fn read_bytes(path: &Path) -> Result<Vec<u8>, CommandError> {
+    fs::read(path).map_err(|error| CommandError::File(format!("{}: {error}", path.display())))
 }
 
 #[cfg(test)]
@@ -285,8 +299,8 @@ mod tests {
             .and_then(|file| file.set_modified(future))
             .expect("set modified");
         assert_eq!(newest_folders(&dir, 2, 1), [dir.join("Sandbox/Old")]);
-        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
-        assert_eq!(mods, Some(vec!["TestOld".to_string()]));
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid, &[]).expect("readable");
+        assert_eq!(mods.map(|save| save.ids), Some(vec!["TestOld".to_string()]));
         let _ = fs::remove_dir_all(root);
     }
 
@@ -296,8 +310,8 @@ mod tests {
         let (paths, saves) = game_with_saves(&root, &oxisort_zomboid::Zomboid);
         zomboid_save(&saves, "Sandbox/Test save", Some(&["TestA"]), -60);
         zomboid_save(&saves, "Multiplayer/Test server", None, 60);
-        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
-        assert_eq!(mods, Some(vec!["TestA".to_string()]));
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid, &[]).expect("readable");
+        assert_eq!(mods.map(|save| save.ids), Some(vec!["TestA".to_string()]));
         let _ = fs::remove_dir_all(root);
     }
 
@@ -309,12 +323,12 @@ mod tests {
         zomboid_save(&saves, "Apocalypse/Newer", Some(&["TestNew"]), 60);
         let latest = root.join("Config").join("latestSave.ini");
         fs::write(&latest, "Continued\r\nSandbox\r\n").expect("write record");
-        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
-        assert_eq!(mods, Some(vec!["TestOld".to_string()]));
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid, &[]).expect("readable");
+        assert_eq!(mods.map(|save| save.ids), Some(vec!["TestOld".to_string()]));
         // A save that is gone leaves the newest one.
         fs::write(&latest, "Deleted\r\nSandbox\r\n").expect("write record");
-        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
-        assert_eq!(mods, Some(vec!["TestNew".to_string()]));
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid, &[]).expect("readable");
+        assert_eq!(mods.map(|save| save.ids), Some(vec!["TestNew".to_string()]));
         let _ = fs::remove_dir_all(root);
     }
 
@@ -457,11 +471,17 @@ mod tests {
         let (paths, dir) = game_with_saves(&root, &RimWorld);
         write_with(&dir, "old.rws", &save_xml(&["old.mod"]), 100);
         write_with(&dir, "new.rws", &save_xml(&["Core.Mod", "other.mod"]), 5);
-        let ids = latest_save_mods(&paths, &RimWorld).expect("save is readable");
-        assert_eq!(ids, Some(vec!["core.mod".to_string(), "other.mod".into()]));
+        let found = latest_save_mods(&paths, &RimWorld, &[]).expect("save is readable");
+        assert_eq!(
+            found,
+            Some(LatestSave {
+                ids: vec!["core.mod".to_string(), "other.mod".into()],
+                changed: Vec::new(),
+            })
+        );
         let _ = fs::remove_dir_all(&dir);
         assert_eq!(
-            latest_save_mods(&paths, &RimWorld).expect("no save is not an error"),
+            latest_save_mods(&paths, &RimWorld, &[]).expect("no save is not an error"),
             None
         );
         let _ = fs::remove_dir_all(root);
@@ -472,8 +492,8 @@ mod tests {
         let root = temp_dir("binary");
         let bannerlord = oxisort_bannerlord::Bannerlord;
         let (paths, dir) = game_with_saves(&root, &bannerlord);
-        let save = |modules: &str| {
-            let json = format!(r#"{{"List":{{"Modules":"{modules}"}}}}"#);
+        let save = |list: &str| {
+            let json = format!(r#"{{"List":{{{list}}}}}"#);
             let length = u32::try_from(json.len()).expect("small header");
             let mut bytes = length.to_le_bytes().to_vec();
             bytes.extend_from_slice(json.as_bytes());
@@ -489,18 +509,40 @@ mod tests {
                 .and_then(|file| file.set_modified(time))
                 .expect("set modified");
         };
-        write_save("old.sav", save("TestOld"), 100);
-        write_save("new.sav", save("TestModA;Test Mod With Spaces"), 10);
+        write_save("old.sav", save(r#""Modules":"TestOld""#), 100);
+        write_save(
+            "new.sav",
+            save(
+                r#""Modules":"TestModA;Test Mod With Spaces","Module_TestModA":"v1.0.0.0","Module_Test Mod With Spaces":"v2.0.0.0""#,
+            ),
+            10,
+        );
         // Newer, but not a save.
         write(&dir, "LauncherData.xml", 1);
-        let ids = latest_save_mods(&paths, &bannerlord).expect("save is readable");
+        let mods = bannerlord_modules(&paths.game_dir);
+        let found = latest_save_mods(&paths, &bannerlord, &mods).expect("save is readable");
         assert_eq!(
-            ids,
-            Some(vec!["TestModA".to_string(), "Test Mod With Spaces".into()])
+            found,
+            Some(LatestSave {
+                ids: vec!["TestModA".to_string(), "Test Mod With Spaces".into()],
+                changed: vec!["Test Mod With Spaces".to_string()],
+            })
         );
         write_save("new.sav", vec![0x40, 0x00], 10);
-        assert!(latest_save_mods(&paths, &bannerlord).is_err());
+        assert!(latest_save_mods(&paths, &bannerlord, &mods).is_err());
         let _ = fs::remove_dir_all(root);
+    }
+
+    /// Bannerlord modules installed in `game`, with the version the save has
+    /// for the first and a newer one for the second.
+    fn bannerlord_modules(game: &Path) -> Vec<Mod> {
+        for (id, version) in [("TestModA", "v1.0.0"), ("Test Mod With Spaces", "v2.1.0")] {
+            let module = game.join("Modules").join(id);
+            fs::create_dir_all(&module).expect("create module");
+            let xml = format!(r#"<Module><Id value="{id}"/><Version value="{version}"/></Module>"#);
+            fs::write(module.join("SubModule.xml"), xml).expect("write module");
+        }
+        oxisort_bannerlord::scan(&oxisort_bannerlord::paths_for_game(game.into(), None)).mods
     }
 
     #[test]
@@ -508,7 +550,7 @@ mod tests {
         let root = temp_dir("broken");
         let (paths, dir) = game_with_saves(&root, &RimWorld);
         write_with(&dir, "broken.rws", "<savegame />", 5);
-        assert!(latest_save_mods(&paths, &RimWorld).is_err());
+        assert!(latest_save_mods(&paths, &RimWorld, &[]).is_err());
         let _ = fs::remove_dir_all(root);
     }
 }

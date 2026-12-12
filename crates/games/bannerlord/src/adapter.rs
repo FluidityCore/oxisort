@@ -67,6 +67,10 @@ impl GameAdapter for Bannerlord {
         })
     }
 
+    fn save_version_changes(&self, bytes: &[u8], mods: &[oxisort_core::Mod]) -> Vec<String> {
+        crate::save_file::changed_versions(bytes, mods)
+    }
+
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         paths::logs_dir()
     }
