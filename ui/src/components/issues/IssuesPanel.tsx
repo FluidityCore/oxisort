@@ -1,4 +1,4 @@
-import { ChevronUp, EyeOff, FolderX } from "lucide-react";
+import { ChevronUp, EyeOff, FolderX, Wrench } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import type { CatalogEntries } from "@/lib/catalog";
 import { scanIssueText } from "@/lib/integrity";
 import { describeIssue } from "@/lib/messages";
 import type { Issue, ModsById, ScanIssue } from "@/lib/types";
+import type { IssueFixes } from "@/hooks/useIssueFixes";
 
 /** How many mods a counter stands for, and whether the lists show only those. */
 export type ListCounter = { count: number; on: boolean; onToggle: () => void };
@@ -38,6 +39,8 @@ type IssuesPanelProps = {
   onSelect: (id: string) => void;
   /** Hides this kind of issue of its mod, or every issue of the mod. */
   onIgnore: (issue: Issue, scope: "issue" | "mod") => void;
+  /** The issues the game can fix itself, each with a button. */
+  fixes: IssueFixes;
   /** Opens the list of ignored issues. */
   onShowIgnored: () => void;
   onShowMissing: () => void;
@@ -102,6 +105,7 @@ export function IssuesPanel(props: IssuesPanelProps) {
           <IssueRow
             key={i}
             issue={issue}
+            fixes={props.fixes}
             mods={mods}
             catalog={catalog}
             onSelect={onSelect}
@@ -114,12 +118,16 @@ export function IssuesPanel(props: IssuesPanelProps) {
   );
 }
 
-type IssueRowProps = Pick<IssuesPanelProps, "mods" | "catalog" | "onSelect" | "onIgnore"> & {
+type IssueRowProps = Pick<
+  IssuesPanelProps,
+  "mods" | "catalog" | "onSelect" | "onIgnore" | "fixes"
+> & {
   issue: Issue;
 };
 
-function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
+function IssueRow({ issue, mods, catalog, onSelect, onIgnore, fixes }: IssueRowProps) {
   const { t } = useTranslation();
+  const fixCode = fixes.fixable(issue);
   return (
     <div className="flex items-center hover:bg-muted" data-testid="issue-row">
       <button
@@ -131,6 +139,11 @@ function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
         <span className="font-medium">{mods[issue.mod_id.id]?.name ?? issue.mod_id.id}</span>
         <span className="text-muted-foreground">{describeIssue(issue, mods, catalog)}</span>
       </button>
+      {fixCode && (
+        <Button variant="ghost" size="xs" onClick={() => fixes.fix(issue, fixCode)}>
+          <Wrench /> {t(`issues.panel.fix.${fixCode}`, { defaultValue: fixCode })}
+        </Button>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="xs" className="mr-2">

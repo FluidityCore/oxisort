@@ -8,6 +8,9 @@
     "ignore": "無視",
     "ignoreIssue": "この問題を無視",
     "ignoreMod": "このMODのすべての問題を無視",
+    "fix": {
+      "bannerlord_blocked_dlls": "ブロック解除"
+    },
     "unreadableMods": "読み取れないMOD（{{count}}）"
   },
   "missingDialog": {

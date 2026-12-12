@@ -8,6 +8,9 @@
     "ignore": "Yoksay",
     "ignoreIssue": "Bu sorunu yoksay",
     "ignoreMod": "Bu modun tüm sorunlarını yoksay",
+    "fix": {
+      "bannerlord_blocked_dlls": "Engeli kaldır"
+    },
     "unreadableMods": "Okunamayan modlar ({{count}})"
   },
   "missingDialog": {

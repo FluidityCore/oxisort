@@ -137,8 +137,11 @@ impl GameAdapter for Bannerlord {
         paths::from_game_dir(game_dir)
     }
 
+    /// Also records the DLLs Windows blocks in each module (see `install_issues`).
     fn scan_mods(&self, paths: &GamePaths) -> ScanReport {
-        scanner::scan(paths)
+        let mut report = scanner::scan(paths);
+        crate::blocked_dlls::record(&mut report.mods);
+        report
     }
 
     fn sort_rules(&self) -> SortRules {
@@ -168,6 +171,30 @@ impl GameAdapter for Bannerlord {
             .as_deref()
             .map(config_resets::config_resets)
             .unwrap_or_default()
+    }
+
+    /// Active modules the scan found DLLs Windows blocks in, as downloaded
+    /// from the internet.
+    fn install_issues(
+        &self,
+        _paths: &GamePaths,
+        active: &[oxisort_core::Mod],
+    ) -> Vec<oxisort_core::Issue> {
+        crate::blocked_dlls::issues(active)
+    }
+
+    fn fixable_issues(&self) -> &'static [&'static str] {
+        &[crate::blocked_dlls::BLOCKED_DLLS]
+    }
+
+    /// Unblocks the module's DLLs; the next scan finds none.
+    fn fix_issue(
+        &self,
+        _paths: &GamePaths,
+        found: &oxisort_core::Mod,
+        _code: &str,
+    ) -> Result<(), AdapterError> {
+        crate::blocked_dlls::unblock(&found.path)
     }
 
     fn community_rules_url(&self) -> Option<&'static str> {

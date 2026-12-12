@@ -112,6 +112,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             mods::sort_mods,
             mods::validate_mods,
             mods::inactive_dependencies,
+            mods::fix_issue,
             mods::save_active,
             mods::regenerate_active,
             mods::take_active_list_notice,

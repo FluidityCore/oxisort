@@ -24,6 +24,7 @@
     "orderViolation": "Deve carregar depois de {{mods}}",
     "dependencyVersion": "Requer {{mods}} na versão {{required}} ou posterior (ativa: {{actual}})",
     "game": {
+      "bannerlord_blocked_dlls": "O Windows marcou as DLLs deste mod como baixadas da internet, então o jogo não as carrega e fecha ao iniciar.",
       "zombiebuddy_not_installed": "O ZombieBuddy não está instalado na pasta do jogo (falta {{detail}}), então os mods Java não vão carregar. Execute o instalador do ZombieBuddy.",
       "zombiebuddy_outdated": "O ZombieBuddy da pasta do jogo não corresponde ao mod do Workshop (provavelmente está desatualizado). Execute o instalador do ZombieBuddy de novo.",
       "java_mod_not_approved": "O ZombieBuddy não aprovou o código Java deste mod ({{detail}}): o jogo vai parar na janela de aprovação dele.",

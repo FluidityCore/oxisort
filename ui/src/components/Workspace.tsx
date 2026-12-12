@@ -21,6 +21,7 @@ import { useDeleteMods } from "@/hooks/useDeleteMods";
 import { useOpenInEditor } from "@/hooks/useExternalEditor";
 import { useModOptions } from "@/hooks/useModOptions";
 import { useIssues } from "@/hooks/useIssues";
+import { useIssueFixes } from "@/hooks/useIssueFixes";
 import { useNoVersionWarningVersion } from "@/hooks/useNoVersionWarning";
 import type { ListKeyActions } from "@/hooks/useListKeys";
 import { useModNotes } from "@/hooks/useModNotes";
@@ -83,6 +84,7 @@ export function Workspace(props: WorkspaceProps) {
   const recent = useRecentView(gameId, state, props.recentDays, props.updates);
   const issues = useIssues(gameId, state.active, userRules.revision + listVersion);
   const issuesById = useMemo(() => groupIssues(issues), [issues]);
+  const fixes = useIssueFixes(gameId, onModsRemoved);
   const dependencies = useMemo(
     () => missingDependencies(issues, state.mods, state.missing),
     [issues, state.mods, state.missing],
@@ -248,6 +250,7 @@ export function Workspace(props: WorkspaceProps) {
         recent={recent.counter}
         onSelect={select}
         onIgnore={(issue, scope) => void userRules.ignore(ignoreEntry(issue, scope))}
+        fixes={fixes}
         onShowIgnored={() => userRules.show()}
         canActivateDependencies={hasInactiveDependencies(issues)}
         onShowMissing={() => onMissingOpenChange(true)}

@@ -56,6 +56,7 @@
     "orderViolation": "잘못된 로드 순서",
     "dependencyVersion": "의존 모드 버전 부족",
     "game": {
+      "bannerlord_blocked_dlls": "Windows가 차단한 DLL",
       "zombiebuddy_not_installed": "ZombieBuddy 미설치",
       "zombiebuddy_outdated": "ZombieBuddy 구버전",
       "java_mod_not_approved": "Java 코드 미승인",

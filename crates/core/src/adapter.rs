@@ -326,6 +326,16 @@ pub trait GameAdapter: Send + Sync {
     fn install_issues(&self, _paths: &GamePaths, _active: &[Mod]) -> Vec<Issue> {
         Vec::new()
     }
+    /// The [`crate::IssueKind::GameSpecific`] codes of [`Self::install_issues`]
+    /// that [`Self::fix_issue`] can fix.
+    fn fixable_issues(&self) -> &'static [&'static str] {
+        &[]
+    }
+    /// Fixes the install issue `code`, one of [`Self::fixable_issues`], of
+    /// `found` (e.g. by changing its files). Checking again shows the result.
+    fn fix_issue(&self, _paths: &GamePaths, _found: &Mod, _code: &str) -> Result<(), AdapterError> {
+        Ok(())
+    }
     /// Folder holding the game's log files, if known.
     fn log_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None

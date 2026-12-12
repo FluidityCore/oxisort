@@ -20,6 +20,12 @@ export const commands = {
 	 */
 	inactiveDependencies: (gameId: string, activeIds: string[]) => typedError<string[], CommandError>(__TAURI_INVOKE("inactive_dependencies", { gameId, activeIds })),
 	/**
+	 *  Fixes the game's own issue `code` of the scanned mod `mod_id`, one the
+	 *  game lists in `fixable_issues` (e.g. unblocking a Bannerlord module's
+	 *  DLLs). Rescanning shows the result.
+	 */
+	fixIssue: (gameId: string, modId: string, code: string) => typedError<null, CommandError>(__TAURI_INVOKE("fix_issue", { gameId, modId, code })),
+	/**
 	 *  Writes `active_ids` as the game's active list, then adds it to the history.
 	 *  The game creates that list if it never did. It takes mod ids and nothing
 	 *  else: dividers and notes live in Oxisort's own config.
@@ -1319,6 +1325,8 @@ export type GameInfo = {
 	other_lists: boolean,
 	/**  Whether mods can conflict over files the game merges by path. */
 	file_conflicts: boolean,
+	/**  Codes of the game's own issues it can fix (see `fix_issue`). */
+	fixable_issues: string[],
 	/**  Whether the game can test the mod list by itself (see `test_mod_list`). */
 	list_probe: boolean,
 	/**

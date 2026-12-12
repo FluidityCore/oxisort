@@ -22,6 +22,7 @@
     "orderViolation": "應在 {{mods}} 之後載入",
     "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更新版本（已啟用：{{actual}}）",
     "game": {
+      "bannerlord_blocked_dlls": "Windows 已將此模組的 DLL 標記為從網際網路下載，遊戲不會載入它們，並會在啟動時當機。",
       "zombiebuddy_not_installed": "遊戲資料夾中未安裝 ZombieBuddy（缺少 {{detail}}），因此 Java 模組不會載入。請執行 ZombieBuddy 的安裝程式。",
       "zombiebuddy_outdated": "遊戲資料夾中的 ZombieBuddy 與 Workshop 模組不一致（可能已過時）。請重新執行 ZombieBuddy 的安裝程式。",
       "java_mod_not_approved": "ZombieBuddy 尚未核准此模組的 Java 程式碼（{{detail}}）：遊戲會停在它的核准對話框。",

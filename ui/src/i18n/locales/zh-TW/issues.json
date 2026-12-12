@@ -8,6 +8,9 @@
     "ignore": "忽略",
     "ignoreIssue": "忽略此問題",
     "ignoreMod": "忽略此模組的所有問題",
+    "fix": {
+      "bannerlord_blocked_dlls": "解除封鎖"
+    },
     "unreadableMods": "無法讀取的模組（{{count}}）"
   },
   "missingDialog": {

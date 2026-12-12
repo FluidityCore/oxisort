@@ -8,6 +8,9 @@
     "ignore": "무시",
     "ignoreIssue": "이 문제 무시",
     "ignoreMod": "이 모드의 모든 문제 무시",
+    "fix": {
+      "bannerlord_blocked_dlls": "차단 해제"
+    },
     "unreadableMods": "읽을 수 없는 모드 ({{count}})"
   },
   "missingDialog": {

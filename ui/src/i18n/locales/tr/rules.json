@@ -56,6 +56,7 @@
     "orderViolation": "Yanlış yükleme sırası",
     "dependencyVersion": "Yetersiz bağımlılık sürümü",
     "game": {
+      "bannerlord_blocked_dlls": "Windows'un engellediği DLL'ler",
       "zombiebuddy_not_installed": "ZombieBuddy kurulu değil",
       "zombiebuddy_outdated": "ZombieBuddy eski",
       "java_mod_not_approved": "Java kodu onaylanmadı",

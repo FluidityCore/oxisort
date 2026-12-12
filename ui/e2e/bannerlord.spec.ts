@@ -1,8 +1,8 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from "./ui";
+import { button, chooseMenuItem, issuesToggle, listIds, menuItem, modRow, openLogTab } from "./ui";
 
 const GAME = "steam-library/steamapps/common/Mount & Blade II Bannerlord";
 const LAUNCHER_DATA = "home/Documents/Mount and Blade II Bannerlord/Configs/LauncherData.xml";
@@ -155,6 +155,29 @@ test("a crash in the run's rgl_log ends the test without waiting for the crash w
   await expect(report).toContainText("closed because of an error");
   await expect(report).toContainText("Unhandled Exception Code 0xE0434352");
   await expect(report.getByTestId("list-test-missing")).toHaveCount(0);
+});
+
+test("a module whose DLLs Windows blocked shows an issue until it is unblocked", async ({
+  app,
+}) => {
+  const page = app.page;
+  const dll = join(app.sandbox.root, GAME, "Modules/TestModule/bin/Win64_Shipping_Client/Test.dll");
+  await mkdir(dirname(dll), { recursive: true });
+  await writeFile(dll, "");
+  // What Explorer leaves on each file extracted from a downloaded archive: an NTFS stream.
+  const mark = `${dll}:Zone.Identifier`;
+  await writeFile(mark, "[ZoneTransfer]\r\nZoneId=3\r\n");
+  await openBannerlord(app);
+  await modRow(page, "inactive", "test.module").dblclick();
+  await button(page, "Save").click();
+
+  await issuesToggle(page).click();
+  const row = page.getByTestId("issue-row").filter({ hasText: "Windows marked its DLLs" });
+  await expect(row).toContainText("test.module");
+  await row.getByRole("button", { name: "Unblock" }).click();
+  await expect(row).toHaveCount(0);
+  await expect(readFile(mark)).rejects.toThrow();
+  await expect(readFile(dll, "utf8")).resolves.toBe("");
 });
 
 // A real window with that title, owned by "Bannerlord.exe", stands in for ButterLib's crash
