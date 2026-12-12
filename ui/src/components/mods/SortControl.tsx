@@ -6,11 +6,13 @@ import { SORT_FIELDS, type InactiveSort, type SortField } from "@/lib/modSort";
 
 type SortControlProps = {
   sort: InactiveSort;
+  /** What the game calls a mod's id. */
+  idLabel: string;
   onChange: (sort: InactiveSort) => void;
 };
 
 /** Picks what a list is ordered by and whether it runs ascending or descending. */
-export function SortControl({ sort, onChange }: SortControlProps) {
+export function SortControl({ sort, idLabel, onChange }: SortControlProps) {
   const { t } = useTranslation();
   const ascending = sort.direction === "asc";
   const direction = t(ascending ? "mods.sort.ascending" : "mods.sort.descending");
@@ -25,7 +27,7 @@ export function SortControl({ sort, onChange }: SortControlProps) {
       >
         {SORT_FIELDS.map(({ field }) => (
           <option key={field} value={field}>
-            {t(`mods.sort.${field}`)}
+            {field === "packageId" ? idLabel : t(`mods.sort.${field}`)}
           </option>
         ))}
       </select>

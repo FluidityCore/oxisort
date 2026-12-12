@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MenubarItem } from "@/components/ui/menubar";
+import { isExpansion, isOfficial } from "@/lib/modActions";
+import type { Mod } from "@/lib/types";
 
 export type ClearRestoreProps = {
   /** Whether the active list differs from the last one loaded or saved. */
@@ -42,14 +44,23 @@ export function ClearRestoreItems({ disabled, canRestore, onAsk }: ItemsProps) {
 
 type DialogsProps = Omit<ClearRestoreProps, "canRestore"> & {
   asking: Asking;
+  /** Installed mods: what a cleared list keeps depends on the official ones among them. */
+  mods: Mod[];
   onClose: () => void;
 };
 
 /** The confirmations. They live outside the menu, which unmounts when it closes. */
-export function ClearRestoreDialogs({ asking, onClose, onClear, onRestore }: DialogsProps) {
+export function ClearRestoreDialogs(props: DialogsProps) {
+  const { asking, mods, onClose, onClear, onRestore } = props;
   return (
     <>
-      <ClearDialog open={asking === "clear"} onClose={onClose} onConfirm={onClear} />
+      <ClearDialog
+        open={asking === "clear"}
+        keepsOfficial={mods.some(isOfficial)}
+        hasExpansions={mods.some(isExpansion)}
+        onClose={onClose}
+        onConfirm={onClear}
+      />
       <RestoreDialog open={asking === "restore"} onClose={onClose} onConfirm={onRestore} />
     </>
   );
@@ -57,11 +68,15 @@ export function ClearRestoreDialogs({ asking, onClose, onClear, onRestore }: Dia
 
 type ClearDialogProps = {
   open: boolean;
+  /** Some installed mod is official content, which the cleared list keeps. */
+  keepsOfficial: boolean;
+  /** Some of it is an expansion, which the user may remove too. */
+  hasExpansions: boolean;
   onClose: () => void;
   onConfirm: (removeExpansions: boolean) => void;
 };
 
-function ClearDialog({ open, onClose, onConfirm }: ClearDialogProps) {
+function ClearDialog({ open, keepsOfficial, hasExpansions, onClose, onConfirm }: ClearDialogProps) {
   const { t } = useTranslation();
   const [removeExpansions, setRemoveExpansions] = useState(false);
   return (
@@ -75,15 +90,19 @@ function ClearDialog({ open, onClose, onConfirm }: ClearDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("toolbar.clear.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("toolbar.clear.description")}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {t(keepsOfficial ? "toolbar.clear.description" : "toolbar.clear.descriptionAll")}
+          </AlertDialogDescription>
         </AlertDialogHeader>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={removeExpansions}
-            onCheckedChange={(next) => setRemoveExpansions(next === true)}
-          />
-          {t("toolbar.clear.expansions")}
-        </label>
+        {hasExpansions && (
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox
+              checked={removeExpansions}
+              onCheckedChange={(next) => setRemoveExpansions(next === true)}
+            />
+            {t("toolbar.clear.expansions")}
+          </label>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => onConfirm(removeExpansions)}>

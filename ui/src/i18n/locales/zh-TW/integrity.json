@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "無法讀取的模組",
-    "description": "沒有有效 About.xml 或 packageId 的資料夾。遊戲無法載入這些模組。",
+    "description": "沒有有效 {{manifest}} 或 {{idLabel}} 的資料夾。遊戲無法載入這些模組。",
     "none": "沒有無法讀取的模組。",
     "ignore": "忽略",
     "ignoreSelected": "忽略所選項目（{{count}}）",
     "showIgnored": "顯示 {{count}} 個已忽略項目",
     "protected": "官方與 Workshop 的資料夾無法在此刪除。",
     "select": "選取 {{path}}",
-    "missingManifest": "缺少 About/About.xml"
+    "missingManifest": "缺少 {{manifest}}"
   },
   "delete": {
     "button": "刪除所選項目（{{count}}）",

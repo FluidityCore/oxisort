@@ -30,7 +30,11 @@ export function LaunchSection({ gameId, game, saved }: LaunchSectionProps) {
           value={args}
           onChange={(e) => setArgs(e.target.value)}
           onBlur={() => void save()}
-          placeholder={t("settings.launch.argsPlaceholder")}
+          placeholder={
+            game.terms.launch_example
+              ? t("settings.launch.argsPlaceholder", { example: game.terms.launch_example })
+              : t("settings.launch.argsPlaceholderPlain")
+          }
         />
       </label>
       <p className="text-sm text-muted-foreground">{t("settings.launch.argsHelp")}</p>

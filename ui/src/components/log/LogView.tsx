@@ -25,6 +25,8 @@ const NO_UPDATES: LogUpdateSources = { stats: null, days: RECENT_DAYS, updates: 
 type View = ReturnType<typeof useLogView>;
 type LogViewProps = {
   gameId: string;
+  /** The game's name, as the hint about the log's times says it. */
+  gameName: string;
   mods?: ModsById;
   onGoToMod?: (id: string) => void;
   initialFile?: string;
@@ -34,6 +36,7 @@ type LogViewProps = {
 /** The virtualized log with its file, filters, diagnosis and actions. */
 export function LogView({
   gameId,
+  gameName,
   mods = NO_MODS,
   onGoToMod,
   initialFile,
@@ -52,6 +55,7 @@ export function LogView({
       <Sidebar view={view} mods={mods} output={output} onGoToMod={onGoToMod} updates={updates} />
       <LogMain
         view={view}
+        gameName={gameName}
         output={output}
         upload={upload}
         onOpenInEditor={openInEditor}
@@ -99,13 +103,14 @@ function Sidebar({ view, mods, output, onGoToMod, updates }: SidebarProps) {
 
 type LogMainProps = {
   view: View;
+  gameName: string;
   output: LogOutput;
   upload: ReturnType<typeof useLogUpload>;
   onOpenInEditor: () => void;
   onGoToLine: () => void;
 };
 
-function LogMain({ view, output, upload, onOpenInEditor, onGoToLine }: LogMainProps) {
+function LogMain({ view, gameName, output, upload, onOpenInEditor, onGoToLine }: LogMainProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <LogTopBar
@@ -124,24 +129,31 @@ function LogMain({ view, output, upload, onOpenInEditor, onGoToLine }: LogMainPr
         onAllTraces={view.setAllTraces}
       />
       {view.content && <LogInfo content={view.content} />}
-      <TimesHint times={output.times} empty={view.rows.length === 0} hasTimes={view.hasTimes} />
+      <TimesHint
+        game={gameName}
+        times={output.times}
+        empty={view.rows.length === 0}
+        hasTimes={view.hasTimes}
+      />
       <LogBody view={view} output={output} />
     </div>
   );
 }
 
 function TimesHint({
+  game,
   times,
   empty,
   hasTimes,
 }: {
+  game: string;
   times: boolean;
   empty: boolean;
   hasTimes: boolean;
 }) {
   const { t } = useTranslation();
   if (!times || empty || hasTimes) return null;
-  return <p className="px-3 pt-1 text-xs text-muted-foreground">{t("log.timesHint")}</p>;
+  return <p className="px-3 pt-1 text-xs text-muted-foreground">{t("log.timesHint", { game })}</p>;
 }
 
 function LogInfo({ content }: { content: LogContent }) {

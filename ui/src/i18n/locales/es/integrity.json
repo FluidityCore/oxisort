@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "Mods ilegibles",
-    "description": "Carpetas sin un About.xml válido o sin packageId. El juego no puede cargarlas.",
+    "description": "Carpetas sin un {{manifest}} válido o sin {{idLabel}}. El juego no puede cargarlas.",
     "none": "No hay mods ilegibles.",
     "ignore": "Ignorar",
     "ignoreSelected": "Ignorar seleccionados ({{count}})",
     "showIgnored": "Mostrar {{count}} ignorados",
     "protected": "Las carpetas oficiales y de Workshop no se pueden eliminar desde aquí.",
     "select": "Seleccionar {{path}}",
-    "missingManifest": "falta About/About.xml"
+    "missingManifest": "falta {{manifest}}"
   },
   "delete": {
     "button": "Eliminar seleccionados ({{count}})",

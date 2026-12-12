@@ -219,7 +219,6 @@
     "size": "폴더 크기",
     "modified": "수정일",
     "version": "버전",
-    "packageId": "패키지 ID",
     "color": "색상",
     "tags": "태그",
     "remoteUpdated": "Workshop 업데이트일"
@@ -253,11 +252,20 @@
       "all": "모든 필드",
       "name": "이름",
       "author": "제작자",
-      "packageId": "패키지 ID",
       "workshopId": "Workshop ID",
       "version": "버전",
       "notes": "메모",
       "tags": "태그"
+    }
+  },
+  "modId": {
+    "sort": "모드 ID",
+    "search": "모드 ID",
+    "byField": {
+      "packageId": {
+        "sort": "패키지 ID",
+        "search": "패키지 ID"
+      }
     }
   },
   "source": {

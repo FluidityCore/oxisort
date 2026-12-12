@@ -2,7 +2,7 @@ import { useMemo, useState, type Dispatch } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { commands } from "@/bindings";
+import { commands, type GameTerms } from "@/bindings";
 import { IssuesPanel } from "@/components/issues/IssuesPanel";
 import { MissingModsDialog } from "@/components/issues/MissingModsDialog";
 import { DeleteModsDialog } from "@/components/mods/DeleteModsDialog";
@@ -49,6 +49,8 @@ import type { ListName, ModListAction, ReadyState, SelectMode } from "@/state/mo
 
 type WorkspaceProps = {
   gameId: string;
+  /** How the game names a mod's manifest and id. */
+  terms: GameTerms;
   state: ReadyState;
   dispatch: Dispatch<ModListAction>;
   missingOpen: boolean;
@@ -127,6 +129,7 @@ export function Workspace(props: WorkspaceProps) {
   const openUrl = useOpenModUrl(gameId);
   const shared = {
     gameId,
+    terms: props.terms,
     mods: state.mods,
     notes: state.notes,
     issues: issuesById,
@@ -240,6 +243,7 @@ export function Workspace(props: WorkspaceProps) {
       <IssuesPanel
         issues={issues}
         scanIssues={props.unreadable}
+        terms={props.terms}
         mods={state.mods}
         catalog={catalog}
         missingCount={state.missing.length + dependencies.length}

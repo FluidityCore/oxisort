@@ -58,6 +58,7 @@
     "menu": "Limpar lista ativa…",
     "title": "Limpar a lista ativa?",
     "description": "Só o conteúdo oficial continua ativo. Você pode recuperar a lista com Restaurar ou descartando suas alterações.",
+    "descriptionAll": "Todos os mods são desativados. Você pode recuperar a lista com Restaurar ou descartando suas alterações.",
     "expansions": "Remover também as expansões (DLC)",
     "confirm": "Limpar"
   },

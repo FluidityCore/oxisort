@@ -236,7 +236,6 @@
     "size": "Klasör boyutu",
     "modified": "Değiştirilme",
     "version": "Sürüm",
-    "packageId": "Paket kimliği",
     "color": "Renk",
     "tags": "Etiketler",
     "remoteUpdated": "Workshop'ta güncellenme"
@@ -271,11 +270,20 @@
       "all": "Tüm alanlar",
       "name": "Ad",
       "author": "Yazar",
-      "packageId": "Paket kimliği",
       "workshopId": "Workshop kimliği",
       "version": "Sürüm",
       "notes": "Notlar",
       "tags": "Etiketler"
+    }
+  },
+  "modId": {
+    "sort": "Mod kimliği",
+    "search": "Mod kimliği",
+    "byField": {
+      "packageId": {
+        "sort": "Paket kimliği",
+        "search": "Paket kimliği"
+      }
     }
   },
   "source": {

@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "Okunamayan modlar",
-    "description": "Geçerli bir About.xml veya packageId içermeyen klasörler. Oyun bunları yükleyemez.",
+    "description": "Geçerli bir {{manifest}} veya {{idLabel}} içermeyen klasörler. Oyun bunları yükleyemez.",
     "none": "Okunamayan mod yok.",
     "ignore": "Yoksay",
     "ignoreSelected": "Seçilenleri yoksay ({{count}})",
     "showIgnored": "Yoksayılan {{count}} öğeyi göster",
     "protected": "Resmi ve Workshop klasörleri buradan silinemez.",
     "select": "{{path}} öğesini seç",
-    "missingManifest": "About/About.xml eksik"
+    "missingManifest": "{{manifest}} eksik"
   },
   "delete": {
     "button": "Seçilenleri sil ({{count}})",

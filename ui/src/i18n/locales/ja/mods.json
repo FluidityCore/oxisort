@@ -219,7 +219,6 @@
     "size": "フォルダーサイズ",
     "modified": "更新日",
     "version": "バージョン",
-    "packageId": "パッケージID",
     "color": "色",
     "tags": "タグ",
     "remoteUpdated": "Workshopでの更新日"
@@ -253,11 +252,20 @@
       "all": "すべての項目",
       "name": "名前",
       "author": "作者",
-      "packageId": "パッケージID",
       "workshopId": "Workshop ID",
       "version": "バージョン",
       "notes": "メモ",
       "tags": "タグ"
+    }
+  },
+  "modId": {
+    "sort": "MOD ID",
+    "search": "MOD ID",
+    "byField": {
+      "packageId": {
+        "sort": "パッケージID",
+        "search": "パッケージID"
+      }
     }
   },
   "source": {

@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "読み取れないMOD",
-    "description": "有効なAbout.xmlまたはpackageIdがないフォルダーです。ゲームはこれらを読み込めません。",
+    "description": "有効な{{manifest}}または{{idLabel}}がないフォルダーです。ゲームはこれらを読み込めません。",
     "none": "読み取れないMODはありません。",
     "ignore": "無視",
     "ignoreSelected": "選択項目を無視（{{count}}）",
     "showIgnored": "無視した{{count}}件を表示",
     "protected": "公式およびWorkshopのフォルダーはここでは削除できません。",
     "select": "{{path}}を選択",
-    "missingManifest": "About/About.xmlがありません"
+    "missingManifest": "{{manifest}}がありません"
   },
   "delete": {
     "button": "選択項目を削除（{{count}}）",
