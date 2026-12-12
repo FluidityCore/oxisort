@@ -246,6 +246,20 @@ pub struct FileFilter {
     pub default_file_name: &'static str,
 }
 
+/// The game's own names for what the UI's wording mentions, so the same
+/// sentences fit every game.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
+pub struct GameTerms {
+    /// The file that describes a mod, as a path inside the mod's folder with
+    /// `/` between folders, e.g. `info.json`.
+    pub manifest: &'static str,
+    /// The manifest's field holding the mod's id, e.g. `name`.
+    pub id_field: &'static str,
+    /// Extra launch arguments worth showing as an example, or `None` when
+    /// the game has none.
+    pub launch_example: Option<&'static str>,
+}
+
 /// What a mod's folder holds that a text search can leave out, named as the
 /// game names it. A field is `None` when the game has no such thing.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -300,6 +314,8 @@ pub trait GameAdapter: Send + Sync {
     fn id(&self) -> GameId;
     /// The game's name shown to the user.
     fn display_name(&self) -> &'static str;
+    /// The game's names for a mod's manifest and id, used in the UI's wording.
+    fn terms(&self) -> GameTerms;
     /// The game's Steam App ID, if it is sold on Steam.
     fn steam_app_id(&self) -> Option<u32> {
         None

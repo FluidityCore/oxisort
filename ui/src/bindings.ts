@@ -47,7 +47,7 @@ export const commands = {
 	 */
 	setHistoryLimit: (gameId: string, limit: number) => typedError<number, CommandError>(__TAURI_INVOKE("set_history_limit", { gameId, limit })),
 	/**  Every registered game, in registry order, with whether it was found. */
-	listGames: () => typedError<GameEntry[], CommandError>(__TAURI_INVOKE("list_games")),
+	listGames: () => typedError<GameEntry_Serialize[], CommandError>(__TAURI_INVOKE("list_games")),
 	/**  Reads only artwork discovered in the local Steam cache. */
 	gameArt: (gameId: string, kind: GameArtKind) => typedError<ArrayBuffer, CommandError>(__TAURI_INVOKE("game_art", { gameId, kind })),
 	/**  The game the user last picked, unless it is no longer registered. */
@@ -93,7 +93,7 @@ export const commands = {
 	restoreInstance: (gameId: string) => typedError<Instance | null, CommandError>(__TAURI_INVOKE("restore_instance", { gameId })),
 	/**  Sets or clears the folder with the game's config the instance uses. */
 	setConfigDir: (gameId: string, configDir: string | null) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("set_config_dir", { gameId, configDir })),
-	gameInfo: (gameId: string) => typedError<GameInfo, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
+	gameInfo: (gameId: string) => typedError<GameInfo_Serialize, CommandError>(__TAURI_INVOKE("game_info", { gameId })),
 	getSettings: (gameId: string) => typedError<GameSettings_Serialize, CommandError>(__TAURI_INVOKE("get_settings", { gameId })),
 	getAppSettings: () => __TAURI_INVOKE<AppSettings_Serialize>("get_app_settings"),
 	setStartOnGamesScreen: (enabled: boolean) => typedError<AppSettings_Serialize, CommandError>(__TAURI_INVOKE("set_start_on_games_screen", { enabled })),
@@ -1296,18 +1296,32 @@ export type FontSize = "small" | "medium" | "large" | "extra_large";
 export type GameArtKind = "hero" | "logo";
 
 /**  A registered game, as listed in the game selector. */
-export type GameEntry = {
+export type GameEntry = GameEntry_Serialize | GameEntry_Deserialize;
+
+/**  A registered game, as listed in the game selector. */
+export type GameEntry_Deserialize = {
 	/**  Whether the game's folders resolve, the same way a scan finds them. */
 	detected: boolean,
 	/**  Includes the Default instance. */
 	instance_count: number,
-} & GameInfo;
+} & GameInfo_Deserialize;
+
+/**  A registered game, as listed in the game selector. */
+export type GameEntry_Serialize = {
+	/**  Whether the game's folders resolve, the same way a scan finds them. */
+	detected: boolean,
+	/**  Includes the Default instance. */
+	instance_count: number,
+} & GameInfo_Serialize;
 
 /**  Identifies a supported game, e.g. `rimworld`. */
 export type GameId = string;
 
 /**  What the UI shows to identify a game. */
-export type GameInfo = {
+export type GameInfo = GameInfo_Serialize | GameInfo_Deserialize;
+
+/**  What the UI shows to identify a game. */
+export type GameInfo_Deserialize = {
 	id: string,
 	name: string,
 	/**  Whether the game is on Steam, so it can be launched through it. */
@@ -1331,6 +1345,37 @@ export type GameInfo = {
 	 *  mod portal (see `portal_search`).
 	 */
 	mod_portal: boolean,
+	/**  How the game names a mod's manifest and id, for the UI's wording. */
+	terms: GameTerms_Deserialize,
+};
+
+/**  What the UI shows to identify a game. */
+export type GameInfo_Serialize = {
+	id: string,
+	name: string,
+	/**  Whether the game is on Steam, so it can be launched through it. */
+	steam: boolean,
+	/**  Whether the game's textures can be optimized. */
+	textures: boolean,
+	private_data: boolean,
+	/**  Whether the game keeps other mod lists (saves, servers) the list can be saved into. */
+	other_lists: boolean,
+	/**  Whether mods can conflict over files the game merges by path. */
+	file_conflicts: boolean,
+	/**  Whether the game can test the mod list by itself (see `test_mod_list`). */
+	list_probe: boolean,
+	/**
+	 *  Whether the game decides the load order, so the user only enables and
+	 *  disables mods (see `GameAdapter::game_decides_order`).
+	 */
+	fixed_order: boolean,
+	/**
+	 *  Whether mods can be searched and installed from the game's official
+	 *  mod portal (see `portal_search`).
+	 */
+	mod_portal: boolean,
+	/**  How the game names a mod's manifest and id, for the UI's wording. */
+	terms: GameTerms_Serialize,
 };
 
 /**  Where a game and its mods live on disk. */
@@ -1484,6 +1529,50 @@ export type GameSettings_Serialize = {
 	 *  with a mod portal). Off by default.
 	 */
 	offer_downloads: boolean,
+};
+
+/**
+ *  The game's own names for what the UI's wording mentions, so the same
+ *  sentences fit every game.
+ */
+export type GameTerms = GameTerms_Serialize | GameTerms_Deserialize;
+
+/**
+ *  The game's own names for what the UI's wording mentions, so the same
+ *  sentences fit every game.
+ */
+export type GameTerms_Deserialize = {
+	/**
+	 *  The file that describes a mod, as a path inside the mod's folder with
+	 *  `/` between folders, e.g. `info.json`.
+	 */
+	manifest: string,
+	/**  The manifest's field holding the mod's id, e.g. `name`. */
+	id_field: string,
+	/**
+	 *  Extra launch arguments worth showing as an example, or `None` when
+	 *  the game has none.
+	 */
+	launch_example?: string | null,
+};
+
+/**
+ *  The game's own names for what the UI's wording mentions, so the same
+ *  sentences fit every game.
+ */
+export type GameTerms_Serialize = {
+	/**
+	 *  The file that describes a mod, as a path inside the mod's folder with
+	 *  `/` between folders, e.g. `info.json`.
+	 */
+	manifest: string,
+	/**  The manifest's field holding the mod's id, e.g. `name`. */
+	id_field: string,
+	/**
+	 *  Extra launch arguments worth showing as an example, or `None` when
+	 *  the game has none.
+	 */
+	launch_example: string | null,
 };
 
 /**  A mod installed from a release, as the panel shows it. */
