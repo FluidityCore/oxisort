@@ -152,6 +152,15 @@
     "alreadyInstalled": "インストール済み",
     "openPage": "ページを開く"
   },
+  "extra": {
+    "workshop_id": "Workshop ID",
+    "version_dir": "バージョンフォルダー",
+    "builds": "ゲームのビルド",
+    "maps": "マップ",
+    "version_min": "最低ゲームバージョン",
+    "version_max": "最高ゲームバージョン",
+    "java_jar": "Java コード"
+  },
   "listPanel": {
     "gameDecidesOrder": "読み込み順はゲームが決めます。MODの有効化・無効化のみ行えます。",
     "addDividerLabel": "区切り線を追加",
