@@ -2,6 +2,8 @@
   "mark": {
     "new": "neu",
     "newTitle": "Aktiv, aber nicht im letzten Speicherstand",
+    "changed": "andere Version",
+    "changedTitle": "Aktiv, aber der letzte Speicherstand hat eine andere Version davon",
     "inSave": "im letzten Speicherstand",
     "inSaveTitle": "Inaktiv, war aber im letzten Speicherstand"
   },

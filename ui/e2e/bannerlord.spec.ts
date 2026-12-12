@@ -212,12 +212,14 @@ test.describe("with an active module that isn't installed", () => {
 const SAVE = "home/Documents/Mount and Blade II Bannerlord/Game Saves/Test.sav";
 
 /**
- * A `.sav` listing `modules`: its 4-byte little-endian header length, the JSON
- * header and some binary data. Headers stay under 128 bytes, so every length
- * byte is written as itself.
+ * A `.sav` listing `modules`, with the `versions` it records for some of them: its 4-byte
+ * little-endian header length, the JSON header and some binary data. Headers stay under 128
+ * bytes, so every length byte is written as itself.
  */
-function save(modules: string): string {
-  const json = JSON.stringify({ List: { Modules: modules, CharacterName: "Test" } });
+function save(modules: string, versions: Record<string, string> = {}): string {
+  const saved = Object.entries(versions).map(([id, version]) => [`Module_${id}`, version]);
+  const list = { Modules: modules, ...Object.fromEntries(saved), CharacterName: "Test" };
+  const json = JSON.stringify({ List: list });
   return String.fromCharCode(json.length, 0, 0, 0) + json + "\u0000\u0001\u0002data";
 }
 
@@ -251,7 +253,7 @@ test.describe("comparing with the latest save", () => {
   test.use({
     seedFiles: {
       ...BANNERLORD_FILES,
-      [SAVE]: save("Native;test.module"),
+      [SAVE]: save("Native;test.module", { Native: "v0.9.0.0" }),
       "oxisort/bannerlord/settings.json": JSON.stringify({ compare_last_save: true }),
     },
   });
@@ -262,7 +264,7 @@ test.describe("comparing with the latest save", () => {
       modRow(app.page, list, id).getByTestId("save-mark");
     await expect(mark("active", "SandBoxCore")).toHaveText("new");
     await expect(mark("inactive", "test.module")).toHaveText("in last save");
-    await expect(mark("active", "Native")).toHaveCount(0);
-    await expect(app.page.getByTestId("save-counter")).toHaveText("2 differ from the last save");
+    await expect(mark("active", "Native")).toHaveText("other version");
+    await expect(app.page.getByTestId("save-counter")).toHaveText("3 differ from the last save");
   });
 });

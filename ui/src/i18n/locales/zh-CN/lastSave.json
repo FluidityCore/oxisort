@@ -2,6 +2,8 @@
   "mark": {
     "new": "新增",
     "newTitle": "已启用，但不在最近一次保存中",
+    "changed": "版本不同",
+    "changedTitle": "已启用，但最近一次保存中是另一个版本",
     "inSave": "在上次保存中",
     "inSaveTitle": "未启用，但在最近一次保存中"
   },

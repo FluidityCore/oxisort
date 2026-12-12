@@ -387,6 +387,12 @@ pub trait GameAdapter: Send + Sync {
         })?;
         self.parse_mod_list(text)
     }
+    /// Ids of the mods a save's file (`bytes`) has with another version than
+    /// the installed one in `mods`. Empty by default: saves that record no
+    /// versions.
+    fn save_version_changes(&self, _bytes: &[u8], _mods: &[Mod]) -> Vec<String> {
+        Vec::new()
+    }
     /// Folder where mods installed outside the platform's workshop go so the game loads them
     /// (e.g. downloaded archives, cloned repositories, links to SteamCMD downloads). None if unknown.
     fn install_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {

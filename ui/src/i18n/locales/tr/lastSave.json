@@ -2,6 +2,8 @@
   "mark": {
     "new": "yeni",
     "newTitle": "Etkin, ancak son kayıtta yok",
+    "changed": "farklı sürüm",
+    "changedTitle": "Etkin, ancak son kayıtta farklı bir sürümü var",
     "inSave": "son kayıtta",
     "inSaveTitle": "Devre dışı, ancak son kayıtta vardı"
   },
