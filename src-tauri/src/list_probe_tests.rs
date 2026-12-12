@@ -591,6 +591,45 @@ fn a_bannerlord_report_names_the_modules_it_did_not_find_and_no_folder() {
     fs::remove_dir_all(base).unwrap();
 }
 
+#[test]
+fn bannerlord_starts_without_the_modules_that_are_not_installed_and_the_test_still_names_them() {
+    let base = sandbox("bannerlord-not-installed");
+    let (paths, mods) = bannerlord_fixture(&base);
+    let complete: Vec<String> = ["Native", "Sandbox"].map(String::from).to_vec();
+    let (args, left_out) = list_arguments(&Bannerlord, &paths, &complete, &mods);
+    assert_eq!(args, Bannerlord.launch_args(&paths, &complete));
+    assert!(left_out.is_empty());
+
+    let ids: Vec<String> = ["Native", "FastMode", "Sandbox"].map(String::from).to_vec();
+    let (args, left_out) = list_arguments(&Bannerlord, &paths, &ids, &mods);
+    assert_eq!(
+        args,
+        ["/singleplayer", "_MODULES_*Native*Sandbox*_MODULES_"]
+    );
+    assert_eq!(left_out, ["FastMode"]);
+
+    // The game never names it in its log, so the report still does.
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &Bannerlord,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let log = base.join("rgl_log_4242.txt");
+    fs::write(&log, RGL_LOG).unwrap();
+    let ran = Ran {
+        outcome: ProbeOutcome::Loaded,
+        seconds: 57,
+        log: Some(log),
+        folder: None,
+        dialog: None,
+    };
+    let report = report(&game, &Bannerlord.list_probe().unwrap(), &ids, ran);
+    assert_eq!(report.not_loaded, ["FastMode"]);
+    fs::remove_dir_all(base).unwrap();
+}
+
 /// A RimWorld copy with Agent Bridge (unless `bridge` is false) and one mod, and
 /// the user's config folder with a list and a `Logs` folder next to it.
 fn rimworld_fixture(base: &Path, bridge: bool) -> (GamePaths, Vec<Mod>) {

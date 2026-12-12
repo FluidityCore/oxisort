@@ -27,7 +27,8 @@
     "auto": "正在使用自动检测"
   },
   "launch": {
-    "launched": "游戏已启动"
+    "launched": "游戏已启动",
+    "launchedWithout": "游戏已启动，未包含未安装的模组：{{ids}}"
   },
   "install": {
     "installed": "已安装 {{name}}"

@@ -27,7 +27,8 @@
     "auto": "Otomatik algılama kullanılıyor"
   },
   "launch": {
-    "launched": "Oyun başlatıldı"
+    "launched": "Oyun başlatıldı",
+    "launchedWithout": "Oyun, kurulu olmayan modlar olmadan başlatıldı: {{ids}}"
   },
   "install": {
     "installed": "{{name}} kuruldu"
