@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { parseRichText, plainText, type RichNode, safeHttpUrl } from "./richText";
+import { parseDescription, parseRichText, plainText, type RichNode, safeHttpUrl } from "./richText";
 
 const text = (value: string): RichNode => ({ type: "text", text: value });
 
@@ -219,6 +219,24 @@ test("very deep nesting stays bounded", () => {
   }
   expect(depth).toBeLessThanOrEqual(30);
   expect(plainText(nodes)).toContain("x");
+});
+
+test("a plain description keeps an unclosed [B] as text and the rest unformatted", () => {
+  // A keyboard shortcut in a Project Zomboid mod.info, where BBCode means nothing.
+  const source =
+    "- Crafting: [B] on a recipe ingredient opens the Crafting window\n- <b>Next</b> line";
+  expect(parseDescription(source, "Plain")).toEqual([text(source)]);
+});
+
+test("a plain description still links bare URLs", () => {
+  const nodes = parseDescription("[I] Docs: https://a.test/x.", "Plain");
+  expect(plainText(nodes)).toBe("[I] Docs: https://a.test/x.");
+  expect(links(nodes)).toEqual(["https://a.test/x"]);
+});
+
+test("a description with tags is read as rich text and BBCode, as before", () => {
+  const source = "<b>Bold</b> [i]it[/i] [url=https://a.test]a link[/url]\n[B] opens bold";
+  expect(parseDescription(source, "Tags")).toEqual(parseRichText(source));
 });
 
 test("an empty description has no nodes", () => {

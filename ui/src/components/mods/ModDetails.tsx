@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { ModDescription } from "@/components/mods/ModDescription";
 import { ModNoteEditor } from "@/components/mods/ModNoteEditor";
 import type { GithubMod } from "@/bindings";
+import { useDescriptionMarkup } from "@/hooks/useDescriptionMarkup";
 import { useModPreview } from "@/hooks/useModPreview";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeIssue } from "@/lib/messages";
@@ -76,6 +77,7 @@ export function ModDetails({
 }: ModDetailsProps) {
   const { t } = useTranslation();
   const preview = useModPreview(gameId, mod);
+  const markup = useDescriptionMarkup(gameId);
   if (!mod) {
     return (
       <aside className="w-full min-w-0 p-4 text-sm text-muted-foreground">
@@ -108,7 +110,9 @@ export function ModDetails({
           {mod.summary}
         </p>
       )}
-      {mod.description && <ModDescription key={mod.id.id} text={mod.description} />}
+      {mod.description && markup && (
+        <ModDescription key={mod.id.id} text={mod.description} markup={markup} />
+      )}
       {mod.url && <WebPage url={mod.url} onOpen={() => onOpenUrl(mod.id.id)} />}
       <Button
         variant="outline"

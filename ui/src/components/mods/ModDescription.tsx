@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { DescriptionMarkup } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { useOpenWebUrl } from "@/hooks/useModPages";
-import { parseRichText, plainText, type RichNode } from "@/lib/richText";
+import { parseDescription, plainText, type RichNode } from "@/lib/richText";
 
 /** Longer than this, the description starts collapsed. */
 const COLLAPSE_CHARS = 300;
@@ -64,12 +65,18 @@ function NodeView({ node, onOpen }: { node: RichNode; onOpen: (url: string) => v
   }
 }
 
+type ModDescriptionProps = {
+  text: string;
+  /** How the game marks up its descriptions: only that is turned into formatting. */
+  markup: DescriptionMarkup;
+};
+
 /** Mod description with its formatting and links, collapsed behind "Show more" when long. */
-export function ModDescription({ text }: { text: string }) {
+export function ModDescription({ text, markup }: ModDescriptionProps) {
   const { t } = useTranslation();
   const openUrl = useOpenWebUrl();
   const [expanded, setExpanded] = useState(false);
-  const nodes = useMemo(() => parseRichText(text), [text]);
+  const nodes = useMemo(() => parseDescription(text, markup), [text, markup]);
   const collapsible = useMemo(() => isLong(plainText(nodes)), [nodes]);
   return (
     <section aria-label={t("mods.description.label")} className="flex flex-col items-start gap-1">

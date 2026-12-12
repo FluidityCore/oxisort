@@ -7,6 +7,8 @@
  * http(s) links survive, and `[img]` becomes a link instead of a remote image.
  */
 
+import type { DescriptionMarkup } from "@/bindings";
+
 export type RichNode =
   | { type: "text"; text: string }
   | { type: "format"; style: "bold" | "italic" | "underline" | "strike"; children: RichNode[] }
@@ -362,4 +364,12 @@ export function parseRichText(source: string): RichNode[] {
   }
   builder.text(source.slice(pending));
   return linkify(builder.result);
+}
+
+/**
+ * The nodes for a description written in the game's `markup`. Plain text keeps every tag as
+ * written and only links its bare URLs.
+ */
+export function parseDescription(source: string, markup: DescriptionMarkup): RichNode[] {
+  return markup === "Plain" ? linkifyText(source) : parseRichText(source);
 }
