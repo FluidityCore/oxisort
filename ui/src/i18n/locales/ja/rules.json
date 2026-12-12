@@ -32,7 +32,6 @@
     "tier": "階層",
     "communityTiers": "コミュニティ：{{tiers}}",
     "communityTiersReplaced": "コミュニティ：{{tiers}}（あなたの選択で置き換え済み）",
-    "about": "About.xml",
     "commentPlaceholder": "コメント…",
     "commentOn": "{{name}}へのコメント",
     "forceTop": "最上部に固定",
@@ -70,7 +69,7 @@
     "updated": "コミュニティルールを更新しました：{{count}}個のMOD"
   },
   "sources": {
-    "about": "MOD自身のルール（About.xml）を表示",
+    "about": "MOD自身のルール（{{manifest}}）を表示",
     "community": "コミュニティルールを表示"
   },
   "files": {

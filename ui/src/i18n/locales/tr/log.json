@@ -34,7 +34,7 @@
     "linkName": "bağlantı"
   },
   "times": "Zaman damgaları",
-  "timesHint": "RimWorld günlüğüne saat yazmaz: satırlar Canlı açıkken geldikleri saati ya da kendi içerdikleri saati alır.",
+  "timesHint": "{{game}} günlüğüne saat yazmaz: satırlar Canlı açıkken geldikleri saati ya da kendi içerdikleri saati alır.",
   "export": {
     "save": "Görünen satırları kaydet…",
     "copy": "Görünen satırları kopyala",

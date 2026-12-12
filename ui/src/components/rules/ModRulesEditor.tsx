@@ -32,6 +32,8 @@ export type RuleSources = { about: boolean; community: boolean };
 
 type ModRulesEditorProps = {
   modId: string;
+  /** The file where the mod declares its own rules, as the game names it. */
+  manifest: string;
   mods: ModsById;
   rules: RuleSet;
   comments: RuleComments;
@@ -42,7 +44,7 @@ type ModRulesEditorProps = {
   bottomTier: string | null;
   /** What the community rules say about this mod. */
   community: CommunityRulesForMod | null;
-  /** What the mod itself declares (About.xml). */
+  /** What the mod itself declares in its manifest. */
   about: ExtraRelations;
   show: RuleSources;
   onChange: (rules: RuleSet) => void;
@@ -67,6 +69,7 @@ export function ModRulesEditor(props: ModRulesEditorProps) {
         <RelationSection
           key={kind}
           label={t(`rules.relation.${kind}`)}
+          manifest={props.manifest}
           own={own[kind]}
           fromOthers={others(kind).filter((found) => !own[kind].includes(found.id))}
           exclude={[modId, ...own[kind]]}
@@ -98,6 +101,8 @@ type Note = {
 
 type RelationSectionProps = {
   label: string;
+  /** Names the rules the mod declares itself. */
+  manifest: string;
   own: string[];
   fromOthers: { id: string; from: "about" | "community" }[];
   exclude: string[];
@@ -110,7 +115,8 @@ type RelationSectionProps = {
 
 function RelationSection(props: RelationSectionProps) {
   const { t } = useTranslation();
-  const { label, own, fromOthers, exclude, mods, nameOf, noteOf, onAdd, onRemove } = props;
+  const { label, manifest, own, fromOthers, exclude, mods, nameOf, noteOf, onAdd, onRemove } =
+    props;
   return (
     <section aria-label={label} className="flex flex-col gap-2">
       <h3 className="text-xs font-medium">{label}</h3>
@@ -133,7 +139,7 @@ function RelationSection(props: RelationSectionProps) {
           >
             {nameOf(id)}
             <Badge variant="outline">
-              {from === "about" ? t("rules.editor.about") : t("rules.editor.community")}
+              {from === "about" ? manifest : t("rules.editor.community")}
             </Badge>
           </li>
         ))}

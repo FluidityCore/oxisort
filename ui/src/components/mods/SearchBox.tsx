@@ -6,12 +6,14 @@ import { SEARCH_FIELDS, type ModFilter, type SearchField } from "@/lib/modFilter
 
 type SearchBoxProps = {
   filter: ModFilter;
+  /** What the game calls a mod's id. */
+  idLabel: string;
   onChange: (filter: ModFilter) => void;
   className?: string;
 };
 
 /** The search text and the field it looks in (every field by default). */
-export function SearchBox({ filter, onChange, className }: SearchBoxProps) {
+export function SearchBox({ filter, idLabel, onChange, className }: SearchBoxProps) {
   const { t } = useTranslation();
   return (
     <div className={`flex items-center gap-1 ${className ?? ""}`}>
@@ -23,7 +25,7 @@ export function SearchBox({ filter, onChange, className }: SearchBoxProps) {
       >
         {SEARCH_FIELDS.map((field) => (
           <option key={field} value={field}>
-            {t(`mods.search.fields.${field}`)}
+            {field === "packageId" ? idLabel : t(`mods.search.fields.${field}`)}
           </option>
         ))}
       </select>

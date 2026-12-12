@@ -42,6 +42,7 @@
   "databases": {
     "title": "데이터베이스",
     "description": "Workshop 데이터베이스는 누락된 모드의 이름과 Workshop 페이지 링크를 제공합니다. RimSort의 Steam Workshop Database(CC0)이며 요청할 때 다운로드됩니다.",
+    "noneForGame": "이 게임에는 다운로드할 데이터베이스가 없습니다.",
     "status": "Workshop 데이터베이스: {{status}}",
     "checking": "확인 중…",
     "update": "Workshop 데이터베이스 업데이트",
@@ -112,7 +113,8 @@
   "launch": {
     "title": "실행",
     "viaSteam": "Steam으로 실행",
-    "argsPlaceholder": "추가 인수, 예: -popupwindow",
+    "argsPlaceholder": "추가 인수, 예: {{example}}",
+    "argsPlaceholderPlain": "추가 인수",
     "args": "사용자 지정 인수",
     "argsHelp": "게임 자체 인수 뒤에 추가됩니다. 공백이 있는 값은 따옴표로 감싸세요.",
     "argsAdvanced": "Steam 문법도 사용할 수 있습니다: VAR=값 wrapper %command% 인수 는 해당 변수와 함께 래퍼를 통해 게임을 실행합니다. Steam을 통해 실행하면 인수만 사용되며, macOS는 래퍼를 무시합니다."

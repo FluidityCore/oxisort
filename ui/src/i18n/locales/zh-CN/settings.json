@@ -42,6 +42,7 @@
   "databases": {
     "title": "数据库",
     "description": "Workshop 数据库用于标出缺少的模组并提供其 Workshop 页面链接。它是 RimSort 的 Steam Workshop Database（CC0），仅在你要求时下载。",
+    "noneForGame": "此游戏没有可下载的数据库。",
     "status": "Workshop 数据库：{{status}}",
     "checking": "检查中…",
     "update": "更新 Workshop 数据库",
@@ -112,7 +113,8 @@
   "launch": {
     "title": "启动",
     "viaSteam": "通过 Steam 启动",
-    "argsPlaceholder": "额外参数，例如 -popupwindow",
+    "argsPlaceholder": "额外参数，例如 {{example}}",
+    "argsPlaceholderPlain": "额外参数",
     "args": "自定义参数",
     "argsHelp": "添加在游戏自身参数之后。包含空格的值请加引号。",
     "argsAdvanced": "也支持 Steam 的语法：VAR=值 wrapper %command% 参数 会通过该包装程序并带上这些变量启动游戏。通过 Steam 启动时只使用参数，macOS 会忽略包装程序。"

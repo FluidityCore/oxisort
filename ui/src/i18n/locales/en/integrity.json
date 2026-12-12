@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "Unreadable mods",
-    "description": "Folders without a valid About.xml or packageId. The game can't load them.",
+    "description": "Folders without a valid {{manifest}} or {{idLabel}}. The game can't load them.",
     "none": "No unreadable mods.",
     "ignore": "Ignore",
     "ignoreSelected": "Ignore selected ({{count}})",
     "showIgnored": "Show {{count}} ignored",
     "protected": "Official and Workshop folders can't be deleted here.",
     "select": "Select {{path}}",
-    "missingManifest": "missing About/About.xml"
+    "missingManifest": "missing {{manifest}}"
   },
   "delete": {
     "button": "Delete selected ({{count}})",

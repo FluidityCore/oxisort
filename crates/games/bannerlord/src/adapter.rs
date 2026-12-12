@@ -4,9 +4,9 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, Issue, KnownIssue,
-    ListProbe, LogRules, Mod, ProbeLog, ProbeReady, ProbeWindows, RemoteVersion, RuleSet,
-    ScanReport, SortRules,
+    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, GameTerms, Issue,
+    KnownIssue, ListProbe, LogRules, Mod, ProbeLog, ProbeReady, ProbeWindows, RemoteVersion,
+    RuleSet, ScanReport, SortRules,
 };
 
 use crate::{
@@ -26,6 +26,14 @@ impl GameAdapter for Bannerlord {
 
     fn display_name(&self) -> &'static str {
         "Mount & Blade II: Bannerlord"
+    }
+
+    fn terms(&self) -> GameTerms {
+        GameTerms {
+            manifest: "SubModule.xml",
+            id_field: "Id",
+            launch_example: None,
+        }
     }
 
     fn steam_app_id(&self) -> Option<u32> {
@@ -235,6 +243,14 @@ impl GameAdapter for Bannerlord {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_its_manifest_and_its_id_without_a_launch_example() {
+        let terms = Bannerlord.terms();
+        assert_eq!(terms.manifest, "SubModule.xml");
+        assert_eq!(terms.id_field, "Id");
+        assert_eq!(terms.launch_example, None);
+    }
 
     #[test]
     fn exported_lists_import_back() {

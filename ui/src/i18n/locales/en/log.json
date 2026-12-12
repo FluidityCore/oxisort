@@ -34,7 +34,7 @@
     "linkName": "the link"
   },
   "times": "Timestamps",
-  "timesHint": "RimWorld doesn't write times in its log: lines get the time they arrive while Live is on, or the one they carry themselves.",
+  "timesHint": "{{game}} doesn't write times in its log: lines get the time they arrive while Live is on, or the one they carry themselves.",
   "export": {
     "save": "Save the visible lines…",
     "copy": "Copy the visible lines",

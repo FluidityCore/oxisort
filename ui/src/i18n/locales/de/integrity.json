@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "Nicht lesbare Mods",
-    "description": "Ordner ohne gültige About.xml oder packageId. Das Spiel kann sie nicht laden.",
+    "description": "Ordner ohne gültige {{manifest}} oder {{idLabel}}. Das Spiel kann sie nicht laden.",
     "none": "Keine nicht lesbaren Mods.",
     "ignore": "Ignorieren",
     "ignoreSelected": "Auswahl ignorieren ({{count}})",
     "showIgnored": "{{count}} ignorierte anzeigen",
     "protected": "Offizielle und Workshop-Ordner können hier nicht gelöscht werden.",
     "select": "{{path}} auswählen",
-    "missingManifest": "About/About.xml fehlt"
+    "missingManifest": "{{manifest}} fehlt"
   },
   "delete": {
     "button": "Auswahl löschen ({{count}})",

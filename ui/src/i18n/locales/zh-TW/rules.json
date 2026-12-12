@@ -32,7 +32,6 @@
     "tier": "層級",
     "communityTiers": "社群：{{tiers}}",
     "communityTiersReplaced": "社群：{{tiers}}（已被您的選擇取代）",
-    "about": "About.xml",
     "commentPlaceholder": "註解…",
     "commentOn": "為 {{name}} 加上註解",
     "forceTop": "強制置頂",
@@ -70,7 +69,7 @@
     "updated": "已更新社群規則：{{count}} 個模組"
   },
   "sources": {
-    "about": "顯示模組自身的規則（About.xml）",
+    "about": "顯示模組自身的規則（{{manifest}}）",
     "community": "顯示社群規則"
   },
   "files": {

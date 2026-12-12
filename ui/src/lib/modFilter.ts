@@ -149,6 +149,11 @@ export function hasCode(mod: Mod): boolean | undefined {
   return typeof value === "boolean" ? value : undefined;
 }
 
+/** Whether the game's adapter says which mods have code; games where it doesn't have no type filter. */
+export function knowsTypes(mods: ModsById): boolean {
+  return Object.values(mods).some((mod) => hasCode(mod) !== undefined);
+}
+
 function matchesType(mod: Mod, type: TypeFilter): boolean {
   if (type === "all") return true;
   const code = hasCode(mod);

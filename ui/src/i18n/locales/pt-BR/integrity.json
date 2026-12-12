@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "Mods ilegíveis",
-    "description": "Pastas sem um About.xml ou packageId válido. O jogo não consegue carregá-las.",
+    "description": "Pastas sem um {{manifest}} ou {{idLabel}} válido. O jogo não consegue carregá-las.",
     "none": "Nenhum mod ilegível.",
     "ignore": "Ignorar",
     "ignoreSelected": "Ignorar selecionados ({{count}})",
     "showIgnored": "Mostrar {{count}} ignorados",
     "protected": "As pastas oficiais e do Workshop não podem ser excluídas aqui.",
     "select": "Selecionar {{path}}",
-    "missingManifest": "falta About/About.xml"
+    "missingManifest": "falta {{manifest}}"
   },
   "delete": {
     "button": "Excluir selecionados ({{count}})",

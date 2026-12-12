@@ -34,7 +34,7 @@
     "linkName": "Link"
   },
   "times": "Zeitstempel",
-  "timesHint": "RimWorld schreibt keine Uhrzeiten ins Protokoll: Zeilen erhalten die Uhrzeit ihres Eintreffens, solange Live aktiv ist, oder die, die sie selbst enthalten.",
+  "timesHint": "{{game}} schreibt keine Uhrzeiten ins Protokoll: Zeilen erhalten die Uhrzeit ihres Eintreffens, solange Live aktiv ist, oder die, die sie selbst enthalten.",
   "export": {
     "save": "Sichtbare Zeilen speichern…",
     "copy": "Sichtbare Zeilen kopieren",

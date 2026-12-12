@@ -3,6 +3,7 @@ import { SquarePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
+import type { GameTerms } from "@/bindings";
 import type { DividerActions } from "@/components/mods/DividerRow";
 import { DraggableModList } from "@/components/mods/DraggableModList";
 import { FilterBar } from "@/components/mods/FilterBar";
@@ -12,8 +13,9 @@ import { SortControl } from "@/components/mods/SortControl";
 import { Button } from "@/components/ui/button";
 import { useListKeys, type ListKeyActions } from "@/hooks/useListKeys";
 import { loadFilter, saveFilter } from "@/lib/filterPreference";
+import { modIdLabel } from "@/lib/gameTerms";
 import { saveMark } from "@/lib/lastSave";
-import { filterMods, isFiltering, sourcesOf, tagsOf } from "@/lib/modFilter";
+import { filterMods, isFiltering, knowsTypes, NO_FILTER, sourcesOf, tagsOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
 import { recentMark } from "@/lib/recentUpdates";
 import type { TranslationNames } from "@/lib/translations";
@@ -32,6 +34,8 @@ export type DividerList = DividerActions & {
 export type ModListPanelProps = {
   /** The game whose mods these are; its filters are remembered apart from other games'. */
   gameId: string;
+  /** How the game names a mod's id, for the sort and search menus. */
+  terms: GameTerms;
   title: string;
   /** Which list this is; the active one shows each mod's load position. */
   list: ListName;
@@ -70,10 +74,16 @@ export type ModListPanelProps = {
 
 export function ModListPanel(props: ModListPanelProps) {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState(() => loadFilter(props.gameId, props.list));
-  useEffect(() => saveFilter(props.gameId, props.list, filter), [props.gameId, props.list, filter]);
+  const [stored, setFilter] = useState(() => loadFilter(props.gameId, props.list));
+  useEffect(() => saveFilter(props.gameId, props.list, stored), [props.gameId, props.list, stored]);
   const sources = useMemo(() => sourcesOf(props.mods), [props.mods]);
   const tags = useMemo(() => tagsOf(props.notes), [props.notes]);
+  const types = useMemo(() => knowsTypes(props.mods), [props.mods]);
+  // Without a type filter on screen, a type chosen before can't hide mods.
+  const filter = useMemo(
+    () => (types ? stored : { ...stored, type: NO_FILTER.type }),
+    [types, stored],
+  );
   const filtering = isFiltering(filter) || props.onlyIds !== undefined;
   const visible = useMemo(
     () =>
@@ -132,7 +142,11 @@ export function ModListPanel(props: ModListPanelProps) {
           ({filtering ? `${visible.length} / ${props.ids.length}` : props.ids.length})
         </span>
         {props.sort && props.onSortChange && (
-          <SortControl sort={props.sort} onChange={props.onSortChange} />
+          <SortControl
+            sort={props.sort}
+            idLabel={modIdLabel(props.terms, "sort")}
+            onChange={props.onSortChange}
+          />
         )}
         {props.dividers && (
           <Button
@@ -147,6 +161,7 @@ export function ModListPanel(props: ModListPanelProps) {
         )}
         <SearchBox
           filter={filter}
+          idLabel={modIdLabel(props.terms, "search")}
           onChange={setFilter}
           className={props.dividers ? "" : "ml-auto"}
         />
@@ -154,6 +169,7 @@ export function ModListPanel(props: ModListPanelProps) {
       <FilterBar
         sources={sources}
         tags={tags}
+        types={types}
         issues={props.issues}
         filter={filter}
         recentDays={props.recentDays}

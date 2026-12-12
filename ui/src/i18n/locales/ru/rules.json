@@ -32,7 +32,6 @@
     "tier": "Уровень",
     "communityTiers": "Сообщество: {{tiers}}",
     "communityTiersReplaced": "Сообщество: {{tiers}} (заменено вашим выбором)",
-    "about": "About.xml",
     "commentPlaceholder": "Комментарий…",
     "commentOn": "Комментарий к {{name}}",
     "forceTop": "Принудительно в начало",
@@ -70,7 +69,7 @@
     "updated": "Правила сообщества обновлены, модов: {{count}}"
   },
   "sources": {
-    "about": "Показывать собственные правила мода (About.xml)",
+    "about": "Показывать собственные правила мода ({{manifest}})",
     "community": "Показывать правила сообщества"
   },
   "files": {

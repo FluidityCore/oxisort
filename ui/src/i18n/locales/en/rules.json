@@ -32,7 +32,6 @@
     "tier": "Tier",
     "communityTiers": "Community: {{tiers}}",
     "communityTiersReplaced": "Community: {{tiers}} (replaced by your choice)",
-    "about": "About.xml",
     "commentPlaceholder": "Comment…",
     "commentOn": "Comment on {{name}}",
     "forceTop": "Force to top",
@@ -70,7 +69,7 @@
     "updated": "Community rules updated: {{count}} mods"
   },
   "sources": {
-    "about": "Show the mod's own rules (About.xml)",
+    "about": "Show the mod's own rules ({{manifest}})",
     "community": "Show community rules"
   },
   "files": {

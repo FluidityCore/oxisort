@@ -42,6 +42,7 @@
   "databases": {
     "title": "データベース",
     "description": "Workshopデータベースは、不足しているMODの名前とWorkshopページへのリンクを提供します。RimSortのSteam Workshop Database（CC0）で、操作したときにダウンロードされます。",
+    "noneForGame": "このゲームにはダウンロードできるデータベースがありません。",
     "status": "Workshopデータベース：{{status}}",
     "checking": "確認中…",
     "update": "Workshopデータベースを更新",
@@ -112,7 +113,8 @@
   "launch": {
     "title": "起動",
     "viaSteam": "Steam経由で起動",
-    "argsPlaceholder": "追加の引数（例：-popupwindow）",
+    "argsPlaceholder": "追加の引数（例：{{example}}）",
+    "argsPlaceholderPlain": "追加の引数",
     "args": "カスタム引数",
     "argsHelp": "ゲーム自体の引数の後に追加されます。空白を含む値は引用符で囲んでください。",
     "argsAdvanced": "Steam の書式も使えます：VAR=値 wrapper %command% 引数 で、その変数を付けてラッパー経由でゲームを起動します。Steam 経由の起動では引数だけが使われ、macOS はラッパーを無視します。"

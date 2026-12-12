@@ -18,6 +18,7 @@ mod validate;
 #[cfg(test)]
 mod test_support;
 
+pub use adapter::GameTerms;
 pub use adapter::{
     AdapterError, CatalogMod, ConfigReset, CrashFiles, FileFilter, GameAdapter, GamePaths,
     InstanceData, KnownIssue, ListProbe, LogRules, ModRoot, OfficialContent, ProbeLog, ProbeMod,

@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { GameTerms } from "@/bindings";
 import type { CatalogEntries } from "@/lib/catalog";
 import { scanIssueText } from "@/lib/integrity";
 import { describeIssue } from "@/lib/messages";
@@ -22,6 +23,8 @@ type IssuesPanelProps = {
   issues: Issue[];
   /** Folders the scan couldn't read (missing or broken mod metadata…). */
   scanIssues: ScanIssue[];
+  /** How the game names a mod's manifest, to say which file a folder lacks. */
+  terms: GameTerms;
   mods: ModsById;
   /** Names of the missing mods the catalog knows. */
   catalog: CatalogEntries;
@@ -108,7 +111,7 @@ export function IssuesPanel(props: IssuesPanelProps) {
             onIgnore={onIgnore}
           />
         ))}
-        {scanIssues.length > 0 && <UnreadableMods scanIssues={scanIssues} />}
+        {scanIssues.length > 0 && <UnreadableMods scanIssues={scanIssues} terms={props.terms} />}
       </CollapsibleContent>
     </Collapsible>
   );
@@ -150,7 +153,7 @@ function IssueRow({ issue, mods, catalog, onSelect, onIgnore }: IssueRowProps) {
   );
 }
 
-function UnreadableMods({ scanIssues }: { scanIssues: ScanIssue[] }) {
+function UnreadableMods({ scanIssues, terms }: { scanIssues: ScanIssue[]; terms: GameTerms }) {
   const { t } = useTranslation();
   return (
     <div className="border-t">
@@ -161,7 +164,7 @@ function UnreadableMods({ scanIssues }: { scanIssues: ScanIssue[] }) {
         <div key={issue.path} className="flex items-start gap-2 px-3 py-1 text-sm">
           <FolderX className="mt-0.5 size-4 shrink-0 text-destructive" />
           <span className="break-all">{issue.path}</span>
-          <span className="text-muted-foreground">{scanIssueText(issue)}</span>
+          <span className="text-muted-foreground">{scanIssueText(issue, terms)}</span>
         </div>
       ))}
     </div>

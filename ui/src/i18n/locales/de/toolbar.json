@@ -58,6 +58,7 @@
     "menu": "Aktive Liste leeren…",
     "title": "Aktive Liste leeren?",
     "description": "Nur die offiziellen Inhalte bleiben aktiv. Du kannst die Liste mit Wiederherstellen oder durch Verwerfen deiner Änderungen zurückholen.",
+    "descriptionAll": "Alle Mods werden deaktiviert. Du kannst die Liste mit Wiederherstellen oder durch Verwerfen deiner Änderungen zurückholen.",
     "expansions": "Auch die Erweiterungen (DLC) entfernen",
     "confirm": "Leeren"
   },

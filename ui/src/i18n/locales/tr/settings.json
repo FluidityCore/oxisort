@@ -42,6 +42,7 @@
   "databases": {
     "title": "Veritabanları",
     "description": "Workshop veritabanı eksik modların adlarını ve Workshop sayfalarına bağlantıları sağlar. RimSort'un Steam Workshop Database (CC0) veritabanıdır ve siz istediğinizde indirilir.",
+    "noneForGame": "Bu oyunun indirilecek veritabanı yok.",
     "status": "Workshop veritabanı: {{status}}",
     "checking": "denetleniyor…",
     "update": "Workshop veritabanını güncelle",
@@ -112,7 +113,8 @@
   "launch": {
     "title": "Başlatma",
     "viaSteam": "Steam üzerinden başlat",
-    "argsPlaceholder": "Ek bağımsız değişkenler, ör. -popupwindow",
+    "argsPlaceholder": "Ek bağımsız değişkenler, ör. {{example}}",
+    "argsPlaceholderPlain": "Ek bağımsız değişkenler",
     "args": "Özel bağımsız değişkenler",
     "argsHelp": "Oyunun kendi argümanlarından sonra eklenir. Boşluk içeren değerleri tırnak içine al.",
     "argsAdvanced": "Steam söz dizimi de çalışır: VAR=değer wrapper %command% argümanlar oyunu bu değişkenlerle sarmalayıcı üzerinden başlatır. Steam üzerinden başlatırken yalnızca argümanlar kullanılır ve macOS sarmalayıcıları yok sayar."

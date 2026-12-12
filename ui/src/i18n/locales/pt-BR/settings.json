@@ -42,6 +42,7 @@
   "databases": {
     "title": "Bancos de dados",
     "description": "O banco de dados do Workshop informa o nome dos mods ausentes e os links para a página deles no Workshop. É o Steam Workshop Database do RimSort (CC0), baixado quando você pede.",
+    "noneForGame": "Este jogo não tem bancos de dados para baixar.",
     "status": "Banco de dados do Workshop: {{status}}",
     "checking": "verificando…",
     "update": "Atualizar banco de dados do Workshop",
@@ -112,7 +113,8 @@
   "launch": {
     "title": "Inicialização",
     "viaSteam": "Iniciar pela Steam",
-    "argsPlaceholder": "Argumentos extras, p. ex. -popupwindow",
+    "argsPlaceholder": "Argumentos extras, p. ex. {{example}}",
+    "argsPlaceholderPlain": "Argumentos extras",
     "args": "Argumentos personalizados",
     "argsHelp": "Adicionados depois dos argumentos do próprio jogo. Use aspas em valores com espaços.",
     "argsAdvanced": "A sintaxe da Steam também funciona: VAR=valor wrapper %command% argumentos executa o jogo pelo wrapper com essas variáveis. Ao iniciar pela Steam, só os argumentos são usados, e o macOS ignora wrappers."

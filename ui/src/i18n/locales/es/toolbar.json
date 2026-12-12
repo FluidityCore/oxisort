@@ -58,6 +58,7 @@
     "menu": "Vaciar lista activa…",
     "title": "¿Vaciar la lista activa?",
     "description": "Solo queda activo el contenido oficial. Puedes recuperar la lista con Restaurar o descartando los cambios.",
+    "descriptionAll": "Se desactivan todos los mods. Puedes recuperar la lista con Restaurar o descartando los cambios.",
     "expansions": "Quitar también las expansiones (DLC)",
     "confirm": "Vaciar"
   },

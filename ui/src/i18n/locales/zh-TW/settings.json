@@ -42,6 +42,7 @@
   "databases": {
     "title": "資料庫",
     "description": "Workshop 資料庫會標示缺少的模組名稱，並連結到其 Workshop 頁面。它是 RimSort 的 Steam Workshop Database（CC0），需要時才會下載。",
+    "noneForGame": "此遊戲沒有可下載的資料庫。",
     "status": "Workshop 資料庫：{{status}}",
     "checking": "檢查中…",
     "update": "更新 Workshop 資料庫",
@@ -112,7 +113,8 @@
   "launch": {
     "title": "啟動",
     "viaSteam": "透過 Steam 啟動",
-    "argsPlaceholder": "額外引數，例如 -popupwindow",
+    "argsPlaceholder": "額外引數，例如 {{example}}",
+    "argsPlaceholderPlain": "額外引數",
     "args": "自訂引數",
     "argsHelp": "加在遊戲本身參數之後。包含空格的值請加引號。",
     "argsAdvanced": "也支援 Steam 的語法：VAR=值 wrapper %command% 參數 會透過該包裝程式並帶上這些變數啟動遊戲。透過 Steam 啟動時只使用參數，macOS 會忽略包裝程式。"

@@ -1,4 +1,4 @@
-import { commands } from "@/bindings";
+import { commands, type GameTerms } from "@/bindings";
 import { DeleteFoldersDialog } from "@/components/integrity/DeleteFoldersDialog";
 import { DuplicateModsDialog } from "@/components/integrity/DuplicateModsDialog";
 import { UnreadableModsDialog } from "@/components/integrity/UnreadableModsDialog";
@@ -8,6 +8,8 @@ import type { GamePaths } from "@/lib/types";
 
 type IntegrityDialogsProps = {
   gameId: string;
+  /** How the game names a mod's manifest and id. */
+  terms: GameTerms;
   integrity: Integrity;
   roots: GamePaths["mod_roots"];
   /** Scans the game again after folders were deleted. */
@@ -15,7 +17,8 @@ type IntegrityDialogsProps = {
 };
 
 /** The duplicate and unreadable mods panels, deleting through one confirmation. */
-export function IntegrityDialogs({ gameId, integrity, roots, onDeleted }: IntegrityDialogsProps) {
+export function IntegrityDialogs(props: IntegrityDialogsProps) {
+  const { gameId, terms, integrity, roots, onDeleted } = props;
   const { open, setOpen } = integrity;
   const deletion = useDeleteMods(gameId, onDeleted, commands.deleteModFolders);
   return (
@@ -31,6 +34,7 @@ export function IntegrityDialogs({ gameId, integrity, roots, onDeleted }: Integr
         open={open === "unreadable"}
         onOpenChange={(next) => setOpen(next ? "unreadable" : null)}
         issues={integrity.unreadable}
+        terms={terms}
         roots={roots}
         ignoredCount={integrity.ignored.length}
         onIgnore={(paths) => void integrity.ignore(paths)}
