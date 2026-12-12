@@ -49,14 +49,16 @@
     "resubscribe": {
       "menu": "重新訂閱…",
       "title_other": "要重新訂閱 {{count}} 個模組嗎？",
-      "description": "Steam 會先取消訂閱再重新訂閱，因此會重新下載。其資料夾會先清空，僅保留 .dds 材質。",
+      "description": "Steam 會先取消訂閱再重新訂閱，因此會重新下載。其資料夾會先清空。",
+      "descriptionKeepDds": "Steam 會先取消訂閱再重新訂閱，因此會重新下載。其資料夾會先清空，僅保留 .dds 材質。",
       "confirm": "重新訂閱",
       "done_other": "已重新訂閱 {{count}} 個模組。Steam 正在下載。"
     },
     "redownload": {
       "menu": "使用 SteamCMD 重新下載…",
       "title_other": "要使用 SteamCMD 重新下載 {{count}} 個模組嗎？",
-      "description": "其檔案（.dds 材質除外）會移至資源回收筒，再由 SteamCMD 重新下載。",
+      "description": "其檔案會移至資源回收筒，再由 SteamCMD 重新下載。",
+      "descriptionKeepDds": "其檔案（.dds 材質除外）會移至資源回收筒，再由 SteamCMD 重新下載。",
       "confirm": "重新下載"
     },
     "toLocal": {

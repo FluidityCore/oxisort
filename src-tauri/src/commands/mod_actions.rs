@@ -22,6 +22,12 @@ fn steamcmd_content(state: &AppState, game_id: &str) -> Result<Option<PathBuf>, 
     Ok(app_id.map(|app_id| layout_of(state).content_dir(app_id)))
 }
 
+/// Whether clearing out a mod keeps its `.dds` textures: only in games whose
+/// textures todds optimizes, where they took a while to make.
+fn keeps_dds(state: &AppState, game_id: &str) -> Result<bool, CommandError> {
+    Ok(state.adapter(game_id)?.texture_folder().is_some())
+}
+
 /// The scanned mods in `ids`, if all are of a kind in `allowed`.
 fn targets_of(
     state: &AppState,
@@ -47,7 +53,7 @@ pub async fn delete_mods_keep_dds(
 ) -> Result<ModActionResult, CommandError> {
     let allowed = [Kind::Local, Kind::SteamCmd];
     let targets = targets_of(&state, &game_id, &mod_ids, &allowed, "be deleted")?;
-    blocking(move || mod_actions::delete_keeping_dds(&targets)).await
+    blocking(move || mod_actions::clear_out(&targets, true)).await
 }
 
 /// Unsubscribes from Workshop mods through Steam and moves their folders to the
@@ -65,6 +71,8 @@ pub async fn delete_and_unsubscribe_mods(
 }
 
 /// Unsubscribes from Workshop mods and subscribes again, so Steam downloads them anew.
+/// Their folders are cleared out first, keeping the `.dds` textures in games whose
+/// textures can be optimized.
 #[tauri::command]
 #[specta::specta]
 pub async fn resubscribe_mods(
@@ -73,9 +81,10 @@ pub async fn resubscribe_mods(
     mod_ids: Vec<String>,
 ) -> Result<ModActionResult, CommandError> {
     let app_id = app_id_of(&state, &game_id)?;
+    let keep_dds = keeps_dds(&state, &game_id)?;
     let action = "be subscribed to again";
     let targets = targets_of(&state, &game_id, &mod_ids, &[Kind::Workshop], action)?;
-    mod_actions::resubscribe(app_id, targets).await
+    mod_actions::resubscribe(app_id, targets, keep_dds).await
 }
 
 /// Copies Workshop and SteamCMD mods into the game's local mods folder, then
@@ -151,9 +160,10 @@ fn replacements(targets: &[Target]) -> Result<(Vec<String>, Replaces), CommandEr
     Ok((ids, replaces))
 }
 
-/// Clears out the SteamCMD copy of these Workshop items but for the `.dds`
-/// textures, and downloads them again in the background with SteamCMD, checking
-/// every file. Follow it with `steamcmd_download_status`.
+/// Clears out the SteamCMD copy of these Workshop items (but for the `.dds`
+/// textures in games whose textures can be optimized), and downloads them again
+/// in the background with SteamCMD, checking every file. Follow it with
+/// `steamcmd_download_status`.
 #[tauri::command]
 #[specta::specta]
 pub async fn redownload_steamcmd_mods(
@@ -162,8 +172,9 @@ pub async fn redownload_steamcmd_mods(
     workshop_ids: Vec<String>,
 ) -> Result<(), CommandError> {
     ensure_download_possible(&state)?;
+    let keep_dds = keeps_dds(&state, &game_id)?;
     let targets = installed_copies(&state, &game_id, &workshop_ids)?;
-    let cleared = blocking(move || mod_actions::delete_keeping_dds(&targets)).await?;
+    let cleared = blocking(move || mod_actions::clear_out(&targets, keep_dds)).await?;
     if let Some(failure) = cleared.failed.first() {
         return Err(CommandError::Unavailable(format!(
             "{}: {}",

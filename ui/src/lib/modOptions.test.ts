@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { MOD_OPTIONS, itemOf, optionIds, workshopIdOf, workshopSiblings } from "./modOptions";
+import {
+  MOD_OPTIONS,
+  descriptionKey,
+  itemOf,
+  optionIds,
+  workshopIdOf,
+  workshopSiblings,
+} from "./modOptions";
 import type { Mod, ModsById } from "./types";
 
 function mod(id: string, source: string, item?: string): Mod {
@@ -34,7 +41,7 @@ const ALL = [OFFICIAL, SHARED, CMD, MINE, PLAIN];
 
 test.describe("mod options", () => {
   test("each option takes the mods it can act on and never the official ones", () => {
-    expect(optionIds(ALL, { cmd: "22" }, true)).toEqual({
+    expect(optionIds(ALL, { cmd: "22" }, { steam: true, textures: true })).toEqual({
       deleteKeepDds: ["cmd", "mine", "plain"],
       deleteAndUnsubscribe: ["shared"],
       resubscribe: ["shared"],
@@ -46,10 +53,24 @@ test.describe("mod options", () => {
   });
 
   test("a game that isn't on Steam only offers to delete keeping textures", () => {
-    const options = optionIds(ALL, { cmd: "22" }, false);
+    const options = optionIds(ALL, { cmd: "22" }, { steam: false, textures: true });
     expect(options.deleteKeepDds).toEqual(["cmd", "mine", "plain"]);
     for (const option of MOD_OPTIONS.filter((option) => option !== "deleteKeepDds"))
       expect(options[option]).toEqual([]);
+  });
+
+  test("a game whose textures aren't optimized has no textures to keep", () => {
+    const withTextures = optionIds(ALL, { cmd: "22" }, { steam: true, textures: true });
+    const options = optionIds(ALL, { cmd: "22" }, { steam: true, textures: false });
+    expect(options).toEqual({ ...withTextures, deleteKeepDds: [] });
+  });
+
+  test("resubscribing and re-downloading say they keep the .dds textures only where they do", () => {
+    expect(descriptionKey("resubscribe", true)).toBe("mods.options.resubscribe.descriptionKeepDds");
+    expect(descriptionKey("redownload", true)).toBe("mods.options.redownload.descriptionKeepDds");
+    expect(descriptionKey("resubscribe", false)).toBe("mods.options.resubscribe.description");
+    expect(descriptionKey("redownload", false)).toBe("mods.options.redownload.description");
+    expect(descriptionKey("toLocal", true)).toBe("mods.options.toLocal.description");
   });
 
   test("a SteamCMD mod's item is the one it was downloaded from, even without a declared id", () => {

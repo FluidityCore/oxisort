@@ -58,7 +58,8 @@
       "menu": "Yeniden abone ol…",
       "title_one": "Bu moda yeniden abone olunsun mu?",
       "title_other": "{{count}} moda yeniden abone olunsun mu?",
-      "description": "Steam aboneliği iptal edip yeniden abone olur, böylece modlar baştan indirilir. Önce klasörleri temizlenir, yalnızca .dds dokuları korunur.",
+      "description": "Steam aboneliği iptal edip yeniden abone olur, böylece modlar baştan indirilir. Önce klasörleri temizlenir.",
+      "descriptionKeepDds": "Steam aboneliği iptal edip yeniden abone olur, böylece modlar baştan indirilir. Önce klasörleri temizlenir, yalnızca .dds dokuları korunur.",
       "confirm": "Yeniden abone ol",
       "done_one": "{{count}} moda yeniden abone olundu. Steam indiriyor.",
       "done_other": "{{count}} moda yeniden abone olundu. Steam indiriyor."
@@ -67,7 +68,8 @@
       "menu": "SteamCMD ile yeniden indir…",
       "title_one": "Bu mod SteamCMD ile yeniden indirilsin mi?",
       "title_other": "{{count}} mod SteamCMD ile yeniden indirilsin mi?",
-      "description": "Dosyaları (.dds dokuları hariç) geri dönüşüm kutusuna taşınır ve SteamCMD bunları yeniden indirir.",
+      "description": "Dosyaları geri dönüşüm kutusuna taşınır ve SteamCMD bunları yeniden indirir.",
+      "descriptionKeepDds": "Dosyaları (.dds dokuları hariç) geri dönüşüm kutusuna taşınır ve SteamCMD bunları yeniden indirir.",
       "confirm": "Yeniden indir"
     },
     "toLocal": {

@@ -67,7 +67,8 @@
       "title_one": "Reinscrever-se neste mod?",
       "title_many": "Reinscrever-se em {{count}} de mods?",
       "title_other": "Reinscrever-se em {{count}} mods?",
-      "description": "A Steam cancela a inscrição e se inscreve de novo, então baixa os mods do zero. As pastas deles são esvaziadas antes, mantendo apenas as texturas .dds.",
+      "description": "A Steam cancela a inscrição e se inscreve de novo, então baixa os mods do zero. As pastas deles são esvaziadas antes.",
+      "descriptionKeepDds": "A Steam cancela a inscrição e se inscreve de novo, então baixa os mods do zero. As pastas deles são esvaziadas antes, mantendo apenas as texturas .dds.",
       "confirm": "Reinscrever-se",
       "done_one": "Reinscrição em {{count}} mod concluída. A Steam está baixando.",
       "done_many": "Reinscrição em {{count}} de mods concluída. A Steam está baixando.",
@@ -78,7 +79,8 @@
       "title_one": "Baixar este mod de novo com o SteamCMD?",
       "title_many": "Baixar {{count}} de mods de novo com o SteamCMD?",
       "title_other": "Baixar {{count}} mods de novo com o SteamCMD?",
-      "description": "Os arquivos deles, exceto as texturas .dds, são movidos para a lixeira e o SteamCMD os baixa novamente.",
+      "description": "Os arquivos deles são movidos para a lixeira e o SteamCMD os baixa novamente.",
+      "descriptionKeepDds": "Os arquivos deles, exceto as texturas .dds, são movidos para a lixeira e o SteamCMD os baixa novamente.",
       "confirm": "Baixar de novo"
     },
     "toLocal": {

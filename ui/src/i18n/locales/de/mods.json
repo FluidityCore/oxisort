@@ -58,7 +58,8 @@
       "menu": "Erneut abonnieren…",
       "title_one": "Diese Mod erneut abonnieren?",
       "title_other": "{{count}} Mods erneut abonnieren?",
-      "description": "Steam beendet die Abonnements und abonniert erneut, sodass die Mods neu heruntergeladen werden. Ihre Ordner werden zuvor geleert, nur die .dds-Texturen bleiben erhalten.",
+      "description": "Steam beendet die Abonnements und abonniert erneut, sodass die Mods neu heruntergeladen werden. Ihre Ordner werden zuvor geleert.",
+      "descriptionKeepDds": "Steam beendet die Abonnements und abonniert erneut, sodass die Mods neu heruntergeladen werden. Ihre Ordner werden zuvor geleert, nur die .dds-Texturen bleiben erhalten.",
       "confirm": "Erneut abonnieren",
       "done_one": "{{count}} Mod erneut abonniert. Steam lädt sie herunter.",
       "done_other": "{{count}} Mods erneut abonniert. Steam lädt sie herunter."
@@ -67,7 +68,8 @@
       "menu": "Mit SteamCMD neu herunterladen…",
       "title_one": "Diese Mod mit SteamCMD neu herunterladen?",
       "title_other": "{{count}} Mods mit SteamCMD neu herunterladen?",
-      "description": "Ihre Dateien, außer den .dds-Texturen, werden in den Papierkorb verschoben und SteamCMD lädt sie erneut herunter.",
+      "description": "Ihre Dateien werden in den Papierkorb verschoben und SteamCMD lädt sie erneut herunter.",
+      "descriptionKeepDds": "Ihre Dateien, außer den .dds-Texturen, werden in den Papierkorb verschoben und SteamCMD lädt sie erneut herunter.",
       "confirm": "Neu herunterladen"
     },
     "toLocal": {

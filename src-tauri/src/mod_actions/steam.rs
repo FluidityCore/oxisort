@@ -90,11 +90,11 @@ fn trash_folders(targets: Vec<Target>, context: &str) -> ModActionResult {
     result
 }
 
-/// Moves everything of each mod but its `.dds` files to the recycle bin.
-pub fn delete_keeping_dds(targets: &[Target]) -> ModActionResult {
+/// Moves everything of each mod to the recycle bin, but its `.dds` files when `keep_dds`.
+pub fn clear_out(targets: &[Target], keep_dds: bool) -> ModActionResult {
     let mut result = ModActionResult::default();
     for target in targets {
-        match files::trash_keeping_dds(&target.path) {
+        match files::trash_contents(&target.path, keep_dds) {
             Ok(()) => result.done.push(target.mod_id.clone()),
             Err(error) => result.fail(
                 &target.mod_id,
@@ -138,14 +138,15 @@ pub async fn convert_to_workshop(
 }
 
 /// Unsubscribes and subscribes again to Workshop mods so Steam downloads them
-/// afresh, after clearing out their folders but for the `.dds` files.
+/// afresh, after clearing out their folders (but for the `.dds` files when `keep_dds`).
 pub async fn resubscribe(
     app_id: u32,
     targets: Vec<Target>,
+    keep_dds: bool,
 ) -> Result<ModActionResult, CommandError> {
     let asked = ask(Request::Unsubscribe, app_id, targets).await?;
     let mut result = asked.refusals("");
-    let (cleared, failed) = blocking(move || clear_all(asked.accepted)).await?;
+    let (cleared, failed) = blocking(move || clear_all(asked.accepted, keep_dds)).await?;
     result.merge(failed);
     let subscribed = ask(Request::Subscribe, app_id, cleared).await?;
     result.merge(subscribed.refusals("unsubscribed, but couldn't subscribe again: "));
@@ -156,11 +157,11 @@ pub async fn resubscribe(
 }
 
 /// The targets whose folder was cleared out, and the failures of the others.
-fn clear_all(targets: Vec<Target>) -> (Vec<Target>, ModActionResult) {
+fn clear_all(targets: Vec<Target>, keep_dds: bool) -> (Vec<Target>, ModActionResult) {
     let mut failed = ModActionResult::default();
     let mut cleared = Vec::new();
     for target in targets {
-        match files::trash_keeping_dds(&target.path) {
+        match files::trash_contents(&target.path, keep_dds) {
             Ok(()) => cleared.push(target),
             Err(error) => failed.fail(
                 &target.mod_id,
@@ -280,7 +281,7 @@ mod tests {
     fn deleting_while_keeping_textures_reports_a_missing_folder() {
         let dir = temp("delete");
         let missing = dir.join("gone");
-        let deleted = delete_keeping_dds(&[target("a", Kind::Local, missing, None)]);
+        let deleted = clear_out(&[target("a", Kind::Local, missing, None)], true);
         assert!(deleted.done.is_empty());
         assert_eq!(deleted.failed.len(), 1);
         assert_eq!(deleted.failed[0].mod_id, "a");

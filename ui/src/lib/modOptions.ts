@@ -44,17 +44,26 @@ export function itemOf(mod: Mod, steamcmd: SteamCmdItems): string | null {
   return steamcmd[mod.id.id] ?? workshopIdOf(mod);
 }
 
+/** What the game offers that the options depend on. */
+export type OptionsSupport = {
+  /** Whether the game is on Steam, so the Steam and SteamCMD options apply. */
+  steam: boolean;
+  /** Whether the game's textures can be optimized, so mods have `.dds` textures worth keeping. */
+  textures: boolean;
+};
+
 /**
  * The ids of the `mods` each option applies to. Delete keeping textures takes
- * local and SteamCMD mods; the Steam options take Workshop mods; re-downloading
- * takes SteamCMD mods; converting takes any of them but only local mods with a
- * Workshop id can go to the Workshop or SteamCMD. `steam` is whether the game is
- * on Steam; official mods are in none.
+ * local and SteamCMD mods of a game with `textures`; the Steam options take
+ * Workshop mods; re-downloading takes SteamCMD mods; converting takes any of
+ * them but only local mods with a Workshop id can go to the Workshop or
+ * SteamCMD. Without `steam`, only deleting keeping textures is left; official
+ * mods are in none.
  */
 export function optionIds(
   mods: Mod[],
   steamcmd: SteamCmdItems,
-  steam: boolean,
+  { steam, textures }: OptionsSupport,
 ): Record<ModOption, string[]> {
   const ids = (keep: (mod: Mod) => boolean) => mods.filter(keep).map((mod) => mod.id.id);
   const isSteamCmd = (mod: Mod) => isDeletable(mod) && mod.id.id in steamcmd;
@@ -62,7 +71,7 @@ export function optionIds(
   const workshop = (mod: Mod) => steam && isWorkshop(mod);
   const movable = (mod: Mod) => steam && isLocal(mod) && workshopIdOf(mod) !== null;
   return {
-    deleteKeepDds: ids(isDeletable),
+    deleteKeepDds: textures ? ids(isDeletable) : [],
     deleteAndUnsubscribe: ids(workshop),
     resubscribe: ids(workshop),
     redownload: ids((mod) => steam && isSteamCmd(mod)),
@@ -70,4 +79,15 @@ export function optionIds(
     toWorkshop: ids(movable),
     toSteamCmd: ids(movable),
   };
+}
+
+/**
+ * The key of the text that asks before `option`. Resubscribing and re-downloading clear
+ * out the mods' folders first, and keep their `.dds` textures only in a game whose
+ * textures can be optimized (`textures`), so only there do they say so.
+ */
+export function descriptionKey(option: ModOption, textures: boolean) {
+  return textures && (option === "resubscribe" || option === "redownload")
+    ? (`mods.options.${option}.descriptionKeepDds` as const)
+    : (`mods.options.${option}.description` as const);
 }

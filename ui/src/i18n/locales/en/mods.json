@@ -58,7 +58,8 @@
       "menu": "Resubscribe…",
       "title_one": "Resubscribe to this mod?",
       "title_other": "Resubscribe to {{count}} mods?",
-      "description": "Steam unsubscribes and subscribes again, so it downloads them afresh. Their folders are cleared first, keeping only the .dds textures.",
+      "description": "Steam unsubscribes and subscribes again, so it downloads them afresh. Their folders are cleared first.",
+      "descriptionKeepDds": "Steam unsubscribes and subscribes again, so it downloads them afresh. Their folders are cleared first, keeping only the .dds textures.",
       "confirm": "Resubscribe",
       "done_one": "Resubscribed to {{count}} mod. Steam is downloading it.",
       "done_other": "Resubscribed to {{count}} mods. Steam is downloading them."
@@ -67,7 +68,8 @@
       "menu": "Re-download with SteamCMD…",
       "title_one": "Re-download this mod with SteamCMD?",
       "title_other": "Re-download {{count}} mods with SteamCMD?",
-      "description": "Their files, but the .dds textures, are moved to the recycle bin and SteamCMD downloads them again.",
+      "description": "Their files are moved to the recycle bin and SteamCMD downloads them again.",
+      "descriptionKeepDds": "Their files, but the .dds textures, are moved to the recycle bin and SteamCMD downloads them again.",
       "confirm": "Re-download"
     },
     "toLocal": {

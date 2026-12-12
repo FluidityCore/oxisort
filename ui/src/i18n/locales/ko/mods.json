@@ -49,14 +49,16 @@
     "resubscribe": {
       "menu": "다시 구독…",
       "title_other": "모드 {{count}}개를 다시 구독할까요?",
-      "description": "Steam에서 구독을 해제했다가 다시 구독하여 새로 다운로드합니다. 먼저 폴더를 비우며 .dds 텍스처만 남깁니다.",
+      "description": "Steam에서 구독을 해제했다가 다시 구독하여 새로 다운로드합니다. 먼저 폴더를 비웁니다.",
+      "descriptionKeepDds": "Steam에서 구독을 해제했다가 다시 구독하여 새로 다운로드합니다. 먼저 폴더를 비우며 .dds 텍스처만 남깁니다.",
       "confirm": "다시 구독",
       "done_other": "모드 {{count}}개를 다시 구독했습니다. Steam이 다운로드하고 있습니다."
     },
     "redownload": {
       "menu": "SteamCMD로 다시 다운로드…",
       "title_other": "모드 {{count}}개를 SteamCMD로 다시 다운로드할까요?",
-      "description": ".dds 텍스처를 제외한 파일이 휴지통으로 이동되고 SteamCMD가 다시 다운로드합니다.",
+      "description": "파일이 휴지통으로 이동되고 SteamCMD가 다시 다운로드합니다.",
+      "descriptionKeepDds": ".dds 텍스처를 제외한 파일이 휴지통으로 이동되고 SteamCMD가 다시 다운로드합니다.",
       "confirm": "다시 다운로드"
     },
     "toLocal": {

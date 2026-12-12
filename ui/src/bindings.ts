@@ -179,7 +179,11 @@ export const commands = {
 	 *  recycle bin without waiting for Steam to remove them.
 	 */
 	deleteAndUnsubscribeMods: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("delete_and_unsubscribe_mods", { gameId, modIds })),
-	/**  Unsubscribes from Workshop mods and subscribes again, so Steam downloads them anew. */
+	/**
+	 *  Unsubscribes from Workshop mods and subscribes again, so Steam downloads them anew.
+	 *  Their folders are cleared out first, keeping the `.dds` textures in games whose
+	 *  textures can be optimized.
+	 */
 	resubscribeMods: (gameId: string, modIds: string[]) => typedError<ModActionResult, CommandError>(__TAURI_INVOKE("resubscribe_mods", { gameId, modIds })),
 	/**
 	 *  Copies Workshop and SteamCMD mods into the game's local mods folder, then
@@ -198,9 +202,10 @@ export const commands = {
 	 */
 	convertModsToSteamcmd: (gameId: string, modIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("convert_mods_to_steamcmd", { gameId, modIds })),
 	/**
-	 *  Clears out the SteamCMD copy of these Workshop items but for the `.dds`
-	 *  textures, and downloads them again in the background with SteamCMD, checking
-	 *  every file. Follow it with `steamcmd_download_status`.
+	 *  Clears out the SteamCMD copy of these Workshop items (but for the `.dds`
+	 *  textures in games whose textures can be optimized), and downloads them again
+	 *  in the background with SteamCMD, checking every file. Follow it with
+	 *  `steamcmd_download_status`.
 	 */
 	redownloadSteamcmdMods: (gameId: string, workshopIds: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("redownload_steamcmd_mods", { gameId, workshopIds })),
 	/**

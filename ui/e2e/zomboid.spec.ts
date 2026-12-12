@@ -81,6 +81,41 @@ test("RimWorld lists no file conflicts", async ({ app }) => {
   await expect(app.page.getByRole("menuitem", { name: "File conflicts…" })).toHaveCount(0);
 });
 
+test.describe("when Steam accepts the Workshop requests", () => {
+  const WORKSHOP_MOD = "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs";
+  const TEXTURE = `${WORKSHOP_MOD}/42/media/textures/Test.dds`;
+  test.use({
+    seedFiles: { ...ZOMBOID_FILES, [TEXTURE]: "texture" },
+    steamHelperReport: { status: "done", unsubscribed: ["1000000010"], failed: [] },
+  });
+
+  test("Zomboid offers no .dds options, and resubscribing clears the textures too", async ({
+    app,
+  }) => {
+    const page = app.page;
+    const exists = (path: string) =>
+      readFile(join(app.sandbox.root, path)).then(
+        () => true,
+        () => false,
+      );
+    await openZomboid(app);
+    await modRow(page, "active", "TestPzWs").click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Delete and convert" }).click();
+    const resubscribe = page.getByRole("menuitem", { name: "Resubscribe…", exact: true });
+    await expect(resubscribe).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Delete keeping .dds…" })).toHaveCount(0);
+
+    await resubscribe.click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Their folders are cleared first.");
+    await expect(dialog).not.toContainText(".dds");
+    await dialog.getByRole("button", { name: "Resubscribe", exact: true }).click();
+    await expect(page.getByText("Resubscribed to 1 mod. Steam is downloading it.")).toBeVisible();
+    expect(await exists(TEXTURE)).toBe(false);
+    expect(await exists(`${WORKSHOP_MOD}/42/mod.info`)).toBe(false);
+  });
+});
+
 test("the log viewer lists the JVM crash report from the game folder", async ({ app }) => {
   await openZomboid(app);
   await openLogTab(app.page);

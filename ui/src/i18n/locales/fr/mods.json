@@ -67,7 +67,8 @@
       "title_one": "Se réabonner à ce mod ?",
       "title_many": "Se réabonner à {{count}} de mods ?",
       "title_other": "Se réabonner à {{count}} mods ?",
-      "description": "Steam se désabonne puis se réabonne, ce qui les retélécharge intégralement. Leurs dossiers sont d'abord vidés, en ne gardant que les textures .dds.",
+      "description": "Steam se désabonne puis se réabonne, ce qui les retélécharge intégralement. Leurs dossiers sont d'abord vidés.",
+      "descriptionKeepDds": "Steam se désabonne puis se réabonne, ce qui les retélécharge intégralement. Leurs dossiers sont d'abord vidés, en ne gardant que les textures .dds.",
       "confirm": "Se réabonner",
       "done_one": "Réabonné à {{count}} mod. Steam le télécharge.",
       "done_many": "Réabonné à {{count}} de mods. Steam les télécharge.",
@@ -78,7 +79,8 @@
       "title_one": "Retélécharger ce mod avec SteamCMD ?",
       "title_many": "Retélécharger {{count}} de mods avec SteamCMD ?",
       "title_other": "Retélécharger {{count}} mods avec SteamCMD ?",
-      "description": "Leurs fichiers, sauf les textures .dds, sont déplacés dans la corbeille et SteamCMD les télécharge à nouveau.",
+      "description": "Leurs fichiers sont déplacés dans la corbeille et SteamCMD les télécharge à nouveau.",
+      "descriptionKeepDds": "Leurs fichiers, sauf les textures .dds, sont déplacés dans la corbeille et SteamCMD les télécharge à nouveau.",
       "confirm": "Retélécharger"
     },
     "toLocal": {
