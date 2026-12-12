@@ -485,6 +485,16 @@ export const commands = {
 	/**  The mod ids of the game's latest saved game, or `None` if it has no saves. */
 	latestSaveMods: (gameId: string) => typedError<string[] | null, CommandError>(__TAURI_INVOKE("latest_save_mods", { gameId })),
 	/**
+	 *  The latest save that loads its own mod list when continued, named from the
+	 *  saves folder, if that list isn't the one a launch would use; `None` otherwise.
+	 */
+	differingSaveList: (gameId: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("differing_save_list", { gameId })),
+	/**
+	 *  Writes the list a launch would use into the latest save that loads its own,
+	 *  after backing up that save's list.
+	 */
+	writeLaunchListIntoSave: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("write_launch_list_into_save", { gameId })),
+	/**
 	 *  Asks for a saved game, starting in the saves folder, and reads its mod list
 	 *  like [`super::lists::import_mod_list`]. `None` if the user cancelled.
 	 */

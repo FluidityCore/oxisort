@@ -267,6 +267,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             recent_updates::open_workshop_changelog,
             saves_commands::set_compare_last_save,
             saves_commands::latest_save_mods,
+            saves_commands::differing_save_list,
+            saves_commands::write_launch_list_into_save,
             saves_commands::import_save_list,
             saves_commands::save_list_into,
             saves_commands::set_saves_backup,

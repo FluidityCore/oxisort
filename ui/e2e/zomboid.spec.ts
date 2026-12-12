@@ -1,5 +1,5 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { copyFile, mkdir, readFile, readdir, utimes, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 import { expect, test, type App } from "./app";
 import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from "./ui";
@@ -187,4 +187,89 @@ test("testing the list runs the game in its own folder and names the mods that f
 
   const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
   expect(userList).not.toContain("OxiAgentBridge");
+});
+
+/** A harmless Windows program standing in for the game: it prints and exits. */
+async function installFakeZomboid(app: App): Promise<void> {
+  const standIn = join(process.env.SystemRoot ?? "C:/Windows", "System32", "hostname.exe");
+  const gameDir = join(app.sandbox.root, "steam-library/steamapps/common/ProjectZomboid");
+  await copyFile(standIn, join(gameDir, "ProjectZomboid64.exe"));
+}
+
+function saveList(ids: string[]): string {
+  const entries = ids.map((id) => `    mod = ${id},\n`).join("");
+  return `VERSION = 1,\n\nmods\n{\n${entries}}\n\nmaps\n{\n}\n`;
+}
+
+/**
+ * Writes the save `save` (`<mode>/<name>`), last changed `offsetSeconds` from now, with a
+ * `mods.txt` listing `ids` or, when they are `null`, none (like a multiplayer session's).
+ * Returns the file written.
+ */
+async function writeZomboidSave(
+  app: App,
+  save: string,
+  ids: string[] | null,
+  offsetSeconds: number,
+): Promise<string> {
+  const dir = join(app.sandbox.root, USER_DIR, "Saves", ...save.split("/"));
+  await mkdir(dir, { recursive: true });
+  const file = join(dir, ids ? "mods.txt" : "players.db");
+  await writeFile(file, ids ? saveList(ids) : "players", "utf8");
+  const time = new Date(Date.now() + offsetSeconds * 1000);
+  await utimes(file, time, time);
+  return file;
+}
+
+test("Play warns that the latest save keeps another list and can write the list into it", async ({
+  app,
+}) => {
+  await openZomboid(app);
+  await installFakeZomboid(app);
+  const list = await writeZomboidSave(app, "Sandbox/Test save", ["TestPzA"], -60);
+  // A newer multiplayer session has no list of its own, so the save before it counts.
+  await writeZomboidSave(app, "Multiplayer/Test server", null, 60);
+
+  await button(app.page, "Play").click();
+  const dialog = app.page.getByRole("alertdialog");
+  await expect(dialog).toContainText("The latest save has a different mod list");
+  await expect(dialog).toContainText("Sandbox/Test save");
+  await dialog.getByRole("button", { name: "Write into the save and launch" }).click();
+
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  expect(await readFile(list, "utf8")).toBe(saveList(["TestPzA", "TestPzWs"]));
+  const backups = (await readdir(dirname(list))).filter((name) => name.endsWith(".bak"));
+  expect(backups).toHaveLength(1);
+  expect(await readFile(join(dirname(list), backups[0] ?? ""), "utf8")).toBe(saveList(["TestPzA"]));
+});
+
+test("Cancel doesn't launch, and Launch anyway leaves the save's own list", async ({ app }) => {
+  await openZomboid(app);
+  await installFakeZomboid(app);
+  const list = await writeZomboidSave(app, "Sandbox/Test save", ["TestPzA"], -60);
+  const dialog = app.page.getByRole("alertdialog");
+
+  await button(app.page, "Play").click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).not.toBeVisible();
+  await app.page.waitForTimeout(300);
+  await expect(app.page.getByText("Game launched")).not.toBeVisible();
+
+  await button(app.page, "Play").click();
+  await dialog.getByRole("button", { name: "Launch anyway" }).click();
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  expect(await readFile(list, "utf8")).toBe(saveList(["TestPzA"]));
+});
+
+test("Play doesn't ask when the save Continue loads has the launched list", async ({ app }) => {
+  await openZomboid(app);
+  await installFakeZomboid(app);
+  await writeZomboidSave(app, "Sandbox/Continued", ["TestPzA", "TestPzWs"], -60);
+  // Newer, but latestSave.ini names the other one.
+  await writeZomboidSave(app, "Apocalypse/Newer", ["TestPzA"], 60);
+  await writeFile(join(app.sandbox.root, USER_DIR, "latestSave.ini"), "Continued\r\nSandbox\r\n");
+
+  await button(app.page, "Play").click();
+  await expect(app.page.getByText("Game launched")).toBeVisible();
+  await expect(app.page.getByRole("alertdialog")).not.toBeVisible();
 });

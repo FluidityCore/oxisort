@@ -1,4 +1,5 @@
-//! Comparing the mod list with the latest saved game, and loading a list from a save.
+//! Comparing the mod list with the latest saved game, loading a list from a
+//! save, and bringing a save's own list in step before a launch.
 
 use tauri::{AppHandle, State};
 
@@ -70,12 +71,42 @@ pub async fn latest_save_mods(
     game_id: String,
 ) -> Result<Option<Vec<String>>, CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let Some(dir) = saves_dir(&state, &game_id)? else {
-        return Ok(None);
-    };
-    tauri::async_runtime::spawn_blocking(move || saves::latest_save_mods(&dir, adapter.as_ref()))
+    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
+    tauri::async_runtime::spawn_blocking(move || saves::latest_save_mods(&paths, adapter.as_ref()))
         .await
         .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// The latest save that loads its own mod list when continued, named from the
+/// saves folder, if that list isn't the one a launch would use; `None` otherwise.
+#[tauri::command]
+#[specta::specta]
+pub async fn differing_save_list(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Option<String>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
+    let base = state.config_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        saves::differing_save(&base, &game_id, adapter.as_ref(), &paths)
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Writes the list a launch would use into the latest save that loads its own,
+/// after backing up that save's list.
+#[tauri::command]
+#[specta::specta]
+pub fn write_launch_list_into_save(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<(), CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let (paths, mods) =
+        state.with_game(&game_id, |game| (game.paths.clone(), game.mods.clone()))?;
+    saves::write_launched_list(&state.config_dir, &game_id, adapter.as_ref(), &paths, &mods)
 }
 
 /// Asks for a saved game, starting in the saves folder, and reads its mod list

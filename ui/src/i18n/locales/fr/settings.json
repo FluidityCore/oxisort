@@ -121,6 +121,12 @@
     "title": "{{game}} est déjà en cours d'exécution",
     "launchAnyway": "Lancer quand même"
   },
+  "differingSave": {
+    "title": "La dernière sauvegarde a une autre liste de mods",
+    "description": "Le jeu reprend {{save}} avec la liste de mods propre à cette sauvegarde, pas avec celle que vous lancez. Écrire aussi cette liste dans la sauvegarde ? Une copie de sa liste actuelle est conservée.",
+    "launchAnyway": "Lancer quand même",
+    "writeAndLaunch": "Écrire dans la sauvegarde et lancer"
+  },
   "steamcmd": {
     "description": "L'outil en ligne de commande de Valve. Il télécharge les mods du Workshop sans le client Steam, afin que les installations hors Steam (GOG, sans DRM) puissent aussi les obtenir et les mettre à jour.",
     "checking": "Vérification…",

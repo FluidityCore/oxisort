@@ -121,6 +121,12 @@
     "title": "{{game}}はすでに実行中です",
     "launchAnyway": "このまま起動"
   },
+  "differingSave": {
+    "title": "最新のセーブのMODリストが異なります",
+    "description": "ゲームは{{save}}を、起動するリストではなく、そのセーブ自身のMODリストで続行します。このリストをセーブにも書き込みますか？現在のリストは先にバックアップされます。",
+    "launchAnyway": "このまま起動",
+    "writeAndLaunch": "セーブに書き込んで起動"
+  },
   "steamcmd": {
     "description": "Valveのコマンドラインツールです。Steamクライアントなしで WorkshopのMODをダウンロードできるため、Steam以外のインストール（GOG、DRMフリー）でもMODの取得と更新ができます。",
     "checking": "確認中…",

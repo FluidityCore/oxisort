@@ -48,8 +48,50 @@ function useLaunchExecution(gameId: string, beforeLaunch: BeforeLaunch) {
   };
 }
 
+/** A save that loads its own mod list, not the launched one, and how the launch goes on. */
+type DifferingSave = { save: string; prepared: boolean };
+
+/** Asks before launching when continuing the latest save wouldn't use the launched list. */
+function useSaveListCheck(gameId: string, action: ReturnType<typeof useLaunchExecution>) {
+  const [differing, setDiffering] = useState<DifferingSave | null>(null);
+
+  const checkSaveAndLaunch = async (prepared: boolean) => {
+    action.setLaunching(true);
+    const result = await commands.differingSaveList(gameId);
+    if (result.status === "ok" && result.data !== null) {
+      setDiffering({ save: result.data, prepared });
+      action.setLaunching(false);
+      return;
+    }
+    await action.launch(prepared);
+  };
+
+  const writeThenLaunch = async (pending: DifferingSave) => {
+    action.setLaunching(true);
+    const written = await commands.writeLaunchListIntoSave(gameId);
+    if (written.status === "ok") return action.launch(pending.prepared);
+    toast.error(describeError(written.error));
+    action.setLaunching(false);
+  };
+
+  /** Closes the question, then goes on with the launch, writing the save first if `write`. */
+  const resolve = (write: boolean) => {
+    if (!differing) return;
+    setDiffering(null);
+    void (write ? writeThenLaunch(differing) : action.launch(differing.prepared));
+  };
+  return {
+    differingSave: differing?.save ?? null,
+    checkSaveAndLaunch,
+    writeSaveAndLaunch: () => resolve(true),
+    launchDespiteSave: () => resolve(false),
+    cancelDifferingSave: () => setDiffering(null),
+  };
+}
+
 function useLaunchAction(gameId: string, beforeLaunch: BeforeLaunch) {
   const action = useLaunchExecution(gameId, beforeLaunch);
+  const saveList = useSaveListCheck(gameId, action);
   const [runningGame, setRunningGame] = useState<string | null>(null);
   const checkAndLaunch = async () => {
     action.setLaunching(true);
@@ -60,14 +102,15 @@ function useLaunchAction(gameId: string, beforeLaunch: BeforeLaunch) {
       action.setLaunching(false);
       return;
     }
-    await action.launch(false);
+    await saveList.checkSaveAndLaunch(false);
   };
   const launchAnyway = () => {
     setRunningGame(null);
-    void action.launch(true);
+    void saveList.checkSaveAndLaunch(true);
   };
   return {
     ...action,
+    ...saveList,
     runningGame,
     checkAndLaunch,
     launchAnyway,

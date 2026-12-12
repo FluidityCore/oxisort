@@ -121,6 +121,12 @@
     "title": "{{game}} zaten çalışıyor",
     "launchAnyway": "Yine de başlat"
   },
+  "differingSave": {
+    "title": "Son kaydın mod listesi farklı",
+    "description": "Oyun {{save}} kaydını başlattığınız listeyle değil, o kaydın kendi mod listesiyle sürdürür. Bu liste kayda da yazılsın mı? Mevcut listesi önce yedeklenir.",
+    "launchAnyway": "Yine de başlat",
+    "writeAndLaunch": "Kayda yaz ve başlat"
+  },
   "steamcmd": {
     "description": "Valve'in komut satırı aracı. Workshop modlarını Steam istemcisi olmadan indirir; böylece Steam dışı kurulumlar (GOG, DRM'siz) da onları alıp güncelleyebilir.",
     "checking": "Denetleniyor…",
