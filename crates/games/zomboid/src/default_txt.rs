@@ -22,8 +22,12 @@ use std::path::{Path, PathBuf};
 use oxisort_core::{AdapterError, GamePaths};
 
 use crate::files::{io_error, malformed, write_with_backup};
+use crate::paths::RESET_MODS_MARKER;
 
 const FILE_NAME: &str = "default.txt";
+/// What the game writes in [`RESET_MODS_MARKER`] (`ZomboidFileSystem`, 42.22.2).
+const RESET_MODS_TEXT: &str =
+    "If this file does not exist, default.txt will be reset to empty (no mods active).";
 
 /// Line range of the `mods { … }` block: the `mods` line to the `}` line.
 fn mods_block(lines: &[&str]) -> Option<(usize, usize)> {
@@ -106,7 +110,17 @@ pub fn write(paths: &GamePaths, ids: &[String]) -> Result<(), AdapterError> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => render(ids),
         Err(error) => return Err(io_error(&path, error)),
     };
-    write_with_backup(&path, &updated)
+    write_with_backup(&path, &updated)?;
+    keep_reset_marker(&path.with_file_name(RESET_MODS_MARKER))
+}
+
+/// Writes the game's marker when it is missing: without it, build 42 empties
+/// the list on its first start in that folder. An existing one is left alone.
+fn keep_reset_marker(marker: &Path) -> Result<(), AdapterError> {
+    if marker.exists() {
+        return Ok(());
+    }
+    fs::write(marker, RESET_MODS_TEXT).map_err(|error| io_error(marker, error))
 }
 
 fn file_path(paths: &GamePaths) -> Option<PathBuf> {
@@ -155,6 +169,28 @@ mod tests {
         );
         let list = ids(&["TestA", "TestB"]);
         assert_eq!(parse(&render(&list)), Ok(list));
+    }
+
+    #[test]
+    fn write_adds_the_reset_marker_only_when_missing() {
+        let tmp = TempDir::new("default-marker");
+        let paths = GamePaths {
+            game_dir: tmp.path().into(),
+            mod_roots: Vec::new(),
+            config_dir: Some(tmp.path().to_path_buf()),
+        };
+        let marker = tmp.path().join("mods").join(RESET_MODS_MARKER);
+        write(&paths, &ids(&["TestA"])).expect("creates the list");
+        assert_eq!(
+            fs::read_to_string(&marker).expect("marker"),
+            RESET_MODS_TEXT
+        );
+        tmp.write("mods/reset-mods-42_00.txt", "the game's own");
+        write(&paths, &ids(&["TestB"])).expect("rewrites the list");
+        assert_eq!(
+            fs::read_to_string(&marker).expect("marker"),
+            "the game's own"
+        );
     }
 
     #[test]
