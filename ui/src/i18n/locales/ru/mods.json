@@ -194,6 +194,15 @@
     "alreadyInstalled": "Уже установлен",
     "openPage": "Открыть страницу"
   },
+  "extra": {
+    "workshop_id": "ID в Workshop",
+    "version_dir": "Папка версии",
+    "builds": "Сборки игры",
+    "maps": "Карты",
+    "version_min": "Минимальная версия игры",
+    "version_max": "Максимальная версия игры",
+    "java_jar": "Код Java"
+  },
   "listPanel": {
     "gameDecidesOrder": "Порядок загрузки определяет игра; вы только включаете и отключаете моды.",
     "addDividerLabel": "Добавить разделитель",

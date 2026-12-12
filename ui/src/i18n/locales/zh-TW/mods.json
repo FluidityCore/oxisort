@@ -152,6 +152,15 @@
     "alreadyInstalled": "已安裝",
     "openPage": "開啟頁面"
   },
+  "extra": {
+    "workshop_id": "Workshop ID",
+    "version_dir": "版本資料夾",
+    "builds": "遊戲建置版本",
+    "maps": "地圖",
+    "version_min": "最低遊戲版本",
+    "version_max": "最高遊戲版本",
+    "java_jar": "Java 程式碼"
+  },
   "listPanel": {
     "gameDecidesOrder": "載入順序由遊戲決定；你只需啟用或停用模組。",
     "addDividerLabel": "新增分隔線",

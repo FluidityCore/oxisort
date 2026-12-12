@@ -26,7 +26,9 @@ const ZOMBOID_FILES = {
     "-- Workshop\n",
   [`${USER_DIR}/version.txt`]: "42.21.0 e2e\n",
   [`${USER_DIR}/mods/TestPzA/42/mod.info`]: "name=Test PZ A\nid=TestPzA\n",
-  [`${USER_DIR}/mods/TestPzB/42/mod.info`]: "name=Test PZ B\nid=TestPzB\nrequire=\\TestPzA\n",
+  [`${USER_DIR}/mods/TestPzB/42/mod.info`]:
+    "name=Test PZ B\nid=TestPzB\nrequire=\\TestPzA\n" +
+    "description=Test PZ B needs<LINE>Test PZ A. <LINE> <LINE>\ndescription=Fake mod.\ndescription=- One line\n",
   [`${USER_DIR}/mods/default.txt`]:
     "VERSION = 1,\n\nmods\n{\n    mod = TestPzA,\n    mod = TestPzWs,\n}\n\nmaps\n{\n    map = Muldraugh, KY,\n}\n",
   [SERVER_INI]:
@@ -96,6 +98,19 @@ test("RimWorld has no saves or servers to save the list into", async ({ app }) =
   await expect(
     app.page.getByRole("menuitem", { name: "Save list into a save or server…" }),
   ).toHaveCount(0);
+});
+
+test("a Zomboid mod's details break lines at <LINE> and label its own fields", async ({ app }) => {
+  await openZomboid(app);
+  await modRow(app.page, "inactive", "TestPzB").click();
+  const panel = app.page.locator("aside");
+  // textContent keeps the line breaks that toHaveText would collapse into spaces.
+  await expect
+    .poll(() => panel.getByTestId("mod-description").textContent())
+    .toBe("Test PZ B needs\nTest PZ A.\n\nFake mod.\n- One line");
+  await expect(panel.getByTestId("mod-summary")).toHaveText("Test PZ B needs Test PZ A.");
+  await expect(panel.getByText(/^Version folder:\s*42$/)).toBeVisible();
+  await expect(panel.getByText(/^Game builds:\s*42$/)).toBeVisible();
 });
 
 test.describe("with a server list chosen in the dialog", () => {

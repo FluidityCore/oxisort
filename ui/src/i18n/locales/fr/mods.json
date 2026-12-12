@@ -180,6 +180,15 @@
     "alreadyInstalled": "Déjà installé",
     "openPage": "Ouvrir la page"
   },
+  "extra": {
+    "workshop_id": "ID Workshop",
+    "version_dir": "Dossier de version",
+    "builds": "Builds du jeu",
+    "maps": "Cartes",
+    "version_min": "Version minimale du jeu",
+    "version_max": "Version maximale du jeu",
+    "java_jar": "Code Java"
+  },
   "listPanel": {
     "gameDecidesOrder": "Le jeu décide de l'ordre de chargement ; vous activez et désactivez seulement les mods.",
     "addDividerLabel": "Ajouter un séparateur",

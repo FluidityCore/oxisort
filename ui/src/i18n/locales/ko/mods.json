@@ -152,6 +152,15 @@
     "alreadyInstalled": "이미 설치됨",
     "openPage": "페이지 열기"
   },
+  "extra": {
+    "workshop_id": "Workshop ID",
+    "version_dir": "버전 폴더",
+    "builds": "게임 빌드",
+    "maps": "맵",
+    "version_min": "최소 게임 버전",
+    "version_max": "최대 게임 버전",
+    "java_jar": "Java 코드"
+  },
   "listPanel": {
     "gameDecidesOrder": "로드 순서는 게임이 결정합니다. 모드를 켜고 끄기만 할 수 있습니다.",
     "addDividerLabel": "구분선 추가",
