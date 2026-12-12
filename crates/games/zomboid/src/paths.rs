@@ -11,7 +11,8 @@ pub const STEAM_APP_ID: u32 = 108600;
 
 const GAME_FOLDER: &str = "ProjectZomboid";
 
-/// Label of `~/Zomboid/mods`, the user's local mods.
+/// Label of `~/Zomboid/mods`, the user's local mods, also given to their own
+/// Workshop uploads (`~/Zomboid/Workshop`).
 pub(crate) const LOCAL_SOURCE: &str = "local";
 pub(crate) const WORKSHOP_SOURCE: &str = "workshop";
 
@@ -64,8 +65,8 @@ pub fn game_version(user_dir: &Path) -> Option<String> {
 }
 
 /// The game empties `default.txt` on its first run in a folder without this
-/// marker (checked on 42.22.2), so a copied list needs it too.
-const RESET_MODS_MARKER: &str = "reset-mods-42_00.txt";
+/// marker (checked on 42.22.2), so a copied or written list needs it too.
+pub(crate) const RESET_MODS_MARKER: &str = "reset-mods-42_00.txt";
 
 /// A private `~/Zomboid` for an instance. With `-cachedir=<folder>` the game
 /// keeps everything there: local mods in `mods/`, `mods/default.txt`, saves,

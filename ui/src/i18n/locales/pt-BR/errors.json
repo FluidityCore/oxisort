@@ -22,6 +22,7 @@
     "unsupportedVersion": "Não declara suporte à versão do jogo {{versions}}",
     "versionRejected": "O jogo não vai carregá-lo: sua faixa de versões deixa de fora a {{versions}}",
     "orderViolation": "Deve carregar depois de {{mods}}",
+    "orderViolationBefore": "Deve carregar antes de {{mods}}",
     "dependencyVersion": "Requer {{mods}} na versão {{required}} ou posterior (ativa: {{actual}})",
     "game": {
       "zombiebuddy_not_installed": "O ZombieBuddy não está instalado na pasta do jogo (falta {{detail}}), então os mods Java não vão carregar. Execute o instalador do ZombieBuddy.",

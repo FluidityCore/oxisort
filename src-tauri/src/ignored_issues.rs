@@ -46,7 +46,7 @@ pub fn kind_tag(kind: &IssueKind) -> &str {
         IssueKind::Duplicate => "Duplicate",
         IssueKind::UnsupportedVersion => "UnsupportedVersion",
         IssueKind::DependencyVersion => "DependencyVersion",
-        IssueKind::OrderViolation => "OrderViolation",
+        IssueKind::OrderViolation { .. } => "OrderViolation",
     }
 }
 
@@ -102,9 +102,9 @@ mod tests {
 
     fn sample() -> Vec<Issue> {
         vec![
-            issue("a", IssueKind::OrderViolation),
+            issue("a", IssueKind::OrderViolation { before: false }),
             issue("a", IssueKind::MissingDependency { installed: true }),
-            issue("b", IssueKind::OrderViolation),
+            issue("b", IssueKind::OrderViolation { before: true }),
         ]
     }
 
@@ -118,6 +118,8 @@ mod tests {
     fn the_details_of_a_kind_do_not_matter() {
         let kept = without_ignored(sample(), &[entry("a", "MissingDependency")]);
         assert_eq!(kept, [sample()[0].clone(), sample()[2].clone()]);
+        let kept = without_ignored(sample(), &[entry("b", "OrderViolation")]);
+        assert_eq!(kept, sample()[..2]);
     }
 
     #[test]

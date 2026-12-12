@@ -1625,13 +1625,18 @@ export type IssueKind =
 /**  `installed` tells whether the dependency is installed but inactive. */
 ({ MissingDependency: {
 	installed: boolean,
-} }) & { GameSpecific?: never } | "Incompatible" | 
+} }) & { GameSpecific?: never; OrderViolation?: never } | "Incompatible" | 
 /**  The same id is installed more than once; `related` holds the paths. */
 "Duplicate" | "UnsupportedVersion" | 
 /**  `related` holds the dependency id, required version and active version. */
 "DependencyVersion" | 
-/**  The mod is placed before a mod it must load after (or vice versa). */
-"OrderViolation" | 
+/**
+ *  The mod is placed before mods in `related` it must load after, or with
+ *  `before`, after mods it must load before.
+ */
+({ OrderViolation: {
+	before: boolean,
+} }) & { GameSpecific?: never; MissingDependency?: never } | 
 /**
  *  A problem only one game has, found by its adapter. `code` names it
  *  and the UI words it in its own language (like [`crate::KnownIssue`]);
@@ -1639,7 +1644,7 @@ export type IssueKind =
  */
 ({ GameSpecific: {
 	code: string,
-} }) & { MissingDependency?: never };
+} }) & { MissingDependency?: never; OrderViolation?: never };
 
 export type ItemState = "Pending" | 
 /**  Downloaded, and linked where the game loads mods from. */

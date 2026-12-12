@@ -20,6 +20,7 @@
     "unsupportedVersion": "게임 버전 {{versions}} 지원이 선언되지 않았습니다",
     "versionRejected": "게임이 이 모드를 불러오지 않습니다: 버전 범위에 {{versions}}이(가) 포함되지 않습니다",
     "orderViolation": "{{mods}} 뒤에 로드되어야 합니다",
+    "orderViolationBefore": "{{mods}} 앞에 로드되어야 합니다",
     "dependencyVersion": "{{mods}} 버전 {{required}} 이상 필요 (활성 버전: {{actual}})",
     "game": {
       "zombiebuddy_not_installed": "게임 폴더에 ZombieBuddy가 설치되어 있지 않아({{detail}} 없음) Java 모드가 로드되지 않습니다. ZombieBuddy 설치 프로그램을 실행하세요.",

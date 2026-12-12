@@ -20,6 +20,7 @@
     "unsupportedVersion": "未声明支持游戏版本 {{versions}}",
     "versionRejected": "游戏不会加载它：其版本范围不包括 {{versions}}",
     "orderViolation": "应在 {{mods}} 之后加载",
+    "orderViolationBefore": "应在 {{mods}} 之前加载",
     "dependencyVersion": "需要 {{mods}} 版本 {{required}} 或更高版本（已启用：{{actual}}）",
     "game": {
       "zombiebuddy_not_installed": "游戏文件夹中未安装 ZombieBuddy（缺少 {{detail}}），因此 Java 模组不会加载。请运行 ZombieBuddy 的安装程序。",

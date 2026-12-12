@@ -26,8 +26,11 @@ pub enum IssueKind {
     UnsupportedVersion,
     /// `related` holds the dependency id, required version and active version.
     DependencyVersion,
-    /// The mod is placed before a mod it must load after (or vice versa).
-    OrderViolation,
+    /// The mod is placed before mods in `related` it must load after, or with
+    /// `before`, after mods it must load before.
+    OrderViolation {
+        before: bool,
+    },
     /// A problem only one game has, found by its adapter. `code` names it
     /// and the UI words it in its own language (like [`crate::KnownIssue`]);
     /// `related` holds its details.
@@ -251,13 +254,22 @@ fn order_violations(active: &[Mod], position: &HashMap<&str, usize>) -> Vec<Issu
             .load_before
             .iter()
             .filter(|id| pos(id).is_some_and(|p| p < index));
-        let mut related: Vec<String> = late_deps.chain(early_after).cloned().collect();
-        related.dedup();
-        if !related.is_empty() {
-            issues.push(issue(IssueKind::OrderViolation, found, related));
-        }
+        issues.extend(order_violation(found, late_deps, false));
+        issues.extend(order_violation(found, early_after, true));
     }
     issues
+}
+
+/// One issue for the mods `found` is on the wrong side of, if any.
+fn order_violation<'a>(
+    found: &Mod,
+    ids: impl Iterator<Item = &'a String>,
+    before: bool,
+) -> Option<Issue> {
+    let mut related: Vec<String> = ids.cloned().collect();
+    related.dedup();
+    let kind = IssueKind::OrderViolation { before };
+    (!related.is_empty()).then(|| issue(kind, found, related))
 }
 
 #[cfg(test)]
@@ -339,7 +351,7 @@ mod tests {
         let mods = [versioned(true), test_mod("b").version("v11")];
         assert_eq!(
             kinds(&check_versions(&mods, false)),
-            [IssueKind::OrderViolation]
+            [IssueKind::OrderViolation { before: false }]
         );
     }
 
@@ -442,8 +454,40 @@ mod tests {
             test_mod("d").load_before("c"),
         ];
         let issues = validate(&mods, &mods, None, false);
-        let violators: Vec<&str> = issues.iter().map(|i| i.mod_id.id.as_str()).collect();
-        assert_eq!(violators, ["a", "d"]);
+        let violators: Vec<(&str, &IssueKind)> = issues
+            .iter()
+            .map(|i| (i.mod_id.id.as_str(), &i.kind))
+            .collect();
+        assert_eq!(
+            violators,
+            [
+                ("a", &IssueKind::OrderViolation { before: false }),
+                ("d", &IssueKind::OrderViolation { before: true }),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mod_out_of_place_both_ways_gets_one_issue_per_direction() {
+        let mods = [
+            test_mod("b"),
+            test_mod("a").load_after("c").load_before("b"),
+            test_mod("c"),
+        ];
+        let issues: Vec<(IssueKind, Vec<String>)> = validate(&mods, &mods, None, false)
+            .into_iter()
+            .map(|i| (i.kind, i.related))
+            .collect();
+        assert_eq!(
+            issues,
+            [
+                (
+                    IssueKind::OrderViolation { before: false },
+                    vec!["c".into()]
+                ),
+                (IssueKind::OrderViolation { before: true }, vec!["b".into()]),
+            ]
+        );
     }
 
     #[test]

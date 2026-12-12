@@ -87,27 +87,42 @@ pub(crate) fn jar_in_mod(dir: &Path, layout: &Layout, file: &str) -> String {
 }
 
 /// Problems loading the Java code of `active`: the agent missing or outdated
-/// (with `setup`, when ZombieBuddy is active) and JARs not approved in `approvals`.
+/// (with `setup`) and JARs not approved in `approvals`.
 pub(crate) fn issues(
     paths: &GamePaths,
     active: &[Mod],
     setup: Option<&AgentSetup>,
     approvals: Option<&Path>,
 ) -> Vec<Issue> {
-    let agent = active.iter().find(|found| found.id.id == MOD_ID);
-    let mut issues: Vec<Issue> = agent
-        .zip(setup)
-        .and_then(|(agent, setup)| agent_issue(&paths.game_dir, agent, setup))
-        .into_iter()
-        .collect();
+    let mut issues = setup
+        .map(|setup| agent_issues(&paths.game_dir, active, setup))
+        .unwrap_or_default();
     if let Some(decisions) = approvals.and_then(read_approvals) {
         issues.extend(jar_issues(active, &decisions));
     }
     issues
 }
 
-/// The agent not set up in `game_dir`, or older than the Workshop mod's own JAR.
-fn agent_issue(game_dir: &Path, agent: &Mod, setup: &AgentSetup) -> Option<Issue> {
+/// The agent's problems, on ZombieBuddy when it is active. The agent loads
+/// every active mod's JAR whether or not its own mod is in the list (its
+/// patch of `ZomboidFileSystem.loadMods`, 2.3.4), so with ZombieBuddy
+/// inactive a missing agent is reported on each active Java mod instead.
+fn agent_issues(game_dir: &Path, active: &[Mod], setup: &AgentSetup) -> Vec<Issue> {
+    if let Some(agent) = active.iter().find(|found| found.id.id == MOD_ID) {
+        return agent_issue(game_dir, agent, setup).into_iter().collect();
+    }
+    let Some(missing) = missing_setup(game_dir, setup) else {
+        return Vec::new();
+    };
+    active
+        .iter()
+        .filter(|found| client_jar(found).is_some())
+        .map(|found| issue(found, NOT_INSTALLED, Severity::Error, missing.clone()))
+        .collect()
+}
+
+/// What `game_dir` lacks to load the agent: its files, else its `vmArgs` entry.
+fn missing_setup(game_dir: &Path, setup: &AgentSetup) -> Option<Vec<String>> {
     let missing: Vec<String> = setup
         .files
         .iter()
@@ -115,11 +130,16 @@ fn agent_issue(game_dir: &Path, agent: &Mod, setup: &AgentSetup) -> Option<Issue
         .map(|file| file.to_string())
         .collect();
     if !missing.is_empty() {
-        return Some(issue(agent, NOT_INSTALLED, Severity::Error, missing));
+        return Some(missing);
     }
-    if !loads_agent(&game_dir.join(setup.config), setup.arg) {
-        let detail = format!("{}: {}", setup.config, setup.arg);
-        return Some(issue(agent, NOT_INSTALLED, Severity::Error, vec![detail]));
+    (!loads_agent(&game_dir.join(setup.config), setup.arg))
+        .then(|| vec![format!("{}: {}", setup.config, setup.arg)])
+}
+
+/// The agent not set up in `game_dir`, or older than the Workshop mod's own JAR.
+fn agent_issue(game_dir: &Path, agent: &Mod, setup: &AgentSetup) -> Option<Issue> {
+    if let Some(missing) = missing_setup(game_dir, setup) {
+        return Some(issue(agent, NOT_INSTALLED, Severity::Error, missing));
     }
     let installed = sha256(&game_dir.join(AGENT_JAR))?;
     let shipped = sha256(&agent.path.join(agent.extra["java_jar"].as_str()?))?;
@@ -171,9 +191,7 @@ fn jar_issues(active: &[Mod], decisions: &HashMap<String, bool>) -> Vec<Issue> {
         .iter()
         .filter(|found| found.id.id != MOD_ID)
         .filter_map(|found| {
-            let jar = found.extra["java_jar"]
-                .as_str()
-                .filter(|jar| !jar.contains(SERVER_ONLY))?;
+            let jar = client_jar(found)?;
             let (code, severity) = match decisions.get(&sha256(&found.path.join(jar))?) {
                 Some(true) => return None,
                 Some(false) => (REJECTED, Severity::Error),
@@ -182,6 +200,13 @@ fn jar_issues(active: &[Mod], decisions: &HashMap<String, bool>) -> Vec<Issue> {
             Some(issue(found, code, severity, vec![jar.to_string()]))
         })
         .collect()
+}
+
+/// The JAR of `found` that the game client loads; none for a server-only one.
+fn client_jar(found: &Mod) -> Option<&str> {
+    found.extra["java_jar"]
+        .as_str()
+        .filter(|jar| !jar.contains(SERVER_ONLY))
 }
 
 /// The file's SHA-256 in lowercase hex, as ZombieBuddy writes it.
