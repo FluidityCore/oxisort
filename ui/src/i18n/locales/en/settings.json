@@ -42,6 +42,7 @@
   "databases": {
     "title": "Databases",
     "description": "The Workshop database names missing mods and links to their Workshop page. It is RimSort's Steam Workshop Database (CC0), downloaded when you ask.",
+    "noneForGame": "This game has no databases to download.",
     "status": "Workshop database: {{status}}",
     "checking": "checking…",
     "update": "Update Workshop database",

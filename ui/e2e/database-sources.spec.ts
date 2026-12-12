@@ -132,6 +132,39 @@ test("settings saved with only a community rules source still load", async ({ ap
   );
 });
 
+const NO_DATABASES = "This game has no databases to download.";
+
+test("a game without databases of its own says so instead of listing them", async ({ app }) => {
+  await chooseMenuItem(app.page, "File", "Settings…");
+  await settingsTab(app.page, "Databases", "Project Zomboid");
+  const dialog = settingsDialog(app.page);
+  await expect(dialog.getByText(NO_DATABASES)).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: / source$/ })).toHaveCount(0);
+  await expect(dialog.getByTestId("catalog-status")).toHaveCount(0);
+  await expect(dialog.getByTestId("no-version-warning-status")).toHaveCount(0);
+});
+
+test.describe("with a Steam DB source saved for Project Zomboid", () => {
+  const url = "http://x.test/db.json";
+  test.use({
+    seedFiles: {
+      "oxisort/zomboid/settings.json": JSON.stringify({
+        catalog_source: { kind: "url", value: url },
+      }),
+    },
+  });
+
+  test("that database is still listed, and only that one", async ({ app }) => {
+    await chooseMenuItem(app.page, "File", "Settings…");
+    await settingsTab(app.page, "Databases", "Project Zomboid");
+    const dialog = settingsDialog(app.page);
+    await expect(dialog.getByRole("combobox", { name: / source$/ })).toHaveText([KIND_LABELS.url]);
+    await expect(dialog.getByRole("textbox", { name: "Steam DB URL" })).toHaveValue(url);
+    await expect(dialog.getByTestId("catalog-status")).toBeVisible();
+    await expect(dialog.getByText(NO_DATABASES)).toHaveCount(0);
+  });
+});
+
 test("the update on startup option is saved in the app settings", async ({ app }) => {
   await openSettings(app);
   await settingsTab(app.page, "Application");

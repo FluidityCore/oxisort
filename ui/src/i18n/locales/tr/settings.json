@@ -42,6 +42,7 @@
   "databases": {
     "title": "Veritabanları",
     "description": "Workshop veritabanı eksik modların adlarını ve Workshop sayfalarına bağlantıları sağlar. RimSort'un Steam Workshop Database (CC0) veritabanıdır ve siz istediğinizde indirilir.",
+    "noneForGame": "Bu oyunun indirilecek veritabanı yok.",
     "status": "Workshop veritabanı: {{status}}",
     "checking": "denetleniyor…",
     "update": "Workshop veritabanını güncelle",

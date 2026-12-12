@@ -42,6 +42,7 @@
   "databases": {
     "title": "資料庫",
     "description": "Workshop 資料庫會標示缺少的模組名稱，並連結到其 Workshop 頁面。它是 RimSort 的 Steam Workshop Database（CC0），需要時才會下載。",
+    "noneForGame": "此遊戲沒有可下載的資料庫。",
     "status": "Workshop 資料庫：{{status}}",
     "checking": "檢查中…",
     "update": "更新 Workshop 資料庫",
