@@ -74,9 +74,9 @@ test("the log viewer reads rgl_log and explains a data conflict between mods", a
 
 /**
  * Node standing in for the game: in `rgl_log_<pid>.txt`, next to the seeded log, it repeats its
- * arguments, finds the Native and TestModule folders (not SandBoxCore) and logs a data conflict;
- * a second later it runs `end` (reaching the main menu, or crashing), then runs until it is
- * asked to close.
+ * arguments, finds the three module folders, loads Native's and TestModule's code (not
+ * SandBoxCore's) and logs a data conflict; a second later it runs `end` (reaching the main menu,
+ * or crashing), then runs until it is asked to close.
  */
 const fakeBannerlord = (end: string) =>
   "const fs=require('fs'),p=require('path'),n=String.fromCharCode(13,10);" +
@@ -84,7 +84,8 @@ const fakeBannerlord = (end: string) =>
   "const file=p.join(dir,'rgl_log_'+process.pid+'.txt');" +
   "const line=(text)=>fs.appendFileSync(file,'[12:00:00.000] '+text+' '+n);" +
   "line('Command Args: '+process.argv.slice(1).join(' '));" +
-  "for(const folder of ['Native','TestModule'])line('LoadWithFullPath  subModulePath = ..\\\\..\\\\Modules\\\\'+folder+'/SubModule.xml');" +
+  "for(const folder of ['Native','SandBoxCore','TestModule'])line('LoadWithFullPath  subModulePath = ..\\\\..\\\\Modules\\\\'+folder+'/SubModule.xml');" +
+  "for(const folder of ['Native','TestModule'])line('Loading assembly: ..\\\\..\\\\Modules\\\\'+folder+'\\\\bin\\\\Win64_Shipping_Client\\\\Test.dll');" +
   "line('Error: There is a duplicate key sequence for the CraftingPiece key');" +
   `setTimeout(()=>{${end}},1000);` +
   "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +

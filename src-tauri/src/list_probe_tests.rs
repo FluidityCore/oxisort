@@ -252,13 +252,17 @@ fn bannerlord_fixture(base: &Path) -> (GamePaths, Vec<Mod>) {
     (paths, mods)
 }
 
-/// Lines from a v1.4.8 `rgl_log_<pid>.txt` up to the main menu (CRLF and the
-/// trailing spaces the game writes), with `TestModule` not found.
+/// Lines shaped like a v1.4.8 `rgl_log_<pid>.txt` up to the main menu (CRLF
+/// and the trailing spaces the game writes). The game names every folder in
+/// `Modules`; `TestModule` then loads nothing.
 const RGL_LOG: &str = "\
 [21:25:47.668] Command Args: /singleplayer _MODULES_*Native*Sandbox*test.module*_MODULES_ \r\n\
 [21:25:55.035] Module Initialize begin... \r\n\
 [21:25:55.226] LoadWithFullPath  subModulePath = ..\\..\\Modules\\Native/SubModule.xml \r\n\
 [21:25:55.244] LoadWithFullPath  subModulePath = ..\\..\\Modules\\SandBox/SubModule.xml \r\n\
+[21:25:55.245] LoadWithFullPath  subModulePath = ..\\..\\Modules\\TestModule/SubModule.xml \r\n\
+[21:25:55.246] opening ..\\..\\Modules\\SandBox/ModuleData/Languages\\EN\\language_data.xml \r\n\
+[21:25:55.248] Loading assembly: ..\\..\\Modules\\Native\\bin\\Win64_Shipping_Client\\Test.Native.dll\r\n\
 [21:25:55.250] Error: There is a duplicate key sequence 'test_piece' for the 'CraftingPiece_unique_attribute' key\r\n\
 [21:26:11.877] Module Initialize end... \r\n\
 [21:26:44.422] Initial Screen: Video is playing after refresh: True ..\\..\\Modules\\Native\\Videos\\initial_menu\\vlandia\\1440p_pc.ivf::..\\..\\Modules\\Native\\Videos\\initial_menu\\vlandia\\Main_Menu_Videos_Vlandia_Final.ogg \r\n";
@@ -291,8 +295,35 @@ fn the_bannerlord_pattern_maps_loaded_folders_to_module_ids() {
         ["test.module", "Gone"]
     );
     // An absolute path, and a folder name in another case.
-    let other = "[01:00:00.000] LoadWithFullPath  subModulePath = D:\\Games\\Modules\\native/SubModule.xml\n";
+    let other = "[01:00:00.000] Loading assembly: D:\\Games\\Modules\\native\\bin\\Win64_Shipping_Client\\Test.dll\n";
     assert!(not_loaded(other, pattern, &ids[..1], &mods).is_empty());
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// A module with no code loads its data or assets; the game logs those
+/// lines only for the modules of the list (lines shaped like v1.4.8's).
+#[test]
+fn the_bannerlord_pattern_counts_data_and_assets_but_not_found_folders() {
+    let base = sandbox("bannerlord-data");
+    let (_, mods) = bannerlord_fixture(&base);
+    let pattern = Bannerlord.list_probe().unwrap().loaded_pattern.unwrap();
+    let ids = vec!["test.module".to_string()];
+    for line in [
+        "[21:25:47.700] Loading xml file: $BASE/Modules/TestModule/ModuleData/project.mbproj.\r\n",
+        "[21:25:51.475] Loading packages $BASE/Modules/TestModule/Assets...\r\n",
+        "[21:25:51.476] Loading packages $BASE/Modules/TestModule/AssetPackages...\r\n",
+        "[21:27:05.116] opening ..\\..\\Modules\\TestModule/ModuleData/test_items.xml \r\n",
+    ] {
+        assert!(not_loaded(line, pattern, &ids, &mods).is_empty(), "{line}");
+    }
+    for line in [
+        "[21:25:47.605] Loading xml file: $BASE/Modules/TestModule/SubModule.xml.\r\n",
+        "[21:25:55.245] LoadWithFullPath  subModulePath = ..\\..\\Modules\\TestModule/SubModule.xml \r\n",
+        "[21:25:55.300] Couldn't find .dll: ..\\..\\Modules\\TestModule\\bin\\Win64_Shipping_Client\\Test.dll \r\n",
+        "[21:27:05.086] opening ../../XmlSchemas/Items.xsd \r\n",
+    ] {
+        assert_eq!(not_loaded(line, pattern, &ids, &mods), ids, "{line}");
+    }
     fs::remove_dir_all(base).unwrap();
 }
 

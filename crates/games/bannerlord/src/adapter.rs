@@ -99,10 +99,16 @@ impl GameAdapter for Bannerlord {
                 prompt: &["Safe Mode"],
             },
             // `[21:25:55.244] LoadWithFullPath  subModulePath = ..\..\Modules\SandBox/SubModule.xml `
-            // names the folder, not the id. The game logs it for every module it
-            // finds, listed or not, so a listed module missing here wasn't found.
+            // comes for every folder the game finds, listed or not, so it doesn't say
+            // a module loaded. These lines do, only for the list's modules and by
+            // folder (v1.4.8): its code (`Loading assembly: ..\..\Modules\SandBox\bin\
+            // Win64_Shipping_Client\SandBox.dll`), its data (`opening ..\..\Modules\
+            // SandBox/ModuleData/…`, `Loading xml file: $BASE/Modules/SandBox/
+            // ModuleData/…`) or its assets (`Loading packages $BASE/Modules/SandBox/
+            // AssetPackages...`). A module with only data a campaign reads (seen:
+            // `RBM_WS`) has none of them before the main menu.
             loaded_pattern: Some(
-                r"^\[[\d:.]+\]\s*LoadWithFullPath\s+subModulePath\s*=.*?(?P<folder>[^\\/]+)[\\/]SubModule\.xml\s*$",
+                r"^\[[\d:.]+\]\s*(?:Loading assembly:|opening|Loading xml file:|Loading packages)\s.*?(?P<folder>[^\\/]+)[\\/](?:bin|ModuleData|Assets|AssetPackages)[\\/.]",
             ),
             disabled_patterns: &[],
         })
