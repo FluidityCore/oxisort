@@ -67,6 +67,10 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
       : t("errors.issue.notInstalled");
     return t("errors.issue.requires", { mods: related, where });
   }
+  if (typeof kind === "object" && kind.OrderViolation) {
+    const key = kind.OrderViolation.before ? "orderViolationBefore" : "orderViolation";
+    return t(`errors.issue.${key}`, { mods: related });
+  }
   switch (kind) {
     case "Incompatible":
       return t("errors.issue.incompatible", { mods: related });
@@ -83,8 +87,6 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
         required: issue.related[1],
         actual: issue.related[2],
       });
-    case "OrderViolation":
-      return t("errors.issue.orderViolation", { mods: related });
   }
 }
 

@@ -49,3 +49,15 @@ test("a game-specific issue is ignored by its code, named in the rules", () => {
   expect(describeIgnoredKind(tag)).toBe("ZombieBuddy outdated");
   expect(describeIgnoredKind("test_unknown")).toBe("test_unknown");
 });
+
+test("a load order issue says which side the mod belongs on", () => {
+  const order = (before: boolean): Issue => ({
+    kind: { OrderViolation: { before } },
+    severity: "Warning",
+    mod_id: { game: "testgame", id: "a" },
+    related: ["b"],
+  });
+  expect(describeIssue(order(false), {})).toBe("Should load after b");
+  expect(describeIssue(order(true), {})).toBe("Should load before b");
+  expect(issueKindTag(order(true))).toBe("OrderViolation");
+});
