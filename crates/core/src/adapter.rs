@@ -72,6 +72,9 @@ pub struct ListProbe {
     pub crashed_pattern: Option<&'static str>,
     /// Windows of the game that wait for the user, so nobody would answer them.
     pub windows: ProbeWindows,
+    /// A question the game logs that it waits on before loading. A test that
+    /// times out while it waits ends `blocked`, naming it.
+    pub log_prompt: Option<LogPrompt>,
     /// Regular expression for the log line of each mod the game loads; its
     /// first group is the mod's id or, when the group is named `folder`, the
     /// name of the mod's folder. `None` when the game doesn't log them: the
@@ -104,6 +107,18 @@ pub struct ProbeWindows {
     pub crash: &'static [&'static str],
     /// A question asked before loading (e.g. an offer of a safe mode).
     pub prompt: &'static [&'static str],
+}
+
+/// A question the game asks before loading, seen in its log: one it may ask
+/// inside its own window, where no title shows it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogPrompt {
+    /// Case-insensitive regular expression for the line logged when it asks.
+    pub asked: &'static str,
+    /// Case-insensitive regular expression for the line logged once answered.
+    pub answered: &'static str,
+    /// What the report calls it.
+    pub dialog: &'static str,
 }
 
 impl ProbeWindows {
