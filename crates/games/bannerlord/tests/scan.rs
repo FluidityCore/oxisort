@@ -45,9 +45,10 @@ fn scans_official_local_and_workshop_modules() {
     );
 
     let native = find(&report, "Native");
-    assert_eq!(native.source, "local");
+    assert_eq!(native.source, "official");
     assert_eq!(native.extra["official"], true);
     assert_eq!(native.version.as_deref(), Some("v1.4.8"));
+    assert_eq!(find(&report, "test.mod.a").source, "local");
 
     let workshop = find(&report, "test.workshop");
     assert_eq!(workshop.source, "workshop");

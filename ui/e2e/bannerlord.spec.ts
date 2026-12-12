@@ -232,3 +232,58 @@ test.describe("comparing with the latest save", () => {
     await expect(app.page.getByTestId("save-counter")).toHaveText("2 differ from the last save");
   });
 });
+
+test.describe("with the NavalDLC expansion installed", () => {
+  test.use({
+    seedFiles: {
+      ...BANNERLORD_FILES,
+      [`${GAME}/Modules/NavalDLC/SubModule.xml`]: submodule(
+        "NavalDLC",
+        '<ModuleType value="OfficialOptional"/>',
+      ),
+    },
+  });
+
+  test("official modules can't be deleted, a community module in Modules can", async ({ app }) => {
+    const page = app.page;
+    await openBannerlord(app);
+    const deleteItem = page.getByRole("menuitem", { name: /^Delete…$/ });
+    for (const [list, id] of [
+      ["active", "Native"],
+      ["inactive", "NavalDLC"],
+    ] as const) {
+      await modRow(page, list, id).click({ button: "right" });
+      await expect(page.getByRole("menuitem", { name: "Copy id" })).toBeVisible();
+      await expect(deleteItem).toHaveCount(0);
+      await page.keyboard.press("Escape");
+    }
+    await modRow(page, "inactive", "test.module").click({ button: "right" });
+    await expect(deleteItem).toBeVisible();
+  });
+
+  test("Clear keeps the official modules, and drops NavalDLC with the DLC box", async ({ app }) => {
+    const page = app.page;
+    await openBannerlord(app);
+    const clear = async (removeExpansions: boolean) => {
+      await chooseMenuItem(page, "Mods", "Clear active list…");
+      const dialog = page.getByRole("alertdialog", { name: "Clear the active list?" });
+      if (removeExpansions) {
+        await dialog.getByRole("checkbox", { name: "Also remove the expansions (DLC)" }).click();
+      }
+      await dialog.getByRole("button", { name: "Clear", exact: true }).click();
+    };
+    for (const id of ["NavalDLC", "test.module"]) {
+      await modRow(page, "inactive", id).dblclick();
+    }
+    await expect
+      .poll(() => listIds(page, "active"))
+      .toEqual(["Native", "SandBoxCore", "NavalDLC", "test.module"]);
+
+    await clear(false);
+    await expect.poll(() => listIds(page, "active")).toEqual(["Native", "SandBoxCore", "NavalDLC"]);
+
+    await clear(true);
+    await expect.poll(() => listIds(page, "active")).toEqual(["Native", "SandBoxCore"]);
+    await expect(modRow(page, "inactive", "NavalDLC")).toBeVisible();
+  });
+});

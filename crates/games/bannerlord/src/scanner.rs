@@ -20,6 +20,15 @@ use crate::submodule::{SubModule, parse_submodule};
 /// The official module every singleplayer game needs.
 const BASE_MODULE: &str = "Native";
 
+/// Source of the official modules. They share the `Modules` root with local
+/// ones, but like other games' official content they are never deleted and a
+/// cleared list keeps them.
+const OFFICIAL_SOURCE: &str = "official";
+
+/// Official modules that are paid DLC. `SubModule.xml` doesn't tell them
+/// apart: `NavalDLC` is `OfficialOptional`, like the free `BirthAndDeath`.
+const EXPANSIONS: [&str; 1] = ["NavalDLC"];
+
 pub fn scan(paths: &GamePaths) -> ScanReport {
     let (dirs, mut issues) = mod_dirs(&paths.mod_roots, |_| true);
     let results: Vec<Result<Option<Mod>, ScanIssue>> = dirs
@@ -79,9 +88,11 @@ fn scan_module(dir: &Path, source: &str) -> Result<Option<Mod>, ScanIssue> {
 }
 
 fn to_mod(module: SubModule, dir: &Path, source: &str) -> Mod {
+    // Only the game's own Modules folder ships official modules.
+    let official = module.official && source == LOCAL_SOURCE;
     let extra = json!({
-        // Only the game's own Modules folder ships official modules.
-        "official": module.official && source == LOCAL_SOURCE,
+        "official": official,
+        "expansion": official && EXPANSIONS.contains(&module.id.as_str()),
         "workshop_id": (source == "workshop").then(|| folder_name(dir)),
     });
     Mod {
@@ -94,7 +105,7 @@ fn to_mod(module: SubModule, dir: &Path, source: &str) -> Mod {
         preview: None,
         authors: Vec::new(),
         path: dir.to_path_buf(),
-        source: source.into(),
+        source: if official { OFFICIAL_SOURCE } else { source }.into(),
         supported_versions: Vec::new(),
         requires: module.requires,
         alternatives: Default::default(),
@@ -120,8 +131,47 @@ mod tests {
             r#"<Module><Id value="Native"/><ModuleType value="Official"/></Module>"#,
         );
         let report = scan(&paths_for_game(game, None));
+        assert_eq!(report.mods[0].source, "workshop");
         assert_eq!(report.mods[0].extra["official"], false);
         assert!(!report.official[0].installed);
+    }
+
+    #[test]
+    fn official_modules_have_their_own_source_and_naval_dlc_is_an_expansion() {
+        let tmp = TempDir::new("official-source");
+        for (id, kind) in [
+            ("Native", "Official"),
+            ("BirthAndDeath", "OfficialOptional"),
+            ("NavalDLC", "OfficialOptional"),
+            ("test.mine", "Community"),
+        ] {
+            tmp.write(
+                &format!("Modules/{id}/SubModule.xml"),
+                &format!(r#"<Module><Id value="{id}"/><ModuleType value="{kind}"/></Module>"#),
+            );
+        }
+        let report = scan(&paths_for_game(tmp.path().into(), None));
+        let mut found: Vec<(&str, &str, bool)> = report
+            .mods
+            .iter()
+            .map(|m| {
+                (
+                    m.id.id.as_str(),
+                    m.source.as_str(),
+                    m.extra["expansion"] == true,
+                )
+            })
+            .collect();
+        found.sort();
+        assert_eq!(
+            found,
+            [
+                ("BirthAndDeath", "official", false),
+                ("Native", "official", false),
+                ("NavalDLC", "official", true),
+                ("test.mine", "local", false),
+            ]
+        );
     }
 
     #[test]
