@@ -44,7 +44,8 @@
     "upToDate": "Oxisort 已是最新版本"
   },
   "launch": {
-    "launched": "已啟動遊戲"
+    "launched": "已啟動遊戲",
+    "launchedWithout": "已啟動遊戲，未包含尚未安裝的模組：{{ids}}"
   },
   "listFiles": {
     "view": "檢視",

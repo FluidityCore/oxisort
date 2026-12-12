@@ -119,7 +119,7 @@ fn play_synchronizes_the_instances_saved_list_before_using_launch_arguments() {
     let fixture = Fixture::new();
     fixture.save(FIRST, &["b", "a"]);
     fixture.save(SECOND, &["a"]);
-    let launched = synchronize(&fixture.base, FIRST, &RimWorld, &fixture.paths).unwrap();
+    let (launched, _) = synchronize(&fixture.base, FIRST, &RimWorld, &fixture.paths).unwrap();
     assert_eq!(launched, strings(&["b", "a"]));
     assert_eq!(
         RimWorld.read_active(&fixture.paths).unwrap(),
@@ -188,7 +188,7 @@ fn instance_orders_keep_copy_selectors_but_load_canonical_ids() {
         (SECOND, "test.mod.a"),
         (FIRST, "test.mod.a_steam"),
     ] {
-        let launched = synchronize(&fixture.base, key, &RimWorld, &fixture.paths).unwrap();
+        let (launched, _) = synchronize(&fixture.base, key, &RimWorld, &fixture.paths).unwrap();
         assert_eq!(launched, strings(&[external]));
         assert_eq!(fixture.load(key), Some(strings(&["test.mod.a"])));
         let xml = fs::read_to_string(
@@ -220,7 +220,7 @@ fn launching_publishes_a_new_copy_even_when_the_canonical_order_is_unchanged() {
             &std::collections::HashMap::from([("test.mod.a", &selected.path)]),
         )
         .unwrap();
-        let launched = synchronize(&fixture.base, FIRST, &RimWorld, &fixture.paths).unwrap();
+        let (launched, _) = synchronize(&fixture.base, FIRST, &RimWorld, &fixture.paths).unwrap();
         assert_eq!(launched, strings(&[external]));
         let actual = RimWorld.mod_list_ids(
             &strings(&["test.mod.a"]),

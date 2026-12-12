@@ -2,7 +2,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{AdapterError, GameAdapter, GamePaths};
+use oxisort_core::{AdapterError, GameAdapter, GamePaths, Mod};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::error::CommandError;
@@ -194,13 +194,14 @@ fn set_aside(path: &Path) -> Result<PathBuf, CommandError> {
     Ok(kept)
 }
 
-/// Called immediately before launching, using the persisted order, never a draft.
+/// Called immediately before launching, using the persisted order, never a
+/// draft. Returns the ids the game's list got, and the installed mods.
 pub(crate) fn synchronize(
     base: &Path,
     key: &str,
     adapter: &dyn GameAdapter,
     paths: &GamePaths,
-) -> Result<Vec<String>, CommandError> {
+) -> Result<(Vec<String>, Vec<Mod>), CommandError> {
     let _lock = lock(paths)?;
     let active = load_entries_unlocked(base, key, adapter, paths)?.unwrap_or_default();
     let mut mods = adapter.scan_mods(paths).mods;
@@ -213,7 +214,7 @@ pub(crate) fn synchronize(
     if published.as_deref() != Some(external.as_slice()) {
         write_unlocked(base, key, adapter, paths, &external)?;
     }
-    Ok(external)
+    Ok((external, mods))
 }
 
 fn record(

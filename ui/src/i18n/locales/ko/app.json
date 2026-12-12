@@ -27,7 +27,8 @@
     "auto": "자동 감지를 사용합니다"
   },
   "launch": {
-    "launched": "게임을 실행했습니다"
+    "launched": "게임을 실행했습니다",
+    "launchedWithout": "설치되지 않은 모드를 제외하고 게임을 실행했습니다: {{ids}}"
   },
   "install": {
     "installed": "{{name}}을(를) 설치했습니다"

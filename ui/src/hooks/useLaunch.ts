@@ -9,6 +9,12 @@ import { describeError } from "@/lib/messages";
 export type BeforeLaunch = () => Promise<string | null>;
 export type GameLaunch = { gameId: string; at: number };
 
+/** Says the game launched, naming the active mods it left out because they aren't installed. */
+function notifyLaunched(leftOut: string[]) {
+  if (leftOut.length === 0) toast.success(t("app.launch.launched"));
+  else toast.warning(t("app.launch.launchedWithout", { ids: leftOut.join(", ") }));
+}
+
 function useLaunchExecution(gameId: string, beforeLaunch: BeforeLaunch) {
   const [launching, setLaunching] = useState(false);
   const [toddsFailure, setToddsFailure] = useState<string | null>(null);
@@ -29,7 +35,7 @@ function useLaunchExecution(gameId: string, beforeLaunch: BeforeLaunch) {
     if (result.status === "error") toast.error(describeError(result.error));
     else {
       setLastLaunch({ gameId, at });
-      toast.success(t("app.launch.launched"));
+      notifyLaunched(result.data);
     }
   };
 

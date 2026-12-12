@@ -524,9 +524,10 @@ export const commands = {
 	 *  folder unless the copy Oxisort started is still running. The user's
 	 *  arguments go after the adapter's; their variables and wrapper only apply to
 	 *  a direct launch, since Steam takes just the arguments. Doesn't wait for the
-	 *  game to exit.
+	 *  game to exit. Returns the active ids left out because they aren't
+	 *  installed (see [`list_arguments`]).
 	 */
-	launchGame: (gameId: string) => typedError<null, CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
+	launchGame: (gameId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("launch_game", { gameId })),
 	/**
 	 *  Asks for the editor's program with the native file dialog and returns the
 	 *  chosen path, or `None` if the user cancelled. Saves nothing.

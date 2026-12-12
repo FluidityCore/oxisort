@@ -99,6 +99,11 @@ const CRASHES =
 async function withFakeGame(app: App, code: string, exe?: string): Promise<void> {
   await openBannerlord(app);
   await modRow(app.page, "inactive", "test.module").dblclick();
+  await standInGame(app, code, exe);
+}
+
+/** Makes `code` stand in for the game, with `exe` (or an empty file) as its executable. */
+async function standInGame(app: App, code: string, exe?: string): Promise<void> {
   const settingsFile = join(app.sandbox.configDir, "bannerlord", "settings.json");
   const saved = JSON.parse(await readFile(settingsFile, "utf8").catch(() => "{}")) as object;
   // The game takes its list first, so Node runs as a wrapper: `node -e <code> <exe> <args>`.
@@ -174,6 +179,35 @@ for (const [title, outcome, text] of [
     await expect(report).toContainText(text);
   });
 }
+
+/** LauncherData.xml with FastMode, which isn't installed, between the two official modules. */
+const WITH_FAST_MODE = BANNERLORD_FILES[LAUNCHER_DATA].replace(
+  "<UserModData>\r\n        <Id>SandBoxCore</Id>",
+  "<UserModData><Id>FastMode</Id><LastKnownVersion>v1.0.0</LastKnownVersion>" +
+    "<IsSelected>true</IsSelected></UserModData>\r\n      <UserModData>\r\n        <Id>SandBoxCore</Id>",
+);
+
+test.describe("with an active module that isn't installed", () => {
+  test.use({ seedFiles: { ...BANNERLORD_FILES, [LAUNCHER_DATA]: WITH_FAST_MODE } });
+
+  test("Play leaves it off the command line and names it", async ({ app }) => {
+    await openBannerlord(app);
+    await expect.poll(() => listIds(app.page, "active")).toEqual(["Native", "SandBoxCore"]);
+    const record = "require('fs').writeFileSync('args.txt',JSON.stringify(process.argv.slice(2)))";
+    await standInGame(app, record);
+    await button(app.page, "Play").click();
+
+    await expect(
+      app.page.getByText("Game launched without the mods that aren't installed: FastMode"),
+    ).toBeVisible();
+    const recorded = join(app.sandbox.root, GAME, "bin/Win64_Shipping_Client/args.txt");
+    await expect.poll(() => readFile(recorded, "utf8").catch(() => "")).not.toBe("");
+    expect(JSON.parse(await readFile(recorded, "utf8"))).toEqual([
+      "/singleplayer",
+      "_MODULES_*Native*SandBoxCore*_MODULES_",
+    ]);
+  });
+});
 
 const SAVE = "home/Documents/Mount and Blade II Bannerlord/Game Saves/Test.sav";
 

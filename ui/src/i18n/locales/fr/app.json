@@ -27,7 +27,8 @@
     "auto": "Détection automatique utilisée"
   },
   "launch": {
-    "launched": "Jeu lancé"
+    "launched": "Jeu lancé",
+    "launchedWithout": "Jeu lancé sans les mods qui ne sont pas installés : {{ids}}"
   },
   "install": {
     "installed": "{{name}} installé"
