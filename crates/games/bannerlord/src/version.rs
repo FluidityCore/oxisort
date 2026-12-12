@@ -48,6 +48,18 @@ pub fn compare_versions(installed: &str, required: &str) -> Option<Ordering> {
     Some(Ordering::Equal)
 }
 
+/// Like [`compare_versions`], by release type, major and minor only:
+/// `v1.5.7` and `v1.5.2` are equal.
+pub(crate) fn compare_minor(installed: &str, required: &str) -> Option<Ordering> {
+    compare_versions(&minor(installed), &minor(required))
+}
+
+/// `version` without its parts past the minor: `v1.5.7` → `v1.5`.
+fn minor(version: &str) -> String {
+    let parts: Vec<&str> = version.trim().splitn(3, '.').take(2).collect();
+    parts.join(".")
+}
+
 /// The release type's rank and the parts of `version`.
 fn parse(version: &str) -> Option<(usize, Vec<Part>)> {
     let version = version.trim();
@@ -100,6 +112,20 @@ mod tests {
         assert_eq!(compare("v1.0.0.42", "v1.0.0.*"), Some(Ordering::Equal));
         assert_eq!(compare("v1.0.3", "v1.0.*"), Some(Ordering::Equal));
         assert_eq!(compare("v0.9.0", "v1.0.0.*"), Some(Ordering::Less));
+    }
+
+    #[test]
+    fn minor_comparison_ignores_the_patch_and_build() {
+        assert_eq!(compare_minor("v1.5.7", "v1.5.2"), Some(Ordering::Equal));
+        assert_eq!(
+            compare_minor("v1.2.12.66233", "v1.2"),
+            Some(Ordering::Equal)
+        );
+        assert_eq!(compare_minor("v1.5.7", "v1.4.8"), Some(Ordering::Greater));
+        assert_eq!(compare_minor("v1.5.7", "v1.10.0"), Some(Ordering::Less));
+        assert_eq!(compare_minor("v1.5.7", "e1.5.0"), Some(Ordering::Greater));
+        assert_eq!(compare_minor("v1.5.7", "v1.*"), Some(Ordering::Equal));
+        assert_eq!(compare_minor("1.5.7", "v1.4.8"), None);
     }
 
     #[test]

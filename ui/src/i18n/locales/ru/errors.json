@@ -29,7 +29,8 @@
       "zombiebuddy_outdated": "ZombieBuddy в папке игры не совпадает с модом из Workshop (скорее всего, устарел). Запустите установщик ZombieBuddy ещё раз.",
       "java_mod_not_approved": "ZombieBuddy не одобрил Java-код этого мода ({{detail}}): игра остановится на его окне подтверждения.",
       "java_mod_rejected": "ZombieBuddy отклонил Java-код этого мода ({{detail}}), поэтому он не загрузится.",
-      "factorio_version_constraint": "Требуется {{detail}}, но активная версия не подходит."
+      "factorio_version_constraint": "Требуется {{detail}}, но активная версия не подходит.",
+      "bannerlord_older_game_version": "Сделан для версии игры {{related.0}}, более старой, чем установленная {{related.1}}: может не работать."
     }
   }
 }

@@ -7,6 +7,7 @@ mod adapter;
 mod config_resets;
 mod documents;
 mod launcher_data;
+mod older_game;
 mod paths;
 mod rules;
 mod save_file;

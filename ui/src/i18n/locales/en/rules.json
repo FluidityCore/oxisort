@@ -59,7 +59,8 @@
       "zombiebuddy_outdated": "ZombieBuddy outdated",
       "java_mod_not_approved": "Java code not approved",
       "java_mod_rejected": "Java code rejected",
-      "factorio_version_constraint": "Dependency version out of range"
+      "factorio_version_constraint": "Dependency version out of range",
+      "bannerlord_older_game_version": "Made for an older game version"
     }
   },
   "community": {

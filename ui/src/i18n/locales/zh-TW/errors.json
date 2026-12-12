@@ -26,7 +26,8 @@
       "zombiebuddy_outdated": "遊戲資料夾中的 ZombieBuddy 與 Workshop 模組不一致（可能已過時）。請重新執行 ZombieBuddy 的安裝程式。",
       "java_mod_not_approved": "ZombieBuddy 尚未核准此模組的 Java 程式碼（{{detail}}）：遊戲會停在它的核准對話框。",
       "java_mod_rejected": "ZombieBuddy 已拒絕此模組的 Java 程式碼（{{detail}}），因此不會載入。",
-      "factorio_version_constraint": "需要 {{detail}}，但已啟用的版本不符合。"
+      "factorio_version_constraint": "需要 {{detail}}，但已啟用的版本不符合。",
+      "bannerlord_older_game_version": "為遊戲版本 {{related.0}} 製作，早於已安裝的 {{related.1}}，可能無法正常運作。"
     }
   }
 }

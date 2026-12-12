@@ -27,7 +27,8 @@
       "zombiebuddy_outdated": "Oyun klasöründeki ZombieBuddy, Workshop modu ile eşleşmiyor (muhtemelen eski). ZombieBuddy yükleyicisini yeniden çalıştırın.",
       "java_mod_not_approved": "ZombieBuddy bu modun Java kodunu ({{detail}}) onaylamadı: oyun onay penceresinde duracak.",
       "java_mod_rejected": "ZombieBuddy bu modun Java kodunu ({{detail}}) reddetti, bu yüzden yüklenmeyecek.",
-      "factorio_version_constraint": "{{detail}} gerekiyor, etkin sürüm bunu karşılamıyor."
+      "factorio_version_constraint": "{{detail}} gerekiyor, etkin sürüm bunu karşılamıyor.",
+      "bannerlord_older_game_version": "{{related.0}} oyun sürümü için yapılmış, kurulu {{related.1}} sürümünden eski: çalışmayabilir."
     }
   }
 }

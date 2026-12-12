@@ -26,7 +26,8 @@
       "zombiebuddy_outdated": "ゲームフォルダーのZombieBuddyがWorkshopのMODと一致しません（古い可能性があります）。ZombieBuddyのインストーラーをもう一度実行してください。",
       "java_mod_not_approved": "ZombieBuddyはこのMODのJavaコード（{{detail}}）を承認していません。ゲームは承認ダイアログで止まります。",
       "java_mod_rejected": "ZombieBuddyはこのMODのJavaコード（{{detail}}）を拒否したため、読み込まれません。",
-      "factorio_version_constraint": "{{detail}} が必要ですが、有効なバージョンは条件を満たしていません。"
+      "factorio_version_constraint": "{{detail}} が必要ですが、有効なバージョンは条件を満たしていません。",
+      "bannerlord_older_game_version": "ゲームバージョン{{related.0}}向けに作られており、インストール済みの{{related.1}}より古いため、動作しない可能性があります。"
     }
   }
 }

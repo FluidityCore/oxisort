@@ -59,7 +59,8 @@
       "zombiebuddy_outdated": "ZombieBuddy eski",
       "java_mod_not_approved": "Java kodu onaylanmadı",
       "java_mod_rejected": "Java kodu reddedildi",
-      "factorio_version_constraint": "Bağımlılık sürümü aralık dışında"
+      "factorio_version_constraint": "Bağımlılık sürümü aralık dışında",
+      "bannerlord_older_game_version": "Eski bir oyun sürümü için yapılmış"
     }
   },
   "community": {

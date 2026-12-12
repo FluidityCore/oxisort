@@ -56,8 +56,10 @@ export function describeIssue(issue: Issue, mods: ModsById, catalog: CatalogEntr
   if (typeof kind === "object" && kind.GameSpecific) {
     const { code } = kind.GameSpecific;
     const detail = issue.related.join(", ");
+    // `{{detail}}` names every detail; `{{related.0}}`, `{{related.1}}`… one each.
     return t(`errors.issue.game.${code}`, {
       detail,
+      related: issue.related,
       defaultValue: [code, detail].filter(Boolean).join(": "),
     });
   }
