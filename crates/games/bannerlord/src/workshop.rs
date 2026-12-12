@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use oxisort_core::{AdapterError, GamePaths, Mod, RemoteVersion};
 
 use crate::paths::STEAM_APP_ID;
+use crate::scanner::submodule_xml;
 use crate::submodule::parse_submodule;
 
 /// The scanned Workshop mods Steam knows an update time for.
@@ -19,9 +20,13 @@ pub(crate) fn remote_versions(
 
 /// A downloaded item is one module; the game finds a module in `Modules/` by
 /// a folder named like its `Id`, so the link takes that name. An item whose
-/// `SubModule.xml` can't be read keeps the item id.
+/// `SubModule.xml` can't be read keeps the item id; one without it holds no
+/// module (only a mod's logs or saves) and gets no link.
 pub(crate) fn item_links(item_dir: &Path, item_id: &str) -> Vec<(PathBuf, String)> {
-    let id = fs::read_to_string(item_dir.join("SubModule.xml"))
+    let Some(submodule) = submodule_xml(item_dir) else {
+        return Vec::new();
+    };
+    let id = fs::read_to_string(submodule)
         .ok()
         .and_then(|xml| parse_submodule(&xml).ok())
         .map(|module| module.id)
@@ -96,10 +101,19 @@ mod tests {
             item_links(&item, "111"),
             [(item.clone(), "test.ws.a".to_string())]
         );
-        let empty = tmp.path().join("nothing");
+        tmp.write("broken/SubModule.xml", "<Mod");
+        let broken = tmp.path().join("broken");
         assert_eq!(
-            item_links(&empty, "333"),
-            [(empty.clone(), "333".to_string())]
+            item_links(&broken, "333"),
+            [(broken.clone(), "333".to_string())]
         );
+    }
+
+    #[test]
+    fn an_item_without_a_module_is_not_linked() {
+        let tmp = TempDir::new("bl-log-only");
+        tmp.write("444/ExceptionSentry.config.json", "{}");
+        tmp.write("444/Log/test.log", "");
+        assert_eq!(item_links(&tmp.path().join("444"), "444"), []);
     }
 }
