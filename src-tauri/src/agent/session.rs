@@ -210,10 +210,19 @@ impl Session {
         Ok(json!({ "active": draft.active, "saved": false }))
     }
 
+    /// Sorts the installed active mods and keeps the ones that aren't
+    /// installed last, as the app's list does when it saves.
     fn sort(&mut self, key: &str) -> Result<Value, CommandError> {
         let draft = self.drafts.get_mut(key).ok_or_else(conflict)?;
-        require_ids(&self.state, key, &draft.active)?;
-        draft.active = mods::sort_order(&self.state, key, &draft.active)?;
+        let installed = self.state.with_game(key, |game| game.installed_ids())?;
+        let (present, missing): (Vec<String>, Vec<String>) = draft
+            .active
+            .iter()
+            .cloned()
+            .partition(|id| installed.contains(id));
+        let mut sorted = mods::sort_order(&self.state, key, &present)?;
+        sorted.extend(missing);
+        draft.active = sorted;
         Ok(json!({ "active": draft.active, "saved": false }))
     }
 

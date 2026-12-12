@@ -841,6 +841,14 @@ fn workshop_tools_refuse_items_that_are_not_on_the_workshop_before_asking_steam(
 }
 
 #[test]
+fn sort_keeps_the_active_mods_that_are_not_installed_last() {
+    let fixture = Fixture::new();
+    fs::write(&fixture.active, xml(&[B, "test.mod.gone", A])).unwrap();
+    let sorted = fixture.call("sort", json!({}));
+    assert_eq!(sorted["active"], json!([A, B, "test.mod.gone"]));
+}
+
+#[test]
 fn validate_names_the_active_mods_that_are_not_installed() {
     let fixture = Fixture::new();
     fs::write(&fixture.active, xml(&[A, "test.mod.gone", B])).unwrap();
