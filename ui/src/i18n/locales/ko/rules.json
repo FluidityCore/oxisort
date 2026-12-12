@@ -60,7 +60,8 @@
       "zombiebuddy_outdated": "ZombieBuddy 구버전",
       "java_mod_not_approved": "Java 코드 미승인",
       "java_mod_rejected": "Java 코드 거부됨",
-      "factorio_version_constraint": "종속 모드 버전 범위 벗어남"
+      "factorio_version_constraint": "종속 모드 버전 범위 벗어남",
+      "bannerlord_older_game_version": "이전 게임 버전용"
     }
   },
   "community": {

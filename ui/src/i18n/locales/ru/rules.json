@@ -60,7 +60,8 @@
       "zombiebuddy_outdated": "ZombieBuddy устарел",
       "java_mod_not_approved": "Java-код не одобрен",
       "java_mod_rejected": "Java-код отклонён",
-      "factorio_version_constraint": "Версия зависимости вне диапазона"
+      "factorio_version_constraint": "Версия зависимости вне диапазона",
+      "bannerlord_older_game_version": "Сделан для старой версии игры"
     }
   },
   "community": {

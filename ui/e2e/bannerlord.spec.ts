@@ -2,7 +2,7 @@ import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { expect, test, type App } from "./app";
-import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from "./ui";
+import { button, chooseMenuItem, issuesToggle, listIds, menuItem, modRow, openLogTab } from "./ui";
 
 const GAME = "steam-library/steamapps/common/Mount & Blade II Bannerlord";
 const LAUNCHER_DATA = "home/Documents/Mount and Blade II Bannerlord/Configs/LauncherData.xml";
@@ -61,6 +61,32 @@ test("Bannerlord saves its list to LauncherData.xml and reads it back", async ({
   await expect
     .poll(() => listIds(page, "active"))
     .toEqual(["Native", "SandBoxCore", "test.module"]);
+});
+
+test.describe("with a module made for an older game", () => {
+  // The game and Native at v1.5.7; test.module requires Native v1.4.8.
+  test.use({
+    seedFiles: {
+      ...BANNERLORD_FILES,
+      [`${GAME}/bin/Win64_Shipping_Client/Version.xml`]:
+        '<Version><Singleplayer Value="v1.5.7"/></Version>',
+      [`${GAME}/Modules/Native/SubModule.xml`]:
+        '<Module><Id value="Native"/><Name value="Native"/><Version value="v1.5.7"/><ModuleType value="Official"/></Module>',
+      [`${GAME}/Modules/TestModule/SubModule.xml`]: submodule(
+        "test.module",
+        '<DependedModules><DependedModule Id="Native" DependentVersion="v1.4.8"/></DependedModules>',
+      ),
+    },
+  });
+
+  test("the issues panel warns with both versions", async ({ app }) => {
+    await openBannerlord(app);
+    await modRow(app.page, "inactive", "test.module").dblclick();
+    await issuesToggle(app.page).click();
+    await expect(
+      app.page.getByTestId("issue-row").filter({ hasText: "test.module" }),
+    ).toContainText("Made for game version v1.4.8, older than the installed v1.5.7");
+  });
 });
 
 test("the log viewer reads rgl_log and explains a data conflict between mods", async ({ app }) => {

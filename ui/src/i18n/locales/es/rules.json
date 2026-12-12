@@ -60,7 +60,8 @@
       "zombiebuddy_outdated": "ZombieBuddy desactualizado",
       "java_mod_not_approved": "Código Java sin aprobar",
       "java_mod_rejected": "Código Java rechazado",
-      "factorio_version_constraint": "Versión de dependencia fuera de rango"
+      "factorio_version_constraint": "Versión de dependencia fuera de rango",
+      "bannerlord_older_game_version": "Hecho para una versión anterior del juego"
     }
   },
   "community": {

@@ -60,7 +60,8 @@
       "zombiebuddy_outdated": "ZombieBuddy 已過時",
       "java_mod_not_approved": "Java 程式碼未核准",
       "java_mod_rejected": "Java 程式碼已拒絕",
-      "factorio_version_constraint": "依賴模組版本超出範圍"
+      "factorio_version_constraint": "依賴模組版本超出範圍",
+      "bannerlord_older_game_version": "為舊版遊戲製作"
     }
   },
   "community": {

@@ -4,12 +4,14 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, KnownIssue, ListProbe,
-    LogRules, ProbeLog, ProbeReady, ProbeWindows, RemoteVersion, RuleSet, ScanReport, SortRules,
+    AdapterError, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, Issue, KnownIssue,
+    ListProbe, LogRules, Mod, ProbeLog, ProbeReady, ProbeWindows, RemoteVersion, RuleSet,
+    ScanReport, SortRules,
 };
 
 use crate::{
-    STEAM_APP_ID, config_resets, game_id, launcher_data, paths, rules, scanner, version, workshop,
+    STEAM_APP_ID, config_resets, game_id, launcher_data, older_game, paths, rules, scanner,
+    version, workshop,
 };
 
 /// In `bin/Win64_Shipping_Client`, the first one present wins.
@@ -151,6 +153,12 @@ impl GameAdapter for Bannerlord {
 
     fn game_version(&self, paths: &GamePaths) -> Option<String> {
         paths::game_version(&paths.game_dir)
+    }
+
+    /// Modules that require an official module at an older game version
+    /// than `version` (e.g. `Native` v1.4.8 on game v1.5.7).
+    fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {
+        older_game::issues(active, version)
     }
 
     fn read_active(&self, paths: &GamePaths) -> Result<Option<Vec<String>>, AdapterError> {

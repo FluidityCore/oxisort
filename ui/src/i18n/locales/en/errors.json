@@ -27,7 +27,8 @@
       "zombiebuddy_outdated": "The game folder's ZombieBuddy doesn't match the Workshop mod (probably outdated). Run ZombieBuddy's installer again.",
       "java_mod_not_approved": "ZombieBuddy hasn't approved this mod's Java code ({{detail}}): the game will stop at its approval dialog.",
       "java_mod_rejected": "ZombieBuddy rejected this mod's Java code ({{detail}}), so it won't load.",
-      "factorio_version_constraint": "Needs {{detail}}, which the active version doesn't meet."
+      "factorio_version_constraint": "Needs {{detail}}, which the active version doesn't meet.",
+      "bannerlord_older_game_version": "Made for game version {{related.0}}, older than the installed {{related.1}}: it may not work."
     }
   }
 }

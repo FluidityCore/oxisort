@@ -38,6 +38,14 @@ test("a game-specific issue is worded by its code, with its details", () => {
   );
 });
 
+test("a game-specific message can name each detail by its position", () => {
+  const issue = gameIssue("bannerlord_older_game_version", ["v1.4.8", "v1.5.7"]);
+  expect(describeIssue(issue, {})).toBe(
+    "Made for game version v1.4.8, older than the installed v1.5.7: it may not work.",
+  );
+  expect(describeIgnoredKind(issueKindTag(issue))).toBe("Made for an older game version");
+});
+
 test("an unknown game-specific code shows the code and its details", () => {
   expect(describeIssue(gameIssue("test_unknown", ["detail"]), {})).toBe("test_unknown: detail");
   expect(describeIssue(gameIssue("test_unknown", []), {})).toBe("test_unknown");
