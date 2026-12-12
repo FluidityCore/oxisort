@@ -9,8 +9,8 @@ use oxisort_core::{
 };
 
 use crate::{
-    STEAM_APP_ID, default_txt, game_id, game_mod_lists, logs, other_lists, paths, probe, scanner,
-    versions, workshop, zombie_buddy,
+    STEAM_APP_ID, default_txt, game_id, game_mod_lists, latest_save, logs, other_lists, paths,
+    probe, scanner, versions, workshop, zombie_buddy,
 };
 
 /// Launchers in the game folder.
@@ -89,6 +89,12 @@ impl GameAdapter for Zomboid {
             depth: 2,
             mod_list: "mods.txt",
         })
+    }
+
+    /// The one `latestSave.ini` names, which the main menu's Continue loads.
+    fn continued_save(&self, paths: &GamePaths) -> Option<PathBuf> {
+        let (mode, save) = latest_save::read(paths.config_dir.as_deref()?)?;
+        Some(self.saves_dir(paths)?.join(mode).join(save))
     }
 
     fn install_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
@@ -241,6 +247,18 @@ mod tests {
         assert_eq!(
             Zomboid.executable(&paths),
             Some(tmp.path().join("ProjectZomboid64.exe"))
+        );
+    }
+
+    #[test]
+    fn continue_loads_the_save_latest_save_ini_names() {
+        let tmp = TempDir::new("continued-save");
+        let paths = crate::paths_for_game(tmp.path().join("game"), Some(tmp.path().into()));
+        assert_eq!(Zomboid.continued_save(&paths), None);
+        tmp.write("latestSave.ini", "Test save\r\nSandbox\r\n");
+        assert_eq!(
+            Zomboid.continued_save(&paths),
+            Some(tmp.path().join("Saves").join("Sandbox").join("Test save"))
         );
     }
 

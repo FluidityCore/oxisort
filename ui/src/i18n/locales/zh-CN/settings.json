@@ -121,6 +121,12 @@
     "title": "{{game}} 已在运行",
     "launchAnyway": "仍然启动"
   },
+  "differingSave": {
+    "title": "最新存档的模组列表不同",
+    "description": "游戏继续 {{save}} 时使用该存档自己的模组列表，而不是你要启动的列表。也将此列表写入该存档吗？其当前列表会先备份。",
+    "launchAnyway": "仍然启动",
+    "writeAndLaunch": "写入存档并启动"
+  },
   "steamcmd": {
     "description": "Valve 的命令行工具。它无需 Steam 客户端即可下载 Workshop 模组，因此非 Steam 安装（GOG、无 DRM 版本）也能获取和更新这些模组。",
     "checking": "正在检查…",

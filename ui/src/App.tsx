@@ -17,7 +17,11 @@ import { MissingOfficialDialog } from "@/components/mods/MissingOfficialDialog";
 import { RunningSaveDialog } from "@/components/mods/RunningSaveDialog";
 import { DiscardChangesDialog } from "@/components/settings/DiscardChangesDialog";
 import { LaunchDialog } from "@/components/settings/LaunchDialog";
-import { RunningGameDialog, ToddsFailedDialog } from "@/components/settings/RunningGameDialog";
+import {
+  DifferingSaveDialog,
+  RunningGameDialog,
+  ToddsFailedDialog,
+} from "@/components/settings/RunningGameDialog";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { SortReviewDialog } from "@/components/issues/SortReviewDialog";
 import { Toolbar } from "@/components/toolbar/Toolbar";
@@ -587,6 +591,7 @@ function ModManager({
       <DamagedFileDialog save={{ damaged, regenerate, dismissDamaged }} />
       <LaunchDialog launch={launch} />
       <RunningGameDialog launch={launch} />
+      <DifferingSaveDialog launch={launch} />
       <ToddsFailedDialog launch={launch} />
     </div>
   );

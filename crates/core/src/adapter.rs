@@ -39,6 +39,7 @@ pub struct SaveFolders {
     /// 2 for `Saves/<mode>/<save>`.
     pub depth: usize,
     /// File inside a save that lists its mods, read with `parse_mod_list`.
+    /// Continuing the save loads this list, not the active one.
     pub mod_list: &'static str,
 }
 
@@ -362,6 +363,12 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Set when each saved game is a folder rather than a file in [`Self::saves_dir`].
     fn save_folders(&self) -> Option<SaveFolders> {
+        None
+    }
+    /// For games whose saves are [folders](Self::save_folders): the save the
+    /// game continues from its menu, if it records which one. It may no
+    /// longer exist.
+    fn continued_save(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }
     /// File type of the saves (or save lists) the user picks to import a list

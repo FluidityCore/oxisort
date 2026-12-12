@@ -121,6 +121,12 @@
     "title": "{{game}} ya se está ejecutando",
     "launchAnyway": "Iniciar de todos modos"
   },
+  "differingSave": {
+    "title": "La última partida tiene otra lista de mods",
+    "description": "El juego continúa {{save}} con la lista de mods propia de esa partida, no con la que vas a iniciar. ¿Escribir también esta lista en la partida? Antes se respalda la que tiene.",
+    "launchAnyway": "Iniciar de todos modos",
+    "writeAndLaunch": "Escribir en la partida e iniciar"
+  },
   "steamcmd": {
     "description": "La herramienta de línea de comandos de Valve. Descarga mods del Workshop sin el cliente de Steam, así las instalaciones que no son de Steam (GOG, sin DRM) también pueden obtenerlos y actualizarlos.",
     "checking": "Comprobando…",

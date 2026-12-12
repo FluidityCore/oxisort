@@ -1,9 +1,11 @@
-//! The mods a game's latest saved game was made with.
+//! The mods a game's latest saved game was made with, and keeping a save that
+//! loads its own list in step with the launched one.
 
-use oxisort_core::GameAdapter;
+use oxisort_core::{GameAdapter, GamePaths, Mod, SaveFolders};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::active_list::{self, canonical_ids};
 use crate::error::CommandError;
 
 /// The most recently modified file directly inside `dir` whose extension is one
@@ -80,16 +82,36 @@ fn subfolders(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The file listing the mods of the latest save in `dir`, if there is one.
-fn latest_mod_list(dir: &Path, adapter: &dyn GameAdapter) -> Option<PathBuf> {
+/// The file listing the mods of the game's latest save, if there is one.
+fn latest_mod_list(paths: &GamePaths, adapter: &dyn GameAdapter) -> Option<PathBuf> {
+    let dir = adapter.saves_dir(paths)?;
     match adapter.save_folders() {
-        Some(folders) => newest_folders(dir, folders.depth, 1)
-            .into_iter()
-            .next()
-            .map(|save| save.join(folders.mod_list))
-            .filter(|path| path.is_file()),
-        None => latest_save(dir, adapter.save_filter().extensions),
+        Some(folders) => latest_folder_list(&dir, folders, adapter.continued_save(paths)),
+        None => latest_save(&dir, adapter.save_filter().extensions),
     }
+}
+
+/// The mod list of the save the game continues, if it records one that has
+/// its list, else of the newest save that has one: a save without (a
+/// multiplayer session's) doesn't hide an older one.
+fn latest_folder_list(
+    dir: &Path,
+    folders: SaveFolders,
+    continued: Option<PathBuf>,
+) -> Option<PathBuf> {
+    let list = |save: PathBuf| Some(save.join(folders.mod_list)).filter(|path| path.is_file());
+    continued.and_then(list).or_else(|| {
+        newest_folders(dir, folders.depth, usize::MAX)
+            .into_iter()
+            .find_map(list)
+    })
+}
+
+/// The latest save's list, for games whose saves load their own when continued.
+fn own_list(paths: &GamePaths, adapter: &dyn GameAdapter) -> Option<PathBuf> {
+    adapter
+        .save_folders()
+        .and_then(|_| latest_mod_list(paths, adapter))
 }
 
 fn has_extension(path: &Path, extensions: &[&str]) -> bool {
@@ -102,21 +124,61 @@ fn has_extension(path: &Path, extensions: &[&str]) -> bool {
         })
 }
 
-/// Mod ids of the latest save in `dir`, in the order the save lists them.
+/// Mod ids of the game's latest save, in the order the save lists them.
 /// `None` if there is no save.
 pub fn latest_save_mods(
-    dir: &Path,
+    paths: &GamePaths,
     adapter: &dyn GameAdapter,
 ) -> Result<Option<Vec<String>>, CommandError> {
-    let Some(path) = latest_mod_list(dir, adapter) else {
+    let Some(path) = latest_mod_list(paths, adapter) else {
         return Ok(None);
     };
-    Ok(Some(
-        read_save_list(&path, adapter)?
-            .iter()
-            .map(|id| adapter.canonical_mod_id(id))
-            .collect(),
-    ))
+    Ok(Some(canonical_ids(
+        adapter,
+        &read_save_list(&path, adapter)?,
+    )))
+}
+
+/// The latest save that loads its own mod list when continued, named from the
+/// saves folder (e.g. `Sandbox/My save`), if that list isn't the one the
+/// launch publishes: instance `key`'s saved list. `None` when the game's saves
+/// keep no list of their own, or none has one.
+pub fn differing_save(
+    base: &Path,
+    key: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+) -> Result<Option<String>, CommandError> {
+    let (Some(dir), Some(list)) = (adapter.saves_dir(paths), own_list(paths, adapter)) else {
+        return Ok(None);
+    };
+    let launched = active_list::load(base, key, adapter, paths)?.unwrap_or_default();
+    let saved = canonical_ids(adapter, &read_save_list(&list, adapter)?);
+    Ok((saved != launched).then(|| save_name(&dir, &list)))
+}
+
+/// Writes instance `key`'s saved list, the one the launch publishes, into the
+/// latest save that loads its own, keeping a backup of that save's list.
+pub fn write_launched_list(
+    base: &Path,
+    key: &str,
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    mods: &[Mod],
+) -> Result<(), CommandError> {
+    let list = own_list(paths, adapter)
+        .ok_or_else(|| CommandError::Unavailable("no save keeps its own mod list".into()))?;
+    let launched = active_list::load(base, key, adapter, paths)?.unwrap_or_default();
+    adapter.write_other_list(&list, &adapter.mod_list_ids(&launched, mods), mods)?;
+    Ok(())
+}
+
+/// The save holding `list`, relative to the saves folder `dir`, `/`-separated.
+fn save_name(dir: &Path, list: &Path) -> String {
+    let save = list.parent().unwrap_or(list);
+    let relative = save.strip_prefix(dir).unwrap_or(save);
+    let parts: Vec<_> = relative.iter().map(|part| part.to_string_lossy()).collect();
+    parts.join("/")
 }
 
 /// Mod ids of the save (or save's list file) at `path`, as the file lists them.
@@ -158,24 +220,53 @@ mod tests {
             .expect("set modified");
     }
 
+    /// Paths of a game in `root`, with the saves folder `adapter` gives them created.
+    fn game_with_saves(root: &Path, adapter: &dyn GameAdapter) -> (GamePaths, PathBuf) {
+        let paths = GamePaths {
+            game_dir: root.join("game"),
+            mod_roots: Vec::new(),
+            config_dir: Some(root.join("Config")),
+        };
+        let saves = adapter.saves_dir(&paths).expect("saves folder");
+        fs::create_dir_all(&saves).expect("create saves");
+        (paths, saves)
+    }
+
+    fn zomboid_list(ids: &[&str]) -> String {
+        let entries: String = ids.iter().map(|id| format!("    mod = {id},\n")).collect();
+        format!("VERSION = 1,\n\nmods\n{{\n{entries}}}\n\nmaps\n{{\n}}\n")
+    }
+
+    /// A Zomboid save folder `save` (`<mode>/<name>`) last changed `offset_secs`
+    /// from now, with a `mods.txt` listing `ids` unless they are `None`.
+    fn zomboid_save(saves: &Path, save: &str, ids: Option<&[&str]>, offset_secs: i64) {
+        let dir = saves.join(save);
+        fs::create_dir_all(&dir).expect("create save");
+        let file = match ids {
+            Some(ids) => write_text(&dir.join("mods.txt"), &zomboid_list(ids)),
+            None => write_text(&dir.join("players.db"), "players"),
+        };
+        let time = if offset_secs < 0 {
+            SystemTime::now() - Duration::from_secs(offset_secs.unsigned_abs())
+        } else {
+            SystemTime::now() + Duration::from_secs(offset_secs.unsigned_abs())
+        };
+        file.set_modified(time).expect("set modified");
+    }
+
+    fn write_text(path: &Path, text: &str) -> File {
+        fs::write(path, text).expect("write file");
+        File::options().write(true).open(path).expect("open file")
+    }
+
     #[test]
     fn a_game_with_a_folder_per_save_reads_the_newest_one() {
-        let dir = temp_dir("folders");
-        let list = |id: &str| {
-            format!(
-                "VERSION = 1,
-
-mods
-{{
-    mod = {id},
-}}
-"
-            )
-        };
+        let root = temp_dir("folders");
+        let (paths, dir) = game_with_saves(&root, &oxisort_zomboid::Zomboid);
         // Each save folder gets its mods.txt as it is created, so the later one is newer.
         for (save, id) in [("Sandbox/Old", "TestOld"), ("Apocalypse/New", "TestNew")] {
             fs::create_dir_all(dir.join(save)).expect("create save");
-            fs::write(dir.join(save).join("mods.txt"), list(id)).expect("write list");
+            fs::write(dir.join(save).join("mods.txt"), zomboid_list(&[id])).expect("write list");
         }
         fs::write(dir.join("notes.txt"), "not a save").expect("write file");
         assert_eq!(
@@ -190,9 +281,99 @@ mods
             .and_then(|file| file.set_modified(future))
             .expect("set modified");
         assert_eq!(newest_folders(&dir, 2, 1), [dir.join("Sandbox/Old")]);
-        let mods = latest_save_mods(&dir, &oxisort_zomboid::Zomboid).expect("readable");
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
         assert_eq!(mods, Some(vec!["TestOld".to_string()]));
-        let _ = fs::remove_dir_all(dir);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_newer_save_without_a_mod_list_doesnt_hide_an_older_one() {
+        let root = temp_dir("multiplayer");
+        let (paths, saves) = game_with_saves(&root, &oxisort_zomboid::Zomboid);
+        zomboid_save(&saves, "Sandbox/Test save", Some(&["TestA"]), -60);
+        zomboid_save(&saves, "Multiplayer/Test server", None, 60);
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
+        assert_eq!(mods, Some(vec!["TestA".to_string()]));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn the_save_the_game_continues_wins_over_a_newer_one() {
+        let root = temp_dir("continued");
+        let (paths, saves) = game_with_saves(&root, &oxisort_zomboid::Zomboid);
+        zomboid_save(&saves, "Sandbox/Continued", Some(&["TestOld"]), -60);
+        zomboid_save(&saves, "Apocalypse/Newer", Some(&["TestNew"]), 60);
+        let latest = root.join("Config").join("latestSave.ini");
+        fs::write(&latest, "Continued\r\nSandbox\r\n").expect("write record");
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
+        assert_eq!(mods, Some(vec!["TestOld".to_string()]));
+        // A save that is gone leaves the newest one.
+        fs::write(&latest, "Deleted\r\nSandbox\r\n").expect("write record");
+        let mods = latest_save_mods(&paths, &oxisort_zomboid::Zomboid).expect("readable");
+        assert_eq!(mods, Some(vec!["TestNew".to_string()]));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    fn strings(ids: &[&str]) -> Vec<String> {
+        ids.iter().map(|id| id.to_string()).collect()
+    }
+
+    #[test]
+    fn names_the_latest_save_only_when_its_own_list_differs_from_the_launched_one() {
+        let root = temp_dir("differing");
+        let base = root.join("oxisort");
+        let zomboid = oxisort_zomboid::Zomboid;
+        let (paths, saves) = game_with_saves(&root, &zomboid);
+        crate::active_list::assign(&base, "zomboid", strings(&["TestA", "TestB"])).expect("list");
+        let differing = || differing_save(&base, "zomboid", &zomboid, &paths).expect("readable");
+        assert_eq!(differing(), None, "no saves");
+        zomboid_save(&saves, "Sandbox/Test save", Some(&["TestA", "TestB"]), -60);
+        assert_eq!(differing(), None, "the same list");
+        zomboid_save(&saves, "Sandbox/Test save", Some(&["TestB", "TestA"]), -60);
+        assert_eq!(differing(), Some("Sandbox/Test save".to_string()));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_game_whose_saves_keep_no_own_list_never_differs() {
+        let root = temp_dir("differing-rimworld");
+        let base = root.join("oxisort");
+        let (paths, saves) = game_with_saves(&root, &RimWorld);
+        crate::active_list::assign(&base, "rimworld", strings(&["core.mod"])).expect("list");
+        write_with(&saves, "new.rws", &save_xml(&["other.mod"]), 5);
+        let differing = differing_save(&base, "rimworld", &RimWorld, &paths).expect("readable");
+        assert_eq!(differing, None);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn writing_the_launched_list_into_the_save_backs_up_its_own() {
+        let root = temp_dir("write-save");
+        let base = root.join("oxisort");
+        let zomboid = oxisort_zomboid::Zomboid;
+        let (paths, saves) = game_with_saves(&root, &zomboid);
+        crate::active_list::assign(&base, "zomboid", strings(&["TestA", "TestB"])).expect("list");
+        zomboid_save(&saves, "Sandbox/Test save", Some(&["TestOld"]), -60);
+        write_launched_list(&base, "zomboid", &zomboid, &paths, &[]).expect("written");
+        let save = saves.join("Sandbox/Test save");
+        let written = fs::read_to_string(save.join("mods.txt")).expect("list");
+        assert_eq!(written, zomboid_list(&["TestA", "TestB"]));
+        let backups = fs::read_dir(&save).expect("save").count();
+        assert_eq!(backups, 2, "mods.txt and its backup");
+        let differing = differing_save(&base, "zomboid", &zomboid, &paths).expect("readable");
+        assert_eq!(differing, None);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn writing_without_a_save_that_keeps_its_own_list_is_unavailable() {
+        let root = temp_dir("write-no-save");
+        let base = root.join("oxisort");
+        let (paths, _) = game_with_saves(&root, &oxisort_zomboid::Zomboid);
+        crate::active_list::assign(&base, "zomboid", strings(&["TestA"])).expect("list");
+        let written = write_launched_list(&base, "zomboid", &oxisort_zomboid::Zomboid, &paths, &[]);
+        assert!(matches!(written, Err(CommandError::Unavailable(_))));
+        let _ = fs::remove_dir_all(root);
     }
 
     #[test]
@@ -252,21 +433,25 @@ mods
 
     #[test]
     fn reads_the_mod_ids_of_the_newest_save() {
-        let dir = temp_dir("mods");
+        let root = temp_dir("mods");
+        let (paths, dir) = game_with_saves(&root, &RimWorld);
         write_with(&dir, "old.rws", &save_xml(&["old.mod"]), 100);
         write_with(&dir, "new.rws", &save_xml(&["Core.Mod", "other.mod"]), 5);
-        let ids = latest_save_mods(&dir, &RimWorld).expect("save is readable");
+        let ids = latest_save_mods(&paths, &RimWorld).expect("save is readable");
         assert_eq!(ids, Some(vec!["core.mod".to_string(), "other.mod".into()]));
+        let _ = fs::remove_dir_all(&dir);
         assert_eq!(
-            latest_save_mods(&dir.join("missing"), &RimWorld).expect("no save is not an error"),
+            latest_save_mods(&paths, &RimWorld).expect("no save is not an error"),
             None
         );
-        let _ = fs::remove_dir_all(dir);
+        let _ = fs::remove_dir_all(root);
     }
 
     #[test]
     fn reads_the_modules_of_the_newest_binary_save() {
-        let dir = temp_dir("binary");
+        let root = temp_dir("binary");
+        let bannerlord = oxisort_bannerlord::Bannerlord;
+        let (paths, dir) = game_with_saves(&root, &bannerlord);
         let save = |modules: &str| {
             let json = format!(r#"{{"List":{{"Modules":"{modules}"}}}}"#);
             let length = u32::try_from(json.len()).expect("small header");
@@ -288,22 +473,22 @@ mods
         write_save("new.sav", save("TestModA;Test Mod With Spaces"), 10);
         // Newer, but not a save.
         write(&dir, "LauncherData.xml", 1);
-        let bannerlord = oxisort_bannerlord::Bannerlord;
-        let ids = latest_save_mods(&dir, &bannerlord).expect("save is readable");
+        let ids = latest_save_mods(&paths, &bannerlord).expect("save is readable");
         assert_eq!(
             ids,
             Some(vec!["TestModA".to_string(), "Test Mod With Spaces".into()])
         );
         write_save("new.sav", vec![0x40, 0x00], 10);
-        assert!(latest_save_mods(&dir, &bannerlord).is_err());
-        let _ = fs::remove_dir_all(dir);
+        assert!(latest_save_mods(&paths, &bannerlord).is_err());
+        let _ = fs::remove_dir_all(root);
     }
 
     #[test]
     fn a_save_without_a_mod_list_is_an_error() {
-        let dir = temp_dir("broken");
+        let root = temp_dir("broken");
+        let (paths, dir) = game_with_saves(&root, &RimWorld);
         write_with(&dir, "broken.rws", "<savegame />", 5);
-        assert!(latest_save_mods(&dir, &RimWorld).is_err());
-        let _ = fs::remove_dir_all(dir);
+        assert!(latest_save_mods(&paths, &RimWorld).is_err());
+        let _ = fs::remove_dir_all(root);
     }
 }

@@ -121,6 +121,12 @@
     "title": "{{game}} läuft bereits",
     "launchAnyway": "Trotzdem starten"
   },
+  "differingSave": {
+    "title": "Der letzte Spielstand hat eine andere Mod-Liste",
+    "description": "Das Spiel setzt {{save}} mit der eigenen Mod-Liste dieses Spielstands fort, nicht mit der, die du startest. Diese Liste auch in den Spielstand schreiben? Seine bisherige Liste wird vorher gesichert.",
+    "launchAnyway": "Trotzdem starten",
+    "writeAndLaunch": "In den Spielstand schreiben und starten"
+  },
   "steamcmd": {
     "description": "Das Kommandozeilenwerkzeug von Valve. Es lädt Workshop-Mods ohne den Steam-Client herunter, sodass auch Installationen, die nicht von Steam stammen (GOG, DRM-frei), sie beziehen und aktualisieren können.",
     "checking": "Wird geprüft…",

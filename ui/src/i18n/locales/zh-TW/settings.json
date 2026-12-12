@@ -121,6 +121,12 @@
     "title": "{{game}} 已在執行中",
     "launchAnyway": "仍要啟動"
   },
+  "differingSave": {
+    "title": "最新存檔的模組清單不同",
+    "description": "遊戲繼續 {{save}} 時會使用該存檔自己的模組清單，而不是你要啟動的清單。也要將這份清單寫入該存檔嗎？其目前的清單會先備份。",
+    "launchAnyway": "仍要啟動",
+    "writeAndLaunch": "寫入存檔並啟動"
+  },
   "steamcmd": {
     "description": "Valve 的命令列工具。它不需要 Steam 用戶端就能下載 Workshop 模組，因此非 Steam 的安裝版本（GOG、無 DRM）也能取得並更新模組。",
     "checking": "檢查中…",

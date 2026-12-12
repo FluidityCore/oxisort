@@ -121,6 +121,12 @@
     "title": "{{game}} já está em execução",
     "launchAnyway": "Iniciar mesmo assim"
   },
+  "differingSave": {
+    "title": "O último salvamento tem outra lista de mods",
+    "description": "O jogo continua {{save}} com a lista de mods desse salvamento, não com a que você está iniciando. Gravar esta lista também no salvamento? Antes é feito um backup da lista atual dele.",
+    "launchAnyway": "Iniciar mesmo assim",
+    "writeAndLaunch": "Gravar no salvamento e iniciar"
+  },
   "steamcmd": {
     "description": "A ferramenta de linha de comando da Valve. Ela baixa mods do Workshop sem o cliente da Steam, para que instalações que não são da Steam (GOG, sem DRM) também possam obtê-los e atualizá-los.",
     "checking": "Verificando…",

@@ -121,6 +121,12 @@
     "title": "{{game}} is already running",
     "launchAnyway": "Launch anyway"
   },
+  "differingSave": {
+    "title": "The latest save has a different mod list",
+    "description": "The game continues {{save}} with that save's own mod list, not the one you're launching. Write this list into the save too? Its current list is backed up first.",
+    "launchAnyway": "Launch anyway",
+    "writeAndLaunch": "Write into the save and launch"
+  },
   "steamcmd": {
     "description": "Valve's command-line tool. It downloads Workshop mods without the Steam client, so installs that aren't from Steam (GOG, DRM-free) can still get and update them.",
     "checking": "Checking…",

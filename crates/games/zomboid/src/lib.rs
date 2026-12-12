@@ -7,6 +7,7 @@
 mod adapter;
 mod default_txt;
 mod game_mod_lists;
+mod latest_save;
 mod layout;
 mod logs;
 mod modinfo;
