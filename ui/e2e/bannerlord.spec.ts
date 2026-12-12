@@ -10,12 +10,22 @@ const LAUNCHER_DATA = "home/Documents/Mount and Blade II Bannerlord/Configs/Laun
 const submodule = (id: string, extra = "") =>
   `<Module><Id value="${id}"/><Name value="${id}"/><Version value="v1.0.0"/>${extra}</Module>`;
 
-/** A Bannerlord install next to RimWorld: two official modules and a community one. */
+/** A DLL to load, which makes a module a code one. */
+const DLL =
+  '<SubModules><SubModule><Name value="Main"/><DLLName value="Test.dll"/></SubModule></SubModules>';
+
+/**
+ * A Bannerlord install next to RimWorld: two official modules, as in the game Native with DLLs
+ * and SandBoxCore with only data, and a community one.
+ */
 const BANNERLORD_FILES = {
-  [`${GAME}/Modules/Native/SubModule.xml`]: submodule("Native", '<ModuleType value="Official"/>'),
+  [`${GAME}/Modules/Native/SubModule.xml`]: submodule(
+    "Native",
+    `<ModuleType value="Official"/>${DLL}`,
+  ),
   [`${GAME}/Modules/SandBoxCore/SubModule.xml`]: submodule(
     "SandBoxCore",
-    '<ModuleType value="Official"/>',
+    '<ModuleType value="Official"/><SubModules />',
   ),
   [`${GAME}/Modules/TestModule/SubModule.xml`]: submodule("test.module"),
   [`${GAME}/bin/Win64_Shipping_Client/Version.xml`]:
@@ -61,6 +71,19 @@ test("Bannerlord saves its list to LauncherData.xml and reads it back", async ({
   await expect
     .poll(() => listIds(page, "active"))
     .toEqual(["Native", "SandBoxCore", "test.module"]);
+});
+
+test("the type filter tells modules with a DLL from data-only ones", async ({ app }) => {
+  const page = app.page;
+  await openBannerlord(app);
+  await page.getByTestId("active-list").getByRole("button", { name: "More filters" }).click();
+  const panel = page.getByRole("dialog", { name: "Filters" });
+
+  await panel.getByRole("button", { name: "C#", exact: true }).click();
+  await expect.poll(() => listIds(page, "active")).toEqual(["Native"]);
+
+  await panel.getByRole("button", { name: "XML only" }).click();
+  await expect.poll(() => listIds(page, "active")).toEqual(["SandBoxCore"]);
 });
 
 test("the log viewer reads rgl_log and explains a data conflict between mods", async ({ app }) => {

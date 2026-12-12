@@ -94,6 +94,7 @@ fn to_mod(module: SubModule, dir: &Path, source: &str) -> Mod {
         "official": official,
         "expansion": official && EXPANSIONS.contains(&module.id.as_str()),
         "workshop_id": (source == "workshop").then(|| folder_name(dir)),
+        "has_code": module.has_code,
     });
     Mod {
         id: ModId::new(game_id(), module.id.clone()),
@@ -172,6 +173,27 @@ mod tests {
                 ("test.mine", "local", false),
             ]
         );
+    }
+
+    #[test]
+    fn a_module_with_a_dll_is_a_code_mod() {
+        let tmp = TempDir::new("has-code");
+        tmp.write(
+            "Modules/Code/SubModule.xml",
+            r#"<Module><Id value="test.code"/><SubModules><SubModule>
+            <DLLName value="Test.dll"/></SubModule></SubModules></Module>"#,
+        );
+        tmp.write(
+            "Modules/Data/SubModule.xml",
+            r#"<Module><Id value="test.data"/><SubModules/></Module>"#,
+        );
+        let report = scan(&paths_for_game(tmp.path().into(), None));
+        let has_code = |id: &str| {
+            let found = report.mods.iter().find(|m| m.id.id == id).expect(id);
+            found.extra["has_code"].clone()
+        };
+        assert_eq!(has_code("test.code"), true);
+        assert_eq!(has_code("test.data"), false);
     }
 
     #[test]

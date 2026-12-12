@@ -23,6 +23,9 @@ pub struct SubModule {
     pub official: bool,
     /// Only for multiplayer, so not part of the singleplayer mod list.
     pub multiplayer_only: bool,
+    /// Names a DLL to load (`SubModules/SubModule/DLLName`); without one the
+    /// module is only data, e.g. `SandBoxCore`.
+    pub has_code: bool,
     pub url: Option<String>,
     /// Modules that load before this one; core's `requires` means "loads
     /// first", and `optional` ones only matter when active.
@@ -55,6 +58,7 @@ pub fn parse_submodule(xml: &str) -> Result<SubModule, SubModuleError> {
         version: value(root, "Version"),
         official: is_official(root),
         multiplayer_only: is_multiplayer_only(root),
+        has_code: entries(root, "SubModules").any(|sub| value(sub, "DLLName").is_some()),
         url: value(root, "Url"),
         ..SubModule::default()
     };
@@ -350,6 +354,24 @@ mod tests {
         )
         .expect("valid");
         assert!(server.multiplayer_only);
+    }
+
+    #[test]
+    fn a_module_naming_a_dll_has_code() {
+        let has_code = |sub_modules: &str| {
+            parse_submodule(&format!(r#"<Module><Id value="x"/>{sub_modules}</Module>"#))
+                .expect("valid")
+                .has_code
+        };
+        assert!(has_code(
+            r#"<SubModules><SubModule><Name value="Main"/><DLLName value="Test.dll"/>
+            <SubModuleClassType value="Test.Main"/></SubModule></SubModules>"#
+        ));
+        assert!(!has_code("<SubModules />"));
+        assert!(!has_code(
+            r#"<SubModules><SubModule><DLLName value=""/></SubModule></SubModules>"#
+        ));
+        assert!(!has_code(""));
     }
 
     #[test]
