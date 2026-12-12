@@ -131,6 +131,19 @@ mod tests {
     }
 
     #[test]
+    fn refuses_bannerlord_official_modules_but_not_local_ones() {
+        let game = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../crates/games/bannerlord/tests/fixtures/steam-library/steamapps/common/Mount & Blade II Bannerlord",
+        );
+        let mods = oxisort_bannerlord::scan(&oxisort_bannerlord::paths_for_game(game, None)).mods;
+        for official in ["Native", "SandBoxCore"] {
+            let refused = plan(&mods, &ids(&[official]));
+            assert!(matches!(refused, Err(CommandError::Unavailable(_))));
+        }
+        assert!(plan(&mods, &ids(&["test.mod.a"])).is_ok());
+    }
+
+    #[test]
     fn refuses_mods_that_were_not_scanned() {
         let mods = [installed("a", "local")];
         let refused = plan(&mods, &ids(&["a", "ghost"]));
