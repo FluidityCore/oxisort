@@ -61,8 +61,16 @@ fn write_approvals(tmp: &TempDir, decisions: &[(&str, bool)]) -> PathBuf {
 
 /// Mod id, code, severity and details of each issue, sorted.
 fn found(paths: &GamePaths, approvals: &Path) -> Vec<(String, String, Severity, Vec<String>)> {
-    let mods = crate::scan(paths).mods;
-    let mut found: Vec<_> = issues(paths, &mods, Some(&WINDOWS), Some(approvals))
+    found_among(paths, &crate::scan(paths).mods, approvals)
+}
+
+/// Like [`found`], with only `mods` active.
+fn found_among(
+    paths: &GamePaths,
+    mods: &[Mod],
+    approvals: &Path,
+) -> Vec<(String, String, Severity, Vec<String>)> {
+    let mut found: Vec<_> = issues(paths, mods, Some(&WINDOWS), Some(approvals))
         .into_iter()
         .map(|issue| {
             let IssueKind::GameSpecific { code } = issue.kind else {
@@ -235,17 +243,39 @@ fn an_agent_older_than_the_workshop_one_is_a_warning() {
     );
 }
 
-#[test]
-fn the_agent_is_only_checked_when_its_mod_is_active() {
-    let (tmp, paths) = fixture("zb-inactive");
-    fs::remove_file(paths.game_dir.join("ZombieBuddy.jar")).expect("remove");
-    let mods: Vec<Mod> = crate::scan(&paths)
+/// The scanned mods but ZombieBuddy's own.
+fn without_agent_mod(paths: &GamePaths) -> Vec<Mod> {
+    crate::scan(paths)
         .mods
         .into_iter()
         .filter(|found| found.id.id != MOD_ID)
-        .collect();
+        .collect()
+}
+
+#[test]
+fn an_installed_agent_loads_java_mods_without_its_mod_active() {
+    let (tmp, paths) = fixture("zb-inactive");
     let approvals = write_approvals(&tmp, &[("jar 42.22", true), ("common jar", true)]);
-    assert_eq!(issues(&paths, &mods, Some(&WINDOWS), Some(&approvals)), []);
-    let all = crate::scan(&paths).mods;
-    assert_eq!(issues(&paths, &all, None, Some(&approvals)), []);
+    assert_eq!(
+        found_among(&paths, &without_agent_mod(&paths), &approvals),
+        []
+    );
+}
+
+#[test]
+fn without_the_agent_each_active_java_mod_is_flagged() {
+    let (tmp, paths) = fixture("zb-inactive-missing");
+    fs::remove_file(paths.game_dir.join("ZombieBuddy.jar")).expect("remove");
+    tmp.write(
+        "Zomboid/mods/TestServer/42/mod.info",
+        "id=TestServer\njavaJarFile=media/java/server/TestServer.jar",
+    );
+    let approvals = write_approvals(&tmp, &[("jar 42.22", true), ("common jar", true)]);
+    let mods = without_agent_mod(&paths);
+    let missing = |id| entry(id, NOT_INSTALLED, Severity::Error, &["ZombieBuddy.jar"]);
+    assert_eq!(
+        found_among(&paths, &mods, &approvals),
+        [missing("TestCommon"), missing("TestJava")]
+    );
+    assert_eq!(issues(&paths, &mods, None, Some(&approvals)), []);
 }
