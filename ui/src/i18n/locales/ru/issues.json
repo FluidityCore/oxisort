@@ -8,6 +8,9 @@
     "ignore": "Игнорировать",
     "ignoreIssue": "Игнорировать эту проблему",
     "ignoreMod": "Игнорировать все проблемы этого мода",
+    "fix": {
+      "bannerlord_blocked_dlls": "Разблокировать"
+    },
     "unreadableMods": "Нечитаемые моды ({{count}})"
   },
   "missingDialog": {

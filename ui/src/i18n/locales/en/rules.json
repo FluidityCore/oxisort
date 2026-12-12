@@ -56,6 +56,7 @@
     "orderViolation": "Wrong load order",
     "dependencyVersion": "Insufficient dependency version",
     "game": {
+      "bannerlord_blocked_dlls": "DLLs blocked by Windows",
       "zombiebuddy_not_installed": "ZombieBuddy not installed",
       "zombiebuddy_outdated": "ZombieBuddy outdated",
       "java_mod_not_approved": "Java code not approved",

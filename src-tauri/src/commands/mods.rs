@@ -165,6 +165,43 @@ pub fn inactive_dependencies(
     })
 }
 
+/// Fixes the game's own issue `code` of the scanned mod `mod_id`, one the
+/// game lists in `fixable_issues` (e.g. unblocking a Bannerlord module's
+/// DLLs). Rescanning shows the result.
+#[tauri::command]
+#[specta::specta]
+pub async fn fix_issue(
+    state: State<'_, AppState>,
+    game_id: String,
+    mod_id: String,
+    code: String,
+) -> Result<(), CommandError> {
+    let fix = issue_fix(&state, &game_id, &mod_id, code)?;
+    tauri::async_runtime::spawn_blocking(fix)
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// The fix of the issue `code` of the scanned mod `mod_id`, to run off the
+/// main thread: it changes files.
+fn issue_fix(
+    state: &AppState,
+    game_id: &str,
+    mod_id: &str,
+    code: String,
+) -> Result<impl FnOnce() -> Result<(), CommandError> + Send + use<>, CommandError> {
+    let adapter = state.adapter(game_id)?;
+    if !adapter.fixable_issues().contains(&code.as_str()) {
+        return Err(CommandError::Unavailable(format!("{code} can't be fixed")));
+    }
+    let ids = [mod_id.to_string()];
+    let (found, paths) = state.with_game(game_id, |game| {
+        (game.select(&ids).pop(), game.paths.clone())
+    })?;
+    let found = found.ok_or_else(|| CommandError::UnknownMod(mod_id.to_string()))?;
+    Ok(move || Ok(adapter.fix_issue(&paths, &found, &code)?))
+}
+
 /// Whether the game's settings let alternatives satisfy a requirement.
 fn use_alternatives(state: &AppState, game_id: &str) -> bool {
     !settings::load(&state.config_dir, game_id).ignore_alternative_dependencies
@@ -576,5 +613,82 @@ mod tests {
             )
             .unwrap();
         (state, paths)
+    }
+
+    const BANNERLORD: &str = "bannerlord";
+    const BLOCKED_DLLS: &str = "bannerlord_blocked_dlls";
+
+    /// A new folder with a Bannerlord game whose module `test.blocked` has
+    /// the DLL `Test.dll`; returns the folder and the DLL.
+    fn bannerlord_module(name: &str) -> (PathBuf, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("oxisort-fix-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let module = dir.join("game/Modules/Test");
+        let bin = module.join("bin/Win64_Shipping_Client");
+        fs::create_dir_all(&bin).unwrap();
+        let xml = r#"<Module><Id value="test.blocked"/></Module>"#;
+        fs::write(module.join("SubModule.xml"), xml).unwrap();
+        fs::write(bin.join("Test.dll"), "").unwrap();
+        (dir, bin.join("Test.dll"))
+    }
+
+    /// A state that just scanned the Bannerlord game in `dir`.
+    fn scanned_bannerlord(dir: &Path) -> AppState {
+        let state = AppState::new(dir.join("oxisort"));
+        let paths = oxisort_bannerlord::paths_for_game(dir.join("game"), None);
+        let mods = state.adapter(BANNERLORD).unwrap().scan_mods(&paths).mods;
+        let game = LoadedGame {
+            paths,
+            mods,
+            version: None,
+            rules: None,
+        };
+        state.store(BANNERLORD, game).unwrap();
+        state
+    }
+
+    #[test]
+    fn only_issues_the_game_can_fix_of_scanned_mods_are_fixed() {
+        let (dir, _) = bannerlord_module("checks");
+        let state = scanned_bannerlord(&dir);
+        let fix = |id: &str, code: &str| issue_fix(&state, BANNERLORD, id, code.into());
+        assert!(matches!(
+            fix("test.blocked", "duplicate_def").map(|_| ()),
+            Err(CommandError::Unavailable(_))
+        ));
+        assert!(matches!(
+            fix("test.gone", BLOCKED_DLLS).map(|_| ()),
+            Err(CommandError::UnknownMod(_))
+        ));
+        // Nothing blocked: nothing to do.
+        assert!(fix("test.blocked", BLOCKED_DLLS).unwrap()().is_ok());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn fixing_blocked_dlls_clears_the_issue_on_the_next_scan() {
+        let (dir, dll) = bannerlord_module("blocked");
+        let mark = format!("{}:Zone.Identifier", dll.display());
+        fs::write(mark, "[ZoneTransfer]\r\nZoneId=3\r\n").unwrap();
+        let active = ["test.blocked".to_string()];
+        let blocked = |state: &AppState| {
+            validate_order(state, BANNERLORD, &active)
+                .unwrap()
+                .into_iter()
+                .filter(|issue| {
+                    issue.kind
+                        == oxisort_core::IssueKind::GameSpecific {
+                            code: BLOCKED_DLLS.into(),
+                        }
+                })
+                .count()
+        };
+        let state = scanned_bannerlord(&dir);
+        assert_eq!(blocked(&state), 1);
+
+        issue_fix(&state, BANNERLORD, "test.blocked", BLOCKED_DLLS.into()).unwrap()().unwrap();
+        assert_eq!(blocked(&scanned_bannerlord(&dir)), 0);
+        fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -25,6 +25,8 @@ pub struct GameInfo {
     pub other_lists: bool,
     /// Whether mods can conflict over files the game merges by path.
     pub file_conflicts: bool,
+    /// Codes of the game's own issues it can fix (see `fix_issue`).
+    pub fixable_issues: Vec<String>,
     /// Whether the game can test the mod list by itself (see `test_mod_list`).
     pub list_probe: bool,
     /// Whether the game decides the load order, so the user only enables and
@@ -48,6 +50,11 @@ impl GameInfo {
             private_data,
             other_lists: adapter.other_list_filter().is_some(),
             file_conflicts: adapter.has_file_conflicts(),
+            fixable_issues: adapter
+                .fixable_issues()
+                .iter()
+                .map(|code| code.to_string())
+                .collect(),
             list_probe: adapter
                 .list_probe()
                 .is_some_and(|probe| private_data || !probe.needs_private_data()),

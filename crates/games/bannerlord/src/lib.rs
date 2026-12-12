@@ -4,6 +4,7 @@
 //! scanning and the singleplayer list in `Configs/LauncherData.xml`.
 
 mod adapter;
+mod blocked_dlls;
 mod config_resets;
 mod documents;
 mod launcher_data;
