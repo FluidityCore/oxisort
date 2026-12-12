@@ -221,3 +221,19 @@ fn log_commands_map_to_the_log_tools() {
         ("log_problems", json!({ "file": "Player-prev.log" }))
     );
 }
+
+#[test]
+fn save_commands_name_the_save_or_server() {
+    assert_eq!(call(&["saves", "list"]), ("save_lists", json!({})));
+    assert_eq!(
+        call(&["saves", "read", "Test save"]),
+        ("read_save_list", json!({ "target": "Test save" }))
+    );
+    assert_eq!(
+        call(&["saves", "write", "C:/Zomboid/Server/test.ini"]),
+        (
+            "write_save_list",
+            json!({ "target": "C:/Zomboid/Server/test.ini" })
+        )
+    );
+}
