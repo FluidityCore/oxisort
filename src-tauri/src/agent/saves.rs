@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use super::session::{decode, invalid};
 use crate::error::CommandError;
+use crate::mod_lists;
 use crate::other_lists;
 use crate::state::AppState;
 
@@ -19,8 +20,9 @@ struct Target {
     target: String,
 }
 
-/// Runs a saves tool; `active` is the draft's load order, compared with the
-/// save's or server's list and written into it.
+/// Runs a saves tool; `active` is the draft's load order. Like the app, only
+/// its installed mods are compared with the save's or server's list and
+/// written into it; the others come back as `not_installed`.
 pub(super) fn execute(
     state: &AppState,
     key: &str,
@@ -29,24 +31,32 @@ pub(super) fn execute(
     args: Value,
 ) -> Result<Value, CommandError> {
     let adapter = state.adapter(key)?;
-    let (paths, mods) = state.with_game(key, |game| (game.paths.clone(), game.mods.clone()))?;
+    let (paths, mods, installed) = state.with_game(key, |game| {
+        (game.paths.clone(), game.mods.clone(), game.installed_ids())
+    })?;
     if name == "save_lists" {
         return Ok(json!({ "lists": adapter.other_lists(&paths) }));
     }
     let list = other_lists::find(adapter.as_ref(), &paths, &decode::<Target>(args)?.target)?;
     let current = other_lists::read(adapter.as_ref(), &list)?;
-    let added = missing_from(active, &current);
-    let removed = missing_from(&current, active);
+    let draft = mod_lists::resolve(active.to_vec(), adapter.as_ref(), |id| {
+        installed.contains(id)
+    });
+    let mut result = json!({
+        "list": list,
+        "added": missing_from(&draft.active, &current),
+        "removed": missing_from(&current, &draft.active),
+        "not_installed": draft.missing,
+    });
     match name {
-        "read_save_list" => {
-            Ok(json!({ "list": list, "mods": current, "added": added, "removed": removed }))
-        }
+        "read_save_list" => result["mods"] = json!(current),
         "write_save_list" => {
-            let unknown = other_lists::write(adapter.as_ref(), &list, active, &mods)?;
-            Ok(json!({ "list": list, "added": added, "removed": removed, "unknown": unknown }))
+            let unknown = other_lists::write(adapter.as_ref(), &list, &draft.active, &mods)?;
+            result["unknown"] = json!(unknown);
         }
-        _ => Err(invalid(format!("unknown tool: {name}"))),
+        _ => return Err(invalid(format!("unknown tool: {name}"))),
     }
+    Ok(result)
 }
 
 /// The ids of `ids` that `other` doesn't have, in order.
@@ -133,6 +143,26 @@ mod tests {
 
         let written = call(&agent, "write_save_list", json!({ "target": "Test save" }));
         assert_eq!(written["added"], json!(["TestA"]));
+        let save = root.join("Zomboid/Saves/Sandbox/Test save/mods.txt");
+        assert_eq!(fs::read_to_string(save).unwrap(), list_text(&["TestA"]));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn only_the_installed_active_mods_are_written_as_the_app_does() {
+        let root = root("installed");
+        let agent = fixture(&root);
+        let main_list = root.join("Zomboid/mods/default.txt");
+        fs::write(main_list, list_text(&["TestA", "TestGone"])).unwrap();
+
+        let read = call(&agent, "read_save_list", json!({ "target": "Test save" }));
+        assert_eq!(read["added"], json!(["TestA"]));
+        assert_eq!(read["not_installed"], json!(["TestGone"]));
+
+        let written = call(&agent, "write_save_list", json!({ "target": "Test save" }));
+        assert_eq!(written["added"], json!(["TestA"]));
+        assert_eq!(written["removed"], json!(["TestB"]));
+        assert_eq!(written["not_installed"], json!(["TestGone"]));
         let save = root.join("Zomboid/Saves/Sandbox/Test save/mods.txt");
         assert_eq!(fs::read_to_string(save).unwrap(), list_text(&["TestA"]));
         let _ = fs::remove_dir_all(root);

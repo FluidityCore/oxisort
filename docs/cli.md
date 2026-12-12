@@ -107,8 +107,8 @@ ninguna otra partida o servidor tiene. Solo se aceptan las que lista
 | Comando | Qué hace |
 | --- | --- |
 | `saves list` | Partidas y servidores, el más reciente primero: `path`, `kind` (`Save` o `Server`), `name`, `mode` (el modo de la partida, con el nombre de su carpeta) y `modified` (segundos desde 1970). Las carpetas de `Saves/Multiplayer` no aparecen: no tienen lista propia y juegan la de su servidor. Vacío en juegos sin estas listas. |
-| `saves read <partida>` | Sus mods en orden (`mods`) y en qué difiere del borrador: `added`, los que entrarían al escribirlo, y `removed`, los que saldrían. Solo lectura. |
-| `saves write <partida>` | **Escribe el borrador** (su orden activo) en la partida o el servidor, después de copiar su archivo (`.bak`). En un servidor también pone al día `WorkshopItems=` y `Map=`. Devuelve `added`, `removed` y `unknown` (entradas que se conservaron y que ningún mod instalado aporta). No toca la lista del juego ni el borrador. |
+| `saves read <partida>` | Sus mods en orden (`mods`) y en qué difiere del borrador: `added`, los que entrarían al escribirlo, `removed`, los que saldrían, y `not_installed`, los activos del borrador que no están instalados y por eso no entrarían. Solo lectura. |
+| `saves write <partida>` | **Escribe el borrador** en la partida o el servidor, como la app: solo sus mods activos que están instalados, en su orden, después de copiar el archivo (`.bak`). En un servidor también pone al día `WorkshopItems=` y `Map=`. Devuelve lo que escribió: `added` y `removed`; `not_installed`, los activos que dejó fuera; y `unknown`, entradas que se conservaron y que ningún mod instalado aporta. No toca la lista del juego ni el borrador. |
 
 ```sh
 # ¿Qué cambiaría en el servidor «servertest» si le paso el borrador?

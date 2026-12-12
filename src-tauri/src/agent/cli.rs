@@ -104,13 +104,13 @@ enum SavesCommand {
     /// The saves and servers, newest first: path, kind, name, mode and modified time.
     List,
     /// One save's or server's mods, and how the draft differs: `added` would go in,
-    /// `removed` would go out.
+    /// `removed` would go out, `not_installed` (active but not installed) stay out.
     Read {
         /// Its path, as `saves list` gives it, or a name no other save or server has.
         target: String,
     },
-    /// Write the draft's active order into a save or server, after backing up its file. A
-    /// server's Workshop items and maps follow its mods.
+    /// Write the draft's installed active mods, in order, into a save or server, as the app
+    /// does, after backing up its file. A server's Workshop items and maps follow its mods.
     Write {
         /// Its path, as `saves list` gives it, or a name no other save or server has.
         target: String,
