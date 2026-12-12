@@ -76,6 +76,8 @@ pub struct Matcher {
     aliases: Vec<(String, String)>,
     /// Each mod's folder as [`folder_key`] writes it, and its id.
     folders: Vec<(String, String)>,
+    /// The game's patterns for paths that end a mod's folder (`folder` group).
+    mod_folders: Vec<Regex>,
 }
 
 const TRACE: &str = r"^(?:\s+at\s|\s*UnityEngine\.StackTraceUtility\b|\s*[\w.]+\.Log(?:\w*)?:|\s*[\w.+`<>]+[:.][\w`<>]+\s*\(|\s*(?:--->|--- End of))";
@@ -124,7 +126,15 @@ impl Matcher {
                 .map(|found| (folder_key(&found.path.to_string_lossy()), found.id.clone()))
                 .filter(|(folder, _)| !folder.is_empty())
                 .collect(),
+            mod_folders: Vec::new(),
         }
+    }
+
+    /// Also names the mod whose folder ends with the `folder` group of one of
+    /// `patterns`, the game's [`oxisort_core::GameAdapter::log_mod_folders`].
+    pub fn with_mod_folders(mut self, patterns: &[&str]) -> Self {
+        self.mod_folders = patterns.iter().filter_map(|p| insensitive(p)).collect();
+        self
     }
 
     /// The installed mod whose id, name or name without spaces is `label`.
@@ -229,8 +239,11 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
         }
     }
     let paths = folder_key(&lower);
+    let tails = relative_folders(&paths, matcher);
     for (folder, id) in &matcher.folders {
-        if !found.contains(id) && contains_word(&paths, folder) {
+        let named = contains_word(&paths, folder)
+            || tails.iter().any(|tail| ends_with_folder(folder, tail));
+        if !found.contains(id) && named {
             found.push(id.clone());
         }
     }
@@ -249,6 +262,24 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
 /// matches however the log writes it.
 fn folder_key(text: &str) -> String {
     text.replace('\\', "/").trim_end_matches('/').to_lowercase()
+}
+
+/// The ends of mod folders that the game's [`Matcher::with_mod_folders`]
+/// patterns find in `paths`, e.g. `modules/test` in `../../modules/test/bin`.
+fn relative_folders(paths: &str, matcher: &Matcher) -> Vec<String> {
+    matcher
+        .mod_folders
+        .iter()
+        .flat_map(|regex| regex.captures_iter(paths))
+        .filter_map(|found| Some(folder_key(found.name("folder")?.as_str())))
+        .collect()
+}
+
+/// Whether `folder` is `tail` or ends with `/` and `tail`.
+fn ends_with_folder(folder: &str, tail: &str) -> bool {
+    folder
+        .strip_suffix(tail)
+        .is_some_and(|start| start.is_empty() || start.ends_with('/'))
 }
 
 fn contains_word(text: &str, word: &str) -> bool {

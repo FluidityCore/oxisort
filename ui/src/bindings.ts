@@ -1764,6 +1764,8 @@ export type LogRules_Deserialize = {
 	/**  Lines at error level when the game marks levels itself; else the generic words. */
 	error_level?: string | null,
 	warning_level?: string | null,
+	/**  Paths whose `folder` group ends a mod's folder path (`GameAdapter::log_mod_folders`). */
+	mod_folders?: string[],
 };
 
 /**
@@ -1777,6 +1779,8 @@ export type LogRules_Serialize = {
 	/**  Lines at error level when the game marks levels itself; else the generic words. */
 	error_level: string | null,
 	warning_level: string | null,
+	/**  Paths whose `folder` group ends a mod's folder path (`GameAdapter::log_mod_folders`). */
+	mod_folders: string[],
 };
 
 /**  A required dependency the plan can't provide. */

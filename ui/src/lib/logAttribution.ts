@@ -29,6 +29,8 @@ type ModIndex = {
   aliases: Map<string, LogMod[]>;
   pattern: RegExp | null;
   folders: [string, LogMod][];
+  /** The game's global patterns for paths whose `folder` group ends a mod's folder path. */
+  modFolders: RegExp[];
 };
 
 /** `text` with `/` for `\`, lowercase and without a final `/`, so a folder matches however the log writes it. */
@@ -48,13 +50,27 @@ function containsWord(text: string, word: string): boolean {
   return false;
 }
 
+/** The ends of mod folders the game's `patterns` find in `paths`, e.g. `modules/test` in `../../modules/test/bin`. */
+function relativeFolders(paths: string, patterns: RegExp[]): string[] {
+  return patterns.flatMap((pattern) =>
+    [...paths.matchAll(pattern)].flatMap((match) =>
+      match.groups?.folder ? [folderKey(match.groups.folder)] : [],
+    ),
+  );
+}
+
+/** Whether `folder` is `tail` or ends with `/` and `tail`. */
+function endsWithFolder(folder: string, tail: string): boolean {
+  return folder === tail || folder.endsWith(`/${tail}`);
+}
+
 function aliasesFor(mod: LogMod): string[] {
   return [
     ...new Set([mod.id, mod.name, mod.name.replace(/\s+/g, "")].map((text) => text.toLowerCase())),
   ];
 }
 
-export function indexLogMods(mods: LogMod[]): ModIndex {
+export function indexLogMods(mods: LogMod[], modFolders: RegExp[] = []): ModIndex {
   const aliases = new Map<string, LogMod[]>();
   for (const mod of mods)
     for (const alias of aliasesFor(mod)) {
@@ -69,7 +85,7 @@ export function indexLogMods(mods: LogMod[]): ModIndex {
   const folders = mods
     .map((mod): [string, LogMod] => [folderKey(mod.path ?? ""), mod])
     .filter(([folder]) => folder);
-  return { aliases, pattern, folders };
+  return { aliases, pattern, folders, modFolders };
 }
 
 function entryMods(entry: LogEntry, index: ModIndex): Map<string, LogMod> {
@@ -78,8 +94,11 @@ function entryMods(entry: LogEntry, index: ModIndex): Map<string, LogMod> {
     for (const mod of index.aliases.get(match[0]) ?? []) found.set(mod.id, mod);
   }
   const paths = folderKey(entry.lower);
-  for (const [folder, mod] of index.folders)
-    if (!found.has(mod.id) && containsWord(paths, folder)) found.set(mod.id, mod);
+  const tails = relativeFolders(paths, index.modFolders);
+  for (const [folder, mod] of index.folders) {
+    const named = containsWord(paths, folder) || tails.some((tail) => endsWithFolder(folder, tail));
+    if (!found.has(mod.id) && named) found.set(mod.id, mod);
+  }
   const label = /^(?:\[\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]\s*)?\[([^\]]+)\]/.exec(entry.text)?.[1];
   if (label && !/^(?:\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?|0x[\da-f]+)$/i.test(label)) {
     const known = index.aliases.get(label.toLowerCase());
