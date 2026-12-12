@@ -16,15 +16,19 @@ const GAME_FILES: [&str; 3] = [
     "BannerlordGameKeys.xml",
 ];
 
-/// Never reset: the active mod list, Oxisort's own files, logs and the news feed.
-const KEPT: [&str; 3] = ["LauncherData.xml", "ModLogs", "NewsFeedConfig.xml"];
+/// Never reset: logs and the news feed.
+const KEPT: [&str; 2] = ["ModLogs", "NewsFeedConfig.xml"];
+
+/// Never reset either, by the start of the name: the active mod list with its
+/// backups (`LauncherData.xml.<stamp>.bak`) and Oxisort's own files.
+const KEPT_PREFIXES: [&str; 2] = ["LauncherData.xml", ".oxisort"];
 
 /// The reset groups with at least one entry in `config_dir`. Module settings
 /// are MCM's `ModSettings` folder and every other folder or file a module saved.
 pub fn config_resets(config_dir: &Path) -> Vec<ConfigReset> {
     let (game, modules): (Vec<PathBuf>, Vec<PathBuf>) = entries(config_dir)
         .into_iter()
-        .filter(|path| !name_in(path, &KEPT) && !name_of(path).starts_with(".oxisort"))
+        .filter(|path| !kept(path))
         .partition(|path| name_in(path, &GAME_FILES));
     [(GAME_OPTIONS_ID, game), (MODULE_SETTINGS_ID, modules)]
         .into_iter()
@@ -44,6 +48,11 @@ fn name_of(path: &Path) -> &str {
 
 fn name_in(path: &Path, names: &[&str]) -> bool {
     names.contains(&name_of(path))
+}
+
+fn kept(path: &Path) -> bool {
+    let name = name_of(path);
+    KEPT.contains(&name) || KEPT_PREFIXES.iter().any(|prefix| name.starts_with(prefix))
 }
 
 /// Files and folders directly inside `dir`, sorted by name. Empty if it can't be read.
@@ -96,6 +105,22 @@ mod tests {
             ]
         );
         assert_eq!(names(&resets[1]), ["ModSettings", "TestModule"]);
+    }
+
+    #[test]
+    fn keeps_the_backups_of_the_mod_list() {
+        let tmp = TempDir::new("bannerlord-resets-backups");
+        for file in [
+            "LauncherData.xml",
+            "LauncherData.xml.1700000000000.bak",
+            "LauncherData.xml.1700000000001.bak",
+            "TestModule/config.xml",
+        ] {
+            tmp.write(file, "test");
+        }
+        let resets = config_resets(tmp.path());
+        assert_eq!(resets.len(), 1);
+        assert_eq!(names(&resets[0]), ["TestModule"]);
     }
 
     #[test]
