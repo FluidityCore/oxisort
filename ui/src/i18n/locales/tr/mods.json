@@ -166,6 +166,15 @@
     "alreadyInstalled": "Zaten kurulu",
     "openPage": "Sayfayı aç"
   },
+  "extra": {
+    "workshop_id": "Workshop kimliği",
+    "version_dir": "Sürüm klasörü",
+    "builds": "Oyun derlemeleri",
+    "maps": "Haritalar",
+    "version_min": "En düşük oyun sürümü",
+    "version_max": "En yüksek oyun sürümü",
+    "java_jar": "Java kodu"
+  },
   "listPanel": {
     "gameDecidesOrder": "Yükleme sırasına oyun karar verir; yalnızca modları etkinleştirir ve devre dışı bırakırsınız.",
     "addDividerLabel": "Ayırıcı ekle",

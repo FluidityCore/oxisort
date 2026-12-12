@@ -166,6 +166,15 @@
     "alreadyInstalled": "Already installed",
     "openPage": "Open page"
   },
+  "extra": {
+    "workshop_id": "Workshop id",
+    "version_dir": "Version folder",
+    "builds": "Game builds",
+    "maps": "Maps",
+    "version_min": "Minimum game version",
+    "version_max": "Maximum game version",
+    "java_jar": "Java code"
+  },
   "listPanel": {
     "gameDecidesOrder": "The game decides the load order; you only enable and disable mods.",
     "addDividerLabel": "Add divider",

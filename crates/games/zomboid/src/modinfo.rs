@@ -8,6 +8,7 @@ use thiserror::Error;
 pub struct ModInfo {
     pub id: String,
     pub name: Option<String>,
+    /// Every `description=` line, with `<LINE>` turned into a line break.
     pub description: Option<String>,
     pub author: Option<String>,
     pub mod_version: Option<String>,
@@ -36,6 +37,7 @@ pub fn parse_mod_info(text: &str) -> Result<ModInfo, ModInfoError> {
     for (key, value) in lines.filter_map(|line| line.split_once('=')) {
         apply(&mut info, key.trim(), value.trim());
     }
+    info.description = info.description.as_deref().and_then(line_breaks);
     if info.id.is_empty() {
         return Err(ModInfoError::MissingId);
     }
@@ -46,7 +48,7 @@ fn apply(info: &mut ModInfo, key: &str, value: &str) {
     match key {
         "id" => info.id = value.into(),
         "name" => set(&mut info.name, value),
-        "description" => set(&mut info.description, value),
+        "description" => add_description_line(&mut info.description, value),
         "author" => set(&mut info.author, value),
         "modversion" => set(&mut info.mod_version, value),
         "url" => set(&mut info.url, value),
@@ -64,6 +66,34 @@ fn apply(info: &mut ModInfo, key: &str, value: &str) {
 
 fn set(field: &mut Option<String>, value: &str) {
     *field = Some(value.to_string()).filter(|v| !v.is_empty());
+}
+
+/// The line break of the game's rich text (`ISRichTextPanel`), the only tag
+/// seen in Workshop `mod.info` descriptions; the others stay as written.
+const LINE_TAG: &str = "<LINE>";
+
+/// The game (`ChooseGameInfo`, build 42) glues `description=` lines with
+/// nothing between them and breaks only at `<LINE>`. Mods that write one line
+/// per row read right with a break between lines, so one is added unless the
+/// text already ends in a tag.
+fn add_description_line(description: &mut Option<String>, line: &str) {
+    let text = description.get_or_insert_with(String::new);
+    if !text.is_empty() && !text.ends_with(LINE_TAG) {
+        text.push('\n');
+    }
+    text.push_str(line);
+}
+
+/// `raw` with each `<LINE>` as a line break, without the spaces around it
+/// that the game doesn't show; `None` when nothing is left.
+fn line_breaks(raw: &str) -> Option<String> {
+    let parts: Vec<&str> = raw
+        .split(LINE_TAG)
+        .map(|part| part.trim_matches(' '))
+        .collect();
+    let text = parts.join("\n");
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_string())
 }
 
 /// Comma-separated ids. Build 42 mods often write `\ModId`; the backslash
@@ -102,6 +132,47 @@ mod tests {
             Some("media/java/client/Test.jar")
         );
         assert_eq!(info.description.as_deref(), Some("Fake mod = for tests"));
+    }
+
+    fn description(text: &str) -> Option<String> {
+        parse_mod_info(&format!("id=TestDesc\n{text}"))
+            .expect("valid mod.info")
+            .description
+    }
+
+    #[test]
+    fn each_description_line_is_a_line() {
+        let text = "description=A fake mod for tests.\ndescription=\n\
+            description=Features:\ndescription=- One fake thing\n";
+        assert_eq!(
+            description(text).as_deref(),
+            Some("A fake mod for tests.\n\nFeatures:\n- One fake thing")
+        );
+    }
+
+    #[test]
+    fn line_tags_break_lines_as_in_the_game() {
+        let text = "description=Adds fake outfits. <LINE> <LINE>\r\n\
+            description=Not with Test Lite. <LINE><LINE>\r\ndescription=\r\n\
+            description=Safe mid game <LINE> Really.\r\n";
+        assert_eq!(
+            description(text).as_deref(),
+            Some("Adds fake outfits.\n\nNot with Test Lite.\n\nSafe mid game\nReally.")
+        );
+    }
+
+    #[test]
+    fn a_line_tag_is_a_space_in_the_summary() {
+        let text = description("description=Adds fake<LINE>outfits for tests. Safe.\n");
+        assert_eq!(
+            text.as_deref().and_then(oxisort_core::summarize).as_deref(),
+            Some("Adds fake outfits for tests.")
+        );
+    }
+
+    #[test]
+    fn blank_description_lines_are_no_description() {
+        assert_eq!(description("description=\ndescription= <LINE> \n"), None);
     }
 
     #[test]
