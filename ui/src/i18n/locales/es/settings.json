@@ -42,6 +42,7 @@
   "databases": {
     "title": "Bases de datos",
     "description": "La base de datos de Workshop da nombre a los mods que faltan y enlaza a su página de Workshop. Es la Steam Workshop Database de RimSort (CC0) y se descarga cuando lo pides.",
+    "noneForGame": "Este juego no tiene bases de datos para descargar.",
     "status": "Base de datos de Workshop: {{status}}",
     "checking": "comprobando…",
     "update": "Actualizar base de datos de Workshop",

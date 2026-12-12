@@ -22,6 +22,8 @@ import type { IssuesById } from "@/lib/types";
 type FilterBarProps = {
   sources: string[];
   tags: string[];
+  /** Whether the game says which mods have code, for the type filter. */
+  types: boolean;
   issues: IssuesById;
   filter: ModFilter;
   recentDays: number;
@@ -35,7 +37,15 @@ const SOURCE_ICONS: Record<string, LucideIcon | undefined> = {
 };
 
 /** Toggle buttons that narrow either mod list by source, issues and recent updates. */
-export function FilterBar({ sources, tags, issues, filter, recentDays, onChange }: FilterBarProps) {
+export function FilterBar({
+  sources,
+  tags,
+  types,
+  issues,
+  filter,
+  recentDays,
+  onChange,
+}: FilterBarProps) {
   const { t } = useTranslation();
   const counts = countFilterIssues(issues);
   return (
@@ -48,7 +58,7 @@ export function FilterBar({ sources, tags, issues, filter, recentDays, onChange 
       <IssueFilters counts={counts} filter={filter} onChange={onChange} />
       <VersionFilter issues={issues} filter={filter} onChange={onChange} />
       <RecentFilter filter={filter} recentDays={recentDays} onChange={onChange} />
-      <AdvancedFilter tags={tags} filter={filter} onChange={onChange} />
+      <AdvancedFilter tags={tags} types={types} filter={filter} onChange={onChange} />
       <ClearFilters filter={filter} onChange={onChange} />
     </div>
   );
@@ -105,12 +115,13 @@ function RecentFilter({
 
 function AdvancedFilter({
   tags,
+  types,
   filter,
   onChange,
-}: Pick<FilterBarProps, "tags" | "filter" | "onChange">) {
+}: Pick<FilterBarProps, "tags" | "types" | "filter" | "onChange">) {
   return (
     <div className="flex shrink-0 items-center border-l pl-1">
-      <FilterPanel tags={tags} filter={filter} onChange={onChange} />
+      <FilterPanel tags={tags} types={types} filter={filter} onChange={onChange} />
     </div>
   );
 }

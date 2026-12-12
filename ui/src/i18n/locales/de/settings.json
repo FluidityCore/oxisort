@@ -42,6 +42,7 @@
   "databases": {
     "title": "Datenbanken",
     "description": "Die Workshop-Datenbank benennt fehlende Mods und verlinkt ihre Workshop-Seite. Es ist die Steam-Workshop-Datenbank von RimSort (CC0), die auf Anfrage heruntergeladen wird.",
+    "noneForGame": "Für dieses Spiel gibt es keine Datenbanken zum Herunterladen.",
     "status": "Workshop-Datenbank: {{status}}",
     "checking": "wird geprüft…",
     "update": "Workshop-Datenbank aktualisieren",

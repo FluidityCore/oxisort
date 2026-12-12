@@ -84,6 +84,15 @@ impl Database {
         }
     }
 
+    /// The databases the game has its own URL for. The end-to-end override
+    /// doesn't count: it stands in for a game's URL, it doesn't add one.
+    pub fn offered_by(adapter: &dyn GameAdapter) -> Vec<Self> {
+        Self::ALL
+            .into_iter()
+            .filter(|database| database.adapter_url(adapter).is_some())
+            .collect()
+    }
+
     /// The game's own URL for this database, if it has one.
     pub fn default_url(self, adapter: &dyn GameAdapter) -> Option<String> {
         remote_db::database_url(self.url_var(), self.adapter_url(adapter))
@@ -252,6 +261,16 @@ mod tests {
         .expect_err("example has none");
         assert!(matches!(&error, CommandError::Unavailable(message)
             if message == "example has no No Version Warning"));
+    }
+
+    #[test]
+    fn a_game_offers_the_databases_it_has_a_url_for() {
+        assert_eq!(
+            Database::offered_by(&oxisort_rimworld::RimWorld),
+            Database::ALL
+        );
+        assert!(Database::offered_by(&oxisort_zomboid::Zomboid).is_empty());
+        assert!(Database::offered_by(&ExampleGame).is_empty());
     }
 
     #[test]

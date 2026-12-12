@@ -33,6 +33,9 @@ pub struct GameInfo {
     /// Whether mods can be searched and installed from the game's official
     /// mod portal (see `portal_search`).
     pub mod_portal: bool,
+    /// The databases the game has its own source for; Settings shows the
+    /// others only once the user gives them a source.
+    pub databases: Vec<Database>,
 }
 
 impl GameInfo {
@@ -53,6 +56,7 @@ impl GameInfo {
                 .is_some_and(|probe| private_data || !probe.needs_private_data()),
             fixed_order: adapter.game_decides_order(&[]).is_some(),
             mod_portal: adapter.has_mod_portal(),
+            databases: Database::offered_by(adapter),
         }
     }
 }

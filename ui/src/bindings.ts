@@ -1331,6 +1331,11 @@ export type GameInfo = {
 	 *  mod portal (see `portal_search`).
 	 */
 	mod_portal: boolean,
+	/**
+	 *  The databases the game has its own source for; Settings shows the
+	 *  others only once the user gives them a source.
+	 */
+	databases: Database[],
 };
 
 /**  Where a game and its mods live on disk. */

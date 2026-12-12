@@ -48,7 +48,11 @@ export function GameSettingsPages({ tab, ...props }: GameSettingsPagesProps) {
         <SortingPage {...saved} />
       </SettingsPanel>
       <SettingsPanel active={tab === "databases"}>
-        <DatabasesSection gameId={saved.gameId} saved={saved.settings} />
+        <DatabasesSection
+          gameId={saved.gameId}
+          saved={saved.settings}
+          offered={saved.game.databases}
+        />
       </SettingsPanel>
     </>
   );
