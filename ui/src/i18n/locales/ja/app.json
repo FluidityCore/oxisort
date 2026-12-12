@@ -53,6 +53,7 @@
     "appended_other": "{{count}}個のMODを追加しました。ゲームに反映するには保存してください。",
     "exported_other": "{{count}}個のMODを{{path}}にエクスポートしました",
     "savedInto_other": "{{count}}個のMODを{{path}}に保存しました",
+    "keptUnknown_other": "インストール済みのどのMODにも含まれない{{count}}個の項目をリストに残しました：{{names}}",
     "copied_other": "{{count}}個のMODをクリップボードにコピーしました"
   },
   "library": {

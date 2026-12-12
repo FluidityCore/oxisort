@@ -118,6 +118,33 @@ test.describe("with a server list chosen in the dialog", () => {
   });
 });
 
+test.describe("with a server that names maps", () => {
+  test.use({
+    dialogFile: SERVER_INI,
+    seedFiles: {
+      ...ZOMBOID_FILES,
+      // The active Workshop mod brings a map; the inactive TestPzB's map leaves the server.
+      "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/media/maps/TestPzWsMap/map.info":
+        "title=Test PZ Workshop map\n",
+      [`${USER_DIR}/mods/TestPzB/42/media/maps/TestPzBMap/map.info`]: "title=Test PZ B map\n",
+      [SERVER_INI]: "Mods=TestPzB\r\nMap=TestPzBMap;TestPzGone;Muldraugh, KY\r\nWorkshopItems=\r\n",
+    },
+  });
+
+  test("saving into the server updates its maps and names the unknown one", async ({ app }) => {
+    await openZomboid(app);
+    await chooseMenuItem(app.page, "File", "Save list into a save or server…");
+    await expect
+      .poll(() => readFile(join(app.sandbox.root, SERVER_INI), "utf8"))
+      .toBe(
+        "Mods=TestPzA;TestPzWs\r\nMap=TestPzGone;TestPzWsMap;Muldraugh, KY\r\nWorkshopItems=1000000010\r\n",
+      );
+    await expect(
+      app.page.getByText("Kept TestPzGone in the list: no installed mod provides it"),
+    ).toBeVisible();
+  });
+});
+
 test("a Zomboid instance with its own data keeps its own local mods and launches with -cachedir", async ({
   app,
 }) => {

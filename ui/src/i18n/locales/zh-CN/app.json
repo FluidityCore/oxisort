@@ -53,6 +53,7 @@
     "appended_other": "已追加 {{count}} 个模组。保存后才会应用到游戏。",
     "exported_other": "已将 {{count}} 个模组导出到 {{path}}",
     "savedInto_other": "已将 {{count}} 个模组保存到 {{path}}",
+    "keptUnknown_other": "已在列表中保留 {{count}} 个没有任何已安装模组提供的条目：{{names}}",
     "copied_other": "已将 {{count}} 个模组复制到剪贴板"
   },
   "library": {

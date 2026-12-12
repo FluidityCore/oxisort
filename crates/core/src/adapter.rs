@@ -511,12 +511,14 @@ pub trait GameAdapter: Send + Sync {
     }
     /// Writes `ids` into one of those other lists at `path`, changing only its
     /// mods; `mods` are the installed ones. A file it doesn't recognize is left untouched.
+    /// Returns the entries it kept that neither an installed mod nor the game
+    /// provides, for the user to check.
     fn write_other_list(
         &self,
         path: &Path,
         _ids: &[String],
         _mods: &[Mod],
-    ) -> Result<(), AdapterError> {
+    ) -> Result<Vec<String>, AdapterError> {
         Err(AdapterError::Malformed {
             path: path.to_path_buf(),
             message: "this game keeps no other mod lists".into(),

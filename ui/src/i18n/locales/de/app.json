@@ -58,6 +58,8 @@
     "exported_other": "{{count}} Mods nach {{path}} exportiert",
     "savedInto_one": "{{count}} Mod in {{path}} gespeichert",
     "savedInto_other": "{{count}} Mods in {{path}} gespeichert",
+    "keptUnknown_one": "{{names}} bleibt in der Liste: Kein installierter Mod stellt es bereit",
+    "keptUnknown_other": "{{count}} Einträge bleiben in der Liste, die kein installierter Mod bereitstellt: {{names}}",
     "copied_one": "{{count}} Mod in die Zwischenablage kopiert",
     "copied_other": "{{count}} Mods in die Zwischenablage kopiert"
   },

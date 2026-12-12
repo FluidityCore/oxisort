@@ -5,10 +5,11 @@
 //! ```text
 //! Mods=ModA;ModB
 //! WorkshopItems=111;222
+//! Map=SomeModMap;Muldraugh, KY
 //! ```
 //!
 //! Writing changes only the mod entries: the `mods` block of a `mods.txt`, or
-//! the `Mods=` and `WorkshopItems=` lines of an `.ini`.
+//! the `Mods=`, `WorkshopItems=` and `Map=` lines of an `.ini`.
 
 use std::fs;
 use std::path::Path;
@@ -20,6 +21,9 @@ use crate::files::{io_error, malformed, write_with_backup};
 
 const MODS_KEY: &str = "Mods=";
 const WORKSHOP_KEY: &str = "WorkshopItems=";
+const MAP_KEY: &str = "Map=";
+/// The game's own map: last in `Map=`, and what the game loads without that line.
+const VANILLA_MAP: &str = "Muldraugh, KY";
 
 /// Mod ids in load order from a `default.txt`, a save's `mods.txt` or a server `.ini`.
 pub(crate) fn parse(text: &str) -> Result<Vec<String>, String> {
@@ -31,9 +35,13 @@ pub(crate) fn parse(text: &str) -> Result<Vec<String>, String> {
 }
 
 /// Writes `ids` into the save or server list at `path`; `mods` gives the
-/// Workshop items a server must download. A file that is neither is left
-/// untouched.
-pub(crate) fn write_into(path: &Path, ids: &[String], mods: &[Mod]) -> Result<(), AdapterError> {
+/// Workshop items and maps a server must load. A file that is neither is left
+/// untouched. Returns the server maps it kept that no installed mod provides.
+pub(crate) fn write_into(
+    path: &Path,
+    ids: &[String],
+    mods: &[Mod],
+) -> Result<Vec<String>, AdapterError> {
     // The main menu's list goes through Save, which keeps its history and backups in step.
     if path
         .file_name()
@@ -45,20 +53,36 @@ pub(crate) fn write_into(path: &Path, ids: &[String], mods: &[Mod]) -> Result<()
         ));
     }
     let text = fs::read_to_string(path).map_err(|e| io_error(path, e))?;
-    let updated = if default_txt::parse(&text).is_ok() {
-        default_txt::replace(&text, ids)
+    let (updated, unknown) = if default_txt::parse(&text).is_ok() {
+        (default_txt::replace(&text, ids), Vec::new())
     } else if ini_value(&text, MODS_KEY).is_some() {
-        let kept = ini_value(&text, WORKSHOP_KEY)
-            .map(split_ids)
-            .unwrap_or_default();
-        replace_ini(&text, ids, &workshop_items(ids, mods, &kept))
+        update_server(&text, ids, mods)
     } else {
         return Err(malformed(
             path,
             "not a saved game or server mod list".into(),
         ));
     };
-    write_with_backup(path, &updated)
+    write_with_backup(path, &updated)?;
+    Ok(unknown)
+}
+
+/// A server `.ini`'s `text` with its mods, Workshop items and maps set for
+/// `ids`, and the maps it kept that no installed mod provides.
+fn update_server(text: &str, ids: &[String], mods: &[Mod]) -> (String, Vec<String>) {
+    let items = ini_value(text, WORKSHOP_KEY)
+        .map(split_ids)
+        .unwrap_or_default();
+    let maps = ini_value(text, MAP_KEY)
+        .map(split_ids)
+        .unwrap_or_else(|| vec![VANILLA_MAP.to_string()]);
+    let (maps, unknown) = server_maps(ids, mods, &maps);
+    let values = [
+        (MODS_KEY, ids.join(";")),
+        (WORKSHOP_KEY, workshop_items(ids, mods, &items).join(";")),
+        (MAP_KEY, maps.join(";")),
+    ];
+    (replace_ini(text, &values), unknown)
 }
 
 fn ini_value<'a>(text: &'a str, key: &str) -> Option<&'a str> {
@@ -98,30 +122,81 @@ fn workshop_items(ids: &[String], mods: &[Mod], existing: &[String]) -> Vec<Stri
     items
 }
 
-/// `text` with its `Mods=` and `WorkshopItems=` values replaced; every other
-/// line, and each line's ending, stays as it was.
-fn replace_ini(text: &str, ids: &[String], items: &[String]) -> String {
+/// The server's maps for the active mods (`ids`), and those of `existing` no
+/// installed mod provides. Maps of installed mods that aren't active go; the
+/// rest stay in their order, and the active mods' new maps, in load order,
+/// go before the game's own map (last without it). Unknown maps stay too:
+/// Oxisort can't tell where they come from.
+fn server_maps(ids: &[String], mods: &[Mod], existing: &[String]) -> (Vec<String>, Vec<String>) {
+    let active: Vec<&Mod> = ids
+        .iter()
+        .filter_map(|id| mods.iter().find(|found| found.id.id == *id))
+        .collect();
+    let active_maps = maps_of(&active);
+    let known = maps_of(&mods.iter().collect::<Vec<_>>());
+    let mut maps: Vec<String> = existing
+        .iter()
+        .filter(|map| active_maps.contains(map) || !known.contains(map))
+        .cloned()
+        .collect();
+    let unknown = maps
+        .iter()
+        .filter(|map| !known.contains(map) && *map != VANILLA_MAP)
+        .cloned()
+        .collect();
+    let at = maps
+        .iter()
+        .position(|map| map == VANILLA_MAP)
+        .unwrap_or(maps.len());
+    let new: Vec<String> = active_maps
+        .into_iter()
+        .filter(|map| !maps.contains(map))
+        .collect();
+    maps.splice(at..at, new);
+    (maps, unknown)
+}
+
+/// The maps `mods` ship, once each, in their order. The game's own map is
+/// never a mod's, even when a mod ships a folder with its name.
+fn maps_of(mods: &[&Mod]) -> Vec<String> {
+    let mut maps: Vec<String> = Vec::new();
+    let names = mods
+        .iter()
+        .filter_map(|found| found.extra["maps"].as_array())
+        .flatten()
+        .filter_map(|map| map.as_str());
+    for name in names {
+        if name != VANILLA_MAP && !maps.iter().any(|map| map == name) {
+            maps.push(name.to_string());
+        }
+    }
+    maps
+}
+
+/// `text` with the value of each `(key, value)` replaced, and the keys it
+/// lacks added at the end; every other line, and each line's ending, stays as
+/// it was.
+fn replace_ini(text: &str, values: &[(&str, String)]) -> String {
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let mut has_items = false;
+    let mut found = vec![false; values.len()];
     let mut lines: Vec<String> = text
         .split_inclusive('\n')
         .map(|line| {
             let ending = &line[line.trim_end_matches(['\r', '\n']).len()..];
-            if line.starts_with(MODS_KEY) {
-                format!("{MODS_KEY}{}{ending}", ids.join(";"))
-            } else if line.starts_with(WORKSHOP_KEY) {
-                has_items = true;
-                format!("{WORKSHOP_KEY}{}{ending}", items.join(";"))
-            } else {
-                line.to_string()
+            match values.iter().position(|(key, _)| line.starts_with(key)) {
+                Some(index) => {
+                    found[index] = true;
+                    format!("{}{}{ending}", values[index].0, values[index].1)
+                }
+                None => line.to_string(),
             }
         })
         .collect();
-    if !has_items {
-        if !text.is_empty() && !text.ends_with('\n') {
+    for ((key, value), _) in values.iter().zip(found).filter(|(_, found)| !found) {
+        if lines.last().is_some_and(|line| !line.ends_with('\n')) {
             lines.push(newline.to_string());
         }
-        lines.push(format!("{WORKSHOP_KEY}{}{newline}", items.join(";")));
+        lines.push(format!("{key}{value}{newline}"));
     }
     lines.concat()
 }
@@ -178,13 +253,95 @@ mod tests {
             test_mod("TestLocal", None),
         ];
         let active = ids(&["TestC", "TestA", "TestB", "TestLocal"]);
+        let values = [
+            (MODS_KEY, active.join(";")),
+            (WORKSHOP_KEY, workshop_items(&active, &mods, &[]).join(";")),
+        ];
         assert_eq!(
-            replace_ini(INI, &active, &workshop_items(&active, &mods, &[])),
+            replace_ini(INI, &values),
             "# Test server\r\nPublic=false\r\nMods=TestC;TestA;TestB;TestLocal\r\nMap=Muldraugh, KY\r\nWorkshopItems=222;111\r\nPVP=true\r\n"
         );
         assert_eq!(
-            replace_ini("Mods=X", &ids(&["TestA"]), &[]),
+            replace_ini(
+                "Mods=X",
+                &[(MODS_KEY, "TestA".into()), (WORKSHOP_KEY, "".into())]
+            ),
             "Mods=TestA\nWorkshopItems=\n"
+        );
+    }
+
+    fn map_mod(id: &str, maps: &[&str]) -> Mod {
+        Mod {
+            extra: json!({ "workshop_id": null, "maps": maps }),
+            ..test_mod(id, None)
+        }
+    }
+
+    #[test]
+    fn server_maps_follow_the_active_map_mods() {
+        let mods = [
+            map_mod("TestNew", &["TestNewB", "TestNewA"]),
+            map_mod("TestKept", &["TestKeptMap"]),
+            map_mod("TestOff", &["TestOffMap", "TestSharedMap"]),
+            map_mod("TestShared", &["TestSharedMap"]),
+            map_mod("TestVanilla", &[VANILLA_MAP]),
+            test_mod("TestPlain", Some("111")),
+        ];
+        let active = ids(&[
+            "TestPlain",
+            "TestNew",
+            "TestKept",
+            "TestShared",
+            "TestVanilla",
+        ]);
+        let existing = ids(&[
+            "TestOffMap",
+            "TestKeptMap",
+            "TestUnknown",
+            "TestSharedMap",
+            VANILLA_MAP,
+        ]);
+        let expected = ids(&[
+            "TestKeptMap",
+            "TestUnknown",
+            "TestSharedMap",
+            "TestNewB",
+            "TestNewA",
+            VANILLA_MAP,
+        ]);
+        assert_eq!(
+            server_maps(&active, &mods, &existing),
+            (expected, ids(&["TestUnknown"]))
+        );
+    }
+
+    #[test]
+    fn without_the_vanilla_map_new_maps_go_last() {
+        let mods = [map_mod("TestNew", &["TestNewMap"])];
+        assert_eq!(
+            server_maps(&ids(&["TestNew"]), &mods, &ids(&["TestStandalone"])),
+            (
+                ids(&["TestStandalone", "TestNewMap"]),
+                ids(&["TestStandalone"])
+            )
+        );
+    }
+
+    #[test]
+    fn a_server_gets_the_maps_of_its_active_mods() {
+        let mods = [map_mod("TestMap", &["TestMapA"])];
+        let ini = "Mods=TestOld\r\nMap=TestGone;Muldraugh, KY\r\nWorkshopItems=\r\n";
+        assert_eq!(
+            update_server(ini, &ids(&["TestMap"]), &mods),
+            (
+                "Mods=TestMap\r\nMap=TestGone;TestMapA;Muldraugh, KY\r\nWorkshopItems=\r\n".into(),
+                ids(&["TestGone"])
+            )
+        );
+        // Without a `Map=` line the game loads its own map; the mods' go before it.
+        assert_eq!(
+            update_server("Mods=X", &ids(&["TestMap"]), &mods).0,
+            "Mods=TestMap\nWorkshopItems=\nMap=TestMapA;Muldraugh, KY\n"
         );
     }
 
@@ -213,7 +370,8 @@ mod tests {
         let mods = [test_mod("TestA", Some("111"))];
 
         let server = tmp.path().join("Server/test.ini");
-        write_into(&server, &ids(&["TestA"]), &mods).expect("server list");
+        let unknown = write_into(&server, &ids(&["TestA"]), &mods).expect("server list");
+        assert!(unknown.is_empty());
         let text = fs::read_to_string(&server).expect("written");
         assert!(text.contains("Mods=TestA\r\n") && text.contains("WorkshopItems=111;999\r\n"));
         let backups = fs::read_dir(tmp.path().join("Server"))
