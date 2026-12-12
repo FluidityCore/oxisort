@@ -2,6 +2,8 @@
   "mark": {
     "new": "novo",
     "newTitle": "Ativo, mas não está no último salvamento",
+    "changed": "outra versão",
+    "changedTitle": "Ativo, mas o último salvamento tem outra versão dele",
     "inSave": "no último salvamento",
     "inSaveTitle": "Inativo, mas estava no último salvamento"
   },

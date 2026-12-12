@@ -80,6 +80,7 @@ import { usePendingImport } from "@/hooks/usePendingImport";
 import { useSortReview } from "@/hooks/useSortReview";
 import { useIntegrity } from "@/hooks/useIntegrity";
 import { useLastSave } from "@/hooks/useLastSave";
+import type { SavedMods } from "@/lib/lastSave";
 import { LoadTimesProvider, useReloadLoadTimes } from "@/hooks/useLoadTimes";
 import { useRecentDays } from "@/hooks/useRecentDays";
 import { IntegrityDialogs } from "@/components/integrity/IntegrityDialogs";
@@ -508,7 +509,7 @@ function ModManager({
             userRules={userRules}
             steamcmd={steamcmd}
             textures={textures}
-            lastSave={lastSave.ids}
+            lastSave={lastSave.mods}
             recentDays={recentDays.days}
             updates={updates.updates}
             fixedOrder={fixedOrder}
@@ -614,7 +615,7 @@ type BodyProps = {
   userRules: UserRulesEditor;
   steamcmd: SteamCmdDownload;
   textures: ToddsRun;
-  lastSave: ReadonlySet<string> | null;
+  lastSave: SavedMods | null;
   recentDays: number;
   updates: ModUpdate[];
   fixedOrder: boolean;

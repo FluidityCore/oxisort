@@ -63,18 +63,21 @@ pub fn open_saves_backups(
     open_dir(&app, &dir)
 }
 
-/// The mod ids of the game's latest saved game, or `None` if it has no saves.
+/// The mods of the game's latest saved game, or `None` if it has no saves.
 #[tauri::command]
 #[specta::specta]
 pub async fn latest_save_mods(
     state: State<'_, AppState>,
     game_id: String,
-) -> Result<Option<Vec<String>>, CommandError> {
+) -> Result<Option<saves::LatestSave>, CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
-    tauri::async_runtime::spawn_blocking(move || saves::latest_save_mods(&paths, adapter.as_ref()))
-        .await
-        .map_err(|error| CommandError::Internal(error.to_string()))?
+    let (paths, mods) =
+        state.with_game(&game_id, |game| (game.paths.clone(), game.mods.clone()))?;
+    tauri::async_runtime::spawn_blocking(move || {
+        saves::latest_save_mods(&paths, adapter.as_ref(), &mods)
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
 }
 
 /// The latest save that loads its own mod list when continued, named from the
