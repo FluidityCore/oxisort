@@ -100,8 +100,16 @@ pub async fn import_save_list(
     Ok(Some(imported))
 }
 
+/// A list written into one of the game's other lists.
+#[derive(Debug, serde::Serialize, specta::Type)]
+pub struct SavedInto {
+    pub path: String,
+    /// Entries the list kept that neither an installed mod nor the game provides.
+    pub unknown: Vec<String>,
+}
+
 /// Asks for one of the game's other mod lists (a saved game's, a server's) and
-/// writes `ids` into it. Returns the file's path, or `None` if the user cancelled.
+/// writes `ids` into it. `None` if the user cancelled.
 #[tauri::command]
 #[specta::specta]
 pub async fn save_list_into(
@@ -109,7 +117,7 @@ pub async fn save_list_into(
     state: State<'_, AppState>,
     game_id: String,
     ids: Vec<String>,
-) -> Result<Option<String>, CommandError> {
+) -> Result<Option<SavedInto>, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let filter = adapter.other_list_filter().ok_or_else(|| {
         CommandError::Unavailable(format!(
@@ -124,8 +132,11 @@ pub async fn save_list_into(
     let Some(path) = ask_path_in(app, filter, Dialog::Open, start).await? else {
         return Ok(None);
     };
-    adapter.write_other_list(&path, &ids, &mods)?;
-    Ok(Some(path.display().to_string()))
+    let unknown = adapter.write_other_list(&path, &ids, &mods)?;
+    Ok(Some(SavedInto {
+        path: path.display().to_string(),
+        unknown,
+    }))
 }
 
 /// The game's saves folder, if the game has one and its paths are known.

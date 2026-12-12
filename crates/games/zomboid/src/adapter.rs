@@ -198,7 +198,7 @@ impl GameAdapter for Zomboid {
         path: &Path,
         ids: &[String],
         mods: &[Mod],
-    ) -> Result<(), AdapterError> {
+    ) -> Result<Vec<String>, AdapterError> {
         other_lists::write_into(path, ids, mods)
     }
 

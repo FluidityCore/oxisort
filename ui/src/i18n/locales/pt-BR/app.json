@@ -63,6 +63,9 @@
     "savedInto_one": "{{count}} mod salvo em {{path}}",
     "savedInto_many": "{{count}} de mods salvos em {{path}}",
     "savedInto_other": "{{count}} mods salvos em {{path}}",
+    "keptUnknown_one": "{{names}} ficou na lista: nenhum mod instalado o fornece",
+    "keptUnknown_many": "{{count}} de entradas ficaram na lista sem que nenhum mod instalado as forneça: {{names}}",
+    "keptUnknown_other": "{{count}} entradas ficaram na lista sem que nenhum mod instalado as forneça: {{names}}",
     "copied_one": "{{count}} mod copiado para a área de transferência",
     "copied_many": "{{count}} de mods copiados para a área de transferência",
     "copied_other": "{{count}} mods copiados para a área de transferência"

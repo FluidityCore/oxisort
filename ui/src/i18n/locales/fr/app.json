@@ -63,6 +63,9 @@
     "savedInto_one": "{{count}} mod enregistré dans {{path}}",
     "savedInto_many": "{{count}} de mods enregistrés dans {{path}}",
     "savedInto_other": "{{count}} mods enregistrés dans {{path}}",
+    "keptUnknown_one": "{{names}} reste dans la liste : aucun mod installé ne le fournit",
+    "keptUnknown_many": "{{count}} d'entrées restent dans la liste sans qu'aucun mod installé ne les fournisse : {{names}}",
+    "keptUnknown_other": "{{count}} entrées restent dans la liste sans qu'aucun mod installé ne les fournisse : {{names}}",
     "copied_one": "{{count}} mod copié dans le presse-papiers",
     "copied_many": "{{count}} de mods copiés dans le presse-papiers",
     "copied_other": "{{count}} mods copiés dans le presse-papiers"

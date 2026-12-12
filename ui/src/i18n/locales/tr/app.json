@@ -58,6 +58,8 @@
     "exported_other": "{{count}} mod şuraya aktarıldı: {{path}}",
     "savedInto_one": "{{count}} mod şuraya kaydedildi: {{path}}",
     "savedInto_other": "{{count}} mod şuraya kaydedildi: {{path}}",
+    "keptUnknown_one": "{{names}} listede bırakıldı: hiçbir kurulu mod bunu sağlamıyor",
+    "keptUnknown_other": "Hiçbir kurulu modun sağlamadığı {{count}} girdi listede bırakıldı: {{names}}",
     "copied_one": "{{count}} mod panoya kopyalandı",
     "copied_other": "{{count}} mod panoya kopyalandı"
   },

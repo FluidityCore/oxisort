@@ -58,6 +58,8 @@
     "exported_other": "Exported {{count}} mods to {{path}}",
     "savedInto_one": "Saved {{count}} mods into {{path}}",
     "savedInto_other": "Saved {{count}} mods into {{path}}",
+    "keptUnknown_one": "Kept {{names}} in the list: no installed mod provides it",
+    "keptUnknown_other": "Kept {{count}} entries in the list that no installed mod provides: {{names}}",
     "copied_one": "Copied {{count}} mods to the clipboard",
     "copied_other": "Copied {{count}} mods to the clipboard"
   },

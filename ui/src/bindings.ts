@@ -491,9 +491,9 @@ export const commands = {
 	importSaveList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_save_list", { gameId })),
 	/**
 	 *  Asks for one of the game's other mod lists (a saved game's, a server's) and
-	 *  writes `ids` into it. Returns the file's path, or `None` if the user cancelled.
+	 *  writes `ids` into it. `None` if the user cancelled.
 	 */
-	saveListInto: (gameId: string, ids: string[]) => typedError<string | null, CommandError>(__TAURI_INVOKE("save_list_into", { gameId, ids })),
+	saveListInto: (gameId: string, ids: string[]) => typedError<SavedInto | null, CommandError>(__TAURI_INVOKE("save_list_into", { gameId, ids })),
 	/**
 	 *  Saves the daily backup of the game's saves: whether it runs, how many of the
 	 *  newest saves each backup holds and how many backups are kept. Both numbers
@@ -2581,6 +2581,13 @@ export type RuleSet = {
 	relations: { [key in string]: ExtraRelations },
 	/**  Extra tier members by tier name (see [`crate::Tier::name`]). */
 	tier_members: { [key in string]: string[] },
+};
+
+/**  A list written into one of the game's other lists. */
+export type SavedInto = {
+	path: string,
+	/**  Entries the list kept that neither an installed mod nor the game provides. */
+	unknown: string[],
 };
 
 export type SavedPatch = SavedPatch_Serialize | SavedPatch_Deserialize;

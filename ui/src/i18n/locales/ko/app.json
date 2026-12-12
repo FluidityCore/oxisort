@@ -53,6 +53,7 @@
     "appended_other": "모드 {{count}}개를 추가했습니다. 게임에 적용하려면 저장하세요.",
     "exported_other": "모드 {{count}}개를 {{path}}(으)로 내보냈습니다",
     "savedInto_other": "모드 {{count}}개를 {{path}}에 저장했습니다",
+    "keptUnknown_other": "설치된 모드 중 어느 것도 제공하지 않는 항목 {{count}}개를 목록에 남겼습니다: {{names}}",
     "copied_other": "모드 {{count}}개를 클립보드에 복사했습니다"
   },
   "library": {

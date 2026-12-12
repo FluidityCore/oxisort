@@ -156,8 +156,13 @@ async function saveInto({ gameId, ready }: ListContext) {
     toast.error(describeError(result.error));
     return;
   }
-  if (result.data) {
-    toast.success(t("app.listFiles.savedInto", { count: ready.active.length, path: result.data }));
+  if (!result.data) return;
+  const { path, unknown } = result.data;
+  toast.success(t("app.listFiles.savedInto", { count: ready.active.length, path }));
+  if (unknown.length > 0) {
+    toast.warning(
+      t("app.listFiles.keptUnknown", { count: unknown.length, names: unknown.join(", ") }),
+    );
   }
 }
 
