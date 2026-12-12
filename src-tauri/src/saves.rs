@@ -142,7 +142,7 @@ pub fn latest_save_mods(
 /// The latest save that loads its own mod list when continued, named from the
 /// saves folder (e.g. `Sandbox/My save`), if that list isn't the one the
 /// launch publishes: instance `key`'s saved list. `None` when the game's saves
-/// keep no list of their own, or none has one.
+/// keep no list of their own, none has one, or there is no list to launch.
 pub fn differing_save(
     base: &Path,
     key: &str,
@@ -152,7 +152,10 @@ pub fn differing_save(
     let (Some(dir), Some(list)) = (adapter.saves_dir(paths), own_list(paths, adapter)) else {
         return Ok(None);
     };
-    let launched = active_list::load(base, key, adapter, paths)?.unwrap_or_default();
+    // Without a list to launch, the launch leaves the game's own list alone.
+    let Some(launched) = active_list::load(base, key, adapter, paths)? else {
+        return Ok(None);
+    };
     let saved = canonical_ids(adapter, &read_save_list(&list, adapter)?);
     Ok((saved != launched).then(|| save_name(&dir, &list)))
 }
@@ -168,7 +171,8 @@ pub fn write_launched_list(
 ) -> Result<(), CommandError> {
     let list = own_list(paths, adapter)
         .ok_or_else(|| CommandError::Unavailable("no save keeps its own mod list".into()))?;
-    let launched = active_list::load(base, key, adapter, paths)?.unwrap_or_default();
+    let launched = active_list::load(base, key, adapter, paths)?
+        .ok_or_else(|| CommandError::Unavailable("there is no list to launch".into()))?;
     adapter.write_other_list(&list, &adapter.mod_list_ids(&launched, mods), mods)?;
     Ok(())
 }
@@ -373,6 +377,22 @@ mod tests {
         crate::active_list::assign(&base, "zomboid", strings(&["TestA"])).expect("list");
         let written = write_launched_list(&base, "zomboid", &oxisort_zomboid::Zomboid, &paths, &[]);
         assert!(matches!(written, Err(CommandError::Unavailable(_))));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn without_a_list_to_launch_a_save_neither_differs_nor_is_emptied() {
+        let root = temp_dir("no-launched-list");
+        let base = root.join("oxisort");
+        let zomboid = oxisort_zomboid::Zomboid;
+        let (paths, saves) = game_with_saves(&root, &zomboid);
+        zomboid_save(&saves, "Sandbox/Test save", Some(&["TestA"]), -60);
+        let differing = differing_save(&base, "zomboid", &zomboid, &paths).expect("readable");
+        assert_eq!(differing, None);
+        let written = write_launched_list(&base, "zomboid", &zomboid, &paths, &[]);
+        assert!(matches!(written, Err(CommandError::Unavailable(_))));
+        let list = fs::read_to_string(saves.join("Sandbox/Test save/mods.txt")).expect("list");
+        assert_eq!(list, zomboid_list(&["TestA"]));
         let _ = fs::remove_dir_all(root);
     }
 
