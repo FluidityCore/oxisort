@@ -6,6 +6,7 @@ import {
   filterMods,
   hasCode,
   isFiltering,
+  knowsTypes,
   panelFilterCount,
   sourcesOf,
   tagsOf,
@@ -181,6 +182,12 @@ test.describe("filters", () => {
     expect(run({ type: "data" })).toEqual(["beta"]);
     expect(run({ type: "all" })).toEqual(IDS);
     expect(hasCode(MODS.gamma)).toBeUndefined();
+  });
+
+  test("the type filter exists only when some mod says whether it has code", () => {
+    expect(knowsTypes(MODS)).toBe(true);
+    expect(knowsTypes({ gamma: MODS.gamma })).toBe(false);
+    expect(knowsTypes({})).toBe(false);
   });
 
   test("tags, any of them", () => {
