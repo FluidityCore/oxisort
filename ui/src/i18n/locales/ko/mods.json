@@ -24,7 +24,10 @@
   "unsubscribeDialog": {
     "title_other": "모드 {{count}}개의 구독을 해제할까요?",
     "description": "Steam이 해당 파일을 제거합니다.",
-    "confirm": "구독 해제"
+    "confirm": "구독 해제",
+    "siblings_other": "Steam은 Workshop 항목을 통째로 제거하므로 다른 모드 {{count}}개도 함께 제거됩니다:",
+    "inActiveList": "활성 목록에 있음",
+    "acceptSiblings_other": "이 모드 {{count}}개도 제거된다는 것을 이해했습니다"
   },
   "options": {
     "working": "작업 중…",

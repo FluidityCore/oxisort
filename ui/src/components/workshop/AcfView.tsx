@@ -58,7 +58,11 @@ export function AcfView({ gameId, scan, onRescan }: AcfViewProps) {
           onDelete={() => deletion.request(remove)}
         />
       </main>
-      <UnsubscribeModsDialog unsubscription={unsubscription} mods={mods} />
+      <UnsubscribeModsDialog
+        unsubscription={unsubscription}
+        mods={mods}
+        active={scan?.active ?? []}
+      />
       <DeleteModsDialog deletion={deletion} mods={mods} />
     </>
   );

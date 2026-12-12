@@ -28,7 +28,14 @@
     "title_many": "Cancelar a inscrição em {{count}} de mods?",
     "title_other": "Cancelar a inscrição em {{count}} mods?",
     "description": "A Steam removerá os arquivos deles.",
-    "confirm": "Cancelar inscrição"
+    "confirm": "Cancelar inscrição",
+    "siblings_one": "A Steam remove os itens do Workshop inteiros, então este outro mod também será removido:",
+    "siblings_many": "A Steam remove os itens do Workshop inteiros, então estes {{count}} outros mods também serão removidos:",
+    "siblings_other": "A Steam remove os itens do Workshop inteiros, então estes {{count}} outros mods também serão removidos:",
+    "inActiveList": "Na lista ativa",
+    "acceptSiblings_one": "Entendo que este mod também será removido",
+    "acceptSiblings_many": "Entendo que estes {{count}} mods também serão removidos",
+    "acceptSiblings_other": "Entendo que estes {{count}} mods também serão removidos"
   },
   "options": {
     "working": "Processando…",

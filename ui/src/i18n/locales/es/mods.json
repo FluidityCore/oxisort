@@ -28,7 +28,14 @@
     "title_other": "¿Cancelar la suscripción a {{count}} mods?",
     "title_many": "¿Cancelar la suscripción a {{count}} mods?",
     "description": "Steam eliminará sus archivos.",
-    "confirm": "Cancelar suscripción"
+    "confirm": "Cancelar suscripción",
+    "siblings_one": "Steam elimina los elementos del Workshop enteros, así que este otro mod también se eliminará:",
+    "siblings_many": "Steam elimina los elementos del Workshop enteros, así que estos {{count}} otros mods también se eliminarán:",
+    "siblings_other": "Steam elimina los elementos del Workshop enteros, así que estos {{count}} otros mods también se eliminarán:",
+    "inActiveList": "En la lista activa",
+    "acceptSiblings_one": "Entiendo que este mod también se eliminará",
+    "acceptSiblings_many": "Entiendo que estos {{count}} mods también se eliminarán",
+    "acceptSiblings_other": "Entiendo que estos {{count}} mods también se eliminarán"
   },
   "options": {
     "working": "Trabajando…",

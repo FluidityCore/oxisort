@@ -26,7 +26,12 @@
     "title_one": "Abonnement dieser Mod beenden?",
     "title_other": "Abonnement von {{count}} Mods beenden?",
     "description": "Steam entfernt ihre Dateien.",
-    "confirm": "Abonnement beenden"
+    "confirm": "Abonnement beenden",
+    "siblings_one": "Steam entfernt ganze Workshop-Elemente, daher wird auch diese weitere Mod entfernt:",
+    "siblings_other": "Steam entfernt ganze Workshop-Elemente, daher werden auch diese {{count}} weiteren Mods entfernt:",
+    "inActiveList": "In der aktiven Liste",
+    "acceptSiblings_one": "Mir ist klar, dass auch diese Mod entfernt wird",
+    "acceptSiblings_other": "Mir ist klar, dass auch diese {{count}} Mods entfernt werden"
   },
   "options": {
     "working": "Wird bearbeitet…",

@@ -24,7 +24,10 @@
   "unsubscribeDialog": {
     "title_other": "取消订阅 {{count}} 个模组？",
     "description": "Steam 将移除它们的文件。",
-    "confirm": "取消订阅"
+    "confirm": "取消订阅",
+    "siblings_other": "Steam 会移除整个 Workshop 项目，因此另外 {{count}} 个模组也会被移除：",
+    "inActiveList": "在启用列表中",
+    "acceptSiblings_other": "我了解这 {{count}} 个模组也会被移除"
   },
   "options": {
     "working": "处理中…",

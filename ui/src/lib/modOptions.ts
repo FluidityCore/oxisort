@@ -1,5 +1,5 @@
-import { isDeletable, isWorkshop } from "@/lib/modActions";
-import type { Mod } from "@/lib/types";
+import { isDeletable, isWorkshop, modsOf } from "@/lib/modActions";
+import type { Mod, ModsById } from "@/lib/types";
 
 /** The delete and convert actions of the mod menu's submenu, in menu order. */
 export const MOD_OPTIONS = [
@@ -20,6 +20,20 @@ export function workshopIdOf(mod: Mod): string | null {
   if (extra === null || typeof extra !== "object") return null;
   const id = (extra as Record<string, unknown>).workshop_id;
   return typeof id === "string" && /^\d+$/.test(id) ? id : null;
+}
+
+/**
+ * The other Workshop mods of the items the mods of `ids` come from, in scan order. Steam
+ * removes a whole item on unsubscribing, so they leave too.
+ */
+export function workshopSiblings(ids: string[], mods: ModsById): Mod[] {
+  const picked = new Set(ids);
+  const itemOfWorkshop = (mod: Mod) => (isWorkshop(mod) ? workshopIdOf(mod) : null);
+  const items = new Set(modsOf(ids, mods).map(itemOfWorkshop));
+  return Object.values(mods).filter((mod) => {
+    const item = itemOfWorkshop(mod);
+    return item !== null && items.has(item) && !picked.has(mod.id.id);
+  });
 }
 
 /** The Workshop items of the mods SteamCMD downloaded, by mod id. */
