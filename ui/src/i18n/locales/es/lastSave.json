@@ -12,6 +12,21 @@
     "compare": "Comparar la lista con la última partida",
     "help": "Marca los mods activos que la última partida no tenía y los inactivos que sí. Requiere una partida guardada."
   },
+  "picker": {
+    "importTitle": "Importar desde una partida o servidor",
+    "saveTitle": "Guardar lista en una partida o servidor",
+    "importHelp": "Elige una para ver cómo cambiaría tu lista. No cambia nada hasta que importes.",
+    "saveHelp": "Elige una para ver qué mods entran y cuáles salen. No se escribe nada hasta que confirmes, y antes se respalda su archivo.",
+    "saves": "Partidas",
+    "servers": "Servidores",
+    "loading": "Buscando partidas y servidores…",
+    "empty": "Ninguna partida ni servidor tiene una lista de mods propia.",
+    "reading": "Leyendo su lista…",
+    "importChanges": "Cambios en tu lista",
+    "saveChanges": "Cambios en {{name}}",
+    "import": "Importar",
+    "save": "Escribir la lista"
+  },
   "menu": {
     "import": "Importar desde una partida…"
   },

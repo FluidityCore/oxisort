@@ -12,6 +12,21 @@
     "compare": "Comparar a lista com o último salvamento",
     "help": "Marca os mods ativos que o último salvamento não tem e os inativos que ele tem. Requer um jogo salvo."
   },
+  "picker": {
+    "importTitle": "Importar de um jogo salvo ou servidor",
+    "saveTitle": "Salvar lista em um jogo salvo ou servidor",
+    "importHelp": "Escolha um para ver como sua lista mudaria. Nada muda até você importar.",
+    "saveHelp": "Escolha um para ver quais mods entram e quais saem. Nada é gravado até você confirmar, e o arquivo é copiado antes.",
+    "saves": "Jogos salvos",
+    "servers": "Servidores",
+    "loading": "Procurando jogos salvos e servidores…",
+    "empty": "Nenhum jogo salvo ou servidor tem uma lista de mods própria.",
+    "reading": "Lendo a lista…",
+    "importChanges": "Mudanças na sua lista",
+    "saveChanges": "Mudanças em {{name}}",
+    "import": "Importar",
+    "save": "Gravar a lista"
+  },
   "menu": {
     "import": "Importar de um salvamento…"
   },

@@ -108,35 +108,77 @@ pub struct SavedInto {
     pub unknown: Vec<String>,
 }
 
-/// Asks for one of the game's other mod lists (a saved game's, a server's) and
-/// writes `ids` into it. `None` if the user cancelled.
+/// Writes `ids` into one of the game's other mod lists (a saved game's, a
+/// server's), picked from [`other_lists`] by its path, after backing it up.
 #[tauri::command]
 #[specta::specta]
 pub async fn save_list_into(
+    state: State<'_, AppState>,
+    game_id: String,
+    path: String,
+    ids: Vec<String>,
+) -> Result<SavedInto, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let (paths, mods) =
+        state.with_game(&game_id, |game| (game.paths.clone(), game.mods.clone()))?;
+    let list = crate::other_lists::find(adapter.as_ref(), &paths, &path)?;
+    let unknown = crate::other_lists::write(adapter.as_ref(), &list, &ids, &mods)?;
+    Ok(SavedInto {
+        path: list.path.display().to_string(),
+        unknown,
+    })
+}
+
+/// The game's saves and servers that keep a mod list of their own, newest
+/// first. Empty for games that keep none.
+#[tauri::command]
+#[specta::specta]
+pub async fn other_lists(
+    state: State<'_, AppState>,
+    game_id: String,
+) -> Result<Vec<oxisort_core::OtherList>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
+    tauri::async_runtime::spawn_blocking(move || adapter.other_lists(&paths))
+        .await
+        .map_err(|error| CommandError::Internal(error.to_string()))
+}
+
+/// The mod ids of one of [`other_lists`], picked by its path, in its order.
+#[tauri::command]
+#[specta::specta]
+pub async fn other_list_mods(
+    state: State<'_, AppState>,
+    game_id: String,
+    path: String,
+) -> Result<Vec<String>, CommandError> {
+    let adapter = state.adapter(&game_id)?;
+    let paths = state.with_game(&game_id, |game| game.paths.clone())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let list = crate::other_lists::find(adapter.as_ref(), &paths, &path)?;
+        crate::other_lists::read(adapter.as_ref(), &list)
+    })
+    .await
+    .map_err(|error| CommandError::Internal(error.to_string()))?
+}
+
+/// Reads one of [`other_lists`], picked by its path, like [`import_save_list`].
+#[tauri::command]
+#[specta::specta]
+pub async fn import_other_list(
     app: AppHandle,
     state: State<'_, AppState>,
     game_id: String,
-    ids: Vec<String>,
-) -> Result<Option<SavedInto>, CommandError> {
+    path: String,
+) -> Result<ImportedList, CommandError> {
     let adapter = state.adapter(&game_id)?;
-    let filter = adapter.other_list_filter().ok_or_else(|| {
-        CommandError::Unavailable(format!(
-            "{} keeps no other mod lists",
-            adapter.display_name()
-        ))
-    })?;
-    let (mods, ids, start) = state.with_game(&game_id, |game| {
-        let ids = adapter.mod_list_ids(&ids, &game.mods);
-        (game.mods.clone(), ids, game.paths.config_dir.clone())
-    })?;
-    let Some(path) = ask_path_in(app, filter, Dialog::Open, start).await? else {
-        return Ok(None);
-    };
-    let unknown = adapter.write_other_list(&path, &ids, &mods)?;
-    Ok(Some(SavedInto {
-        path: path.display().to_string(),
-        unknown,
-    }))
+    let (paths, installed) =
+        state.with_game(&game_id, |game| (game.paths.clone(), game.installed_ids()))?;
+    let list = crate::other_lists::find(adapter.as_ref(), &paths, &path)?;
+    let ids = saves::read_save_list(&list.path, adapter.as_ref())?;
+    let imported = mod_lists::resolve(ids, adapter.as_ref(), |id| installed.contains(id));
+    super::integrity::import_copies(&app, &state, &game_id, &imported.copy_ids)?;
+    Ok(imported)
 }
 
 /// The game's saves folder, if the game has one and its paths are known.

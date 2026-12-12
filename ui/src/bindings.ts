@@ -490,10 +490,19 @@ export const commands = {
 	 */
 	importSaveList: (gameId: string) => typedError<ImportedList | null, CommandError>(__TAURI_INVOKE("import_save_list", { gameId })),
 	/**
-	 *  Asks for one of the game's other mod lists (a saved game's, a server's) and
-	 *  writes `ids` into it. `None` if the user cancelled.
+	 *  Writes `ids` into one of the game's other mod lists (a saved game's, a
+	 *  server's), picked from [`other_lists`] by its path, after backing it up.
 	 */
-	saveListInto: (gameId: string, ids: string[]) => typedError<SavedInto | null, CommandError>(__TAURI_INVOKE("save_list_into", { gameId, ids })),
+	saveListInto: (gameId: string, path: string, ids: string[]) => typedError<SavedInto, CommandError>(__TAURI_INVOKE("save_list_into", { gameId, path, ids })),
+	/**
+	 *  The game's saves and servers that keep a mod list of their own, newest
+	 *  first. Empty for games that keep none.
+	 */
+	otherLists: (gameId: string) => typedError<OtherList_Serialize[], CommandError>(__TAURI_INVOKE("other_lists", { gameId })),
+	/**  The mod ids of one of [`other_lists`], picked by its path, in its order. */
+	otherListMods: (gameId: string, path: string) => typedError<string[], CommandError>(__TAURI_INVOKE("other_list_mods", { gameId, path })),
+	/**  Reads one of [`other_lists`], picked by its path, like [`import_save_list`]. */
+	importOtherList: (gameId: string, path: string) => typedError<ImportedList, CommandError>(__TAURI_INVOKE("import_other_list", { gameId, path })),
 	/**
 	 *  Saves the daily backup of the game's saves: whether it runs, how many of the
 	 *  newest saves each backup holds and how many backups are kept. Both numbers
@@ -2016,6 +2025,57 @@ export type OfficialContent = {
 	required: boolean,
 	/**  Found in the game's own content folder. */
 	installed: boolean,
+};
+
+/**
+ *  One of the mod lists a game keeps besides its active one, as
+ *  [`GameAdapter::other_lists`] finds them.
+ */
+export type OtherList = OtherList_Serialize | OtherList_Deserialize;
+
+/**  What keeps an [`OtherList`]. */
+export type OtherListKind = 
+/**  A saved game, which loads its own list when continued. */
+"Save" | 
+/**  A server the player hosts, whose list the players download. */
+"Server";
+
+/**
+ *  One of the mod lists a game keeps besides its active one, as
+ *  [`GameAdapter::other_lists`] finds them.
+ */
+export type OtherList_Deserialize = {
+	/**  The file holding the list, as [`GameAdapter::write_other_list`] takes it. */
+	path: string,
+	kind: OtherListKind,
+	/**  The save's or server's name, as the game shows it. */
+	name: string,
+	/**
+	 *  The game mode a save was started in, as the game names it; `None`
+	 *  for servers and for games without modes.
+	 */
+	mode?: string | null,
+	/**  When the save or server last changed, in seconds since the Unix epoch. */
+	modified?: number | null,
+};
+
+/**
+ *  One of the mod lists a game keeps besides its active one, as
+ *  [`GameAdapter::other_lists`] finds them.
+ */
+export type OtherList_Serialize = {
+	/**  The file holding the list, as [`GameAdapter::write_other_list`] takes it. */
+	path: string,
+	kind: OtherListKind,
+	/**  The save's or server's name, as the game shows it. */
+	name: string,
+	/**
+	 *  The game mode a save was started in, as the game names it; `None`
+	 *  for servers and for games without modes.
+	 */
+	mode: string | null,
+	/**  When the save or server last changed, in seconds since the Unix epoch. */
+	modified: number | null,
 };
 
 /**  A patch to create (no id) or replace (its id). */

@@ -12,6 +12,7 @@ import { useInstanceTitle } from "@/hooks/useInstanceTitle";
 import { Workspace } from "@/components/Workspace";
 import { LogView } from "@/components/log/LogView";
 import { HistoryDialog } from "@/components/history/HistoryDialog";
+import { OtherListDialog } from "@/components/saves/OtherListDialog";
 import { DamagedFileDialog } from "@/components/mods/DamagedFileDialog";
 import { MissingOfficialDialog } from "@/components/mods/MissingOfficialDialog";
 import { RunningSaveDialog } from "@/components/mods/RunningSaveDialog";
@@ -59,6 +60,7 @@ import { useLaunchLogNotice } from "@/hooks/useLaunchLogNotice";
 import { useModList } from "@/hooks/useModList";
 import { foldersChanged, modRootsKey, useModFolderWatch } from "@/hooks/useModFolderWatch";
 import { useModListFiles } from "@/hooks/useModListFiles";
+import { useOtherListPicker } from "@/hooks/useOtherListPicker";
 import { SharedNotesDialog } from "@/components/mods/SharedNotesDialog";
 import { useModUpdates } from "@/hooks/useModUpdates";
 import { useOfficialContentCheck } from "@/hooks/useOfficialContentCheck";
@@ -348,11 +350,14 @@ function ModManager({
   useLaunchOnReady(launchOnReady, listReady, launch.request);
   const openSettings = () => setSettingsOpen(true);
   const importList = () => discard.guard(() => void files.importList());
-  const importSave = () => discard.guard(() => void files.importSave());
+  // Games that keep lists in their saves and servers offer those to pick from, with the changes.
+  const keepsOtherLists = games.some((game) => game.id === gameOf(gameId) && game.other_lists);
+  const otherLists = useOtherListPicker(gameId, state.status === "ready" ? state : null, files);
+  const importSave = () =>
+    discard.guard(() => void (keepsOtherLists ? otherLists.show("import") : files.importSave()));
   const appendList = () => void files.appendList();
   const exportList = () => void files.exportList();
-  const keepsOtherLists = games.some((game) => game.id === gameOf(gameId) && game.other_lists);
-  const saveInto = keepsOtherLists ? () => void files.saveInto() : undefined;
+  const saveInto = keepsOtherLists ? () => void otherLists.show("saveInto") : undefined;
   const saveList = officialContent.request;
   // The same conditions as the toolbar's buttons and menu items.
   useShortcuts({
@@ -532,6 +537,7 @@ function ModManager({
         mods={history.mods}
         onRestore={history.restore}
       />
+      <OtherListDialog picker={otherLists} />
       <UpdatesDialog
         open={updates.open}
         onOpenChange={updates.setOpen}

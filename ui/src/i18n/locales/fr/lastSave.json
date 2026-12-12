@@ -12,6 +12,21 @@
     "compare": "Comparer la liste avec la dernière sauvegarde",
     "help": "Repère les mods actifs absents de la dernière sauvegarde et les mods inactifs qui s'y trouvent. Nécessite une sauvegarde de partie."
   },
+  "picker": {
+    "importTitle": "Importer depuis une partie ou un serveur",
+    "saveTitle": "Enregistrer la liste dans une partie ou un serveur",
+    "importHelp": "Choisissez-en un pour voir comment votre liste changerait. Rien ne change avant l'import.",
+    "saveHelp": "Choisissez-en un pour voir quels mods entrent et lesquels sortent. Rien n'est écrit avant votre confirmation, et son fichier est d'abord sauvegardé.",
+    "saves": "Parties",
+    "servers": "Serveurs",
+    "loading": "Recherche des parties et des serveurs…",
+    "empty": "Aucune partie ni aucun serveur n'a sa propre liste de mods.",
+    "reading": "Lecture de sa liste…",
+    "importChanges": "Modifications de votre liste",
+    "saveChanges": "Modifications de {{name}}",
+    "import": "Importer",
+    "save": "Écrire la liste"
+  },
   "menu": {
     "import": "Importer depuis une sauvegarde…"
   },

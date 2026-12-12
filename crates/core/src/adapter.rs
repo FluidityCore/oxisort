@@ -236,6 +236,31 @@ pub struct Replacement {
     pub remote_id: Option<String>,
 }
 
+/// One of the mod lists a game keeps besides its active one, as
+/// [`GameAdapter::other_lists`] finds them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, specta::Type)]
+pub struct OtherList {
+    /// The file holding the list, as [`GameAdapter::write_other_list`] takes it.
+    pub path: PathBuf,
+    pub kind: OtherListKind,
+    /// The save's or server's name, as the game shows it.
+    pub name: String,
+    /// The game mode a save was started in, as the game names it; `None`
+    /// for servers and for games without modes.
+    pub mode: Option<String>,
+    /// When the save or server last changed, in seconds since the Unix epoch.
+    pub modified: Option<u64>,
+}
+
+/// What keeps an [`OtherList`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
+pub enum OtherListKind {
+    /// A saved game, which loads its own list when continued.
+    Save,
+    /// A server the player hosts, whose list the players download.
+    Server,
+}
+
 /// How a game's mod list files appear in open and save dialogs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FileFilter {
@@ -508,6 +533,11 @@ pub trait GameAdapter: Send + Sync {
     /// (a saved game's, a server's), if it keeps any.
     fn other_list_filter(&self) -> Option<FileFilter> {
         None
+    }
+    /// Those other lists as the game keeps them, newest first. Only these
+    /// can be read or written by picking them; empty by default.
+    fn other_lists(&self, _paths: &GamePaths) -> Vec<OtherList> {
+        Vec::new()
     }
     /// Writes `ids` into one of those other lists at `path`, changing only its
     /// mods; `mods` are the installed ones. A file it doesn't recognize is left untouched.

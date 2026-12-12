@@ -33,3 +33,5 @@ pub use rules::{ExtraRelations, RuleSet};
 pub use sort::{Pull, SortError, SortRules, Tier, sort};
 pub use summary::summarize;
 pub use validate::{Issue, IssueKind, Severity, validate, validate_with_versions};
+
+pub use adapter::{OtherList, OtherListKind};

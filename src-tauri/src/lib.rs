@@ -40,6 +40,7 @@ pub mod mod_lists;
 pub mod mod_patches;
 pub mod mod_watch;
 pub mod no_version_warning;
+pub mod other_lists;
 pub mod patch_sharing;
 pub mod playtime;
 pub mod portal;
@@ -269,6 +270,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             saves_commands::latest_save_mods,
             saves_commands::import_save_list,
             saves_commands::save_list_into,
+            saves_commands::other_lists,
+            saves_commands::other_list_mods,
+            saves_commands::import_other_list,
             saves_commands::set_saves_backup,
             saves_commands::open_saves_backups,
             load_time_commands::get_mod_load_times,

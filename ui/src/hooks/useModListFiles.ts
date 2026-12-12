@@ -38,13 +38,15 @@ export function useModListFiles(
     sharedNotes,
     importList: () => importFile(context, commands.importModList),
     importSave: () => importFile(context, commands.importSaveList),
+    importOther: (path: string) =>
+      importFile(context, (gameId) => commands.importOtherList(gameId, path)),
     importLink: (link: string) => importLink(context, link),
     shareRentry: () => shareRentry(context),
     shareAnnotated: (comments: boolean, patches: boolean) =>
       shareAnnotated(context, comments, patches),
     appendList: () => appendList(context),
     exportList: () => exportList(context),
-    saveInto: () => saveInto(context),
+    saveInto: (path: string) => saveInto(context, path),
     copyList: () => copyList(context),
   };
 }
@@ -149,14 +151,13 @@ async function exportList({ gameId, ready }: ListContext) {
 }
 
 /** Writes the active list into one of the game's other lists: a saved game's or a server's. */
-async function saveInto({ gameId, ready }: ListContext) {
+async function saveInto({ gameId, ready }: ListContext, target: string) {
   if (!ready) return;
-  const result = await commands.saveListInto(gameId, ready.active);
+  const result = await commands.saveListInto(gameId, target, ready.active);
   if (result.status === "error") {
     toast.error(describeError(result.error));
     return;
   }
-  if (!result.data) return;
   const { path, unknown } = result.data;
   toast.success(t("app.listFiles.savedInto", { count: ready.active.length, path }));
   if (unknown.length > 0) {
