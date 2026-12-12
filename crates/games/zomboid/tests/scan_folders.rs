@@ -66,6 +66,10 @@ fn own_uploads_are_local_mods_used_before_a_subscribed_copy() {
     );
     tmp.write("Zomboid/Workshop/TestNotStarted/preview.png", "png");
     tmp.write(
+        "Zomboid/Workshop/ModTemplate/Contents/mods/ModTemplate/mod.info",
+        "name=Mod Template\nid=ModTemplate",
+    );
+    tmp.write(
         &format!("{WORKSHOP}/1000000001/mods/TestOwn/42/mod.info"),
         "id=TestOwn",
     );

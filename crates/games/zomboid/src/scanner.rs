@@ -79,15 +79,20 @@ fn collect_candidates(roots: &[ModRoot]) -> (Vec<Candidate<'_>>, Vec<ScanIssue>)
     (candidates, issues)
 }
 
+/// The upload the game creates in `<user folder>/Workshop` as an example.
+const MOD_TEMPLATE: &str = "ModTemplate";
+
 /// The user's own Workshop uploads, `<user folder>/Workshop/<item>/Contents/mods/<folder>`,
 /// as local mods. The game looks there before subscribed items and `mods/`
 /// (`ZomboidFileSystem.getAllModFolders`, order `workshop,steam,mods`), so
 /// they come first and are the copy used when an id is also subscribed. An
-/// item without `Contents/mods` holds nothing yet, as for the game.
+/// item without `Contents/mods` holds nothing yet, as for the game, and the
+/// game's own `ModTemplate` is a template, not a mod.
 fn own_uploads(user_dir: &Path) -> Vec<Candidate<'static>> {
     let items = subfolders(&user_dir.join("Workshop")).unwrap_or_default();
     items
         .iter()
+        .filter(|item| !item.ends_with(MOD_TEMPLATE))
         .filter_map(|item| subfolders(&item.join("Contents").join("mods")).ok())
         .flatten()
         .map(|dir| Candidate {
