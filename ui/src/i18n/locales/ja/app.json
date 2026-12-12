@@ -27,7 +27,8 @@
     "auto": "自動検出を使用中"
   },
   "launch": {
-    "launched": "ゲームを起動しました"
+    "launched": "ゲームを起動しました",
+    "launchedWithout": "インストールされていないMODを除いてゲームを起動しました：{{ids}}"
   },
   "install": {
     "installed": "{{name}}をインストールしました"

@@ -1,7 +1,8 @@
+use std::collections::HashSet;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use oxisort_core::{GameAdapter, GamePaths};
+use oxisort_core::{GameAdapter, GamePaths, Mod};
 use tauri::{AppHandle, State};
 
 use crate::error::CommandError;
@@ -15,20 +16,22 @@ use crate::url::open_url;
 /// folder unless the copy Oxisort started is still running. The user's
 /// arguments go after the adapter's; their variables and wrapper only apply to
 /// a direct launch, since Steam takes just the arguments. Doesn't wait for the
-/// game to exit.
+/// game to exit. Returns the active ids left out because they aren't
+/// installed (see [`list_arguments`]).
 #[tauri::command]
 #[specta::specta]
 pub fn launch_game(
     app: AppHandle,
     state: State<'_, AppState>,
     game_id: String,
-) -> Result<(), CommandError> {
+) -> Result<Vec<String>, CommandError> {
     let adapter = state.adapter(&game_id)?;
     let options = settings::load(&state.config_dir, &game_id);
     let paths = settings::resolve_paths(adapter.as_ref(), &options)?;
-    let active =
+    let (active, mods) =
         crate::active_list::synchronize(&state.config_dir, &game_id, adapter.as_ref(), &paths)?;
-    let (args, launch) = launch_arguments(adapter.as_ref(), &options, &paths, &active);
+    let (list, left_out) = list_arguments(adapter.as_ref(), &paths, &active, &mods);
+    let (args, launch) = launch_arguments(adapter.as_ref(), &options, list);
     let launched = if via_steam(&options) {
         launch_via_steam(&app, &state, &game_id, adapter.as_ref(), &paths, &args)
     } else {
@@ -45,21 +48,42 @@ pub fn launch_game(
     {
         saves_backup::start(job);
     }
-    launched
+    launched.map(|()| left_out)
 }
 
+/// The adapter's arguments for `active` without the ids no installed mod has,
+/// and those ids. A game that takes its list on the command line would try to
+/// load them; for one that reads its own list file, which skips them, the
+/// arguments stay the same and nothing counts as left out.
+pub(crate) fn list_arguments(
+    adapter: &dyn GameAdapter,
+    paths: &GamePaths,
+    active: &[String],
+    mods: &[Mod],
+) -> (Vec<String>, Vec<String>) {
+    let installed: HashSet<&str> = mods.iter().map(|found| found.id.id.as_str()).collect();
+    let (kept, missing): (Vec<String>, Vec<String>) = active
+        .iter()
+        .cloned()
+        .partition(|id| installed.contains(id.as_str()));
+    let args = adapter.launch_args(paths, &kept);
+    if missing.is_empty() || adapter.launch_args(paths, active) == args {
+        return (args, Vec::new());
+    }
+    (args, missing)
+}
+
+/// The adapter's `args`, then the user's.
 fn launch_arguments(
     adapter: &dyn GameAdapter,
     options: &settings::GameSettings,
-    paths: &GamePaths,
-    active: &[String],
+    mut args: Vec<String>,
 ) -> (Vec<String>, LaunchCommand) {
     let mut launch = parse_launch(&crate::separate_version::launch_options(
         adapter,
         options,
         &options.launch_args,
     ));
-    let mut args = adapter.launch_args(paths, active);
     args.append(&mut launch.args);
     (args, launch)
 }
@@ -221,6 +245,15 @@ mod tests {
         assert!(stdout.contains("fixture"), "{stdout}");
         assert!(stdout.contains(&managed[0]), "{stdout}");
         std::fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn a_game_that_reads_its_own_list_file_leaves_nothing_out() {
+        let paths = oxisort_rimworld::paths_for_game("game".into(), None);
+        let ids = vec!["test.mod.gone".to_string()];
+        let (args, left_out) = list_arguments(&oxisort_rimworld::RimWorld, &paths, &ids, &[]);
+        assert!(args.is_empty());
+        assert!(left_out.is_empty());
     }
 
     #[test]

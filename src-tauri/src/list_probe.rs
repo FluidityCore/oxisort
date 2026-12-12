@@ -19,7 +19,7 @@ use oxisort_core::{
 use regex::{Regex, RegexBuilder};
 use serde::Serialize;
 
-use crate::commands::launch::launch_command;
+use crate::commands::launch::{launch_command, list_arguments};
 use crate::error::CommandError;
 use crate::game_process;
 use crate::game_windows::{self, WindowOwner};
@@ -533,8 +533,9 @@ fn write_file(path: &Path, text: &str) -> Result<(), CommandError> {
     fs::write(path, text).map_err(|error| file_error(path, error))
 }
 
-/// Starts the game directly with the list, the `managed` arguments (the test
-/// folder's) and the user's launch options.
+/// Starts the game directly with the list (without the mods that aren't
+/// installed, see [`list_arguments`]; the report still names them), the
+/// `managed` arguments (the test folder's) and the user's launch options.
 fn launch(
     game: &ProbeGame,
     managed: &[String],
@@ -548,7 +549,7 @@ fn launch(
         ))
     })?;
     let launch = with_managed_args(&game.settings.launch_args, managed);
-    let mut args = game.adapter.launch_args(paths, ids);
+    let (mut args, _) = list_arguments(game.adapter, paths, ids, game.mods);
     args.extend(launch.args.iter().cloned());
     let mut command = launch_command(&program, &args, cfg!(target_os = "macos"), &launch);
     command
