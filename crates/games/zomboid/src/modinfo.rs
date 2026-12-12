@@ -165,7 +165,12 @@ mod tests {
     fn a_line_tag_is_a_space_in_the_summary() {
         let text = description("description=Adds fake<LINE>outfits for tests. Safe.\n");
         assert_eq!(
-            text.as_deref().and_then(oxisort_core::summarize).as_deref(),
+            text.as_deref()
+                .and_then(|text| oxisort_core::summarize(
+                    text,
+                    oxisort_core::DescriptionMarkup::Plain
+                ))
+                .as_deref(),
             Some("Adds fake outfits for tests.")
         );
     }
