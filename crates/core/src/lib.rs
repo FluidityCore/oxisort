@@ -27,6 +27,7 @@ pub use adapter::{
 pub use conflicts::{FileConflict, file_conflicts};
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};
+pub use markup::DescriptionMarkup;
 pub use model::{Dependency, Mod};
 pub use patches::{DefEntry, PatchFormat, PatchModMeta, PatchSource, PathCheck};
 pub use rules::{ExtraRelations, RuleSet};

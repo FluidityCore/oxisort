@@ -7,7 +7,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use oxisort_core::{Dependency, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanReport, summarize};
+use oxisort_core::{
+    Dependency, DescriptionMarkup, GamePaths, Mod, ModId, ModRoot, ScanIssue, ScanReport, summarize,
+};
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -136,7 +138,10 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         "version_max": info.version_max,
         "java_jar": java_jar,
     });
-    let summary = info.description.as_deref().and_then(summarize);
+    let summary = info
+        .description
+        .as_deref()
+        .and_then(|text| summarize(text, DescriptionMarkup::Plain));
     Mod {
         id: ModId::new(game_id(), info.id.clone()),
         name: info.name.unwrap_or(info.id),

@@ -1,10 +1,10 @@
 //! One-line summary of a mod, taken from the start of its description.
 //!
-//! No translation, network or AI: it cleans the markup, skips headings,
-//! version banners and links, and keeps the first sentence of the first
-//! paragraph that reads like prose.
+//! No translation, network or AI: it cleans the markup of a game that uses
+//! tags, skips headings, version banners and links, and keeps the first
+//! sentence of the first paragraph that reads like prose.
 
-use crate::markup::strip_markup;
+use crate::markup::{DescriptionMarkup, strip_markup};
 
 /// Longest summary, in characters, ellipsis included.
 const MAX_CHARS: usize = 160;
@@ -62,9 +62,14 @@ enum Line {
     Break,
 }
 
-/// The summary of `description`, or `None` when it has no prose to take one from.
-pub fn summarize(description: &str) -> Option<String> {
-    let paragraph = first_paragraph(&strip_markup(description))?;
+/// The summary of `description`, written in `markup`, or `None` when it has no
+/// prose to take one from.
+pub fn summarize(description: &str, markup: DescriptionMarkup) -> Option<String> {
+    let text = match markup {
+        DescriptionMarkup::Tags => strip_markup(description),
+        DescriptionMarkup::Plain => description.to_string(),
+    };
+    let paragraph = first_paragraph(&text)?;
     let summary = truncate(first_sentence(&paragraph), MAX_CHARS);
     (summary.chars().filter(|c| c.is_alphanumeric()).count() >= 3).then_some(summary)
 }
@@ -189,7 +194,11 @@ fn truncate(text: &str, max: usize) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::summarize as summary;
+    use super::{DescriptionMarkup, summarize};
+
+    fn summary(text: &str) -> Option<String> {
+        summarize(text, DescriptionMarkup::Tags)
+    }
 
     #[test]
     fn takes_the_first_sentence_of_a_plain_description() {
@@ -299,5 +308,14 @@ mod tests {
             assert_eq!(summary(text), None, "{text:?}");
         }
         assert_eq!(summary("https://example.test/a\nwww.example.test"), None);
+    }
+
+    #[test]
+    fn a_plain_description_keeps_its_brackets() {
+        let text = "Press [B] on a recipe to craft it. Nothing else.";
+        assert_eq!(
+            summarize(text, DescriptionMarkup::Plain).as_deref(),
+            Some("Press [B] on a recipe to craft it.")
+        );
     }
 }

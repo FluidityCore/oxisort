@@ -117,6 +117,11 @@ impl GameAdapter for Zomboid {
         scanner::scan(paths)
     }
 
+    /// `mod.info` has no BBCode: the game shows a `[B]` in a description as written.
+    fn description_markup(&self) -> oxisort_core::DescriptionMarkup {
+        oxisort_core::DescriptionMarkup::Plain
+    }
+
     fn workshop_item_links(&self, item_dir: &Path, _item_id: &str) -> Vec<(PathBuf, String)> {
         workshop::item_links(item_dir)
     }

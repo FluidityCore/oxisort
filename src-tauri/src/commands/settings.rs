@@ -16,6 +16,8 @@ use crate::state::AppState;
 pub struct GameInfo {
     pub id: String,
     pub name: String,
+    /// How the descriptions of the game's mods are marked up.
+    pub description_markup: oxisort_core::DescriptionMarkup,
     /// Whether the game is on Steam, so it can be launched through it.
     pub steam: bool,
     /// Whether the game's textures can be optimized.
@@ -43,6 +45,7 @@ impl GameInfo {
         Self {
             id: adapter.id().as_str().to_string(),
             name: adapter.display_name().to_string(),
+            description_markup: adapter.description_markup(),
             steam: adapter.steam_app_id().is_some(),
             textures: adapter.texture_folder().is_some(),
             private_data,
@@ -308,5 +311,13 @@ mod tests {
         assert!(!logged(log::Level::Debug, &["detail with the option off"]));
         assert!(logged(log::Level::Warn, &["warning with the option off"]));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_ui_formats_only_the_markup_each_game_uses_in_descriptions() {
+        use oxisort_core::DescriptionMarkup::{Plain, Tags};
+        let markup = |adapter: &dyn GameAdapter| GameInfo::of(adapter).description_markup;
+        assert_eq!(markup(&oxisort_zomboid::Zomboid), Plain);
+        assert_eq!(markup(&oxisort_rimworld::RimWorld), Tags);
     }
 }

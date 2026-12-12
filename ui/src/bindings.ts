@@ -1057,6 +1057,19 @@ export type Dependency_Serialize = {
 	required_version: string | null,
 };
 
+/**
+ *  How the descriptions in a game's mod manifests are marked up, so the UI
+ *  formats only what the game itself would.
+ */
+export type DescriptionMarkup = 
+/**
+ *  Formatting tags: Unity rich text (`<b>`, `<color=…>`) and the BBCode
+ *  authors copy from their Workshop pages (`[b]`, `[url=…]`).
+ */
+"Tags" | 
+/**  Plain text: brackets are text, shown as written. */
+"Plain";
+
 /**  A mod that said in the log that it turned itself off while loading. */
 export type DisabledMod = DisabledMod_Serialize | DisabledMod_Deserialize;
 
@@ -1310,6 +1323,8 @@ export type GameId = string;
 export type GameInfo = {
 	id: string,
 	name: string,
+	/**  How the descriptions of the game's mods are marked up. */
+	description_markup: DescriptionMarkup,
 	/**  Whether the game is on Steam, so it can be launched through it. */
 	steam: boolean,
 	/**  Whether the game's textures can be optimized. */
