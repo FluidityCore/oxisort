@@ -24,6 +24,8 @@ pub use adapter::{
     ProbeReady, ProbeWindows, RemoteVersion, Replacement, SaveFolders, ScanIssue, ScanIssueKind,
     ScanReport, SearchLayout,
 };
+
+pub use adapter::ArchivedLogs;
 pub use conflicts::{FileConflict, file_conflicts};
 pub use dependencies::inactive_dependencies;
 pub use ids::{GameId, ModId};

@@ -158,14 +158,8 @@ pub async fn export_log_lines(
 pub(crate) fn log_dir(state: &AppState, game_id: &str) -> Result<LogDir, CommandError> {
     let adapter = state.adapter(game_id)?;
     let paths = state.with_game(game_id, |game| game.paths.clone())?;
-    let path = adapter
-        .log_dir(&paths)
-        .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no log folder")))?;
-    Ok(LogDir {
-        path,
-        extensions: adapter.log_extensions(),
-        crashes: adapter.crash_files(&paths),
-    })
+    LogDir::of(adapter.as_ref(), &paths)
+        .ok_or_else(|| CommandError::Unavailable(format!("{game_id} has no log folder")))
 }
 
 async fn blocking<T: Send + 'static>(

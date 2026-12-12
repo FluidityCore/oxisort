@@ -113,6 +113,26 @@ fn clocks_and_addresses_do_not_split_a_repeated_message() {
     assert_ne!(normalize("Error in mod A"), normalize("Error in mod B"));
 }
 
+/// Lines shaped like build 42.22's `Logs/<date>_DebugLog.txt`: `console.txt`'s, each after its time.
+const ZOMBOID_DEBUG_LOG: &str = r#"[18-11-26 09:20:01.000] LOG  : General      f:0> loading world
+[18-11-26 09:20:02.000] WARN : Lua          f:0 at Lua((MOD:Test Mod A)).test.lua> require("TestLib") failed
+[18-11-26 09:20:03.000] ERROR: Lua          f:0 at Lua(Vanilla).test > ERROR: test zone missing properties
+"#;
+
+#[test]
+fn zomboid_rules_read_the_level_after_an_archived_log_s_time() {
+    let rules = oxisort_zomboid::Zomboid.log_rules();
+    let entries = entries(ZOMBOID_DEBUG_LOG, 1, &Matcher::new(&rules, &[]));
+    let levels: Vec<Level> = entries.iter().map(|entry| entry.level).collect();
+    assert_eq!(levels, [Level::Info, Level::Warning, Level::Error]);
+    let flagged: Vec<u64> = entries
+        .iter()
+        .filter(|entry| entry.mod_problem)
+        .map(|entry| entry.line)
+        .collect();
+    assert_eq!(flagged, [2, 3]);
+}
+
 /// Lines shaped like build 42.21's `console.txt`, with fake mod names.
 const ZOMBOID_LOG: &str = r#"LOG  : General      f:0> 1793346069913 loading world
 WARN : Lua          f:0 at Lua((MOD:Test Mod A)).test.lua> require("TestLib") failed

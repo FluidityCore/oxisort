@@ -435,7 +435,9 @@ fn newest_log(
     let source = LogDir {
         path: folder.to_path_buf(),
         extensions,
+        names: None,
         crashes: None,
+        archived: None,
     };
     logs::list(&source)
         .into_iter()
@@ -783,7 +785,9 @@ fn read_log(game: &ProbeGame, log: &Path) -> Option<LogContent> {
     let source = LogDir {
         path: folder.to_path_buf(),
         extensions: game.adapter.log_extensions(),
+        names: None,
         crashes: None,
+        archived: None,
     };
     logs::read(&source, &name.to_string_lossy()).ok()
 }
