@@ -65,6 +65,22 @@ test("Project Zomboid opens from the games screen and saves default.txt", async 
     );
 });
 
+test("Project Zomboid is worded in its own terms, without RimWorld's", async ({ app }) => {
+  const page = app.page;
+  await openZomboid(app);
+  await chooseMenuItem(page, "Mods", /^Unreadable mods…/);
+  const unreadable = page.getByRole("dialog", { name: "Unreadable mods" });
+  await expect(unreadable).toContainText("Folders without a valid mod.info or id.");
+  await expect(unreadable).not.toContainText("About.xml");
+  await page.keyboard.press("Escape");
+
+  // The game has no official content: clearing keeps nothing and offers no DLC.
+  await chooseMenuItem(page, "Mods", "Clear active list…");
+  const clear = page.getByRole("alertdialog", { name: "Clear the active list?" });
+  await expect(clear).toContainText("Every mod is deactivated.");
+  await expect(clear.getByRole("checkbox")).toHaveCount(0);
+});
+
 test("the file conflicts dialog shows which active mod's copy the game uses", async ({ app }) => {
   await openZomboid(app);
   await chooseMenuItem(app.page, "Mods", "File conflicts…");
