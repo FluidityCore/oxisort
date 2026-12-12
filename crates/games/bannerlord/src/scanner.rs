@@ -3,7 +3,7 @@
 //! left out, since Oxisort manages the singleplayer list.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use oxisort_core::{GamePaths, Mod, ModId, OfficialContent, ScanIssue, ScanReport};
 use rayon::prelude::*;
@@ -66,13 +66,22 @@ fn official_content(mods: &[Mod]) -> Vec<OfficialContent> {
     content
 }
 
-/// The module in `dir`, or `None` if it is multiplayer-only.
-fn scan_module(dir: &Path, source: &str) -> Result<Option<Mod>, ScanIssue> {
-    let exact = dir.join("SubModule.xml");
-    let path = Some(exact)
+/// The `SubModule.xml` of the module in `dir`, whatever the case of its name.
+pub(crate) fn submodule_xml(dir: &Path) -> Option<PathBuf> {
+    Some(dir.join("SubModule.xml"))
         .filter(|path| path.is_file())
         .or_else(|| entry_ignoring_case(dir, "SubModule.xml").filter(|path| path.is_file()))
-        .ok_or_else(|| missing_manifest(dir, "missing SubModule.xml"))?;
+}
+
+/// The module in `dir`, or `None` if it is multiplayer-only or a Workshop
+/// item with no `SubModule.xml`: one that only holds a mod's logs or saves.
+fn scan_module(dir: &Path, source: &str) -> Result<Option<Mod>, ScanIssue> {
+    let Some(path) = submodule_xml(dir) else {
+        return match source {
+            "workshop" => Ok(None),
+            _ => Err(missing_manifest(dir, "missing SubModule.xml")),
+        };
+    };
     let xml = fs::read_to_string(&path).map_err(|e| issue(&path, e.to_string()))?;
     let module = parse_submodule(&xml).map_err(|e| issue(&path, e.to_string()))?;
     Ok((!module.multiplayer_only).then(|| to_mod(module, dir, source)))
@@ -133,5 +142,42 @@ mod tests {
         );
         let report = scan(&paths_for_game(tmp.path().into(), None));
         assert_eq!(report.mods[0].id.id, "test.odd");
+    }
+
+    #[test]
+    fn a_workshop_item_without_a_module_is_skipped() {
+        let tmp = TempDir::new("log-only-item");
+        let game = tmp.path().join("steamapps/common/Game");
+        let content = tmp.path().join("steamapps/workshop/content/261550");
+        // Items that only hold a mod's logs (seen: ExceptionSentry, crashdoctor).
+        tmp.write("steamapps/workshop/content/261550/111/crashdoctor.log", "");
+        tmp.write("steamapps/workshop/content/261550/222/Log/test.log", "");
+        tmp.write(
+            "steamapps/workshop/content/261550/333/SubModule.xml",
+            "<Mod",
+        );
+        tmp.write("steamapps/common/Game/Modules/Leftover/readme.txt", "");
+        let report = scan(&paths_for_game(game.clone(), None));
+        assert!(report.mods.is_empty());
+        let mut issues: Vec<_> = report
+            .issues
+            .iter()
+            .map(|found| (found.path.clone(), found.kind))
+            .collect();
+        issues.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(
+            issues,
+            [
+                (
+                    game.join("Modules/Leftover"),
+                    oxisort_core::ScanIssueKind::MissingManifest
+                ),
+                // A broken SubModule.xml still makes the item a module.
+                (
+                    content.join("333/SubModule.xml"),
+                    oxisort_core::ScanIssueKind::Failed
+                ),
+            ]
+        );
     }
 }
