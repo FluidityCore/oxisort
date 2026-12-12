@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
-    ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
-    Tier,
+    AdapterError, ArchivedLogs, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths,
+    InstanceData, Issue, ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders,
+    ScanReport, SortRules, Tier,
 };
 
 use crate::{
@@ -45,13 +45,21 @@ impl GameAdapter for Zomboid {
     }
 
     /// `~/Zomboid` holds `console.txt`, the log of the last session; older
-    /// sessions sit in `~/Zomboid/Logs`.
+    /// sessions sit in `~/Zomboid/Logs` (see [`Self::archived_logs`]).
     fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
         paths.config_dir.clone()
     }
 
     fn log_extensions(&self) -> &'static [&'static str] {
         &["txt", "log"]
+    }
+
+    fn log_names(&self) -> Option<&'static str> {
+        Some(logs::LOG_NAMES)
+    }
+
+    fn archived_logs(&self, paths: &GamePaths) -> Option<ArchivedLogs> {
+        Some(logs::archived_logs(paths.config_dir.as_deref()?))
     }
 
     /// The JVM's `hs_err_pid<n>.log`, written to the game folder when it crashes.

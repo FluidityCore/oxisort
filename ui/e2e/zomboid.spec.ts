@@ -6,6 +6,8 @@ import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from ".
 
 const USER_DIR = "home/Zomboid";
 const SERVER_INI = `${USER_DIR}/Server/test.ini`;
+const ARCHIVED_NAME = "logs_2026-11-18_09-26/2026-11-18_09-20_DebugLog.txt";
+const ARCHIVED_LOG = `${USER_DIR}/Logs/${ARCHIVED_NAME}`;
 
 /**
  * A Project Zomboid install next to RimWorld: a local and a Workshop mod active, another
@@ -16,6 +18,10 @@ const ZOMBOID_FILES = {
   "steam-library/steamapps/common/ProjectZomboid/hs_err_pid4242.log":
     "# A fatal error has been detected by the Java Runtime Environment\n",
   [`home/Zomboid/console.txt`]: "LOG  : General      f:0> loading world\n",
+  // An older session's log, which the game moved into `Logs` when it launched again.
+  [ARCHIVED_LOG]:
+    "[18-11-26 09:20:01.000] LOG  : General      f:0> loading world\n" +
+    "[18-11-26 09:20:03.000] ERROR: General      f:0> an older session's error\n",
   "steam-library/steamapps/common/ProjectZomboid/media/lua/shared/readme.txt":
     "Fake game folder.\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/mod.info":
@@ -88,6 +94,17 @@ test("the log viewer lists the JVM crash report from the game folder", async ({ 
   await expect(files.locator("option", { hasText: "Crash · hs_err_pid4242.log" })).toHaveCount(1);
   await files.selectOption("hs_err_pid4242.log");
   await expect(app.page.getByTestId("log-view")).toContainText("A fatal error has been detected");
+});
+
+test("the log viewer lists older sessions from Logs but not other text files", async ({ app }) => {
+  await openZomboid(app);
+  await openLogTab(app.page);
+  const files = app.page.getByLabel("Log file");
+  await expect(files.locator("option", { hasText: ARCHIVED_NAME })).toHaveCount(1);
+  await expect(files.locator("option", { hasText: "version.txt" })).toHaveCount(0);
+  await files.selectOption(ARCHIVED_NAME);
+  await expect(app.page.getByTestId("log-view")).toContainText("an older session's error");
+  await expect(app.page.getByTestId("log-stat-error").locator("span").last()).toHaveText("1");
 });
 
 test("RimWorld has no saves or servers to save the list into", async ({ app }) => {

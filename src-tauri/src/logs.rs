@@ -6,10 +6,11 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-use oxisort_core::CrashFiles;
+use oxisort_core::{ArchivedLogs, CrashFiles, GameAdapter, GamePaths};
 use serde::Serialize;
 
 use crate::error::CommandError;
+use crate::log_analysis::insensitive;
 
 /// The most a log read returns: the end of the file, where the latest errors are.
 pub const MAX_LOG_BYTES: u64 = 5 * 1024 * 1024;
@@ -45,22 +46,56 @@ pub struct LogDir {
     pub path: PathBuf,
     /// Without the dot, e.g. `log`.
     pub extensions: &'static [&'static str],
+    /// Case-insensitive regular expression for the names of the logs in
+    /// `path`; `None` lists every file with one of the extensions.
+    pub names: Option<&'static str>,
     /// Crash reports listed with the logs, from another folder.
     pub crashes: Option<CrashFiles>,
+    /// Older sessions' logs, named by their path inside its folder.
+    pub archived: Option<ArchivedLogs>,
 }
 
-/// The log files directly inside `dir`, then its crash reports, newest first.
-/// A crash report named like a log is left out. Empty if nothing can be read.
+impl LogDir {
+    /// Where the game of `adapter` keeps its logs; `None` without a log folder.
+    pub fn of(adapter: &dyn GameAdapter, paths: &GamePaths) -> Option<Self> {
+        Some(Self {
+            path: adapter.log_dir(paths)?,
+            extensions: adapter.log_extensions(),
+            names: adapter.log_names(),
+            crashes: adapter.crash_files(paths),
+            archived: adapter.archived_logs(paths),
+        })
+    }
+}
+
+/// A listed log and where it is.
+type Listed = (LogFile, PathBuf);
+
+/// The log files directly inside `dir`, its crash reports and its archived
+/// logs, newest first.
 pub fn list(dir: &LogDir) -> Vec<LogFile> {
-    let mut logs = files_in(&dir.path, dir.extensions, None);
-    if let Some(crashes) = &dir.crashes {
-        for crash in files_in(&crashes.dir, dir.extensions, Some(crashes.prefix)) {
-            if !logs.iter().any(|log| log.name == crash.name) {
-                logs.push(crash);
-            }
+    listed(dir).into_iter().map(|(log, _)| log).collect()
+}
+
+/// [`list`] with each log's path. A crash report or archived log named like
+/// a log before it is left out. Empty if nothing can be read.
+fn listed(dir: &LogDir) -> Vec<Listed> {
+    let mut logs = files_in(&dir.path, dir.extensions, &names_matching(dir.names), false);
+    let crashes = dir.crashes.iter().flat_map(|crashes| {
+        let prefix = crashes.prefix.to_lowercase();
+        let wanted = move |name: &str| name.to_lowercase().starts_with(&prefix);
+        files_in(&crashes.dir, dir.extensions, &wanted, true)
+    });
+    let archived = dir
+        .archived
+        .iter()
+        .flat_map(|archive| archived(archive, dir.extensions));
+    for (log, path) in crashes.chain(archived) {
+        if !logs.iter().any(|(listed, _)| listed.name == log.name) {
+            logs.push((log, path));
         }
     }
-    logs.sort_by(|a, b| {
+    logs.sort_by(|(a, _), (b, _)| {
         b.modified_ms
             .cmp(&a.modified_ms)
             .then_with(|| a.name.cmp(&b.name))
@@ -68,42 +103,94 @@ pub fn list(dir: &LogDir) -> Vec<LogFile> {
     logs
 }
 
-/// The files of `folder` with one of `extensions`; with `crash_prefix`, only
-/// those whose names start with it, marked as crash reports.
-fn files_in(folder: &Path, extensions: &[&str], crash_prefix: Option<&str>) -> Vec<LogFile> {
+/// Whether a file name matches `pattern`, any case. Every name does without
+/// one; none does if it isn't a valid regular expression.
+fn names_matching(pattern: Option<&str>) -> impl Fn(&str) -> bool {
+    let regex = pattern.map(insensitive);
+    move |name| match &regex {
+        None => true,
+        Some(regex) => regex.as_ref().is_some_and(|regex| regex.is_match(name)),
+    }
+}
+
+/// The logs `archive.depth` folder levels below its folder, named by their
+/// path from it with `/`, e.g. `logs_2026-11-18/2026-11-18_09-20_DebugLog.txt`.
+fn archived(archive: &ArchivedLogs, extensions: &[&str]) -> Vec<Listed> {
+    let wanted = names_matching(Some(archive.names));
+    let mut folders = vec![(archive.dir.clone(), String::new())];
+    for _ in 1..archive.depth {
+        folders = folders
+            .iter()
+            .flat_map(|(folder, prefix)| subfolders(folder, prefix))
+            .collect();
+    }
+    let mut logs = Vec::new();
+    for (folder, prefix) in folders {
+        for (mut log, path) in files_in(&folder, extensions, &wanted, false) {
+            log.name.insert_str(0, &prefix);
+            logs.push((log, path));
+        }
+    }
+    logs
+}
+
+/// The folders inside `folder`, each with `prefix`, its name and `/`.
+fn subfolders(folder: &Path, prefix: &str) -> Vec<(PathBuf, String)> {
     let Ok(entries) = fs::read_dir(folder) else {
         return Vec::new();
     };
     entries
         .filter_map(Result::ok)
-        .filter(|entry| {
-            crash_prefix.is_none_or(|prefix| {
-                let name = entry.file_name().to_string_lossy().to_lowercase();
-                name.starts_with(&prefix.to_lowercase())
-            })
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            Some((entry.path(), format!("{prefix}{name}/")))
         })
-        .filter_map(|entry| log_file(&entry, extensions, crash_prefix.is_some()))
         .collect()
 }
 
-fn log_file(entry: &fs::DirEntry, extensions: &[&str], crash: bool) -> Option<LogFile> {
+/// The files of `folder` with one of `extensions` whose names it `accepts`,
+/// marked as crash reports with `crash`.
+fn files_in(
+    folder: &Path,
+    extensions: &[&str],
+    accepts: &dyn Fn(&str) -> bool,
+    crash: bool,
+) -> Vec<Listed> {
+    let Ok(entries) = fs::read_dir(folder) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| log_file(&entry, extensions, accepts, crash))
+        .collect()
+}
+
+fn log_file(
+    entry: &fs::DirEntry,
+    extensions: &[&str],
+    accepts: &dyn Fn(&str) -> bool,
+    crash: bool,
+) -> Option<Listed> {
     let name = entry.file_name().into_string().ok()?;
     let extension = Path::new(&name).extension()?.to_str()?;
     if !extensions
         .iter()
         .any(|wanted| wanted.eq_ignore_ascii_case(extension))
+        || !accepts(&name)
     {
         return None;
     }
     let meta = entry.metadata().ok().filter(fs::Metadata::is_file)?;
     let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
-    Some(LogFile {
+    let log = LogFile {
         name,
         size: meta.len(),
         modified: modified.as_secs(),
         modified_ms: modified.as_millis() as u64,
         crash,
-    })
+    };
+    Some((log, entry.path()))
 }
 
 /// Reads the listed log `name` in `dir` (the last [`MAX_LOG_BYTES`] if it's larger).
@@ -143,17 +230,11 @@ fn count_newlines(file: &mut File, bytes: u64) -> std::io::Result<u64> {
 
 /// The path of the listed log `name` in `dir`. Never a path outside it.
 pub fn resolve(dir: &LogDir, name: &str) -> Result<PathBuf, CommandError> {
-    let listed = list(dir).into_iter().find(|log| log.name == name);
-    let crash_dir = dir.crashes.as_ref().map(|crashes| &crashes.dir);
-    match listed {
-        Some(log) if log.crash => crash_dir
-            .map(|folder| folder.join(name))
-            .ok_or_else(|| CommandError::Unavailable(format!("{name} is not a log file"))),
-        Some(_) => Ok(dir.path.join(name)),
-        None => Err(CommandError::Unavailable(format!(
-            "{name} is not a log file"
-        ))),
-    }
+    listed(dir)
+        .into_iter()
+        .find(|(log, _)| log.name == name)
+        .map(|(_, path)| path)
+        .ok_or_else(|| CommandError::Unavailable(format!("{name} is not a log file")))
 }
 
 /// Lossy UTF-8. A cut start drops its partial first line.
@@ -176,7 +257,9 @@ mod tests {
         LogDir {
             path: dir.to_path_buf(),
             extensions: &["log"],
+            names: None,
             crashes: None,
+            archived: None,
         }
     }
 
@@ -222,7 +305,9 @@ mod tests {
         let txt_and_log = LogDir {
             path: dir.clone(),
             extensions: &["txt", "log"],
+            names: None,
             crashes: None,
+            archived: None,
         };
         let names: Vec<String> = list(&txt_and_log).into_iter().map(|log| log.name).collect();
         assert_eq!(names, ["console.txt", "ItemTracker.LOG"]);
@@ -313,10 +398,12 @@ mod tests {
         let logs = LogDir {
             path: dir.clone(),
             extensions: &["txt", "log"],
+            names: None,
             crashes: Some(CrashFiles {
                 dir: game.clone(),
                 prefix: "hs_err_pid",
             }),
+            archived: None,
         };
         let listed: Vec<(String, bool)> = list(&logs)
             .into_iter()
@@ -334,6 +421,107 @@ mod tests {
             game.join("hs_err_pid123.log")
         );
         assert!(resolve(&logs, "ProjectZomboid64.exe.log").is_err());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn archived_logs_are_listed_from_their_folders_and_read_there() {
+        let dir = temp_dir("archived");
+        let archive = dir.join("Logs");
+        for folder in ["logs_b", "logs_a"] {
+            fs::create_dir_all(archive.join(folder)).expect("create archive folder");
+        }
+        write(&dir, "console.txt", b"now", 10);
+        write(&archive, "3_DebugLog.txt", b"current", 10);
+        write(&archive.join("logs_b"), "2_DebugLog.txt", b"older", 100);
+        write(&archive.join("logs_b"), "2_chat.txt", b"chat", 100);
+        write(
+            &archive.join("logs_a"),
+            "1_debuglog-server.txt",
+            b"oldest",
+            1000,
+        );
+        let logs = LogDir {
+            extensions: &["txt"],
+            archived: Some(ArchivedLogs {
+                dir: archive,
+                depth: 2,
+                names: "_DebugLog",
+            }),
+            ..log_dir(&dir)
+        };
+        let names: Vec<String> = list(&logs).into_iter().map(|log| log.name).collect();
+        assert_eq!(
+            names,
+            [
+                "console.txt",
+                "logs_b/2_DebugLog.txt",
+                "logs_a/1_debuglog-server.txt"
+            ]
+        );
+        let older = read(&logs, "logs_b/2_DebugLog.txt").expect("archived log is readable");
+        assert_eq!(older.text, "older");
+        for name in [
+            "logs_b/2_chat.txt",
+            "3_DebugLog.txt",
+            "../Logs/logs_b/2_DebugLog.txt",
+        ] {
+            assert!(resolve(&logs, name).is_err(), "{name} is not listed");
+        }
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// A `~/Zomboid` laid out like build 42.22's, with fake contents.
+    #[test]
+    fn zomboid_lists_older_sessions_but_not_other_text_files() {
+        let dir = temp_dir("zomboid");
+        let user = dir.join("Zomboid");
+        let session = user.join("Logs").join("logs_2026-11-18_09-26");
+        let day = user.join("Logs").join("logs_2026-07-29");
+        for folder in [&session, &day] {
+            fs::create_dir_all(folder).expect("create Logs folder");
+        }
+        write(&user, "console.txt", b"LOG  : General      f:0> now", 10);
+        write(&user, "ItemTracker.log", b"a mod's log", 20);
+        write(&user, "coop-console.txt", b"hosted", 500);
+        write(&user, "version.txt", b"42.22.2", 1);
+        write(&user, "viewpoint-classes.txt", b"not a log", 1);
+        write(
+            &user.join("Logs"),
+            "2026-11-18_11-26_DebugLog.txt",
+            b"as console.txt",
+            10,
+        );
+        write(&session, "2026-11-18_09-20_DebugLog.txt", b"crashed", 100);
+        write(
+            &session,
+            "2026-11-18_09-20_client chat Test.txt",
+            b"chat",
+            100,
+        );
+        write(
+            &day,
+            "2026-07-29_12-01_DebugLog-server.txt",
+            b"hosted",
+            1000,
+        );
+        let paths = GamePaths {
+            game_dir: dir.join("game"),
+            mod_roots: Vec::new(),
+            config_dir: Some(user),
+        };
+        let logs = LogDir::of(&oxisort_zomboid::Zomboid, &paths).expect("Zomboid has logs");
+        let names: Vec<String> = list(&logs).into_iter().map(|log| log.name).collect();
+        assert_eq!(
+            names,
+            [
+                "console.txt",
+                "ItemTracker.log",
+                "logs_2026-11-18_09-26/2026-11-18_09-20_DebugLog.txt",
+                "coop-console.txt",
+                "logs_2026-07-29/2026-07-29_12-01_DebugLog-server.txt"
+            ]
+        );
         let _ = fs::remove_dir_all(dir);
     }
 }

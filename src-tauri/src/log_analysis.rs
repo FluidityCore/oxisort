@@ -77,7 +77,7 @@ const TRACE: &str = r"^(?:\s+at\s|\s*UnityEngine\.StackTraceUtility\b|\s*[\w.]+\
 /// Trace lines kept per entry, so one huge trace doesn't fill an agent's context.
 const TRACE_LIMIT: usize = 20;
 
-fn insensitive(pattern: &str) -> Option<Regex> {
+pub(crate) fn insensitive(pattern: &str) -> Option<Regex> {
     RegexBuilder::new(pattern)
         .case_insensitive(true)
         .build()

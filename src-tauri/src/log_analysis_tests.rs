@@ -166,6 +166,26 @@ fn zomboid_rules_flag_mod_lines_and_known_issues() {
     );
 }
 
+/// Lines shaped like build 42.22's `Logs/<date>_DebugLog.txt`: `console.txt`'s, each after its time.
+const ZOMBOID_DEBUG_LOG: &str = r#"[18-11-26 09:20:01.000] LOG  : General      f:0> loading world
+[18-11-26 09:20:02.000] WARN : Lua          f:0 at Lua((MOD:Test Mod A)).test.lua> require("TestLib") failed
+[18-11-26 09:20:03.000] ERROR: Lua          f:0 at Lua(Vanilla).test > ERROR: test zone missing properties
+"#;
+
+#[test]
+fn zomboid_rules_read_the_level_after_an_archived_log_s_time() {
+    let rules = oxisort_zomboid::Zomboid.log_rules();
+    let entries = entries(ZOMBOID_DEBUG_LOG, 1, &Matcher::new(&rules, &[]));
+    let levels: Vec<Level> = entries.iter().map(|entry| entry.level).collect();
+    assert_eq!(levels, [Level::Info, Level::Warning, Level::Error]);
+    let flagged: Vec<u64> = entries
+        .iter()
+        .filter(|entry| entry.mod_problem)
+        .map(|entry| entry.line)
+        .collect();
+    assert_eq!(flagged, [2, 3]);
+}
+
 #[test]
 fn bannerlord_rules_flag_data_conflicts_and_missing_references() {
     let rules = oxisort_bannerlord::Bannerlord.log_rules();
