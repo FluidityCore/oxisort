@@ -4,6 +4,7 @@
 //! folder and closes itself; one without runs with its own folders, the list on
 //! the command line, and Oxisort closes it once its log shows the end.
 
+use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,11 +14,11 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{
-    GameAdapter, GamePaths, InstanceData, ListProbe, Mod, ProbeLog, ProbeMod, ProbeReady,
-    ProbeWindows,
+    GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, ProbeLog, ProbeMod,
+    ProbeReady, ProbeWindows,
 };
 use regex::{Regex, RegexBuilder};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::commands::launch::launch_command;
 use crate::error::CommandError;
@@ -40,6 +41,8 @@ const POLL: Duration = Duration::from_millis(500);
 /// A log written this long before the launch still counts as the run's, for
 /// file systems that keep coarse modification times.
 const LOG_TIME_SLACK: Duration = Duration::from_secs(2);
+/// How long the probe mod's server may take to answer one question.
+const SERVER_TIMEOUT: Duration = Duration::from_secs(2);
 /// Distinct errors returned, most frequent first.
 const ERRORS_SHOWN: usize = 20;
 
@@ -206,6 +209,8 @@ struct Ran {
     folder: Option<PathBuf>,
     /// The title of the window the run stopped at.
     dialog: Option<&'static str>,
+    /// The probe server's reply naming the mods the game runs, for a probe that asks.
+    loaded: Option<String>,
 }
 
 /// Tests `ids` (the active list, in load order) in `dir`, emptied first, or
@@ -243,6 +248,7 @@ pub fn run(
         log: watch.path(),
         folder,
         dialog,
+        loaded: watch.loaded.get().cloned(),
     };
     Ok(report(game, &probe, ids, ran))
 }
@@ -256,7 +262,7 @@ fn launch_and_wait(
     watch: &RunLog,
     timeout: Duration,
 ) -> Result<Waited, CommandError> {
-    let mut child = launch(game, managed, paths, ids)?;
+    let mut child = launch(game, managed, paths, ids, watch)?;
     let shown = GameProcess {
         pid: child.id(),
         image: game
@@ -360,6 +366,8 @@ struct RunLog<'a> {
     log_dir: Option<PathBuf>,
     /// Logs modified before this, in milliseconds since the epoch, are older runs'.
     since_ms: u64,
+    /// The probe server's answer to its `loaded_request`, once the game has loaded.
+    loaded: OnceCell<String>,
 }
 
 impl<'a> RunLog<'a> {
@@ -374,6 +382,7 @@ impl<'a> RunLog<'a> {
             // The game's own: it may keep its log there even when it runs in the test folder.
             log_dir: game.adapter.log_dir(game.paths),
             since_ms: since.map_or(0, |since| since.as_millis() as u64),
+            loaded: OnceCell::new(),
         }
     }
 
@@ -398,7 +407,8 @@ impl<'a> RunLog<'a> {
     fn seen(&self) -> Seen {
         let ready = match &self.probe.ready {
             ProbeReady::LogLine(pattern) => Some(*pattern),
-            ProbeReady::File(_) => None,
+            ProbeReady::LocalServer(server) if self.server_ready(server) => return Seen::Ready,
+            ProbeReady::File(_) | ProbeReady::LocalServer(_) => None,
         };
         if ready.is_none() && self.probe.crashed_pattern.is_none() {
             return Seen::Nothing;
@@ -450,9 +460,68 @@ impl<'a> RunLog<'a> {
     fn ready_file_written(&self) -> bool {
         match &self.probe.ready {
             ProbeReady::File(file) => self.dir.join(file).is_file(),
-            ProbeReady::LogLine(_) => false,
+            ProbeReady::LogLine(_) | ProbeReady::LocalServer(_) => false,
         }
     }
+
+    /// Where the probe mod's server writes its descriptor, for games that say it that way.
+    fn descriptor(&self) -> Option<(&'static str, PathBuf)> {
+        match &self.probe.ready {
+            ProbeReady::LocalServer(server) => {
+                Some((server.descriptor_env, self.dir.join(server.descriptor)))
+            }
+            ProbeReady::File(_) | ProbeReady::LogLine(_) => None,
+        }
+    }
+
+    /// Whether the probe mod's server says the game has loaded. No answer
+    /// (the server isn't up yet) is a no.
+    fn server_ready(&self, server: &LocalServer) -> bool {
+        let descriptor = self.dir.join(server.descriptor);
+        let reply = server_reply(&descriptor, server, server.request);
+        let ready = reply.is_some_and(|reply| server_says_ready(server, &reply));
+        // Now: Oxisort closes the game next.
+        let ask = server
+            .loaded_request
+            .filter(|_| ready && self.loaded.get().is_none());
+        if let Some(reply) = ask.and_then(|request| server_reply(&descriptor, server, request)) {
+            self.loaded.get_or_init(|| reply);
+        }
+        ready
+    }
+}
+
+/// The port and token the probe mod's server writes to its descriptor.
+#[derive(Deserialize)]
+struct Descriptor {
+    port: u16,
+    token: String,
+}
+
+/// The server's answer to `request`, once its descriptor is written.
+fn server_reply(descriptor: &Path, server: &LocalServer, request: &'static str) -> Option<String> {
+    let text = fs::read_to_string(descriptor).ok()?;
+    let found: Descriptor = serde_json::from_str(&text).ok()?;
+    reqwest::blocking::Client::builder()
+        .timeout(SERVER_TIMEOUT)
+        // A proxy would get the token, and a local server never needs one.
+        .no_proxy()
+        .build()
+        .ok()?
+        .post(format!("http://127.0.0.1:{}/", found.port))
+        .header(server.token_header, found.token)
+        .body(request)
+        .send()
+        .and_then(reqwest::blocking::Response::error_for_status)
+        .ok()?
+        .text()
+        .ok()
+}
+
+/// Whether `reply` says the game has loaded: it matches `ready` and not `busy`.
+fn server_says_ready(server: &LocalServer, reply: &str) -> bool {
+    let shows = |pattern: &str| Regex::new(pattern).is_ok_and(|regex| regex.is_match(reply));
+    shows(server.ready) && !shows(server.busy)
 }
 
 /// The newest log of `folder` whose name matches `pattern`, modified at or
@@ -572,6 +641,7 @@ fn launch(
     managed: &[String],
     paths: &GamePaths,
     ids: &[String],
+    watch: &RunLog,
 ) -> Result<Child, CommandError> {
     let program = game.adapter.executable(paths).ok_or_else(|| {
         CommandError::GameNotFound(format!(
@@ -583,6 +653,9 @@ fn launch(
     let mut args = game.adapter.launch_args(paths, ids);
     args.extend(launch.args.iter().cloned());
     let mut command = launch_command(&program, &args, cfg!(target_os = "macos"), &launch);
+    if let Some((variable, descriptor)) = watch.descriptor() {
+        command.env(variable, descriptor);
+    }
     command
         .current_dir(program.parent().unwrap_or(&paths.game_dir))
         .stdin(Stdio::null())
@@ -689,16 +762,20 @@ fn quietly(command: &mut Command) {
 fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> ProbeReport {
     let log = ran.log.as_deref().and_then(|log| read_log(game, log));
     let matcher = matcher(game);
-    let entries = log
+    let added = added_probe_mod(game, probe, ids);
+    let entries: Vec<Entry> = log
         .as_ref()
         .map(|content| log_analysis::entries(&content.text, content.first_line, &matcher))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|entry| !added.as_ref().is_some_and(|id| entry.mods.contains(id)))
+        .collect();
     let finished = log.as_ref().filter(|_| ran.outcome == ProbeOutcome::Loaded);
-    let not_loaded = match (finished, probe.loaded_pattern) {
-        // A cut log may have lost the start, where the game names what it loads.
-        (Some(content), Some(pattern)) if !content.truncated => {
-            not_loaded(&content.text, pattern, ids, game.mods)
-        }
+    let not_loaded = match (
+        loaded_source(probe, &ran, log.as_ref()),
+        probe.loaded_pattern,
+    ) {
+        (Some(text), Some(pattern)) => not_loaded(text, pattern, ids, game.mods),
         _ => Vec::new(),
     };
     let disabled = finished
@@ -715,6 +792,42 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         folder: ran.folder.map(|folder| folder.display().to_string()),
         log: log.and(ran.log).map(|log| log.display().to_string()),
         dialog: ran.dialog.map(str::to_string),
+    }
+}
+
+/// The probe mod's id when Oxisort added it to the list: its errors are the
+/// test's, not the list's (Agent Bridge logs one per frame while RimWorld loads).
+fn added_probe_mod(game: &ProbeGame, probe: &ListProbe, ids: &[String]) -> Option<String> {
+    let id = &probe.probe_mod.as_ref()?.id;
+    let listed = ids.iter().any(|listed| listed.eq_ignore_ascii_case(id));
+    (!listed).then(|| game.adapter.canonical_mod_id(id))
+}
+
+/// Where a test that reached the end reads which mods loaded: the probe
+/// server's reply when it names them, else the log unless it was cut (it may
+/// have lost the start, where the game names what it loads). A reply that
+/// names no mod is an error, not an empty game: it says nothing.
+fn loaded_source<'a>(
+    probe: &ListProbe,
+    ran: &'a Ran,
+    log: Option<&'a LogContent>,
+) -> Option<&'a str> {
+    if ran.outcome != ProbeOutcome::Loaded {
+        return None;
+    }
+    match &probe.ready {
+        ProbeReady::LocalServer(LocalServer {
+            loaded_request: Some(_),
+            ..
+        }) => ran.loaded.as_deref().filter(|reply| {
+            let pattern = probe
+                .loaded_pattern
+                .and_then(|pattern| Regex::new(pattern).ok());
+            pattern.is_some_and(|pattern| pattern.is_match(reply))
+        }),
+        _ => log
+            .filter(|content| !content.truncated)
+            .map(|content| content.text.as_str()),
     }
 }
 
