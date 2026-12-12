@@ -2,10 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
+use oxisort_core::ArchivedLogs;
 use oxisort_core::{
-    AdapterError, ArchivedLogs, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths,
-    InstanceData, Issue, ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders,
-    ScanReport, SortRules, Tier,
+    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
+    ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
+    Tier,
 };
 
 use crate::{
