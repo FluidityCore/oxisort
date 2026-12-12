@@ -1,7 +1,21 @@
-//! Removes BBCode (Steam) and HTML-like tags from a description.
+//! How a game marks up its mod descriptions, and removing BBCode (Steam) and
+//! HTML-like tags from a description.
 //!
 //! The tag set follows what RimSort converts in app/views/description_widget.py
 //! (GPL-3.0); Oxisort drops the tags instead of turning them into HTML.
+
+use serde::Serialize;
+
+/// How the descriptions in a game's mod manifests are marked up, so the UI
+/// formats only what the game itself would.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
+pub enum DescriptionMarkup {
+    /// Formatting tags: Unity rich text (`<b>`, `<color=…>`) and the BBCode
+    /// authors copy from their Workshop pages (`[b]`, `[url=…]`).
+    Tags,
+    /// Plain text: brackets are text, shown as written.
+    Plain,
+}
 
 /// BBCode tags that are removed; any other `[...]` is text (`[1.5]`, `[WIP]`).
 const BB_TAGS: &[&str] = &[

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{GameId, Issue, Mod, RuleSet, SortRules};
+use crate::{DescriptionMarkup, GameId, Issue, Mod, RuleSet, SortRules};
 
 /// A folder that contains one mod per subfolder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -389,6 +389,11 @@ pub trait GameAdapter: Send + Sync {
     /// textures can be converted to a faster format. None if they can't.
     fn texture_folder(&self) -> Option<&'static str> {
         None
+    }
+    /// How the descriptions in the game's mod manifests are marked up: formatting
+    /// tags unless the game shows them as plain text.
+    fn description_markup(&self) -> DescriptionMarkup {
+        DescriptionMarkup::Tags
     }
     /// How a mod's folder is laid out, for searching text in its files.
     fn search_layout(&self) -> SearchLayout {

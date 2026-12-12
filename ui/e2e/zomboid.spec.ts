@@ -19,7 +19,7 @@ const ZOMBOID_FILES = {
   "steam-library/steamapps/common/ProjectZomboid/media/lua/shared/readme.txt":
     "Fake game folder.\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/mod.info":
-    "name=Test PZ Workshop\nid=TestPzWs\n",
+    "name=Test PZ Workshop\nid=TestPzWs\ndescription=Press [B] on a recipe to craft it. Nothing turns bold.\n",
   // Both active mods ship this file; TestPzWs loads last, so its copy wins.
   [`${USER_DIR}/mods/TestPzA/42/media/lua/shared/TestShared.lua`]: "-- A\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/media/lua/shared/TestShared.lua":
@@ -163,6 +163,16 @@ test("a Zomboid instance with its own data keeps its own local mods and launches
   await expect
     .poll(() => readFile(join(data, "mods", "default.txt"), "utf8"))
     .toContain("mod = TestPzA,");
+});
+
+test("a Zomboid description shows BBCode as written, as the game does", async ({ app }) => {
+  await openZomboid(app);
+  await modRow(app.page, "active", "TestPzWs").click();
+  const panel = app.page.locator("aside");
+  const description = panel.getByTestId("mod-description");
+  await expect(description).toHaveText("Press [B] on a recipe to craft it. Nothing turns bold.");
+  await expect(description.locator(".font-bold")).toHaveCount(0);
+  await expect(panel.getByTestId("mod-summary")).toHaveText("Press [B] on a recipe to craft it.");
 });
 
 /**
