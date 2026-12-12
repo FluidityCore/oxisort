@@ -619,11 +619,9 @@ fn bannerlord_starts_without_the_modules_that_are_not_installed_and_the_test_sti
     let log = base.join("rgl_log_4242.txt");
     fs::write(&log, RGL_LOG).unwrap();
     let ran = Ran {
-        outcome: ProbeOutcome::Loaded,
-        seconds: 57,
         log: Some(log),
         folder: None,
-        dialog: None,
+        ..ran(&base, ProbeOutcome::Loaded, 57)
     };
     let report = report(&game, &Bannerlord.list_probe().unwrap(), &ids, ran);
     assert_eq!(report.not_loaded, ["FastMode"]);
