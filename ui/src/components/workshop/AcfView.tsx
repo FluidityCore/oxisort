@@ -33,7 +33,7 @@ export function AcfView({ gameId, scan, onRescan }: AcfViewProps) {
   const acf = useWorkshopAcf(gameId, scan, true, format);
   const mods = useMemo(() => modsById(scan?.report.mods ?? []), [scan]);
   const deletion = useDeleteMods(gameId, onRescan);
-  const unsubscription = useUnsubscribeMods(gameId, onRescan);
+  const unsubscription = useUnsubscribeMods(gameId, mods, onRescan);
   const { unsubscribe, remove } = acf.selection;
   return (
     <>

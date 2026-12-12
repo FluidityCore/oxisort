@@ -266,7 +266,8 @@
     "movedToBin": "{{count}} mod geri dönüşüm kutusuna taşındı",
     "deleteFailed": "{{id}} silinemedi: {{reason}}",
     "unsubscribing": "Steam üzerinden abonelik iptal ediliyor…",
-    "unsubscribed": "{{count}} modun aboneliği iptal edildi. Steam bunları birazdan kaldıracak.",
+    "unsubscribed_one": "{{count}} modun aboneliği iptal edildi. Steam bunları birazdan kaldıracak.",
+    "unsubscribed_other": "{{count}} modun aboneliği iptal edildi. Steam bunları birazdan kaldıracak.",
     "unsubscribeFailed": "{{id}} aboneliği iptal edilemedi: {{reason}}",
     "noDependencies": "Etkinleştirilecek devre dışı bağımlılık yok"
   },

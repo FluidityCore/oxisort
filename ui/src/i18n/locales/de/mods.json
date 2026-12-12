@@ -266,7 +266,8 @@
     "movedToBin": "{{count}} Mods in den Papierkorb verschoben",
     "deleteFailed": "{{id}} konnte nicht gelöscht werden: {{reason}}",
     "unsubscribing": "Abonnement wird über Steam beendet…",
-    "unsubscribed": "Abonnement von {{count}} Mods beendet. Steam entfernt sie in Kürze.",
+    "unsubscribed_one": "Abonnement von {{count}} Mod beendet. Steam entfernt sie in Kürze.",
+    "unsubscribed_other": "Abonnement von {{count}} Mods beendet. Steam entfernt sie in Kürze.",
     "unsubscribeFailed": "Abonnement von {{id}} konnte nicht beendet werden: {{reason}}",
     "noDependencies": "Keine inaktiven Abhängigkeiten zu aktivieren"
   },

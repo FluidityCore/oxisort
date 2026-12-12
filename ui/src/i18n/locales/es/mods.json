@@ -286,7 +286,9 @@
     "movedToBin": "Se movieron {{count}} mods a la papelera de reciclaje",
     "deleteFailed": "No se pudo eliminar {{id}}: {{reason}}",
     "unsubscribing": "Cancelando la suscripción a través de Steam…",
-    "unsubscribed": "Se canceló la suscripción a {{count}} mods. Steam los eliminará en breve.",
+    "unsubscribed_one": "Se canceló la suscripción a {{count}} mod. Steam lo eliminará en breve.",
+    "unsubscribed_many": "Se canceló la suscripción a {{count}} mods. Steam los eliminará en breve.",
+    "unsubscribed_other": "Se canceló la suscripción a {{count}} mods. Steam los eliminará en breve.",
     "unsubscribeFailed": "No se pudo cancelar la suscripción a {{id}}: {{reason}}",
     "noDependencies": "No hay dependencias inactivas por activar"
   },

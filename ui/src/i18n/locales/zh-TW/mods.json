@@ -246,7 +246,7 @@
     "movedToBin": "已將 {{count}} 個模組移至資源回收筒",
     "deleteFailed": "無法刪除 {{id}}：{{reason}}",
     "unsubscribing": "正在透過 Steam 取消訂閱…",
-    "unsubscribed": "已取消訂閱 {{count}} 個模組。Steam 稍後會移除它們。",
+    "unsubscribed_other": "已取消訂閱 {{count}} 個模組。Steam 稍後會移除它們。",
     "unsubscribeFailed": "無法取消訂閱 {{id}}：{{reason}}",
     "noDependencies": "沒有需要啟用的未啟用相依項目"
   },

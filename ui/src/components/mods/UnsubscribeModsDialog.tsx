@@ -1,11 +1,8 @@
-import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmModsDialog, type PendingModAction } from "@/components/mods/ConfirmModsDialog";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { workshopSiblings } from "@/lib/modOptions";
-import type { Mod, ModsById } from "@/lib/types";
+import { useWorkshopSiblings } from "@/components/mods/WorkshopSiblings";
+import type { ModsById } from "@/lib/types";
 
 type UnsubscribeModsDialogProps = {
   unsubscription: PendingModAction;
@@ -24,74 +21,18 @@ export function UnsubscribeModsDialog({
   active,
 }: UnsubscribeModsDialogProps) {
   const { t } = useTranslation();
-  const [accepted, setAccepted] = useState(false);
-  const { pending } = unsubscription;
-  const siblings = useMemo(() => workshopSiblings(pending, mods), [pending, mods]);
+  const { action, canConfirm, notice } = useWorkshopSiblings(unsubscription, mods, active);
   return (
     <ConfirmModsDialog
-      action={unaccepting(unsubscription, () => setAccepted(false))}
+      action={action}
       mods={mods}
       title={(count) => t("mods.unsubscribeDialog.title", { count })}
       description={t("mods.unsubscribeDialog.description")}
       confirmLabel={t("mods.unsubscribeDialog.confirm")}
       listTestId="unsubscribe-list"
-      canConfirm={siblings.length === 0 || accepted}
+      canConfirm={canConfirm}
     >
-      {siblings.length > 0 && (
-        <SiblingMods
-          siblings={siblings}
-          active={active}
-          accepted={accepted}
-          onAccept={setAccepted}
-        />
-      )}
+      {notice}
     </ConfirmModsDialog>
-  );
-}
-
-/** `action`, calling `unaccept` when it is confirmed or cancelled so the next dialog asks again. */
-function unaccepting(action: PendingModAction, unaccept: () => void): PendingModAction {
-  return {
-    pending: action.pending,
-    confirm: () => {
-      unaccept();
-      return action.confirm();
-    },
-    cancel: () => {
-      unaccept();
-      action.cancel();
-    },
-  };
-}
-
-type SiblingModsProps = {
-  siblings: Mod[];
-  active: readonly string[];
-  accepted: boolean;
-  onAccept: (accepted: boolean) => void;
-};
-
-/** The other mods that leave with the items, the active ones marked, and the box accepting it. */
-function SiblingMods({ siblings, active, accepted, onAccept }: SiblingModsProps) {
-  const { t } = useTranslation();
-  const count = siblings.length;
-  return (
-    <div className="flex flex-col gap-2 text-sm">
-      <p className="text-muted-foreground">{t("mods.unsubscribeDialog.siblings", { count })}</p>
-      <ul className="max-h-48 overflow-y-auto" data-testid="unsubscribe-siblings">
-        {siblings.map((mod) => (
-          <li key={mod.id.id} className="flex items-center gap-2" data-mod-id={mod.id.id}>
-            <span className="truncate">{mod.name}</span>
-            {active.includes(mod.id.id) && (
-              <Badge variant="secondary">{t("mods.unsubscribeDialog.inActiveList")}</Badge>
-            )}
-          </li>
-        ))}
-      </ul>
-      <label className="flex items-center gap-2">
-        <Checkbox checked={accepted} onCheckedChange={(next) => onAccept(next === true)} />
-        {t("mods.unsubscribeDialog.acceptSiblings", { count })}
-      </label>
-    </div>
   );
 }
