@@ -829,3 +829,60 @@ fn a_rimworld_report_names_the_mods_agent_bridge_says_the_game_does_not_run() {
     assert!(timed_out.not_loaded.is_empty());
     fs::remove_dir_all(base).unwrap();
 }
+
+/// Agent Bridge's errors while RimWorld loads, as Waylith logs them (1.7.5028),
+/// and one error of the list's own.
+const BRIDGE_NOISE: &str = "2026-12-04 16:10:21.503 ERROR [Verse] No active language! Cannot translate from key AB_StatusClick.\r\n\
+    \x20   at Verse.Log.Error(String text) [0x1C]\r\n\
+    \x20   at Verse.Translator.TryTranslate(String key, TaggedString& result) [0x1D]\r\n\
+    \x20   at AgentBridge.StatusOverlay.Refresh() [0x212]\r\n\
+    2026-12-04 16:10:22.067 ERROR [UnityWorld] [AgentBridge.PumpBehaviour] OnGUI threw: System.NullReferenceException: Object reference not set to an instance of an object.\r\n\
+    \x20  at Verse.Find.get_ActiveLanguageWorker() in Assembly-CSharp.dll:token 0x600374e+0x0\r\n\
+    \x20  at AgentBridge.StatusOverlay.Refresh() in AgentBridge.dll:token 0x600056e+0x212\r\n\
+    2026-12-04 16:10:30.100 ERROR [Verse] Could not resolve cross-reference to Verse.ThingDef named TestThing\r\n";
+
+#[test]
+fn a_report_leaves_out_the_errors_of_the_probe_mod_oxisort_added() {
+    let base = sandbox("rimworld-probe-noise");
+    let (paths, mods) = rimworld_fixture(&base, true);
+    let settings = GameSettings::default();
+    let game = ProbeGame {
+        adapter: &oxisort_rimworld::RimWorld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let probe = oxisort_rimworld::RimWorld.list_probe().unwrap();
+    let log = base.join("Player.log");
+    fs::write(&log, BRIDGE_NOISE).unwrap();
+    let ran = || Ran {
+        outcome: ProbeOutcome::Loaded,
+        seconds: 30,
+        log: Some(log.clone()),
+        folder: None,
+        dialog: None,
+        loaded: None,
+    };
+    let report_for = |ids: &[&str]| {
+        let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
+        report(&game, &probe, &ids, ran())
+    };
+    let added = report_for(&["test.mod"]);
+    let texts: Vec<&str> = added
+        .errors
+        .iter()
+        .map(|error| error.text.as_str())
+        .collect();
+    assert_eq!(texts.len(), 1, "{texts:?}");
+    assert!(texts[0].contains("cross-reference"));
+    assert!(
+        added.mods_with_errors.is_empty(),
+        "{:?}",
+        added.mods_with_errors
+    );
+
+    // In the user's own list, its errors are the list's.
+    let listed = report_for(&["test.mod", "Akseleron.AgentBridge"]);
+    assert_eq!(listed.errors.len(), 3);
+    fs::remove_dir_all(base).unwrap();
+}

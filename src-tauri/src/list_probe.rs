@@ -730,10 +730,14 @@ fn quietly(command: &mut Command) {
 fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> ProbeReport {
     let log = ran.log.as_deref().and_then(|log| read_log(game, log));
     let matcher = matcher(game);
-    let entries = log
+    let added = added_probe_mod(game, probe, ids);
+    let entries: Vec<Entry> = log
         .as_ref()
         .map(|content| log_analysis::entries(&content.text, content.first_line, &matcher))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|entry| !added.as_ref().is_some_and(|id| entry.mods.contains(id)))
+        .collect();
     let finished = log.as_ref().filter(|_| ran.outcome == ProbeOutcome::Loaded);
     let not_loaded = match (
         loaded_source(probe, &ran, log.as_ref()),
@@ -757,6 +761,14 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         log: log.and(ran.log).map(|log| log.display().to_string()),
         dialog: ran.dialog.map(str::to_string),
     }
+}
+
+/// The probe mod's id when Oxisort added it to the list: its errors are the
+/// test's, not the list's (Agent Bridge logs one per frame while RimWorld loads).
+fn added_probe_mod(game: &ProbeGame, probe: &ListProbe, ids: &[String]) -> Option<String> {
+    let id = &probe.probe_mod.as_ref()?.id;
+    let listed = ids.iter().any(|listed| listed.eq_ignore_ascii_case(id));
+    (!listed).then(|| game.adapter.canonical_mod_id(id))
 }
 
 /// Where a test that reached the end reads which mods loaded: the probe
