@@ -4,7 +4,7 @@ import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import type { GameEntry } from "@/bindings";
+import type { GameEntry, GameTerms } from "@/bindings";
 
 import { ViewErrorBoundary } from "@/components/ViewErrorBoundary";
 import { useWindowTitle, WindowFrame } from "@/components/window/WindowFrame";
@@ -48,6 +48,7 @@ import { GameBackdrop } from "@/components/library/GameBackdrop";
 import { GamesScreen } from "@/components/library/GamesScreen";
 import { InstancesScreen } from "@/components/library/InstancesScreen";
 import { gameOf } from "@/lib/games";
+import { manifestName } from "@/lib/gameTerms";
 import { useLaunchOnReady } from "@/hooks/useLaunchOnReady";
 import { useGames } from "@/hooks/useGames";
 import { useGithubMods, type GithubMods } from "@/hooks/useGithubMods";
@@ -128,7 +129,8 @@ type LibraryProps = Omit<Games, "state"> & {
 /** The games, the instances of one game, or the mod manager of one instance. */
 function LibraryScreens({ state, select, browse, refresh }: LibraryProps) {
   const onGames = () => browse("games");
-  if (state.screen === "games")
+  const game = state.games.find((entry) => entry.id === gameOf(state.gameId));
+  if (state.screen === "games" || !game)
     return (
       <GamesScreen
         games={state.games}
@@ -137,8 +139,7 @@ function LibraryScreens({ state, select, browse, refresh }: LibraryProps) {
         onRefresh={() => void refresh()}
       />
     );
-  const game = state.games.find((entry) => entry.id === gameOf(state.gameId));
-  if (state.screen === "instances" && game)
+  if (state.screen === "instances")
     return (
       <InstancesScreen
         key={game.id}
@@ -153,6 +154,7 @@ function LibraryScreens({ state, select, browse, refresh }: LibraryProps) {
       <ModManager
         key={state.gameId}
         gameId={state.gameId}
+        game={game}
         games={state.games}
         launchOnReady={state.launch}
         onSelectGame={(key) => void select(key)}
@@ -261,6 +263,8 @@ function useModManager(gameId: string, onShowMissing: () => void, fixedOrder: bo
 
 type ModManagerProps = {
   gameId: string;
+  /** The game of the instance `gameId` opens. */
+  game: GameEntry;
   games: GameEntry[];
   onSelectGame: (gameId: string) => void;
   onGames: () => void;
@@ -270,6 +274,7 @@ type ModManagerProps = {
 
 function ModManager({
   gameId,
+  game,
   games,
   onSelectGame,
   onGames,
@@ -476,6 +481,7 @@ function ModManager({
             key={logTarget?.at ?? gameId}
             initialFile={logTarget?.name}
             gameId={gameId}
+            gameName={game.name}
             mods={state.status === "ready" ? state.mods : undefined}
             updateSources={{
               stats: state.status === "ready" ? state.stats : null,
@@ -490,6 +496,7 @@ function ModManager({
         ) : (
           <Body
             gameId={gameId}
+            terms={game.terms}
             state={state}
             dispatch={dispatch}
             onRescan={scan}
@@ -566,6 +573,7 @@ function ModManager({
       {state.status === "ready" && (
         <IntegrityDialogs
           gameId={gameId}
+          terms={game.terms}
           integrity={integrity}
           roots={state.scan.paths.mod_roots}
           onDeleted={rescan}
@@ -575,6 +583,7 @@ function ModManager({
       {state.status === "ready" && (
         <RulesDialog
           editor={userRules}
+          manifest={manifestName(game.terms)}
           mods={state.mods}
           community={state.scan.community_rules ?? null}
           onSort={() => void sort()}
@@ -594,6 +603,7 @@ function ModManager({
 
 type BodyProps = {
   gameId: string;
+  terms: GameTerms;
   state: ModListState;
   dispatch: Dispatch<ModListAction>;
   onRescan: () => void;

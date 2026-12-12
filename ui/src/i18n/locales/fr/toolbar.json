@@ -58,6 +58,7 @@
     "menu": "Vider la liste active…",
     "title": "Vider la liste active ?",
     "description": "Seul le contenu officiel reste actif. Vous pouvez récupérer la liste avec Restaurer ou en annulant vos modifications.",
+    "descriptionAll": "Tous les mods sont désactivés. Vous pouvez récupérer la liste avec Restaurer ou en annulant vos modifications.",
     "expansions": "Retirer aussi les extensions (DLC)",
     "confirm": "Vider"
   },

@@ -253,7 +253,6 @@
     "size": "Tamaño de la carpeta",
     "modified": "Modificado",
     "version": "Versión",
-    "packageId": "ID del paquete",
     "color": "Color",
     "tags": "Etiquetas",
     "remoteUpdated": "Actualizado en el Workshop"
@@ -289,11 +288,20 @@
       "all": "Todos los campos",
       "name": "Nombre",
       "author": "Autor",
-      "packageId": "Id del paquete",
       "workshopId": "Id de Workshop",
       "version": "Versión",
       "notes": "Notas",
       "tags": "Etiquetas"
+    }
+  },
+  "modId": {
+    "sort": "ID del mod",
+    "search": "Id del mod",
+    "byField": {
+      "packageId": {
+        "sort": "ID del paquete",
+        "search": "Id del paquete"
+      }
     }
   },
   "source": {

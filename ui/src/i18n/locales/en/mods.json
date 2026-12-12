@@ -236,7 +236,6 @@
     "size": "Folder size",
     "modified": "Modified",
     "version": "Version",
-    "packageId": "Package ID",
     "color": "Color",
     "tags": "Tags",
     "remoteUpdated": "Updated on the Workshop"
@@ -271,11 +270,20 @@
       "all": "All fields",
       "name": "Name",
       "author": "Author",
-      "packageId": "Package id",
       "workshopId": "Workshop id",
       "version": "Version",
       "notes": "Notes",
       "tags": "Tags"
+    }
+  },
+  "modId": {
+    "sort": "Mod ID",
+    "search": "Mod id",
+    "byField": {
+      "packageId": {
+        "sort": "Package ID",
+        "search": "Package id"
+      }
     }
   },
   "source": {

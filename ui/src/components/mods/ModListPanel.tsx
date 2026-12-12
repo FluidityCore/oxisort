@@ -3,6 +3,7 @@ import { SquarePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
+import type { GameTerms } from "@/bindings";
 import type { DividerActions } from "@/components/mods/DividerRow";
 import { DraggableModList } from "@/components/mods/DraggableModList";
 import { FilterBar } from "@/components/mods/FilterBar";
@@ -12,6 +13,7 @@ import { SortControl } from "@/components/mods/SortControl";
 import { Button } from "@/components/ui/button";
 import { useListKeys, type ListKeyActions } from "@/hooks/useListKeys";
 import { loadFilter, saveFilter } from "@/lib/filterPreference";
+import { modIdLabel } from "@/lib/gameTerms";
 import { saveMark } from "@/lib/lastSave";
 import { filterMods, isFiltering, knowsTypes, NO_FILTER, sourcesOf, tagsOf } from "@/lib/modFilter";
 import type { InactiveSort, StatsById } from "@/lib/modSort";
@@ -32,6 +34,8 @@ export type DividerList = DividerActions & {
 export type ModListPanelProps = {
   /** The game whose mods these are; its filters are remembered apart from other games'. */
   gameId: string;
+  /** How the game names a mod's id, for the sort and search menus. */
+  terms: GameTerms;
   title: string;
   /** Which list this is; the active one shows each mod's load position. */
   list: ListName;
@@ -138,7 +142,11 @@ export function ModListPanel(props: ModListPanelProps) {
           ({filtering ? `${visible.length} / ${props.ids.length}` : props.ids.length})
         </span>
         {props.sort && props.onSortChange && (
-          <SortControl sort={props.sort} onChange={props.onSortChange} />
+          <SortControl
+            sort={props.sort}
+            idLabel={modIdLabel(props.terms, "sort")}
+            onChange={props.onSortChange}
+          />
         )}
         {props.dividers && (
           <Button
@@ -153,6 +161,7 @@ export function ModListPanel(props: ModListPanelProps) {
         )}
         <SearchBox
           filter={filter}
+          idLabel={modIdLabel(props.terms, "search")}
           onChange={setFilter}
           className={props.dividers ? "" : "ml-auto"}
         />

@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "无法读取的模组",
-    "description": "缺少有效 About.xml 或 packageId 的文件夹。游戏无法加载它们。",
+    "description": "缺少有效 {{manifest}} 或 {{idLabel}} 的文件夹。游戏无法加载它们。",
     "none": "没有无法读取的模组。",
     "ignore": "忽略",
     "ignoreSelected": "忽略所选项（{{count}}）",
     "showIgnored": "显示 {{count}} 个已忽略项",
     "protected": "官方和 Workshop 的文件夹不能在此删除。",
     "select": "选择 {{path}}",
-    "missingManifest": "缺少 About/About.xml"
+    "missingManifest": "缺少 {{manifest}}"
   },
   "delete": {
     "button": "删除所选项（{{count}}）",

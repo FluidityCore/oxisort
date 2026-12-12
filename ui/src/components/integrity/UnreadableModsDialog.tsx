@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { GameTerms } from "@/bindings";
+import { manifestName } from "@/lib/gameTerms";
 import { isUnreadableDeletable, scanIssueText } from "@/lib/integrity";
 import type { GamePaths, ScanIssue } from "@/lib/types";
 
@@ -17,6 +19,8 @@ type UnreadableModsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   issues: ScanIssue[];
+  /** How the game names a mod's manifest and id. */
+  terms: GameTerms;
   roots: GamePaths["mod_roots"];
   /** How many unreadable folders the user ignores. */
   ignoredCount: number;
@@ -29,7 +33,8 @@ type UnreadableModsDialogProps = {
 /** Folders the scan couldn't read as mods, to ignore or delete. */
 export function UnreadableModsDialog(props: UnreadableModsDialogProps) {
   const { t } = useTranslation();
-  const { open, onOpenChange, issues, roots, ignoredCount } = props;
+  const { open, onOpenChange, issues, terms, roots, ignoredCount } = props;
+  const names = { manifest: manifestName(terms), idLabel: terms.id_field };
   const [selected, setSelected] = useState<string[]>([]);
   const chosen = selected.filter((path) => issues.some((issue) => issue.path === path));
   const deletable = chosen.filter((path) => isUnreadableDeletable(path, roots));
@@ -40,7 +45,7 @@ export function UnreadableModsDialog(props: UnreadableModsDialogProps) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("integrity.unreadable.title")}</DialogTitle>
-          <DialogDescription>{t("integrity.unreadable.description")}</DialogDescription>
+          <DialogDescription>{t("integrity.unreadable.description", names)}</DialogDescription>
         </DialogHeader>
         {issues.length === 0 && (
           <p className="text-sm text-muted-foreground">{t("integrity.unreadable.none")}</p>
@@ -60,7 +65,7 @@ export function UnreadableModsDialog(props: UnreadableModsDialogProps) {
               />
               <div className="min-w-0 flex-1">
                 <p className="break-all">{issue.path}</p>
-                <p className="text-muted-foreground">{scanIssueText(issue)}</p>
+                <p className="text-muted-foreground">{scanIssueText(issue, terms)}</p>
               </div>
               <Button variant="ghost" size="xs" onClick={() => props.onIgnore([issue.path])}>
                 {t("integrity.unreadable.ignore")}

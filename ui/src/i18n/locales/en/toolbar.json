@@ -58,6 +58,7 @@
     "menu": "Clear active list…",
     "title": "Clear the active list?",
     "description": "Only the official content stays active. You can bring the list back with Restore or by discarding your changes.",
+    "descriptionAll": "Every mod is deactivated. You can bring the list back with Restore or by discarding your changes.",
     "expansions": "Also remove the expansions (DLC)",
     "confirm": "Clear"
   },

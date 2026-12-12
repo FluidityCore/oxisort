@@ -219,7 +219,6 @@
     "size": "文件夹大小",
     "modified": "修改时间",
     "version": "版本",
-    "packageId": "Package ID",
     "color": "颜色",
     "tags": "标签",
     "remoteUpdated": "Workshop 更新时间"
@@ -253,11 +252,20 @@
       "all": "所有字段",
       "name": "名称",
       "author": "作者",
-      "packageId": "Package ID",
       "workshopId": "Workshop ID",
       "version": "版本",
       "notes": "备注",
       "tags": "标签"
+    }
+  },
+  "modId": {
+    "sort": "模组 ID",
+    "search": "模组 ID",
+    "byField": {
+      "packageId": {
+        "sort": "Package ID",
+        "search": "Package ID"
+      }
     }
   },
   "source": {

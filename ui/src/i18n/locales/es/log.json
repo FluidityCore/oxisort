@@ -34,7 +34,7 @@
     "linkName": "el enlace"
   },
   "times": "Marcas de tiempo",
-  "timesHint": "RimWorld no escribe la hora en su registro: las líneas muestran la hora en que llegan con En vivo activado, o la que traen ellas mismas.",
+  "timesHint": "{{game}} no escribe la hora en su registro: las líneas muestran la hora en que llegan con En vivo activado, o la que traen ellas mismas.",
   "export": {
     "save": "Guardar las líneas visibles…",
     "copy": "Copiar las líneas visibles",

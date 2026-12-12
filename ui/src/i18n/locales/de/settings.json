@@ -113,7 +113,8 @@
   "launch": {
     "title": "Start",
     "viaSteam": "Über Steam starten",
-    "argsPlaceholder": "Zusätzliche Argumente, z. B. -popupwindow",
+    "argsPlaceholder": "Zusätzliche Argumente, z. B. {{example}}",
+    "argsPlaceholderPlain": "Zusätzliche Argumente",
     "args": "Eigene Argumente",
     "argsHelp": "Werden nach den eigenen Argumenten des Spiels angehängt. Setze Werte mit Leerzeichen in Anführungszeichen.",
     "argsAdvanced": "Auch die Steam-Syntax funktioniert: VAR=Wert wrapper %command% Argumente startet das Spiel über den Wrapper mit diesen Variablen. Beim Start über Steam werden nur die Argumente übernommen, und macOS ignoriert Wrapper."

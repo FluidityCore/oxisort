@@ -24,7 +24,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths,
+    AdapterError, CatalogMod, ConfigReset, FileFilter, GameAdapter, GameId, GamePaths, GameTerms,
     InstanceData, Issue, KnownIssue, ListProbe, LogRules, Mod, RemoteVersion, Replacement, RuleSet,
     ScanReport, SearchLayout, SortRules,
 };
@@ -54,6 +54,15 @@ impl GameAdapter for RimWorld {
 
     fn display_name(&self) -> &'static str {
         "RimWorld"
+    }
+
+    fn terms(&self) -> GameTerms {
+        GameTerms {
+            manifest: "About/About.xml",
+            id_field: "packageId",
+            // A Unity option: a borderless window.
+            launch_example: Some("-popupwindow"),
+        }
     }
 
     fn steam_app_id(&self) -> Option<u32> {
@@ -309,6 +318,14 @@ mod tests {
     fn names_the_game_and_its_list_file() {
         assert_eq!(RimWorld.display_name(), "RimWorld");
         assert_eq!(RimWorld.mod_list_filter().default_file_name, "modlist.xml");
+    }
+
+    #[test]
+    fn names_its_manifest_its_id_and_a_launch_option() {
+        let terms = RimWorld.terms();
+        assert_eq!(terms.manifest, "About/About.xml");
+        assert_eq!(terms.id_field, "packageId");
+        assert_eq!(terms.launch_example, Some("-popupwindow"));
     }
 
     #[test]

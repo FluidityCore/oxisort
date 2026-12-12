@@ -19,7 +19,7 @@ import {
   MenubarSeparator,
   MenubarTrigger,
 } from "@/components/ui/menubar";
-import type { Mod } from "@/bindings";
+import type { Mod } from "@/lib/types";
 import type { GithubMods } from "@/hooks/useGithubMods";
 import type { PortalTab } from "@/hooks/usePortalDialog";
 import type { IntegrityPanel } from "@/hooks/useIntegrity";
@@ -33,7 +33,7 @@ type ModsMenuProps = {
   fileConflicts: boolean;
   /** Where the game tests the list by starting itself (see `test_mod_list`); null if it can't. */
   listTest: ListTestFolder | null;
-  /** Installed mods, to name the ones a list test blames. */
+  /** Installed mods, to name the ones a list test blames and say what clearing keeps. */
   mods: Mod[];
   disabled: boolean;
   onModInstalled: () => void;
@@ -133,6 +133,7 @@ export function ModsMenu(props: ModsMenuProps) {
       <ClearRestoreDialogs
         {...props.clearRestore}
         asking={asking}
+        mods={props.mods}
         onClose={() => setAsking(null)}
       />
       {conflictsOpen && (

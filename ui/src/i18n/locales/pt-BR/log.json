@@ -34,7 +34,7 @@
     "linkName": "o link"
   },
   "times": "Carimbos de hora",
-  "timesHint": "O RimWorld não grava horários no registro: as linhas recebem o horário em que chegam com Ao vivo ativado, ou o que elas mesmas trazem.",
+  "timesHint": "O {{game}} não grava horários no registro: as linhas recebem o horário em que chegam com Ao vivo ativado, ou o que elas mesmas trazem.",
   "export": {
     "save": "Salvar as linhas visíveis…",
     "copy": "Copiar as linhas visíveis",

@@ -17,14 +17,14 @@
   },
   "unreadable": {
     "title": "Mods illisibles",
-    "description": "Dossiers sans About.xml ou packageId valide. Le jeu ne peut pas les charger.",
+    "description": "Dossiers sans {{manifest}} ou {{idLabel}} valide. Le jeu ne peut pas les charger.",
     "none": "Aucun mod illisible.",
     "ignore": "Ignorer",
     "ignoreSelected": "Ignorer la sélection ({{count}})",
     "showIgnored": "Afficher {{count}} ignoré(s)",
     "protected": "Les dossiers officiels et du Workshop ne peuvent pas être supprimés ici.",
     "select": "Sélectionner {{path}}",
-    "missingManifest": "About/About.xml manquant"
+    "missingManifest": "{{manifest}} manquant"
   },
   "delete": {
     "button": "Supprimer la sélection ({{count}})",

@@ -236,7 +236,6 @@
     "size": "Ordnergröße",
     "modified": "Geändert",
     "version": "Version",
-    "packageId": "Package-ID",
     "color": "Farbe",
     "tags": "Tags",
     "remoteUpdated": "Im Workshop aktualisiert"
@@ -271,11 +270,20 @@
       "all": "Alle Felder",
       "name": "Name",
       "author": "Autor",
-      "packageId": "Package-ID",
       "workshopId": "Workshop-ID",
       "version": "Version",
       "notes": "Notizen",
       "tags": "Tags"
+    }
+  },
+  "modId": {
+    "sort": "Mod-ID",
+    "search": "Mod-ID",
+    "byField": {
+      "packageId": {
+        "sort": "Package-ID",
+        "search": "Package-ID"
+      }
     }
   },
   "source": {

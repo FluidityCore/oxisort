@@ -1,7 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use crate::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, GameTerms, RuleSet, ScanReport,
+    SortRules,
 };
 
 pub const EXAMPLE_ID: &str = "example";
@@ -21,6 +22,14 @@ impl GameAdapter for ExampleGame {
 
     fn display_name(&self) -> &'static str {
         EXAMPLE_NAME
+    }
+
+    fn terms(&self) -> GameTerms {
+        GameTerms {
+            manifest: "mod.txt",
+            id_field: "id",
+            launch_example: None,
+        }
     }
 
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {

@@ -32,7 +32,6 @@
     "tier": "Kademe",
     "communityTiers": "Topluluk: {{tiers}}",
     "communityTiersReplaced": "Topluluk: {{tiers}} (seçiminizle değiştirildi)",
-    "about": "About.xml",
     "commentPlaceholder": "Yorum…",
     "commentOn": "{{name}} hakkında yorum",
     "forceTop": "Zorla en üste al",
@@ -69,7 +68,7 @@
     "updated": "Topluluk kuralları güncellendi: {{count}} mod"
   },
   "sources": {
-    "about": "Modun kendi kurallarını göster (About.xml)",
+    "about": "Modun kendi kurallarını göster ({{manifest}})",
     "community": "Topluluk kurallarını göster"
   },
   "files": {

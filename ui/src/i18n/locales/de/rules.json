@@ -32,7 +32,6 @@
     "tier": "Stufe",
     "communityTiers": "Community: {{tiers}}",
     "communityTiersReplaced": "Community: {{tiers}} (durch deine Wahl ersetzt)",
-    "about": "About.xml",
     "commentPlaceholder": "Kommentar…",
     "commentOn": "Kommentar zu {{name}}",
     "forceTop": "Ganz nach oben erzwingen",
@@ -69,7 +68,7 @@
     "updated": "Community-Regeln aktualisiert: {{count}} Mods"
   },
   "sources": {
-    "about": "Eigene Regeln der Mod anzeigen (About.xml)",
+    "about": "Eigene Regeln der Mod anzeigen ({{manifest}})",
     "community": "Community-Regeln anzeigen"
   },
   "files": {

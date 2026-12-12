@@ -32,7 +32,6 @@
     "tier": "Niveau",
     "communityTiers": "Communauté : {{tiers}}",
     "communityTiersReplaced": "Communauté : {{tiers}} (remplacé par votre choix)",
-    "about": "About.xml",
     "commentPlaceholder": "Commentaire…",
     "commentOn": "Commentaire sur {{name}}",
     "forceTop": "Forcer en haut",
@@ -69,7 +68,7 @@
     "updated": "Règles de la communauté mises à jour : {{count}} mods"
   },
   "sources": {
-    "about": "Afficher les règles propres au mod (About.xml)",
+    "about": "Afficher les règles propres au mod ({{manifest}})",
     "community": "Afficher les règles de la communauté"
   },
   "files": {

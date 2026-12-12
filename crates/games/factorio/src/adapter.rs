@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Issue, Mod, Pull, RuleSet,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, GameTerms, Issue, Mod, Pull, RuleSet,
     ScanReport, SortRules, Tier,
 };
 
@@ -22,6 +22,14 @@ impl GameAdapter for Factorio {
 
     fn display_name(&self) -> &'static str {
         "Factorio"
+    }
+
+    fn terms(&self) -> GameTerms {
+        GameTerms {
+            manifest: "info.json",
+            id_field: "name",
+            launch_example: None,
+        }
     }
 
     fn steam_app_id(&self) -> Option<u32> {
@@ -139,6 +147,14 @@ impl GameAdapter for Factorio {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn names_its_manifest_and_its_id_without_a_launch_example() {
+        let terms = Factorio.terms();
+        assert_eq!(terms.manifest, "info.json");
+        assert_eq!(terms.id_field, "name");
+        assert_eq!(terms.launch_example, None);
+    }
 
     #[test]
     fn finds_the_windows_executable() {

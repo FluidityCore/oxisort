@@ -58,6 +58,7 @@
     "menu": "Etkin listeyi temizle…",
     "title": "Etkin liste temizlensin mi?",
     "description": "Yalnızca resmi içerik etkin kalır. Listeyi Geri yükle ile veya değişikliklerinizi silerek geri getirebilirsiniz.",
+    "descriptionAll": "Tüm modlar devre dışı bırakılır. Listeyi Geri yükle ile veya değişikliklerinizi silerek geri getirebilirsiniz.",
     "expansions": "Genişletmeleri (DLC) de kaldır",
     "confirm": "Temizle"
   },

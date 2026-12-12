@@ -21,6 +21,8 @@ import type { CommunityRules, IgnoredIssue, ModsById } from "@/lib/types";
 
 type RulesDialogProps = {
   editor: UserRulesEditor;
+  /** The file where a mod declares its own rules, as the game names it. */
+  manifest: string;
   mods: ModsById;
   community: CommunityRules | null;
   /** Sorts the active list, so the rules take effect. */
@@ -28,7 +30,7 @@ type RulesDialogProps = {
 };
 
 /** Edits the user's load-order rules per mod, and lists the ignored issues. */
-export function RulesDialog({ editor, mods, community, onSort }: RulesDialogProps) {
+export function RulesDialog({ editor, manifest, mods, community, onSort }: RulesDialogProps) {
   const { t } = useTranslation();
   const { modId, open, setOpen } = editor;
   const [show, setShow] = useState<RuleSources>({ about: true, community: true });
@@ -46,10 +48,11 @@ export function RulesDialog({ editor, mods, community, onSort }: RulesDialogProp
         <ModChoice modId={modId} mods={mods} onChoose={(id) => editor.show(id)} />
         {modId !== null && mods[modId] && (
           <>
-            <SourceToggles show={show} onChange={setShow} />
+            <SourceToggles show={show} manifest={manifest} onChange={setShow} />
             <ModRulesEditor
               key={modId}
               modId={modId}
+              manifest={manifest}
               mods={mods}
               rules={editor.rules}
               comments={editor.comments}
@@ -77,13 +80,17 @@ export function RulesDialog({ editor, mods, community, onSort }: RulesDialogProp
   );
 }
 
-type SourceTogglesProps = { show: RuleSources; onChange: (show: RuleSources) => void };
+type SourceTogglesProps = {
+  show: RuleSources;
+  manifest: string;
+  onChange: (show: RuleSources) => void;
+};
 
 /** Shows or hides the read-only rules next to the user's. */
-function SourceToggles({ show, onChange }: SourceTogglesProps) {
+function SourceToggles({ show, manifest, onChange }: SourceTogglesProps) {
   const { t } = useTranslation();
   const toggles = [
-    { key: "about", label: t("rules.sources.about") },
+    { key: "about", label: t("rules.sources.about", { manifest }) },
     { key: "community", label: t("rules.sources.community") },
   ] as const;
   return (

@@ -1,5 +1,6 @@
 import { t } from "i18next";
 
+import type { GameTerms } from "@/bindings";
 import { isDeletableSource } from "@/lib/modActions";
 import type { GamePaths, Mod, ScanIssue } from "@/lib/types";
 
@@ -19,10 +20,10 @@ export function visibleUnreadable(issues: ScanIssue[], ignored: string[]): ScanI
   return issues.filter((issue) => !hidden.has(issue.path));
 }
 
-/** Why a mod folder couldn't be read, in the interface's language. */
-export function scanIssueText(issue: ScanIssue): string {
+/** Why a mod folder couldn't be read, in the interface's language and the game's terms. */
+export function scanIssueText(issue: ScanIssue, terms: GameTerms): string {
   return issue.kind === "MissingManifest"
-    ? t("integrity.unreadable.missingManifest")
+    ? t("integrity.unreadable.missingManifest", { manifest: terms.manifest })
     : issue.message;
 }
 

@@ -113,7 +113,8 @@
   "launch": {
     "title": "Inicialização",
     "viaSteam": "Iniciar pela Steam",
-    "argsPlaceholder": "Argumentos extras, p. ex. -popupwindow",
+    "argsPlaceholder": "Argumentos extras, p. ex. {{example}}",
+    "argsPlaceholderPlain": "Argumentos extras",
     "args": "Argumentos personalizados",
     "argsHelp": "Adicionados depois dos argumentos do próprio jogo. Use aspas em valores com espaços.",
     "argsAdvanced": "A sintaxe da Steam também funciona: VAR=valor wrapper %command% argumentos executa o jogo pelo wrapper com essas variáveis. Ao iniciar pela Steam, só os argumentos são usados, e o macOS ignora wrappers."

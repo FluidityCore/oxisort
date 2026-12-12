@@ -3,11 +3,12 @@
 use std::path::{Path, PathBuf};
 
 use oxisort_core::{
-    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
-    ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
-    Tier,
+    AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, GameTerms, InstanceData,
+    Issue, ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport,
+    SortRules, Tier,
 };
 
+use crate::layout::MOD_INFO;
 use crate::{
     STEAM_APP_ID, default_txt, game_id, game_mod_lists, logs, other_lists, paths, probe, scanner,
     versions, workshop, zombie_buddy,
@@ -26,6 +27,14 @@ impl GameAdapter for Zomboid {
 
     fn display_name(&self) -> &'static str {
         "Project Zomboid"
+    }
+
+    fn terms(&self) -> GameTerms {
+        GameTerms {
+            manifest: MOD_INFO,
+            id_field: "id",
+            launch_example: Some("-debug"),
+        }
     }
 
     fn steam_app_id(&self) -> Option<u32> {
@@ -220,6 +229,14 @@ impl GameAdapter for Zomboid {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn names_its_manifest_its_id_and_a_launch_option() {
+        let terms = Zomboid.terms();
+        assert_eq!(terms.manifest, "mod.info");
+        assert_eq!(terms.id_field, "id");
+        assert_eq!(terms.launch_example, Some("-debug"));
+    }
 
     #[test]
     fn missing_mods_are_searched_on_the_zomboid_workshop() {

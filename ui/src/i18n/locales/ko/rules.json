@@ -32,7 +32,6 @@
     "tier": "등급",
     "communityTiers": "커뮤니티: {{tiers}}",
     "communityTiersReplaced": "커뮤니티: {{tiers}} (사용자의 선택으로 대체됨)",
-    "about": "About.xml",
     "commentPlaceholder": "코멘트…",
     "commentOn": "{{name}}에 대한 코멘트",
     "forceTop": "맨 위로 강제",
@@ -69,7 +68,7 @@
     "updated": "커뮤니티 규칙을 업데이트했습니다: 모드 {{count}}개"
   },
   "sources": {
-    "about": "모드 자체 규칙 표시 (About.xml)",
+    "about": "모드 자체 규칙 표시 ({{manifest}})",
     "community": "커뮤니티 규칙 표시"
   },
   "files": {

@@ -32,7 +32,6 @@
     "tier": "层级",
     "communityTiers": "社区：{{tiers}}",
     "communityTiersReplaced": "社区：{{tiers}}（已被你的选择取代）",
-    "about": "About.xml",
     "commentPlaceholder": "注释…",
     "commentOn": "为 {{name}} 添加注释",
     "forceTop": "强制置顶",
@@ -69,7 +68,7 @@
     "updated": "社区规则已更新：{{count}} 个模组"
   },
   "sources": {
-    "about": "显示模组自带的规则（About.xml）",
+    "about": "显示模组自带的规则（{{manifest}}）",
     "community": "显示社区规则"
   },
   "files": {

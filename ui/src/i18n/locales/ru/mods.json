@@ -270,7 +270,6 @@
     "size": "Размеру папки",
     "modified": "Дате изменения",
     "version": "Версии",
-    "packageId": "Package ID",
     "color": "Цвету",
     "tags": "Тегам",
     "remoteUpdated": "Дате обновления в Workshop"
@@ -307,11 +306,20 @@
       "all": "Все поля",
       "name": "Название",
       "author": "Автор",
-      "packageId": "Package ID",
       "workshopId": "ID в Workshop",
       "version": "Версия",
       "notes": "Заметки",
       "tags": "Теги"
+    }
+  },
+  "modId": {
+    "sort": "ID мода",
+    "search": "ID мода",
+    "byField": {
+      "packageId": {
+        "sort": "Package ID",
+        "search": "Package ID"
+      }
     }
   },
   "source": {
