@@ -27,7 +27,10 @@ order, as a Workshop collection. Ids that aren't Workshop items are refused befo
 asked.\n\n\
 `rules add <id> incompatible <other ids>` records an incompatibility that only a mod's \
 description mentions, so `list validate` reports it; `after` and `before` add load-order rules. \
-They are the app's rule-editor rules and are saved at once.";
+They are the app's rule-editor rules and are saved at once.\n\n\
+`saves list` names the saves and servers that keep a mod list of their own (Project Zomboid); \
+`saves read <save>` shows which mods the draft would add to one and remove, and \
+`saves write <save>` writes the draft into it after backing up its file.";
 
 #[derive(Parser)]
 #[command(name = "oxisort-cli", version, about = ABOUT, long_about = LONG_ABOUT)]
@@ -61,6 +64,10 @@ enum Command {
     /// The user's own rules: load order and incompatibilities a mod's files don't declare.
     #[command(subcommand)]
     Rules(RulesCommand),
+    /// Saves and servers that keep a mod list of their own: compare one with the draft, or
+    /// write the draft into it.
+    #[command(subcommand)]
+    Saves(SavesCommand),
 }
 
 #[derive(Subcommand)]
@@ -90,6 +97,24 @@ enum RuleKind {
     After,
     Before,
     Incompatible,
+}
+
+#[derive(Subcommand)]
+enum SavesCommand {
+    /// The saves and servers, newest first: path, kind, name, mode and modified time.
+    List,
+    /// One save's or server's mods, and how the draft differs: `added` would go in,
+    /// `removed` would go out, `not_installed` (active but not installed) stay out.
+    Read {
+        /// Its path, as `saves list` gives it, or a name no other save or server has.
+        target: String,
+    },
+    /// Write the draft's installed active mods, in order, into a save or server, as the app
+    /// does, after backing up its file. A server's Workshop items and maps follow its mods.
+    Write {
+        /// Its path, as `saves list` gives it, or a name no other save or server has.
+        target: String,
+    },
 }
 
 #[derive(Subcommand)]
@@ -391,6 +416,15 @@ fn tool_call(command: Command) -> Result<(&'static str, Map<String, Value>), Str
         Command::Log(command) => Ok(log_call(command)),
         Command::Workshop(command) => Ok(workshop_call(command)),
         Command::Rules(command) => Ok(rules_call(command)),
+        Command::Saves(command) => Ok(saves_call(command)),
+    }
+}
+
+fn saves_call(command: SavesCommand) -> (&'static str, Map<String, Value>) {
+    match command {
+        SavesCommand::List => ("save_lists", Map::new()),
+        SavesCommand::Read { target } => ("read_save_list", object(json!({ "target": target }))),
+        SavesCommand::Write { target } => ("write_save_list", object(json!({ "target": target }))),
     }
 }
 

@@ -193,6 +193,15 @@ impl GameAdapter for Zomboid {
         })
     }
 
+    /// The saves with a `mods.txt` of their own and the servers' `.ini`.
+    fn other_lists(&self, paths: &GamePaths) -> Vec<oxisort_core::OtherList> {
+        paths
+            .config_dir
+            .as_deref()
+            .map(crate::saves_and_servers::list)
+            .unwrap_or_default()
+    }
+
     fn write_other_list(
         &self,
         path: &Path,

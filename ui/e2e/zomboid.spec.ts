@@ -99,11 +99,37 @@ test("RimWorld has no saves or servers to save the list into", async ({ app }) =
 });
 
 test.describe("with a server list chosen in the dialog", () => {
-  test.use({ dialogFile: SERVER_INI });
+  const SAVE_LIST = `${USER_DIR}/Saves/Sandbox/Test save/mods.txt`;
+
+  test.use({
+    seedFiles: {
+      ...ZOMBOID_FILES,
+      [SAVE_LIST]: "VERSION = 1,\n\nmods\n{\n    mod = TestPzB,\n}\n",
+      // A hosted server's world: it has no list of its own, the server's plays.
+      [`${USER_DIR}/Saves/Multiplayer/test/map_t.bin`]: "map",
+    },
+  });
+
+  test("the picker shows what goes in and out, and Cancel writes nothing", async ({ app }) => {
+    await openZomboid(app);
+    const dialog = await pickList(app, "Save list into a save or server…", "Servers");
+    const saves = dialog.getByRole("region", { name: "Saves" }).getByTestId("other-list");
+    await expect(saves).toHaveCount(1);
+    await expect(saves).toContainText("Test save");
+    await expect(saves).toContainText("Sandbox");
+    await expect(dialog.getByTestId("history-added")).toContainText("Test PZ Workshop");
+    await expect(dialog.getByTestId("history-removed")).toContainText("Test PZ B");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    expect(await readFile(join(app.sandbox.root, SERVER_INI), "utf8")).toBe(
+      "Public=false\r\nMods=TestPzB;TestPzA\r\nMap=Muldraugh, KY\r\nWorkshopItems=\r\nPVP=true\r\n",
+    );
+  });
 
   test("the list is saved into the server, keeping its other keys", async ({ app }) => {
     await openZomboid(app);
-    await chooseMenuItem(app.page, "File", "Save list into a save or server…");
+    const dialog = await pickList(app, "Save list into a save or server…", "Servers");
+    await dialog.getByRole("button", { name: "Write the list" }).click();
     await expect
       .poll(() => readFile(join(app.sandbox.root, SERVER_INI), "utf8"))
       .toBe(
@@ -111,16 +137,35 @@ test.describe("with a server list chosen in the dialog", () => {
       );
   });
 
+  test("the list is saved into a save", async ({ app }) => {
+    await openZomboid(app);
+    const dialog = await pickList(app, "Save list into a save or server…", "Saves");
+    await expect(dialog.getByTestId("history-removed")).toContainText("Test PZ B");
+    await dialog.getByRole("button", { name: "Write the list" }).click();
+    await expect
+      .poll(() => readFile(join(app.sandbox.root, SAVE_LIST), "utf8"))
+      .toBe("VERSION = 1,\n\nmods\n{\n    mod = TestPzA,\n    mod = TestPzWs,\n}\n");
+  });
+
   test("the server's list loads like a save's", async ({ app }) => {
     await openZomboid(app);
-    await chooseMenuItem(app.page, "File", "Import from a save…");
+    const dialog = await pickList(app, "Import from a save…", "Servers");
+    await expect(dialog.getByTestId("history-added")).toContainText("Test PZ B");
+    await dialog.getByRole("button", { name: "Import" }).click();
     await expect.poll(() => listIds(app.page, "active")).toEqual(["TestPzB", "TestPzA"]);
   });
 });
 
+/** Opens the picker from the File menu and picks the only save or server of `group`. */
+async function pickList(app: App, item: string, group: "Saves" | "Servers") {
+  await chooseMenuItem(app.page, "File", item);
+  const dialog = app.page.getByRole("dialog");
+  await dialog.getByRole("region", { name: group }).getByTestId("other-list").click();
+  return dialog;
+}
+
 test.describe("with a server that names maps", () => {
   test.use({
-    dialogFile: SERVER_INI,
     seedFiles: {
       ...ZOMBOID_FILES,
       // The active Workshop mod brings a map; the inactive TestPzB's map leaves the server.
@@ -133,7 +178,8 @@ test.describe("with a server that names maps", () => {
 
   test("saving into the server updates its maps and names the unknown one", async ({ app }) => {
     await openZomboid(app);
-    await chooseMenuItem(app.page, "File", "Save list into a save or server…");
+    const dialog = await pickList(app, "Save list into a save or server…", "Servers");
+    await dialog.getByRole("button", { name: "Write the list" }).click();
     await expect
       .poll(() => readFile(join(app.sandbox.root, SERVER_INI), "utf8"))
       .toBe(

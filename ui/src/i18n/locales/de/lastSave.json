@@ -12,6 +12,21 @@
     "compare": "Liste mit dem letzten Speicherstand vergleichen",
     "help": "Markiert die aktiven Mods, die der letzte Speicherstand nicht enthält, und die inaktiven, die er enthält. Erfordert einen Spielstand."
   },
+  "picker": {
+    "importTitle": "Aus Spielstand oder Server importieren",
+    "saveTitle": "Liste in Spielstand oder Server speichern",
+    "importHelp": "Einen auswählen, um zu sehen, wie sich die Liste ändern würde. Erst beim Importieren ändert sich etwas.",
+    "saveHelp": "Einen auswählen, um zu sehen, welche Mods hinzukommen und welche wegfallen. Geschrieben wird erst nach dem Bestätigen, und die Datei wird vorher gesichert.",
+    "saves": "Spielstände",
+    "servers": "Server",
+    "loading": "Spielstände und Server werden gesucht…",
+    "empty": "Kein Spielstand und kein Server hat eine eigene Modliste.",
+    "reading": "Liste wird gelesen…",
+    "importChanges": "Änderungen an der Liste",
+    "saveChanges": "Änderungen an {{name}}",
+    "import": "Importieren",
+    "save": "Liste schreiben"
+  },
   "menu": {
     "import": "Aus einem Spielstand importieren…"
   },

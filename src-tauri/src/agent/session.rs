@@ -90,6 +90,9 @@ impl Session {
             name if super::workshop::TOOLS.contains(&name) => {
                 super::workshop::execute(&self.state, key, &self.drafts[key].active, name, args)
             }
+            name if super::saves::TOOLS.contains(&name) => {
+                super::saves::execute(&self.state, key, &self.drafts[key].active, name, args)
+            }
             _ => Err(invalid(format!("unknown tool: {name}"))),
         }
     }

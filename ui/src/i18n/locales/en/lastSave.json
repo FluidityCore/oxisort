@@ -12,6 +12,21 @@
     "compare": "Compare the list with the latest save",
     "help": "Marks the active mods the latest save doesn't have and the inactive ones it does. Needs a saved game."
   },
+  "picker": {
+    "importTitle": "Import from a save or server",
+    "saveTitle": "Save list into a save or server",
+    "importHelp": "Pick one to see how your list would change. Nothing changes until you import it.",
+    "saveHelp": "Pick one to see which mods go in and which go out. Nothing is written until you confirm, and its file is backed up first.",
+    "saves": "Saves",
+    "servers": "Servers",
+    "loading": "Looking for saves and servers…",
+    "empty": "No save or server has a mod list of its own.",
+    "reading": "Reading its list…",
+    "importChanges": "Changes to your list",
+    "saveChanges": "Changes to {{name}}",
+    "import": "Import",
+    "save": "Write the list"
+  },
   "menu": {
     "import": "Import from a save…"
   },

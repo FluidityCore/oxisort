@@ -95,6 +95,28 @@ incompatibilidad que solo aparece en su descripción.
 | `rules add <id> after\|before\|incompatible <otros…>` | `<id>` (un mod instalado) carga después o antes de cada uno de los otros, o no puede estar activo con ellos. Repetir una regla no la duplica. |
 | `rules remove <id> after\|before\|incompatible <otros…>` | Quita esas reglas. |
 
+### Partidas y servidores
+
+Las partidas y los servidores que guardan su propia lista de mods (en Project
+Zomboid, `Saves/<modo>/<partida>/mods.txt` y `Server/<nombre>.ini`), como
+«Guardar la lista en una partida o servidor…» e «Importar desde una partida…»
+de la app. `<partida>` es su ruta, tal como la da `saves list`, o un nombre que
+ninguna otra partida o servidor tiene. Solo se aceptan las que lista
+`saves list`: cualquier otro archivo se rechaza.
+
+| Comando | Qué hace |
+| --- | --- |
+| `saves list` | Partidas y servidores, el más reciente primero: `path`, `kind` (`Save` o `Server`), `name`, `mode` (el modo de la partida, con el nombre de su carpeta) y `modified` (segundos desde 1970). Las carpetas de `Saves/Multiplayer` no aparecen: no tienen lista propia y juegan la de su servidor. Vacío en juegos sin estas listas. |
+| `saves read <partida>` | Sus mods en orden (`mods`) y en qué difiere del borrador: `added`, los que entrarían al escribirlo, `removed`, los que saldrían, y `not_installed`, los activos del borrador que no están instalados y por eso no entrarían. Solo lectura. |
+| `saves write <partida>` | **Escribe el borrador** en la partida o el servidor, como la app: solo sus mods activos que están instalados, en su orden, después de copiar el archivo (`.bak`). En un servidor también pone al día `WorkshopItems=` y `Map=`. Devuelve lo que escribió: `added` y `removed`; `not_installed`, los activos que dejó fuera; y `unknown`, entradas que se conservaron y que ningún mod instalado aporta. No toca la lista del juego ni el borrador. |
+
+```sh
+# ¿Qué cambiaría en el servidor «servertest» si le paso el borrador?
+oxisort-cli --game zomboid saves list
+oxisort-cli --game zomboid saves read servertest
+oxisort-cli --game zomboid saves write servertest
+```
+
 ### Ejemplos
 
 ```sh
