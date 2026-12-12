@@ -2,7 +2,8 @@
 //! [`ScanIssue`] instead of stopping the scan.
 //!
 //! `~/Zomboid/mods/<folder>` holds one mod per folder. A Workshop item
-//! (`workshop/content/108600/<item>`) holds one or more under `mods/`.
+//! (`workshop/content/108600/<item>`) holds one or more under `mods/`, and
+//! so does each of the user's own uploads under `Contents/mods/`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -16,6 +17,7 @@ use oxisort_adapter_kit::scan::{failed as issue, folder_name, missing_manifest};
 use crate::game_id;
 use crate::layout::{self, Layout, MOD_INFO};
 use crate::modinfo::{ModInfo, parse_mod_info};
+use crate::paths::LOCAL_SOURCE;
 use crate::paths::{WORKSHOP_SOURCE, game_version};
 use crate::{versions, zombie_buddy};
 
@@ -28,7 +30,9 @@ struct Candidate<'a> {
 
 pub fn scan(paths: &GamePaths) -> ScanReport {
     let version = paths.config_dir.as_deref().and_then(game_version);
-    let (candidates, mut issues) = collect_candidates(&paths.mod_roots);
+    let (in_roots, mut issues) = collect_candidates(&paths.mod_roots);
+    let uploads = paths.config_dir.as_deref().map(own_uploads);
+    let candidates: Vec<Candidate> = uploads.into_iter().flatten().chain(in_roots).collect();
     let results: Vec<Result<Mod, ScanIssue>> = candidates
         .par_iter()
         .map(|candidate| scan_mod(candidate, version.as_deref()))
@@ -73,6 +77,25 @@ fn collect_candidates(roots: &[ModRoot]) -> (Vec<Candidate<'_>>, Vec<ScanIssue>)
         }
     }
     (candidates, issues)
+}
+
+/// The user's own Workshop uploads, `<user folder>/Workshop/<item>/Contents/mods/<folder>`,
+/// as local mods. The game looks there before subscribed items and `mods/`
+/// (`ZomboidFileSystem.getAllModFolders`, order `workshop,steam,mods`), so
+/// they come first and are the copy used when an id is also subscribed. An
+/// item without `Contents/mods` holds nothing yet, as for the game.
+fn own_uploads(user_dir: &Path) -> Vec<Candidate<'static>> {
+    let items = subfolders(&user_dir.join("Workshop")).unwrap_or_default();
+    items
+        .iter()
+        .filter_map(|item| subfolders(&item.join("Contents").join("mods")).ok())
+        .flatten()
+        .map(|dir| Candidate {
+            dir,
+            source: LOCAL_SOURCE,
+            workshop_id: None,
+        })
+        .collect()
 }
 
 /// Adds every mod of a Workshop item; an item without mods is an issue.

@@ -11,7 +11,8 @@ pub const STEAM_APP_ID: u32 = 108600;
 
 const GAME_FOLDER: &str = "ProjectZomboid";
 
-/// Label of `~/Zomboid/mods`, the user's local mods.
+/// Label of `~/Zomboid/mods`, the user's local mods, also given to their own
+/// Workshop uploads (`~/Zomboid/Workshop`).
 pub(crate) const LOCAL_SOURCE: &str = "local";
 pub(crate) const WORKSHOP_SOURCE: &str = "workshop";
 
