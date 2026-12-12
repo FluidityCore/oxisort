@@ -26,7 +26,12 @@
     "title_one": "Bu modun aboneliği iptal edilsin mi?",
     "title_other": "{{count}} modun aboneliği iptal edilsin mi?",
     "description": "Steam dosyalarını kaldıracak.",
-    "confirm": "Aboneliği iptal et"
+    "confirm": "Aboneliği iptal et",
+    "siblings_one": "Steam Workshop öğelerini bütünüyle kaldırır, bu yüzden bu diğer mod da kaldırılacak:",
+    "siblings_other": "Steam Workshop öğelerini bütünüyle kaldırır, bu yüzden bu {{count}} diğer mod da kaldırılacak:",
+    "inActiveList": "Etkin listede",
+    "acceptSiblings_one": "Bu modun da kaldırılacağını anlıyorum",
+    "acceptSiblings_other": "Bu {{count}} modun da kaldırılacağını anlıyorum"
   },
   "options": {
     "working": "Çalışıyor…",

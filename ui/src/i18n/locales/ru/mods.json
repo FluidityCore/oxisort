@@ -30,7 +30,16 @@
     "title_many": "Отписаться от {{count}} модов?",
     "title_other": "Отписаться от {{count}} мода?",
     "description": "Steam удалит их файлы.",
-    "confirm": "Отписаться"
+    "confirm": "Отписаться",
+    "siblings_one": "Steam удаляет элементы Workshop целиком, поэтому будет удалён и {{count}} другой мод:",
+    "siblings_few": "Steam удаляет элементы Workshop целиком, поэтому будут удалены и {{count}} других мода:",
+    "siblings_many": "Steam удаляет элементы Workshop целиком, поэтому будут удалены и {{count}} других модов:",
+    "siblings_other": "Steam удаляет элементы Workshop целиком, поэтому будут удалены и {{count}} другого мода:",
+    "inActiveList": "В списке активных",
+    "acceptSiblings_one": "Я понимаю, что {{count}} мод тоже будет удалён",
+    "acceptSiblings_few": "Я понимаю, что {{count}} мода тоже будут удалены",
+    "acceptSiblings_many": "Я понимаю, что {{count}} модов тоже будут удалены",
+    "acceptSiblings_other": "Я понимаю, что {{count}} мода тоже будут удалены"
   },
   "options": {
     "working": "Выполняется…",

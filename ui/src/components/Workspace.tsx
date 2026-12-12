@@ -271,7 +271,11 @@ export function Workspace(props: WorkspaceProps) {
         onClose={() => setNotesFor(null)}
       />
       <DeleteModsDialog deletion={deletion} mods={state.mods} />
-      <UnsubscribeModsDialog unsubscription={unsubscription} mods={state.mods} />
+      <UnsubscribeModsDialog
+        unsubscription={unsubscription}
+        mods={state.mods}
+        active={state.active}
+      />
       <ModOptionsDialog options={modOptions} mods={state.mods} />
       <CleanTexturesDialog run={textures} mods={state.mods} />
     </>

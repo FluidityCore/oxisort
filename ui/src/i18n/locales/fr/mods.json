@@ -28,7 +28,14 @@
     "title_many": "Se désabonner de {{count}} de mods ?",
     "title_other": "Se désabonner de {{count}} mods ?",
     "description": "Steam supprimera leurs fichiers.",
-    "confirm": "Se désabonner"
+    "confirm": "Se désabonner",
+    "siblings_one": "Steam supprime les éléments du Workshop en entier, donc cet autre mod sera aussi supprimé :",
+    "siblings_many": "Steam supprime les éléments du Workshop en entier, donc ces {{count}} autres mods seront aussi supprimés :",
+    "siblings_other": "Steam supprime les éléments du Workshop en entier, donc ces {{count}} autres mods seront aussi supprimés :",
+    "inActiveList": "Dans la liste active",
+    "acceptSiblings_one": "Je comprends que ce mod sera aussi supprimé",
+    "acceptSiblings_many": "Je comprends que ces {{count}} mods seront aussi supprimés",
+    "acceptSiblings_other": "Je comprends que ces {{count}} mods seront aussi supprimés"
   },
   "options": {
     "working": "Traitement en cours…",

@@ -24,7 +24,10 @@
   "unsubscribeDialog": {
     "title_other": "要取消訂閱 {{count}} 個模組嗎？",
     "description": "Steam 會移除這些模組的檔案。",
-    "confirm": "取消訂閱"
+    "confirm": "取消訂閱",
+    "siblings_other": "Steam 會移除整個 Workshop 項目，因此另外 {{count}} 個模組也會一併移除：",
+    "inActiveList": "在已啟用清單中",
+    "acceptSiblings_other": "我了解這 {{count}} 個模組也會一併移除"
   },
   "options": {
     "working": "處理中…",

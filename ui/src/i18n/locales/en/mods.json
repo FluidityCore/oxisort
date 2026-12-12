@@ -26,7 +26,12 @@
     "title_one": "Unsubscribe from this mod?",
     "title_other": "Unsubscribe from {{count}} mods?",
     "description": "Steam will remove their files.",
-    "confirm": "Unsubscribe"
+    "confirm": "Unsubscribe",
+    "siblings_one": "Steam removes whole Workshop items, so this other mod is removed too:",
+    "siblings_other": "Steam removes whole Workshop items, so these {{count}} other mods are removed too:",
+    "inActiveList": "In the active list",
+    "acceptSiblings_one": "I understand that this mod is removed too",
+    "acceptSiblings_other": "I understand that these {{count}} mods are removed too"
   },
   "options": {
     "working": "Working…",

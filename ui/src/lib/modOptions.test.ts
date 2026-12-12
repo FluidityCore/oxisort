@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { MOD_OPTIONS, itemOf, optionIds, workshopIdOf } from "./modOptions";
-import type { Mod } from "./types";
+import { MOD_OPTIONS, itemOf, optionIds, workshopIdOf, workshopSiblings } from "./modOptions";
+import type { Mod, ModsById } from "./types";
 
 function mod(id: string, source: string, item?: string): Mod {
   return {
@@ -62,5 +62,32 @@ test.describe("mod options", () => {
     expect(workshopIdOf(SHARED)).toBe("11");
     expect(workshopIdOf(PLAIN)).toBeNull();
     expect(workshopIdOf(mod("odd", "local", "../x"))).toBeNull();
+  });
+});
+
+test.describe("workshop siblings", () => {
+  // One Workshop item holding three mods, a local mod that declares the same item, and another item.
+  const IN_ITEM = ["view", "server", "camera"].map((id) => mod(id, "workshop", "30"));
+  const COPY = mod("copy", "local", "30");
+  const MODS: ModsById = Object.fromEntries(
+    [...IN_ITEM, COPY, SHARED, PLAIN].map((found) => [found.id.id, found]),
+  );
+
+  const siblings = (ids: string[]) => workshopSiblings(ids, MODS).map((found) => found.id.id);
+
+  test("are the other Workshop mods of the items being unsubscribed from", () => {
+    expect(siblings(["view"])).toEqual(["server", "camera"]);
+    expect(siblings(["view", "shared"])).toEqual(["server", "camera"]);
+  });
+
+  test("leave out the mods already picked", () => {
+    expect(siblings(["view", "camera"])).toEqual(["server"]);
+    expect(siblings(["view", "server", "camera"])).toEqual([]);
+  });
+
+  test("are none for an item with a single mod, or for a mod that isn't from the Workshop", () => {
+    expect(siblings(["shared"])).toEqual([]);
+    expect(siblings(["copy"])).toEqual([]);
+    expect(siblings(["plain", "ghost"])).toEqual([]);
   });
 });

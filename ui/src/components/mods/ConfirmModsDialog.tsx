@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -28,10 +29,20 @@ type ConfirmModsDialogProps = {
   description: string;
   confirmLabel: string;
   listTestId: string;
+  /** What else the action does, shown below the list. */
+  children?: ReactNode;
+  /** Whether the user may confirm yet; true unless given. */
+  canConfirm?: boolean;
 };
 
 /** Lists the mods of `action.pending` and asks before acting on them. */
-export function ConfirmModsDialog({ action, mods, ...text }: ConfirmModsDialogProps) {
+export function ConfirmModsDialog({
+  action,
+  mods,
+  children,
+  canConfirm = true,
+  ...text
+}: ConfirmModsDialogProps) {
   const { t } = useTranslation();
   const listed = modsOf(action.pending, mods);
   return (
@@ -48,9 +59,14 @@ export function ConfirmModsDialog({ action, mods, ...text }: ConfirmModsDialogPr
             </li>
           ))}
         </ul>
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => void action.confirm()}>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={!canConfirm}
+            onClick={() => void action.confirm()}
+          >
             {text.confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -24,7 +24,10 @@
   "unsubscribeDialog": {
     "title_other": "{{count}}個のMODの購読を解除しますか？",
     "description": "Steamがファイルを削除します。",
-    "confirm": "購読を解除"
+    "confirm": "購読を解除",
+    "siblings_other": "SteamはWorkshopアイテムを丸ごと削除するため、ほかの{{count}}個のMODも削除されます：",
+    "inActiveList": "アクティブリスト内",
+    "acceptSiblings_other": "これら{{count}}個のMODも削除されることを理解しました"
   },
   "options": {
     "working": "処理中…",
