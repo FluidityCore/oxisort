@@ -286,7 +286,9 @@
     "movedToBin": "{{count}} mods movidos para a lixeira",
     "deleteFailed": "Não foi possível excluir {{id}}: {{reason}}",
     "unsubscribing": "Cancelando a inscrição pela Steam…",
-    "unsubscribed": "Inscrição cancelada em {{count}} mods. A Steam os removerá em breve.",
+    "unsubscribed_one": "Inscrição cancelada em {{count}} mod. A Steam o removerá em breve.",
+    "unsubscribed_many": "Inscrição cancelada em {{count}} mods. A Steam os removerá em breve.",
+    "unsubscribed_other": "Inscrição cancelada em {{count}} mods. A Steam os removerá em breve.",
     "unsubscribeFailed": "Não foi possível cancelar a inscrição em {{id}}: {{reason}}",
     "noDependencies": "Nenhuma dependência inativa para ativar"
   },

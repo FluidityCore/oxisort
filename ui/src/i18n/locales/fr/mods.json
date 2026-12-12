@@ -286,7 +286,9 @@
     "movedToBin": "{{count}} mods déplacés dans la corbeille",
     "deleteFailed": "Impossible de supprimer {{id}} : {{reason}}",
     "unsubscribing": "Désabonnement via Steam…",
-    "unsubscribed": "Désabonné de {{count}} mods. Steam les supprimera sous peu.",
+    "unsubscribed_one": "Désabonné de {{count}} mod. Steam le supprimera sous peu.",
+    "unsubscribed_many": "Désabonné de {{count}} mods. Steam les supprimera sous peu.",
+    "unsubscribed_other": "Désabonné de {{count}} mods. Steam les supprimera sous peu.",
     "unsubscribeFailed": "Impossible de se désabonner de {{id}} : {{reason}}",
     "noDependencies": "Aucune dépendance inactive à activer"
   },

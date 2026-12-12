@@ -246,7 +246,7 @@
     "movedToBin": "{{count}}個のMODをゴミ箱に移動しました",
     "deleteFailed": "{{id}}を削除できませんでした：{{reason}}",
     "unsubscribing": "Steamで購読を解除中…",
-    "unsubscribed": "{{count}}個のMODの購読を解除しました。Steamがまもなく削除します。",
+    "unsubscribed_other": "{{count}}個のMODの購読を解除しました。Steamがまもなく削除します。",
     "unsubscribeFailed": "{{id}}の購読を解除できませんでした：{{reason}}",
     "noDependencies": "有効化する非アクティブな依存関係はありません"
   },

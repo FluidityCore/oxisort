@@ -172,7 +172,7 @@ test.describe("removing", () => {
     await dialog.getByTestId("acf-unsubscribe").click();
     await expect(app.page.getByTestId("unsubscribe-list")).toContainText("Test Workshop Mod");
     await app.page.getByRole("button", { name: "Unsubscribe", exact: true }).click();
-    await expect(app.page.getByText("Steam will remove them shortly")).toBeVisible();
+    await expect(app.page.getByText("Steam will remove it shortly")).toBeVisible();
     expect(await steamHelperArgs(app.sandbox)).toEqual([
       "--steam-unsubscribe",
       "294100",

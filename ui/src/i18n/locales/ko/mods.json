@@ -246,7 +246,7 @@
     "movedToBin": "모드 {{count}}개를 휴지통으로 이동했습니다",
     "deleteFailed": "{{id}}을(를) 삭제하지 못했습니다: {{reason}}",
     "unsubscribing": "Steam에서 구독 해제 중…",
-    "unsubscribed": "모드 {{count}}개의 구독을 해제했습니다. Steam이 곧 제거합니다.",
+    "unsubscribed_other": "모드 {{count}}개의 구독을 해제했습니다. Steam이 곧 제거합니다.",
     "unsubscribeFailed": "{{id}}의 구독을 해제하지 못했습니다: {{reason}}",
     "noDependencies": "활성화할 비활성 의존성이 없습니다"
   },

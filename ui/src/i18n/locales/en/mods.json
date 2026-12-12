@@ -266,7 +266,8 @@
     "movedToBin": "Moved {{count}} mods to the recycle bin",
     "deleteFailed": "Couldn't delete {{id}}: {{reason}}",
     "unsubscribing": "Unsubscribing through Steam…",
-    "unsubscribed": "Unsubscribed from {{count}} mods. Steam will remove them shortly.",
+    "unsubscribed_one": "Unsubscribed from {{count}} mod. Steam will remove it shortly.",
+    "unsubscribed_other": "Unsubscribed from {{count}} mods. Steam will remove them shortly.",
     "unsubscribeFailed": "Couldn't unsubscribe from {{id}}: {{reason}}",
     "noDependencies": "No inactive dependencies to activate"
   },

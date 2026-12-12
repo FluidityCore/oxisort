@@ -306,7 +306,10 @@
     "movedToBin": "В корзину перемещено модов: {{count}}",
     "deleteFailed": "Не удалось удалить {{id}}: {{reason}}",
     "unsubscribing": "Отписка через Steam…",
-    "unsubscribed": "Отписка выполнена, модов: {{count}}. Steam вскоре удалит их.",
+    "unsubscribed_one": "Отписка выполнена, модов: {{count}}. Steam вскоре удалит их.",
+    "unsubscribed_few": "Отписка выполнена, модов: {{count}}. Steam вскоре удалит их.",
+    "unsubscribed_many": "Отписка выполнена, модов: {{count}}. Steam вскоре удалит их.",
+    "unsubscribed_other": "Отписка выполнена, модов: {{count}}. Steam вскоре удалит их.",
     "unsubscribeFailed": "Не удалось отписаться от {{id}}: {{reason}}",
     "noDependencies": "Нет неактивных зависимостей для активации"
   },

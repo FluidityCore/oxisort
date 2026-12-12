@@ -4,12 +4,15 @@ import { toast } from "sonner";
 
 import { commands } from "@/bindings";
 import { describeError } from "@/lib/messages";
+import { workshopSiblings } from "@/lib/modOptions";
+import type { ModsById } from "@/lib/types";
 
 /**
  * Unsubscribes from Workshop mods after the user confirms: `request` opens the
- * dialog for those ids, `confirm` asks Steam, reports and calls `onUnsubscribed`.
+ * dialog for those ids, `confirm` asks Steam, reports and calls `onUnsubscribed`. The report
+ * counts the other mods of their Workshop items too, since Steam removes them as well.
  */
-export function useUnsubscribeMods(gameId: string, onUnsubscribed: () => void) {
+export function useUnsubscribeMods(gameId: string, mods: ModsById, onUnsubscribed: () => void) {
   const [pending, setPending] = useState<string[]>([]);
 
   const confirm = async () => {
@@ -23,8 +26,8 @@ export function useUnsubscribeMods(gameId: string, onUnsubscribed: () => void) {
       return;
     }
     const { unsubscribed, failed } = result.data;
-    if (unsubscribed.length > 0)
-      toast.success(t("mods.toast.unsubscribed", { count: unsubscribed.length }));
+    const leaving = unsubscribed.length + workshopSiblings(unsubscribed, mods).length;
+    if (unsubscribed.length > 0) toast.success(t("mods.toast.unsubscribed", { count: leaving }));
     for (const failure of failed)
       toast.error(
         t("mods.toast.unsubscribeFailed", { id: failure.mod_id, reason: failure.reason }),

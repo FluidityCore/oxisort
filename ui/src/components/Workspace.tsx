@@ -117,7 +117,7 @@ export function Workspace(props: WorkspaceProps) {
   const deletion = useDeleteMods(gameId, onModsRemoved);
   const keys = useListKeyActions(state, dispatch, deletion.request);
   const git = useGitMods(gameId, state.scan, onModsRemoved);
-  const unsubscription = useUnsubscribeMods(gameId, onModsRemoved);
+  const unsubscription = useUnsubscribeMods(gameId, state.mods, onModsRemoved);
   const modOptions = useModOptions(gameId, state.scan, state.mods, steamcmd, onModsRemoved);
   const editor = useOpenInEditor(gameId);
   const openFolder = async (id: string) => {
@@ -276,7 +276,7 @@ export function Workspace(props: WorkspaceProps) {
         mods={state.mods}
         active={state.active}
       />
-      <ModOptionsDialog options={modOptions} mods={state.mods} />
+      <ModOptionsDialog options={modOptions} mods={state.mods} active={state.active} />
       <CleanTexturesDialog run={textures} mods={state.mods} />
     </>
   );

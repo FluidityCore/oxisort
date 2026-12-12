@@ -47,7 +47,9 @@ test.describe("when Steam unsubscribes", () => {
     await expect(app.page.getByTestId("unsubscribe-list")).toHaveCount(0);
 
     await unsubscribe(app, WORKSHOP);
-    await expect(app.page.getByText("Steam will remove them shortly")).toBeVisible();
+    await expect(
+      app.page.getByText("Unsubscribed from 1 mod. Steam will remove it shortly."),
+    ).toBeVisible();
     expect(await steamHelperArgs(app.sandbox)).toEqual([
       "--steam-unsubscribe",
       "294100",
@@ -141,7 +143,30 @@ test.describe("with a Workshop item that holds several mods", () => {
       .getByRole("checkbox", { name: "I understand that these 2 mods are removed too" })
       .check();
     await confirm.click();
-    await expect(page.getByText("Steam will remove them shortly")).toBeVisible();
+    await expect(
+      page.getByText("Unsubscribed from 3 mods. Steam will remove them shortly."),
+    ).toBeVisible();
     expect(await steamHelperArgs(app.sandbox)).toEqual(["--steam-unsubscribe", "108600", PZ_ITEM]);
   });
+
+  for (const [option, confirmLabel] of [
+    ["Delete and unsubscribe…", "Delete and unsubscribe"],
+    ["Convert to local…", "Convert"],
+  ]) {
+    test(`${option} names the other mods that leave with the item too`, async ({ app }) => {
+      const page = app.page;
+      await openZomboid(app);
+      await openMenu(app, "TestPzView");
+      await menuItem(app, "Delete and convert").click();
+      await page.getByRole("menuitem", { name: option, exact: true }).click();
+      const dialog = page.getByRole("alertdialog");
+      await expect(dialog.getByTestId("unsubscribe-siblings").locator("li")).toHaveCount(2);
+      const confirm = dialog.getByRole("button", { name: confirmLabel, exact: true });
+      await expect(confirm).toBeDisabled();
+      await dialog
+        .getByRole("checkbox", { name: "I understand that these 2 mods are removed too" })
+        .check();
+      await expect(confirm).toBeEnabled();
+    });
+  }
 });
