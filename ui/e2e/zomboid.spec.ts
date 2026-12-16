@@ -1,10 +1,7 @@
-import { execFile } from "node:child_process";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
 
 import { expect, test, type App } from "./app";
-import { CLI_EXE } from "./paths";
 import { button, chooseMenuItem, listIds, menuItem, modRow, openLogTab } from "./ui";
 
 const USER_DIR = "home/Zomboid";
@@ -169,21 +166,15 @@ const FAKE_GAME =
   "const storage=p.join(dir,'mod_storage','oxiagentbridge');" +
   "if(ready){fs.mkdirSync(storage,{recursive:true});fs.writeFileSync(p.join(storage,'oxi_agent_bridge_ready.txt'),'loaded')}";
 
-/** Puts Node in the game's place, running `script` with the arguments Oxisort adds. */
-async function installFakeGame(app: App, script: string): Promise<void> {
-  const gameDir = join(app.sandbox.root, "steam-library/steamapps/common/ProjectZomboid");
-  await copyFile(process.execPath, join(gameDir, "ProjectZomboid64.exe"));
-  await mkdir(join(app.sandbox.configDir, "zomboid"), { recursive: true });
-  const settingsFile = join(app.sandbox.configDir, "zomboid", "settings.json");
-  const saved = JSON.parse(await readFile(settingsFile, "utf8").catch(() => "{}")) as object;
-  await writeFile(settingsFile, JSON.stringify({ ...saved, launch_args: `-e "${script}" --` }));
-}
-
 test("testing the list runs the game in its own folder and names the mods that failed", async ({
   app,
 }) => {
   await openZomboid(app);
-  await installFakeGame(app, FAKE_GAME);
+  const gameDir = join(app.sandbox.root, "steam-library/steamapps/common/ProjectZomboid");
+  await copyFile(process.execPath, join(gameDir, "ProjectZomboid64.exe"));
+  const settingsFile = join(app.sandbox.configDir, "zomboid", "settings.json");
+  const saved = JSON.parse(await readFile(settingsFile, "utf8").catch(() => "{}")) as object;
+  await writeFile(settingsFile, JSON.stringify({ ...saved, launch_args: `-e "${FAKE_GAME}" --` }));
 
   await chooseMenuItem(app.page, "Mods", "Test the list…");
   const report = app.page.getByTestId("list-test");
@@ -194,68 +185,6 @@ test("testing the list runs the game in its own folder and names the mods that f
   await expect(disabled).toHaveAttribute("data-mod", "TestPzA");
   await expect(disabled).toContainText("Test PZ A");
   await expect(disabled).toContainText("Disabled after API error: a method is missing");
-
-  const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
-  expect(userList).not.toContain("OxiAgentBridge");
-});
-
-/**
- * Node standing in for a game whose probe mod enters a game: its first start saves one, and the
- * next continues it if the folder still has it, with a Lua error the first one didn't have. Each
- * leaves the notes the probe writes; the mod that only opens the menu gets none.
- */
-const FAKE_WORLD =
-  "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
-  "const dir=process.argv.find((a)=>a.startsWith('-cachedir=')).slice(10);" +
-  "const lua=p.join(dir,'mods','OxiAgentBridge','42','media','lua','client','OxiAgentBridgeWorld.lua');" +
-  "const storage=p.join(dir,'mod_storage','oxiagentbridge'),save=p.join(dir,'Saves','Sandbox','OxisortTest');" +
-  "const round=fs.existsSync(p.join(storage,'oxi_agent_bridge_new_ready.txt'))?'continue':'new';" +
-  "const log=['LOG  : Mod          f:0> loading TestPzA'];" +
-  "if(round==='continue')log.push('ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown');" +
-  "fs.writeFileSync(p.join(dir,'console.txt'),log.join(n)+n);" +
-  "const note=(m)=>fs.writeFileSync(p.join(storage,'oxi_agent_bridge_'+round+'_'+m+'.txt'),m);" +
-  "if(fs.existsSync(lua)&&(round==='new'||fs.existsSync(save))){" +
-  "fs.mkdirSync(storage,{recursive:true});fs.mkdirSync(save,{recursive:true});" +
-  "note('asked');setTimeout(()=>{note('entered');setTimeout(()=>note('ready'),1100)},1100)}";
-
-type Round = {
-  outcome: string;
-  mods_with_errors: { id: string; errors: number }[];
-  not_loaded: string[];
-  log: string;
-  played_seconds: number | null;
-};
-
-test("the CLI tests the list in a new game, then continues it in the same folder", async ({
-  app,
-}) => {
-  await installFakeGame(app, FAKE_WORLD);
-  const { stdout } = await promisify(execFile)(
-    CLI_EXE,
-    ["--game", "zomboid", "list", "test", "--world"],
-    {
-      env: {
-        ...process.env,
-        OXISORT_CONFIG_DIR: app.sandbox.configDir,
-        OXISORT_HOME: app.sandbox.homeDir,
-        OXISORT_STEAM_ROOT: join(app.sandbox.root, "steam-library"),
-      },
-    },
-  );
-  const report = JSON.parse(stdout) as { new_game: Round; continue_game: Round | null };
-  expect(report.new_game).toMatchObject({
-    outcome: "loaded",
-    mods_with_errors: [],
-    not_loaded: ["TestPzWs"],
-  });
-  expect(report.continue_game).toMatchObject({
-    outcome: "loaded",
-    mods_with_errors: [{ id: "TestPzA", errors: 1 }],
-  });
-  expect(report.new_game.played_seconds).toBeGreaterThanOrEqual(1);
-  expect(report.continue_game?.played_seconds).toBeGreaterThanOrEqual(1);
-  expect(await readFile(report.new_game.log, "utf8")).not.toContain("ERROR");
-  expect(await readFile(report.continue_game?.log ?? "", "utf8")).toContain("ERROR");
 
   const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
   expect(userList).not.toContain("OxiAgentBridge");

@@ -2,10 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
+use oxisort_core::WorldProbe;
 use oxisort_core::{
     AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
     ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
-    Tier, WorldProbe,
+    Tier,
 };
 
 use crate::{
