@@ -28,6 +28,7 @@ const NO_RULES: LogMatcher = {
   knownIssues: [],
   errorLevel: null,
   warningLevel: null,
+  modFolders: [],
 };
 const NO_PATTERNS: LogRules = {
   key_conflicts: [],

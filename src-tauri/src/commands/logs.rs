@@ -34,6 +34,10 @@ pub struct LogRules {
     /// Lines at error level when the game marks levels itself; else the generic words.
     pub error_level: Option<String>,
     pub warning_level: Option<String>,
+    /// Paths whose `folder` group ends a mod's folder path (`GameAdapter::log_mod_folders`).
+    // `default` keeps it optional in the UI's rule literals (tests, fallbacks).
+    #[serde(default)]
+    pub mod_folders: Vec<String>,
 }
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -68,7 +72,8 @@ pub async fn read_log(
 #[tauri::command]
 #[specta::specta]
 pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules, CommandError> {
-    let rules = state.adapter(&game_id)?.log_rules();
+    let adapter = state.adapter(&game_id)?;
+    let rules = adapter.log_rules();
     let owned = |patterns: &[&str]| patterns.iter().map(|pattern| (*pattern).into()).collect();
     Ok(LogRules {
         key_conflicts: owned(rules.key_conflicts),
@@ -83,6 +88,7 @@ pub fn log_rules(state: State<'_, AppState>, game_id: String) -> Result<LogRules
             .collect(),
         error_level: rules.error_level.map(String::from),
         warning_level: rules.warning_level.map(String::from),
+        mod_folders: owned(adapter.log_mod_folders()),
     })
 }
 

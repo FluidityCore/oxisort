@@ -342,6 +342,12 @@ pub trait GameAdapter: Send + Sync {
     fn log_rules(&self) -> LogRules {
         LogRules::default()
     }
+    /// Paths the game's logs write relative to another folder, as
+    /// case-insensitive regular expressions: their `folder` group is the end
+    /// of a mod's folder path, so a line holding one names that mod.
+    fn log_mod_folders(&self) -> &'static [&'static str] {
+        &[]
+    }
     /// Folder holding the game's saved games, if known.
     fn saves_dir(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None

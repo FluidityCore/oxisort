@@ -7,6 +7,7 @@ import { entryRows, exportEntries, revealEntryLine, type LogExpansion } from "@/
 import type { ModsById } from "@/lib/types";
 
 const GROUP_KEY = "oxisort.logGroupRepeated";
+const NO_FOLDER_PATTERNS: RegExp[] = [];
 
 function savedGrouping(): boolean {
   try {
@@ -21,14 +22,16 @@ export function useLogEntries(
   mods: ModsById,
   previous: Set<string> | null,
   firstLine = 1,
+  modFolders = NO_FOLDER_PATTERNS,
 ) {
   const [grouped, setGrouped] = useState(savedGrouping);
   const index = useMemo(
     () =>
       indexLogMods(
         Object.values(mods).map((mod) => ({ id: mod.id.id, name: mod.name, path: mod.path })),
+        modFolders,
       ),
-    [mods],
+    [mods, modFolders],
   );
   const attributed = useMemo(
     () => attributeEntries(collectEntries(lines, firstLine), index),

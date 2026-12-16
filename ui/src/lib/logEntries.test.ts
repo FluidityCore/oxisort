@@ -135,6 +135,41 @@ test("a line that names a mod's folder is attributed to the mod", () => {
   ]);
 });
 
+test("a path the game writes relative to its folder names the mod whose folder ends with it", () => {
+  const { modFolders } = compileRules({
+    key_conflicts: [],
+    mod_problems: [],
+    known_issues: [],
+    mod_folders: [String.raw`(?:\.\.[\\/]|\$BASE[\\/])(?<folder>Modules[\\/][^\\/]+)[\\/]`],
+  });
+  const index = indexLogMods(
+    [
+      {
+        id: "test.module",
+        name: "Test Module",
+        path: String.raw`D:\Games\Game\Modules\TestFolder`,
+      },
+      { id: "test.workshop", name: "Workshop Module", path: "D:/Steam/content/1/1000000001" },
+    ],
+    modFolders,
+  );
+  const source = attributeEntries(
+    entries(
+      String.raw`Error: could not find ..\..\Modules\TestFolder\bin\Win64_Shipping_Client\Test.dll`,
+      "Error: loading $BASE/Modules/testfolder/SubModule.xml",
+      String.raw`Error: opening ..\..\Modules\TestFolder2/ModuleData/test.xml`,
+      String.raw`Error: Modules\TestFolder\test.xml is missing`,
+    ),
+    index,
+  );
+  expect(source.entries.map((entry) => entry.modIds)).toEqual([
+    ["test.module"],
+    ["test.module"],
+    [],
+    [],
+  ]);
+});
+
 test("numeric mod labels are attributed without treating clocks or addresses as mods", () => {
   const source = attributeEntries(
     entries(

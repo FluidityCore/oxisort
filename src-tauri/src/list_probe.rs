@@ -799,7 +799,7 @@ fn matcher(game: &ProbeGame) -> Matcher {
             path: found.path.clone(),
         })
         .collect();
-    Matcher::new(&game.adapter.log_rules(), &mods)
+    Matcher::new(&game.adapter.log_rules(), &mods).with_mod_folders(game.adapter.log_mod_folders())
 }
 
 fn file_error(path: &Path, error: std::io::Error) -> CommandError {

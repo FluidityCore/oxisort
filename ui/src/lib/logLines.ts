@@ -48,6 +48,8 @@ export type LogMatcher = {
   /** The game's own level patterns; null keeps the generic words. */
   errorLevel: RegExp | null;
   warningLevel: RegExp | null;
+  /** Paths whose `folder` group ends a mod's folder path, e.g. `..\..\Modules\<folder>\`. */
+  modFolders: RegExp[];
 };
 
 // Generic patterns shared by Unity and .NET logs; no game-specific wording.
@@ -67,6 +69,7 @@ export function compileRules(rules: LogRules): LogMatcher {
     })),
     errorLevel: rules.error_level ? new RegExp(rules.error_level, "i") : null,
     warningLevel: rules.warning_level ? new RegExp(rules.warning_level, "i") : null,
+    modFolders: (rules.mod_folders ?? []).map((pattern) => new RegExp(pattern, "gi")),
   };
 }
 

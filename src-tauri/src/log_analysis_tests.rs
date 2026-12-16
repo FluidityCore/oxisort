@@ -106,6 +106,41 @@ Error: D:/Steam/workshop/content/1/10000000012/Assets.zip is not this mod
     );
 }
 
+/// `rgl_log` lines (game v1.4.8) that name a module by its folder from the
+/// executable's folder or the game's, with fake folders.
+const BANNERLORD_FOLDERS_LOG: &str = r"[21:25:55.224] Couldn't find .dll: ..\..\Modules\TestFolder\bin\Win64_Shipping_Client\Test.dll
+[21:25:55.264] opening ..\..\Modules\testfolder/ModuleData/test_data.xml
+[20:51:57.414] Loading xml file: $BASE/Modules/TestFolder/SubModule.xml.
+[21:25:55.265] opening ..\..\Modules\TestFolder2/ModuleData/test_data.xml
+[21:25:55.266] Error: Modules\TestFolder\test.xml is missing
+";
+
+#[test]
+fn bannerlord_relative_module_paths_name_the_module_in_that_folder() {
+    let adapter = oxisort_bannerlord::Bannerlord;
+    let mods = [
+        LogMod {
+            id: "test.module".into(),
+            name: "Test Module".into(),
+            path: r"D:\Steam\steamapps\common\Mount & Blade II Bannerlord\Modules\TestFolder"
+                .into(),
+        },
+        LogMod {
+            id: "test.workshop".into(),
+            name: "Workshop Module".into(),
+            path: "D:/Steam/steamapps/workshop/content/261550/1000000001".into(),
+        },
+    ];
+    let plain = Matcher::new(&adapter.log_rules(), &mods);
+    let unnamed = entries(BANNERLORD_FOLDERS_LOG, 1, &plain);
+    assert!(unnamed.iter().all(|entry| entry.mods.is_empty()));
+    let matcher = plain.with_mod_folders(adapter.log_mod_folders());
+    let found = entries(BANNERLORD_FOLDERS_LOG, 1, &matcher);
+    let named: Vec<&[String]> = found.iter().map(|entry| entry.mods.as_slice()).collect();
+    let module = ["test.module".to_string()];
+    assert_eq!(named, [&module[..], &module, &module, &[], &[]]);
+}
+
 #[test]
 fn repeated_messages_are_grouped_and_known_problems_count_whatever_their_wording() {
     let problems = problems(&parsed());

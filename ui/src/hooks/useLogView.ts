@@ -65,7 +65,7 @@ function useLogData(gameId: string, mods: ModsById, initialFile?: string) {
     content?.first_line ?? 1,
   );
   const comparison = useLogComparison(gameId, files, name, matcher);
-  const entries = useLogEntries(lines, mods, comparison.previous, firstLine);
+  const entries = useLogEntries(lines, mods, comparison.previous, firstLine, matcher?.modFolders);
   return { ...logs, ...entries, content, name, stats, append, comparison, total: lines.length };
 }
 

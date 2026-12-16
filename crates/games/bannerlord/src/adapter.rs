@@ -129,6 +129,13 @@ impl GameAdapter for Bannerlord {
         }
     }
 
+    /// Module folders as `rgl_log` writes them (v1.4.8): from the executable's
+    /// folder, `..\..\Modules\<folder>\bin\…` (`Loading assembly:`, `opening`,
+    /// `Couldn't find .dll:`), or from the game's, `$BASE/Modules/<folder>/…`.
+    fn log_mod_folders(&self) -> &'static [&'static str] {
+        &[r"(?:\.\.[\\/]|\$BASE[\\/])(?<folder>Modules[\\/][^\\/]+)[\\/]"]
+    }
+
     fn detect_paths(&self) -> Result<GamePaths, AdapterError> {
         paths::detect()
     }

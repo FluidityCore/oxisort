@@ -109,7 +109,8 @@ fn load(
             })
             .collect()
     })?;
-    let matcher = Matcher::new(&adapter.log_rules(), &mods);
+    let matcher =
+        Matcher::new(&adapter.log_rules(), &mods).with_mod_folders(adapter.log_mod_folders());
     let entries = log_analysis::entries(&content.text, content.first_line, &matcher);
     Ok((name, content.truncated, entries))
 }
