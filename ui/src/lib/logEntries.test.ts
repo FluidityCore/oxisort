@@ -124,6 +124,18 @@ test("numeric mod labels are attributed without treating clocks or addresses as 
   expect(source.errors.map((mod) => mod.name)).toEqual(["1-2-3 Tools", "Other Tool"]);
 });
 
+test("a date and time at the start of a line is not a mod label", () => {
+  const source = attributeEntries(
+    entries(
+      "[2026-11-17T20:37:57.8768972-05:00] [Test.Source] [ERR]: failed",
+      "[2026-11-17 20:37:57Z] Error: failed",
+      "[18-11-26 09:20:03.000] ERROR: failed",
+    ),
+    MODS,
+  );
+  expect(source.errors).toEqual([]);
+});
+
 test("known issue patterns are case-insensitive and match folded traces", () => {
   const source = entries(
     "Error: failed",

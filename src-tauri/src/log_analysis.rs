@@ -236,11 +236,15 @@ fn contains_word(text: &str, word: &str) -> bool {
     })
 }
 
-/// The `[Label]` a line starts with (after an optional `[time]`), unless it's a time or address.
+/// The `[Label]` a line starts with (after an optional `[time]`), unless it's
+/// a time, a date and time, or an address.
 fn label_of(text: &str) -> Option<&str> {
     let label = Regex::new(r"^(?:\[\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]\s*)?\[([^\]]+)\]").ok()?;
     let found = label.captures(text)?.get(1)?.as_str();
-    let noise = Regex::new(r"(?i)^(?:\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?|0x[\da-f]+)$").ok()?;
+    let noise = Regex::new(
+        r"(?i)^(?:(?:\d{2,4}-\d{2}-\d{2}[T ])?\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?|0x[\da-f]+)$",
+    )
+    .ok()?;
     (!noise.is_match(found)).then_some(found)
 }
 

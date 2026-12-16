@@ -72,6 +72,28 @@ test("the log viewer reads rgl_log and explains a data conflict between mods", a
   ).toBeVisible();
 });
 
+test.describe("with a mod's log in Configs/ModLogs", () => {
+  const MOD_LOG = "testlib20261117.txt";
+  test.use({
+    seedFiles: {
+      ...BANNERLORD_FILES,
+      [`home/Documents/Mount and Blade II Bannerlord/Configs/ModLogs/${MOD_LOG}`]:
+        "[2026-11-17T20:37:41.7774270-05:00] [Test.Library.SubModule] [INF]: Loading implementations...\r\n" +
+        "[2026-11-17T20:37:57.8768972-05:00] [Test.Library.SubModule] [ERR]: test implementation failed to load\r\n" +
+        "[2026-11-17T20:37:58.2056178-05:00] [Test.Library.SubModule] [WRN]: test prefab replaced\r\n",
+    },
+  });
+
+  test("the log viewer opens it and reads the level each line is tagged with", async ({ app }) => {
+    await openBannerlord(app);
+    await openLogTab(app.page);
+    await app.page.getByLabel("Log file").selectOption(MOD_LOG);
+    await expect(app.page.getByTestId("log-view")).toContainText("test implementation failed");
+    await expect(app.page.getByTestId("log-stat-error").locator("span").last()).toHaveText("1");
+    await expect(app.page.getByTestId("log-stat-warning").locator("span").last()).toHaveText("1");
+  });
+});
+
 /**
  * Node standing in for the game: in `rgl_log_<pid>.txt`, next to the seeded log, it repeats its
  * arguments, finds the Native and TestModule folders (not SandBoxCore) and logs a data conflict;

@@ -206,3 +206,47 @@ fn bannerlord_rules_flag_data_conflicts_and_missing_references() {
     assert_eq!(known, [(1, "duplicate_def"), (2, "cross_reference")]);
     assert!(!entries[2].mod_problem);
 }
+
+/// Lines shaped like Bannerlord's `Configs/ModLogs/*.txt`, with fake sources and messages:
+/// an `[ERR]` line can be empty, its exception following at `[INF]`.
+const BANNERLORD_MOD_LOG: &str = r#"[2026-11-17T20:37:41.7774270-05:00] [Test.Library.SubModule] [INF]: Loading implementations...
+[2026-11-17T20:37:57.8768972-05:00] [Test.Library.SubModule] [ERR]: test implementation failed
+[2026-11-17T20:37:59.9402052-05:00] [Test.Library.Trace] [ERR]:
+[2026-11-17T20:37:59.9402052-05:00] [Test.Library.Trace] [INF]: System.NotSupportedException: test member
+   at Test.Library.Loader.Load()
+[2026-11-17T20:37:58.2056178-05:00] [Test.Library.SubModule] [WRN]: test prefab replaced
+[2026-11-17T20:37:58.2299825-05:00] [Test.Library.SubModule] [DBG]: test patch applied
+"#;
+
+#[test]
+fn bannerlord_rules_read_the_level_mod_logs_tag_each_line_with() {
+    let rules = oxisort_bannerlord::Bannerlord.log_rules();
+    let matcher = Matcher::new(&rules, &[]);
+    let mod_log = entries(BANNERLORD_MOD_LOG, 1, &matcher);
+    let levels: Vec<(u64, Level)> = mod_log
+        .iter()
+        .map(|entry| (entry.line, entry.level))
+        .collect();
+    assert_eq!(
+        levels,
+        [
+            (1, Level::Info),
+            (2, Level::Error),
+            (3, Level::Error),
+            (4, Level::Error),
+            (6, Level::Warning),
+            (7, Level::Info)
+        ]
+    );
+    assert_eq!(mod_log[3].trace, ["   at Test.Library.Loader.Load()"]);
+    // The date and time each line starts with isn't a mod's `[Label]`.
+    assert!(mod_log.iter().all(|entry| entry.mods.is_empty()));
+    // `rgl_log` lines keep the generic words.
+    let rgl = entries(
+        "[12:00:00.000] Error: test\n[12:00:01.000] Warning: test\n",
+        1,
+        &matcher,
+    );
+    let rgl_levels: Vec<Level> = rgl.iter().map(|entry| entry.level).collect();
+    assert_eq!(rgl_levels, [Level::Error, Level::Warning]);
+}

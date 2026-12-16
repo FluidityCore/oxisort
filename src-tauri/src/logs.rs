@@ -524,4 +524,36 @@ mod tests {
         );
         let _ = fs::remove_dir_all(dir);
     }
+
+    /// Bannerlord's `rgl_log` folder and `Configs/ModLogs`, with fake contents.
+    #[test]
+    fn bannerlord_lists_mod_logs_beside_its_own() {
+        let dir = temp_dir("bannerlord");
+        let configs = dir.join("Configs");
+        let mod_logs = configs.join("ModLogs");
+        fs::create_dir_all(mod_logs.join("old")).expect("create ModLogs");
+        write(&dir, "rgl_log_1234.txt", b"[12:00:00.000] game", 10);
+        write(&mod_logs, "testlib20261117.txt", b"a library's log", 100);
+        write(&mod_logs, "TestMod20261008.log", b"a mod's log", 1000);
+        write(&mod_logs, "settings.json", b"{}", 1);
+        write(&mod_logs.join("old"), "testlib20261001.txt", b"older", 1);
+        let paths = oxisort_bannerlord::paths_for_game(dir.join("game"), Some(configs));
+        let logs = LogDir {
+            extensions: oxisort_bannerlord::Bannerlord.log_extensions(),
+            archived: oxisort_bannerlord::Bannerlord.archived_logs(&paths),
+            ..log_dir(&dir)
+        };
+        let names: Vec<String> = list(&logs).into_iter().map(|log| log.name).collect();
+        assert_eq!(
+            names,
+            [
+                "rgl_log_1234.txt",
+                "testlib20261117.txt",
+                "TestMod20261008.log"
+            ]
+        );
+        let text = read(&logs, "TestMod20261008.log").expect("a mod log is readable");
+        assert_eq!(text.text, "a mod's log");
+        let _ = fs::remove_dir_all(dir);
+    }
 }

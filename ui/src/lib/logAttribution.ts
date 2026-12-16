@@ -47,13 +47,17 @@ export function indexLogMods(mods: LogMod[]): ModIndex {
   return { aliases, pattern };
 }
 
+/** A `[...]` that is a clock time, a date and time, or an address rather than a mod's label. */
+const NOT_A_LABEL =
+  /^(?:(?:\d{2,4}-\d{2}-\d{2}[T ])?\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?|0x[\da-f]+)$/i;
+
 function entryMods(entry: LogEntry, index: ModIndex): Map<string, LogMod> {
   const found = new Map<string, LogMod>();
   for (const match of entry.lower.matchAll(index.pattern ?? /$^/g)) {
     for (const mod of index.aliases.get(match[0]) ?? []) found.set(mod.id, mod);
   }
   const label = /^(?:\[\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\]\s*)?\[([^\]]+)\]/.exec(entry.text)?.[1];
-  if (label && !/^(?:\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?|0x[\da-f]+)$/i.test(label)) {
+  if (label && !NOT_A_LABEL.test(label)) {
     const known = index.aliases.get(label.toLowerCase());
     if (known) for (const mod of known) found.set(mod.id, mod);
     else
