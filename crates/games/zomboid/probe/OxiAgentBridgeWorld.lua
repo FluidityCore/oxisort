@@ -1,0 +1,63 @@
+-- Oxi Agent Bridge by BMarin2003, contributed to Oxisort (GPL-3.0).
+-- Oxisort loads this file instead of OxiAgentBridge.lua when it tests a mod
+-- list inside a game. The first start makes a new game and plays it for a few
+-- seconds; the second one, in the same folder, continues that save. Each leaves
+-- notes for Oxisort and closes the game, which saves it.
+local SAVE = "OxisortTest"
+local SECONDS = 20
+
+-- The first start's last note says whether there is a save to continue.
+local round = "new"
+local saved = getFileReader("oxi_agent_bridge_new_ready.txt", false)
+if saved then
+    saved:close()
+    round = "continue"
+end
+
+local function note(moment, text)
+    local writer = getFileWriter("oxi_agent_bridge_" .. round .. "_" .. moment .. ".txt", true, false)
+    writer:write(text .. "\n")
+    writer:close()
+end
+
+local function newGame()
+    -- Without it the save's mods.txt is empty, and continuing it reloads Lua without any mod.
+    ActiveMods.getById("currentGame"):copyFrom(ActiveMods.getById("default"))
+    MainScreen.instance:setDefaultSandboxVars()
+    getWorld():setGameMode(GameMode.SANDBOX)
+    getWorld():setMap("DEFAULT")
+    MapSpawnSelect.instance:useDefaultSpawnRegion()
+    getWorld():setWorld(SAVE)
+    createWorld(SAVE)
+    GameWindow.doRenderEvent(false)
+    forceChangeState(LoadingQueueState.new())
+end
+
+-- From here on Oxisort clicks the window: once loaded, the game waits for it.
+local function enterGame()
+    note("asked", SAVE)
+    if round == "new" then
+        newGame()
+    else
+        MainScreen.continueLatestSave("Sandbox", SAVE)
+    end
+end
+
+local function playAndQuit()
+    note("entered", SAVE)
+    local start = getTimestamp()
+    local ticks = 0
+    local done = false
+    Events.OnTick.Add(function()
+        ticks = ticks + 1
+        if done or getTimestamp() - start < SECONDS then return end
+        done = true
+        local player = getPlayer()
+        local where = player and math.floor(player:getX()) .. "," .. math.floor(player:getY()) or "nowhere"
+        note("ready", ticks .. " ticks, player at " .. where)
+        getCore():quitToDesktop()
+    end)
+end
+
+Events.OnMainMenuEnter.Add(enterGame)
+Events.OnGameStart.Add(playAndQuit)

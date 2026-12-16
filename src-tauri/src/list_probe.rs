@@ -3,10 +3,14 @@
 //! mods failed. A game with a probe mod runs with its own data in a throwaway
 //! folder and closes itself; one without runs with its own folders, the list on
 //! the command line, and Oxisort closes it once its log shows the end.
+//!
+//! A game whose probe mod can enter a game is also tested past its menu
+//! ([`run_world`]): it plays a new game, then starts again and continues it.
 
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
@@ -15,7 +19,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{
     GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, ProbeLog, ProbeMod,
-    ProbeReady, ProbeWindows,
+    ProbeReady, ProbeWindows, WorldProbe, WorldRound,
 };
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
@@ -109,6 +113,23 @@ pub struct ProbeReport {
     pub dialog: Option<String>,
 }
 
+/// What testing a list inside a game found, one report per start of the game.
+#[derive(Debug, Serialize)]
+pub struct WorldReport {
+    pub new_game: RoundReport,
+    /// None when the new game didn't end well: there is nothing to continue.
+    pub continue_game: Option<RoundReport>,
+}
+
+/// `loaded` means the game was played and saved, not just that its menu opened.
+#[derive(Debug, Serialize)]
+pub struct RoundReport {
+    #[serde(flatten)]
+    pub report: ProbeReport,
+    /// How long the player was in the world. None when they never got there.
+    pub played_seconds: Option<u32>,
+}
+
 /// The game a list is tested on, as Oxisort knows it.
 pub struct ProbeGame<'a> {
     pub adapter: &'a dyn GameAdapter,
@@ -145,6 +166,19 @@ impl ProbeSetup {
     /// Tests `ids` (the active list, in load order, saved or not). Refuses
     /// while the game runs; waits for the game otherwise.
     pub fn run(self, ids: &[String]) -> Result<ProbeReport, CommandError> {
+        self.start(|game, dir| run(game, dir, ids, TIMEOUT))
+    }
+
+    /// Tests `ids` inside a game: a new one, then continuing it. Refuses and
+    /// waits like [`ProbeSetup::run`], up to [`TIMEOUT`] for each start.
+    pub fn run_world(self, ids: &[String]) -> Result<WorldReport, CommandError> {
+        self.start(|game, dir| run_world(game, dir, ids, TIMEOUT))
+    }
+
+    fn start<T>(
+        &self,
+        test: impl FnOnce(&ProbeGame, &Path) -> Result<T, CommandError>,
+    ) -> Result<T, CommandError> {
         let executable = self.adapter.executable(&self.paths);
         if self.running || executable.is_some_and(|exe| game_process::executable_is_running(&exe)) {
             return Err(CommandError::Unavailable(
@@ -157,7 +191,7 @@ impl ProbeSetup {
             paths: &self.paths,
             mods: &self.mods,
         };
-        run(&game, &self.dir, ids, TIMEOUT)
+        test(&game, &self.dir)
     }
 }
 
@@ -221,13 +255,111 @@ pub fn run(
     ids: &[String],
     timeout: Duration,
 ) -> Result<ProbeReport, CommandError> {
-    let unsupported = || CommandError::Unavailable("this game can't test a mod list".into());
     let probe = game.adapter.list_probe().ok_or_else(unsupported)?;
-    require_probe_mod(game, &probe)?;
+    let place = place(game, dir, &probe, ids)?;
+    test(&RunLog::new(game, dir, &probe), &place, ids, timeout)
+}
+
+fn unsupported() -> CommandError {
+    CommandError::Unavailable("this game can't test a mod list".into())
+}
+
+/// Tests `ids` inside a game in `dir`, emptied first: a new one, then
+/// continuing the save it left there.
+pub fn run_world(
+    game: &ProbeGame,
+    dir: &Path,
+    ids: &[String],
+    timeout: Duration,
+) -> Result<WorldReport, CommandError> {
+    let world = game.adapter.world_probe().ok_or_else(|| {
+        CommandError::Unavailable("this game can't test a mod list inside a game".into())
+    })?;
+    let place = place(game, dir, &world.new_game.probe, ids)?;
+    set_options(&dir.join(&world.options.file), world.options.values)?;
+    in_turn(&world, |name, round| {
+        let watch = RunLog {
+            round: Some(round),
+            ..RunLog::new(game, dir, &round.probe)
+        };
+        let report = test(&watch, &place, ids, timeout)?;
+        Ok(RoundReport {
+            report: keep_log(report, dir, name),
+            played_seconds: watch.played_seconds(),
+        })
+    })
+}
+
+/// Sets `values` in a file of `key=value` lines, which keeps its other lines
+/// and is created if it's missing.
+fn set_options(file: &Path, values: &[(&str, &str)]) -> Result<(), CommandError> {
+    let text = match fs::read_to_string(file) {
+        Err(error) if error.kind() != ErrorKind::NotFound => return Err(file_error(file, error)),
+        found => found.unwrap_or_default(),
+    };
+    let sets = |line: &str| {
+        let key = line.split_once('=').map(|(key, _)| key.trim());
+        values.iter().any(|(set, _)| key == Some(*set))
+    };
+    let kept = text.lines().filter(|line| !sets(line)).map(str::to_string);
+    let set = values.iter().map(|(key, value)| format!("{key}={value}"));
+    let lines: Vec<String> = kept.chain(set).collect();
+    write_file(file, &(lines.join("\n") + "\n"))
+}
+
+/// Runs the rounds with `run`, given each one's name. The second one needs
+/// the save the first leaves when it ends well.
+fn in_turn(
+    world: &WorldProbe,
+    mut run: impl FnMut(&str, &WorldRound) -> Result<RoundReport, CommandError>,
+) -> Result<WorldReport, CommandError> {
+    let new_game = run("new_game", &world.new_game)?;
+    let continue_game = if new_game.report.outcome == ProbeOutcome::Loaded {
+        Some(run("continue_game", &world.continue_game)?)
+    } else {
+        None
+    };
+    Ok(WorldReport {
+        new_game,
+        continue_game,
+    })
+}
+
+/// Renames a round's log in the test folder `dir`, where the next start of
+/// the game would write over it, and where its own would be read as the next's.
+fn keep_log(mut report: ProbeReport, dir: &Path, round: &str) -> ProbeReport {
+    let kept = report.log.as_deref().map(Path::new).and_then(|log| {
+        let name = log.strip_prefix(dir).ok()?.file_name()?.to_string_lossy();
+        let kept = dir.join(format!("{round}-{name}"));
+        fs::rename(log, &kept).ok()?;
+        Some(kept.display().to_string())
+    });
+    report.log = kept.or(report.log);
+    report
+}
+
+/// Where a test's game runs.
+struct Place {
+    paths: GamePaths,
+    /// The arguments that point the game at the test folder.
+    managed: Vec<String>,
+    /// The throwaway folder, for a game that keeps its log in one.
+    folder: Option<PathBuf>,
+}
+
+/// Prepares `dir` for `probe` and `ids`, or the game's own folders when it
+/// needs no private data.
+fn place(
+    game: &ProbeGame,
+    dir: &Path,
+    probe: &ListProbe,
+    ids: &[String],
+) -> Result<Place, CommandError> {
+    require_probe_mod(game, probe)?;
     let private = probe.needs_private_data();
     let layout = game.adapter.instance_data(dir).filter(|_| private);
     let paths = match &layout {
-        Some(layout) => prepare(game, dir, layout, &probe, ids)?,
+        Some(layout) => prepare(game, dir, layout, probe, ids)?,
         // The list goes on the command line: the game's own list stays as it is.
         None if !private => game.paths.clone(),
         None => return Err(unsupported()),
@@ -237,44 +369,59 @@ pub fn run(
     let folder = layout
         .filter(|_| matches!(probe.log, ProbeLog::DataFile(_)))
         .map(|_| dir.to_path_buf());
-    let watch = RunLog::new(game, dir, &probe);
+    Ok(Place {
+        paths,
+        managed: managed.unwrap_or_default(),
+        folder,
+    })
+}
+
+/// Starts the game once in `place` and reports how it went.
+fn test(
+    watch: &RunLog,
+    place: &Place,
+    ids: &[String],
+    timeout: Duration,
+) -> Result<ProbeReport, CommandError> {
     let started = Instant::now();
-    let managed = managed.unwrap_or_default();
-    let waited = launch_and_wait(game, &managed, &paths, ids, &watch, timeout)?;
-    let (outcome, dialog) = ending(&watch, waited);
+    let waited = launch_and_wait(watch, place, ids, timeout)?;
+    let (outcome, dialog) = ending(watch, waited);
     let ran = Ran {
         outcome,
         seconds: u32::try_from(started.elapsed().as_secs()).unwrap_or(u32::MAX),
         log: watch.path(),
-        folder,
+        folder: place.folder.clone(),
         dialog,
         loaded: watch.loaded.get().cloned(),
     };
-    Ok(report(game, &probe, ids, ran))
+    Ok(report(watch.game, watch.probe, ids, ran))
 }
 
-/// Starts the game and waits for it, watching its log and its windows.
+/// Starts the game and waits for it, watching its log and its windows, and
+/// clicking them while it waits for that.
 fn launch_and_wait(
-    game: &ProbeGame,
-    managed: &[String],
-    paths: &GamePaths,
-    ids: &[String],
     watch: &RunLog,
+    place: &Place,
+    ids: &[String],
     timeout: Duration,
 ) -> Result<Waited, CommandError> {
-    let mut child = launch(game, managed, paths, ids, watch)?;
+    let mut child = launch(watch.game, &place.managed, &place.paths, ids, watch)?;
+    let program = watch.game.adapter.executable(&place.paths);
     let shown = GameProcess {
         pid: child.id(),
-        image: game
-            .adapter
-            .executable(paths)
+        image: program
             .and_then(|program| Some(program.file_name()?.to_string_lossy().into_owned())),
     };
-    let seen = || match watch.seen() {
-        Seen::Nothing => shown
-            .stopper(&watch.probe.windows, game_windows::owners)
-            .map_or(Seen::Nothing, Seen::Window),
-        seen => seen,
+    let seen = || {
+        if watch.waits_for_a_click() {
+            shown.click();
+        }
+        match watch.seen() {
+            Seen::Nothing => shown
+                .stopper(&watch.probe.windows, game_windows::owners)
+                .map_or(Seen::Nothing, Seen::Window),
+            seen => seen,
+        }
     };
     wait(&mut child, timeout, &seen)
         .map_err(|error| CommandError::File(format!("the game: {error}")))
@@ -305,6 +452,17 @@ impl GameProcess {
                 crash,
             })
         })
+    }
+
+    /// Clicks the launched process's windows or, if it has none, those of the
+    /// process with the game's image name: the game under a wrapper.
+    fn click(&self) {
+        if !game_windows::click(self.pid) {
+            let image = self.image.as_deref().map(Path::new);
+            image
+                .and_then(game_process::running_pid)
+                .map(game_windows::click);
+        }
     }
 
     /// The launched process, or one with the game's image name: the game
@@ -340,7 +498,9 @@ fn outcome(watch: &RunLog, waited: Waited) -> ProbeOutcome {
         // The game may have written it between the last check and its exit.
         Waited::Exited | Waited::TimedOut => watch.seen(),
     };
-    if seen == Seen::Ready || watch.ready_file_written() {
+    // A game played and then stuck while it saves and closes isn't saved.
+    let stuck = watch.round.is_some() && waited == Waited::TimedOut;
+    if seen == Seen::Ready || (watch.ready_file_written() && !stuck) {
         ProbeOutcome::Loaded
     } else if let Seen::Window(stopper) = seen {
         if stopper.crash {
@@ -361,6 +521,8 @@ fn outcome(watch: &RunLog, waited: Waited) -> ProbeOutcome {
 struct RunLog<'a> {
     game: &'a ProbeGame<'a>,
     probe: &'a ListProbe,
+    /// The round `probe` is for, in a test inside a game.
+    round: Option<&'a WorldRound>,
     dir: &'a Path,
     /// The game's log folder, for logs kept there.
     log_dir: Option<PathBuf>,
@@ -378,6 +540,7 @@ impl<'a> RunLog<'a> {
         Self {
             game,
             probe,
+            round: None,
             dir,
             // The game's own: it may keep its log there even when it runs in the test folder.
             log_dir: game.adapter.log_dir(game.paths),
@@ -458,10 +621,38 @@ impl<'a> RunLog<'a> {
 
     /// Whether the probe mod wrote its file, for games that say it that way.
     fn ready_file_written(&self) -> bool {
+        self.ready_time().is_some()
+    }
+
+    /// When the probe mod wrote the file that says the run is over.
+    fn ready_time(&self) -> Option<SystemTime> {
         match &self.probe.ready {
-            ProbeReady::File(files) => files.iter().any(|file| self.dir.join(file).is_file()),
-            ProbeReady::LogLine(_) | ProbeReady::LocalServer(_) => false,
+            ProbeReady::File(files) => self.written(files),
+            ProbeReady::LogLine(_) | ProbeReady::LocalServer(_) => None,
         }
+    }
+
+    /// When the probe mod wrote the first of `files` that exists.
+    fn written(&self, files: &[PathBuf]) -> Option<SystemTime> {
+        files.iter().find_map(|file| {
+            let found = fs::metadata(self.dir.join(file)).ok()?;
+            found.is_file().then(|| found.modified().ok())?
+        })
+    }
+
+    /// Whether the probe mod asked for its game and isn't in the world yet.
+    fn waits_for_a_click(&self) -> bool {
+        self.round.is_some_and(|round| {
+            self.written(&round.asked).is_some() && self.written(&round.entered).is_none()
+        })
+    }
+
+    /// How long the player was in the world, once the game has closed.
+    fn played_seconds(&self) -> Option<u32> {
+        let entered = self.written(&self.round?.entered)?;
+        let left = self.ready_time().unwrap_or_else(SystemTime::now);
+        let played = left.duration_since(entered).unwrap_or_default();
+        Some(u32::try_from(played.as_secs()).unwrap_or(u32::MAX))
     }
 
     /// Where the probe mod's server writes its descriptor, for games that say it that way.

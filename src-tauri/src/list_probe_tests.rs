@@ -313,6 +313,7 @@ fn bannerlord_watch<'a>(
     RunLog {
         game,
         probe,
+        round: None,
         dir: logs,
         log_dir: Some(logs.to_path_buf()),
         since_ms: 0,
@@ -436,6 +437,7 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
     let watch = RunLog {
         game: &game,
         probe: &probe,
+        round: None,
         dir: &dir,
         log_dir: None,
         since_ms: 0,
@@ -917,6 +919,7 @@ fn a_zomboid_test_that_times_out_on_zombie_buddy_s_question_is_blocked_by_it() {
     let watch = RunLog {
         game: &game,
         probe: &probe,
+        round: None,
         dir: &dir,
         log_dir: None,
         since_ms: 0,
@@ -936,5 +939,193 @@ fn a_zomboid_test_that_times_out_on_zombie_buddy_s_question_is_blocked_by_it() {
         ending(&watch, Waited::TimedOut),
         (ProbeOutcome::TimedOut, None)
     );
+    fs::remove_dir_all(base).unwrap();
+}
+
+/// A report of one round in `dir`, with the log the game leaves there.
+fn round_report(dir: &Path, outcome: ProbeOutcome) -> RoundReport {
+    RoundReport {
+        report: ProbeReport {
+            outcome,
+            seconds: 120,
+            mods_with_errors: Vec::new(),
+            errors: Vec::new(),
+            not_loaded: Vec::new(),
+            disabled: Vec::new(),
+            folder: Some(dir.display().to_string()),
+            log: Some(dir.join("console.txt").display().to_string()),
+            dialog: None,
+        },
+        played_seconds: Some(20),
+    }
+}
+
+#[test]
+fn the_second_round_runs_only_after_the_first_one_ended_well() {
+    let world = Zomboid.world_probe().unwrap();
+    let played = |outcomes: &[ProbeOutcome]| {
+        let mut left = outcomes.iter();
+        let mut names = Vec::new();
+        let report = in_turn(&world, |name, round| {
+            names.push((name.to_string(), round.clone()));
+            Ok(round_report(Path::new("list-test"), *left.next().unwrap()))
+        });
+        (report.unwrap(), names)
+    };
+    let (both, names) = played(&[ProbeOutcome::Loaded, ProbeOutcome::Closed]);
+    assert_eq!(
+        names,
+        [
+            ("new_game".to_string(), world.new_game.clone()),
+            ("continue_game".to_string(), world.continue_game.clone()),
+        ]
+    );
+    let continued = both.continue_game.unwrap();
+    assert_eq!(continued.report.outcome, ProbeOutcome::Closed);
+
+    for failed in [
+        ProbeOutcome::Closed,
+        ProbeOutcome::Crashed,
+        ProbeOutcome::Blocked,
+        ProbeOutcome::TimedOut,
+    ] {
+        let (report, names) = played(&[failed]);
+        assert_eq!(names.len(), 1);
+        assert_eq!(report.new_game.report.outcome, failed);
+        assert!(report.continue_game.is_none());
+    }
+}
+
+#[test]
+fn a_round_s_json_is_the_list_test_s_report_plus_the_seconds_played() {
+    let round = round_report(Path::new("list-test"), ProbeOutcome::Loaded);
+    let mut expected = serde_json::to_value(&round.report).unwrap();
+    expected["played_seconds"] = 20.into();
+    assert_eq!(serde_json::to_value(&round).unwrap(), expected);
+}
+
+#[test]
+fn each_round_keeps_its_log_before_the_next_one_writes_its_own() {
+    let dir = sandbox("world-logs");
+    fs::write(dir.join("console.txt"), "first run").unwrap();
+    let report = round_report(&dir, ProbeOutcome::Loaded).report;
+    let kept = keep_log(report, &dir, "new_game");
+    let log = dir.join("new_game-console.txt");
+    assert_eq!(kept.log, Some(log.display().to_string()));
+    assert_eq!(fs::read_to_string(log).unwrap(), "first run");
+    assert!(!dir.join("console.txt").exists());
+
+    // A log outside the folder is the game's own: it stays.
+    let own = dir.join("Player.log");
+    fs::write(&own, "the game's").unwrap();
+    let mut report = round_report(&dir, ProbeOutcome::Loaded).report;
+    report.log = Some(own.display().to_string());
+    let kept = keep_log(report, &dir.join("list-test"), "new_game");
+    assert_eq!(kept.log, Some(own.display().to_string()));
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn the_window_is_clicked_only_from_asking_for_the_game_until_the_player_is_in_it() {
+    let base = sandbox("world-click");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let game = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let world = Zomboid.world_probe().unwrap();
+    let dir = base.join("list-test");
+    let notes = dir.join("mod_storage/oxiagentbridge");
+    fs::create_dir_all(&notes).unwrap();
+    let note = |name: &str| {
+        fs::write(notes.join(format!("oxi_agent_bridge_{name}.txt")), "x").unwrap();
+    };
+    let watch = |round| RunLog {
+        round: Some(round),
+        ..RunLog::new(&game, &dir, &round.probe)
+    };
+    let first = watch(&world.new_game);
+    assert!(!first.waits_for_a_click(), "still loading the mods");
+    assert_eq!(first.played_seconds(), None);
+    note("new_asked");
+    assert!(first.waits_for_a_click());
+    note("new_entered");
+    assert!(!first.waits_for_a_click(), "the player is in the world");
+    assert_eq!(outcome(&first, Waited::Exited), ProbeOutcome::Closed);
+    note("new_ready");
+    assert_eq!(outcome(&first, Waited::Exited), ProbeOutcome::Loaded);
+    assert_eq!(first.played_seconds(), Some(0));
+    // It left the note and then hung instead of saving and closing.
+    assert_eq!(outcome(&first, Waited::TimedOut), ProbeOutcome::TimedOut);
+
+    // The first round's notes say nothing about the second one.
+    let second = watch(&world.continue_game);
+    assert!(!second.waits_for_a_click());
+    assert_eq!(outcome(&second, Waited::Exited), ProbeOutcome::Closed);
+    note("continue_asked");
+    assert!(second.waits_for_a_click());
+
+    // The menu's test never clicks.
+    let probe = Zomboid.list_probe().unwrap();
+    assert!(!RunLog::new(&game, &dir, &probe).waits_for_a_click());
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn a_test_inside_a_game_sets_its_options_and_keeps_the_user_s_others() {
+    let dir = sandbox("world-options");
+    let file = dir.join("options.ini");
+    let options = Zomboid.world_probe().unwrap().options;
+    assert_eq!(options.file, Path::new("options.ini"));
+    fs::write(
+        &file,
+        "version=8\r\nfocusloss=true\r\nfullScreen=true\r\nlanguage=ES\r\n",
+    )
+    .unwrap();
+    set_options(&file, options.values).unwrap();
+    let expected = "focusloss=false\nfullScreen=false\nborderless=false\nwidth=1280\nheight=720\n";
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        format!("version=8\nlanguage=ES\n{expected}")
+    );
+    // The user never ran the game.
+    fs::remove_file(&file).unwrap();
+    set_options(&file, options.values).unwrap();
+    assert_eq!(fs::read_to_string(&file).unwrap(), expected);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_test_inside_a_game_gets_the_world_probe_and_only_games_that_have_one() {
+    let base = sandbox("world-prepare");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let zomboid = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let world = Zomboid.world_probe().unwrap();
+    let dir = base.join("list-test");
+    let ids = ["TestLocal".to_string()];
+    let place = place(&zomboid, &dir, &world.new_game.probe, &ids).unwrap();
+    let lua = dir.join("mods/OxiAgentBridge/42/media/lua/client");
+    assert!(lua.join("OxiAgentBridgeWorld.lua").is_file());
+    assert!(!lua.join("OxiAgentBridge.lua").exists(), "it would quit");
+    assert_eq!(
+        Zomboid.read_active(&place.paths).unwrap().unwrap(),
+        ["TestLocal", "OxiAgentBridge"]
+    );
+
+    let bannerlord = ProbeGame {
+        adapter: &Bannerlord,
+        ..zomboid
+    };
+    let other = base.join("other");
+    let result = run_world(&bannerlord, &other, &[], Duration::from_secs(1));
+    assert!(matches!(result, Err(CommandError::Unavailable(_))));
+    assert!(!other.exists());
     fs::remove_dir_all(base).unwrap();
 }

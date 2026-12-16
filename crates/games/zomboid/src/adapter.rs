@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use oxisort_core::{
     AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
     ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
-    Tier,
+    Tier, WorldProbe,
 };
 
 use crate::{
@@ -42,6 +42,10 @@ impl GameAdapter for Zomboid {
 
     fn list_probe(&self) -> Option<ListProbe> {
         Some(probe::list_probe())
+    }
+
+    fn world_probe(&self) -> Option<WorldProbe> {
+        Some(probe::world_probe())
     }
 
     /// `~/Zomboid` holds `console.txt`, the log of the last session; older

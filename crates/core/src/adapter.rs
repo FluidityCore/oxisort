@@ -99,6 +99,40 @@ impl ListProbe {
     }
 }
 
+/// How a game tests a list past its main menu: the probe mod starts a new game,
+/// plays it for a few seconds, saves it and closes; the game then starts again
+/// in the same private data folder and continues that save.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorldProbe {
+    /// Options the game needs to keep playing with nobody at its window.
+    pub options: ProbeOptions,
+    /// Its probe mod is the one both rounds run: the folder isn't prepared again.
+    pub new_game: WorldRound,
+    pub continue_game: WorldRound,
+}
+
+/// Values set in the test folder's copy of a config file of `key=value` lines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProbeOptions {
+    /// Relative to the data folder.
+    pub file: PathBuf,
+    pub values: &'static [(&'static str, &'static str)],
+}
+
+/// One run of the game in a [`WorldProbe`]. Each round has files of its own:
+/// the second one finds the first one's still there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorldRound {
+    /// How the round runs, and how it says the game was played and is closing.
+    pub probe: ListProbe,
+    /// A file the probe mod writes when it asks for the game, given like
+    /// [`ProbeReady::File`]. From then until `entered` the game may wait for
+    /// a click to start, and Oxisort clicks its window.
+    pub asked: Vec<PathBuf>,
+    /// A file the probe mod writes once the player is in the world.
+    pub entered: Vec<PathBuf>,
+}
+
 /// Windows that stop a list test, by the start of their titles (ignoring
 /// case). Seeing one ends the test and closes the game by force.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -352,6 +386,11 @@ pub trait GameAdapter: Send + Sync {
     /// that [needs private data](ListProbe::needs_private_data) needs
     /// [`GameAdapter::instance_data`] too.
     fn list_probe(&self) -> Option<ListProbe> {
+        None
+    }
+    /// How the game tests a list inside a game of its own, or `None` if it
+    /// can't. It needs [`GameAdapter::instance_data`].
+    fn world_probe(&self) -> Option<WorldProbe> {
         None
     }
     /// Game-specific version checks beyond the generic declared-version validator.
