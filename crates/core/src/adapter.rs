@@ -147,9 +147,10 @@ impl ProbeMod {
 /// How a list test knows the game reached the end of loading.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProbeReady {
-    /// A file the probe mod writes, relative to the data folder. The game
-    /// then closes itself.
-    File(PathBuf),
+    /// A file the probe mod writes, relative to the data folder: any of
+    /// these, for game versions that keep a mod's files in different
+    /// folders. The game then closes itself.
+    File(Vec<PathBuf>),
     /// Regular expression for a line of the run's log. Oxisort then closes
     /// the game.
     LogLine(&'static str),
