@@ -163,7 +163,8 @@ const FAKE_GAME =
   "'ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown'," +
   "'LOG  : General      f:0> [TestPzA] Disabled after API error: a method is missing',''].join(n));" +
   "const ready=list.includes('mod = OxiAgentBridge,')&&fs.existsSync(p.join(dir,'mods','TestPzA'));" +
-  "if(ready){fs.mkdirSync(p.join(dir,'Lua'),{recursive:true});fs.writeFileSync(p.join(dir,'Lua','oxi_agent_bridge_ready.txt'),'loaded')}";
+  "const storage=p.join(dir,'mod_storage','oxiagentbridge');" +
+  "if(ready){fs.mkdirSync(storage,{recursive:true});fs.writeFileSync(p.join(storage,'oxi_agent_bridge_ready.txt'),'loaded')}";
 
 test("testing the list runs the game in its own folder and names the mods that failed", async ({
   app,

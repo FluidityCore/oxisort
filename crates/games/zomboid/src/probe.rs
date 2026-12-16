@@ -1,8 +1,7 @@
 //! Oxi Agent Bridge, by BMarin2003 and contributed to Oxisort: the mod Oxisort
 //! loads last to test a list. At the main menu every mod's client and shared
-//! Lua has loaded, so it writes
-//! `Lua/oxi_agent_bridge_ready.txt` (the game's `getFileWriter` folder) and
-//! closes the game (checked on 42.22.2). The game also logs to `console.txt`
+//! Lua has loaded, so it writes `oxi_agent_bridge_ready.txt` with
+//! `getFileWriter` and closes the game. The game also logs to `console.txt`
 //! in the data folder.
 
 use std::path::{Path, PathBuf};
@@ -12,6 +11,7 @@ use oxisort_core::{ListProbe, LogPrompt, ProbeLog, ProbeMod, ProbeReady, ProbeWi
 const MOD_ID: &str = "OxiAgentBridge";
 const MOD_INFO: &str = include_str!("../probe/mod.info");
 const LUA: &str = include_str!("../probe/OxiAgentBridge.lua");
+const READY_FILE: &str = "oxi_agent_bridge_ready.txt";
 
 /// ZombieBuddy (the Java mod loader) asks to approve each new or updated mod
 /// JAR before the mods load, in a window of its own or inside the game's
@@ -36,7 +36,14 @@ pub(crate) fn list_probe() -> ListProbe {
                 (root.join("42").join(lua), LUA),
             ],
         }),
-        ready: ProbeReady::File(PathBuf::from("Lua/oxi_agent_bridge_ready.txt")),
+        // `getFileWriter` writes to `mod_storage/<lowercase mod id>` since 42.23.0,
+        // and to `Lua` before (checked on 42.23.0 and 42.22.2).
+        ready: ProbeReady::File(vec![
+            Path::new("mod_storage")
+                .join(MOD_ID.to_lowercase())
+                .join(READY_FILE),
+            Path::new("Lua").join(READY_FILE),
+        ]),
         log: ProbeLog::DataFile(PathBuf::from("console.txt")),
         crashed_pattern: None,
         windows: ProbeWindows::default(),
@@ -67,8 +74,14 @@ mod tests {
         let ProbeReady::File(ready) = probe.ready else {
             panic!("the probe mod writes a file");
         };
-        let name = ready.file_name().unwrap().to_str().unwrap();
-        assert!(LUA.contains(name));
+        assert_eq!(
+            ready,
+            [
+                PathBuf::from("mod_storage/oxiagentbridge/oxi_agent_bridge_ready.txt"),
+                PathBuf::from("Lua/oxi_agent_bridge_ready.txt"),
+            ]
+        );
+        assert!(LUA.contains(READY_FILE));
         assert!(LUA.contains("getCore():quitToDesktop()"));
     }
 }

@@ -443,6 +443,12 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
     };
     assert_eq!(watch.seen(), Seen::Nothing);
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
+    // Where 42.23 writes it; 42.22 wrote it in `Lua`.
+    let ready = dir.join("mod_storage/oxiagentbridge/oxi_agent_bridge_ready.txt");
+    fs::create_dir_all(ready.parent().unwrap()).unwrap();
+    fs::write(&ready, "loaded").unwrap();
+    assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Loaded);
+    fs::remove_file(ready).unwrap();
     fs::write(dir.join("Lua/oxi_agent_bridge_ready.txt"), "loaded").unwrap();
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Loaded);
     fs::remove_dir_all(base).unwrap();

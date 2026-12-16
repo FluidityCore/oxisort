@@ -459,7 +459,7 @@ impl<'a> RunLog<'a> {
     /// Whether the probe mod wrote its file, for games that say it that way.
     fn ready_file_written(&self) -> bool {
         match &self.probe.ready {
-            ProbeReady::File(file) => self.dir.join(file).is_file(),
+            ProbeReady::File(files) => files.iter().any(|file| self.dir.join(file).is_file()),
             ProbeReady::LogLine(_) | ProbeReady::LocalServer(_) => false,
         }
     }
