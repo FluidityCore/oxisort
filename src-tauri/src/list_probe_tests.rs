@@ -269,6 +269,24 @@ fn the_zomboid_patterns_tell_mods_turned_off_from_mods_with_a_part_off() {
 }
 
 #[test]
+fn two_installed_mods_with_the_same_message_are_both_named() {
+    let log = "\
+LOG  : General      f:0> [ModA] Disabled after API error: java.lang.ExceptionInInitializerError\r\n\
+LOG  : General      f:0> [ModB] Disabled after API error: java.lang.ExceptionInInitializerError\r\n";
+    let mods = ["ModA", "ModB"].map(|id| LogMod {
+        id: id.into(),
+        name: id.into(),
+    });
+    let matcher = Matcher::new(&Zomboid.log_rules(), &mods);
+    let patterns = Zomboid.list_probe().unwrap().disabled_patterns;
+    let found: Vec<_> = disabled(log, patterns, &matcher)
+        .into_iter()
+        .map(|m| m.id)
+        .collect();
+    assert_eq!(found, [Some("ModA".into()), Some("ModB".into())]);
+}
+
+#[test]
 fn only_a_test_that_reached_the_menu_names_disabled_mods() {
     let base = sandbox("disabled");
     let (settings, paths, mods) = zomboid_fixture(&base);

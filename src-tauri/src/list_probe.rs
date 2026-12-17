@@ -1184,8 +1184,7 @@ fn turned_off(
 }
 
 /// The lines of `log` that `patterns` find (group 1 the mod's label, group 2
-/// its message), each message once: a message logged under two labels keeps
-/// the one that names an installed mod.
+/// its message), each once.
 fn disabled(log: &str, patterns: &[&str], matcher: &Matcher) -> Vec<DisabledMod> {
     let build = |pattern: &&str| {
         RegexBuilder::new(pattern)
@@ -1214,8 +1213,14 @@ fn disabled(log: &str, patterns: &[&str], matcher: &Matcher) -> Vec<DisabledMod>
     found
 }
 
+/// Adds `line` unless it was found already. A message under two labels, only
+/// one of them an installed mod's, is the same line said twice (42.23.0 puts
+/// a Lua mod's id before its prints): it keeps the one that names the mod.
 fn add_once(found: &mut Vec<DisabledMod>, line: DisabledMod) {
-    match found.iter_mut().find(|seen| seen.text == line.text) {
+    let same = |seen: &&mut DisabledMod| {
+        seen.text == line.text && (seen.tag == line.tag || seen.id.is_none() != line.id.is_none())
+    };
+    match found.iter_mut().find(same) {
         Some(seen) if seen.id.is_none() && line.id.is_some() => *seen = line,
         Some(_) => {}
         None => found.push(line),
