@@ -85,6 +85,9 @@ pub struct ListProbe {
     /// turned itself off while loading; group 1 is the label the mod gives
     /// itself, group 2 its message.
     pub disabled_patterns: &'static [&'static str],
+    /// Regular expression for the log line of a mod whose code the game left
+    /// out because the user hasn't approved it; group 1 is the mod's id.
+    pub unapproved_pattern: Option<&'static str>,
 }
 
 impl ListProbe {
@@ -386,6 +389,12 @@ pub trait GameAdapter: Send + Sync {
     /// that [needs private data](ListProbe::needs_private_data) needs
     /// [`GameAdapter::instance_data`] too.
     fn list_probe(&self) -> Option<ListProbe> {
+        None
+    }
+    /// An environment variable for a test's run, and text to put before any value
+    /// it already has, so the game skips what it would ask the user about. It
+    /// must never answer for them.
+    fn unattended_env(&self, _paths: &GamePaths) -> Option<(&'static str, String)> {
         None
     }
     /// How the game tests a list inside a game of its own, or `None` if it

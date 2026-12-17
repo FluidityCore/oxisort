@@ -249,3 +249,28 @@ fn the_agent_is_only_checked_when_its_mod_is_active() {
     let all = crate::scan(&paths).mods;
     assert_eq!(issues(&paths, &all, None, Some(&approvals)), []);
 }
+
+#[test]
+fn a_test_s_agent_skips_unapproved_jars_and_keeps_the_other_options() {
+    let (tmp, paths) = fixture("zombie-buddy-unattended");
+    let agent = || unattended(&paths.game_dir, &WINDOWS);
+    assert_eq!(
+        agent().as_deref(),
+        Some("-agentlib:zbNative=policy=deny-new")
+    );
+    let config = "game/ProjectZomboid64.json";
+    tmp.write(
+        config,
+        r#"{"vmArgs": ["-agentlib:zbNative=verbosity=1,policy=allow-all"]}"#,
+    );
+    assert_eq!(
+        agent().as_deref(),
+        Some("-agentlib:zbNative=verbosity=1,policy=deny-new")
+    );
+    // Not set up: the JVM wouldn't start with an agent it can't find.
+    tmp.write(config, r#"{"vmArgs": ["-Xmx3072m"]}"#);
+    assert_eq!(agent(), None);
+    tmp.write(config, VM_ARGS);
+    fs::remove_file(paths.game_dir.join("zbNative.dll")).unwrap();
+    assert_eq!(agent(), None);
+}

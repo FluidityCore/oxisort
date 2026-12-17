@@ -2494,6 +2494,11 @@ export type ProbeReport_Deserialize = {
 	/**  Mods that turned themselves off. Only when it reached the end. */
 	disabled: DisabledMod_Deserialize[],
 	/**
+	 *  Ids of the mods whose code the game left out because the user hasn't
+	 *  approved it: the test says nothing about them.
+	 */
+	not_approved: string[],
+	/**
 	 *  The throwaway folder the test ran in, which keeps the game's log until
 	 *  the next test. None when the game ran with its own folders.
 	 */
@@ -2519,6 +2524,11 @@ export type ProbeReport_Serialize = {
 	not_loaded: string[],
 	/**  Mods that turned themselves off. Only when it reached the end. */
 	disabled: DisabledMod_Serialize[],
+	/**
+	 *  Ids of the mods whose code the game left out because the user hasn't
+	 *  approved it: the test says nothing about them.
+	 */
+	not_approved: string[],
 	/**
 	 *  The throwaway folder the test ran in, which keeps the game's log until
 	 *  the next test. None when the game ran with its own folders.

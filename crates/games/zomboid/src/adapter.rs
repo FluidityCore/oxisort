@@ -44,6 +44,11 @@ impl GameAdapter for Zomboid {
         Some(probe::list_probe())
     }
 
+    fn unattended_env(&self, paths: &GamePaths) -> Option<(&'static str, String)> {
+        let agent = zombie_buddy::unattended(&paths.game_dir, zombie_buddy::this_os()?)?;
+        Some(("JAVA_TOOL_OPTIONS", agent))
+    }
+
     fn world_probe(&self) -> Option<oxisort_core::WorldProbe> {
         Some(probe::world_probe())
     }

@@ -39,6 +39,7 @@ pub(crate) fn list_probe() -> ListProbe {
         log_prompt: None,
         loaded_pattern: Some(r#""id"\s*:\s*"([^"]+)""#),
         disabled_patterns: &[],
+        unapproved_pattern: None,
     }
 }
 
