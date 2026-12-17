@@ -118,6 +118,13 @@ El jugador se cura en cada cuadro, así que la horda no lo mata. Si un mod lo
 mata igual, la corrida termina ahí y le faltan las medidas de esa escena y de
 las siguientes: el juego corre mucho más rápido con el jugador muerto.
 
+**Con Project Viewpoint** la prueba juega en primera persona, con los ajustes de
+Viewpoint del usuario. Ahí el juego simula a 30 pasos por segundo y Viewpoint
+dibuja otros cuadros en medio, que la prueba no puede contar. Por eso las medidas
+se llaman `average_ticks_per_second` y `low_1_percent_ticks_per_second`: dicen si
+el juego sostiene sus 30 pasos (menos es que no da abasto), **no** los FPS. Los
+tirones, la carga y la memoria se leen igual.
+
 **Cómo leerlo.** Los FPS son sin límite y en una ventana de 1280×720: sirven para
 comparar variantes, no para saber a cuántos FPS vas a jugar. No uses la PC
 mientras mide, porque todo lo demás que corra cambia los números.

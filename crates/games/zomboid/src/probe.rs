@@ -96,7 +96,7 @@ fn unattended_options() -> Vec<ProbeOptions> {
             values: PLAY_UNATTENDED,
         },
         ProbeOptions {
-            file: PathBuf::from("viewpoint-live.properties"),
+            file: PathBuf::from(crate::paths::VIEWPOINT_SETTINGS),
             values: VIEWPOINT_SET_UP,
         },
     ]

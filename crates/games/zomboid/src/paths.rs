@@ -11,6 +11,9 @@ pub const STEAM_APP_ID: u32 = 108600;
 
 const GAME_FOLDER: &str = "ProjectZomboid";
 
+/// Where Project Viewpoint keeps its settings, in the user folder.
+pub(crate) const VIEWPOINT_SETTINGS: &str = "viewpoint-live.properties";
+
 /// Label of `~/Zomboid/mods`, the user's local mods.
 pub(crate) const LOCAL_SOURCE: &str = "local";
 pub(crate) const WORKSHOP_SOURCE: &str = "workshop";
@@ -79,6 +82,8 @@ pub(crate) fn instance_data(data_dir: &Path) -> InstanceData {
             mods.join("default.txt"),
             mods.join(RESET_MODS_MARKER),
             "options.ini".into(),
+            // Project Viewpoint's settings, which weigh on speed and memory.
+            VIEWPOINT_SETTINGS.into(),
         ],
         mod_roots: vec![mod_root(LOCAL_SOURCE, data_dir.join("mods"))],
     }

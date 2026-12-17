@@ -47,10 +47,18 @@ local function liftTheFrameCap()
     getCore():setOptionVSync(false)
 end
 
+-- In first person Project Viewpoint runs the game at 30 ticks a second and draws
+-- frames of its own between them, which Lua can't count: those are ticks.
+local function countsTicks()
+    local view = Viewpoint and Viewpoint.View
+    return view ~= nil and view.next() ~= "first"
+end
+
 local function line(phase, frames)
     local groups = {}
     for ms, count in pairs(frames) do table.insert(groups, ms .. ":" .. count) end
-    return phase.name .. " " .. getCell():getZombieList():size() .. " " .. table.concat(groups, ",")
+    local unit = countsTicks() and " ticks" or ""
+    return phase.name .. " " .. getCell():getZombieList():size() .. " " .. table.concat(groups, ",") .. unit
 end
 
 function OxiAgentBridgeBench.measure(finish)

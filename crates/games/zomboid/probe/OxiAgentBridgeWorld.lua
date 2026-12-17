@@ -67,8 +67,24 @@ local function play()
     end)
 end
 
+-- Project Viewpoint starts in the game's isometric view, where most of what it
+-- and its add-ons do never runs. `next` names the view `cycle` would go to:
+-- "first" only from the isometric one.
+local function playInFirstPerson()
+    local view = Viewpoint and Viewpoint.View
+    if not view then return end
+    local tried = 0
+    Events.OnTick.Add(function()
+        if getTimestamp() == tried or view.next() ~= "first" then return end
+        tried = getTimestamp()
+        view.cycle()
+        print("[OxiAgentBridge] Viewpoint's view: next is now " .. tostring(view.next()))
+    end)
+end
+
 local function enterWorld()
     note("entered", SAVE)
+    playInFirstPerson()
     if OxiAgentBridgeBench then
         OxiAgentBridgeBench.measure(quit)
     else

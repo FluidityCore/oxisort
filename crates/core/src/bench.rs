@@ -31,6 +31,9 @@ pub struct Phase {
     pub name: String,
     /// What the game had to simulate at the end of it (e.g. enemies).
     pub entities: u32,
+    /// Whether these are steps of the simulation, with frames drawn between
+    /// them that weren't counted: their rate is no frame rate.
+    ticks: bool,
     /// Milliseconds and how many frames took them, shortest first.
     frames: Vec<(u32, u32)>,
 }
@@ -60,7 +63,8 @@ pub struct Compared {
 }
 
 /// The phases in `text`, one per line: its name, its entities and its frames,
-/// e.g. `idle 0 1:9356,2:2492` (9356 frames of 1 ms). Other lines are skipped.
+/// e.g. `idle 0 1:9356,2:2492` (9356 frames of 1 ms), and `ticks` after them when
+/// they are steps of the simulation. Other lines are skipped.
 pub fn parse_phases(text: &str) -> Vec<Phase> {
     text.lines().filter_map(parse_phase).collect()
 }
@@ -77,6 +81,7 @@ fn parse_phase(line: &str) -> Option<Phase> {
     Some(Phase {
         name: name.to_string(),
         entities,
+        ticks: words.next() == Some("ticks"),
         frames,
     })
 }
@@ -108,9 +113,14 @@ impl Phase {
 
     /// The phase's measures, named after it.
     pub fn measures(&self) -> Vec<Measure> {
+        let (average, low) = if self.ticks {
+            ("average_ticks_per_second", "low_1_percent_ticks_per_second")
+        } else {
+            ("average_fps", "low_1_percent_fps")
+        };
         let values = [
-            ("average_fps", self.average_fps()),
-            ("low_1_percent_fps", self.low_fps()),
+            (average, self.average_fps()),
+            (low, self.low_fps()),
             ("stutters_over_50_ms", Some(f64::from(self.stutters()))),
         ];
         let named = values.into_iter().filter_map(|(measure, value)| {
@@ -307,5 +317,17 @@ mod tests {
         let names: Vec<&str> = compared.iter().map(|one| one.measure.as_str()).collect();
         assert_eq!(names, ["load_seconds", "idle.average_fps"]);
         assert_eq!(compared[1].median, 60.0);
+    }
+
+    #[test]
+    fn steps_of_the_simulation_are_not_called_frames() {
+        let names = |text: &str| -> Vec<String> {
+            let measures = parse_phases(text)[0].measures();
+            measures.into_iter().map(|measure| measure.name).collect()
+        };
+        assert_eq!(names("idle 0 33:30")[0], "idle.average_fps");
+        let ticks = names("idle 0 33:30 ticks");
+        assert_eq!(ticks[0], "idle.average_ticks_per_second");
+        assert_eq!(ticks[1], "idle.low_1_percent_ticks_per_second");
     }
 }
