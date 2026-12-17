@@ -92,7 +92,7 @@ después del nombre y `:`, cambios separados por comas.
 Un mod o una opción que no existe, o un cambio que deja la lista igual, se
 rechaza antes de abrir el juego. `--runs` es el número de corridas de cada
 variante (3 si no se indica). Se alternan (A B A B…), y cada una tarda unos tres
-minutos con pocos mods, más si la lista tarda en cargar, con un máximo de 10.
+minutos con pocos mods, más si la lista tarda en cargar, con un máximo de 20.
 
 **Resultado.** `variants`, con `baseline` primero. Cada una trae:
 
