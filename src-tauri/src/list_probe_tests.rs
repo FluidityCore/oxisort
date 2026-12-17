@@ -397,6 +397,7 @@ fn bannerlord_watch<'a>(
         log_dir: Some(logs.to_path_buf()),
         since_ms: 0,
         loaded: OnceCell::new(),
+        played: OnceCell::new(),
         memory: PeakMemory::default(),
     }
 }
@@ -522,6 +523,7 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
         log_dir: None,
         since_ms: 0,
         loaded: OnceCell::new(),
+        played: OnceCell::new(),
         memory: PeakMemory::default(),
     };
     assert_eq!(watch.seen(), Seen::Nothing);
@@ -1005,6 +1007,7 @@ fn a_zomboid_test_that_times_out_on_zombie_buddy_s_question_is_blocked_by_it() {
         log_dir: None,
         since_ms: 0,
         loaded: OnceCell::new(),
+        played: OnceCell::new(),
         memory: PeakMemory::default(),
     };
     fs::write(dir.join("console.txt"), ZB_ASKED).unwrap();
@@ -1041,6 +1044,7 @@ fn round_report(dir: &Path, outcome: ProbeOutcome) -> RoundReport {
             dialog: None,
         },
         played_seconds: Some(20),
+        failed_step: None,
     }
 }
 
@@ -1099,13 +1103,19 @@ fn each_round_keeps_its_log_before_the_next_one_writes_its_own() {
     assert_eq!(fs::read_to_string(log).unwrap(), "first run");
     assert!(!dir.join("console.txt").exists());
 
-    // A log outside the folder is the game's own: it stays.
+    // A log outside the folder is the game's own: it stays, and the folder
+    // keeps a copy, as the game moves it aside on its next start.
     let own = dir.join("Player.log");
     fs::write(&own, "the game's").unwrap();
+    let folder = dir.join("list-test");
+    fs::create_dir_all(&folder).unwrap();
     let mut report = round_report(&dir, ProbeOutcome::Loaded).report;
     report.log = Some(own.display().to_string());
-    let kept = keep_log(report, &dir.join("list-test"), "new_game");
-    assert_eq!(kept.log, Some(own.display().to_string()));
+    let kept = keep_log(report, &folder, "new_game");
+    let copy = folder.join("new_game-Player.log");
+    assert_eq!(kept.log, Some(copy.display().to_string()));
+    assert_eq!(fs::read_to_string(copy).unwrap(), "the game's");
+    assert_eq!(fs::read_to_string(own).unwrap(), "the game's");
     fs::remove_dir_all(dir).unwrap();
 }
 
@@ -1253,4 +1263,227 @@ fn a_test_s_variable_goes_before_the_user_s_own_value() {
     assert_eq!(before("-a".into(), None), "-a");
     assert_eq!(before("-a".into(), Some(String::new())), "-a");
     assert_eq!(before("-a".into(), Some("-Xmx4g".into())), "-a -Xmx4g");
+}
+
+/// Agent Bridge's replies to the steps of a new game, as it gave them on
+/// RimWorld 1.7.5041 with Agent Bridge 1.1.12.
+const BRIDGE_QUICKTEST: &str = r#"{"ok":true,"result":{"map":0}}"#;
+const BRIDGE_TICKED: &str = r#"{"ok":true,"result":{"tick":2828,"ran":2500}}"#;
+const BRIDGE_SAVED: &str = r#"{"ok":true,"result":{"saved":"OxisortTest"}}"#;
+const BRIDGE_QUIT: &str = r#"{"ok":true,"result":"quitting"}"#;
+const BRIDGE_TICK_CUT: &str =
+    r#"{"ok":true,"result":{"tick":1528,"ran":1200,"stop":"blocked-by-window"}}"#;
+
+/// The command `request` sends.
+fn command(request: &str) -> String {
+    let request: serde_json::Value = serde_json::from_str(request).unwrap();
+    request["cmd"].as_str().unwrap().to_string()
+}
+
+#[test]
+fn a_round_s_steps_go_in_turn_until_one_does_not_go_through() {
+    let world = oxisort_rimworld::RimWorld.world_probe().unwrap();
+    let play_with = |replies: &[(&str, Option<&str>)]| {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let played = play(&world.new_game.steps, |step| {
+            let name = command(step.request);
+            asked.borrow_mut().push(name.clone());
+            let reply = replies.iter().find(|(cmd, _)| *cmd == name)?.1;
+            reply.map(str::to_string)
+        });
+        (played, asked.into_inner())
+    };
+    let done = [
+        ("quicktest", Some(BRIDGE_QUICKTEST)),
+        ("tick", Some(BRIDGE_TICKED)),
+        ("save", Some(BRIDGE_SAVED)),
+        ("quit", Some(BRIDGE_QUIT)),
+    ];
+    let (played, asked) = play_with(&done);
+    assert_eq!(asked, ["quicktest", "tick", "save", "quit"]);
+    assert_eq!(played.failed, None);
+    assert!(played.time.is_some(), "the colony was entered");
+
+    let cut = [done[0], ("tick", Some(BRIDGE_TICK_CUT))];
+    let (played, asked) = play_with(&cut);
+    assert_eq!(asked, ["quicktest", "tick"], "nothing is saved after it");
+    let failed = played.failed.unwrap();
+    assert_eq!(command(&failed.request), "tick");
+    assert_eq!(failed.reply.as_deref(), Some(BRIDGE_TICK_CUT));
+    assert!(played.time.is_some());
+
+    // No colony: the game never got into the world.
+    let stuck = r#"{"ok":true,"result":{"started":false,"stuck":"Page_SelectStoryteller"}}"#;
+    let (played, _) = play_with(&[("quicktest", Some(stuck))]);
+    assert_eq!(played.failed.unwrap().reply.as_deref(), Some(stuck));
+    assert_eq!(played.time, None);
+    let (played, _) = play_with(&[("quicktest", None)]);
+    assert_eq!(played.failed.unwrap().reply, None, "no answer in time");
+}
+
+#[test]
+fn each_step_takes_agent_bridge_s_replies_as_it_gives_them() {
+    let world = oxisort_rimworld::RimWorld.world_probe().unwrap();
+    let steps = [&world.new_game.steps[..], &world.continue_game.steps[..]].concat();
+    let step = |name: &str| {
+        let found = steps.iter().find(|step| command(step.request) == name);
+        found.unwrap().clone()
+    };
+    let went_through = |name: &str, reply: &str| {
+        let step = step(name);
+        says(reply, step.done, step.failed)
+    };
+    let loaded = r#"{"ok":true,"result":{"loaded":"OxisortTest","tick":2828}}"#;
+    for (name, reply) in [
+        ("quicktest", BRIDGE_QUICKTEST),
+        ("tick", BRIDGE_TICKED),
+        ("save", BRIDGE_SAVED),
+        ("load", loaded),
+        ("quit", BRIDGE_QUIT),
+    ] {
+        assert!(went_through(name, reply), "{reply}");
+    }
+    for (name, reply) in [
+        ("quicktest", r#"{"ok":false,"error":"dev mode is off"}"#),
+        ("tick", BRIDGE_TICK_CUT),
+        (
+            "tick",
+            r#"{"ok":true,"result":{"tick":2828,"ran":2500,"stop":"paused-externally"}}"#,
+        ),
+        ("tick", r#"{"ok":true,"result":{"tick":25001,"ran":25000}}"#),
+        (
+            "load",
+            r#"{"ok":true,"result":{"done":false,"blocked":"mod-mismatch"}}"#,
+        ),
+    ] {
+        assert!(!went_through(name, reply), "{reply}");
+    }
+}
+
+#[test]
+fn a_rimworld_round_asks_for_its_steps_once_the_menu_is_up() {
+    let base = sandbox("rimworld-steps");
+    let (paths, mods) = rimworld_fixture(&base, true);
+    let settings = GameSettings::default();
+    let rimworld = oxisort_rimworld::RimWorld;
+    let game = ProbeGame {
+        adapter: &rimworld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let world = rimworld.world_probe().unwrap();
+    let dir = base.join("list-test");
+    fs::create_dir_all(&dir).unwrap();
+    let watch = || RunLog {
+        round: Some(&world.new_game),
+        ..RunLog::new(&game, &dir, &world.new_game.probe)
+    };
+    let served = |replies: Vec<&'static str>| {
+        let port = bridge_server(replies);
+        let text = format!(r#"{{"port":{port},"token":"secret"}}"#);
+        fs::write(dir.join("agent-bridge.json"), text).unwrap();
+    };
+    let played = watch();
+    let replies = [BRIDGE_QUICKTEST, BRIDGE_TICKED, BRIDGE_SAVED, BRIDGE_QUIT];
+    served([&[BRIDGE_MENU, BRIDGE_MODS][..], &replies].concat());
+    assert_eq!(played.seen(), Seen::Ready);
+    assert_eq!(played.failed_step(), None);
+    assert_eq!(played.played_seconds(), Some(0));
+    assert_eq!(ending(&played, Waited::Ready), (ProbeOutcome::Loaded, None));
+
+    // Ticks cut by a window: the game is closed, and the round failed at them.
+    let cut = watch();
+    served(vec![
+        BRIDGE_MENU,
+        BRIDGE_MODS,
+        BRIDGE_QUICKTEST,
+        BRIDGE_TICK_CUT,
+    ]);
+    assert_eq!(cut.seen(), Seen::Ready);
+    let failed = cut.failed_step().unwrap();
+    assert_eq!(command(&failed.request), "tick");
+    assert_eq!(failed.reply.as_deref(), Some(BRIDGE_TICK_CUT));
+    assert_eq!(ending(&cut, Waited::Ready), (ProbeOutcome::Blocked, None));
+
+    // The server went away before the colony was made.
+    let gone = watch();
+    served(vec![BRIDGE_MENU, BRIDGE_MODS]);
+    assert_eq!(gone.seen(), Seen::Ready);
+    assert_eq!(gone.failed_step().unwrap().reply, None);
+    assert_eq!(gone.played_seconds(), None);
+    assert_eq!(ending(&gone, Waited::Ready), (ProbeOutcome::TimedOut, None));
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn a_round_s_json_names_the_step_that_ended_it() {
+    let mut round = round_report(Path::new("list-test"), ProbeOutcome::Blocked);
+    round.failed_step = Some(FailedStep {
+        request: r#"{"cmd":"tick"}"#.into(),
+        reply: Some(BRIDGE_TICK_CUT.into()),
+    });
+    let json = serde_json::to_value(&round).unwrap();
+    assert_eq!(json["failed_step"]["request"], r#"{"cmd":"tick"}"#);
+    assert_eq!(json["failed_step"]["reply"], BRIDGE_TICK_CUT);
+}
+
+#[test]
+fn a_test_inside_rimworld_turns_dev_mode_on_in_its_prefs_and_keeps_the_others() {
+    let dir = sandbox("rimworld-prefs");
+    let world = oxisort_rimworld::RimWorld.world_probe().unwrap();
+    let file = dir.join("Config/Prefs.xml");
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    // As 1.7.5041 writes it: a BOM, two spaces, and an element written empty.
+    let prefs = "\u{feff}<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<PrefsData>\n  \
+        <volumeMaster>0.8</volumeMaster>\n  <pauseOnError />\n  <devMode>False</devMode>\n</PrefsData>";
+    fs::write(&file, prefs).unwrap();
+    set_all_options(&dir, &world.options).unwrap();
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        "\u{feff}<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<PrefsData>\n  \
+        <volumeMaster>0.8</volumeMaster>\n  <pauseOnError>False</pauseOnError>\n  \
+        <devMode>True</devMode>\n  <runInBackground>True</runInBackground>\n</PrefsData>"
+    );
+    // The user never ran the game.
+    fs::remove_file(&file).unwrap();
+    set_all_options(&dir, &world.options).unwrap();
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<PrefsData>\n  <devMode>True</devMode>\n  \
+        <runInBackground>True</runInBackground>\n  <pauseOnError>False</pauseOnError>\n</PrefsData>\n"
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn agent_bridge_s_settings_go_in_the_test_folder_named_after_its_folder() {
+    let base = sandbox("rimworld-bridge-settings");
+    let (paths, mods) = rimworld_fixture(&base, true);
+    let settings = GameSettings {
+        game_dir: Some(paths.game_dir.clone()),
+        config_dir: paths.config_dir.clone(),
+        ..GameSettings::default()
+    };
+    let game = ProbeGame {
+        adapter: &oxisort_rimworld::RimWorld,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let world = oxisort_rimworld::RimWorld.world_probe().unwrap();
+    let dir = base.join("list-test");
+    let probe = &world.new_game.probe;
+    place(&game, &dir, probe, &["test.mod".into()]).unwrap();
+    let bridge = world.probe_mod_settings.as_ref();
+    write_probe_mod_settings(&game, &dir, probe, bridge).unwrap();
+    let written = dir.join("Config/Mod_AgentBridge_AgentBridgeMod.xml");
+    assert!(
+        fs::read_to_string(written)
+            .unwrap()
+            .contains("<telemetry>False</telemetry>")
+    );
+    let user = paths.config_dir.unwrap();
+    assert!(!user.join("Mod_AgentBridge_AgentBridgeMod.xml").exists());
+    fs::remove_dir_all(base).unwrap();
 }

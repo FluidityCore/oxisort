@@ -2473,10 +2473,14 @@ export type ProbeOutcome =
 "crashed" | 
 /**
  *  The game stopped at a window that waits for the user (see `dialog`),
- *  and Oxisort closed it.
+ *  and Oxisort closed it. In a test inside a game, also a step the game
+ *  answered it couldn't take (see the round's `failed_step`).
  */
 "blocked" | 
-/**  Oxisort closed the game after [`TIMEOUT`]. */
+/**
+ *  Oxisort closed the game after [`TIMEOUT`], or after a step of a test
+ *  inside a game went unanswered.
+ */
 "timed_out";
 
 export type ProbeReport = ProbeReport_Serialize | ProbeReport_Deserialize;

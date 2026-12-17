@@ -5,7 +5,8 @@
 //! the command line, and Oxisort closes it once its log shows the end.
 //!
 //! A game whose probe mod can enter a game is also tested past its menu
-//! ([`run_world`]): it plays a new game, then starts again and continues it.
+//! ([`run_world`]): it plays a new game, then starts again and continues it,
+//! by itself or step by step as Oxisort asks its server.
 //! One whose probe mod measures the game compares lists and options ([`bench`]).
 
 mod bench;
@@ -21,8 +22,9 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{
-    GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, ProbeLog, ProbeMod,
-    ProbeOptions, ProbeReady, ProbeWindows, WorldProbe, WorldRound,
+    GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, OptionsFormat, ProbeLog,
+    ProbeMod, ProbeModSettings, ProbeOptions, ProbeReady, ProbeStep, ProbeWindows, WorldProbe,
+    WorldRound,
 };
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
@@ -70,9 +72,11 @@ pub enum ProbeOutcome {
     /// loading, and Oxisort closed it.
     Crashed,
     /// The game stopped at a window that waits for the user (see `dialog`),
-    /// and Oxisort closed it.
+    /// and Oxisort closed it. In a test inside a game, also a step the game
+    /// answered it couldn't take (see the round's `failed_step`).
     Blocked,
-    /// Oxisort closed the game after [`TIMEOUT`].
+    /// Oxisort closed the game after [`TIMEOUT`], or after a step of a test
+    /// inside a game went unanswered.
     TimedOut,
 }
 
@@ -143,6 +147,18 @@ pub struct RoundReport {
     pub report: ProbeReport,
     /// How long the player was in the world. None when they never got there.
     pub played_seconds: Option<u32>,
+    /// The step Oxisort asked the game for that ended the round, for a game
+    /// whose rounds have steps. Left out when there was none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failed_step: Option<FailedStep>,
+}
+
+/// A step of a round that didn't go through.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FailedStep {
+    pub request: String,
+    /// What the game answered; None when it didn't answer in time.
+    pub reply: Option<String>,
 }
 
 /// The game a list is tested on, as Oxisort knows it.
@@ -301,8 +317,10 @@ pub fn run_world(
     let world = game.adapter.world_probe().ok_or_else(|| {
         CommandError::Unavailable("this game can't test a mod list inside a game".into())
     })?;
-    let place = place(game, dir, &world.new_game.probe, ids)?;
+    let probe = &world.new_game.probe;
+    let place = place(game, dir, probe, ids)?;
     set_all_options(dir, &world.options)?;
+    write_probe_mod_settings(game, dir, probe, world.probe_mod_settings.as_ref())?;
     in_turn(&world, |name, round| {
         let watch = RunLog {
             round: Some(round),
@@ -312,24 +330,34 @@ pub fn run_world(
         Ok(RoundReport {
             report: keep_log(report, dir, name),
             played_seconds: watch.played_seconds(),
+            failed_step: watch.failed_step().cloned(),
         })
     })
 }
 
 /// Sets the options a test inside a game needs, in its folder's files.
 fn set_all_options(dir: &Path, files: &[ProbeOptions]) -> Result<(), CommandError> {
-    files
-        .iter()
-        .try_for_each(|options| set_options(&dir.join(&options.file), options.values))
+    files.iter().try_for_each(|options| {
+        let file = dir.join(&options.file);
+        match options.format {
+            OptionsFormat::Lines => set_options(&file, options.values),
+            OptionsFormat::XmlElements(root) => set_xml_options(&file, root, options.values),
+        }
+    })
+}
+
+/// The text of `file`, empty if it's missing.
+fn read_or_empty(file: &Path) -> Result<String, CommandError> {
+    match fs::read_to_string(file) {
+        Err(error) if error.kind() != ErrorKind::NotFound => Err(file_error(file, error)),
+        found => Ok(found.unwrap_or_default()),
+    }
 }
 
 /// Sets `values` in a file of `key=value` lines, which keeps its other lines
 /// and is created if it's missing.
 fn set_options(file: &Path, values: &[(&str, &str)]) -> Result<(), CommandError> {
-    let text = match fs::read_to_string(file) {
-        Err(error) if error.kind() != ErrorKind::NotFound => return Err(file_error(file, error)),
-        found => found.unwrap_or_default(),
-    };
+    let text = read_or_empty(file)?;
     let sets = |line: &str| {
         let key = line.split_once('=').map(|(key, _)| key.trim());
         values.iter().any(|(set, _)| key == Some(*set))
@@ -338,6 +366,55 @@ fn set_options(file: &Path, values: &[(&str, &str)]) -> Result<(), CommandError>
     let set = values.iter().map(|(key, value)| format!("{key}={value}"));
     let lines: Vec<String> = kept.chain(set).collect();
     write_file(file, &(lines.join("\n") + "\n"))
+}
+
+/// Sets `values` as `<key>value</key>` elements of the XML root element `root`
+/// in `file`, which keeps its other elements and is created if it's missing.
+fn set_xml_options(file: &Path, root: &str, values: &[(&str, &str)]) -> Result<(), CommandError> {
+    let found = read_or_empty(file)?;
+    let end = format!("</{root}>");
+    let mut text = if found.contains(&end) {
+        found
+    } else {
+        format!("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<{root}>\n{end}\n")
+    };
+    for (key, value) in values {
+        text = set_element(&text, &end, key, value);
+    }
+    write_file(file, &text)
+}
+
+/// `text` with its element `key` set to `value`, or with one added before
+/// `end` (the root's end tag) if it has none.
+fn set_element(text: &str, end: &str, key: &str, value: &str) -> String {
+    let element = format!("<{key}>{value}</{key}>");
+    let name = regex::escape(key);
+    let existing = Regex::new(&format!(r"<{name}\s*/>|<{name}>[^<]*</{name}>")).ok();
+    if let Some(found) = existing.as_ref().and_then(|regex| regex.find(text)) {
+        return format!(
+            "{}{element}{}",
+            &text[..found.start()],
+            &text[found.end()..]
+        );
+    }
+    let at = text.rfind(end).unwrap_or(text.len());
+    format!("{}  {element}\n{}", &text[..at], &text[at..])
+}
+
+/// Writes the probe mod's own settings in the test folder `dir`, named after
+/// the folder the mod is installed in.
+fn write_probe_mod_settings(
+    game: &ProbeGame,
+    dir: &Path,
+    probe: &ListProbe,
+    settings: Option<&ProbeModSettings>,
+) -> Result<(), CommandError> {
+    let folder = installed_probe_mod(game, probe).and_then(|found| found.path.file_name());
+    let (Some(settings), Some(folder)) = (settings, folder) else {
+        return Ok(());
+    };
+    let file = settings.file.replace("{folder}", &folder.to_string_lossy());
+    write_file(&dir.join(file), settings.text)
 }
 
 /// Runs the rounds with `run`, given each one's name. The second one needs
@@ -358,13 +435,18 @@ fn in_turn(
     })
 }
 
-/// Renames a round's log in the test folder `dir`, where the next start of
-/// the game would write over it, and where its own would be read as the next's.
+/// Keeps a round's log in the test folder `dir` under the round's name: the
+/// next start of the game would write over it, and its own would be read as
+/// the next's. One in the folder is moved; one in the game's own log folder is
+/// copied, as the game moves it aside itself.
 fn keep_log(mut report: ProbeReport, dir: &Path, round: &str) -> ProbeReport {
     let kept = report.log.as_deref().map(Path::new).and_then(|log| {
-        let name = log.strip_prefix(dir).ok()?.file_name()?.to_string_lossy();
-        let kept = dir.join(format!("{round}-{name}"));
-        fs::rename(log, &kept).ok()?;
+        let kept = dir.join(format!("{round}-{}", log.file_name()?.to_string_lossy()));
+        if log.starts_with(dir) {
+            fs::rename(log, &kept).ok()?;
+        } else {
+            fs::copy(log, &kept).ok()?;
+        }
         Some(kept.display().to_string())
     });
     report.log = kept.or(report.log);
@@ -522,6 +604,14 @@ impl GameProcess {
 /// How the run ended, and the question it stopped at: a window, or one the
 /// log shows the game still waited on when the time ran out.
 fn ending(watch: &RunLog, waited: Waited) -> (ProbeOutcome, Option<&'static str>) {
+    if let Some(failed) = watch.failed_step() {
+        let outcome = if failed.reply.is_some() {
+            ProbeOutcome::Blocked
+        } else {
+            ProbeOutcome::TimedOut
+        };
+        return (outcome, None);
+    }
     let outcome = outcome(watch, waited);
     match waited {
         Waited::Window(stopper) => (outcome, Some(stopper.title)),
@@ -573,7 +663,19 @@ struct RunLog<'a> {
     since_ms: u64,
     /// The probe server's answer to its `loaded_request`, once the game has loaded.
     loaded: OnceCell<String>,
+    /// What the round's steps did, once the game has loaded, for a round that has them.
+    played: OnceCell<Played>,
     memory: PeakMemory,
+}
+
+/// What a round's steps did.
+#[derive(Debug, PartialEq, Eq)]
+struct Played {
+    /// The step that didn't go through, which ended the round.
+    failed: Option<FailedStep>,
+    /// From the reply to the first step, which took the player into the
+    /// world, to the reply to the last one that went through.
+    time: Option<Duration>,
 }
 
 /// The most memory the game has committed in a run inside a game.
@@ -598,6 +700,7 @@ impl<'a> RunLog<'a> {
             log_dir: game.adapter.log_dir(game.paths),
             since_ms: since.map_or(0, |since| since.as_millis() as u64),
             loaded: OnceCell::new(),
+            played: OnceCell::new(),
             memory: PeakMemory::default(),
         }
     }
@@ -726,10 +829,20 @@ impl<'a> RunLog<'a> {
 
     /// How long the player was in the world, once the game has closed.
     fn played_seconds(&self) -> Option<u32> {
-        let entered = self.written(&self.round?.entered)?;
-        let left = self.ready_time().unwrap_or_else(SystemTime::now);
-        let played = left.duration_since(entered).unwrap_or_default();
+        let played = match self.played.get() {
+            Some(played) => played.time?,
+            None => {
+                let entered = self.written(&self.round?.entered)?;
+                let left = self.ready_time().unwrap_or_else(SystemTime::now);
+                left.duration_since(entered).unwrap_or_default()
+            }
+        };
         Some(u32::try_from(played.as_secs()).unwrap_or(u32::MAX))
+    }
+
+    /// The step that ended the round, if one did.
+    fn failed_step(&self) -> Option<&FailedStep> {
+        self.played.get()?.failed.as_ref()
     }
 
     /// Where the probe mod's server writes its descriptor, for games that say it that way.
@@ -743,19 +856,49 @@ impl<'a> RunLog<'a> {
     }
 
     /// Whether the probe mod's server says the game has loaded. No answer
-    /// (the server isn't up yet) is a no.
+    /// (the server isn't up yet) is a no. Once it has, the round's steps are
+    /// asked for, and the game is over when they are.
     fn server_ready(&self, server: &LocalServer) -> bool {
         let descriptor = self.dir.join(server.descriptor);
-        let reply = server_reply(&descriptor, server, server.request);
-        let ready = reply.is_some_and(|reply| server_says_ready(server, &reply));
-        // Now: Oxisort closes the game next.
-        let ask = server
+        let ask = |request, timeout| server_reply(&descriptor, server, request, timeout);
+        let reply = ask(server.request, SERVER_TIMEOUT);
+        let ready = reply.is_some_and(|reply| says(&reply, server.ready, server.busy));
+        // Now: the game leaves its menu, or Oxisort closes it, next.
+        let asks = server
             .loaded_request
             .filter(|_| ready && self.loaded.get().is_none());
-        if let Some(reply) = ask.and_then(|request| server_reply(&descriptor, server, request)) {
+        if let Some(reply) = asks.and_then(|request| ask(request, SERVER_TIMEOUT)) {
             self.loaded.get_or_init(|| reply);
         }
+        let steps = self.round.map(|round| &round.steps[..]).unwrap_or_default();
+        if ready && !steps.is_empty() {
+            self.played
+                .get_or_init(|| play(steps, |step| ask(step.request, step.timeout)));
+        }
         ready
+    }
+}
+
+/// Asks for `steps` in turn with `ask`, which gives the reply (none when it
+/// didn't come in the step's time), until one doesn't go through.
+fn play(steps: &[ProbeStep], ask: impl Fn(&ProbeStep) -> Option<String>) -> Played {
+    let mut entered: Option<Instant> = None;
+    let mut failed = None;
+    for step in steps {
+        let reply = ask(step);
+        if !reply
+            .as_deref()
+            .is_some_and(|reply| says(reply, step.done, step.failed))
+        {
+            let request = step.request.to_string();
+            failed = Some(FailedStep { request, reply });
+            break;
+        }
+        entered.get_or_insert_with(Instant::now);
+    }
+    Played {
+        failed,
+        time: entered.map(|entered| entered.elapsed()),
     }
 }
 
@@ -766,12 +909,17 @@ struct Descriptor {
     token: String,
 }
 
-/// The server's answer to `request`, once its descriptor is written.
-fn server_reply(descriptor: &Path, server: &LocalServer, request: &'static str) -> Option<String> {
+/// The server's answer to `request` within `timeout`, once its descriptor is written.
+fn server_reply(
+    descriptor: &Path,
+    server: &LocalServer,
+    request: &'static str,
+    timeout: Duration,
+) -> Option<String> {
     let text = fs::read_to_string(descriptor).ok()?;
     let found: Descriptor = serde_json::from_str(&text).ok()?;
     reqwest::blocking::Client::builder()
-        .timeout(SERVER_TIMEOUT)
+        .timeout(timeout)
         // A proxy would get the token, and a local server never needs one.
         .no_proxy()
         .build()
@@ -786,10 +934,10 @@ fn server_reply(descriptor: &Path, server: &LocalServer, request: &'static str) 
         .ok()
 }
 
-/// Whether `reply` says the game has loaded: it matches `ready` and not `busy`.
-fn server_says_ready(server: &LocalServer, reply: &str) -> bool {
+/// Whether the server's `reply` matches the regular expression `yes` and not `unless`.
+fn says(reply: &str, yes: &str, unless: &str) -> bool {
     let shows = |pattern: &str| Regex::new(pattern).is_ok_and(|regex| regex.is_match(reply));
-    shows(server.ready) && !shows(server.busy)
+    shows(yes) && !shows(unless)
 }
 
 /// The newest log of `folder` whose name matches `pattern`, modified at or
@@ -862,12 +1010,17 @@ fn require_probe_mod(game: &ProbeGame, probe: &ListProbe) -> Result<(), CommandE
     let Some(probe_mod) = probe.probe_mod.as_ref().filter(|found| found.is_external()) else {
         return Ok(());
     };
-    let id = game.adapter.canonical_mod_id(&probe_mod.id);
-    if game.mods.iter().any(|found| found.id.id == id) {
+    if installed_probe_mod(game, probe).is_some() {
         Ok(())
     } else {
         Err(CommandError::ProbeModMissing(probe_mod.id.clone()))
     }
+}
+
+/// The installed copy of the probe mod, for one the user installs.
+fn installed_probe_mod<'a>(game: &ProbeGame<'a>, probe: &ListProbe) -> Option<&'a Mod> {
+    let id = game.adapter.canonical_mod_id(&probe.probe_mod.as_ref()?.id);
+    game.mods.iter().find(|found| found.id.id == id)
 }
 
 /// Copies each active mod from a root the test folder replaces (e.g. local

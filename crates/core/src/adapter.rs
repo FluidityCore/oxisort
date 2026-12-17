@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
@@ -107,22 +108,45 @@ impl ListProbe {
 
 /// How a game tests a list past its main menu: the probe mod starts a new game,
 /// plays it for a few seconds, saves it and closes; the game then starts again
-/// in the same private data folder and continues that save.
+/// in the same private data folder and continues that save. The probe mod does
+/// it by itself, or Oxisort asks its server for each [`WorldRound::steps`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorldProbe {
     /// Options the game needs to keep playing with nobody at its window.
     pub options: Vec<ProbeOptions>,
+    /// The probe mod's own settings in the test folder, for a mod the user
+    /// installs that would otherwise ask them something there.
+    pub probe_mod_settings: Option<ProbeModSettings>,
     /// Its probe mod is the one both rounds run: the folder isn't prepared again.
     pub new_game: WorldRound,
     pub continue_game: WorldRound,
 }
 
-/// Values set in the test folder's copy of a config file of `key=value` lines.
+/// Values set in the test folder's copy of a config file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProbeOptions {
     /// Relative to the data folder.
     pub file: PathBuf,
+    pub format: OptionsFormat,
     pub values: &'static [(&'static str, &'static str)],
+}
+
+/// How a config file of [`ProbeOptions`] holds its values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OptionsFormat {
+    /// `key=value` lines.
+    Lines,
+    /// `<key>value</key>` elements of the XML root element named here.
+    XmlElements(&'static str),
+}
+
+/// A settings file of the probe mod, written whole in the test folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProbeModSettings {
+    /// Relative to the data folder; `{folder}` stands for the name of the
+    /// folder the mod is installed in.
+    pub file: &'static str,
+    pub text: &'static str,
 }
 
 /// One run of the game in a [`WorldProbe`]. Each round has files of its own:
@@ -137,6 +161,24 @@ pub struct WorldRound {
     pub asked: Vec<PathBuf>,
     /// A file the probe mod writes once the player is in the world.
     pub entered: Vec<PathBuf>,
+    /// What Oxisort asks the probe mod's [`ProbeReady::LocalServer`] to do,
+    /// in turn, once the game is ready, before it closes the game. The first
+    /// one takes the player into the world. Empty when the probe mod plays by itself.
+    pub steps: Vec<ProbeStep>,
+}
+
+/// A request to the probe mod's server, which answers once it is done. A step
+/// that isn't, or takes longer than `timeout`, ends the round.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProbeStep {
+    /// Sent like [`LocalServer::request`].
+    pub request: &'static str,
+    /// Regular expression for a reply that says it went through.
+    pub done: &'static str,
+    /// Regular expression for a reply that says it stopped short, even if it
+    /// matches `done`.
+    pub failed: &'static str,
+    pub timeout: Duration,
 }
 
 /// Windows that stop a list test, by the start of their titles (ignoring
