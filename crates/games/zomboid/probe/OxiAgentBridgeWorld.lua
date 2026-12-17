@@ -3,6 +3,7 @@
 -- list inside a game. The first start makes a new game and plays it for a few
 -- seconds; the second one, in the same folder, continues that save. Each leaves
 -- notes for Oxisort and closes the game, which saves it.
+-- With OxiAgentBridgeBench.lua next to it, the new game is measured instead.
 local SAVE = "OxisortTest"
 local SECONDS = 20
 
@@ -24,6 +25,7 @@ local function newGame()
     -- Without it the save's mods.txt is empty, and continuing it reloads Lua without any mod.
     ActiveMods.getById("currentGame"):copyFrom(ActiveMods.getById("default"))
     MainScreen.instance:setDefaultSandboxVars()
+    if OxiAgentBridgeBench then OxiAgentBridgeBench.prepare() end
     getWorld():setGameMode(GameMode.SANDBOX)
     getWorld():setMap("DEFAULT")
     MapSpawnSelect.instance:useDefaultSpawnRegion()
@@ -43,8 +45,12 @@ local function enterGame()
     end
 end
 
-local function playAndQuit()
-    note("entered", SAVE)
+local function quit(text)
+    note("ready", text)
+    getCore():quitToDesktop()
+end
+
+local function play()
     local ticks = 0
     local played = 0
     local second = getTimestamp()
@@ -57,9 +63,17 @@ local function playAndQuit()
         if played < SECONDS then return end
         local player = getPlayer()
         local where = player and math.floor(player:getX()) .. "," .. math.floor(player:getY()) or "nowhere"
-        note("ready", ticks .. " ticks, player at " .. where)
-        getCore():quitToDesktop()
+        quit(ticks .. " ticks, player at " .. where)
     end)
+end
+
+local function enterWorld()
+    note("entered", SAVE)
+    if OxiAgentBridgeBench then
+        OxiAgentBridgeBench.measure(quit)
+    else
+        play()
+    end
     -- A mod's first-run window may pause the game, and nobody is there to close it.
     Events.OnTickEvenPaused.Add(function()
         if isGamePaused() then setGameSpeed(1) end
@@ -67,4 +81,4 @@ local function playAndQuit()
 end
 
 Events.OnMainMenuEnter.Add(enterGame)
-Events.OnGameStart.Add(playAndQuit)
+Events.OnGameStart.Add(enterWorld)

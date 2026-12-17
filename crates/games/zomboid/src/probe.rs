@@ -5,10 +5,12 @@
 //! in the data folder.
 //!
 //! To test the list inside a game, a second Lua file takes the first one's
-//! place (see [`world_probe`]).
+//! place (see [`world_probe`]), and a third one next to it measures how fast
+//! the game runs (see [`bench_probe`]).
 
 use std::path::{Path, PathBuf};
 
+use oxisort_core::bench::BenchProbe;
 use oxisort_core::{
     ListProbe, LogPrompt, ProbeLog, ProbeMod, ProbeOptions, ProbeReady, ProbeWindows, WorldProbe,
     WorldRound,
@@ -18,6 +20,7 @@ const MOD_ID: &str = "OxiAgentBridge";
 const MOD_INFO: &str = include_str!("../probe/mod.info");
 const LUA: &str = include_str!("../probe/OxiAgentBridge.lua");
 const WORLD_LUA: &str = include_str!("../probe/OxiAgentBridgeWorld.lua");
+const BENCH_LUA: &str = include_str!("../probe/OxiAgentBridgeBench.lua");
 const READY_FILE: &str = "oxi_agent_bridge_ready.txt";
 
 /// ZombieBuddy (the Java mod loader) asks to approve each new or updated mod
@@ -35,19 +38,20 @@ const ZOMBIE_BUDDY_APPROVAL: LogPrompt = LogPrompt {
 const ZOMBIE_BUDDY_BLOCKED: &str =
     r"\[ZB\].*\bBlocking Java mod by (?:policy=deny-new|stored denial): (.+?) \(";
 
-/// The probe mod with `lua` as its only Lua file, named `name`.
-fn probe_mod(name: &str, lua: &'static str) -> ProbeMod {
+/// The probe mod with `scripts` (names and contents) as its only Lua files.
+fn probe_mod(scripts: &[(&str, &'static str)]) -> ProbeMod {
     let root = Path::new("mods").join(MOD_ID);
-    let script = Path::new("media/lua/client").join(name);
     // ponytail: Build 41 reads the root copy, Build 42 the `42` one; only 42 is checked.
+    let copy = |folder: PathBuf| {
+        let lua = folder.join("media/lua/client");
+        let scripts = scripts
+            .iter()
+            .map(move |(name, text)| (lua.join(name), *text));
+        std::iter::once((folder.join("mod.info"), MOD_INFO)).chain(scripts)
+    };
     ProbeMod {
         id: MOD_ID.into(),
-        files: vec![
-            (root.join("mod.info"), MOD_INFO),
-            (root.join(&script), lua),
-            (root.join("42/mod.info"), MOD_INFO),
-            (root.join("42").join(&script), lua),
-        ],
+        files: copy(root.clone()).chain(copy(root.join("42"))).collect(),
     }
 }
 
@@ -62,6 +66,9 @@ fn note(name: &str) -> Vec<PathBuf> {
         Path::new("Lua").join(name),
     ]
 }
+
+/// The game's settings, in the data folder.
+const OPTIONS_FILE: &str = "options.ini";
 
 /// `focusloss` pauses a game whose window isn't in front, and a full-screen one
 /// minimizes itself: either way its world stops (seen on 42.23.0).
@@ -81,36 +88,62 @@ const VIEWPOINT_SET_UP: &[(&str, &str)] = &[
     ("onboarding.edition", "1000"),
 ];
 
-/// Enters a new game and, on the next start, continues it (checked on 42.23.0).
-pub(crate) fn world_probe() -> WorldProbe {
-    let round = |name: &str| WorldRound {
+/// What the game needs to keep playing with nobody at its window.
+fn unattended_options() -> Vec<ProbeOptions> {
+    vec![
+        ProbeOptions {
+            file: PathBuf::from(OPTIONS_FILE),
+            values: PLAY_UNATTENDED,
+        },
+        ProbeOptions {
+            file: PathBuf::from("viewpoint-live.properties"),
+            values: VIEWPOINT_SET_UP,
+        },
+    ]
+}
+
+/// A start of the game whose notes are named after `name`.
+fn round(name: &str, scripts: &[(&str, &'static str)]) -> WorldRound {
+    WorldRound {
         probe: ListProbe {
-            probe_mod: Some(probe_mod("OxiAgentBridgeWorld.lua", WORLD_LUA)),
+            probe_mod: Some(probe_mod(scripts)),
             ready: ProbeReady::File(note(&format!("oxi_agent_bridge_{name}_ready.txt"))),
             ..list_probe()
         },
         asked: note(&format!("oxi_agent_bridge_{name}_asked.txt")),
         entered: note(&format!("oxi_agent_bridge_{name}_entered.txt")),
-    };
+    }
+}
+
+/// Enters a new game and, on the next start, continues it (checked on 42.23.0).
+pub(crate) fn world_probe() -> WorldProbe {
+    let scripts = [("OxiAgentBridgeWorld.lua", WORLD_LUA)];
     WorldProbe {
-        options: vec![
-            ProbeOptions {
-                file: PathBuf::from("options.ini"),
-                values: PLAY_UNATTENDED,
-            },
-            ProbeOptions {
-                file: PathBuf::from("viewpoint-live.properties"),
-                values: VIEWPOINT_SET_UP,
-            },
-        ],
-        new_game: round("new"),
-        continue_game: round("continue"),
+        options: unattended_options(),
+        new_game: round("new", &scripts),
+        continue_game: round("continue", &scripts),
+    }
+}
+
+/// Enters a new game and measures it instead of only playing it (checked on
+/// 42.23.0). The frame cap and VSync are lifted from Lua, as the game rewrites
+/// `uncappedFPS=true` when it starts.
+pub(crate) fn bench_probe() -> BenchProbe {
+    let scripts = [
+        ("OxiAgentBridgeWorld.lua", WORLD_LUA),
+        ("OxiAgentBridgeBench.lua", BENCH_LUA),
+    ];
+    BenchProbe {
+        options: unattended_options(),
+        round: round("new", &scripts),
+        settings_file: PathBuf::from(OPTIONS_FILE),
+        fixed_options: &["frameRate", "uncappedFPS", "vsync"],
     }
 }
 
 pub(crate) fn list_probe() -> ListProbe {
     ListProbe {
-        probe_mod: Some(probe_mod("OxiAgentBridge.lua", LUA)),
+        probe_mod: Some(probe_mod(&[("OxiAgentBridge.lua", LUA)])),
         ready: ProbeReady::File(note(READY_FILE)),
         log: ProbeLog::DataFile(PathBuf::from("console.txt")),
         crashed_pattern: None,
@@ -185,5 +218,29 @@ mod tests {
         let viewpoint = &world.options[1];
         assert_eq!(viewpoint.file, Path::new("viewpoint-live.properties"));
         assert!(viewpoint.values.contains(&("onboarding.finished", "true")));
+    }
+
+    #[test]
+    fn the_bench_probe_measures_the_new_game_of_the_world_probe() {
+        let bench = bench_probe();
+        let world = world_probe();
+        assert_eq!(bench.options, world.options);
+        assert_eq!(bench.round.probe.ready, world.new_game.probe.ready);
+        let files = &bench.round.probe.probe_mod.as_ref().unwrap().files;
+        for folder in ["mods/OxiAgentBridge", "mods/OxiAgentBridge/42"] {
+            let lua = Path::new(folder).join("media/lua/client");
+            let texts = ["OxiAgentBridgeWorld.lua", "OxiAgentBridgeBench.lua"]
+                .map(|name| files.iter().find(|(path, _)| *path == lua.join(name)));
+            assert_eq!(texts.map(|found| found.unwrap().1), [WORLD_LUA, BENCH_LUA]);
+        }
+        for hook in [
+            "OxiAgentBridgeBench.prepare()",
+            "OxiAgentBridgeBench.measure(",
+        ] {
+            assert!(WORLD_LUA.contains(hook) && BENCH_LUA.contains(hook));
+        }
+        // Alone, the world probe only plays.
+        let files = &world.new_game.probe.probe_mod.as_ref().unwrap().files;
+        assert!(files.iter().all(|(_, text)| *text != BENCH_LUA));
     }
 }
