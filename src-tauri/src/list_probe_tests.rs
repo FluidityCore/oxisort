@@ -952,6 +952,7 @@ fn round_report(dir: &Path, outcome: ProbeOutcome) -> RoundReport {
             errors: Vec::new(),
             not_loaded: Vec::new(),
             disabled: Vec::new(),
+            not_approved: Vec::new(),
             folder: Some(dir.display().to_string()),
             log: Some(dir.join("console.txt").display().to_string()),
             dialog: None,
@@ -1129,4 +1130,36 @@ fn a_test_inside_a_game_gets_the_world_probe_and_only_games_that_have_one() {
     assert!(matches!(result, Err(CommandError::Unavailable(_))));
     assert!(!other.exists());
     fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn the_report_names_the_mods_whose_code_was_not_approved() {
+    let base = sandbox("not-approved");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let game = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let line = |why: &str, id: &str| {
+        format!(
+            "LOG  : General      f:0> [ZB] [?] Blocking Java mod by {why}: {id} (C:\\mods\\{id}.jar)\n"
+        )
+    };
+    let log = line("policy=deny-new", "TestNew")
+        + &line("policy=deny-new", "TestNew")
+        + &line("stored denial", "Test Refused");
+    fs::write(base.join("console.txt"), log).unwrap();
+    let probe = Zomboid.list_probe().unwrap();
+    let report = report(&game, &probe, &[], ran(&base, ProbeOutcome::Loaded, 40));
+    assert_eq!(report.not_approved, ["TestNew", "Test Refused"]);
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn a_test_s_variable_goes_before_the_user_s_own_value() {
+    assert_eq!(before("-a".into(), None), "-a");
+    assert_eq!(before("-a".into(), Some(String::new())), "-a");
+    assert_eq!(before("-a".into(), Some("-Xmx4g".into())), "-a -Xmx4g");
 }

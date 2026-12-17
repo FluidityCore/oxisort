@@ -103,6 +103,9 @@ pub struct ProbeReport {
     pub not_loaded: Vec<String>,
     /// Mods that turned themselves off. Only when it reached the end.
     pub disabled: Vec<DisabledMod>,
+    /// Ids of the mods whose code the game left out because the user hasn't
+    /// approved it: the test says nothing about them.
+    pub not_approved: Vec<String>,
     /// The throwaway folder the test ran in, which keeps the game's log until
     /// the next test. None when the game ran with its own folders.
     pub folder: Option<String>,
@@ -849,6 +852,9 @@ fn launch(
     if let Some((variable, descriptor)) = watch.descriptor() {
         command.env(variable, descriptor);
     }
+    if let Some((variable, value)) = game.adapter.unattended_env(paths) {
+        command.env(variable, before(value, std::env::var(variable).ok()));
+    }
     command
         .current_dir(program.parent().unwrap_or(&paths.game_dir))
         .stdin(Stdio::null())
@@ -974,6 +980,11 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
     let disabled = finished
         .map(|content| disabled(&content.text, probe.disabled_patterns, &matcher))
         .unwrap_or_default();
+    let not_approved = log
+        .as_ref()
+        .zip(probe.unapproved_pattern)
+        .map(|(content, pattern)| named_once(&content.text, pattern))
+        .unwrap_or_default();
     let (mods_with_errors, errors) = summarize(&entries);
     ProbeReport {
         outcome: ran.outcome,
@@ -982,6 +993,7 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         errors,
         not_loaded,
         disabled,
+        not_approved,
         folder: ran.folder.map(|folder| folder.display().to_string()),
         log: log.and(ran.log).map(|log| log.display().to_string()),
         dialog: ran.dialog.map(str::to_string),
@@ -1137,6 +1149,27 @@ fn matcher(game: &ProbeGame) -> Matcher {
         })
         .collect();
     Matcher::new(&game.adapter.log_rules(), &mods)
+}
+
+/// `value` followed by what the variable already had.
+fn before(value: String, had: Option<String>) -> String {
+    match had.filter(|had| !had.is_empty()) {
+        Some(had) => format!("{value} {had}"),
+        None => value,
+    }
+}
+
+/// Group 1 of each match of `pattern` in `log`, without repeats.
+fn named_once(log: &str, pattern: &str) -> Vec<String> {
+    let Ok(regex) = Regex::new(pattern) else {
+        return Vec::new();
+    };
+    let mut seen = HashSet::new();
+    regex
+        .captures_iter(log)
+        .filter_map(|found| Some(found.get(1)?.as_str().to_string()))
+        .filter(|id| seen.insert(id.clone()))
+        .collect()
 }
 
 fn file_error(path: &Path, error: std::io::Error) -> CommandError {

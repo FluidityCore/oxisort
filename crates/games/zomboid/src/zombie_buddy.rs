@@ -128,19 +128,32 @@ fn agent_issue(game_dir: &Path, agent: &Mod, setup: &AgentSetup) -> Option<Issue
 
 /// Whether the launcher config's `vmArgs` hold `arg`.
 fn loads_agent(config: &Path, arg: &str) -> bool {
-    let Some(json) = fs::read_to_string(config)
-        .ok()
-        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
-    else {
-        return false;
-    };
-    json["vmArgs"].as_array().is_some_and(|args| {
-        args.iter().filter_map(Value::as_str).any(|entry| {
-            entry
-                .strip_prefix(arg)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with('='))
-        })
+    agent_options(config, arg).is_some()
+}
+
+/// The options `arg` has in the launcher config's `vmArgs` (`=a=1,b=2` without
+/// the first `=`), or `None` when it isn't there.
+fn agent_options(config: &Path, arg: &str) -> Option<String> {
+    let json: Value = serde_json::from_str(&fs::read_to_string(config).ok()?).ok()?;
+    json["vmArgs"].as_array()?.iter().find_map(|entry| {
+        let rest = entry.as_str()?.strip_prefix(arg)?;
+        (rest.is_empty() || rest.starts_with('=')).then(|| rest.trim_start_matches('=').into())
     })
+}
+
+/// The JVM option that loads the agent so it skips every JAR the user hasn't
+/// approved instead of asking (its `policy=deny-new`), with the launcher
+/// config's other options. ZombieBuddy keeps the first agent it finds, so this
+/// has to come before the launcher's, as `JAVA_TOOL_OPTIONS` does. `None` when
+/// the agent isn't set up: the JVM wouldn't start without its file.
+pub(crate) fn unattended(game_dir: &Path, setup: &AgentSetup) -> Option<String> {
+    let installed = setup.files.iter().all(|file| game_dir.join(file).is_file());
+    let options = agent_options(&game_dir.join(setup.config), setup.arg).filter(|_| installed)?;
+    let kept = options
+        .split(',')
+        .filter(|option| !option.is_empty() && !option.starts_with("policy="));
+    let options: Vec<&str> = kept.chain(["policy=deny-new"]).collect();
+    Some(format!("{}={}", setup.arg, options.join(",")))
 }
 
 /// The user's decisions by JAR hash (lowercase hex): `true` approved, `false`

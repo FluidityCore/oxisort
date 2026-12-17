@@ -59,6 +59,7 @@
     "timedOut": "The game took more than 10 minutes, so Oxisort closed it.",
     "noErrors": "No mod reported errors.",
     "notLoaded": "Mods that didn't load ({{count}}): not installed, not for this game version, or missing a dependency",
+    "notApproved": "Not tested ({{count}}): you haven't approved their code. Start the game once, answer its question, and test again.",
     "disabled": "Mods that turned themselves off while loading ({{count}})",
     "modsTitle": "Mods with errors",
     "scope": "Only up to the main menu: code that runs inside a game, such as maps, isn't tested.",

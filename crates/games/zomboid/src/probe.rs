@@ -29,6 +29,12 @@ const ZOMBIE_BUDDY_APPROVAL: LogPrompt = LogPrompt {
     dialog: "ZombieBuddy — Java mod approval",
 };
 
+/// A mod whose JAR ZombieBuddy left out: not approved yet, with the policy of
+/// [`crate::zombie_buddy::unattended`], or refused by the user (2.3.4), e.g.
+/// `LOG  : General      f:0> [ZB] [?] Blocking Java mod by policy=deny-new: Viewpoint (C:\\…\\Viewpoint.jar)`.
+const ZOMBIE_BUDDY_BLOCKED: &str =
+    r"\[ZB\].*\bBlocking Java mod by (?:policy=deny-new|stored denial): (.+?) \(";
+
 /// The probe mod with `lua` as its only Lua file, named `name`.
 fn probe_mod(name: &str, lua: &'static str) -> ProbeMod {
     let root = Path::new("mods").join(MOD_ID);
@@ -119,6 +125,7 @@ pub(crate) fn list_probe() -> ListProbe {
         disabled_patterns: &[
             r"^[a-z]+\s*:\s*\w+\s+f:\d+>\s*\[([^\]]+)\]\s*(.*\bdisabled\b(?::|\s+after\b).*?)\s*$",
         ],
+        unapproved_pattern: Some(ZOMBIE_BUDDY_BLOCKED),
     }
 }
 

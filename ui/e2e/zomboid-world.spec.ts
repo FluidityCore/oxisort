@@ -14,6 +14,11 @@ const ZOMBOID_FILES = {
     "Fake game folder.\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/mod.info":
     "name=Test PZ Workshop\nid=TestPzWs\n",
+  // ZombieBuddy set up: the test runs it so it skips the JARs nobody approved.
+  "steam-library/steamapps/common/ProjectZomboid/ProjectZomboid64.json":
+    '{"vmArgs": ["-agentlib:zbNative"]}',
+  "steam-library/steamapps/common/ProjectZomboid/ZombieBuddy.jar": "fake agent",
+  "steam-library/steamapps/common/ProjectZomboid/zbNative.dll": "fake agent",
   "home/Zomboid/version.txt": "42.23.0 e2e\n",
   "home/Zomboid/mods/TestPzA/42/mod.info": "name=Test PZ A\nid=TestPzA\n",
   [USER_LIST]:
@@ -44,6 +49,8 @@ const FAKE_WORLD =
   "const storage=p.join(dir,'mod_storage','oxiagentbridge'),save=p.join(dir,'Saves','Sandbox','OxisortTest');" +
   "const round=fs.existsSync(p.join(storage,'oxi_agent_bridge_new_ready.txt'))?'continue':'new';" +
   "const log=['LOG  : Mod          f:0> loading TestPzA'];" +
+  "if((process.env.JAVA_TOOL_OPTIONS||'').startsWith('-agentlib:zbNative=policy=deny-new'))" +
+  "log.push('LOG  : General      f:0> [ZB] [?] Blocking Java mod by policy=deny-new: TestPzWs (TestPzWs.jar)');" +
   "if(round==='continue')log.push('ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown');" +
   "fs.writeFileSync(p.join(dir,'console.txt'),log.join(n)+n);" +
   "const note=(m)=>fs.writeFileSync(p.join(storage,'oxi_agent_bridge_'+round+'_'+m+'.txt'),m);" +
@@ -55,6 +62,7 @@ type Round = {
   outcome: string;
   mods_with_errors: { id: string; errors: number }[];
   not_loaded: string[];
+  not_approved: string[];
   log: string;
   played_seconds: number | null;
 };
@@ -80,6 +88,7 @@ test("the CLI tests the list in a new game, then continues it in the same folder
     outcome: "loaded",
     mods_with_errors: [],
     not_loaded: ["TestPzWs"],
+    not_approved: ["TestPzWs"],
   });
   expect(report.continue_game).toMatchObject({
     outcome: "loaded",

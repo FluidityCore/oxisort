@@ -60,6 +60,7 @@
     "timedOut": "O jogo levou mais de 10 minutos, então o Oxisort o fechou.",
     "noErrors": "Nenhum mod relatou erros.",
     "notLoaded": "Mods que não carregaram ({{count}}): não instalados, não são para esta versão do jogo ou falta uma dependência",
+    "notApproved": "Não testados ({{count}}): você não aprovou o código deles. Abra o jogo uma vez, responda à pergunta e teste de novo.",
     "disabled": "Mods que se desativaram sozinhos ao carregar ({{count}})",
     "modsTitle": "Mods com erros",
     "scope": "Só até o menu principal: o código que roda dentro de uma partida, como mapas, não é testado.",
