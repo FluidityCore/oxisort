@@ -207,6 +207,67 @@ fn the_zomboid_patterns_find_mods_that_turned_themselves_off() {
     );
 }
 
+/// Lines from a 42.23.0 `console.txt` with Viewpoint 0.1.7.2: two mods made
+/// for 0.1.7 turn themselves off (Lua prints come twice, once behind the mod's
+/// id), five Java add-ons lose a part. The last line is made up.
+const LIMITED_LOG: &str = "\
+LOG  : General      f:0> [TrueLighting][warn] Viewpoint does not expose what 'scene feed' needs (java.lang.NoSuchMethodException: viewpoint.FP.snapshot(viewpoint.core.Frame,zombie.iso.IsoCell,zombie.characters.IsoGameCharacter,int)). That feature stays off; everything else keeps working.\r\n\
+LOG  : General      f:0> [ProjectViewpointQOL] Project Viewpoint 0.1.7.2 detected, but this mod supports 0.1.7. QOL features are disabled until the mod is updated.\r\n\
+LOG  : General      f:0> [ViewpointController] Controller features are disabled. Update Project Viewpoint QOL Controller Support for the new version, or use Project Viewpoint 0.1.7.\r\n\
+LOG  : General      f:0> [TrueWeathers][warn] vehicle glass: Viewpoint's vehicle_glass.frag is not the one this version knows; rain on vehicle glass off\r\n\
+LOG  : General      f:0> [TrueWeathers][warn] vehicle glass: Viewpoint's vehicle_glass.frag is not the one this version knows; rain on vehicle glass off\r\n\
+LOG  : General      f:0> [TrueWeathers][warn] shadows: Viewpoint's light.frag is not the one this version knows; contact shadows stay off (drawn as Viewpoint draws them)\r\n\
+LOG  : General      f:0> [ViewpointLivingProps] Java: Viewpoint on/off switch not found (java.lang.NoSuchFieldException: switches)\r\n\
+LOG  : General      f:0> [TrueLighting][warn] lamp choice: Viewpoint's lamp list is not readable (java.lang.ClassNotFoundException: viewpoint.light.SourceRegister$Entry); lamps are picked and faded as Viewpoint does (lamps down the road still drawn)\r\n\
+LOG  : General      f:0> [ViewpointThrow][warn] 3D effects unavailable (java.lang.NoSuchFieldException: torchCount)\r\n\
+LOG  : General      f:0> [ProjectViewpointQOLControllerSupport]     [ViewpointController] Controller features are disabled. Update Project Viewpoint QOL Controller Support for the new version, or use Project Viewpoint 0.1.7.\r\n\
+LOG  : General      f:0> [ProjectViewpointQOL]     [ProjectViewpointQOL] QOL features are disabled. Update Project Viewpoint QOL for the new version, or use Project Viewpoint 0.1.7.\r\n\
+LOG  : General      f:6> [FishingView][java] wider fish spots switched off: java.lang.NoSuchFieldException: fboRenderChunk\r\n\
+LOG  : General      f:0> [ProjectViewpointQOL] radial menu hook missing (java.lang.NoSuchMethodException: open)\r\n";
+
+#[test]
+fn the_zomboid_patterns_tell_mods_turned_off_from_mods_with_a_part_off() {
+    let probe = Zomboid.list_probe().unwrap();
+    let mods = [
+        "ProjectViewpointQOL",
+        "ProjectViewpointQOLControllerSupport",
+    ]
+    .map(|id| LogMod {
+        id: id.into(),
+        name: id.into(),
+    });
+    let matcher = Matcher::new(&Zomboid.log_rules(), &mods);
+    let (off, limited) = turned_off(LIMITED_LOG, &probe, &matcher);
+    let off: Vec<_> = off
+        .iter()
+        .map(|m| (m.tag.as_str(), m.id.as_deref()))
+        .collect();
+    assert_eq!(
+        off,
+        [
+            ("ProjectViewpointQOL", Some("ProjectViewpointQOL")),
+            (
+                "ProjectViewpointQOLControllerSupport",
+                Some("ProjectViewpointQOLControllerSupport")
+            ),
+            ("ProjectViewpointQOL", Some("ProjectViewpointQOL")),
+        ]
+    );
+    let limited: Vec<_> = limited.iter().map(|m| m.tag.as_str()).collect();
+    assert_eq!(
+        limited,
+        [
+            "TrueLighting",
+            "ViewpointLivingProps",
+            "TrueLighting",
+            "ViewpointThrow",
+            "FishingView",
+            "TrueWeathers",
+            "TrueWeathers",
+        ]
+    );
+}
+
 #[test]
 fn only_a_test_that_reached_the_menu_names_disabled_mods() {
     let base = sandbox("disabled");
@@ -955,6 +1016,7 @@ fn round_report(dir: &Path, outcome: ProbeOutcome) -> RoundReport {
             errors: Vec::new(),
             not_loaded: Vec::new(),
             disabled: Vec::new(),
+            limited: Vec::new(),
             not_approved: Vec::new(),
             folder: Some(dir.display().to_string()),
             log: Some(dir.join("console.txt").display().to_string()),

@@ -152,8 +152,8 @@ test("a Zomboid instance with its own data keeps its own local mods and launches
 
 /**
  * Node standing in for the game: it finds its `-cachedir` folder, logs that it loaded TestPzA
- * (not TestPzWs), a Lua error from it and that it turned itself off there and, if the list ends
- * with the probe mod, leaves the note the probe writes.
+ * (not TestPzWs), a Lua error from it and that it turned itself off there, an add-on that turned
+ * a part off and, if the list ends with the probe mod, leaves the note the probe writes.
  */
 const FAKE_GAME =
   "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
@@ -161,7 +161,8 @@ const FAKE_GAME =
   "const list=fs.readFileSync(p.join(dir,'mods','default.txt'),'utf8');" +
   "fs.writeFileSync(p.join(dir,'console.txt'),['LOG  : Mod          f:0> loading TestPzA','LOG  : Mod          f:0> loading OxiAgentBridge'," +
   "'ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown'," +
-  "'LOG  : General      f:0> [TestPzA] Disabled after API error: a method is missing',''].join(n));" +
+  "'LOG  : General      f:0> [TestPzA] Disabled after API error: a method is missing'," +
+  "'LOG  : General      f:0> [TestAddon][warn] glass effect unavailable',''].join(n));" +
   "const ready=list.includes('mod = OxiAgentBridge,')&&fs.existsSync(p.join(dir,'mods','TestPzA'));" +
   "const storage=p.join(dir,'mod_storage','oxiagentbridge');" +
   "if(ready){fs.mkdirSync(storage,{recursive:true});fs.writeFileSync(p.join(storage,'oxi_agent_bridge_ready.txt'),'loaded')}";
@@ -185,6 +186,9 @@ test("testing the list runs the game in its own folder and names the mods that f
   await expect(disabled).toHaveAttribute("data-mod", "TestPzA");
   await expect(disabled).toContainText("Test PZ A");
   await expect(disabled).toContainText("Disabled after API error: a method is missing");
+  const limited = report.getByTestId("list-test-limited").getByRole("listitem");
+  await expect(limited).toHaveAttribute("data-mod", "label:TestAddon");
+  await expect(limited).toContainText("glass effect unavailable");
 
   const userList = await readFile(join(app.sandbox.root, USER_DIR, "mods", "default.txt"), "utf8");
   expect(userList).not.toContain("OxiAgentBridge");

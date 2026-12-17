@@ -1057,10 +1057,10 @@ export type Dependency_Serialize = {
 	required_version: string | null,
 };
 
-/**  A mod that said in the log that it turned itself off while loading. */
+/**  A mod that said in the log that it turned itself, or a part of it, off. */
 export type DisabledMod = DisabledMod_Serialize | DisabledMod_Deserialize;
 
-/**  A mod that said in the log that it turned itself off while loading. */
+/**  A mod that said in the log that it turned itself, or a part of it, off. */
 export type DisabledMod_Deserialize = {
 	/**  The label the mod gives itself in the log, which isn't always its id. */
 	tag: string,
@@ -1070,7 +1070,7 @@ export type DisabledMod_Deserialize = {
 	text: string,
 };
 
-/**  A mod that said in the log that it turned itself off while loading. */
+/**  A mod that said in the log that it turned itself, or a part of it, off. */
 export type DisabledMod_Serialize = {
 	/**  The label the mod gives itself in the log, which isn't always its id. */
 	tag: string,
@@ -2494,6 +2494,11 @@ export type ProbeReport_Deserialize = {
 	/**  Mods that turned themselves off. Only when it reached the end. */
 	disabled: DisabledMod_Deserialize[],
 	/**
+	 *  Mods that kept loading but turned a part of them off, each message once
+	 *  and none of `disabled`. Only when it reached the end.
+	 */
+	limited: DisabledMod_Deserialize[],
+	/**
 	 *  Ids of the mods whose code the game left out because the user hasn't
 	 *  approved it: the test says nothing about them.
 	 */
@@ -2524,6 +2529,11 @@ export type ProbeReport_Serialize = {
 	not_loaded: string[],
 	/**  Mods that turned themselves off. Only when it reached the end. */
 	disabled: DisabledMod_Serialize[],
+	/**
+	 *  Mods that kept loading but turned a part of them off, each message once
+	 *  and none of `disabled`. Only when it reached the end.
+	 */
+	limited: DisabledMod_Serialize[],
 	/**
 	 *  Ids of the mods whose code the game left out because the user hasn't
 	 *  approved it: the test says nothing about them.

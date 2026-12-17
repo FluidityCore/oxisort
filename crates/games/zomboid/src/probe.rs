@@ -154,9 +154,24 @@ pub(crate) fn list_probe() -> ListProbe {
         // Java mods log it themselves, at any level (checked on 42.22.2), e.g.
         // `LOG  : General      f:0> [ViewpointHeadlightPlacement] Disabled after API error: …`
         // or `[TrueBallistics] ERROR True Ballistics disabled: a required game method is missing`.
-        // "disabled" needs a ":" or "after" so `debug probes disabled.` doesn't count.
-        disabled_patterns: &[
-            r"^[a-z]+\s*:\s*\w+\s+f:\d+>\s*\[([^\]]+)\]\s*(.*\bdisabled\b(?::|\s+after\b).*?)\s*$",
+        // "disabled" needs a ":", "after" or "are" so `debug probes disabled.`
+        // doesn't count. 42.23.0 logs a Lua mod's print twice, once with its id
+        // first: `[ProjectViewpointQOL]     [ProjectViewpointQOL] QOL features
+        // are disabled. Update…`; the second label is skipped.
+        disabled_patterns: &[concat!(
+            r"^[a-z]+\s*:\s*\w+\s+f:\d+>\s*\[([^\]]+)\](?:\s*\[[^\]]*\])*\s*",
+            r"(.*\b(?:disabled\b(?::|\s+after\b)|are\s+disabled\b).*?)\s*$"
+        )],
+        // Java mods that miss what they read from another mod, e.g. (42.23.0,
+        // Viewpoint 0.1.7.2) `[ViewpointThrow][warn] 3D effects unavailable
+        // (java.lang.NoSuchFieldException: torchCount)`, or that warn a part
+        // is off: `[TrueWeathers][warn] vehicle glass: … rain on vehicle glass off`.
+        limited_patterns: &[
+            concat!(
+                r"^[a-z]+\s*:\s*\w+\s+f:\d+>\s*\[([^\]]+)\](?:\s*\[[^\]]*\])*\s*",
+                r"(.*\b(?:NoSuchFieldException|NoSuchMethodException|ClassNotFoundException)\b.*?)\s*$"
+            ),
+            r"^[a-z]+\s*:\s*\w+\s+f:\d+>\s*\[([^\]]+)\]\[warn\]\s*(.*\b(?:off|unavailable)\b.*?)\s*$",
         ],
         unapproved_pattern: Some(ZOMBIE_BUDDY_BLOCKED),
     }

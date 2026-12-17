@@ -85,6 +85,9 @@ pub struct ListProbe {
     /// turned itself off while loading; group 1 is the label the mod gives
     /// itself, group 2 its message.
     pub disabled_patterns: &'static [&'static str],
+    /// The same for a mod that kept loading but turned part of what it does
+    /// off, e.g. a feature that needs something another mod no longer has.
+    pub limited_patterns: &'static [&'static str],
     /// Regular expression for the log line of a mod whose code the game left
     /// out because the user hasn't approved it; group 1 is the mod's id.
     pub unapproved_pattern: Option<&'static str>,

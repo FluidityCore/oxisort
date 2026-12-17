@@ -61,6 +61,7 @@
     "notLoaded": "Nicht geladene Mods ({{count}}): nicht installiert, nicht für diese Spielversion oder mit fehlender Abhängigkeit",
     "notApproved": "Nicht getestet ({{count}}): Ihr Code ist nicht freigegeben. Starte das Spiel einmal, beantworte die Frage und teste erneut.",
     "disabled": "Mods, die sich beim Laden selbst deaktiviert haben ({{count}})",
+    "limited": "Mods, die einen Teil ihrer Funktionen abgeschaltet haben ({{count}})",
     "modsTitle": "Mods mit Fehlern",
     "scope": "Nur bis zum Hauptmenü: Code, der erst im laufenden Spiel ausgeführt wird (etwa Karten), wird nicht getestet.",
     "folder": "Das Spielprotokoll bleibt bis zum nächsten Test in {{folder}}.",

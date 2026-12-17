@@ -61,6 +61,7 @@
     "notLoaded": "Mods that didn't load ({{count}}): not installed, not for this game version, or missing a dependency",
     "notApproved": "Not tested ({{count}}): you haven't approved their code. Start the game once, answer its question, and test again.",
     "disabled": "Mods that turned themselves off while loading ({{count}})",
+    "limited": "Mods that turned part of their features off ({{count}})",
     "modsTitle": "Mods with errors",
     "scope": "Only up to the main menu: code that runs inside a game, such as maps, isn't tested.",
     "folder": "The game's log stays in {{folder}} until the next test.",
