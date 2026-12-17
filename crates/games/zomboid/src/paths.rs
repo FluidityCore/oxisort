@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use oxisort_core::{AdapterError, GamePaths, InstanceData, ModRoot};
 use oxisort_steam::{find_game, home, libraries, steam_roots, workshop_dir};
 
+/// Where Project Viewpoint keeps its settings, in the user folder.
+pub(crate) const VIEWPOINT_SETTINGS: &str = "viewpoint-live.properties";
+
 /// Project Zomboid's Steam app id, also the Workshop content folder name.
 pub const STEAM_APP_ID: u32 = 108600;
 
 const GAME_FOLDER: &str = "ProjectZomboid";
-
-/// Where Project Viewpoint keeps its settings, in the user folder.
-pub(crate) const VIEWPOINT_SETTINGS: &str = "viewpoint-live.properties";
 
 /// Label of `~/Zomboid/mods`, the user's local mods.
 pub(crate) const LOCAL_SOURCE: &str = "local";
