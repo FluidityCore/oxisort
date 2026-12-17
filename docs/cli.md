@@ -57,6 +57,7 @@ como `rimworld@medieval`.
 | `list discard` | Tira el borrador y vuelve a la lista guardada. |
 | `list test` | Abre el juego con el borrador hasta que carga todos los mods, lo cierra y devuelve el informe: si llegó al menú (`outcome`: `loaded`, `closed`, `crashed` si el log o una ventana de error mostraron un cierre por error, `blocked` si el juego se quedó en una ventana que espera una respuesta, con su título en `dialog`, o `timed_out`), los mods que dieron errores, los que no cargaron y los que se desactivaron solos (`disabled`, con la etiqueta que el mod usa en el log), y dónde quedó el log (`folder` o `log`). Espera al juego (hasta 10 minutos). Solo en juegos que lo soportan: Project Zomboid (en una carpeta aparte, con un mod de sonda; con ZombieBuddy instalado corre sin preguntar: omite los JARs que el usuario no aprobó y nombra sus mods en `not_approved`, que quedan **sin probar**; para incluirlos hay que abrir el juego una vez y responder su ventana. Oxisort nunca los aprueba), RimWorld (en una carpeta aparte, con el mod Agent Bridge instalado: Oxisort le pregunta a su servidor local si el juego llegó al menú y qué mods ejecuta: `not_loaded` son los de la lista que el juego no encontró y descartó sin avisar) y Bannerlord (con sus carpetas de siempre y la lista por línea de comandos; Oxisort lo cierra al llegar al menú, o a la fuerza si aparece la ventana «Bannerlord Crash Report» de ButterLib o el log muestra `Unhandled Exception Code`, o si el motor pregunta por el modo seguro (ventana «Safe Mode», tras una sesión que no cerró bien: hay que abrir el juego una vez y responderla); `not_loaded` son los módulos de la lista que el juego no encontró). No toca la lista ni las partidas del juego. |
 | `list test --world` | Lo mismo, pero dentro de una partida (solo Project Zomboid; en los demás juegos da error): en la carpeta aparte crea una partida nueva, la juega unos 20 segundos, la guarda y cierra el juego; luego lo abre otra vez y continúa esa partida. Así prueba también el Lua de servidor, los ítems y recetas, los mapas, el guardado y la carga. Devuelve `new_game` y `continue_game`, cada uno con los campos de `list test` más `played_seconds` (segundos dentro del mundo; `null` si no llegó a entrar). Aquí `loaded` significa que jugó y guardó, no solo que llegó al menú. Si la primera ronda no termina en `loaded`, la segunda no corre y `continue_game` es `null`. Cada ronda guarda su log en `log` (`new_game-console.txt`, `continue_game-console.txt`) y espera hasta 10 minutos. Cuando el juego termina de cargar pide un clic para empezar: en Windows, Oxisort se lo manda a su ventana sin mover el mouse ni quitarte el foco; en otros sistemas hay que hacerlo a mano. Corre en una ventana de 1280×720 y sin la pausa al perder el foco, así que puedes seguir usando la PC. No toca tu lista ni tus partidas. |
+| `list bench [--runs N] [--variant "<nombre>:<cambios>"]…` | Mide el rendimiento del borrador y lo compara con variantes de él (solo Project Zomboid; en los demás juegos da error). Ver [Medir el rendimiento](#medir-el-rendimiento). |
 | `search <texto> [--regex] [--case-sensitive] [--scope all\|active\|inactive\|config] [filtros] [--offset N] [--limit N]` | Busca en los archivos de los mods (o en la configuración del juego) con el motor de la app. Solo lectura. |
 | `patches list` | Parches de la instancia y su estado: `ok`, `review` (un mod parcheado cambió), `broken` (un XPath no encuentra nada) o `missingTargets`. |
 | `patches defs <mod>` / `patches def <mod> <tipo> <nombre>` | Definiciones de un mod, y el XML de una. |
@@ -69,6 +70,65 @@ como `rimworld@medieval`.
 
 Filtros de `search`: `--data-files-only`, `--skip-translations`, `--skip-git`,
 `--skip-source` y `--skip-textures`.
+
+### Medir el rendimiento
+
+`list bench` abre el juego una vez por corrida, crea una partida nueva en la
+carpeta aparte de `list test --world` (vacía cada vez) y pasa siempre por las
+mismas escenas, en el mismo lugar, a la misma hora y sin población de zombis
+(quedan los pocos que pone el mapa, y cada escena trae los suyos): quieto (`idle`), con 100 zombis cerca (`horde_100`), con 300
+(`horde_300`) y avanzando a 12 casillas por segundo por zonas sin cargar
+(`travel`). De cada escena descarta 8 segundos y mide 15.
+
+La lista tal como está en el borrador es `baseline`. Cada `--variant` la cambia:
+después del nombre y `:`, cambios separados por comas.
+
+| Cambio | Qué hace |
+| --- | --- |
+| `+<id de mod>` | Agrega el mod al final de la lista. Tiene que estar instalado. |
+| `-<id de mod>` | Lo quita. |
+| `<opción>=<valor>` | Cambia una opción de `options.ini`, por ejemplo `width=1920`. `frameRate`, `uncappedFPS` y `vsync` no se aceptan: cada corrida quita el límite de FPS y la sincronización vertical. |
+
+Un mod o una opción que no existe, o un cambio que deja la lista igual, se
+rechaza antes de abrir el juego. `--runs` es el número de corridas de cada
+variante (3 si no se indica). Se alternan (A B A B…), y cada una tarda unos tres
+minutos con pocos mods, más si la lista tarda en cargar, con un máximo de 10.
+
+**Resultado.** `variants`, con `baseline` primero. Cada una trae:
+
+- `good_runs`: corridas que terminaron en `loaded`. Las demás aparecen en `runs`
+  pero no cuentan en las medidas; si no hay ninguna buena, `problem` lo dice y
+  `measures` queda vacío.
+- `measures`: la mediana, el mínimo y el máximo de cada medida. Son
+  `load_seconds` (desde que se abre el juego hasta que el jugador está en el
+  mundo), `peak_memory_mb` (la memoria que el juego llegó a reservar; solo en
+  Windows) y, por escena, `average_fps`, `low_1_percent_fps` (FPS del 1 % de
+  cuadros más lentos) y `stutters_over_50_ms` (cuadros de más de 50 ms). En las
+  variantes se suman `change_percent`, el cambio frente a la mediana de
+  `baseline`, y `clear`: `true` solo si hay al menos dos corridas buenas de cada
+  lado y sus rangos no se cruzan. Con `false` no hay una diferencia clara, por
+  grande que sea el porcentaje: hacen falta más corridas. Con pocas, `true`
+  también puede salir por azar (1 de cada 3 veces con 2 corridas, 1 de cada 10
+  con 3): desconfía de un cambio chico y repítelo con `--runs 5`.
+- `runs`: cada corrida, con su `outcome`, sus medidas, los zombis que había al
+  final de cada escena (`entities`), los mods con errores, `not_loaded`,
+  `disabled`, `not_approved`, `dialog` y `log`.
+
+El jugador se cura en cada cuadro, así que la horda no lo mata. Si un mod lo
+mata igual, la corrida termina ahí y le faltan las medidas de esa escena y de
+las siguientes: el juego corre mucho más rápido con el jugador muerto.
+
+**Cómo leerlo.** Los FPS son sin límite y en una ventana de 1280×720: sirven para
+comparar variantes, no para saber a cuántos FPS vas a jugar. No uses la PC
+mientras mide, porque todo lo demás que corra cambia los números.
+
+**Mods que modifican la instalación del juego.** La carpeta aparte protege la
+lista, la configuración y las partidas, no los archivos del juego. Un mod como
+Chad Optimizer, una vez aprobado en ZombieBuddy, se agrega a
+`ProjectZomboid64.json` y desde ahí carga en todos los arranques, también en
+los de `baseline`: para medirlo hace falta una copia del juego. Los mods de Java
+que no aprobaste no corren y quedan en `not_approved`: sus números son los del
+juego sin ellos.
 
 ### Workshop (cuenta de Steam)
 
@@ -119,6 +179,9 @@ oxisort-cli --game bannerlord list test
 
 # ¿Y aguanta una partida nueva, guardarla y continuarla? (Project Zomboid)
 oxisort-cli --game zomboid list test --world
+
+# ¿Rinde mejor sin un mod, o con la mitad de cuadros de luz? (Project Zomboid)
+oxisort-cli --game zomboid list bench --variant "sin sangre:-BloodMod" --variant "luz:lightFPS=7"
 
 # Suscribirse a dos ítems del Workshop y publicar la lista como colección
 oxisort-cli --game zomboid workshop subscribe 2392709985 2169435993
