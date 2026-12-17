@@ -261,7 +261,7 @@ enum ListCommand {
     /// Waits for the game (up to 10 minutes). Never writes the game's list.
     Test {
         /// Go past the menu: start a new game, play it a few seconds, save it, then start the
-        /// game again and continue it (up to 10 minutes each). Project Zomboid only.
+        /// game again and continue it (up to 10 minutes each). Project Zomboid and RimWorld.
         #[arg(long)]
         world: bool,
     },
