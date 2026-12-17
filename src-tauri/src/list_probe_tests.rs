@@ -1056,7 +1056,15 @@ fn the_window_is_clicked_only_from_asking_for_the_game_until_the_player_is_in_it
     assert_eq!(outcome(&first, Waited::Exited), ProbeOutcome::Closed);
     note("new_ready");
     assert_eq!(outcome(&first, Waited::Exited), ProbeOutcome::Loaded);
-    assert_eq!(first.played_seconds(), Some(0));
+    let entered = SystemTime::now();
+    let written = |name: &str, at: SystemTime| {
+        let file = notes.join(format!("oxi_agent_bridge_{name}.txt"));
+        let file = fs::File::options().write(true).open(file).unwrap();
+        file.set_modified(at).unwrap();
+    };
+    written("new_entered", entered);
+    written("new_ready", entered + Duration::from_secs(20));
+    assert_eq!(first.played_seconds(), Some(20));
     // It left the note and then hung instead of saving and closing.
     assert_eq!(outcome(&first, Waited::TimedOut), ProbeOutcome::TimedOut);
 
