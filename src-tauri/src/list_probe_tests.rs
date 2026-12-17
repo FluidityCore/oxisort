@@ -1443,7 +1443,7 @@ fn a_test_inside_rimworld_turns_dev_mode_on_in_its_prefs_and_keeps_the_others() 
         fs::read_to_string(&file).unwrap(),
         "\u{feff}<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<PrefsData>\n  \
         <volumeMaster>0.8</volumeMaster>\n  <pauseOnError>False</pauseOnError>\n  \
-        <devMode>True</devMode>\n  <runInBackground>True</runInBackground>\n</PrefsData>"
+        <devMode>True</devMode>\n  <runInBackground>True</runInBackground>\n  <fullscreen>False</fullscreen>\n</PrefsData>"
     );
     // The user never ran the game.
     fs::remove_file(&file).unwrap();
@@ -1451,7 +1451,7 @@ fn a_test_inside_rimworld_turns_dev_mode_on_in_its_prefs_and_keeps_the_others() 
     assert_eq!(
         fs::read_to_string(&file).unwrap(),
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<PrefsData>\n  <devMode>True</devMode>\n  \
-        <runInBackground>True</runInBackground>\n  <pauseOnError>False</pauseOnError>\n</PrefsData>\n"
+        <runInBackground>True</runInBackground>\n  <pauseOnError>False</pauseOnError>\n  <fullscreen>False</fullscreen>\n</PrefsData>\n"
     );
     fs::remove_dir_all(dir).unwrap();
 }

@@ -57,11 +57,13 @@ pub(crate) fn list_probe() -> ListProbe {
 /// folder's copy of the prefs turns on. Without it `newgame` stops at the
 /// storyteller page. A game in the background keeps running, and one that
 /// pauses on an error (a dev option) would stop its ticks for any mod's error,
-/// which the log already reports (checked on 1.7.5041).
+/// which the log already reports. In a window, the game leaves the user's
+/// screen to them while it plays (checked on 1.7.5041).
 const PREFS: &[(&str, &str)] = &[
     ("devMode", "True"),
     ("runInBackground", "True"),
     ("pauseOnError", "False"),
+    ("fullscreen", "False"),
 ];
 
 /// Agent Bridge asks about its telemetry in a new data folder, and refuses to
@@ -95,7 +97,8 @@ const QUICKTEST: ProbeStep = ProbeStep {
     timeout: Duration::from_secs(10 * 60),
 };
 
-/// About an in-game day at the fastest speed (2.9 s with five expansions).
+/// An in-game hour (2,500 of a day's 60,000 ticks) at the fastest speed:
+/// 2.9 s with five expansions.
 /// Agent Bridge gives up after its own `timeout`, before Oxisort does.
 const TICK: ProbeStep = ProbeStep {
     request: r#"{"cmd":"tick","n":2500,"speed":4,"timeout":300}"#,
