@@ -44,6 +44,9 @@ pub use bench::{BenchReport, BenchRequest};
 
 /// How long the game may take to load the list before Oxisort closes it.
 pub const TIMEOUT: Duration = Duration::from_secs(10 * 60);
+/// The same for a measured run, which also has its phases to go through: 100
+/// mods took over 6 minutes to enter the world.
+const BENCH_TIMEOUT: Duration = Duration::from_secs(20 * 60);
 /// How long the game may take to close when asked before it is killed.
 const CLOSE_GRACE: Duration = Duration::from_secs(30);
 /// How often the game and its log are checked while it loads.
@@ -185,14 +188,14 @@ impl ProbeSetup {
     }
 
     /// Measures `ids` and the variants of `request`, each in a new game per
-    /// run. Refuses and waits like [`ProbeSetup::run`], up to [`TIMEOUT`] for
-    /// each run.
+    /// run. Refuses and waits like [`ProbeSetup::run`], up to [`BENCH_TIMEOUT`]
+    /// for each run.
     pub fn run_bench(
         self,
         ids: &[String],
         request: &BenchRequest,
     ) -> Result<BenchReport, CommandError> {
-        self.start(|game, dir| bench::run(game, dir, ids, request, TIMEOUT))
+        self.start(|game, dir| bench::run(game, dir, ids, request, BENCH_TIMEOUT))
     }
 
     fn start<T>(
