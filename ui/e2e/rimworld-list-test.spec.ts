@@ -1,7 +1,10 @@
+import { execFile } from "node:child_process";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { promisify } from "node:util";
 
 import { expect, test, type App } from "./app";
+import { CLI_EXE } from "./paths";
 import { INITIAL_ACTIVE, activeIds } from "./sandbox";
 import { chooseMenuItem } from "./ui";
 
@@ -41,12 +44,46 @@ const FAKE_GAME =
   "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +
   "setInterval(()=>{},1000);setTimeout(()=>process.exit(1),120000);";
 
-/** Makes the game's executable exist and puts `FAKE_GAME` in front of it. */
-async function withFakeGame(app: App): Promise<void> {
+/**
+ * Node standing in for RimWorld with Agent Bridge, played by Oxisort: like the game it starts a
+ * new Player.log each time, with an exception only when it continues a save. It serves the
+ * commands a test inside a game asks for, writes the save into its -savedatafolder, and quits
+ * after answering `quit`. With FAKE_TICK_STOP set, a window cuts its ticks short. It notes each
+ * command but `state` in `fake-commands.txt`.
+ */
+const FAKE_WORLD =
+  "const fs=require('fs'),p=require('path'),n=String.fromCharCode(10);" +
+  "const home=process.env.OXISORT_HOME;" +
+  "const dir=p.join(home,'AppData','LocalLow','Ludeon Studios','RimWorld by Ludeon Studios');" +
+  "const log=p.join(dir,'Player.log');" +
+  "if(fs.existsSync(log))fs.renameSync(log,p.join(dir,'Player-prev.log'));" +
+  "const data=process.argv.find((a)=>a.startsWith('-savedatafolder=')).slice(16);" +
+  "const saves=p.join(data,'Saves'),descriptor=process.env.RWB_DESCRIPTOR;" +
+  "const saved=(name)=>p.join(saves,name+'.rws');" +
+  "const error=fs.existsSync(saved('OxisortTest'))?'Exception ticking TestThing: NullReferenceException'+n:'';" +
+  "fs.writeFileSync(log,'Initialized engine version: 6000.0.0f1'+n+error);" +
+  "const ids=[...fs.readFileSync(p.join(data,'Config','ModsConfig.xml'),'utf8')" +
+  ".matchAll(new RegExp('<li>([^<]+)</li>','g'))].map((m)=>m[1]);" +
+  "const replies={state:()=>({programState:'Entry'}),mods:()=>ids.map((id)=>({id}))," +
+  "quicktest:()=>({map:0})," +
+  "tick:(q)=>process.env.FAKE_TICK_STOP?{tick:1200,ran:1200,stop:'blocked-by-window'}:{tick:q.n+328,ran:q.n}," +
+  "save:(q)=>{fs.mkdirSync(saves,{recursive:true});fs.writeFileSync(saved(q.name),'colony');return {saved:q.name}}," +
+  "load:(q)=>fs.existsSync(saved(q.name))?{loaded:q.name,tick:2828}:{done:false,blocked:'mod-mismatch'}," +
+  "quit:()=>{setTimeout(()=>{fs.rmSync(descriptor,{force:true});process.exit(0)},100);return 'quitting'}};" +
+  "const server=require('http').createServer((q,r)=>{let body='';q.on('data',(c)=>body+=c);q.on('end',()=>{" +
+  "const ask=JSON.parse(body);if(ask.cmd!=='state')fs.appendFileSync(p.join(home,'fake-commands.txt'),ask.cmd+n);" +
+  "r.statusCode=q.headers['x-token']==='t0k'?200:401;" +
+  "r.end(JSON.stringify({ok:true,result:replies[ask.cmd](ask)}));});});" +
+  "server.listen(0,'127.0.0.1',()=>fs.writeFileSync(descriptor,JSON.stringify({port:server.address().port,token:'t0k'})));" +
+  "for(const signal of ['SIGHUP','SIGINT','SIGTERM','SIGBREAK'])process.on(signal,()=>process.exit(0));" +
+  "setInterval(()=>{},1000);setTimeout(()=>process.exit(1),120000);";
+
+/** Makes the game's executable exist and puts `script` (`FAKE_GAME` by default) in front of it. */
+async function withFakeGame(app: App, script = FAKE_GAME): Promise<void> {
   await writeFile(join(app.sandbox.gameDir, "RimWorldWin64.exe"), "");
   const settings = join(app.sandbox.configDir, "rimworld", "settings.json");
   const saved = JSON.parse(await readFile(settings, "utf8")) as object;
-  const launchArgs = `"${process.execPath}" -e "${FAKE_GAME}" %command%`;
+  const launchArgs = `"${process.execPath}" -e "${script}" %command%`;
   await writeFile(settings, JSON.stringify({ ...saved, launch_args: launchArgs }));
 }
 
@@ -83,6 +120,89 @@ test.describe("with Agent Bridge installed", () => {
     expect(activeIds(run.config)).toEqual([...INITIAL_ACTIVE, BRIDGE_ID]);
     // The user's own list stays as it was.
     expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(INITIAL_ACTIVE);
+  });
+});
+
+type Round = {
+  outcome: string;
+  errors: { text: string }[];
+  log: string;
+  played_seconds: number | null;
+  failed_step?: { request: string; reply: string | null };
+};
+
+/** Runs `oxisort-cli list test --world` for RimWorld, with `env` added, and parses its report. */
+async function testInsideAGame(
+  app: App,
+  env: Record<string, string> = {},
+): Promise<{ new_game: Round; continue_game: Round | null }> {
+  const { stdout } = await promisify(execFile)(CLI_EXE, ["list", "test", "--world"], {
+    env: {
+      ...process.env,
+      OXISORT_CONFIG_DIR: app.sandbox.configDir,
+      OXISORT_HOME: app.sandbox.homeDir,
+      OXISORT_STEAM_ROOT: join(app.sandbox.root, "steam-library"),
+      ...env,
+    },
+  });
+  return JSON.parse(stdout) as { new_game: Round; continue_game: Round | null };
+}
+
+const fakeCommands = async (app: App) =>
+  (await readFile(join(app.sandbox.homeDir, "fake-commands.txt"), "utf8")).trim().split("\n");
+
+test.describe("inside a game, with Agent Bridge installed", () => {
+  test.use({ seedFiles: { [BRIDGE_FILE]: BRIDGE_ABOUT } });
+
+  test("the CLI makes a colony, plays and saves it, then loads and plays it again", async ({
+    app,
+  }) => {
+    test.setTimeout(120_000);
+    await withFakeGame(app, FAKE_WORLD);
+    const report = await testInsideAGame(app);
+
+    expect(report.new_game).toMatchObject({ outcome: "loaded", errors: [] });
+    expect(report.continue_game?.outcome).toBe("loaded");
+    expect(report.continue_game?.errors.map((error) => error.text).join()).toContain(
+      "Exception ticking TestThing",
+    );
+    for (const round of [report.new_game, report.continue_game]) {
+      expect(round?.played_seconds).toBeGreaterThanOrEqual(0);
+      expect(round).not.toHaveProperty("failed_step");
+    }
+    expect(await fakeCommands(app)).toEqual([
+      ...["mods", "quicktest", "tick", "save", "quit"],
+      ...["mods", "load", "tick", "quit"],
+    ]);
+    // Each round keeps its own copy of the game's log in the test folder.
+    const folder = join(app.sandbox.configDir, "rimworld", "list-test");
+    expect(report.new_game.log).toBe(join(folder, "new_game-Player.log"));
+    expect(await readFile(report.new_game.log, "utf8")).not.toContain("Exception");
+    expect(await readFile(report.continue_game?.log ?? "", "utf8")).toContain("Exception");
+
+    // Dev mode, and Agent Bridge's telemetry declined, only in the test folder.
+    const prefs = await readFile(join(folder, "Config", "Prefs.xml"), "utf8");
+    expect(prefs).toContain("<devMode>True</devMode>");
+    expect(prefs).toContain("<runInBackground>True</runInBackground>");
+    const bridge = join("Config", "Mod_agent-bridge_AgentBridgeMod.xml");
+    expect(await readFile(join(folder, bridge), "utf8")).toContain("<telemetry>False</telemetry>");
+    const userConfig = app.sandbox.configFolder;
+    expect(await readFile(join(userConfig, "Prefs.xml"), "utf8")).toBe("<settings />");
+    await expect(access(join(userConfig, "Mod_agent-bridge_AgentBridgeMod.xml"))).rejects.toThrow();
+    await expect(access(join(app.sandbox.logDir, "Saves"))).rejects.toThrow();
+    expect(activeIds(await readFile(app.sandbox.modsConfigPath, "utf8"))).toEqual(INITIAL_ACTIVE);
+  });
+
+  test("ticks cut short end the round there, with Agent Bridge's reply", async ({ app }) => {
+    test.setTimeout(120_000);
+    await withFakeGame(app, FAKE_WORLD);
+    const report = await testInsideAGame(app, { FAKE_TICK_STOP: "1" });
+
+    expect(report.new_game.outcome).toBe("blocked");
+    expect(report.new_game.failed_step?.request).toContain('"cmd":"tick"');
+    expect(report.new_game.failed_step?.reply).toContain("blocked-by-window");
+    expect(report.continue_game).toBeNull();
+    expect(await fakeCommands(app)).toEqual(["mods", "quicktest", "tick"]);
   });
 });
 

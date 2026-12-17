@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::bench::BenchProbe;
 use oxisort_core::{
-    ListProbe, LogPrompt, ProbeLog, ProbeMod, ProbeOptions, ProbeReady, ProbeWindows, WorldProbe,
-    WorldRound,
+    ListProbe, LogPrompt, OptionsFormat, ProbeLog, ProbeMod, ProbeOptions, ProbeReady,
+    ProbeWindows, WorldProbe, WorldRound,
 };
 
 const MOD_ID: &str = "OxiAgentBridge";
@@ -93,10 +93,12 @@ fn unattended_options() -> Vec<ProbeOptions> {
     vec![
         ProbeOptions {
             file: PathBuf::from(OPTIONS_FILE),
+            format: OptionsFormat::Lines,
             values: PLAY_UNATTENDED,
         },
         ProbeOptions {
             file: PathBuf::from(crate::paths::VIEWPOINT_SETTINGS),
+            format: OptionsFormat::Lines,
             values: VIEWPOINT_SET_UP,
         },
     ]
@@ -112,6 +114,8 @@ fn round(name: &str, scripts: &[(&str, &'static str)]) -> WorldRound {
         },
         asked: note(&format!("oxi_agent_bridge_{name}_asked.txt")),
         entered: note(&format!("oxi_agent_bridge_{name}_entered.txt")),
+        // Its Lua plays by itself.
+        steps: Vec::new(),
     }
 }
 
@@ -120,6 +124,7 @@ pub(crate) fn world_probe() -> WorldProbe {
     let scripts = [("OxiAgentBridgeWorld.lua", WORLD_LUA)];
     WorldProbe {
         options: unattended_options(),
+        probe_mod_settings: None,
         new_game: round("new", &scripts),
         continue_game: round("continue", &scripts),
     }

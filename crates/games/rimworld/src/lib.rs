@@ -72,6 +72,10 @@ impl GameAdapter for RimWorld {
         Some(probe::list_probe())
     }
 
+    fn world_probe(&self) -> Option<oxisort_core::WorldProbe> {
+        Some(probe::world_probe())
+    }
+
     fn additional_version_issues(&self, active: &[Mod], version: &str) -> Vec<Issue> {
         instance_data::undeclared_versions(active, version)
     }
