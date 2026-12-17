@@ -265,6 +265,20 @@ enum ListCommand {
         #[arg(long)]
         world: bool,
     },
+    /// Measure the draft against variants of it: each run starts the game on a new game in a
+    /// throwaway folder and goes through the same scenes (standing still, hordes, traveling).
+    /// Takes about three minutes per run; don't use the PC meanwhile. Project Zomboid only.
+    Bench {
+        /// Runs of the draft and of each variant, alternating. A difference is only clear with
+        /// two or more.
+        #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..))]
+        runs: u32,
+        /// `<name>:<changes>`: what the variant changes in the draft, comma-separated: `+<mod id>`
+        /// adds a mod at the end, `-<mod id>` removes one, `<option>=<value>` sets a game option
+        /// (options.ini). Repeat for several.
+        #[arg(long = "variant")]
+        variants: Vec<String>,
+    },
     /// Drop the draft and start again from the saved list.
     Discard,
 }
@@ -488,6 +502,10 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
         ListCommand::Save => ("save", Map::new()),
         ListCommand::Test { world: false } => ("test_list", Map::new()),
         ListCommand::Test { world: true } => ("test_list_world", Map::new()),
+        ListCommand::Bench { runs, variants } => (
+            "bench_list",
+            object(json!({ "runs": runs, "variants": variants })),
+        ),
         ListCommand::Discard => ("discard", Map::new()),
     }
 }

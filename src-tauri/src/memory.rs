@@ -59,8 +59,25 @@ impl PeakMeter {
 
 /// Working set of process `pid` in bytes, or `None` when it can't be read:
 /// the process is gone, access is denied, or the platform isn't supported yet.
-#[cfg(windows)]
 pub fn working_set(pid: u32) -> Option<u64> {
+    counters(pid).map(|counters| counters.now)
+}
+
+/// The most memory process `pid` has committed since it started, in bytes, or
+/// `None` like [`working_set`].
+pub fn peak_committed(pid: u32) -> Option<u64> {
+    counters(pid).map(|counters| counters.peak_committed)
+}
+
+/// Memory of a process, in bytes.
+struct Counters {
+    /// Its working set.
+    now: u64,
+    peak_committed: u64,
+}
+
+#[cfg(windows)]
+fn counters(pid: u32) -> Option<Counters> {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::ProcessStatus::{
         K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,
@@ -78,12 +95,15 @@ pub fn working_set(pid: u32) -> Option<u64> {
         let size = std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
         let read = K32GetProcessMemoryInfo(handle, &mut counters, size);
         CloseHandle(handle);
-        (read != 0).then_some(counters.WorkingSetSize as u64)
+        (read != 0).then_some(Counters {
+            now: counters.WorkingSetSize as u64,
+            peak_committed: counters.PeakPagefileUsage as u64,
+        })
     }
 }
 
 #[cfg(not(windows))]
-pub fn working_set(_pid: u32) -> Option<u64> {
+fn counters(_pid: u32) -> Option<Counters> {
     None
 }
 
@@ -101,8 +121,9 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn reads_the_working_set_of_this_process() {
+    fn reads_the_memory_of_this_process() {
         assert!(working_set(std::process::id()).is_some_and(|bytes| bytes > 0));
+        assert!(peak_committed(std::process::id()).is_some_and(|bytes| bytes > 0));
     }
 
     #[test]

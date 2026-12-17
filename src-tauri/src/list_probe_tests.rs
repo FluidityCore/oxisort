@@ -7,7 +7,7 @@ use oxisort_zomboid::Zomboid;
 
 use super::*;
 
-fn sandbox(name: &str) -> PathBuf {
+pub(super) fn sandbox(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("oxisort-probe-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
@@ -15,7 +15,7 @@ fn sandbox(name: &str) -> PathBuf {
 }
 
 /// A Zomboid copy and a user folder with one local mod, an empty list and options.
-fn zomboid_fixture(base: &Path) -> (GameSettings, GamePaths, Vec<Mod>) {
+pub(super) fn zomboid_fixture(base: &Path) -> (GameSettings, GamePaths, Vec<Mod>) {
     let game = base.join("pz copy");
     fs::create_dir_all(game.join("media/lua")).unwrap();
     fs::write(game.join("ProjectZomboid64.exe"), "fake executable fixture").unwrap();
@@ -318,6 +318,7 @@ fn bannerlord_watch<'a>(
         log_dir: Some(logs.to_path_buf()),
         since_ms: 0,
         loaded: OnceCell::new(),
+        memory: PeakMemory::default(),
     }
 }
 
@@ -442,6 +443,7 @@ fn zomboid_has_no_crash_line_and_reads_no_log_while_it_waits() {
         log_dir: None,
         since_ms: 0,
         loaded: OnceCell::new(),
+        memory: PeakMemory::default(),
     };
     assert_eq!(watch.seen(), Seen::Nothing);
     assert_eq!(outcome(&watch, Waited::Exited), ProbeOutcome::Closed);
@@ -924,6 +926,7 @@ fn a_zomboid_test_that_times_out_on_zombie_buddy_s_question_is_blocked_by_it() {
         log_dir: None,
         since_ms: 0,
         loaded: OnceCell::new(),
+        memory: PeakMemory::default(),
     };
     fs::write(dir.join("console.txt"), ZB_ASKED).unwrap();
     assert_eq!(

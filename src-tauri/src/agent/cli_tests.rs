@@ -75,6 +75,22 @@ fn load_order_commands_map_to_the_draft_tools() {
         assert_eq!(call(&["list", command]).0, tool);
     }
     assert_eq!(call(&["list", "test", "--world"]).0, "test_list_world");
+    assert_eq!(
+        call(&[
+            "list",
+            "bench",
+            "--variant",
+            "a:+b",
+            "--variant",
+            "c:-d,e=1"
+        ]),
+        (
+            "bench_list",
+            json!({ "runs": 3, "variants": ["a:+b", "c:-d,e=1"] })
+        )
+    );
+    assert_eq!(call(&["list", "bench", "--runs", "2"]).1["runs"], 2);
+    assert!(Cli::try_parse_from(["oxisort-cli", "list", "bench", "--runs", "0"]).is_err());
 }
 
 #[test]
