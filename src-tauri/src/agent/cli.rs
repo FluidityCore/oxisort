@@ -259,7 +259,12 @@ enum ListCommand {
     /// Start the game with the draft (in a throwaway folder, for games that have one) until
     /// every mod has loaded, then close it and report the mods that failed or didn't load.
     /// Waits for the game (up to 10 minutes). Never writes the game's list.
-    Test,
+    Test {
+        /// Go past the menu: start a new game, play it a few seconds, save it, then start the
+        /// game again and continue it (up to 10 minutes each). Project Zomboid only.
+        #[arg(long)]
+        world: bool,
+    },
     /// Drop the draft and start again from the saved list.
     Discard,
 }
@@ -481,7 +486,8 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
         ListCommand::Sort => ("sort", Map::new()),
         ListCommand::Validate => ("validate", Map::new()),
         ListCommand::Save => ("save", Map::new()),
-        ListCommand::Test => ("test_list", Map::new()),
+        ListCommand::Test { world: false } => ("test_list", Map::new()),
+        ListCommand::Test { world: true } => ("test_list_world", Map::new()),
         ListCommand::Discard => ("discard", Map::new()),
     }
 }

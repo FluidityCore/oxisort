@@ -77,6 +77,9 @@ impl Session {
             "test_list" => Ok(json!(
                 crate::list_probe::setup(&self.state, key)?.run(&self.drafts[key].active)?
             )),
+            "test_list_world" => Ok(json!(
+                crate::list_probe::setup(&self.state, key)?.run_world(&self.drafts[key].active)?
+            )),
             "status" | "discard" => self.status(key),
             name if super::log::TOOLS.contains(&name) => {
                 super::log::execute(&self.state, key, name, args)

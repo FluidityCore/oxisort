@@ -74,6 +74,7 @@ fn load_order_commands_map_to_the_draft_tools() {
     ] {
         assert_eq!(call(&["list", command]).0, tool);
     }
+    assert_eq!(call(&["list", "test", "--world"]).0, "test_list_world");
 }
 
 #[test]
