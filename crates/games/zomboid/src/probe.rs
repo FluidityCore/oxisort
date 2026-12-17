@@ -67,6 +67,14 @@ const PLAY_UNATTENDED: &[(&str, &str)] = &[
     ("height", "720"),
 ];
 
+/// Project Viewpoint (0.1.7.2) opens its setup in the first game of a data
+/// folder and pauses that game again every frame until someone finishes it. The
+/// edition is the newest setup finished: this one is past any it ships.
+const VIEWPOINT_SET_UP: &[(&str, &str)] = &[
+    ("onboarding.finished", "true"),
+    ("onboarding.edition", "1000"),
+];
+
 /// Enters a new game and, on the next start, continues it (checked on 42.23.0).
 pub(crate) fn world_probe() -> WorldProbe {
     let round = |name: &str| WorldRound {
@@ -79,10 +87,16 @@ pub(crate) fn world_probe() -> WorldProbe {
         entered: note(&format!("oxi_agent_bridge_{name}_entered.txt")),
     };
     WorldProbe {
-        options: ProbeOptions {
-            file: PathBuf::from("options.ini"),
-            values: PLAY_UNATTENDED,
-        },
+        options: vec![
+            ProbeOptions {
+                file: PathBuf::from("options.ini"),
+                values: PLAY_UNATTENDED,
+            },
+            ProbeOptions {
+                file: PathBuf::from("viewpoint-live.properties"),
+                values: VIEWPOINT_SET_UP,
+            },
+        ],
         new_game: round("new"),
         continue_game: round("continue"),
     }
@@ -160,5 +174,9 @@ mod tests {
             assert!(files.iter().all(|(_, text)| *text != LUA));
         }
         assert!(WORLD_LUA.contains("BMarin2003"));
+        // Nobody closes Viewpoint's first-run setup, which pauses the game.
+        let viewpoint = &world.options[1];
+        assert_eq!(viewpoint.file, Path::new("viewpoint-live.properties"));
+        assert!(viewpoint.values.contains(&("onboarding.finished", "true")));
     }
 }

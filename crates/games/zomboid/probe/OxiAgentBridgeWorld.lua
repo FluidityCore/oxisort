@@ -45,17 +45,24 @@ end
 
 local function playAndQuit()
     note("entered", SAVE)
-    local start = getTimestamp()
     local ticks = 0
-    local done = false
+    local played = 0
+    local second = getTimestamp()
+    -- OnTick stops while the game is paused, so only time that went by counts.
     Events.OnTick.Add(function()
         ticks = ticks + 1
-        if done or getTimestamp() - start < SECONDS then return end
-        done = true
+        if played >= SECONDS or getTimestamp() == second then return end
+        second = getTimestamp()
+        played = played + 1
+        if played < SECONDS then return end
         local player = getPlayer()
         local where = player and math.floor(player:getX()) .. "," .. math.floor(player:getY()) or "nowhere"
         note("ready", ticks .. " ticks, player at " .. where)
         getCore():quitToDesktop()
+    end)
+    -- A mod's first-run window may pause the game, and nobody is there to close it.
+    Events.OnTickEvenPaused.Add(function()
+        if isGamePaused() then setGameSpeed(1) end
     end)
 end
 

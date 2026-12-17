@@ -276,7 +276,9 @@ pub fn run_world(
         CommandError::Unavailable("this game can't test a mod list inside a game".into())
     })?;
     let place = place(game, dir, &world.new_game.probe, ids)?;
-    set_options(&dir.join(&world.options.file), world.options.values)?;
+    for options in &world.options {
+        set_options(&dir.join(&options.file), options.values)?;
+    }
     in_turn(&world, |name, round| {
         let watch = RunLog {
             round: Some(round),

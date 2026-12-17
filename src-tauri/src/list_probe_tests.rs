@@ -1077,7 +1077,8 @@ fn the_window_is_clicked_only_from_asking_for_the_game_until_the_player_is_in_it
 fn a_test_inside_a_game_sets_its_options_and_keeps_the_user_s_others() {
     let dir = sandbox("world-options");
     let file = dir.join("options.ini");
-    let options = Zomboid.world_probe().unwrap().options;
+    let world = Zomboid.world_probe().unwrap();
+    let options = &world.options[0];
     assert_eq!(options.file, Path::new("options.ini"));
     fs::write(
         &file,

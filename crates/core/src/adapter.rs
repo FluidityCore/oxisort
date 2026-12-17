@@ -105,7 +105,7 @@ impl ListProbe {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorldProbe {
     /// Options the game needs to keep playing with nobody at its window.
-    pub options: ProbeOptions,
+    pub options: Vec<ProbeOptions>,
     /// Its probe mod is the one both rounds run: the folder isn't prepared again.
     pub new_game: WorldRound,
     pub continue_game: WorldRound,
