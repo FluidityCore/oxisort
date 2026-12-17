@@ -2,7 +2,6 @@
 
 use std::path::{Path, PathBuf};
 
-use oxisort_core::WorldProbe;
 use oxisort_core::{
     AdapterError, CrashFiles, FileFilter, GameAdapter, GameId, GamePaths, InstanceData, Issue,
     ListProbe, LogRules, Mod, Pull, RemoteVersion, RuleSet, SaveFolders, ScanReport, SortRules,
@@ -45,7 +44,7 @@ impl GameAdapter for Zomboid {
         Some(probe::list_probe())
     }
 
-    fn world_probe(&self) -> Option<WorldProbe> {
+    fn world_probe(&self) -> Option<oxisort_core::WorldProbe> {
         Some(probe::world_probe())
     }
 
