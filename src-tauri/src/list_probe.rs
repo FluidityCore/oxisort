@@ -6,8 +6,11 @@
 //!
 //! A game whose probe mod can enter a game is also tested past its menu
 //! ([`run_world`]): it plays a new game, then starts again and continues it.
+//! One whose probe mod measures the game compares lists and options ([`bench`]).
 
-use std::cell::OnceCell;
+mod bench;
+
+use std::cell::{Cell, OnceCell};
 use std::collections::HashSet;
 use std::fs;
 use std::io::ErrorKind;
@@ -19,7 +22,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use oxisort_core::{
     GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, ProbeLog, ProbeMod,
-    ProbeReady, ProbeWindows, WorldProbe, WorldRound,
+    ProbeOptions, ProbeReady, ProbeWindows, WorldProbe, WorldRound,
 };
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
@@ -31,13 +34,19 @@ use crate::game_windows::{self, WindowOwner};
 use crate::launch_options::with_managed_args;
 use crate::log_analysis::{self, Entry, Level, LogMod, Matcher};
 use crate::logs::{self, LogContent, LogDir};
+use crate::memory;
 use crate::mod_actions::files::copy_folder;
 use crate::separate_version::seed_config;
 use crate::settings::{self, GameSettings};
 use crate::state::AppState;
 
+pub use bench::{BenchReport, BenchRequest};
+
 /// How long the game may take to load the list before Oxisort closes it.
 pub const TIMEOUT: Duration = Duration::from_secs(10 * 60);
+/// The same for a measured run, which also has its phases to go through: 100
+/// mods took over 6 minutes to enter the world.
+const BENCH_TIMEOUT: Duration = Duration::from_secs(20 * 60);
 /// How long the game may take to close when asked before it is killed.
 const CLOSE_GRACE: Duration = Duration::from_secs(30);
 /// How often the game and its log are checked while it loads.
@@ -178,6 +187,17 @@ impl ProbeSetup {
         self.start(|game, dir| run_world(game, dir, ids, TIMEOUT))
     }
 
+    /// Measures `ids` and the variants of `request`, each in a new game per
+    /// run. Refuses and waits like [`ProbeSetup::run`], up to [`BENCH_TIMEOUT`]
+    /// for each run.
+    pub fn run_bench(
+        self,
+        ids: &[String],
+        request: &BenchRequest,
+    ) -> Result<BenchReport, CommandError> {
+        self.start(|game, dir| bench::run(game, dir, ids, request, BENCH_TIMEOUT))
+    }
+
     fn start<T>(
         &self,
         test: impl FnOnce(&ProbeGame, &Path) -> Result<T, CommandError>,
@@ -279,9 +299,7 @@ pub fn run_world(
         CommandError::Unavailable("this game can't test a mod list inside a game".into())
     })?;
     let place = place(game, dir, &world.new_game.probe, ids)?;
-    for options in &world.options {
-        set_options(&dir.join(&options.file), options.values)?;
-    }
+    set_all_options(dir, &world.options)?;
     in_turn(&world, |name, round| {
         let watch = RunLog {
             round: Some(round),
@@ -293,6 +311,13 @@ pub fn run_world(
             played_seconds: watch.played_seconds(),
         })
     })
+}
+
+/// Sets the options a test inside a game needs, in its folder's files.
+fn set_all_options(dir: &Path, files: &[ProbeOptions]) -> Result<(), CommandError> {
+    files
+        .iter()
+        .try_for_each(|options| set_options(&dir.join(&options.file), options.values))
 }
 
 /// Sets `values` in a file of `key=value` lines, which keeps its other lines
@@ -421,6 +446,7 @@ fn launch_and_wait(
         if watch.waits_for_a_click() {
             shown.click();
         }
+        watch.note_memory(&shown);
         match watch.seen() {
             Seen::Nothing => shown
                 .stopper(&watch.probe.windows, game_windows::owners)
@@ -468,6 +494,15 @@ impl GameProcess {
                 .and_then(game_process::running_pid)
                 .map(game_windows::click);
         }
+    }
+
+    /// The process running the game: the one with its image name, as the
+    /// launched one may be a wrapper.
+    fn running_pid(&self) -> u32 {
+        let image = self.image.as_deref().map(Path::new);
+        image
+            .and_then(game_process::running_pid)
+            .unwrap_or(self.pid)
     }
 
     /// The launched process, or one with the game's image name: the game
@@ -535,6 +570,15 @@ struct RunLog<'a> {
     since_ms: u64,
     /// The probe server's answer to its `loaded_request`, once the game has loaded.
     loaded: OnceCell<String>,
+    memory: PeakMemory,
+}
+
+/// The most memory the game has committed in a run inside a game.
+#[derive(Default)]
+struct PeakMemory {
+    /// The game's process, looked for once.
+    pid: OnceCell<u32>,
+    bytes: Cell<Option<u64>>,
 }
 
 impl<'a> RunLog<'a> {
@@ -551,6 +595,7 @@ impl<'a> RunLog<'a> {
             log_dir: game.adapter.log_dir(game.paths),
             since_ms: since.map_or(0, |since| since.as_millis() as u64),
             loaded: OnceCell::new(),
+            memory: PeakMemory::default(),
         }
     }
 
@@ -637,6 +682,17 @@ impl<'a> RunLog<'a> {
         }
     }
 
+    /// What the probe mod wrote in the file that says the run is over.
+    fn ready_text(&self) -> String {
+        let ProbeReady::File(files) = &self.probe.ready else {
+            return String::new();
+        };
+        files
+            .iter()
+            .find_map(|file| fs::read_to_string(self.dir.join(file)).ok())
+            .unwrap_or_default()
+    }
+
     /// When the probe mod wrote the first of `files` that exists.
     fn written(&self, files: &[PathBuf]) -> Option<SystemTime> {
         files.iter().find_map(|file| {
@@ -650,6 +706,19 @@ impl<'a> RunLog<'a> {
         self.round.is_some_and(|round| {
             self.written(&round.asked).is_some() && self.written(&round.entered).is_none()
         })
+    }
+
+    /// Reads the game's peak memory once the player is in the world: Windows
+    /// keeps it since the process started.
+    fn note_memory(&self, game: &GameProcess) {
+        let entered = self.round.and_then(|round| self.written(&round.entered));
+        if entered.is_none() {
+            return;
+        }
+        let pid = self.memory.pid.get_or_init(|| game.running_pid());
+        if let Some(bytes) = memory::peak_committed(*pid) {
+            self.memory.bytes.set(Some(bytes));
+        }
     }
 
     /// How long the player was in the world, once the game has closed.

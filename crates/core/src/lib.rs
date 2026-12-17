@@ -3,6 +3,7 @@
 //! Nothing game-specific belongs here: no packageIds, XML or Steam paths.
 
 mod adapter;
+pub mod bench;
 mod conflicts;
 mod dependencies;
 mod graph;

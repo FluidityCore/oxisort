@@ -53,6 +53,10 @@ impl GameAdapter for Zomboid {
         Some(probe::world_probe())
     }
 
+    fn bench_probe(&self) -> Option<oxisort_core::bench::BenchProbe> {
+        Some(probe::bench_probe())
+    }
+
     /// `~/Zomboid` holds `console.txt`, the log of the last session; older
     /// sessions sit in `~/Zomboid/Logs`.
     fn log_dir(&self, paths: &GamePaths) -> Option<PathBuf> {

@@ -402,6 +402,11 @@ pub trait GameAdapter: Send + Sync {
     fn world_probe(&self) -> Option<WorldProbe> {
         None
     }
+    /// How the game measures a list, or `None` if it can't. It needs
+    /// [`GameAdapter::instance_data`].
+    fn bench_probe(&self) -> Option<crate::bench::BenchProbe> {
+        None
+    }
     /// Game-specific version checks beyond the generic declared-version validator.
     fn additional_version_issues(&self, _active: &[Mod], _version: &str) -> Vec<Issue> {
         Vec::new()

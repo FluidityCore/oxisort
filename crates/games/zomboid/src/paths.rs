@@ -6,6 +6,9 @@ use std::path::{Path, PathBuf};
 use oxisort_core::{AdapterError, GamePaths, InstanceData, ModRoot};
 use oxisort_steam::{find_game, home, libraries, steam_roots, workshop_dir};
 
+/// Where Project Viewpoint keeps its settings, in the user folder.
+pub(crate) const VIEWPOINT_SETTINGS: &str = "viewpoint-live.properties";
+
 /// Project Zomboid's Steam app id, also the Workshop content folder name.
 pub const STEAM_APP_ID: u32 = 108600;
 
@@ -79,6 +82,8 @@ pub(crate) fn instance_data(data_dir: &Path) -> InstanceData {
             mods.join("default.txt"),
             mods.join(RESET_MODS_MARKER),
             "options.ini".into(),
+            // Project Viewpoint's settings, which weigh on speed and memory.
+            VIEWPOINT_SETTINGS.into(),
         ],
         mod_roots: vec![mod_root(LOCAL_SOURCE, data_dir.join("mods"))],
     }
