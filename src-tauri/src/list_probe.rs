@@ -90,7 +90,7 @@ pub struct ProbeError {
     pub mods: Vec<String>,
 }
 
-/// A mod that said in the log that it turned itself off while loading.
+/// A mod that said in the log that it turned itself, or a part of it, off.
 #[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
 pub struct DisabledMod {
     /// The label the mod gives itself in the log, which isn't always its id.
@@ -112,6 +112,9 @@ pub struct ProbeReport {
     pub not_loaded: Vec<String>,
     /// Mods that turned themselves off. Only when it reached the end.
     pub disabled: Vec<DisabledMod>,
+    /// Mods that kept loading but turned a part of them off, each message once
+    /// and none of `disabled`. Only when it reached the end.
+    pub limited: Vec<DisabledMod>,
     /// Ids of the mods whose code the game left out because the user hasn't
     /// approved it: the test says nothing about them.
     pub not_approved: Vec<String>,
@@ -1046,8 +1049,8 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         (Some(text), Some(pattern)) => not_loaded(text, pattern, ids, game.mods),
         _ => Vec::new(),
     };
-    let disabled = finished
-        .map(|content| disabled(&content.text, probe.disabled_patterns, &matcher))
+    let (disabled, limited) = finished
+        .map(|content| turned_off(&content.text, probe, &matcher))
         .unwrap_or_default();
     let not_approved = log
         .as_ref()
@@ -1062,6 +1065,7 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         errors,
         not_loaded,
         disabled,
+        limited,
         not_approved,
         folder: ran.folder.map(|folder| folder.display().to_string()),
         log: log.and(ran.log).map(|log| log.display().to_string()),
@@ -1163,8 +1167,24 @@ fn loaded_ids(log: &str, regex: &Regex, mods: &[Mod]) -> HashSet<String> {
         .collect()
 }
 
-/// The mods `log` says turned themselves off, by `patterns` (group 1 the
-/// mod's label, group 2 its message), each once.
+/// The mods `log` says turned themselves off, and those that turned only a
+/// part of them off.
+fn turned_off(
+    log: &str,
+    probe: &ListProbe,
+    matcher: &Matcher,
+) -> (Vec<DisabledMod>, Vec<DisabledMod>) {
+    let off = disabled(log, probe.disabled_patterns, matcher);
+    let mut limited = disabled(log, probe.limited_patterns, matcher);
+    limited.retain(|part| {
+        !off.iter()
+            .any(|whole| whole.tag == part.tag || (whole.id.is_some() && whole.id == part.id))
+    });
+    (off, limited)
+}
+
+/// The lines of `log` that `patterns` find (group 1 the mod's label, group 2
+/// its message), each once.
 fn disabled(log: &str, patterns: &[&str], matcher: &Matcher) -> Vec<DisabledMod> {
     let build = |pattern: &&str| {
         RegexBuilder::new(pattern)
@@ -1179,21 +1199,32 @@ fn disabled(log: &str, patterns: &[&str], matcher: &Matcher) -> Vec<DisabledMod>
             let (Some(tag), Some(text)) = (line.get(1), line.get(2)) else {
                 continue;
             };
-            let (tag, text) = (tag.as_str().trim(), text.as_str());
-            if found
-                .iter()
-                .any(|seen| seen.tag == tag && seen.text == text)
-            {
-                continue;
-            }
-            found.push(DisabledMod {
-                tag: tag.to_string(),
-                id: matcher.mod_for(tag).map(str::to_string),
-                text: text.to_string(),
-            });
+            let tag = tag.as_str().trim();
+            add_once(
+                &mut found,
+                DisabledMod {
+                    tag: tag.to_string(),
+                    id: matcher.mod_for(tag).map(str::to_string),
+                    text: text.as_str().to_string(),
+                },
+            );
         }
     }
     found
+}
+
+/// Adds `line` unless it was found already. A message under two labels, only
+/// one of them an installed mod's, is the same line said twice (42.23.0 puts
+/// a Lua mod's id before its prints): it keeps the one that names the mod.
+fn add_once(found: &mut Vec<DisabledMod>, line: DisabledMod) {
+    let same = |seen: &&mut DisabledMod| {
+        seen.text == line.text && (seen.tag == line.tag || seen.id.is_none() != line.id.is_none())
+    };
+    match found.iter_mut().find(same) {
+        Some(seen) if seen.id.is_none() && line.id.is_some() => *seen = line,
+        Some(_) => {}
+        None => found.push(line),
+    }
 }
 
 /// The game's log (its end, if it is very large); none if it is missing.

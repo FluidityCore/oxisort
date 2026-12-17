@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { commands, type Mod, type ProbeReport } from "@/bindings";
+import { commands, type DisabledMod, type Mod, type ProbeReport } from "@/bindings";
 import {
   Dialog,
   DialogContent,
@@ -104,7 +104,7 @@ function Pending({ tested }: { tested: Exclude<Tested, ProbeReport> }) {
 function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) => string }) {
   const { t } = useTranslation();
   const loaded = report.outcome === "loaded";
-  const clean = [report.not_loaded, report.disabled, report.not_approved].every(
+  const clean = [report.not_loaded, report.disabled, report.limited, report.not_approved].every(
     (mods) => mods.length === 0,
   );
   const Icon = loaded && clean ? CircleCheck : CircleAlert;
@@ -159,26 +159,18 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
           </ul>
         </div>
       )}
-      {report.disabled.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">
-            {t("integrity.listTest.disabled", { count: report.disabled.length })}
-          </p>
-          <ul
-            className="flex max-h-40 flex-col gap-1 overflow-y-auto"
-            data-testid="list-test-disabled"
-          >
-            {report.disabled.map((found) => (
-              <li key={`${found.tag}\n${found.text}`} data-mod={found.id ?? `label:${found.tag}`}>
-                {found.id ? nameOf(found.id) : found.tag}
-                <span className="block break-all font-mono text-xs text-muted-foreground">
-                  {found.text}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <TurnedOff
+        title={t("integrity.listTest.disabled", { count: report.disabled.length })}
+        testId="list-test-disabled"
+        mods={report.disabled}
+        nameOf={nameOf}
+      />
+      <TurnedOff
+        title={t("integrity.listTest.limited", { count: report.limited.length })}
+        testId="list-test-limited"
+        mods={report.limited}
+        nameOf={nameOf}
+      />
       {report.mods_with_errors.length === 0 ? (
         <p className="text-muted-foreground">{t("integrity.listTest.noErrors")}</p>
       ) : (
@@ -215,4 +207,30 @@ function LogPlace({ report }: { report: ProbeReport }) {
   const { t } = useTranslation();
   if (report.folder) return t("integrity.listTest.folder", { folder: report.folder });
   return report.log ? t("integrity.listTest.log", { log: report.log }) : null;
+}
+
+interface TurnedOffProps {
+  title: string;
+  testId: string;
+  mods: DisabledMod[];
+  nameOf: (id: string) => string;
+}
+
+function TurnedOff({ title, testId, mods, nameOf }: TurnedOffProps) {
+  if (mods.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="font-medium">{title}</p>
+      <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto" data-testid={testId}>
+        {mods.map((found) => (
+          <li key={`${found.tag}\n${found.text}`} data-mod={found.id ?? `label:${found.tag}`}>
+            {found.id ? nameOf(found.id) : found.tag}
+            <span className="block break-all font-mono text-xs text-muted-foreground">
+              {found.text}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

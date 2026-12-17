@@ -62,6 +62,7 @@
     "notLoaded": "Mods non chargés ({{count}}) : non installés, pas pour cette version du jeu, ou dépendance manquante",
     "notApproved": "Non testés ({{count}}) : leur code n'est pas approuvé. Lancez le jeu une fois, répondez à la question, puis relancez le test.",
     "disabled": "Mods qui se sont désactivés d'eux-mêmes au chargement ({{count}})",
+    "limited": "Mods qui ont désactivé une partie de leurs fonctions ({{count}})",
     "modsTitle": "Mods avec des erreurs",
     "scope": "Seulement jusqu'au menu principal : le code qui s'exécute en partie, comme les cartes, n'est pas testé.",
     "folder": "Le journal du jeu reste dans {{folder}} jusqu'au prochain test.",

@@ -106,6 +106,7 @@ impl GameAdapter for Bannerlord {
                 r"^\[[\d:.]+\]\s*LoadWithFullPath\s+subModulePath\s*=.*?(?P<folder>[^\\/]+)[\\/]SubModule\.xml\s*$",
             ),
             disabled_patterns: &[],
+            limited_patterns: &[],
             unapproved_pattern: None,
         })
     }

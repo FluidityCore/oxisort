@@ -62,6 +62,7 @@
     "notLoaded": "Mods que no cargaron ({{count}}): no instalados, no son para esta versión del juego o les falta una dependencia",
     "notApproved": "Sin probar ({{count}}): no aprobaste su código. Abre el juego una vez, responde la pregunta y vuelve a probar.",
     "disabled": "Mods que se desactivaron solos al cargar ({{count}})",
+    "limited": "Mods que apagaron parte de sus funciones ({{count}})",
     "modsTitle": "Mods con errores",
     "scope": "Solo llega al menú principal: no prueba el código que corre dentro de una partida, como los mapas.",
     "folder": "El log del juego queda en {{folder}} hasta la próxima prueba.",

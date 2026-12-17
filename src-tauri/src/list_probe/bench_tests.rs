@@ -130,6 +130,7 @@ fn ran(outcome: ProbeOutcome, ms: u32) -> BenchRun {
         errors: Vec::new(),
         not_loaded: Vec::new(),
         disabled: Vec::new(),
+        limited: Vec::new(),
         not_approved: Vec::new(),
         folder: None,
         log: None,
