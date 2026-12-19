@@ -74,7 +74,36 @@ fn load_order_commands_map_to_the_draft_tools() {
     ] {
         assert_eq!(call(&["list", command]).0, tool);
     }
-    assert_eq!(call(&["list", "test", "--world"]).0, "test_list_world");
+    assert_eq!(
+        call(&["list", "test", "--world"]),
+        ("test_list_world", json!({}))
+    );
+    assert_eq!(
+        call(&[
+            "list",
+            "test",
+            "--world",
+            "--minutes",
+            "15",
+            "--continues",
+            "3"
+        ]),
+        ("test_list_world", json!({ "minutes": 15, "continues": 3 }))
+    );
+    assert_eq!(
+        call(&["list", "test", "--world", "--continues", "2"]).1,
+        json!({ "continues": 2 })
+    );
+    // The options need --world, and neither can be 0.
+    for args in [
+        "list test --minutes 15",
+        "list test --continues 2",
+        "list test --world --minutes 0",
+        "list test --world --continues 0",
+    ] {
+        let words = std::iter::once("oxisort-cli").chain(args.split(' '));
+        assert!(Cli::try_parse_from(words).is_err(), "{args}");
+    }
     assert_eq!(
         call(&[
             "list",
