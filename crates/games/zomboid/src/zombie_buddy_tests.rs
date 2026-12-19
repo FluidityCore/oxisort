@@ -230,6 +230,27 @@ fn an_unreadable_approvals_file_is_skipped() {
 }
 
 #[test]
+fn it_asks_only_about_undecided_jars_not_signed_by_a_trusted_author() {
+    let (tmp, paths) = fixture("zb-would-ask");
+    let mods = crate::scan(&paths).mods;
+    let decided = write_approvals(&tmp, &[("jar 42.22", true), ("common jar", false)]);
+    assert!(!would_ask(&mods, Some(&decided)));
+    let undecided = write_approvals(&tmp, &[("common jar", true)]);
+    assert!(would_ask(&mods, Some(&undecided)));
+    sign_jars(&tmp, "76561199113018152", "76561199113018152");
+    assert!(!would_ask(&mods, Some(&undecided)));
+}
+
+#[test]
+fn without_readable_decisions_it_would_ask() {
+    let (tmp, paths) = fixture("zb-would-ask-unread");
+    let mods = crate::scan(&paths).mods;
+    tmp.write("approvals.json", "not json");
+    assert!(would_ask(&mods, Some(&tmp.path().join("approvals.json"))));
+    assert!(would_ask(&mods, None));
+}
+
+#[test]
 fn a_missing_agent_file_is_an_error() {
     let (tmp, paths) = fixture("zb-no-jar");
     let approvals = write_approvals(&tmp, &[("jar 42.22", true), ("common jar", true)]);

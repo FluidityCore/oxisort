@@ -451,10 +451,14 @@ pub trait GameAdapter: Send + Sync {
     fn list_probe(&self) -> Option<ListProbe> {
         None
     }
-    /// An environment variable for a test's run, and text to put before any value
-    /// it already has, so the game skips what it would ask the user about. It
-    /// must never answer for them.
-    fn unattended_env(&self, _paths: &GamePaths) -> Option<(&'static str, String)> {
+    /// An environment variable for a test's run of the `active` mods, and text
+    /// to put before any value it already has, so the game skips what it would
+    /// ask the user about. It must never answer for them.
+    fn unattended_env(
+        &self,
+        _paths: &GamePaths,
+        _active: &[Mod],
+    ) -> Option<(&'static str, String)> {
         None
     }
     /// How the game tests a list inside a game of its own, or `None` if it

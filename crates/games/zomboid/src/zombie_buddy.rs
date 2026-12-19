@@ -157,6 +157,23 @@ pub(crate) fn unattended(game_dir: &Path, setup: &AgentSetup) -> Option<String> 
     Some(format!("{}={}", setup.arg, options.join(",")))
 }
 
+/// Whether ZombieBuddy would ask the user about a JAR of `active`: one with no
+/// decision in `approvals` and no signature by a trusted author. With a stored
+/// decision it doesn't ask again (its `Loader`, 2.3.4). Unreadable decisions
+/// count as yes.
+pub(crate) fn would_ask(active: &[Mod], approvals: Option<&Path>) -> bool {
+    let Some((path, decisions)) = approvals.and_then(|path| Some((path, read_approvals(path)?)))
+    else {
+        return true;
+    };
+    let not_approved = IssueKind::GameSpecific {
+        code: NOT_APPROVED.into(),
+    };
+    jar_issues(active, &decisions, &trusted_authors(path))
+        .iter()
+        .any(|issue| issue.kind == not_approved)
+}
+
 /// The user's decisions by JAR hash (lowercase hex): `true` approved, `false`
 /// rejected. A missing file holds none; an unreadable one gives `None`.
 fn read_approvals(path: &Path) -> Option<HashMap<String, bool>> {

@@ -1172,7 +1172,13 @@ fn launch(
     if let Some((variable, descriptor)) = watch.descriptor() {
         command.env(variable, descriptor);
     }
-    if let Some((variable, value)) = game.adapter.unattended_env(paths) {
+    let active: Vec<Mod> = game
+        .mods
+        .iter()
+        .filter(|found| ids.contains(&found.id.id))
+        .cloned()
+        .collect();
+    if let Some((variable, value)) = game.adapter.unattended_env(paths, &active) {
         command.env(variable, before(value, std::env::var(variable).ok()));
     }
     command
