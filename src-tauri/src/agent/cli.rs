@@ -264,6 +264,15 @@ enum ListCommand {
         /// game again and continue it (up to 10 minutes each). Project Zomboid and RimWorld.
         #[arg(long)]
         world: bool,
+        /// With --world, Project Zomboid only: minutes each start plays (about 20 seconds
+        /// without it), on top of the up to 10 it may take to load. Over a minute, the player
+        /// sleeps 8 in-game hours halfway and is kept fed and healed.
+        #[arg(long, requires = "world", value_parser = clap::value_parser!(u32).range(1..))]
+        minutes: Option<u32>,
+        /// With --world, Project Zomboid only: times the saved game is continued, each in a
+        /// start of the game of its own (1 without it). The test takes the PC that long.
+        #[arg(long, requires = "world", value_parser = clap::value_parser!(u32).range(1..))]
+        continues: Option<u32>,
     },
     /// Measure the draft against variants of it: each run starts the game on a new game in a
     /// throwaway folder and goes through the same scenes (standing still, hordes, traveling).
@@ -500,8 +509,15 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
         ListCommand::Sort => ("sort", Map::new()),
         ListCommand::Validate => ("validate", Map::new()),
         ListCommand::Save => ("save", Map::new()),
-        ListCommand::Test { world: false } => ("test_list", Map::new()),
-        ListCommand::Test { world: true } => ("test_list_world", Map::new()),
+        ListCommand::Test { world: false, .. } => ("test_list", Map::new()),
+        ListCommand::Test {
+            world: true,
+            minutes,
+            continues,
+        } => (
+            "test_list_world",
+            without_nulls(json!({ "minutes": minutes, "continues": continues })),
+        ),
         ListCommand::Bench { runs, variants } => (
             "bench_list",
             object(json!({ "runs": runs, "variants": variants })),

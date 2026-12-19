@@ -21,7 +21,7 @@ mod test_support;
 
 pub use adapter::{
     AdapterError, CatalogMod, ConfigReset, CrashFiles, FileFilter, GameAdapter, GamePaths,
-    InstanceData, KnownIssue, ListProbe, LocalServer, LogPrompt, LogRules, ModRoot,
+    InstanceData, KnownIssue, ListProbe, LocalServer, LogPrompt, LogRules, LongPlay, ModRoot,
     OfficialContent, OptionsFormat, ProbeLog, ProbeMod, ProbeModSettings, ProbeOptions, ProbeReady,
     ProbeStep, ProbeWindows, RemoteVersion, Replacement, SaveFolders, ScanIssue, ScanIssueKind,
     ScanReport, SearchLayout, WorldProbe, WorldRound,

@@ -1045,6 +1045,7 @@ fn round_report(dir: &Path, outcome: ProbeOutcome) -> RoundReport {
         },
         played_seconds: Some(20),
         failed_step: None,
+        peak_memory_mb: None,
     }
 }
 
@@ -1054,7 +1055,7 @@ fn the_second_round_runs_only_after_the_first_one_ended_well() {
     let played = |outcomes: &[ProbeOutcome]| {
         let mut left = outcomes.iter();
         let mut names = Vec::new();
-        let report = in_turn(&world, |name, round| {
+        let report = in_turn(&world, 1, |name, round| {
             names.push((name.to_string(), round.clone()));
             Ok(round_report(Path::new("list-test"), *left.next().unwrap()))
         });
@@ -1082,6 +1083,69 @@ fn the_second_round_runs_only_after_the_first_one_ended_well() {
         assert_eq!(report.new_game.report.outcome, failed);
         assert!(report.continue_game.is_none());
     }
+}
+
+#[test]
+fn more_continues_run_in_turn_until_one_does_not_end_well() {
+    let world = Zomboid.world_probe().unwrap();
+    let more = &world.long_play.as_ref().unwrap().more_continues;
+    let played = |continues: usize, outcomes: &[ProbeOutcome]| {
+        let mut left = outcomes.iter();
+        let mut names = Vec::new();
+        let report = in_turn(&world, continues, |name, round| {
+            names.push((name.to_string(), round.clone()));
+            Ok(round_report(Path::new("list-test"), *left.next().unwrap()))
+        });
+        (report.unwrap(), names)
+    };
+    let loaded = ProbeOutcome::Loaded;
+    let (all, names) = played(3, &[loaded, loaded, loaded, loaded]);
+    let expected = [
+        ("new_game", &world.new_game),
+        ("continue_game", &world.continue_game),
+        ("continue_game_2", &more[0]),
+        ("continue_game_3", &more[1]),
+    ];
+    let expected = expected.map(|(name, round)| (name.to_string(), round.clone()));
+    assert_eq!(names, expected);
+    assert!(all.continue_game.is_some());
+    assert_eq!(all.more_continues.len(), 2);
+
+    // The second continue fails: the third one has no save to continue.
+    let (cut, names) = played(3, &[loaded, loaded, ProbeOutcome::Crashed]);
+    assert_eq!(names.len(), 3);
+    let outcomes: Vec<ProbeOutcome> = cut
+        .more_continues
+        .iter()
+        .map(|round| round.report.outcome)
+        .collect();
+    assert_eq!(outcomes, [ProbeOutcome::Crashed]);
+    let (cut, names) = played(3, &[loaded, ProbeOutcome::TimedOut]);
+    assert_eq!(names.len(), 2);
+    assert!(cut.more_continues.is_empty());
+}
+
+#[test]
+fn a_test_without_more_continues_or_long_play_keeps_its_json() {
+    let dir = Path::new("list-test");
+    let world = WorldReport {
+        new_game: round_report(dir, ProbeOutcome::Loaded),
+        continue_game: Some(round_report(dir, ProbeOutcome::Loaded)),
+        more_continues: Vec::new(),
+    };
+    let json = serde_json::to_value(&world).unwrap();
+    let keys: Vec<&String> = json.as_object().unwrap().keys().collect();
+    assert_eq!(keys, ["continue_game", "new_game"]);
+    assert!(json["new_game"].get("peak_memory_mb").is_none());
+
+    let mut long = round_report(dir, ProbeOutcome::Loaded);
+    long.peak_memory_mb = Some(5321.4);
+    let world = WorldReport {
+        more_continues: vec![long],
+        ..world
+    };
+    let json = serde_json::to_value(&world).unwrap();
+    assert_eq!(json["more_continues"][0]["peak_memory_mb"], 5321.4);
 }
 
 #[test]
@@ -1227,10 +1291,78 @@ fn a_test_inside_a_game_gets_the_world_probe_and_only_games_that_have_one() {
         ..zomboid
     };
     let other = base.join("other");
-    let result = run_world(&bannerlord, &other, &[], Duration::from_secs(1));
+    let request = WorldRequest::default();
+    let result = run_world(&bannerlord, &other, &[], &request, Duration::from_secs(1));
     assert!(matches!(result, Err(CommandError::Unavailable(_))));
     assert!(!other.exists());
     fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
+    let base = sandbox("world-long");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    let zomboid = ProbeGame {
+        adapter: &Zomboid,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let dir = base.join("list-test");
+    let refused = |game: &ProbeGame, request: WorldRequest| match run_world(
+        game,
+        &dir,
+        &[],
+        &request,
+        Duration::from_secs(1),
+    ) {
+        Err(CommandError::Unavailable(why)) => why,
+        other => panic!("{other:?}"),
+    };
+    let minutes = || WorldRequest {
+        minutes: Some(15),
+        continues: None,
+    };
+    let continues = |times| WorldRequest {
+        minutes: None,
+        continues: Some(times),
+    };
+    let rimworld = ProbeGame {
+        adapter: &oxisort_rimworld::RimWorld,
+        ..zomboid
+    };
+    let bannerlord = ProbeGame {
+        adapter: &Bannerlord,
+        ..zomboid
+    };
+    for game in [&rimworld, &bannerlord] {
+        for request in [minutes(), continues(1), continues(2)] {
+            let why = refused(game, request);
+            assert!(why.contains("only Project Zomboid"), "{why}");
+            assert!(why.contains(game.adapter.display_name()), "{why}");
+        }
+    }
+    let why = refused(&zomboid, continues(11));
+    assert!(why.contains("at most 10 times"), "{why}");
+    assert!(
+        !dir.exists(),
+        "nothing is prepared for a test that can't run"
+    );
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn the_minutes_go_where_the_probe_mod_reads_them_and_only_when_asked() {
+    let dir = sandbox("world-minutes");
+    let world = Zomboid.world_probe().unwrap();
+    let files = &world.long_play.as_ref().unwrap().minutes_file;
+    write_minutes(&dir, &world, None).unwrap();
+    assert!(files.iter().all(|file| !dir.join(file).exists()));
+    write_minutes(&dir, &world, Some(15)).unwrap();
+    for file in files {
+        assert_eq!(fs::read_to_string(dir.join(file)).unwrap(), "15");
+    }
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

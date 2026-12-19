@@ -154,6 +154,7 @@ pub(crate) fn world_probe() -> WorldProbe {
         probe_mod_settings: Some(BRIDGE_SETTINGS),
         new_game: round(&[QUICKTEST, TICK, SAVE_GAME, QUIT]),
         continue_game: round(&[LOAD_GAME, TICK, QUIT]),
+        long_play: None,
     }
 }
 
