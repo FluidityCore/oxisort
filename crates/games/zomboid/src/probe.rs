@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use oxisort_core::bench::BenchProbe;
 use oxisort_core::{
-    ListProbe, LogPrompt, OptionsFormat, ProbeLog, ProbeMod, ProbeOptions, ProbeReady,
+    ListProbe, LogPrompt, LongPlay, OptionsFormat, ProbeLog, ProbeMod, ProbeOptions, ProbeReady,
     ProbeWindows, WorldProbe, WorldRound,
 };
 
@@ -22,6 +22,12 @@ const LUA: &str = include_str!("../probe/OxiAgentBridge.lua");
 const WORLD_LUA: &str = include_str!("../probe/OxiAgentBridgeWorld.lua");
 const BENCH_LUA: &str = include_str!("../probe/OxiAgentBridgeBench.lua");
 const READY_FILE: &str = "oxi_agent_bridge_ready.txt";
+/// Where Oxisort tells the world probe how many minutes each start plays.
+const MINUTES_FILE: &str = "oxi_agent_bridge_minutes.txt";
+/// The most times a test continues the game, each start with notes of its
+/// own. Every start may take 10 minutes to load besides the minutes played,
+/// so ten already hold the PC for hours.
+const CONTINUES: usize = 10;
 
 /// ZombieBuddy (the Java mod loader) asks to approve each new or updated mod
 /// JAR before the mods load, in a window of its own or inside the game's
@@ -120,13 +126,20 @@ fn round(name: &str, scripts: &[(&str, &'static str)]) -> WorldRound {
 }
 
 /// Enters a new game and, on the next start, continues it (checked on 42.23.0).
+/// Asked for minutes, it plays each start that long and the game may be
+/// continued up to [`CONTINUES`] times, as `continue`, `continue2`…
 pub(crate) fn world_probe() -> WorldProbe {
     let scripts = [("OxiAgentBridgeWorld.lua", WORLD_LUA)];
+    let more = (2..=CONTINUES).map(|number| round(&format!("continue{number}"), &scripts));
     WorldProbe {
         options: unattended_options(),
         probe_mod_settings: None,
         new_game: round("new", &scripts),
         continue_game: round("continue", &scripts),
+        long_play: Some(LongPlay {
+            minutes_file: note(MINUTES_FILE),
+            more_continues: more.collect(),
+        }),
     }
 }
 
@@ -210,7 +223,16 @@ mod tests {
     #[test]
     fn the_world_probe_swaps_the_lua_and_keeps_each_round_s_notes_apart() {
         let world = world_probe();
-        let rounds = [("new", &world.new_game), ("continue", &world.continue_game)];
+        let long = world.long_play.as_ref().unwrap();
+        let mut rounds = vec![
+            ("new".to_string(), &world.new_game),
+            ("continue".to_string(), &world.continue_game),
+        ];
+        let more = long.more_continues.iter().enumerate();
+        rounds.extend(more.map(|(index, round)| (format!("continue{}", index + 2), round)));
+        assert_eq!(rounds.len(), 1 + CONTINUES);
+        // The Lua takes the name after the last round whose notes say it finished.
+        assert!(WORLD_LUA.contains(r#"round = "continue" .. number"#));
         for (name, round) in rounds {
             let ProbeReady::File(ready) = &round.probe.ready else {
                 panic!("the probe mod writes a file");
@@ -234,6 +256,15 @@ mod tests {
             assert!(files.iter().all(|(_, text)| *text != LUA));
         }
         assert!(WORLD_LUA.contains("BMarin2003"));
+        // It reads the minutes where its notes go.
+        assert_eq!(
+            long.minutes_file,
+            [
+                PathBuf::from("mod_storage/oxiagentbridge/oxi_agent_bridge_minutes.txt"),
+                PathBuf::from("Lua/oxi_agent_bridge_minutes.txt"),
+            ]
+        );
+        assert!(WORLD_LUA.contains(MINUTES_FILE));
         // Nobody closes Viewpoint's first-run setup, which pauses the game.
         let viewpoint = &world.options[1];
         assert_eq!(viewpoint.file, Path::new("viewpoint-live.properties"));

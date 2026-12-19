@@ -1,19 +1,46 @@
 -- Oxi Agent Bridge by BMarin2003, contributed to Oxisort (GPL-3.0).
 -- Oxisort loads this file instead of OxiAgentBridge.lua when it tests a mod
 -- list inside a game. The first start makes a new game and plays it for a few
--- seconds; the second one, in the same folder, continues that save. Each leaves
+-- seconds; the next ones, in the same folder, continue that save. Each leaves
 -- notes for Oxisort and closes the game, which saves it.
+-- Oxisort may ask for longer rounds: then the player sleeps halfway through
+-- each one and is kept fed and healed.
 -- With OxiAgentBridgeBench.lua next to it, the new game is measured instead.
 local SAVE = "OxisortTest"
 local SECONDS = 20
+-- Oxisort writes the minutes each round plays here when it asks for longer ones.
+local MINUTES = "oxi_agent_bridge_minutes.txt"
+local SLEEP_HOURS = 8
 
--- The first start's last note says whether there is a save to continue.
-local round = "new"
-local saved = getFileReader("oxi_agent_bridge_new_ready.txt", false)
-if saved then
-    saved:close()
-    round = "continue"
+-- The first line of a file the mod can read, or nil when there is none.
+local function firstLine(file)
+    local reader = getFileReader(file, false)
+    if not reader then return nil end
+    local line = reader:readLine()
+    reader:close()
+    return line or ""
 end
+
+local function finished(name)
+    return firstLine("oxi_agent_bridge_" .. name .. "_ready.txt") ~= nil
+end
+
+-- Each start's last note says there is a save to continue: "new" is followed
+-- by "continue", then "continue2", "continue3"…
+local round = "new"
+if finished(round) then
+    round = "continue"
+    local number = 2
+    while finished(round) do
+        round = "continue" .. number
+        number = number + 1
+    end
+end
+
+local minutes = tonumber(firstLine(MINUTES) or "")
+local seconds = minutes and minutes * 60 or SECONDS
+-- Only a round over a minute sleeps and keeps the player alive.
+local long = minutes ~= nil and minutes > 1
 
 local function note(moment, text)
     local writer = getFileWriter("oxi_agent_bridge_" .. round .. "_" .. moment .. ".txt", true, false)
@@ -50,20 +77,54 @@ local function quit(text)
     getCore():quitToDesktop()
 end
 
+-- With the calls of the game's own menu (ISWorldObjectContextMenu, 42.23.0).
+-- The game fast-forwards the hours asleep, and their events with them.
+local function sleep(player)
+    local wake = getGameTime():getTimeOfDay() + SLEEP_HOURS
+    if wake >= 24 then wake = wake - 24 end
+    player:setForceWakeUpTime(wake)
+    player:setAsleepTime(0.0)
+    player:setAsleep(true)
+    getSleepingEvent():setPlayerFallAsleep(player, SLEEP_HOURS)
+end
+
 local function play()
     local ticks = 0
     local played = 0
     local second = getTimestamp()
+    local slept = false
     -- OnTick stops while the game is paused, so only time that went by counts.
     Events.OnTick.Add(function()
         ticks = ticks + 1
-        if played >= SECONDS or getTimestamp() == second then return end
+        if played >= seconds or getTimestamp() == second then return end
         second = getTimestamp()
         played = played + 1
-        if played < SECONDS then return end
+        if long and not slept and played >= seconds / 2 then
+            slept = true
+            sleep(getPlayer())
+        end
+        if played < seconds then return end
         local player = getPlayer()
         local where = player and math.floor(player:getX()) .. "," .. math.floor(player:getY()) or "nowhere"
         quit(ticks .. " ticks, player at " .. where)
+    end)
+end
+
+-- A death would end the test without saying anything of the mods. The log
+-- says when the player falls asleep and wakes up.
+local function keepAlive()
+    local asleep = false
+    Events.OnTick.Add(function()
+        local player = getPlayer()
+        if not player then return end
+        player:getStats():set(CharacterStat.HUNGER, 0)
+        player:getStats():set(CharacterStat.THIRST, 0)
+        -- The god mode only works with -debug.
+        player:getBodyDamage():RestoreToFullHealth()
+        if player:isAsleep() == asleep then return end
+        asleep = player:isAsleep()
+        local hour = math.floor(getGameTime():getTimeOfDay())
+        print("[OxiAgentBridge] " .. (asleep and "Asleep" or "Awake") .. " at hour " .. hour)
     end)
 end
 
@@ -88,6 +149,7 @@ local function enterWorld()
     if OxiAgentBridgeBench then
         OxiAgentBridgeBench.measure(quit)
     else
+        if long then keepAlive() end
         play()
     end
     -- A mod's first-run window may pause the game, and nobody is there to close it.
