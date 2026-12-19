@@ -81,7 +81,7 @@ Project Zomboid (en RimWorld y Bannerlord dan error):
 
 | Opción | Qué hace |
 | --- | --- |
-| `--minutes N` | Minutos que juega cada ronda (unos 20 segundos sin la opción). En las rondas de más de un minuto, a mitad de la ronda el jugador duerme 8 horas de juego, con las mismas llamadas que el menú del juego: el tiempo corre a la velocidad más alta y el juego guarda al dormirse. El jugador no muere de hambre, sed ni heridas: se restauran, como en `list bench`. El log de cada ronda dice cuándo se durmió y cuándo despertó (`[OxiAgentBridge] Asleep at hour …`, `Awake at hour …`). |
+| `--minutes N` | Minutos que juega cada ronda (unos 20 segundos sin la opción). En las rondas de más de un minuto, a mitad de la ronda el jugador duerme 8 horas de juego, con las mismas llamadas que el menú del juego: el tiempo corre a la velocidad más alta y el juego guarda al dormirse. El jugador no muere de hambre, sed ni heridas: se restauran, y la partida nueva no deja que los zombis lo derriben, como en `list bench` (derribado, muere al instante, y la partida de un jugador muerto no se puede continuar). El log de cada ronda dice cuándo se durmió, cuándo despertó y si murió (`[OxiAgentBridge] Asleep at hour …`, `Awake at hour …`, `Died at hour …`). |
 | `--continues K` | Cuántas veces se continúa la partida, cada una en un arranque aparte del juego (1 sin la opción, 10 como máximo). |
 
 Por ejemplo, `--minutes 15 --continues 3` juega una hora en cuatro arranques del

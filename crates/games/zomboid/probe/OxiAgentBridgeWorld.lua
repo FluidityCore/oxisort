@@ -53,6 +53,13 @@ local function newGame()
     ActiveMods.getById("currentGame"):copyFrom(ActiveMods.getById("default"))
     MainScreen.instance:setDefaultSandboxVars()
     if OxiAgentBridgeBench then OxiAgentBridgeBench.prepare() end
+    -- Healing doesn't save a player being dragged down: it kills at once. A
+    -- dead player's save can't be continued, so the next round would wait in
+    -- character creation.
+    if long then
+        getSandboxOptions():set("ZombieLore.ZombiesDragDown", false)
+        getSandboxOptions():toLua()
+    end
     getWorld():setGameMode(GameMode.SANDBOX)
     getWorld():setMap("DEFAULT")
     MapSpawnSelect.instance:useDefaultSpawnRegion()
@@ -116,9 +123,14 @@ local function play()
 end
 
 -- A death would end the test without saying anything of the mods. The log
--- says when the player falls asleep and wakes up.
+-- says when the player falls asleep, wakes up or dies.
+-- ponytail: a death is only logged; the next round still times out in
+-- character creation. Report it in the JSON if deaths happen without drag-downs.
 local function keepAlive()
     local asleep = false
+    Events.OnPlayerDeath.Add(function()
+        print("[OxiAgentBridge] Died at hour " .. math.floor(getGameTime():getTimeOfDay()))
+    end)
     Events.OnTick.Add(function()
         local player = getPlayer()
         if not player then return end
