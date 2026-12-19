@@ -13,7 +13,10 @@ const ZOMBOID_FILES = {
   "steam-library/steamapps/common/ProjectZomboid/media/lua/shared/readme.txt":
     "Fake game folder.\n",
   "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/mod.info":
-    "name=Test PZ Workshop\nid=TestPzWs\n",
+    "name=Test PZ Workshop\nid=TestPzWs\njavaJarFile=media/java/TestPzWs.jar\n",
+  // A JAR nobody approved, so ZombieBuddy would ask about it.
+  "steam-library/steamapps/workshop/content/108600/1000000010/mods/TestPzWs/42/media/java/TestPzWs.jar":
+    "fake jar",
   // ZombieBuddy set up: the test runs it so it skips the JARs nobody approved.
   "steam-library/steamapps/common/ProjectZomboid/ProjectZomboid64.json":
     '{"vmArgs": ["-agentlib:zbNative"]}',

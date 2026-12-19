@@ -5,7 +5,7 @@
 //! launcher's `vmArgs`. Before loading a mod's JAR it asks the user, and
 //! keeps each answer by the JAR's SHA-256 in `~/.zombie_buddy/mod_approvals.json`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
@@ -101,7 +101,8 @@ pub(crate) fn issues(
         .into_iter()
         .collect();
     if let Some(decisions) = approvals.and_then(read_approvals) {
-        issues.extend(jar_issues(active, &decisions));
+        let trusted = approvals.map(trusted_authors).unwrap_or_default();
+        issues.extend(jar_issues(active, &decisions, &trusted));
     }
     issues
 }
@@ -156,6 +157,23 @@ pub(crate) fn unattended(game_dir: &Path, setup: &AgentSetup) -> Option<String> 
     Some(format!("{}={}", setup.arg, options.join(",")))
 }
 
+/// Whether ZombieBuddy would ask the user about a JAR of `active`: one with no
+/// decision in `approvals` and no signature by a trusted author. With a stored
+/// decision it doesn't ask again (its `Loader`, 2.3.4). Unreadable decisions
+/// count as yes.
+pub(crate) fn would_ask(active: &[Mod], approvals: Option<&Path>) -> bool {
+    let Some((path, decisions)) = approvals.and_then(|path| Some((path, read_approvals(path)?)))
+    else {
+        return true;
+    };
+    let not_approved = IssueKind::GameSpecific {
+        code: NOT_APPROVED.into(),
+    };
+    jar_issues(active, &decisions, &trusted_authors(path))
+        .iter()
+        .any(|issue| issue.kind == not_approved)
+}
+
 /// The user's decisions by JAR hash (lowercase hex): `true` approved, `false`
 /// rejected. A missing file holds none; an unreadable one gives `None`.
 fn read_approvals(path: &Path) -> Option<HashMap<String, bool>> {
@@ -177,12 +195,42 @@ fn read_approvals(path: &Path) -> Option<HashMap<String, bool>> {
     )
 }
 
+/// The authors whose signed JARs ZombieBuddy loads without asking, even over
+/// a rejection: `trusted_authors` (Steam ids) in `config.json`, next to the
+/// approvals file. ZombieBuddy adds one when the user trusts an author in its
+/// dialog, and keeps no approval of those JARs (its `Loader`, 2.3.4).
+fn trusted_authors(approvals: &Path) -> HashSet<u64> {
+    let config = approvals.with_file_name("config.json");
+    let json: Value = fs::read_to_string(config)
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default();
+    let ids = json["trusted_authors"].as_array().into_iter().flatten();
+    ids.filter_map(Value::as_u64).collect()
+}
+
+/// Whether the JAR of `found` has a `<jar>.zbs` signature by a `trusted` author.
+// ponytail: reads the signer's Steam id without checking the signature (Ed25519 with the keys in `authors.json`), which needs a new crate; ZombieBuddy checks it and asks when it fails.
+fn signed_by(found: &Mod, trusted: &HashSet<u64>) -> bool {
+    let Some(jar) = found.extra["java_jar"].as_str() else {
+        return false;
+    };
+    let zbs = fs::read_to_string(found.path.join(format!("{jar}.zbs"))).unwrap_or_default();
+    zbs.lines()
+        .filter_map(|line| line.strip_prefix("SteamID64:")?.trim().parse().ok())
+        .any(|author| trusted.contains(&author))
+}
+
 /// Active Java mods whose JAR the user hasn't approved, or rejected. The
 /// game client skips server-only JARs, so they need no approval.
-fn jar_issues(active: &[Mod], decisions: &HashMap<String, bool>) -> Vec<Issue> {
+fn jar_issues(
+    active: &[Mod],
+    decisions: &HashMap<String, bool>,
+    trusted: &HashSet<u64>,
+) -> Vec<Issue> {
     active
         .iter()
-        .filter(|found| found.id.id != MOD_ID)
+        .filter(|found| found.id.id != MOD_ID && !signed_by(found, trusted))
         .filter_map(|found| {
             let jar = found.extra["java_jar"]
                 .as_str()

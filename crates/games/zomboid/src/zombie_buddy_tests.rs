@@ -179,11 +179,75 @@ fn server_only_jars_need_no_approval() {
     assert_eq!(found(&paths, &approvals), []);
 }
 
+/// Signs both test JARs by `author` and trusts the author `trusted`.
+fn sign_jars(tmp: &TempDir, author: &str, trusted: &str) {
+    let zbs = format!("ZBS\nSteamID64:{author}\nSignature:00ff\n");
+    tmp.write(
+        "Zomboid/mods/TestJava/42.22/media/java/client/TestJava.jar.zbs",
+        &zbs,
+    );
+    tmp.write(
+        "Zomboid/mods/TestCommon/42/media/java/client/TestCommon.jar.zbs",
+        &zbs,
+    );
+    let config = format!(r#"{{"trusted_authors": [{trusted}], "auto_fix_mod_order": true}}"#);
+    tmp.write("config.json", &config);
+}
+
+#[test]
+fn jars_signed_by_a_trusted_author_need_no_approval() {
+    let (tmp, paths) = fixture("zb-trusted");
+    sign_jars(
+        &tmp,
+        "76561199113018152",
+        "76561198205856420, 76561199113018152",
+    );
+    let approvals = write_approvals(&tmp, &[("common jar", false)]);
+    assert_eq!(found(&paths, &approvals), []);
+}
+
+#[test]
+fn jars_signed_by_another_author_still_need_approval() {
+    let (tmp, paths) = fixture("zb-untrusted");
+    sign_jars(&tmp, "76561199113018152", "76561198205856420");
+    let approvals = write_approvals(&tmp, &[("common jar", true)]);
+    assert_eq!(
+        found(&paths, &approvals),
+        [entry(
+            "TestJava",
+            NOT_APPROVED,
+            Severity::Warning,
+            &["42.22/media/java/client/TestJava.jar"]
+        )]
+    );
+}
+
 #[test]
 fn an_unreadable_approvals_file_is_skipped() {
     let (tmp, paths) = fixture("zb-bad-approvals");
     tmp.write("approvals.json", "not json");
     assert_eq!(found(&paths, &tmp.path().join("approvals.json")), []);
+}
+
+#[test]
+fn it_asks_only_about_undecided_jars_not_signed_by_a_trusted_author() {
+    let (tmp, paths) = fixture("zb-would-ask");
+    let mods = crate::scan(&paths).mods;
+    let decided = write_approvals(&tmp, &[("jar 42.22", true), ("common jar", false)]);
+    assert!(!would_ask(&mods, Some(&decided)));
+    let undecided = write_approvals(&tmp, &[("common jar", true)]);
+    assert!(would_ask(&mods, Some(&undecided)));
+    sign_jars(&tmp, "76561199113018152", "76561199113018152");
+    assert!(!would_ask(&mods, Some(&undecided)));
+}
+
+#[test]
+fn without_readable_decisions_it_would_ask() {
+    let (tmp, paths) = fixture("zb-would-ask-unread");
+    let mods = crate::scan(&paths).mods;
+    tmp.write("approvals.json", "not json");
+    assert!(would_ask(&mods, Some(&tmp.path().join("approvals.json"))));
+    assert!(would_ask(&mods, None));
 }
 
 #[test]

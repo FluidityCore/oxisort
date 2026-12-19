@@ -44,7 +44,13 @@ impl GameAdapter for Zomboid {
         Some(probe::list_probe())
     }
 
-    fn unattended_env(&self, paths: &GamePaths) -> Option<(&'static str, String)> {
+    /// ZombieBuddy's `policy=deny-new` only when it would ask about a JAR:
+    /// with it, ZombieBuddy also skips JARs signed by a trusted author.
+    fn unattended_env(&self, paths: &GamePaths, active: &[Mod]) -> Option<(&'static str, String)> {
+        let approvals = zombie_buddy::approvals_file();
+        if !zombie_buddy::would_ask(active, approvals.as_deref()) {
+            return None;
+        }
         let agent = zombie_buddy::unattended(&paths.game_dir, zombie_buddy::this_os()?)?;
         Some(("JAVA_TOOL_OPTIONS", agent))
     }
