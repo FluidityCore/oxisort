@@ -78,7 +78,8 @@ impl Session {
                 crate::list_probe::setup(&self.state, key)?.run(&self.drafts[key].active)?
             )),
             "test_list_world" => Ok(json!(
-                crate::list_probe::setup(&self.state, key)?.run_world(&self.drafts[key].active)?
+                crate::list_probe::setup(&self.state, key)?
+                    .run_world(&self.drafts[key].active, &decode(args)?)?
             )),
             "bench_list" => Ok(json!(
                 crate::list_probe::setup(&self.state, key)?

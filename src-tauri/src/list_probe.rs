@@ -21,6 +21,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use oxisort_core::bench::rounded;
 use oxisort_core::{
     GameAdapter, GamePaths, InstanceData, ListProbe, LocalServer, Mod, OptionsFormat, ProbeLog,
     ProbeMod, ProbeModSettings, ProbeOptions, ProbeReady, ProbeStep, ProbeWindows, WorldProbe,
@@ -60,6 +61,7 @@ const LOG_TIME_SLACK: Duration = Duration::from_secs(2);
 const SERVER_TIMEOUT: Duration = Duration::from_secs(2);
 /// Distinct errors returned, most frequent first.
 const ERRORS_SHOWN: usize = 20;
+const MEGABYTE: f64 = 1024.0 * 1024.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
 #[serde(rename_all = "snake_case")]
@@ -132,12 +134,32 @@ pub struct ProbeReport {
     pub dialog: Option<String>,
 }
 
+/// What a test inside a game asks for besides the list, for a game whose
+/// probe mod can play longer (see [`oxisort_core::LongPlay`]).
+#[derive(Debug, Default, Deserialize)]
+pub struct WorldRequest {
+    /// Minutes each round plays; the probe mod's own time without it.
+    pub minutes: Option<u32>,
+    /// Times the game is continued, each in a start of its own; once without it.
+    pub continues: Option<u32>,
+}
+
+impl WorldRequest {
+    fn asks_for_long_play(&self) -> bool {
+        self.minutes.is_some() || self.continues.is_some()
+    }
+}
+
 /// What testing a list inside a game found, one report per start of the game.
 #[derive(Debug, Serialize)]
 pub struct WorldReport {
     pub new_game: RoundReport,
     /// None when the new game didn't end well: there is nothing to continue.
     pub continue_game: Option<RoundReport>,
+    /// The continues after the first one, while each one before ended well.
+    /// Left out when there are none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub more_continues: Vec<RoundReport>,
 }
 
 /// `loaded` means the game was played and saved, not just that its menu opened.
@@ -151,6 +173,10 @@ pub struct RoundReport {
     /// whose rounds have steps. Left out when there was none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failed_step: Option<FailedStep>,
+    /// The most memory the game committed in the round, as [`bench`] reads
+    /// it. Only in a test that asked for long play, and where it can be read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peak_memory_mb: Option<f64>,
 }
 
 /// A step of a round that didn't go through.
@@ -200,10 +226,15 @@ impl ProbeSetup {
         self.start(|game, dir| run(game, dir, ids, TIMEOUT))
     }
 
-    /// Tests `ids` inside a game: a new one, then continuing it. Refuses and
-    /// waits like [`ProbeSetup::run`], up to [`TIMEOUT`] for each start.
-    pub fn run_world(self, ids: &[String]) -> Result<WorldReport, CommandError> {
-        self.start(|game, dir| run_world(game, dir, ids, TIMEOUT))
+    /// Tests `ids` inside a game: a new one, then continuing it as `request`
+    /// asks. Refuses and waits like [`ProbeSetup::run`], up to [`TIMEOUT`]
+    /// plus the minutes played for each start.
+    pub fn run_world(
+        self,
+        ids: &[String],
+        request: &WorldRequest,
+    ) -> Result<WorldReport, CommandError> {
+        self.start(|game, dir| run_world(game, dir, ids, request, TIMEOUT))
     }
 
     /// Measures `ids` and the variants of `request`, each in a new game per
@@ -307,32 +338,74 @@ fn unsupported() -> CommandError {
 }
 
 /// Tests `ids` inside a game in `dir`, emptied first: a new one, then
-/// continuing the save it left there.
+/// continuing the save it left there as `request` asks. Each start may take
+/// `timeout` plus the minutes it plays.
 pub fn run_world(
     game: &ProbeGame,
     dir: &Path,
     ids: &[String],
+    request: &WorldRequest,
     timeout: Duration,
 ) -> Result<WorldReport, CommandError> {
-    let world = game.adapter.world_probe().ok_or_else(|| {
-        CommandError::Unavailable("this game can't test a mod list inside a game".into())
-    })?;
+    let world = world_probe(game, request)?;
     let probe = &world.new_game.probe;
     let place = place(game, dir, probe, ids)?;
     set_all_options(dir, &world.options)?;
     write_probe_mod_settings(game, dir, probe, world.probe_mod_settings.as_ref())?;
-    in_turn(&world, |name, round| {
+    write_minutes(dir, &world, request.minutes)?;
+    let play_time = Duration::from_secs(60 * u64::from(request.minutes.unwrap_or(0)));
+    let continues = request.continues.map_or(1, |continues| continues as usize);
+    let long = request.asks_for_long_play();
+    in_turn(&world, continues, |name, round| {
         let watch = RunLog {
             round: Some(round),
             ..RunLog::new(game, dir, &round.probe)
         };
-        let report = test(&watch, &place, ids, timeout)?;
+        let report = test(&watch, &place, ids, timeout + play_time)?;
         Ok(RoundReport {
             report: keep_log(report, dir, name),
             played_seconds: watch.played_seconds(),
             failed_step: watch.failed_step().cloned(),
+            peak_memory_mb: watch.peak_memory_mb().filter(|_| long).map(rounded),
         })
     })
+}
+
+/// The game's world probe, if it can play what `request` asks for.
+fn world_probe(game: &ProbeGame, request: &WorldRequest) -> Result<WorldProbe, CommandError> {
+    let world = game.adapter.world_probe();
+    let long_play = world.as_ref().and_then(|world| world.long_play.as_ref());
+    if request.asks_for_long_play() && long_play.is_none() {
+        return Err(CommandError::Unavailable(format!(
+            "{} can't play a test inside a game for some minutes or continue it more times: \
+             only Project Zomboid can",
+            game.adapter.display_name()
+        )));
+    }
+    let most = 1 + long_play.map_or(0, |long| long.more_continues.len());
+    if request
+        .continues
+        .is_some_and(|continues| continues as usize > most)
+    {
+        return Err(CommandError::Unavailable(format!(
+            "a test continues a {} game at most {most} times",
+            game.adapter.display_name()
+        )));
+    }
+    world.ok_or_else(|| {
+        CommandError::Unavailable("this game can't test a mod list inside a game".into())
+    })
+}
+
+/// Tells the probe mod how many minutes each round plays, for a test that asks.
+fn write_minutes(dir: &Path, world: &WorldProbe, minutes: Option<u32>) -> Result<(), CommandError> {
+    let (Some(long), Some(minutes)) = (&world.long_play, minutes) else {
+        return Ok(());
+    };
+    let text = minutes.to_string();
+    long.minutes_file
+        .iter()
+        .try_for_each(|file| write_file(&dir.join(file), &text))
 }
 
 /// Sets the options a test inside a game needs, in its folder's files.
@@ -417,22 +490,39 @@ fn write_probe_mod_settings(
     write_file(&dir.join(file), settings.text)
 }
 
-/// Runs the rounds with `run`, given each one's name. The second one needs
-/// the save the first leaves when it ends well.
+/// Runs the new game and `continues` rounds that continue it with `run`,
+/// given each one's name. Each one needs the save the one before leaves when
+/// it ends well.
 fn in_turn(
     world: &WorldProbe,
+    continues: usize,
     mut run: impl FnMut(&str, &WorldRound) -> Result<RoundReport, CommandError>,
 ) -> Result<WorldReport, CommandError> {
     let new_game = run("new_game", &world.new_game)?;
-    let continue_game = if new_game.report.outcome == ProbeOutcome::Loaded {
-        Some(run("continue_game", &world.continue_game)?)
-    } else {
-        None
-    };
+    let mut continued: Vec<RoundReport> = Vec::new();
+    for (name, round) in continue_rounds(world, continues) {
+        let last = continued.last().unwrap_or(&new_game);
+        if last.report.outcome != ProbeOutcome::Loaded {
+            break;
+        }
+        continued.push(run(&name, round)?);
+    }
+    let mut continued = continued.into_iter();
     Ok(WorldReport {
         new_game,
-        continue_game,
+        continue_game: continued.next(),
+        more_continues: continued.collect(),
     })
+}
+
+/// `continue_game`, then as many more rounds as make `continues`, with their
+/// names: `continue_game_2` for the second continue, and so on.
+fn continue_rounds(world: &WorldProbe, continues: usize) -> Vec<(String, &WorldRound)> {
+    let more = world.long_play.iter().flat_map(|long| &long.more_continues);
+    let more = more.take(continues.saturating_sub(1)).enumerate();
+    let more = more.map(|(index, round)| (format!("continue_game_{}", index + 2), round));
+    let first = ("continue_game".to_string(), &world.continue_game);
+    std::iter::once(first).chain(more).collect()
 }
 
 /// Keeps a round's log in the test folder `dir` under the round's name: the
@@ -825,6 +915,11 @@ impl<'a> RunLog<'a> {
         if let Some(bytes) = memory::peak_committed(*pid) {
             self.memory.bytes.set(Some(bytes));
         }
+    }
+
+    /// The game's peak memory in megabytes, where it could be read.
+    fn peak_memory_mb(&self) -> Option<f64> {
+        self.memory.bytes.get().map(|bytes| bytes as f64 / MEGABYTE)
     }
 
     /// How long the player was in the world, once the game has closed.

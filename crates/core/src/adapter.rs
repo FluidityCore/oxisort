@@ -120,6 +120,21 @@ pub struct WorldProbe {
     /// Its probe mod is the one both rounds run: the folder isn't prepared again.
     pub new_game: WorldRound,
     pub continue_game: WorldRound,
+    /// How its rounds play as long as asked and the game is continued more
+    /// than once, or `None` when its probe mod always plays the same.
+    pub long_play: Option<LongPlay>,
+}
+
+/// What a probe mod needs to play each round of a [`WorldProbe`] for a set
+/// number of minutes and to continue the game more times.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LongPlay {
+    /// A file the probe mod reads the minutes from, given like
+    /// [`ProbeReady::File`]: Oxisort writes it at each path.
+    pub minutes_file: Vec<PathBuf>,
+    /// The rounds that continue the game after `continue_game`, in turn. A
+    /// test continues it at most once more for each.
+    pub more_continues: Vec<WorldRound>,
 }
 
 /// Values set in the test folder's copy of a config file.

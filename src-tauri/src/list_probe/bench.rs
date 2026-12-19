@@ -22,7 +22,6 @@ use crate::error::CommandError;
 /// The name of the list as it is, which every variant is compared with.
 const BASELINE: &str = "baseline";
 const NO_GOOD_RUN: &str = "no run ended well, so there is nothing to compare";
-const MEGABYTE: f64 = 1024.0 * 1024.0;
 
 #[derive(Debug, Deserialize)]
 pub struct BenchRequest {
@@ -172,14 +171,7 @@ fn whole_run(watch: &RunLog, launched: SystemTime) -> Vec<Measure> {
     let load = entered.and_then(|entered| entered.duration_since(launched).ok());
     let values = [
         ("load_seconds", load.map(|load| load.as_secs_f64())),
-        (
-            "peak_memory_mb",
-            watch
-                .memory
-                .bytes
-                .get()
-                .map(|bytes| bytes as f64 / MEGABYTE),
-        ),
+        ("peak_memory_mb", watch.peak_memory_mb()),
     ];
     let named = values.into_iter().filter_map(|(name, value)| {
         Some(Measure {
