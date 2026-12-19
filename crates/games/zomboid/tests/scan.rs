@@ -33,7 +33,17 @@ fn scans_local_and_workshop_mods() {
     let report = scan_fixture();
     let mut ids: Vec<&str> = report.mods.iter().map(|m| m.id.id.as_str()).collect();
     ids.sort();
-    assert_eq!(ids, ["TestB41", "TestDual", "TestWsA", "TestWsB"]);
+    assert_eq!(
+        ids,
+        [
+            "TestB41",
+            "TestDual",
+            "TestNeedsOld",
+            "TestNew",
+            "TestWsA",
+            "TestWsB"
+        ]
+    );
     assert!(report.official.is_empty());
 
     let b41 = find(&report, "TestB41");
@@ -85,6 +95,24 @@ fn uses_the_version_folder_for_the_installed_build() {
     assert_eq!(dual.load_after, ["TestB41"]);
     assert_eq!(dual.load_before, ["TestWsB"]);
     assert_eq!(dual.incompatible_with, ["TestBad"]);
+}
+
+#[test]
+fn an_old_id_from_renamed_from_id_points_at_the_renamed_mod() {
+    let report = scan_fixture();
+    let needs_old = find(&report, "TestNeedsOld");
+    // TestB41 is also an old id of TestNew, but a mod with that id is
+    // installed, and the game keeps it.
+    assert_eq!(
+        needs_old.requires,
+        [
+            Dependency::required("TestNew"),
+            Dependency::required("TestB41")
+        ]
+    );
+    assert_eq!(needs_old.load_after, ["TestNew"]);
+    assert_eq!(needs_old.load_before, ["TestNew"]);
+    assert_eq!(needs_old.incompatible_with, ["TestNew"]);
 }
 
 #[test]

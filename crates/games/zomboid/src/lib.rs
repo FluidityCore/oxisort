@@ -13,6 +13,7 @@ mod modinfo;
 mod other_lists;
 mod paths;
 mod probe;
+mod renames;
 mod scanner;
 mod versions;
 mod workshop;

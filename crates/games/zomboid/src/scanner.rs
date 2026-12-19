@@ -17,7 +17,7 @@ use crate::game_id;
 use crate::layout::{self, Layout, MOD_INFO};
 use crate::modinfo::{ModInfo, parse_mod_info};
 use crate::paths::{WORKSHOP_SOURCE, game_version};
-use crate::{versions, zombie_buddy};
+use crate::{renames, versions, zombie_buddy};
 
 /// A mod folder to scan, with its root's label and Workshop item id.
 struct Candidate<'a> {
@@ -29,18 +29,23 @@ struct Candidate<'a> {
 pub fn scan(paths: &GamePaths) -> ScanReport {
     let version = paths.config_dir.as_deref().and_then(game_version);
     let (candidates, mut issues) = collect_candidates(&paths.mod_roots);
-    let results: Vec<Result<Mod, ScanIssue>> = candidates
+    let results: Vec<Result<(Mod, Vec<String>), ScanIssue>> = candidates
         .par_iter()
         .map(|candidate| scan_mod(candidate, version.as_deref()))
         .collect();
 
     let mut mods = Vec::with_capacity(results.len());
+    let mut renames = Vec::new();
     for result in results {
         match result {
-            Ok(found) => mods.push(found),
+            Ok((found, old_ids)) => {
+                renames.extend(old_ids.into_iter().map(|old| (old, found.id.id.clone())));
+                mods.push(found);
+            }
             Err(issue) => issues.push(issue),
         }
     }
+    renames::apply(&mut mods, renames);
     ScanReport {
         mods,
         issues,
@@ -107,14 +112,19 @@ fn subfolders(dir: &Path) -> Result<Vec<PathBuf>, ScanIssue> {
     Ok(dirs)
 }
 
-fn scan_mod(candidate: &Candidate, game_version: Option<&str>) -> Result<Mod, ScanIssue> {
+/// The mod, and the ids it had before (`renamedFromId`).
+fn scan_mod(
+    candidate: &Candidate,
+    game_version: Option<&str>,
+) -> Result<(Mod, Vec<String>), ScanIssue> {
     let dir = &candidate.dir;
     let layout = layout::resolve(dir, game_version)
         .ok_or_else(|| missing_manifest(dir, "missing mod.info"))?;
     let path = layout.manifest_dir.join(MOD_INFO);
     let text = fs::read_to_string(&path).map_err(|e| issue(&path, e.to_string()))?;
-    let info = parse_mod_info(&text).map_err(|e| issue(&path, e.to_string()))?;
-    Ok(to_mod(info, candidate, layout))
+    let mut info = parse_mod_info(&text).map_err(|e| issue(&path, e.to_string()))?;
+    let renamed_from = std::mem::take(&mut info.renamed_from);
+    Ok((to_mod(info, candidate, layout), renamed_from))
 }
 
 fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
