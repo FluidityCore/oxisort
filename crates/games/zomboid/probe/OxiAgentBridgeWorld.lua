@@ -77,8 +77,9 @@ local function quit(text)
     getCore():quitToDesktop()
 end
 
--- With the calls of the game's own menu (ISWorldObjectContextMenu, 42.23.0).
--- The game fast-forwards the hours asleep, and their events with them.
+-- With the calls of the game's own menu (ISWorldObjectContextMenu, 42.23.0):
+-- the fastest speed runs through the hours asleep, and their events with them,
+-- and the game saves as the player falls asleep.
 local function sleep(player)
     local wake = getGameTime():getTimeOfDay() + SLEEP_HOURS
     if wake >= 24 then wake = wake - 24 end
@@ -86,6 +87,10 @@ local function sleep(player)
     player:setAsleepTime(0.0)
     player:setAsleep(true)
     getSleepingEvent():setPlayerFallAsleep(player, SLEEP_HOURS)
+    if IsoPlayer.allPlayersAsleep() then
+        UIManager.getSpeedControls():SetCurrentGameSpeed(3)
+        save(true)
+    end
 end
 
 local function play()
