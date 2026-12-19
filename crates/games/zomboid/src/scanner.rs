@@ -4,6 +4,7 @@
 //! `~/Zomboid/mods/<folder>` holds one mod per folder. A Workshop item
 //! (`workshop/content/108600/<item>`) holds one or more under `mods/`.
 
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -41,6 +42,7 @@ pub fn scan(paths: &GamePaths) -> ScanReport {
             Err(issue) => issues.push(issue),
         }
     }
+    use_new_ids(&mut mods);
     ScanReport {
         mods,
         issues,
@@ -135,6 +137,7 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         "version_min": info.version_min,
         "version_max": info.version_max,
         "java_jar": java_jar,
+        "renamed_from": info.renamed_from,
     });
     let summary = info.description.as_deref().and_then(summarize);
     Mod {
@@ -156,4 +159,38 @@ fn to_mod(info: ModInfo, candidate: &Candidate, layout: Layout) -> Mod {
         incompatible_with: info.incompatible,
         extra,
     }
+}
+
+/// Like the game (`ChooseGameInfo.getModDetails`, build 42.23), an old id a
+/// mod declares with `renamedFromId` means that mod, unless an installed mod
+/// still has that id. Replaces such ids in what each mod requires, is
+/// incompatible with, or loads after or before.
+fn use_new_ids(mods: &mut [Mod]) {
+    let installed: HashSet<String> = mods.iter().map(|found| found.id.id.clone()).collect();
+    let renames: HashMap<String, String> = mods
+        .iter()
+        .flat_map(|found| old_ids(found).map(move |old| (old, found.id.id.clone())))
+        .filter(|(old, _)| !installed.contains(old))
+        .collect();
+    if renames.is_empty() {
+        return;
+    }
+    for found in mods {
+        let deps = found.requires.iter_mut().map(|dep| &mut dep.id);
+        let others = [
+            &mut found.load_after,
+            &mut found.load_before,
+            &mut found.incompatible_with,
+        ];
+        for id in deps.chain(others.into_iter().flatten()) {
+            if let Some(new) = renames.get(id.as_str()) {
+                id.clone_from(new);
+            }
+        }
+    }
+}
+
+fn old_ids(found: &Mod) -> impl Iterator<Item = String> + '_ {
+    let old = found.extra["renamed_from"].as_array().into_iter().flatten();
+    old.filter_map(|id| id.as_str()).map(String::from)
 }

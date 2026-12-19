@@ -1,0 +1,6 @@
+name=Test Needs Old
+id=TestNeedsOld
+require=\TestOld,\TestB41
+loadModAfter=TestOld
+loadModBefore=TestOld
+incompatible=TestOld
