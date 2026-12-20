@@ -61,6 +61,7 @@
     "noErrors": "Ningún mod dio errores.",
     "notLoaded": "Mods que no cargaron ({{count}}): no instalados, no son para esta versión del juego o les falta una dependencia",
     "notApproved": "Sin probar ({{count}}): no aprobaste su código. Abre el juego una vez, responde la pregunta y vuelve a probar.",
+    "skipped": "Sin probar ({{count}}): su código no necesita tu aprobación, pero la prueba lo dejó fuera porque el código de otro mod espera la tuya. Apruébalo y vuelve a probar.",
     "disabled": "Mods que se desactivaron solos al cargar ({{count}})",
     "limited": "Mods que apagaron parte de sus funciones ({{count}})",
     "modsTitle": "Mods con errores",

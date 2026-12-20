@@ -1039,6 +1039,7 @@ fn round_report(dir: &Path, outcome: ProbeOutcome) -> RoundReport {
             disabled: Vec::new(),
             limited: Vec::new(),
             not_approved: Vec::new(),
+            skipped: Vec::new(),
             folder: Some(dir.display().to_string()),
             log: Some(dir.join("console.txt").display().to_string()),
             dialog: None,
@@ -1434,6 +1435,39 @@ fn the_report_names_the_mods_whose_code_was_not_approved() {
     let probe = Zomboid.list_probe().unwrap();
     let report = report(&game, &probe, &[], ran(&base, ProbeOutcome::Loaded, 40));
     assert_eq!(report.not_approved, ["TestNew", "Test Refused"]);
+    assert!(report.skipped.is_empty());
+    fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn code_the_game_trusts_is_skipped_not_unapproved() {
+    let base = sandbox("skipped-code");
+    let (settings, paths, mods) = zomboid_fixture(&base);
+    // Runs the code of every active mod without asking.
+    let game = ProbeGame {
+        adapter: &crate::test_support::ExampleGame,
+        settings: &settings,
+        paths: &paths,
+        mods: &mods,
+    };
+    let line = |id: &str| {
+        format!(
+            "LOG  : General      f:0> [ZB] [?] Blocking Java mod by policy=deny-new: {id} (C:\\mods\\{id}.jar)\n"
+        )
+    };
+    fs::write(
+        base.join("console.log"),
+        line("TestNew") + &line("TestLocal"),
+    )
+    .unwrap();
+    let probe = Zomboid.list_probe().unwrap();
+    let ran = Ran {
+        log: Some(base.join("console.log")),
+        ..ran(&base, ProbeOutcome::Loaded, 40)
+    };
+    let report = report(&game, &probe, &["TestLocal".into()], ran);
+    assert_eq!(report.not_approved, ["TestNew"]);
+    assert_eq!(report.skipped, ["TestLocal"]);
     fs::remove_dir_all(base).unwrap();
 }
 

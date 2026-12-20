@@ -71,6 +71,11 @@ impl GameAdapter for ExampleGame {
         Ok(RuleSet::default())
     }
 
+    /// Runs the code of every active mod without asking.
+    fn trusted_code(&self, active: &[oxisort_core::Mod]) -> Vec<String> {
+        active.iter().map(|found| found.id.id.clone()).collect()
+    }
+
     fn executable(&self, _paths: &GamePaths) -> Option<PathBuf> {
         None
     }

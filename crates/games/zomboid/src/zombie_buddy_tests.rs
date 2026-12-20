@@ -242,6 +242,21 @@ fn it_asks_only_about_undecided_jars_not_signed_by_a_trusted_author() {
 }
 
 #[test]
+fn it_names_the_java_mods_signed_by_a_trusted_author() {
+    let (tmp, paths) = fixture("zb-trusted-code");
+    let mods = crate::scan(&paths).mods;
+    let approvals = write_approvals(&tmp, &[]);
+    assert!(trusted_code(&mods, Some(&approvals)).is_empty());
+    sign_jars(&tmp, "76561199113018152", "76561199113018152");
+    tmp.write(
+        "Zomboid/mods/TestCommon/42/media/java/client/TestCommon.jar.zbs",
+        "ZBS\nSteamID64:76561198205856420\n",
+    );
+    assert_eq!(trusted_code(&mods, Some(&approvals)), ["TestJava"]);
+    assert!(trusted_code(&mods, None).is_empty());
+}
+
+#[test]
 fn without_readable_decisions_it_would_ask() {
     let (tmp, paths) = fixture("zb-would-ask-unread");
     let mods = crate::scan(&paths).mods;

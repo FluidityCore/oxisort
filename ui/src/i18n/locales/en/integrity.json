@@ -60,6 +60,7 @@
     "noErrors": "No mod reported errors.",
     "notLoaded": "Mods that didn't load ({{count}}): not installed, not for this game version, or missing a dependency",
     "notApproved": "Not tested ({{count}}): you haven't approved their code. Start the game once, answer its question, and test again.",
+    "skipped": "Not tested ({{count}}): their code needs no approval, but the test left it out because another mod's code is waiting for yours. Approve that one and test again.",
     "disabled": "Mods that turned themselves off while loading ({{count}})",
     "limited": "Mods that turned part of their features off ({{count}})",
     "modsTitle": "Mods with errors",

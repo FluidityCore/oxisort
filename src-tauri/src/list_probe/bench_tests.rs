@@ -132,6 +132,7 @@ fn ran(outcome: ProbeOutcome, ms: u32) -> BenchRun {
         disabled: Vec::new(),
         limited: Vec::new(),
         not_approved: Vec::new(),
+        skipped: Vec::new(),
         folder: None,
         log: None,
         dialog: None,
