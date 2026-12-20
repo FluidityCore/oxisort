@@ -128,6 +128,8 @@ fn round(name: &str, scripts: &[(&str, &'static str)]) -> WorldRound {
 /// Enters a new game and, on the next start, continues it (checked on 42.23.0).
 /// Asked for minutes, it plays each start that long and the game may be
 /// continued up to [`CONTINUES`] times, as `continue`, `continue2`…
+/// In debug mode its Lua keeps the debugger from stopping the game at a Lua
+/// error and gives the player god mode.
 pub(crate) fn world_probe() -> WorldProbe {
     let scripts = [("OxiAgentBridgeWorld.lua", WORLD_LUA)];
     let more = (2..=CONTINUES).map(|number| round(&format!("continue{number}"), &scripts));
@@ -140,6 +142,7 @@ pub(crate) fn world_probe() -> WorldProbe {
             minutes_file: note(MINUTES_FILE),
             more_continues: more.collect(),
         }),
+        debug_args: vec!["-debug".into()],
     }
 }
 

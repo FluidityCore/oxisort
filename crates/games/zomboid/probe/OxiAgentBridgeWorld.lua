@@ -71,6 +71,9 @@ end
 
 -- From here on Oxisort clicks the window: once loaded, the game waits for it.
 local function enterGame()
+    -- In debug mode the game turns this on after OnGameBoot: a mod's Lua error
+    -- would then stop it in the Lua debugger, and nobody is there to close it.
+    if isDebugEnabled() then UIManager.setShowLuaDebuggerOnError(false) end
     note("asked", SAVE)
     if round == "new" then
         newGame()
@@ -162,6 +165,9 @@ end
 
 local function enterWorld()
     note("entered", SAVE)
+    -- God mode only works in debug mode; it stops a drag-down too. Zombies
+    -- still come and attack, unlike in ghost mode.
+    if isDebugEnabled() then getPlayer():setGodMod(true) end
     playInFirstPerson()
     if OxiAgentBridgeBench then
         OxiAgentBridgeBench.measure(quit)
