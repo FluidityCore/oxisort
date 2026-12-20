@@ -4,13 +4,19 @@
 -- seconds; the next ones, in the same folder, continue that save. Each leaves
 -- notes for Oxisort and closes the game, which saves it.
 -- Oxisort may ask for longer rounds: then the player sleeps halfway through
--- each one and is kept fed and healed.
+-- each one and is kept fed and healed. In debug mode it may ask to stress the
+-- game instead of sleeping.
 -- With OxiAgentBridgeBench.lua next to it, the new game is measured instead.
 local SAVE = "OxisortTest"
 local SECONDS = 20
 -- Oxisort writes the minutes each round plays here when it asks for longer ones.
 local MINUTES = "oxi_agent_bridge_minutes.txt"
 local SLEEP_HOURS = 8
+-- Oxisort writes this file when it asks to stress the game, only in debug mode.
+local STRESS = "oxi_agent_bridge_stress.txt"
+local PHASE_SECONDS = 60
+-- Tiles a second the travel phase goes north, as list bench does.
+local TRAVEL_SPEED = 12
 
 -- The first line of a file the mod can read, or nil when there is none.
 local function firstLine(file)
@@ -41,6 +47,7 @@ local minutes = tonumber(firstLine(MINUTES) or "")
 local seconds = minutes and minutes * 60 or SECONDS
 -- Only a round over a minute sleeps and keeps the player alive.
 local long = minutes ~= nil and minutes > 1
+local stress = long and firstLine(STRESS) ~= nil
 
 local function note(moment, text)
     local writer = getFileWriter("oxi_agent_bridge_" .. round .. "_" .. moment .. ".txt", true, false)
@@ -103,18 +110,77 @@ local function sleep(player)
     end
 end
 
+-- Rings of ten zombies close to the player: farther squares may not be loaded.
+local function hordeAround(player, count)
+    for i = 0, count / 10 - 1 do
+        local angle, distance = i * 2.4, 12 + (i % 4) * 3
+        local x = player:getX() + math.cos(angle) * distance
+        local y = player:getY() + math.sin(angle) * distance
+        addZombiesInOutfit(math.floor(x), math.floor(y), 0, 10, nil, 50)
+    end
+end
+
+local function vehiclesAround(player)
+    local x, y = math.floor(player:getX()), math.floor(player:getY())
+    for i = -2, 2 do
+        local square = getCell():getGridSquare(x + i * 4, y + 6, 0)
+        if square then addVehicleDebug("Base.CarNormal", IsoDirections.N, nil, square) end
+    end
+end
+
+local function moveTo(player, x, y)
+    player:setX(x)
+    player:setY(y)
+    player:setLastX(x)
+    player:setLastY(y)
+end
+
+local travel = {}
+
+-- With the calls of the game's debug menu (ISSpawnHordeUI, WeatherFXDebug,
+-- ISSpawnVehicleUI; 42.23.0). `step` runs every tick until the next phase.
+local PHASES = {
+    { name = "horde", start = function(player) hordeAround(player, 200) end },
+    { name = "storm", start = function() getClimateManager():triggerCustomWeatherStage(3, 48) end },
+    { name = "blizzard", start = function() getClimateManager():triggerCustomWeatherStage(7, 48) end },
+    { name = "night", start = function() getGameTime():setTimeOfDay(23) end },
+    { name = "vehicles", start = vehiclesAround },
+    {
+        name = "travel",
+        start = function(player) travel = { x = player:getX(), y = player:getY(), began = getTimestampMs() } end,
+        step = function(player)
+            moveTo(player, travel.x, travel.y - (getTimestampMs() - travel.began) * TRAVEL_SPEED / 1000)
+        end,
+    },
+}
+
+-- Each minute starts the next phase, in turn, and says so in the log with the
+-- zombies loaded, to place a mod's errors in time. A phase that fails says why.
+local function startPhase(played)
+    if (played - 1) % PHASE_SECONDS ~= 0 then return nil end
+    local phase = PHASES[math.floor((played - 1) / PHASE_SECONDS) % #PHASES + 1]
+    local done, why = pcall(phase.start, getPlayer())
+    local zombies = getCell():getZombieList():size()
+    print("[OxiAgentBridge] Stress: " .. phase.name .. ", " .. zombies .. " zombies"
+        .. (done and "" or " (failed: " .. tostring(why) .. ")"))
+    return phase
+end
+
 local function play()
     local ticks = 0
     local played = 0
     local second = getTimestamp()
     local slept = false
+    local phase
     -- OnTick stops while the game is paused, so only time that went by counts.
     Events.OnTick.Add(function()
         ticks = ticks + 1
+        if phase and phase.step and played < seconds then phase.step(getPlayer()) end
         if played >= seconds or getTimestamp() == second then return end
         second = getTimestamp()
         played = played + 1
-        if long and not slept and played >= seconds / 2 then
+        if stress then phase = startPhase(played) or phase end
+        if long and not stress and not slept and played >= seconds / 2 then
             slept = true
             sleep(getPlayer())
         end

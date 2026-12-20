@@ -145,11 +145,27 @@ pub struct WorldRequest {
     /// Starts the game in its debug mode ([`oxisort_core::WorldProbe::debug_args`]).
     #[serde(default)]
     pub debug: bool,
+    /// Stresses the game as each round plays ([`oxisort_core::LongPlay::stress_file`]).
+    #[serde(default)]
+    pub stress: bool,
 }
 
 impl WorldRequest {
     fn asks_for_long_play(&self) -> bool {
-        self.minutes.is_some() || self.continues.is_some()
+        self.minutes.is_some() || self.continues.is_some() || self.stress
+    }
+
+    /// Stress only in debug mode, where the player can't die, and for some
+    /// minutes, which its phases take.
+    fn check_stress(&self) -> Result<(), CommandError> {
+        if !self.stress || (self.debug && self.minutes.is_some()) {
+            return Ok(());
+        }
+        Err(CommandError::Unavailable(
+            "a test stresses a game only in debug mode, where the player can't die, \
+             and playing some minutes"
+                .into(),
+        ))
     }
 }
 
@@ -359,6 +375,7 @@ pub fn run_world(
     set_all_options(dir, &world.options)?;
     write_probe_mod_settings(game, dir, probe, world.probe_mod_settings.as_ref())?;
     write_minutes(dir, &world, request.minutes)?;
+    write_stress(dir, &world, request.stress)?;
     let play_time = Duration::from_secs(60 * u64::from(request.minutes.unwrap_or(0)));
     let continues = request.continues.map_or(1, |continues| continues as usize);
     let long = request.asks_for_long_play();
@@ -379,6 +396,7 @@ pub fn run_world(
 
 /// The game's world probe, if it can play what `request` asks for.
 fn world_probe(game: &ProbeGame, request: &WorldRequest) -> Result<WorldProbe, CommandError> {
+    request.check_stress()?;
     let world = game.adapter.world_probe();
     let long_play = world.as_ref().and_then(|world| world.long_play.as_ref());
     if request.asks_for_long_play() && long_play.is_none() {
@@ -430,6 +448,16 @@ fn write_minutes(dir: &Path, world: &WorldProbe, minutes: Option<u32>) -> Result
     long.minutes_file
         .iter()
         .try_for_each(|file| write_file(&dir.join(file), &text))
+}
+
+/// Asks the probe mod to stress the game, for a test that asks.
+fn write_stress(dir: &Path, world: &WorldProbe, stress: bool) -> Result<(), CommandError> {
+    let Some(long) = world.long_play.as_ref().filter(|_| stress) else {
+        return Ok(());
+    };
+    long.stress_file
+        .iter()
+        .try_for_each(|file| write_file(&dir.join(file), "stress"))
 }
 
 /// Sets the options a test inside a game needs, in its folder's files.
