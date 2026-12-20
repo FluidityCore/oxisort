@@ -273,6 +273,10 @@ enum ListCommand {
         /// start of the game of its own (1 without it). The test takes the PC that long.
         #[arg(long, requires = "world", value_parser = clap::value_parser!(u32).range(1..))]
         continues: Option<u32>,
+        /// With --world, Project Zomboid only: start the game in debug mode. The player gets god
+        /// mode, and a mod's Lua error doesn't stop the game in the Lua debugger.
+        #[arg(long, requires = "world")]
+        debug: bool,
     },
     /// Measure the draft against variants of it: each run starts the game on a new game in a
     /// throwaway folder and goes through the same scenes (standing still, hordes, traveling).
@@ -514,9 +518,14 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
             world: true,
             minutes,
             continues,
+            debug,
         } => (
             "test_list_world",
-            without_nulls(json!({ "minutes": minutes, "continues": continues })),
+            without_nulls(json!({
+                "minutes": minutes,
+                "continues": continues,
+                "debug": debug.then_some(true),
+            })),
         ),
         ListCommand::Bench { runs, variants } => (
             "bench_list",

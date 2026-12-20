@@ -155,6 +155,7 @@ pub(crate) fn world_probe() -> WorldProbe {
         new_game: round(&[QUICKTEST, TICK, SAVE_GAME, QUIT]),
         continue_game: round(&[LOAD_GAME, TICK, QUIT]),
         long_play: None,
+        debug_args: Vec::new(),
     }
 }
 

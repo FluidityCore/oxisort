@@ -123,6 +123,9 @@ pub struct WorldProbe {
     /// How its rounds play as long as asked and the game is continued more
     /// than once, or `None` when its probe mod always plays the same.
     pub long_play: Option<LongPlay>,
+    /// Arguments that start the game in its debug mode for a test that asks,
+    /// or none when a test can't start it that way.
+    pub debug_args: Vec<String>,
 }
 
 /// What a probe mod needs to play each round of a [`WorldProbe`] for a set

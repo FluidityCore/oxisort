@@ -142,6 +142,9 @@ pub struct WorldRequest {
     pub minutes: Option<u32>,
     /// Times the game is continued, each in a start of its own; once without it.
     pub continues: Option<u32>,
+    /// Starts the game in its debug mode ([`oxisort_core::WorldProbe::debug_args`]).
+    #[serde(default)]
+    pub debug: bool,
 }
 
 impl WorldRequest {
@@ -349,7 +352,10 @@ pub fn run_world(
 ) -> Result<WorldReport, CommandError> {
     let world = world_probe(game, request)?;
     let probe = &world.new_game.probe;
-    let place = place(game, dir, probe, ids)?;
+    let mut place = place(game, dir, probe, ids)?;
+    place
+        .managed
+        .extend(asked_args(&world, request).iter().cloned());
     set_all_options(dir, &world.options)?;
     write_probe_mod_settings(game, dir, probe, world.probe_mod_settings.as_ref())?;
     write_minutes(dir, &world, request.minutes)?;
@@ -382,6 +388,15 @@ fn world_probe(game: &ProbeGame, request: &WorldRequest) -> Result<WorldProbe, C
             game.adapter.display_name()
         )));
     }
+    let can_debug = world
+        .as_ref()
+        .is_some_and(|world| !world.debug_args.is_empty());
+    if request.debug && !can_debug {
+        return Err(CommandError::Unavailable(format!(
+            "{} can't start a test inside a game in debug mode: only Project Zomboid can",
+            game.adapter.display_name()
+        )));
+    }
     let most = 1 + long_play.map_or(0, |long| long.more_continues.len());
     if request
         .continues
@@ -395,6 +410,15 @@ fn world_probe(game: &ProbeGame, request: &WorldRequest) -> Result<WorldProbe, C
     world.ok_or_else(|| {
         CommandError::Unavailable("this game can't test a mod list inside a game".into())
     })
+}
+
+/// The arguments `request` adds to each start of the game.
+fn asked_args<'a>(world: &'a WorldProbe, request: &WorldRequest) -> &'a [String] {
+    if request.debug {
+        &world.debug_args
+    } else {
+        &[]
+    }
 }
 
 /// Tells the probe mod how many minutes each round plays, for a test that asks.

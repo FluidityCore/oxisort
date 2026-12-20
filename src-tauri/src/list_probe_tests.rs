@@ -1321,11 +1321,15 @@ fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
     };
     let minutes = || WorldRequest {
         minutes: Some(15),
-        continues: None,
+        ..WorldRequest::default()
     };
     let continues = |times| WorldRequest {
-        minutes: None,
         continues: Some(times),
+        ..WorldRequest::default()
+    };
+    let debug = || WorldRequest {
+        debug: true,
+        ..WorldRequest::default()
     };
     let rimworld = ProbeGame {
         adapter: &oxisort_rimworld::RimWorld,
@@ -1336,7 +1340,7 @@ fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
         ..zomboid
     };
     for game in [&rimworld, &bannerlord] {
-        for request in [minutes(), continues(1), continues(2)] {
+        for request in [minutes(), continues(1), continues(2), debug()] {
             let why = refused(game, request);
             assert!(why.contains("only Project Zomboid"), "{why}");
             assert!(why.contains(game.adapter.display_name()), "{why}");
@@ -1349,6 +1353,17 @@ fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
         "nothing is prepared for a test that can't run"
     );
     fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn only_a_test_that_asks_starts_zomboid_in_debug_mode() {
+    let world = Zomboid.world_probe().unwrap();
+    let debug = WorldRequest {
+        debug: true,
+        ..WorldRequest::default()
+    };
+    assert_eq!(asked_args(&world, &debug), ["-debug"]);
+    assert!(asked_args(&world, &WorldRequest::default()).is_empty());
 }
 
 #[test]
