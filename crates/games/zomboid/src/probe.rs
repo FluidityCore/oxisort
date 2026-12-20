@@ -24,6 +24,8 @@ const BENCH_LUA: &str = include_str!("../probe/OxiAgentBridgeBench.lua");
 const READY_FILE: &str = "oxi_agent_bridge_ready.txt";
 /// Where Oxisort tells the world probe how many minutes each start plays.
 const MINUTES_FILE: &str = "oxi_agent_bridge_minutes.txt";
+/// Where Oxisort asks the world probe to stress the game.
+const STRESS_FILE: &str = "oxi_agent_bridge_stress.txt";
 /// The most times a test continues the game, each start with notes of its
 /// own. Every start may take 10 minutes to load besides the minutes played,
 /// so ten already hold the PC for hours.
@@ -129,7 +131,8 @@ fn round(name: &str, scripts: &[(&str, &'static str)]) -> WorldRound {
 /// Asked for minutes, it plays each start that long and the game may be
 /// continued up to [`CONTINUES`] times, as `continue`, `continue2`…
 /// In debug mode its Lua keeps the debugger from stopping the game at a Lua
-/// error and gives the player god mode.
+/// error and gives the player god mode. Asked to stress the game, it goes
+/// through hordes, storms, night, vehicles and travel instead of sleeping.
 pub(crate) fn world_probe() -> WorldProbe {
     let scripts = [("OxiAgentBridgeWorld.lua", WORLD_LUA)];
     let more = (2..=CONTINUES).map(|number| round(&format!("continue{number}"), &scripts));
@@ -140,6 +143,7 @@ pub(crate) fn world_probe() -> WorldProbe {
         continue_game: round("continue", &scripts),
         long_play: Some(LongPlay {
             minutes_file: note(MINUTES_FILE),
+            stress_file: note(STRESS_FILE),
             more_continues: more.collect(),
         }),
         debug_args: vec!["-debug".into()],
@@ -268,6 +272,14 @@ mod tests {
             ]
         );
         assert!(WORLD_LUA.contains(MINUTES_FILE));
+        assert_eq!(
+            long.stress_file,
+            [
+                PathBuf::from("mod_storage/oxiagentbridge/oxi_agent_bridge_stress.txt"),
+                PathBuf::from("Lua/oxi_agent_bridge_stress.txt"),
+            ]
+        );
+        assert!(WORLD_LUA.contains(STRESS_FILE));
         // Nobody closes Viewpoint's first-run setup, which pauses the game.
         let viewpoint = &world.options[1];
         assert_eq!(viewpoint.file, Path::new("viewpoint-live.properties"));

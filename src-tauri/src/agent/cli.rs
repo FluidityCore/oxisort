@@ -277,6 +277,11 @@ enum ListCommand {
         /// mode, and a mod's Lua error doesn't stop the game in the Lua debugger.
         #[arg(long, requires = "world")]
         debug: bool,
+        /// With --world, --debug and --minutes, Project Zomboid only: stress the game as each
+        /// start plays, a phase a minute in turn (a horde, a storm, a blizzard, night,
+        /// vehicles, travel). The player doesn't sleep.
+        #[arg(long, requires = "debug", requires = "minutes")]
+        stress: bool,
     },
     /// Measure the draft against variants of it: each run starts the game on a new game in a
     /// throwaway folder and goes through the same scenes (standing still, hordes, traveling).
@@ -519,12 +524,14 @@ fn list_call(command: ListCommand) -> (&'static str, Map<String, Value>) {
             minutes,
             continues,
             debug,
+            stress,
         } => (
             "test_list_world",
             without_nulls(json!({
                 "minutes": minutes,
                 "continues": continues,
                 "debug": debug.then_some(true),
+                "stress": stress.then_some(true),
             })),
         ),
         ListCommand::Bench { runs, variants } => (

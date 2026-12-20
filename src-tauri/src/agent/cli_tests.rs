@@ -98,11 +98,27 @@ fn load_order_commands_map_to_the_draft_tools() {
         call(&["list", "test", "--world", "--debug"]).1,
         json!({ "debug": true })
     );
-    // The options need --world, and neither number can be 0.
+    assert_eq!(
+        call(&[
+            "list",
+            "test",
+            "--world",
+            "--debug",
+            "--minutes",
+            "5",
+            "--stress"
+        ])
+        .1,
+        json!({ "minutes": 5, "debug": true, "stress": true })
+    );
+    // The options need --world, --stress needs --debug and --minutes, and
+    // neither number can be 0.
     for args in [
         "list test --minutes 15",
         "list test --continues 2",
         "list test --debug",
+        "list test --world --minutes 5 --stress",
+        "list test --world --debug --stress",
         "list test --world --minutes 0",
         "list test --world --continues 0",
     ] {

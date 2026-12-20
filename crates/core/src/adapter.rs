@@ -135,6 +135,10 @@ pub struct LongPlay {
     /// A file the probe mod reads the minutes from, given like
     /// [`ProbeReady::File`]: Oxisort writes it at each path.
     pub minutes_file: Vec<PathBuf>,
+    /// A file that asks the probe mod to stress the game as it plays (hordes,
+    /// storms, vehicles…), given like `minutes_file`. Oxisort writes it only
+    /// in debug mode, where the player can't die.
+    pub stress_file: Vec<PathBuf>,
     /// The rounds that continue the game after `continue_game`, in turn. A
     /// test continues it at most once more for each.
     pub more_continues: Vec<WorldRound>,

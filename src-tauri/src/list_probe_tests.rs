@@ -1331,6 +1331,12 @@ fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
         debug: true,
         ..WorldRequest::default()
     };
+    let stress = || WorldRequest {
+        minutes: Some(5),
+        debug: true,
+        stress: true,
+        ..WorldRequest::default()
+    };
     let rimworld = ProbeGame {
         adapter: &oxisort_rimworld::RimWorld,
         ..zomboid
@@ -1340,7 +1346,7 @@ fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
         ..zomboid
     };
     for game in [&rimworld, &bannerlord] {
-        for request in [minutes(), continues(1), continues(2), debug()] {
+        for request in [minutes(), continues(1), continues(2), debug(), stress()] {
             let why = refused(game, request);
             assert!(why.contains("only Project Zomboid"), "{why}");
             assert!(why.contains(game.adapter.display_name()), "{why}");
@@ -1348,6 +1354,20 @@ fn only_zomboid_plays_longer_or_continues_more_and_up_to_its_rounds() {
     }
     let why = refused(&zomboid, continues(11));
     assert!(why.contains("at most 10 times"), "{why}");
+    // Without god mode the player dies, and without minutes the phases don't fit.
+    for request in [
+        WorldRequest {
+            debug: false,
+            ..stress()
+        },
+        WorldRequest {
+            minutes: None,
+            ..stress()
+        },
+    ] {
+        let why = refused(&zomboid, request);
+        assert!(why.contains("only in debug mode"), "{why}");
+    }
     assert!(
         !dir.exists(),
         "nothing is prepared for a test that can't run"
@@ -1377,6 +1397,18 @@ fn the_minutes_go_where_the_probe_mod_reads_them_and_only_when_asked() {
     for file in files {
         assert_eq!(fs::read_to_string(dir.join(file)).unwrap(), "15");
     }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn the_stress_file_goes_where_the_probe_mod_reads_it_and_only_when_asked() {
+    let dir = sandbox("world-stress");
+    let world = Zomboid.world_probe().unwrap();
+    let files = &world.long_play.as_ref().unwrap().stress_file;
+    write_stress(&dir, &world, false).unwrap();
+    assert!(files.iter().all(|file| !dir.join(file).exists()));
+    write_stress(&dir, &world, true).unwrap();
+    assert!(files.iter().all(|file| dir.join(file).is_file()));
     fs::remove_dir_all(dir).unwrap();
 }
 
