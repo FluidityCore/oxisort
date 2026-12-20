@@ -468,6 +468,11 @@ pub trait GameAdapter: Send + Sync {
     ) -> Option<(&'static str, String)> {
         None
     }
+    /// Ids of the `active` mods whose code the game runs without asking the
+    /// user, even if [`GameAdapter::unattended_env`] makes a test skip it.
+    fn trusted_code(&self, _active: &[Mod]) -> Vec<String> {
+        Vec::new()
+    }
     /// How the game tests a list inside a game of its own, or `None` if it
     /// can't. It needs [`GameAdapter::instance_data`].
     fn world_probe(&self) -> Option<WorldProbe> {

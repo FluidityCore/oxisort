@@ -2508,6 +2508,12 @@ export type ProbeReport_Deserialize = {
 	 */
 	not_approved: string[],
 	/**
+	 *  Ids of the mods whose code the game runs without asking, but the test
+	 *  left out to run without asking about the code in `not_approved`: the
+	 *  test says nothing about them either.
+	 */
+	skipped: string[],
+	/**
 	 *  The throwaway folder the test ran in, which keeps the game's log until
 	 *  the next test. None when the game ran with its own folders.
 	 */
@@ -2543,6 +2549,12 @@ export type ProbeReport_Serialize = {
 	 *  approved it: the test says nothing about them.
 	 */
 	not_approved: string[],
+	/**
+	 *  Ids of the mods whose code the game runs without asking, but the test
+	 *  left out to run without asking about the code in `not_approved`: the
+	 *  test says nothing about them either.
+	 */
+	skipped: string[],
 	/**
 	 *  The throwaway folder the test ran in, which keeps the game's log until
 	 *  the next test. None when the game ran with its own folders.

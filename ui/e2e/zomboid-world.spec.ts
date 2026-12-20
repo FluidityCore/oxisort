@@ -24,8 +24,16 @@ const ZOMBOID_FILES = {
   "steam-library/steamapps/common/ProjectZomboid/zbNative.dll": "fake agent",
   "home/Zomboid/version.txt": "42.23.0 e2e\n",
   "home/Zomboid/mods/TestPzA/42/mod.info": "name=Test PZ A\nid=TestPzA\n",
+  "home/Zomboid/mods/TestPzSigned/42/mod.info":
+    "name=Test PZ Signed\nid=TestPzSigned\njavaJarFile=media/java/TestPzSigned.jar\n",
+  "home/Zomboid/mods/TestPzSigned/42/media/java/TestPzSigned.jar": "fake signed jar",
+  // Signed by an author the user trusts: ZombieBuddy runs it without asking, but skips it too
+  // when the test runs it so it skips TestPzWs.
+  "home/Zomboid/mods/TestPzSigned/42/media/java/TestPzSigned.jar.zbs":
+    "ZBS\nSteamID64:76561199000000001\nSignature:00ff\n",
+  "home/.zombie_buddy/config.json": '{"trusted_authors": [76561199000000001]}',
   [USER_LIST]:
-    "VERSION = 1,\n\nmods\n{\n    mod = TestPzA,\n    mod = TestPzWs,\n}\n\nmaps\n{\n}\n",
+    "VERSION = 1,\n\nmods\n{\n    mod = TestPzA,\n    mod = TestPzWs,\n    mod = TestPzSigned,\n}\n\nmaps\n{\n}\n",
 };
 
 test.use({ seedFiles: ZOMBOID_FILES });
@@ -51,9 +59,10 @@ const FAKE_WORLD =
   "const lua=p.join(dir,'mods','OxiAgentBridge','42','media','lua','client','OxiAgentBridgeWorld.lua');" +
   "const storage=p.join(dir,'mod_storage','oxiagentbridge'),save=p.join(dir,'Saves','Sandbox','OxisortTest');" +
   "const round=fs.existsSync(p.join(storage,'oxi_agent_bridge_new_ready.txt'))?'continue':'new';" +
-  "const log=['LOG  : Mod          f:0> loading TestPzA'];" +
+  "const log=['LOG  : Mod          f:0> loading TestPzA','LOG  : Mod          f:0> loading TestPzSigned'];" +
   "if((process.env.JAVA_TOOL_OPTIONS||'').startsWith('-agentlib:zbNative=policy=deny-new'))" +
-  "log.push('LOG  : General      f:0> [ZB] [?] Blocking Java mod by policy=deny-new: TestPzWs (TestPzWs.jar)');" +
+  "log.push('LOG  : General      f:0> [ZB] [?] Blocking Java mod by policy=deny-new: TestPzWs (TestPzWs.jar)'," +
+  "'LOG  : General      f:0> [ZB] [?] Blocking Java mod by policy=deny-new: TestPzSigned (TestPzSigned.jar)');" +
   "if(round==='continue')log.push('ERROR: General      f:0> Lua((MOD:Test PZ A)).TestShared.lua> Exception thrown');" +
   "fs.writeFileSync(p.join(dir,'console.txt'),log.join(n)+n);" +
   "const note=(m)=>fs.writeFileSync(p.join(storage,'oxi_agent_bridge_'+round+'_'+m+'.txt'),m);" +
@@ -66,6 +75,7 @@ type Round = {
   mods_with_errors: { id: string; errors: number }[];
   not_loaded: string[];
   not_approved: string[];
+  skipped: string[];
   log: string;
   played_seconds: number | null;
 };
@@ -92,6 +102,7 @@ test("the CLI tests the list in a new game, then continues it in the same folder
     mods_with_errors: [],
     not_loaded: ["TestPzWs"],
     not_approved: ["TestPzWs"],
+    skipped: ["TestPzSigned"],
   });
   expect(report.continue_game).toMatchObject({
     outcome: "loaded",

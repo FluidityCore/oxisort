@@ -101,12 +101,43 @@ function Pending({ tested }: { tested: Exclude<Tested, ProbeReport> }) {
   );
 }
 
+/** A titled list of the mods `ids`, or nothing when there are none. */
+function ModNames({
+  title,
+  testId,
+  ids,
+  nameOf,
+}: {
+  title: string;
+  testId: string;
+  ids: string[];
+  nameOf: (id: string) => string;
+}) {
+  if (ids.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="font-medium">{title}</p>
+      <ul className="flex max-h-40 flex-col gap-1 overflow-y-auto" data-testid={testId}>
+        {ids.map((id) => (
+          <li key={id} data-mod={id}>
+            {nameOf(id)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) => string }) {
   const { t } = useTranslation();
   const loaded = report.outcome === "loaded";
-  const clean = [report.not_loaded, report.disabled, report.limited, report.not_approved].every(
-    (mods) => mods.length === 0,
-  );
+  const clean = [
+    report.not_loaded,
+    report.disabled,
+    report.limited,
+    report.not_approved,
+    report.skipped,
+  ].every((mods) => mods.length === 0);
   const Icon = loaded && clean ? CircleCheck : CircleAlert;
   const outcome = {
     loaded: t("integrity.listTest.loaded", { seconds: report.seconds }),
@@ -125,40 +156,24 @@ function Report({ report, nameOf }: { report: ProbeReport; nameOf: (id: string) 
         <Icon className="size-4" />
         {outcome}
       </p>
-      {report.not_loaded.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">
-            {t("integrity.listTest.notLoaded", { count: report.not_loaded.length })}
-          </p>
-          <ul
-            className="flex max-h-40 flex-col gap-1 overflow-y-auto"
-            data-testid="list-test-missing"
-          >
-            {report.not_loaded.map((id) => (
-              <li key={id} data-mod={id}>
-                {nameOf(id)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {report.not_approved.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">
-            {t("integrity.listTest.notApproved", { count: report.not_approved.length })}
-          </p>
-          <ul
-            className="flex max-h-40 flex-col gap-1 overflow-y-auto"
-            data-testid="list-test-unapproved"
-          >
-            {report.not_approved.map((id) => (
-              <li key={id} data-mod={id}>
-                {nameOf(id)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ModNames
+        title={t("integrity.listTest.notLoaded", { count: report.not_loaded.length })}
+        testId="list-test-missing"
+        ids={report.not_loaded}
+        nameOf={nameOf}
+      />
+      <ModNames
+        title={t("integrity.listTest.notApproved", { count: report.not_approved.length })}
+        testId="list-test-unapproved"
+        ids={report.not_approved}
+        nameOf={nameOf}
+      />
+      <ModNames
+        title={t("integrity.listTest.skipped", { count: report.skipped.length })}
+        testId="list-test-skipped"
+        ids={report.skipped}
+        nameOf={nameOf}
+      />
       <TurnedOff
         title={t("integrity.listTest.disabled", { count: report.disabled.length })}
         testId="list-test-disabled"

@@ -69,6 +69,7 @@ pub struct BenchRun {
     pub disabled: Vec<DisabledMod>,
     pub limited: Vec<DisabledMod>,
     pub not_approved: Vec<String>,
+    pub skipped: Vec<String>,
     pub dialog: Option<String>,
     pub log: Option<String>,
 }
@@ -196,6 +197,7 @@ fn bench_run(report: ProbeReport, mut measures: Vec<Measure>, phases: &[Phase]) 
         disabled: report.disabled,
         limited: report.limited,
         not_approved: report.not_approved,
+        skipped: report.skipped,
         dialog: report.dialog,
         log: report.log,
     }

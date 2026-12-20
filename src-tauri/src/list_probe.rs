@@ -124,6 +124,10 @@ pub struct ProbeReport {
     /// Ids of the mods whose code the game left out because the user hasn't
     /// approved it: the test says nothing about them.
     pub not_approved: Vec<String>,
+    /// Ids of the mods whose code the game runs without asking, but the test
+    /// left out to run without asking about the code in `not_approved`: the
+    /// test says nothing about them either.
+    pub skipped: Vec<String>,
     /// The throwaway folder the test ran in, which keeps the game's log until
     /// the next test. None when the game ran with its own folders.
     pub folder: Option<String>,
@@ -1224,12 +1228,7 @@ fn launch(
     if let Some((variable, descriptor)) = watch.descriptor() {
         command.env(variable, descriptor);
     }
-    let active: Vec<Mod> = game
-        .mods
-        .iter()
-        .filter(|found| ids.contains(&found.id.id))
-        .cloned()
-        .collect();
+    let active = active_mods(game, ids);
     if let Some((variable, value)) = game.adapter.unattended_env(paths, &active) {
         command.env(variable, before(value, std::env::var(variable).ok()));
     }
@@ -1358,11 +1357,14 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
     let (disabled, limited) = finished
         .map(|content| turned_off(&content.text, probe, &matcher))
         .unwrap_or_default();
-    let not_approved = log
+    let trusted = game.adapter.trusted_code(&active_mods(game, ids));
+    let (skipped, not_approved) = log
         .as_ref()
         .zip(probe.unapproved_pattern)
         .map(|(content, pattern)| named_once(&content.text, pattern))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        .partition(|id| trusted.contains(id));
     let (mods_with_errors, errors) = summarize(&entries);
     ProbeReport {
         outcome: ran.outcome,
@@ -1373,10 +1375,17 @@ fn report(game: &ProbeGame, probe: &ListProbe, ids: &[String], ran: Ran) -> Prob
         disabled,
         limited,
         not_approved,
+        skipped,
         folder: ran.folder.map(|folder| folder.display().to_string()),
         log: log.and(ran.log).map(|log| log.display().to_string()),
         dialog: ran.dialog.map(str::to_string),
     }
+}
+
+/// The installed mods of the list `ids`.
+fn active_mods(game: &ProbeGame, ids: &[String]) -> Vec<Mod> {
+    let listed = |found: &&Mod| ids.contains(&found.id.id);
+    game.mods.iter().filter(listed).cloned().collect()
 }
 
 /// The probe mod's id when Oxisort added it to the list: its errors are the

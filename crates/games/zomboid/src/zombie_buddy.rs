@@ -174,6 +174,17 @@ pub(crate) fn would_ask(active: &[Mod], approvals: Option<&Path>) -> bool {
         .any(|issue| issue.kind == not_approved)
 }
 
+/// Ids of the `active` Java mods signed by a trusted author: ZombieBuddy runs
+/// them without asking, but skips them too under `policy=deny-new`.
+pub(crate) fn trusted_code(active: &[Mod], approvals: Option<&Path>) -> Vec<String> {
+    let trusted = approvals.map(trusted_authors).unwrap_or_default();
+    active
+        .iter()
+        .filter(|found| signed_by(found, &trusted))
+        .map(|found| found.id.id.clone())
+        .collect()
+}
+
 /// The user's decisions by JAR hash (lowercase hex): `true` approved, `false`
 /// rejected. A missing file holds none; an unreadable one gives `None`.
 fn read_approvals(path: &Path) -> Option<HashMap<String, bool>> {

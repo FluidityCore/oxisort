@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use oxisort_core::{
-    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, RuleSet, ScanReport, SortRules,
+    AdapterError, FileFilter, GameAdapter, GameId, GamePaths, Mod, RuleSet, ScanReport, SortRules,
 };
 
 use crate::state::AppState;
@@ -69,6 +69,11 @@ impl GameAdapter for ExampleGame {
 
     fn parse_community_rules(&self, _text: &str) -> Result<RuleSet, AdapterError> {
         Ok(RuleSet::default())
+    }
+
+    /// Runs the code of every active mod without asking.
+    fn trusted_code(&self, active: &[Mod]) -> Vec<String> {
+        active.iter().map(|found| found.id.id.clone()).collect()
     }
 
     fn executable(&self, _paths: &GamePaths) -> Option<PathBuf> {

@@ -60,6 +60,7 @@
     "noErrors": "Hiçbir mod hata bildirmedi.",
     "notLoaded": "Yüklenmeyen modlar ({{count}}): yüklü değil, bu oyun sürümü için değil ya da bir bağımlılığı eksik",
     "notApproved": "Test edilmedi ({{count}}): kodlarını onaylamadınız. Oyunu bir kez başlatın, soruyu yanıtlayın ve yeniden test edin.",
+    "skipped": "Test edilmedi ({{count}}): kodları onay gerektirmiyor, ancak başka bir modun kodu onayınızı beklediği için test onları atladı. Onu onaylayın ve yeniden test edin.",
     "disabled": "Yüklenirken kendini kapatan modlar ({{count}})",
     "limited": "Özelliklerinin bir kısmını kapatan modlar ({{count}})",
     "modsTitle": "Hata veren modlar",

@@ -55,6 +55,10 @@ impl GameAdapter for Zomboid {
         Some(("JAVA_TOOL_OPTIONS", agent))
     }
 
+    fn trusted_code(&self, active: &[Mod]) -> Vec<String> {
+        zombie_buddy::trusted_code(active, zombie_buddy::approvals_file().as_deref())
+    }
+
     fn world_probe(&self) -> Option<oxisort_core::WorldProbe> {
         Some(probe::world_probe())
     }
