@@ -111,6 +111,21 @@ test("mod names containing regex characters are literal aliases", () => {
   expect(source.errors[0]?.id).toBe("author.c++");
 });
 
+test("a mod named inside a longer mod name isn't blamed for its lines", () => {
+  const index = indexLogMods([
+    { id: "TestViewpoint", name: "Test Viewpoint" },
+    { id: "TestViewpointConstruction", name: "Test Viewpoint: Visible Construction" },
+  ]);
+  const named = (line: string) => attributeEntries(entries(line), index).entries[0]?.modIds;
+  expect(
+    named("ERROR: Lua((MOD:Test Viewpoint: Visible Construction)).install> Exception thrown"),
+  ).toEqual(["TestViewpointConstruction"]);
+  expect(named("ERROR: Test Viewpoint failed after Test Viewpoint: Visible Construction")).toEqual([
+    "TestViewpoint",
+    "TestViewpointConstruction",
+  ]);
+});
+
 test("a line that names a mod's folder is attributed to the mod", () => {
   const index = indexLogMods([
     {

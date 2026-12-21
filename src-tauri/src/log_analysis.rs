@@ -232,12 +232,7 @@ fn mods_named(entry: &Entry, matcher: &Matcher) -> Vec<String> {
         .collect::<Vec<_>>()
         .join("\n")
         .to_lowercase();
-    let mut found: Vec<String> = Vec::new();
-    for (alias, id) in &matcher.aliases {
-        if !found.contains(id) && contains_word(&lower, alias) {
-            found.push(id.clone());
-        }
-    }
+    let mut found = named_by_alias(&lower, &matcher.aliases);
     let paths = folder_key(&lower);
     let tails = relative_folders(&paths, matcher);
     for (folder, id) in &matcher.folders {
@@ -283,10 +278,39 @@ fn ends_with_folder(folder: &str, tail: &str) -> bool {
 }
 
 fn contains_word(text: &str, word: &str) -> bool {
+    words_at(text, word).next().is_some()
+}
+
+/// Where `word` starts in `text` with no letter, digit or `_` around it.
+fn words_at<'a>(text: &'a str, word: &'a str) -> impl Iterator<Item = usize> + 'a {
     let boundary = |c: Option<char>| c.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
-    text.match_indices(word).any(|(at, _)| {
-        boundary(text[..at].chars().next_back()) && boundary(text[at + word.len()..].chars().next())
-    })
+    text.match_indices(word)
+        .map(|(at, _)| at)
+        .filter(move |&at| {
+            boundary(text[..at].chars().next_back())
+                && boundary(text[at + word.len()..].chars().next())
+        })
+}
+
+/// Ids of the `aliases` that `lower` names, leaving out a name found only
+/// inside a longer one: `test viewpoint` in `test viewpoint: visible construction`.
+fn named_by_alias(lower: &str, aliases: &[(String, String)]) -> Vec<String> {
+    let spans: Vec<(usize, usize, &String)> = aliases
+        .iter()
+        .flat_map(|(alias, id)| words_at(lower, alias).map(move |at| (at, at + alias.len(), id)))
+        .collect();
+    let inside_longer = |&(start, end, _): &(usize, usize, &String)| {
+        spans
+            .iter()
+            .any(|&(from, to, _)| from <= start && end <= to && to - from > end - start)
+    };
+    let mut found: Vec<String> = Vec::new();
+    for (_, _, id) in spans.iter().filter(|span| !inside_longer(span)) {
+        if !found.contains(id) {
+            found.push((*id).clone());
+        }
+    }
+    found
 }
 
 /// The `[Label]` a line starts with (after an optional `[time]`), unless it's a time or address.

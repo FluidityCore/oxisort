@@ -156,6 +156,31 @@ fn repeated_messages_are_grouped_and_known_problems_count_whatever_their_wording
 }
 
 #[test]
+fn a_mod_named_inside_a_longer_mod_name_is_not_blamed_for_its_lines() {
+    let mods = [
+        ("TestViewpoint", "Test Viewpoint"),
+        (
+            "TestViewpointConstruction",
+            "Test Viewpoint: Visible Construction",
+        ),
+    ]
+    .map(|(id, name)| LogMod {
+        id: id.into(),
+        name: name.into(),
+        path: PathBuf::new(),
+    });
+    let log = "ERROR: Lua((MOD:Test Viewpoint: Visible Construction)).install> Exception thrown
+ERROR: Test Viewpoint failed after Test Viewpoint: Visible Construction
+";
+    let entries = entries(log, 1, &Matcher::new(&rules(), &mods));
+    assert_eq!(entries[0].mods, ["TestViewpointConstruction"]);
+    assert_eq!(
+        entries[1].mods,
+        ["TestViewpoint", "TestViewpointConstruction"]
+    );
+}
+
+#[test]
 fn kinds_are_counted_and_filtered() {
     let entries = parsed();
     let counts = counts(&entries);
