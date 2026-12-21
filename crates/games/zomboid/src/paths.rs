@@ -63,6 +63,20 @@ pub fn game_version(user_dir: &Path) -> Option<String> {
     text.split_whitespace().next().map(String::from)
 }
 
+/// The game's code, which every update replaces. The version is compiled
+/// into it, so it can't be read from the installation.
+const GAME_JAR: &str = "projectzomboid.jar";
+
+/// Whether the game updated after its last run in `user_dir`: then
+/// [`game_version`] gives the version from before the update.
+pub(crate) fn version_outdated(game_dir: &Path, user_dir: &Path) -> bool {
+    let modified = |path: PathBuf| fs::metadata(path).and_then(|meta| meta.modified()).ok();
+    let written = modified(user_dir.join("version.txt"));
+    modified(game_dir.join(GAME_JAR))
+        .zip(written)
+        .is_some_and(|(updated, written)| updated > written)
+}
+
 /// The game empties `default.txt` on its first run in a folder without this
 /// marker (checked on 42.22.2), so a copied list needs it too.
 const RESET_MODS_MARKER: &str = "reset-mods-42_00.txt";
@@ -150,5 +164,26 @@ mod tests {
         assert_eq!(game_version(tmp.path()), None);
         tmp.write("version.txt", "42.21.0 abc123\nrevision=abc123\n");
         assert_eq!(game_version(tmp.path()).as_deref(), Some("42.21.0"));
+    }
+
+    #[test]
+    fn version_txt_older_than_the_game_code_is_outdated() {
+        let tmp = TempDir::new("updated");
+        tmp.write("game/projectzomboid.jar", "test");
+        tmp.write("user/version.txt", "42.22.2 test");
+        let (game, user) = (tmp.path().join("game"), tmp.path().join("user"));
+        let set_modified = |path: PathBuf, ago: u64| {
+            let time = std::time::SystemTime::now() - std::time::Duration::from_secs(ago);
+            let file = fs::File::options()
+                .write(true)
+                .open(path)
+                .expect("fixture file");
+            file.set_modified(time).expect("settable time");
+        };
+        set_modified(user.join("version.txt"), 86_400);
+        assert!(version_outdated(&game, &user));
+        assert!(!version_outdated(&game, &tmp.path().join("never-ran")));
+        set_modified(game.join("projectzomboid.jar"), 2 * 86_400);
+        assert!(!version_outdated(&game, &user));
     }
 }

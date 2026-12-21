@@ -58,6 +58,7 @@
     "game": {
       "zombiebuddy_not_installed": "未安裝 ZombieBuddy",
       "zombiebuddy_outdated": "ZombieBuddy 已過時",
+      "game_updated": "遊戲更新後未啟動",
       "java_mod_not_approved": "Java 程式碼未核准",
       "java_mod_rejected": "Java 程式碼已拒絕",
       "factorio_version_constraint": "依賴模組版本超出範圍"

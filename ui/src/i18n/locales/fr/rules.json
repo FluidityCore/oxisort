@@ -58,6 +58,7 @@
     "game": {
       "zombiebuddy_not_installed": "ZombieBuddy non installé",
       "zombiebuddy_outdated": "ZombieBuddy obsolète",
+      "game_updated": "Jeu mis à jour, pas encore lancé",
       "java_mod_not_approved": "Code Java non approuvé",
       "java_mod_rejected": "Code Java refusé",
       "factorio_version_constraint": "Version de dépendance hors plage"

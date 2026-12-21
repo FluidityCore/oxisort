@@ -73,10 +73,14 @@ impl GameAdapter for Zomboid {
     }
 
     /// ZombieBuddy, which loads Java mods: whether it is set up in the game,
-    /// and whether the user approved each active Java mod's JAR.
+    /// and whether the user approved each active Java mod's JAR. Also the
+    /// version checks an update the game hasn't run since may change.
     fn install_issues(&self, paths: &GamePaths, active: &[Mod]) -> Vec<Issue> {
         let approvals = zombie_buddy::approvals_file();
-        zombie_buddy::issues(paths, active, zombie_buddy::this_os(), approvals.as_deref())
+        let mut issues =
+            zombie_buddy::issues(paths, active, zombie_buddy::this_os(), approvals.as_deref());
+        issues.extend(versions::after_update(paths, active));
+        issues
     }
 
     fn saves_dir(&self, paths: &GamePaths) -> Option<PathBuf> {
@@ -278,5 +282,35 @@ mod tests {
             .collect();
         flagged.sort();
         assert_eq!(flagged, ["TestB41", "TestNew"]);
+    }
+
+    #[test]
+    fn an_update_the_game_hasnt_run_since_reaches_the_validator() {
+        let tmp = TempDir::new("updated-game");
+        tmp.write("Zomboid/version.txt", "42.22.2 test");
+        tmp.write(
+            "Zomboid/mods/TestEdge/42/mod.info",
+            "id=TestEdge\nversionMax=42.22",
+        );
+        let paths =
+            crate::paths_for_game(tmp.path().join("game"), Some(tmp.path().join("Zomboid")));
+        let mods = Zomboid.scan_mods(&paths).mods;
+        let updated = |issues: Vec<Issue>| {
+            let code = oxisort_core::IssueKind::GameSpecific {
+                code: "game_updated".into(),
+            };
+            issues.iter().filter(|issue| issue.kind == code).count()
+        };
+        assert_eq!(updated(Zomboid.install_issues(&paths, &mods)), 0);
+        let day_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(86_400);
+        let version = std::fs::File::options()
+            .write(true)
+            .open(tmp.path().join("Zomboid/version.txt"));
+        version
+            .expect("fixture file")
+            .set_modified(day_ago)
+            .expect("settable time");
+        tmp.write("game/projectzomboid.jar", "test");
+        assert_eq!(updated(Zomboid.install_issues(&paths, &mods)), 1);
     }
 }

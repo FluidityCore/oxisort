@@ -58,6 +58,7 @@
     "game": {
       "zombiebuddy_not_installed": "ZombieBuddy kurulu değil",
       "zombiebuddy_outdated": "ZombieBuddy eski",
+      "game_updated": "Oyun güncellendi, açılmadı",
       "java_mod_not_approved": "Java kodu onaylanmadı",
       "java_mod_rejected": "Java kodu reddedildi",
       "factorio_version_constraint": "Bağımlılık sürümü aralık dışında"

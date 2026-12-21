@@ -24,6 +24,7 @@
     "game": {
       "zombiebuddy_not_installed": "ゲームフォルダーにZombieBuddyがインストールされていません（{{detail}}がありません）。Java MODは読み込まれません。ZombieBuddyのインストーラーを実行してください。",
       "zombiebuddy_outdated": "ゲームフォルダーのZombieBuddyがWorkshopのMODと一致しません（古い可能性があります）。ZombieBuddyのインストーラーをもう一度実行してください。",
+      "game_updated": "Project Zomboidは更新後に一度も起動されていません。このMODの対応バージョンは古いバージョン（{{detail}}）で確認されています。新しいバージョンで確認するには、ゲームを一度起動してください。",
       "java_mod_not_approved": "ZombieBuddyはこのMODのJavaコード（{{detail}}）を承認していません。ゲームは承認ダイアログで止まります。",
       "java_mod_rejected": "ZombieBuddyはこのMODのJavaコード（{{detail}}）を拒否したため、読み込まれません。",
       "factorio_version_constraint": "{{detail}} が必要ですが、有効なバージョンは条件を満たしていません。"
