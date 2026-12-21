@@ -56,9 +56,9 @@
     "orderViolation": "Ordem de carregamento incorreta",
     "dependencyVersion": "Versão de dependência insuficiente",
     "game": {
-      "game_updated": "Jogo atualizado sem abrir",
       "zombiebuddy_not_installed": "ZombieBuddy não instalado",
       "zombiebuddy_outdated": "ZombieBuddy desatualizado",
+      "game_updated": "Jogo atualizado sem abrir",
       "java_mod_not_approved": "Código Java não aprovado",
       "java_mod_rejected": "Código Java rejeitado",
       "factorio_version_constraint": "Versão da dependência fora do intervalo"

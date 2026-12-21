@@ -56,9 +56,9 @@
     "orderViolation": "読み込み順の誤り",
     "dependencyVersion": "依存MODのバージョン不足",
     "game": {
-      "game_updated": "更新後にゲーム未起動",
       "zombiebuddy_not_installed": "ZombieBuddy未インストール",
       "zombiebuddy_outdated": "ZombieBuddyが古い",
+      "game_updated": "更新後にゲーム未起動",
       "java_mod_not_approved": "Javaコード未承認",
       "java_mod_rejected": "Javaコード拒否",
       "factorio_version_constraint": "依存MODのバージョンが範囲外"
