@@ -10,6 +10,7 @@ use crate::list_notes;
 use crate::mod_exchange;
 use crate::settings;
 use crate::state::{AppState, LoadedGame};
+use crate::workshop_items;
 
 pub(super) struct Session {
     pub state: AppState,
@@ -218,19 +219,21 @@ impl Session {
     }
 
     /// The draft's problems, and the ids it has active that no installed mod
-    /// has (the game skips those without a word, as the app's list warns).
+    /// has (the game skips those without a word, as the app's list warns),
+    /// with the mod their Workshop item ships now if it renamed them.
     fn validate(&self, key: &str) -> Result<Value, CommandError> {
         let active = &self.drafts[key].active;
-        let installed: HashSet<String> = self.state.with_game(key, |game| {
-            game.mods.iter().map(|found| found.id.id.clone()).collect()
-        })?;
+        let installed = self.state.with_game(key, |game| game.mods.clone())?;
+        let ids: HashSet<&str> = installed.iter().map(|found| found.id.id.as_str()).collect();
         let not_installed: Vec<&String> = active
             .iter()
-            .filter(|id| !installed.contains(*id))
+            .filter(|id| !ids.contains(id.as_str()))
             .collect();
+        let renamed = workshop_items::renamed(&self.state.config_dir, key, active, &installed);
         Ok(json!({
             "issues": mods::validate_order(&self.state, key, active)?,
             "not_installed": not_installed,
+            "renamed": renamed,
         }))
     }
 

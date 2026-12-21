@@ -14,6 +14,7 @@ import type {
   ModReplacement,
   ModUpdate,
   DatabaseInfo,
+  RenamedMod,
   RuleSet,
   ScanIssue,
   ScanResult_Serialize,
@@ -43,6 +44,7 @@ export type {
   ModReplacement,
   ModUpdate,
   DatabaseInfo,
+  RenamedMod,
   RuleSet,
   ScanIssue,
 };

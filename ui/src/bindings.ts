@@ -2570,6 +2570,15 @@ export type ReleaseInfo_Serialize = {
 	dependencies: string[],
 };
 
+/**
+ *  An active mod no longer installed whose Workshop item now ships `to`
+ *  instead: the same mod under a new id.
+ */
+export type RenamedMod = {
+	from: string,
+	to: string,
+};
+
 /**  A file that couldn't be moved to the trash. */
 export type ResetFailure = {
 	file: string,
@@ -2650,6 +2659,11 @@ export type ScanResult_Deserialize = {
 	active?: string[] | null,
 	/**  Downloaded community rules, limited to the installed mods. */
 	community_rules?: CommunityRules | null,
+	/**
+	 *  Active mods that aren't installed because their Workshop item now
+	 *  ships them under another id.
+	 */
+	renamed: RenamedMod[],
 };
 
 export type ScanResult_Serialize = {
@@ -2663,6 +2677,11 @@ export type ScanResult_Serialize = {
 	active: string[] | null,
 	/**  Downloaded community rules, limited to the installed mods. */
 	community_rules: CommunityRules | null,
+	/**
+	 *  Active mods that aren't installed because their Workshop item now
+	 *  ships them under another id.
+	 */
+	renamed: RenamedMod[],
 };
 
 /**  What a running search sends to the UI. */

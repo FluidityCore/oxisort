@@ -258,6 +258,8 @@ export function Workspace(props: WorkspaceProps) {
         open={missingOpen}
         onOpenChange={onMissingOpenChange}
         missing={state.missing}
+        renamed={state.scan.renamed}
+        mods={state.mods}
         dependencies={dependencies}
         catalog={catalog}
         onOpenWorkshop={(id) => void openWorkshop(id)}

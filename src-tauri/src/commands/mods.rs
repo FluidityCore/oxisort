@@ -15,6 +15,7 @@ use crate::ignored_issues;
 use crate::no_version_warning;
 use crate::state::{AppState, LoadedGame};
 use crate::user_rules;
+use crate::workshop_items::{self, RenamedMod};
 use crate::{mod_copies, settings};
 
 #[derive(Debug, Serialize, specta::Type)]
@@ -27,6 +28,9 @@ pub struct ScanResult {
     pub active: Option<Vec<String>>,
     /// Downloaded community rules, limited to the installed mods.
     pub community_rules: Option<CommunityRules>,
+    /// Active mods that aren't installed because their Workshop item now
+    /// ships them under another id.
+    pub renamed: Vec<RenamedMod>,
 }
 
 #[tauri::command]
@@ -318,21 +322,29 @@ pub(crate) fn load(
             .push(issue(base.join(game_id), describe(&error)));
         None
     });
-    let community_rules = rules.as_ref().map(|(rules, downloaded_at)| CommunityRules {
-        downloaded_at: *downloaded_at,
-        total_mods: community_rules::mod_count(rules),
-        rules: rules.restricted_to(report.mods.iter().map(|m| m.id.id.as_str())),
-    });
     let result = ScanResult {
         paths,
         game_version,
+        renamed: workshop_items::update(base, game_id, active.as_deref(), &report.mods),
+        community_rules: installed_rules(rules.as_ref(), &report.mods),
         report,
         active,
-        community_rules,
     };
     let user = user_rules::load(base, game_id);
     let effective = user_rules::effective(rules.map(|(rules, _)| rules), &user);
     Ok((result, effective))
+}
+
+/// The downloaded community `rules`, limited to the installed `mods`.
+fn installed_rules(
+    rules: Option<&(RuleSet, u64)>,
+    mods: &[oxisort_core::Mod],
+) -> Option<CommunityRules> {
+    rules.map(|(rules, downloaded_at)| CommunityRules {
+        downloaded_at: *downloaded_at,
+        total_mods: community_rules::mod_count(rules),
+        rules: rules.restricted_to(mods.iter().map(|m| m.id.id.as_str())),
+    })
 }
 
 fn load_active(

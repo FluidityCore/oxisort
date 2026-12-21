@@ -847,3 +847,25 @@ fn validate_names_the_active_mods_that_are_not_installed() {
     let validation = fixture.call("validate", json!({}));
     assert_eq!(validation["not_installed"], json!(["test.mod.gone"]));
 }
+
+#[test]
+fn validate_names_the_mod_a_workshop_item_now_ships_instead() {
+    let fixture = Fixture::new();
+    let item = fixture.root.join("game/Mods/A/About/PublishedFileId.txt");
+    fs::write(item, "1000000001").unwrap();
+    let seen = json!({ "scans": 1, "mods": {
+        "test.mod.gone": { "item": "1000000001", "first": 1, "last": 1 },
+    } });
+    fs::create_dir_all(fixture.config.join(GAME)).unwrap();
+    fs::write(
+        fixture.config.join(GAME).join("workshop_items.json"),
+        seen.to_string(),
+    )
+    .unwrap();
+    fs::write(&fixture.active, xml(&["test.mod.gone", B])).unwrap();
+    let validation = fixture.call("validate", json!({}));
+    assert_eq!(
+        validation["renamed"],
+        json!([{ "from": "test.mod.gone", "to": A }])
+    );
+}
