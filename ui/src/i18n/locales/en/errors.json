@@ -23,6 +23,7 @@
     "orderViolation": "Should load after {{mods}}",
     "dependencyVersion": "Requires {{mods}} version {{required}} or newer (active: {{actual}})",
     "game": {
+      "game_updated": "Project Zomboid updated and hasn't run since: this mod's version range was checked against the old version ({{detail}}). Open the game once to check it against the new one.",
       "zombiebuddy_not_installed": "ZombieBuddy isn't installed in the game folder ({{detail}} missing), so Java mods won't load. Run ZombieBuddy's installer.",
       "zombiebuddy_outdated": "The game folder's ZombieBuddy doesn't match the Workshop mod (probably outdated). Run ZombieBuddy's installer again.",
       "java_mod_not_approved": "ZombieBuddy hasn't approved this mod's Java code ({{detail}}): the game will stop at its approval dialog.",

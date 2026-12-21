@@ -56,6 +56,7 @@
     "orderViolation": "Неверный порядок загрузки",
     "dependencyVersion": "Недостаточная версия зависимости",
     "game": {
+      "game_updated": "Игра обновлена и не запускалась",
       "zombiebuddy_not_installed": "ZombieBuddy не установлен",
       "zombiebuddy_outdated": "ZombieBuddy устарел",
       "java_mod_not_approved": "Java-код не одобрен",

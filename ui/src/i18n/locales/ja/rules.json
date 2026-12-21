@@ -56,6 +56,7 @@
     "orderViolation": "読み込み順の誤り",
     "dependencyVersion": "依存MODのバージョン不足",
     "game": {
+      "game_updated": "更新後にゲーム未起動",
       "zombiebuddy_not_installed": "ZombieBuddy未インストール",
       "zombiebuddy_outdated": "ZombieBuddyが古い",
       "java_mod_not_approved": "Javaコード未承認",

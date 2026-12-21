@@ -24,6 +24,7 @@
     "orderViolation": "Deve carregar depois de {{mods}}",
     "dependencyVersion": "Requer {{mods}} na versão {{required}} ou posterior (ativa: {{actual}})",
     "game": {
+      "game_updated": "O Project Zomboid foi atualizado e não foi aberto desde então: a faixa de versões deste mod foi verificada com a versão anterior ({{detail}}). Abra o jogo uma vez para verificá-la com a nova.",
       "zombiebuddy_not_installed": "O ZombieBuddy não está instalado na pasta do jogo (falta {{detail}}), então os mods Java não vão carregar. Execute o instalador do ZombieBuddy.",
       "zombiebuddy_outdated": "O ZombieBuddy da pasta do jogo não corresponde ao mod do Workshop (provavelmente está desatualizado). Execute o instalador do ZombieBuddy de novo.",
       "java_mod_not_approved": "O ZombieBuddy não aprovou o código Java deste mod ({{detail}}): o jogo vai parar na janela de aprovação dele.",

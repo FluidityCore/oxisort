@@ -56,6 +56,7 @@
     "orderViolation": "加载顺序错误",
     "dependencyVersion": "依赖版本过低",
     "game": {
+      "game_updated": "游戏更新后未启动",
       "zombiebuddy_not_installed": "未安装 ZombieBuddy",
       "zombiebuddy_outdated": "ZombieBuddy 已过时",
       "java_mod_not_approved": "Java 代码未批准",

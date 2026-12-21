@@ -56,6 +56,7 @@
     "orderViolation": "Mauvais ordre de chargement",
     "dependencyVersion": "Version de dépendance insuffisante",
     "game": {
+      "game_updated": "Jeu mis à jour, pas encore lancé",
       "zombiebuddy_not_installed": "ZombieBuddy non installé",
       "zombiebuddy_outdated": "ZombieBuddy obsolète",
       "java_mod_not_approved": "Code Java non approuvé",
