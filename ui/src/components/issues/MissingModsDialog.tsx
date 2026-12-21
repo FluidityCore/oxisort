@@ -1,5 +1,5 @@
 import type { Dispatch } from "react";
-import { Copy, Download, ExternalLink, Search, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Copy, Download, ExternalLink, Search, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import type { WorkshopDownload } from "@/hooks/useSteamCmdDownload";
 import type { CatalogEntries } from "@/lib/catalog";
 import { describeError } from "@/lib/messages";
 import type { MissingDependency } from "@/lib/missing";
+import type { ModsById, RenamedMod } from "@/lib/types";
 import type { ModListAction } from "@/state/modListReducer";
 
 type MissingModsDialogProps = {
@@ -25,6 +26,9 @@ type MissingModsDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** Active ids that aren't installed. */
   missing: string[];
+  /** Missing ids whose Workshop item now ships them under another id. */
+  renamed: RenamedMod[];
+  mods: ModsById;
   dependencies: MissingDependency[];
   /** Names and Workshop ids of the missing mods the catalog knows. */
   catalog: CatalogEntries;
@@ -41,6 +45,8 @@ export function MissingModsDialog({
   open,
   onOpenChange,
   missing,
+  renamed,
+  mods,
   dependencies,
   catalog,
   onOpenWorkshop,
@@ -80,16 +86,26 @@ export function MissingModsDialog({
             </p>
           )}
           <Section title={t("issues.missingDialog.notInstalled")} count={missing.length}>
-            {missing.map((id) => (
-              <Row
-                key={id}
-                id={id}
-                name={catalog[id]?.name}
-                origin={t("issues.missingDialog.inActiveList")}
-                {...actions}
-                onRemove={() => dispatch({ type: "removeMissing", id })}
-              />
-            ))}
+            {missing.map((id) => {
+              const to = renamed.find(({ from }) => from === id)?.to;
+              return (
+                <Row
+                  key={id}
+                  id={id}
+                  name={catalog[id]?.name}
+                  origin={
+                    to
+                      ? t("issues.missingDialog.renamed", { name: mods[to]?.name ?? to, id: to })
+                      : t("issues.missingDialog.inActiveList")
+                  }
+                  {...actions}
+                  onReplace={
+                    to ? () => dispatch({ type: "replaceMissing", from: id, to }) : undefined
+                  }
+                  onRemove={() => dispatch({ type: "removeMissing", id })}
+                />
+              );
+            })}
           </Section>
           <Section title={t("issues.missingDialog.dependencies")} count={dependencies.length}>
             {dependencies.map(({ id, requiredBy }) => (
@@ -162,10 +178,12 @@ type RowProps = {
   onCopy: (id: string) => void;
   onSearch: (id: string) => void;
   onWorkshop: (id: string) => void;
+  /** Puts the mod the same Workshop item ships now in this one's place. */
+  onReplace?: () => void;
   onRemove?: () => void;
 };
 
-function Row({ id, name, origin, onCopy, onSearch, onWorkshop, onRemove }: RowProps) {
+function Row({ id, name, origin, onCopy, onSearch, onWorkshop, onReplace, onRemove }: RowProps) {
   const { t } = useTranslation();
   return (
     <li className="flex items-center gap-2 px-3 py-2">
@@ -174,6 +192,15 @@ function Row({ id, name, origin, onCopy, onSearch, onWorkshop, onRemove }: RowPr
         {name && <div className="font-mono text-xs break-all text-muted-foreground">{id}</div>}
         <div className="text-xs text-muted-foreground">{origin}</div>
       </div>
+      {onReplace && (
+        <Button
+          size="xs"
+          aria-label={t("issues.missingDialog.replaceLabel", { id })}
+          onClick={onReplace}
+        >
+          <ArrowRightLeft /> {t("issues.missingDialog.replace")}
+        </Button>
+      )}
       {name && (
         <Button
           variant="outline"

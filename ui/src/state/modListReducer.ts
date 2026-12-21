@@ -84,6 +84,8 @@ export type ModListAction =
   /** The note of a mod as saved; an empty one clears it. */
   | { type: "setNote"; id: string; note: ModNote }
   | { type: "removeMissing"; id: string }
+  /** Puts `to` where `from`, which isn't installed, was in the game's list. */
+  | { type: "replaceMissing"; from: string; to: string }
   /** A mod list read from a file: its installed mods become the active list. */
   | { type: "import"; active: string[]; missing: string[] }
   /** A mod list read from a file: its new installed mods go to the end of the active list. */
@@ -283,6 +285,22 @@ function replaceActive(state: ReadyState, ids: string[], missing: string[]): Rea
   return { ...state, active, dividers, inactive, missing: unique(missing) };
 }
 
+/** `to` after the last mod still active that came before `from` in the game's list. */
+function replaceMissing(state: ReadyState, from: string, to: string): ReadyState {
+  if (!state.missing.includes(from) || !(to in state.mods)) return state;
+  const active = state.active.filter((id) => id !== to);
+  const listed = state.scan.active ?? [];
+  const at = listed.indexOf(from);
+  const before = listed
+    .slice(0, Math.max(at, 0))
+    .reverse()
+    .find((id) => active.includes(id));
+  const index = at < 0 ? active.length : before === undefined ? 0 : active.indexOf(before) + 1;
+  active.splice(index, 0, to);
+  const missing = state.missing.filter((id) => id !== from);
+  return replaceActive(state, active, missing);
+}
+
 function unique(ids: string[]): string[] {
   return [...new Set(ids)];
 }
@@ -418,6 +436,8 @@ export function modListReducer(state: ModListState, action: ModListAction): ModL
       return setNote(state, action.id, action.note);
     case "removeMissing":
       return { ...state, missing: state.missing.filter((id) => id !== action.id) };
+    case "replaceMissing":
+      return replaceMissing(state, action.from, action.to);
     case "import":
       return replaceActive(state, action.active, action.missing);
     case "append":

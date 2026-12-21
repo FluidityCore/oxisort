@@ -35,6 +35,7 @@ test("changing a copy updates details and keeps order, selection and notes", () 
     report: { mods: [local, workshop], issues: [], official: [] },
     active: ["test.a"],
     community_rules: null,
+    renamed: [],
   };
   const notes = {
     mods: { "test.a": { tags: ["keep"], color: null, comment: "Note" } },

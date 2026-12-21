@@ -253,7 +253,8 @@ enum ListCommand {
     /// Sort the active list with the game's, the community's and the user's rules.
     Sort,
     /// Problems with dependencies, order and game versions, and the active mods
-    /// that aren't installed (`not_installed`: the game skips them).
+    /// that aren't installed (`not_installed`: the game skips them), with
+    /// the id their Workshop item ships them under now (`renamed`).
     Validate,
     /// Write the draft to the game. Refuses if the game's list changed outside the draft.
     Save,
